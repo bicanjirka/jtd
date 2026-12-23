@@ -33,7 +33,7 @@ final class EnemyFrameBuilds {
         EnemyFrameBuilder builder = new EnemyFrameBuilder(gameTime, 0.0, Optional.empty(), Set.of(), seconds,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
                 new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of());
+                Map.of(), List.of());
         enemy.accept(builder);
         return builder;
     }

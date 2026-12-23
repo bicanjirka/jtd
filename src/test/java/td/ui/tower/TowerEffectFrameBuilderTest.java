@@ -60,7 +60,7 @@ class TowerEffectFrameBuilderTest {
         EnemyFrameBuilder enemies = new EnemyFrameBuilder(0, 1.0, Optional.empty(), Set.of(), 0.0, heat,
                 EnemyFrameBuilder.AuraBreaths.none(),
                 new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of());
+                Map.of(), List.of());
         caught.accept(enemies);
         outside.accept(enemies);
 

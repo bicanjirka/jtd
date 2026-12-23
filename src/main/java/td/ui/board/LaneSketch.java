@@ -25,6 +25,7 @@ final class LaneSketch {
 
     private final LoadedLevel level;
     private final List<Course> courses;
+    private final List<ArcLengthPath> lines;
     /** The corners of each lane's end, lane by lane; none for a lane too short to have a course. */
     private final List<List<Vec2>> ends;
     private final boolean turned;
@@ -37,10 +38,11 @@ final class LaneSketch {
     record Course(ArcLengthPath line, PathColor color) {
     }
 
-    private LaneSketch(LoadedLevel level, List<Course> courses, List<List<Vec2>> ends, boolean turned, WallPlan walls,
-            List<Shortcut> standing, List<List<GroundSignDraw>> signs, RemainsFrameBuilder.OnLevel remains) {
+    private LaneSketch(LoadedLevel level, List<Course> courses, List<ArcLengthPath> lines, List<List<Vec2>> ends, boolean turned,
+            WallPlan walls, List<Shortcut> standing, List<List<GroundSignDraw>> signs, RemainsFrameBuilder.OnLevel remains) {
         this.level = level;
         this.courses = courses;
+        this.lines = lines;
         this.ends = ends;
         this.turned = turned;
         this.walls = walls;
@@ -52,6 +54,7 @@ final class LaneSketch {
     /** The sketch of {@code level}. */
     static LaneSketch of(LoadedLevel level) {
         List<Course> courses = new ArrayList<>();
+        List<ArcLengthPath> lines = new ArrayList<>();
         List<List<Vec2>> ends = new ArrayList<>();
         List<Shortcut> standing = new ArrayList<>();
         boolean turned = false;
@@ -60,6 +63,7 @@ final class LaneSketch {
             Optional<ArcLengthPath> line = ArcLengthPath.of(lane.path());
             if (line.isPresent()) {
                 courses.add(new Course(line.get(), lane.color()));
+                lines.add(line.get());
                 double length = line.get().totalLength();
                 ends.add(List.copyOf(new ArcLengthPath.Stretch(line.get(),
                         FinishLine.lanesEndFrom(length, level.board().scale()), length).points()));
@@ -68,8 +72,8 @@ final class LaneSketch {
             }
             standing.addAll(lane.lane().standing());
         }
-        return new LaneSketch(level, List.copyOf(courses), List.copyOf(ends), turned, WallFrameBuilder.plan(level),
-                List.copyOf(standing), SignFrameBuilder.byRoundsSent(level), RemainsFrameBuilder.of(level));
+        return new LaneSketch(level, List.copyOf(courses), List.copyOf(lines), List.copyOf(ends), turned,
+                WallFrameBuilder.plan(level), List.copyOf(standing), SignFrameBuilder.byRoundsSent(level), RemainsFrameBuilder.of(level));
     }
 
     /** Whether it was made of {@code now}. */
@@ -84,6 +88,11 @@ final class LaneSketch {
     /** Each lane's course as it runs now, of those long enough to have one. */
     List<Course> courses() {
         return this.courses;
+    }
+
+    /** The {@link #courses} without their colours. */
+    List<ArcLengthPath> lines() {
+        return this.lines;
     }
 
     /** Whether its lanes run turned over, from their ends to their starts. */

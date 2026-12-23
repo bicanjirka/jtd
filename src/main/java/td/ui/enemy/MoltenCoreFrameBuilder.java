@@ -72,7 +72,7 @@ final class MoltenCoreFrameBuilder implements BossBody {
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
         List<BossDraw> draws = new ArrayList<>(6);
         // Its slag lies under the shell, which stands.
-        slag(draws, fight.mob(), fight.into(), 0f);
+        slag(draws, fight, fight.into(), 0f);
         draws.addAll(this.shell(fight, true));
         DefinedEnemyMob mob = fight.mob();
         Optional<MobShedding> shedding = mob.appearance().mechanic(MobShedding.class);
@@ -92,12 +92,13 @@ final class MoltenCoreFrameBuilder implements BossBody {
      * each lies where it fell and keeps its shape, the furthest back the coolest; {@code dark} of it gone dark from the far
      * end, sinking away at the last.
      */
-    private static void slag(List<BossDraw> draws, DefinedEnemyMob mob, float into, float dark) {
+    private static void slag(List<BossDraw> draws, BossFight fight, float into, float dark) {
+        DefinedEnemyMob mob = fight.mob();
         float cell = mob.cellSize();
         double walked = mob.appearance().walked(into);
         double stands = mob.appearance().walked(1);
         int last = (int) (walked / (PUDDLE_STEP_CELLS * cell)) + 1;
-        List<ArcLengthPath> lanes = lanesNear(mob, stands - walked);
+        List<ArcLengthPath> lanes = lanesNear(fight, stands - walked);
         List<ColossusSlagDraw.Puddle> puddles = new ArrayList<>(PUDDLES);
         for (int laid = last; laid >= 0 && laid > last - PUDDLES; laid--) {
             boolean splash = laid % 2 == 1;
@@ -123,13 +124,14 @@ final class MoltenCoreFrameBuilder implements BossBody {
      * The stretches of every lane that a puddle of its trail could touch the signs of, the trail beginning {@code from}
      * behind it: cut out once, so that no puddle is held against a whole lane.
      */
-    private static List<ArcLengthPath> lanesNear(DefinedEnemyMob mob, double from) {
+    private static List<ArcLengthPath> lanesNear(BossFight fight, double from) {
+        DefinedEnemyMob mob = fight.mob();
         float cell = mob.cellSize();
         double half = SLAG_CELLS * cell / 2;
         Vec2 middle = mob.appearance().stoodBack(from + half);
         double reaches = half + (2 * (ColossusBossDraw.SIGNS_CELLS + SlagPoses.FURTHEST) + ASIDE_CELLS) * cell;
         List<ArcLengthPath> near = new ArrayList<>(4);
-        for (ArcLengthPath lane : mob.appearance().laneCourses()) {
+        for (ArcLengthPath lane : fight.lanes()) {
             for (ArcLengthPath.Span span : lane.spansWithin(middle.x(), middle.y(), reaches)) {
                 near.add(lane.around(span));
             }
@@ -206,7 +208,7 @@ final class MoltenCoreFrameBuilder implements BossBody {
         }
         float cooled = COOLS_WITH_LIGHT * out + (1f - COOLS_WITH_LIGHT) * since / OUT_TICKS;
         if (cooled < 1f) {
-            slag(draws, mob, 0f, cooled);
+            slag(draws, fight, 0f, cooled);
         }
         draws.addAll(this.shell(fight, false));
         BossDebrisDraw lump = fight.burst(EnemyLook.MOLTEN_CORE, x, footY, TEAR_CELLS, 0f);

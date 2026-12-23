@@ -8,6 +8,7 @@ import td.enemy.EnemyMobVisitor;
 import td.enemy.MobMoments.Moment;
 import td.enemy.Rank;
 import td.enemy.SupportAura;
+import td.path.ArcLengthPath;
 import td.path.Vec2;
 import td.stat.DisruptionAura;
 import td.ui.being.BodyExtent;
@@ -90,12 +91,13 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final HexMarks hexMarks;
     private final BoardReadouts readouts;
     private final Map<EnemyMob, RuneMark> runes;
+    private final List<ArcLengthPath> lanes;
     /** The row the enemy being visited is painted at, with all that belongs to it. */
     private float row;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
         this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none(),
-                new HexMarks(), BoardReadouts.ON, Map.of());
+                new HexMarks(), BoardReadouts.ON, Map.of(), List.of());
     }
 
     /**
@@ -103,11 +105,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
      * applies, forward on every belt, burns each enemy {@code heat} names, lights the allies {@code breaths} names and fades
      * the shield's egg and shows on each health bar what {@code hexMarks} name; emissions run on
      * {@code animationSeconds}; a belt shows as {@code readouts} has it; a rune's count shows over each enemy
-     * {@code runes} names.
+     * {@code runes} names. What a boss leaves on the ground keeps off {@code lanes}, the course of each lane of the level.
      */
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, Set<EffectKind> focus,
             double animationSeconds, HeatSources heat, AuraBreaths breaths, HexMarks hexMarks, BoardReadouts readouts,
-            Map<EnemyMob, RuneMark> runes) {
+            Map<EnemyMob, RuneMark> runes, List<ArcLengthPath> lanes) {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.selected = selected;
@@ -118,6 +120,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.hexMarks = hexMarks;
         this.readouts = readouts;
         this.runes = runes;
+        this.lanes = lanes;
     }
 
     /**
@@ -367,11 +370,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, (float) mob.getX(), middle, scale,
                     this.gameTime, this.interpolationAlpha, 1f, seedOf(mob)));
             if (mob.appearance().phase().isFight()) {
-                this.addBoss(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).fallen(this.animationSeconds));
+                this.addBoss(this.bossOf(mob, look).fallen(this.animationSeconds));
             }
         } else if (mob.appearance().errand().isAway()) {
             if (mob.appearance().phase().isFight()) {
-                this.addBoss(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).away(this.animationSeconds));
+                this.addBoss(this.bossOf(mob, look).away(this.animationSeconds));
             }
         } else if (!mob.isInactive() && !BossFrameBuilder.isUnseen(mob, this.gameTime)) {
             this.liveBody(look, mob, scale, supportAura);
@@ -379,12 +382,16 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         return null;
     }
 
+    private BossFrameBuilder bossOf(DefinedEnemyMob mob, EnemyLook look) {
+        return new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha, this.lanes);
+    }
+
     /** Adds a body that was killed and still stands as it breaks apart. */
     private void parting(EnemyLook look, DefinedEnemyMob mob, float scale) {
         float x = (float) mob.getX() + BossFrameBuilder.shake(mob, scale, this.animationSeconds);
         float y = (float) mob.getY();
         EnemyStatusSpot at = EnemyStatusSpot.of(x, y, scale, 1f).seenAt(this.animationSeconds, 1f);
-        BossFrameBuilder boss = new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha);
+        BossFrameBuilder boss = this.bossOf(mob, look);
         this.addBoss(boss.under(at, y));
         this.add(this.draws, EnemyBodyFrameBuilder.drawn(look, mob, x, y, mob.appearance().headingRadians(), scale, 0f, 1.0));
         this.addBoss(boss.before(at, y));
@@ -427,7 +434,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         // Only a boss has anything round it: no other enemy builds the means to ask.
         List<BossDraw> before = List.of();
         if (mob.appearance().phase().isFight()) {
-            BossFrameBuilder boss = new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha);
+            BossFrameBuilder boss = this.bossOf(mob, look);
             this.addBoss(boss.under(at, y));
             before = boss.before(at, y);
         }

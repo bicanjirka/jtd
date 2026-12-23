@@ -10,15 +10,12 @@ import td.path.ArcLengthPath;
 import td.path.Lane;
 import td.path.Vec2;
 import td.util.ThreadConfined;
-import td.world.LoadedLevel;
-import td.world.PathRuntime;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
-import java.util.function.Supplier;
 
 /**
  * How one mob appears between the last tick and this one: where it stood a tick ago, its heading and stride, and the
@@ -37,10 +34,9 @@ public final class MobAppearance {
     private final MobMoments moments;
     private final MobAbilities abilities;
     private final MobMechanics mechanics;
-    private final Supplier<LoadedLevel> level;
 
     MobAppearance(PathMotion motion, MobLife life, MobEffects effects, MobRecovery recovery, MobMoments moments,
-                  MobAbilities abilities, MobMechanics mechanics, Supplier<LoadedLevel> level) {
+                  MobAbilities abilities, MobMechanics mechanics) {
         this.motion = motion;
         this.life = life;
         this.effects = effects;
@@ -48,7 +44,6 @@ public final class MobAppearance {
         this.moments = moments;
         this.abilities = abilities;
         this.mechanics = mechanics;
-        this.level = level;
     }
 
     /** What it keeps as {@code type} of its fight, if it keeps any. */
@@ -177,11 +172,6 @@ public final class MobAppearance {
     /** What it walks, in as many pieces as it crosses between; empty for one that holds where it stands. */
     public Optional<ArcLengthPath> course() {
         return this.motion.course();
-    }
-
-    /** Where every lane of its level runs now, its own among them, but those too short to have a course. */
-    public List<ArcLengthPath> laneCourses() {
-        return this.level.get().paths().stream().map(PathRuntime::lane).map(Lane::course).flatMap(Optional::stream).toList();
     }
 
     /** Its lane as it walks it, which the level's may differ from once a wall has come down behind it. */

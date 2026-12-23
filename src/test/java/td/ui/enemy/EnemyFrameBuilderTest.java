@@ -213,7 +213,7 @@ class EnemyFrameBuilderTest {
         EnemyFrameBuilder builder = new EnemyFrameBuilder(0, 0.0, Optional.of(jammer), Set.of(), 0.0,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
                 new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of());
+                Map.of(), List.of());
 
         jammer.accept(builder);
 

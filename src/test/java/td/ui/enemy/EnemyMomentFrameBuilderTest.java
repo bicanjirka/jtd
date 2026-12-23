@@ -132,7 +132,7 @@ class EnemyMomentFrameBuilderTest {
         EnemyFrameBuilder chosen = new EnemyFrameBuilder(0, 0.0, Optional.of(caster), Set.of(), 0.0,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
                 new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of());
+                Map.of(), List.of());
         caster.accept(chosen);
         boolean steady = chosen.buildOverlays().stream()
                 .anyMatch(draw -> draw instanceof EnemyRingDraw ring && ring.look() != MarkerLook.SELECTION);
@@ -232,7 +232,7 @@ class EnemyMomentFrameBuilderTest {
                 for (DefinedEnemyMob drawn : List.of(caster, ally)) {
                     EnemyFrameBuilder frame = new EnemyFrameBuilder(t, 0.0, selected, Set.of(), seconds,
                             new EnemyFrameBuilder.HeatSources(), breaths, new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of());
+                Map.of(), List.of());
                     drawn.accept(frame);
                     frame.buildOverlays().forEach(draw -> record(strongest, draw, drawn == ally));
                 }

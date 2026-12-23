@@ -6,6 +6,7 @@ import td.enemy.MobMoments.Moment;
 import td.enemy.MobPhase;
 import td.enemy.MobWounds;
 import td.enemy.PhaseTurn;
+import td.path.ArcLengthPath;
 import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
@@ -22,8 +23,9 @@ import java.util.OptionalInt;
  *
  * @param gameTime the tick the frame is in
  * @param into     how far into that tick it is, 0 to 1
+ * @param lanes    where every lane of its level runs now, its own among them, but those too short to have a course
  */
-record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) {
+record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into, List<ArcLengthPath> lanes) {
 
     /** As the window of a question of what happened: however long ago. */
     static final int ANY_TIME = Integer.MAX_VALUE;

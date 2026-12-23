@@ -4,6 +4,7 @@ import td.enemy.BodyArchetype;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.MobMoments.Moment;
+import td.path.ArcLengthPath;
 import td.path.Vec2;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDraw;
@@ -107,10 +108,11 @@ final class BossFrameBuilder {
     private final EnemyLook look;
     private final BossFight fight;
 
-    BossFrameBuilder(DefinedEnemyMob mob, EnemyLook look, int gameTime, double interpolationAlpha) {
+    /** {@code lanes} is where every lane of its level runs now. */
+    BossFrameBuilder(DefinedEnemyMob mob, EnemyLook look, int gameTime, double interpolationAlpha, List<ArcLengthPath> lanes) {
         this.mob = mob;
         this.look = look;
-        this.fight = new BossFight(mob, look, gameTime, (float) interpolationAlpha);
+        this.fight = new BossFight(mob, look, gameTime, (float) interpolationAlpha, lanes);
     }
 
     /** Whether {@code mob} is not to be seen yet: born of a turn that has yet to break, held by the boss that throws it, or last to rise of many. */

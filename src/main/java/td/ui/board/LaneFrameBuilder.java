@@ -1,6 +1,7 @@
 package td.ui.board;
 
 import td.enemy.EnemyMob;
+import td.path.ArcLengthPath;
 import td.ui.enemy.RemainsFrameBuilder;
 import td.ui.render.GroundPlanDraw;
 import td.ui.render.PathMarkerDraw;
@@ -31,18 +32,28 @@ final class LaneFrameBuilder {
      */
     Lanes build(LoadedLevel level, EnemyMob[] enemies, int sent, IntPredicate alarmed, int gameTime,
             double interpolationAlpha, double animationSeconds) {
+        LaneSketch sketch = this.sketchOf(level);
+        int scale = level.board().scale();
+        SignalLaneFrameBuilder signals = new SignalLaneFrameBuilder(sketch, enemies, gameTime, interpolationAlpha);
+        return new Lanes(signals.lit(PathMarkerFrameBuilder.build(sketch, scale, animationSeconds,
+                        PathMarkerFrameBuilder.ranBack(enemies, gameTime, interpolationAlpha))),
+                placed(signals.signals(), RemainsFrameBuilder.build(sketch.remains(), enemies, sent),
+                        LaneEndFrameBuilder.build(sketch, alarmed, scale, animationSeconds)),
+                new GroundPlanDraw(sketch.walls(), sketch.signs(sent),
+                        WallFrameBuilder.build(sketch, enemies, gameTime, interpolationAlpha, animationSeconds)),
+                sketch.turned());
+    }
+
+    /** Where each lane of {@code level} runs, of those long enough to have a course: the same list in every frame of it. */
+    List<ArcLengthPath> lines(LoadedLevel level) {
+        return this.sketchOf(level).lines();
+    }
+
+    private LaneSketch sketchOf(LoadedLevel level) {
         if (!this.sketch.isOf(level)) {
             this.sketch = LaneSketch.of(level);
         }
-        int scale = level.board().scale();
-        SignalLaneFrameBuilder signals = new SignalLaneFrameBuilder(this.sketch, enemies, gameTime, interpolationAlpha);
-        return new Lanes(signals.lit(PathMarkerFrameBuilder.build(this.sketch, scale, animationSeconds,
-                        PathMarkerFrameBuilder.ranBack(enemies, gameTime, interpolationAlpha))),
-                placed(signals.signals(), RemainsFrameBuilder.build(this.sketch.remains(), enemies, sent),
-                        LaneEndFrameBuilder.build(this.sketch, alarmed, scale, animationSeconds)),
-                new GroundPlanDraw(this.sketch.walls(), this.sketch.signs(sent),
-                        WallFrameBuilder.build(this.sketch, enemies, gameTime, interpolationAlpha, animationSeconds)),
-                this.sketch.turned());
+        return this.sketch;
     }
 
     private static List<PlacedDraw> placed(List<PlacedDraw> signals, List<PlacedDraw> remains, List<PlacedDraw> ends) {
