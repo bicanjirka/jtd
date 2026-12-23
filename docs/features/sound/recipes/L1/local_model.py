@@ -78,15 +78,18 @@ def loop(id, prompt, seconds, *, heard, level, cross, channels=1, **more):
     `below`, `unlined`, `slow`, `drive` and `version` are a shot's; `above` takes out what lies under it; `parts` are further beds.
     `tamed` is (seconds, dB): no moment of that length stays more than so far over the loop's mean, so that no single event is
     heard to come round. `turned` begins a bed so many seconds into its round: a render that thins out toward its end is filled
-    by another that does so elsewhere."""
-    return dict(id=id, prompt=prompt, loop=seconds, heard=heard, level=level, rendered=lasting(seconds, cross, more), cross=cross,
-                channels=channels, **more)
+    by another that does so elsewhere. `apart` is (events, dB): in place of the render as it runs, that many of its own loudest
+    events, one after another round the loop and no longer on top of each other, the faintest so far under the loudest.
+    `rendered` names the length of a render that raw/ already holds, where the loop would ask for another."""
+    asked = more.pop("rendered", None) or lasting(seconds, cross, more)
+    return dict(id=id, prompt=prompt, loop=seconds, heard=heard, level=level, rendered=asked, cross=cross, channels=channels, **more)
 
 
 def bed(name, prompt, seconds, *, over, cross, seeds, **more):
     """A further render laid under a loop's takes for as long as the loop lasts and wrapped as the loop is, `over` dB against the
     loop's own render by their integrated loudness."""
-    return dict(name=name, prompt=prompt, loop=seconds, over=over, cross=cross, seeds=seeds, rendered=lasting(seconds, cross, more), **more)
+    asked = more.pop("rendered", None) or lasting(seconds, cross, more)
+    return dict(name=name, prompt=prompt, loop=seconds, over=over, cross=cross, seeds=seeds, rendered=asked, **more)
 
 
 def lasting(seconds, cross, more):
@@ -348,10 +351,13 @@ CUES = [
     FIRE,
     FIRE | dict(version="flames", parts=FIRE["parts"] + [flames("flames", 2), flames("more flames", 3, turned=3.0)],
         listen_for="Beside the plain version: a low flutter lies under the same crackle. Is it more of a fire, or too large a one?"),
-    loop("loop.zone.tar", TAR, 7.6, heard="n", level="loop", cross=0.4, unlined=True, seeds=(2,), below=1200, tamed=(0.03, 7),
-         parts=[bed("more bubbles", TAR, 7.6, over=-3, cross=0.4, seeds=(3,), of="loop.zone.tar", below=1200, tamed=(0.03, 7),
-                    turned=2.8)],
-         listen_for="Is it something thick that bubbles, and slowly enough? Does it stay in the background?"),
+    # The owner on the first, two renders laid together with some 60 bubbles in the loop: "slower bubbling". A render played slower
+    # is lower too, which nobody asked for: so the bubbles of the same render keep their pitch and are laid out one at a time, over a
+    # second one of which only slow lows are left.
+    loop("loop.zone.tar", TAR, 7.6, heard="n", level="loop", cross=0.4, unlined=True, seeds=(2,), rendered=10, below=1200, apart=(14, 7),
+         parts=[bed("the tar itself", TAR, 7.6, over=-12, cross=0.8, seeds=(3,), of="loop.zone.tar", rendered=10, slow=3, below=320,
+                    tamed=(0.1, 2))],
+         listen_for="Is the bubbling slow enough now, a bubble at a time? Is it still the same thick tar, or has it become single drops?"),
     flare(5000, "Is it a flare that burns, or only a hiss? Under amb.rain: is it told from the rain? Is it ever sharp?"),
     flare(2500, "Beside the plain version, the same fizz with less of its highs: which one can stay until the wave ends? Is this one still bright?",
           version="darker"),
@@ -376,7 +382,8 @@ STANDING = {
     ("en.raindrop.death", "HIGHS APART"): "the render's own, left in: they hold 2% of its energy",
     ("ui.build", "HIGHS APART"): "the render's own, left in: a metal blade in stony ground",
     ("en.raindrop.death", "DULLER"): "its prompt asks for a low round drop, so that the four differ",
-    ("loop.zone.tar", "LONE BAND"): "what is left two octaves over its low-pass, 40 dB and more under the whole",
+    ("loop.zone.tar", "PULSE"): "chance: 14 single bubbles 0.29 to 0.79 s apart are so few that some rate always fits them. Laid out in "
+                                "eight other ways they raised it too, at 1.05 to 2.11 Hz",
     ("loop.zone.flare", "LONE BAND"): "what the filter leaves of the decoder's lines: the octave they lie in is 40 dB and more under the whole",
 }
 
@@ -543,7 +550,10 @@ def make(cue, rendered, take):
               if np.abs(wave).max() > BROKEN]
     for number, wave in enumerate(waves):
         x = played(cue, wave)
-        x = tamed(cue, looped_cut(cue, shaped(cue, x))) if looped else event(cue, shaped(cue, x))
+        if "apart" in cue:
+            x = spaced(cue, shaped(cue, x), seeds[number])
+        else:
+            x = tamed(cue, looped_cut(cue, shaped(cue, x))) if looped else event(cue, shaped(cue, x))
         own = kernel.level_of(x, "I" if looped else "L200", looped)
         for part in parts(cue):
             layer = shaped(part, played(part | {"unlined": cue.get("unlined")}, rendered[part["id"]][number]))
@@ -585,6 +595,7 @@ def make(cue, rendered, take):
         | ({"slowed": f"played {cue['slow']} times slower, and so lower"} if "slow" in cue else {})
         | ({"thinned": f"high-pass at {cue['above']} Hz, 12 dB an octave"} if "above" in cue else {})
         | ({"tamed": f"no {cue['tamed'][0]} s stay more than {cue['tamed'][1]} dB over the loop's mean"} if "tamed" in cue else {})
+        | ({"apart": f"{cue['apart'][0]} of the render's own events, laid one after another round the loop"} if "apart" in cue else {})
         | ({"unlined": f"6 to 12 Hz taken out at every multiple of {LINES:.1f} Hz over {LINED} Hz, where the model's decoder leaves steady lines"}
            if cue.get("unlined") else {})
         | ({"shaped": f"low-pass at {cue['below']} Hz, 12 dB an octave" + (f"; the first {cue['attack']} s fade in" if "attack" in cue else "")}
@@ -669,6 +680,32 @@ def looped_cut(cue, x):
     way = (np.pi / 2 * np.arange(cross) / cross)[:, None]
     out = whole[:size].copy()
     out[:cross] = out[:cross] * np.sin(way) + whole[size:] * np.cos(way)
+    return out
+
+
+def spaced(cue, x, seed):
+    """The render's loudest events, each cut where it is quietest on either side, laid round the loop at uneven distances."""
+    (count, spread), size, step = cue["apart"], round(cue["loop"] * kernel.RATE), round(0.005 * kernel.RATE)
+    window = np.hanning(round(0.05 * kernel.RATE) + 2)[1:-1]
+    level = np.sqrt(np.maximum(signal.fftconvolve(np.mean(x ** 2, axis=1), window / window.sum(), "same"), 0))[::step] + 1e-9
+    tops, _ = signal.find_peaks(20 * np.log10(level), prominence=6)
+    chosen = sorted(tops, key=lambda top: -level[top])[:count]
+    if len(chosen) < count:
+        sys.exit(f"{cue['id']}: the render holds only {len(chosen)} events that stand alone")
+    chance = kernel.rng(cue["id"], "single", seed)
+    gaps = chance.uniform(0.45, 1.55, count)
+    places = (np.cumsum(gaps) - gaps[-1] / 2) / gaps.sum() * size  # so the wrap falls between two of them
+    out, most = np.zeros((size, x.shape[1])), round(0.45 * kernel.RATE)
+    for place, top in zip(places, chance.permutation(chosen)):
+        before = np.flatnonzero(np.diff(level[:top + 1]) < 0)
+        after = np.flatnonzero(np.diff(level[top:]) > 0)
+        first = (before[-1] + 1 if len(before) else 0) * step
+        last = min((top + after[0] if len(after) else len(level)) * step, first + most)
+        piece = x[first:last].copy()
+        rise, fall = round(0.01 * kernel.RATE), len(piece) // 3
+        piece[:rise] *= (np.sin(np.pi / 2 * np.arange(rise) / rise) ** 2)[:, None]
+        piece[-fall:] *= (np.cos(np.pi / 2 * np.arange(1, fall + 1) / fall) ** 2)[:, None]
+        kernel.lay(out, int(place), piece * kernel.amplitude(-chance.uniform(0, spread)) / kernel.loudest(piece), True)
     return out
 
 

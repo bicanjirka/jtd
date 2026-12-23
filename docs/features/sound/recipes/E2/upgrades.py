@@ -94,17 +94,30 @@ SHADOW = sound(
     heard="f", level="few", seconds=0.28, variants=4, air=-20, drive=3, vary=dict(pitch=100, gain=1.5, time=9, colour=18),
     listen_for="Does something dark pass and touch? Beside tw.burst.throw: is it told from a thrown stone?")
 
-# The stone gives a chip and the sign lights for a moment. The strike is short and low: a small stone that rings reads as a tin.
-RUNE = sound(
-    "tw.obelisk.rune",
-    layer("chip", noise("pink"), above=600, below=3200, attack=0.001, hold=0.002, fall=0.02, gain=-1, drive=3),
-    layer("stone", strike(270, hard=0.45, damp=1.3), attack=0.002, hold=0.004, fall=0.1, gain=0),
-    layer("dust", grains([(0, 300), (0.06, 120), (0.2, 0)], hz=(900, 2600), fall=(0.004, 0.014), spread=16), at=0.012, below=3200, fall=0.3,
-          gain=-10),
-    layer("sign", tone(note("D5"), "triangle"), at=0.012, attack=0.01, hold=0.01, fall=0.16, gain=-7),
-    layer("sign2", tone(note("A5")), at=0.025, attack=0.012, hold=0.015, fall=0.19, gain=-11),
-    heard="f", level="few", seconds=0.27, variants=4, air=-19, drive=2, vary=dict(gain=2, time=14, colour=18),
-    listen_for="Is it a carved sign that goes off, stone first and light after? Is it ever a tin or a coin?")
+# The owner on the first: "this is like drummimg with a bamboo on each other". That was a struck body: its lowest partial, at 270 Hz, held
+# most of the front and stopped short. So nothing is struck now and nothing sounds under 500 Hz: the stone is grit that splits, all
+# noise, and the sign swells up out of it, as a note that starts with the hit would be a knock again.
+# The variants differ by which of the sign's three notes leads and how long each stays, given here as (gain, fall): by the gains of `vary`
+# alone, four in a row were nearer to each other than those of any kept family.
+def rune(sign, sign2, glow):
+    return [
+        layer("split", noise("pink"), above=1000, below=[(0, 5200), (0.03, 2400)], attack=0.001, hold=0.004, fall=0.045, gain=0, drive=3),
+        layer("grit", grains([(0, 1500), (0.05, 700), (0.14, 60), (0.2, 0)], hz=(1000, 3200), fall=(0.003, 0.009), spread=12), at=0.004,
+              above=800, below=3800, fall=0.26, gain=-2),
+        layer("sign", tone(note("A5"), "triangle"), at=0.008, attack=0.035, hold=0.02, gain=sign[0], fall=sign[1]),
+        layer("sign2", tone(note("D6")), at=0.014, attack=0.045, hold=0.02, gain=sign2[0], fall=sign2[1]),
+        layer("glow", tone(note("D5")), at=0.008, attack=0.045, hold=0.02, gain=glow[0], fall=glow[1])]
+
+
+EVEN = rune((-4, 0.24), (-7, 0.22), (-10, 0.24))
+RUNE = dict(sound(
+    "tw.obelisk.rune", *EVEN,
+    heard="f", level="few", seconds=0.29, variants=4, air=-19, drive=2, vary=dict(gain=2, time=14, colour=18),
+    listen_for="Is the knock of hollow wood gone? Is it now a small stone sign that goes off, grit first and light after? Is it ever sharp?"),
+    steps=[EVEN,
+           rune((-7, 0.17), (-4, 0.24), (-13, 0.17)),
+           rune((-5, 0.24), (-10, 0.14), (-7, 0.26)),
+           rune((-2, 0.15), (-10, 0.13), (-13, 0.15))])
 
 # D3 with D2 under it, struck with a soft hand. The partials are low, few and in the key: meant as a stone that rings, and no bell.
 KNELL = sound(

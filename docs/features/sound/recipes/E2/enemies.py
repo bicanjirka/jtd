@@ -65,17 +65,24 @@ DODGE = sound(
     heard="f", level="few", seconds=0.19, variants=4, air=-22, vary=dict(gain=2, time=10, colour=20),
     listen_for="A moment after tw.sniper.shot: did it miss? Is it told from tw.burst.throw, and soft enough to come often?")
 
-# A shell and not ice: its pieces stay under 2.5 kHz. They are noise, since small stones that ring read as a tin.
+# The owner on the first, a crack with a shell and its pieces: "shield is power energy layer around an enemy so breaking it should not
+# sound like from the nature, make it more spiritual". So nothing cracks and nothing falls. The field is a bent tone that sinks and
+# falters as it loses its hold, its power goes out as one soft breath, and what is left are the ghost of tw.burst.soul and motes of light.
+LETS_GO = [(0, 0), (0.045, -2), (0.07, -13), (0.095, -7), (0.125, -10), (0.15, -20), (0.18, -13), (0.26, -26), (0.38, -60)]
 SHIELD_BREAK = sound(
     "en.shield.break",
-    layer("crack", noise("pink"), above=350, below=[(0, 4500), (0.03, 1500)], attack=0.001, hold=0.004, fall=0.05, gain=1, drive=5),
-    layer("shell", strike(255, hard=0.45, damp=1.2), attack=0.002, hold=0.005, fall=0.12, gain=-2),
-    layer("give", tone([(0, 240), (0.06, 120)]), attack=0.003, hold=0.012, fall=0.15, gain=-2, drive=6),
-    layer("crack2", noise("pink"), at=0.055, above=400, below=2300, attack=0.001, hold=0.003, fall=0.04, gain=-4, drive=3),
-    layer("pieces", grains([(0, 60), (0.05, 150), (0.16, 70), (0.24, 8)], hz=(600, 2400), fall=(0.006, 0.024), spread=14), at=0.06, below=2800,
-          fall=0.5, gain=-6),
-    heard="f", level="few", seconds=0.39, variants=4, air=-19, drive=4, vary=dict(pitch=120, gain=2, time=10, colour=18),
-    listen_for="Does something that held give way, and then fall in pieces? Is it told from tw.burst.splash and from ice?")
+    layer("field", tone([(0, note("A4")), (0.05, note("A4")), (0.2, note("D4")), (0.4, note("D4"))], fm=(1.414, [(0, 2.6), (0.12, 1.2), (0.3, 0.2)])),
+          below=[(0, 3600), (0.3, 1200)], level=LETS_GO, attack=0.02, gain=0),
+    layer("hum", tone([(0, note("D3")), (0.38, note("D3") * 0.94)], "saw"), above=120, below=[(0, 1300), (0.25, 350)], level=LETS_GO, attack=0.02,
+          gain=-5),
+    layer("breath", noise("pink"), around=[(0, 520), (0.06, 1500), (0.35, 480)], q=1.5, level=[(0, -20), (0.055, 0), (0.12, -7), (0.36, -60)],
+          attack=0.01, gain=-6),
+    layer("ghost", tone([(0, note("A5")), (0.12, note("A5")), (0.3, note("F5"))]), at=0.05, attack=0.045, hold=0.04, fall=0.32, gain=-7),
+    layer("ghost2", tone(note("D5"), "triangle"), at=0.035, attack=0.05, hold=0.05, fall=0.32, gain=-6),
+    layer("motes", grains([(0, 40), (0.08, 150), (0.24, 40), (0.3, 0)], hz=(1500, 3600), fall=(0.012, 0.035), spread=14, tonal=0.3, rise=0.004),
+          at=0.05, below=4200, fall=0.6, gain=-15),
+    heard="f", level="few", seconds=0.39, variants=4, air=-16, vary=dict(gain=2.5, time=10, colour=20),
+    listen_for="Is it a layer of power that lets go, and no thing that breaks? Is it of the spirits, beside tw.burst.soul and sp.hex?")
 
 # It rises a fifth in the key, low, and beats quicker as it comes: the warning is in the beat, since a zip upward was called unpleasant.
 CAST_LEVEL = [point for at, high in ((0, -19), (0.12, -15), (0.22, -12), (0.3, -8), (0.36, -5), (0.405, 0))

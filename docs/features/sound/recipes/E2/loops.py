@@ -102,17 +102,56 @@ FALLOUT = sound(
     heard="n", level="loop", loop=7.3, air=-20,
     listen_for="Is it ground that makes one unwell, low and wavering? Does it clash with the music more than a sick thing should?")
 
+def surges(name, seconds, count, low, high, stray=0.3, uneven=0.0, ratio=False):
+    """Points of `count` waves in `seconds`, each up to `stray` longer or shorter than the middle one and reaching up to `uneven` of the
+    way less high (a list says how much less for each wave), that end as they began. Calls of one name move together: a level in dB, or with `ratio` a cutoff in Hz."""
+    chance = rng("surges", name)
+    edges = np.concatenate([[0], np.cumsum(chance.uniform(1 - stray, 1 + stray, count))]) * seconds
+    edges /= edges[-1] / seconds
+    into, back = (np.log, np.exp) if ratio else (float, float)
+    points = []
+    for wave, (here, there) in enumerate(zip(edges, edges[1:])):
+        less, crest = chance.random(), chance.uniform(0.35, 0.5)
+        top = 1 - (uneven[wave] if isinstance(uneven, list) else uneven * less)
+        for i in range(10):
+            way = i / 10
+            risen = way / crest if way < crest else (1 - way) / (1 - crest)
+            points.append((float(here + way * (there - here)), float(back(into(low) + (into(high) - into(low)) * top * (0.5 - 0.5 * np.cos(np.pi * risen))))))
+    return [*points, (float(seconds), float(low))]
+
+
+JAM_SCHEME = "Do your towers struggle under it, as under boss.thunder.rumble? Is there a wave of power in it? Can it stay while the jammer is near?"
+
+# The owner on the first, which stuttered six times a second: "more power weavy sound, keep one jam sound scheme". The same static and
+# buzz, now carried by one long wave after another, each of which opens as it swells and has a weight under it. No
+# space on either jam: its three echoes colour steady noise at fixed bands (310, 493, 583 Hz), which LONE BAND then names.
 JAM = sound(
     "loop.jam",
-    layer("static", noise("pink"), above=220, around=wander(420, 760, (0.1, 0.5)), q=1.3, below=1500, level=flutter("jam", 6, 7, -22, stray=0.8),
-          gain=0),
-    layer("buzz", arc(wander(60, 150, (0.08, 0.5)), hz=(220, 700), fall=(0.004, 0.01), jitter=0.4, spread=8), above=150, below=wander(420, 900, (0.1, 0.6)),
-          level=flutter("jam", 6, 7, -20, stray=0.8), gain=-2, drive=9),
-    layer("grit", grains(wander(40, 190, (0.1, 0.6)), hz=(350, 1200), fall=(0.004, 0.014), spread=12), below=1700, gain=-9),
-    layer("floor", noise("brown"), above=140, below=330, level=wander(-4, 1, (0.3, 1.2)), gain=-13),
-    heard="n", level="loop", loop=6.0, air=-22,
-    standing={"LONE BAND": "chance in 6 s of noise, as no layer has a tone there; plain noise of that length raises it in 7 of 20 draws"},
-    listen_for="Does something get in the towers' way? Beside loop.enemy.aura: is it told at once which of the two is trouble for you?")
+    layer("static", noise("pink"), above=160, below=surges("hold", 6, 5, 330, 1500, stray=0.4, uneven=0.3, ratio=True), level=surges("hold", 6, 5, -15, 0, stray=0.4, uneven=0.3),
+          gain=-2),
+    layer("buzz", arc(wander(48, 80, (0.2, 0.8)), hz=(160, 520), fall=(0.005, 0.014), jitter=0.25, spread=6), above=110,
+          below=surges("hold", 6, 5, 260, 1000, stray=0.4, uneven=0.3, ratio=True), level=surges("hold", 6, 5, -17, 0, stray=0.4, uneven=0.3), gain=0, drive=11),
+    layer("weight", noise("brown"), above=75, below=210, level=surges("hold", 6, 5, -13, 0, stray=0.4, uneven=0.3), gain=-1, drive=5),
+    layer("floor", noise("brown"), above=120, below=300, level=wander(-3, 1, (0.4, 1.4)), gain=-12),
+    heard="n", level="loop", loop=6.0, air=None, listen_for=JAM_SCHEME)
+
+# The growl of boss.thunder.rumble as its render measures: no crack, no note, one octave's hill falling 6 to 10 dB an octave, and slow
+# surges. Here from code, two thirds of an octave higher, and with a little of the first jam's buzz inside. The surges stand level with
+# each other: one that stood out would come round with the loop. The first draws the strongest noise, so its wave is the lower one.
+def power(low):
+    return surges("power", 6, 5, low, 0, stray=0.5, uneven=[0.08, 0, 0, 0, 0])
+
+
+JAM_GROWL = version(sound(
+    "loop.jam",
+    layer("growl", noise({63: -11, 125: -2, 250: 0, 500: -6, 1000: -15, 2000: -26, 4000: -40}), level=power(-22),
+          gain=0, drive=4),
+    layer("surge", grains(wander(9, 26, (0.4, 1.3)), hz=(110, 420), fall=(0.12, 0.45), spread=12, rise=0.03), below=700,
+          level=power(-12), gain=-2, drive=3),
+    layer("roll", noise("brown"), above=70, below=170, level=wander(-14, 2, (0.2, 0.7)), gain=-4),
+    layer("buzz", arc(wander(60, 110, (0.1, 0.6)), hz=(220, 700), fall=(0.004, 0.01), jitter=0.4, spread=8), above=180, below=900,
+          level=power(-18), gain=-9, drive=6),
+    heard="n", level="loop", loop=6.0, air=None, listen_for=JAM_SCHEME), "growl")
 
 BLIND = sound(
     "loop.blind",
@@ -133,14 +172,26 @@ def mouth(name, pitch, *, low=430, high=780, **values):
     return layer(name, tone(held(pitch), "saw"), around=wander(low, high, (0.4, 1.6)), q=1.1, below=1700, **values)
 
 
+# The owner on the first: "too sharp sound, the aura sound is good but put more ezo spirit mend into it". The sharpness lay in the upper
+# partials of the voice, which its mouth lifted at 430 to 780 Hz: the tone is now carried by what has few. What mends comes from
+# loop.zone.heal, its A and C; the spirit is the falling ghost of tw.burst.soul and sp.hex, slowed until it only drifts.
+def drift(name, late, long):
+    """A ghost that comes up on A, sinks to F and is gone, once a loop."""
+    return layer(name, tone([(0, note("A4")), (long * 0.4, note("A4")), (long * 0.75, note("F4")), (long, note("F4"))]), at=late,
+                 level=[(0, -60), (long * 0.25, -4), (long * 0.45, 0), (long * 0.75, -5), (long, -60)], gain=-5)
+
+
 AURA = sound(
     "loop.enemy.aura",
-    mouth("voice", "F3", level=wander(-4, 1, (0.6, 2)), gain=0),
-    layer("chest", tone(held("F3"), "triangle"), level=wander(-3, 1, (0.6, 2)), gain=-3),
-    layer("third", tone(held("D4"), "triangle"), level=wander(-14, 0, (0.7, 2.3)), gain=-8),
-    layer("breath", noise("pink"), around=wander(600, 1000, (0.5, 1.9)), q=0.9, level=wander(-7, 0, (0.5, 1.8)), gain=-13),
-    heard="n", level="loop", loop=7.0, air=-15,
-    listen_for="After en.call: is it the same small beings, humming as they go? Can it stay for a whole wave?")
+    mouth("voice", "F3", low=300, high=430, level=wander(-4, 1, (0.6, 2)), gain=-4) | dict(below=700),
+    layer("chest", tone(held("F3"), "triangle"), level=wander(-3, 1, (0.6, 2)), gain=0),
+    layer("third", tone(held("D4")), level=wander(-14, 0, (0.7, 2.3)), gain=-8),
+    layer("mend", tone(held("A3"), "triangle"), level=wander(-10, 0, (0.8, 2.4)), gain=-8),
+    layer("mend2", tone(held("C4")), level=wander(-10, 0, (0.8, 2.2)), gain=-10),
+    drift("ghost", 0.4, 3.0), drift("ghost2", 3.3, 3.9),
+    layer("breath", noise("pink"), around=wander(420, 760, (0.5, 1.9)), q=2.2, below=1100, level=wander(-9, 0, (0.5, 1.8)), gain=-13),
+    heard="n", level="loop", loop=7.0, air=-13,
+    listen_for="Is the sharpness gone, and is it still the same tone? Beside loop.zone.heal: does a spirit mend here too, but carried and steadier?")
 
 # Two swells of unlike length and height, so that it breathes and does not beat.
 SWELL = [(0, -9), (1.17, 0), (1.8, -1), (2.86, -9), (3.82, -2.5), (4.35, -3), (5.3, -9)]
@@ -164,4 +215,4 @@ HASTE = sound(
     standing={"PULSE": "its row asks for a quick flutter; each beat is up to 55 % longer or shorter than the middle one"},
     listen_for="Is it light and quick, as small wings? Is it told from loop.jam, which is broken too but dull? Does it tire?")
 
-SOUNDS = [AIM, AIM_ENDLESS, FROST, SUNDIAL, ZONE_FROST, FALLOUT, JAM, BLIND, BLIND_HOLLOW, AURA, HEAL, HASTE]
+SOUNDS = [AIM, AIM_ENDLESS, FROST, SUNDIAL, ZONE_FROST, FALLOUT, JAM, JAM_GROWL, BLIND, BLIND_HOLLOW, AURA, HEAL, HASTE]

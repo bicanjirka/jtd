@@ -201,14 +201,14 @@ section 4's by class; a sound heard **n** takes the class of **f**.
 | `tw.shatter` | Ice on an enemy bursts over those around it: brittle and short, the cold of `tw.aerie.hit` | f | one-shot, under 0.4 s | 4 | model | 4 |
 | `tw.scorcher.leap` | The hunting soul's prey died and it leaps to the next: a hollow breath that jumps and lands | f | one-shot, under 0.5 s | 3 | code | 4 |
 | `tw.obelisk.shadow` | The stone's shadow passes over an enemy and strikes it: dark, soft and short | f | one-shot, under 0.3 s | 4 | code | 4 |
-| `tw.obelisk.rune` | A rune carved on an enemy goes off: small, stony and bright | f | one-shot, under 0.3 s | 4 | code | 4 |
+| `tw.obelisk.rune` | A rune carved on an enemy goes off: small, stony and bright; nothing of wood knocked on wood (round 6) | f | one-shot, under 0.3 s | 4 | code | 4 |
 | `tw.obelisk.knell` | The stone rings at noon over everyone in its field: one low stroke in the key, heard every few seconds, so soft | f | one-shot, under 1.2 s | 2 | code | 4 |
 | `tw.obelisk.yesterday` | The stone's day runs backward: a sound of its own that says "back", never another effect played in reverse | r | one-shot, under 1.5 s | 1 | code | 4 |
 | `tw.stopped` | A tower is held: jammed, blinded or iced over. A dull stop the player learns to know, never harsh | n | one-shot, under 0.5 s | 3 | code | 4 |
 | `en.split` | An enemy bursts into smaller ones as it dies: `en.death.small` that scatters | f | one-shot, under 0.3 s | 4 | code | 4 |
 | `en.call` | An enemy calls others onto the path: a short call from the enemies' side | n | one-shot, under 0.6 s | 3 | code | 4 |
 | `en.dodge` | An aimed shot misses an agile enemy: a quick soft whiff | f | one-shot, under 0.2 s | 4 | code | 4 |
-| `en.shield.break` | A shield that held until now gives way: a crack, then small pieces | f | one-shot, under 0.4 s | 4 | code | 4 |
+| `en.shield.break` | A shield that held until now gives way. The shield is a layer of power round an enemy: the power lets go and scatters, and nothing breaks as a thing of nature breaks (round 6) | f | one-shot, under 0.4 s | 4 | code | 4 |
 | `en.cast` | An enemy winds up a cast: a short rising warning | f | one-shot, under 0.6 s | 3 | code | 4 |
 | `sp.longshot.shot` | The Long Shot: `tw.sniper.shot` grown huge, one hit with a long tail | r | one-shot, under 1.5 s | 2 | code | 4 |
 | `sp.stormcloud` | A storm cloud is thrown over the crowd: air gathering, a low crackle inside | r | one-shot, under 1.5 s | 2 | model | 4 |
@@ -240,12 +240,12 @@ two seconds, the shadow's five, the stream's two pulses a second) is not a round
 | `loop.scorcher.frost` | The Scorcher streams cold in place of fire: a cold stream that pulses twice a second, the kin of `tw.scorcher.flame` | while it fires | loop, 4 s, with a start and an end | 1 | code | 5 |
 | `loop.sundial` | The stone's shadow turns round it once in five seconds: slow, low, barely there | while the stone casts it | loop, 5 s | 1 | code | 5 |
 | `loop.zone.fire` | Ground left burning: a small fire crackling | while it burns | loop, 5.6 s | 1 | model | 5 |
-| `loop.zone.tar` | Ground left in tar: thick slow bubbling | while it lies | loop, 7.6 s | 1 | model | 5 |
+| `loop.zone.tar` | Ground left in tar: thick bubbling, slow, a bubble at a time (round 6: slower) | while it lies | loop, 7.6 s | 1 | model | 5 |
 | `loop.zone.frost` | Ground left frozen: a thin icy shimmer | while it lies | loop, 6.3 s | 1 | code | 5 |
 | `loop.zone.fallout` | Ground that drains the spirit of who stands on it: a low sick hum that wavers | while it lies | loop, 7.3 s | 1 | code | 5 |
 | `loop.zone.flare` | A flare burns on the ground and shows what hides: a steady bright hiss | until the wave ends | loop, 5.9 s | 1 | model | 5 |
-| `loop.jam` | Towers near an enemy are jammed: a dull interference the player learns as "my towers are slowed" | while a jammer is near | loop, 6 s | 1 | code | 5 |
-| `loop.enemy.aura` | An enemy carries an aura that helps its side: a soft carried tone, the enemies' side | while it lives | loop, 7 s | 1 | code | 5 |
+| `loop.jam` | Towers near an enemy are jammed: a dull interference the player learns as "my towers are slowed", with the weight of a wave of power; every jamming sound of the game follows one scheme (round 6) | while a jammer is near | loop, 6 s | 1 | code | 5 |
+| `loop.enemy.aura` | An enemy carries an aura that helps its side: a soft carried tone, the enemies' side: nothing sharp in it, and something of a spirit that mends (round 6) | while it lives | loop, 7 s | 1 | code | 5 |
 | `loop.blind` | Ground that blinds the towers on it: a dull veil | until the wave ends | loop, 6.7 s | 1 | code | 5 |
 | `loop.zone.heal` | Ground that heals the enemies on it: a soft warm swell, the enemies' side | while it lies | loop, 5.3 s | 1 | code | 5 |
 | `loop.zone.haste` | Ground that speeds the enemies over it: a light quick flutter | until the wave ends | loop, 4.3 s | 1 | code | 5 |
