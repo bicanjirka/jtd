@@ -17,6 +17,7 @@ sys.path.insert(0, str(SOUND / "recipes"))
 import kernel  # noqa: E402
 import render  # noqa: E402
 import sounds  # noqa: E402
+from E2.towers import MORTAR_BLAST  # noqa: E402
 
 FOUND = SOUND / "audition" / "found"
 PACKAGE = SOUND / "audition" / "set1" / "F1"
@@ -25,16 +26,17 @@ ROUND = 1
 # file, page, licence as stated there, author
 VANCOUVER = ("archive-aporee/Vancouver_Thunder_2013-09-05.mp3", "https://archive.org/details/Vancouver_Thunder_September-5-2013",
              "CC0 1.0 Universal", "Lee Rosevere")
-FINLAND = ("commons/Tonitrus.ogg", "https://commons.wikimedia.org/wiki/File:Tonitrus.ogg",
-           "Public domain, released by its author", "Mysid")
 CANYON = ("nps/romo-Thunderstorm-BlackCanyonTrail.mp3",
           "https://www.nps.gov/romo/learn/photosmultimedia/sounds-ambient-soundscapes.htm",
           "Public domain (National Park Service; credit asked for where appropriate)", "J. Job, National Park Service")
+HOLLOWELL = ("nps/romo-Thunderstorm-HollowellPark.mp3", *CANYON[1:])
 GEM_LAKE = ("nps/romo-Wind-GemLake.mp3", *CANYON[1:])
 PATIO = ("archive-aporee/Portland_rain_stone_patio.flac", "https://archive.org/details/aporee_71321_83209",
-         "Public Domain Mark 1.0, weaker than CC0: replace before anything ships", "jmfosterpdx")
+         "Public Domain Mark 1.0, weaker than CC0", "jmfosterpdx")
 PURSUIT = ("opengameart/determined_pursuit_loop.wav",
            "https://opengameart.org/content/determined-pursuit-epic-orchestra-loop", "CC0", "Emma_MA")
+# A record whose sources are not all CC0 is for the comparison only.
+UNSHIPPED = "LICENCE is not CC0: replace it, or credit it if the owner allows credits, before anything ships"
 
 
 def firework(name):
@@ -43,36 +45,44 @@ def firework(name):
 
 
 def cut(source, start, end, fade_in, fade_out):
-    """Seconds of the source from its start; the fades lie inside the cut."""
+    """Seconds of the source from its start; the fades lie inside the cut and are seconds of the result."""
     return dict(source=source, start=start, end=end, fade_in=fade_in, fade_out=fade_out)
 
 
-# `above` is a high-pass in Hz, 12 dB an octave. A loop is `loop` seconds long and uses `cross` seconds more of its source, which
-# fade out over its first ones.
+# `above` and `below` are cutoffs in Hz, 12 and 24 dB an octave; `middle`: what lies under it is one signal for both sides, 24 dB
+# an octave, and `side` is the gain in dB of what differs between them; `tone`: gain in dB at the centre of each octave;
+# `speed`: the tape run slower, so lower and longer. `debris` lays that layer of the coded sound under each cut, as loud
+# against the cut as it is against the coded sound's other layers. A loop is `loop` seconds long and uses `cross` seconds more
+# of its source, which fade out over its first ones.
 CUES = [
     dict(id="boss.thunder.clap", heard="r", kind="one-shot", level=("peak", -3), channels=1, above=25,
-         cuts=[cut(VANCOUVER, 29.59, 35.5, 0.01, 2.0)],
+         cuts=[cut(VANCOUVER, 29.79, 35.79, 0.005, 2.0)],
          listen_for="The front of the clap and its weight against the other version, on speakers too; whether the roll ends or is "
                     "cut off; and whether anything but thunder is in it, such as rain or a street."),
-    dict(id="amb.thunder.far", heard="r", kind="one-shot", level=("peak", -14), channels=2, above=25,
-         cuts=[cut(FINLAND, 8.5, 28.0, 2.0, 5.0), cut(CANYON, 1579.0, 1596.5, 0.5, 4.0),
-               cut(CANYON, 238.4, 257.8, 0.5, 2.5), cut(CANYON, 514.7, 532.0, 0.4, 4.0)],
-         listen_for="Whether each is far away and rolls off by itself, against the other version; variant 1 starts inside a roll; in "
-                    "variants 2 to 4 a small stream runs underneath, and birds or insects are possible."),
-    dict(id="amb.rain", heard="always", kind="loop", level="ambience", channels=2, above=25, loop=47.0, cross=4.0,
-         cuts=[cut(PATIO, 126.0, None, 0, 0)],
+    dict(id="amb.thunder.far", heard="r", kind="one-shot", level=("peak", -14), channels=2, above=25, below=450, middle=200,
+         cuts=[cut(CANYON, 5.6, 20.6, 0.5, 1.5), cut(HOLLOWELL, 1376.5, 1391.5, 0.5, 2.0),
+               cut(HOLLOWELL, 429.0, 445.0, 0.5, 2.0), cut(HOLLOWELL, 1050.3, 1064.5, 0.5, 2.0)],
+         listen_for="Whether each is far away and rolls off by itself, against the other version; what is left of it on the laptop. "
+                    "A stream (1) and birds (2 to 4) stood above the thunder in the recordings and are filtered away: "
+                    "whether any of them is left."),
+    dict(id="amb.rain", heard="always", kind="loop", level="ambience", channels=2, above=25, middle=200, loop=20.0, cross=4.0,
+         tone={63: 2, 125: -1, 250: -3, 500: -3, 1000: -4.5, 2000: 0, 4000: 2, 8000: -2, 16000: -12},
+         cuts=[cut(PATIO, 17.0, None, 0, 0)],
          listen_for="Rain on stone against the other version: how near the drips from the trees are, whether one of them marks each "
                     "round, and the join."),
-    dict(id="amb.wind", heard="always", kind="loop", level="ambience", channels=2, above=80, loop=53.0, cross=4.0,
-         cuts=[cut(GEM_LAKE, 121.0, None, 0, 0)],
+    dict(id="amb.wind", heard="always", kind="loop", level="ambience", channels=2, above=150, middle=200, side=-5, loop=30.0,
+         cross=4.0, cuts=[cut(GEM_LAKE, 200.0, None, 0, 0)],
          listen_for="How the gusts come and go against the other version: here they are the recording's own. Whether it is wind over "
-                    "bare rock or in trees, any bird or water in it, whether one gust marks each round, and the join."),
-    dict(id="tw.mortar.blast", heard="f", kind="one-shot", level=("L200", -20), channels=1, above=25,
-         # Cannons 3 and 5 are too spiky to reach the level under the ceiling: a bang of the same set stands in.
-         cuts=[cut(firework(name), start, start + 0.88, 0.002, 0.25) for name, start in
-               (("cannon_01", 0.075), ("cannon_02", 0.002), ("cannon_04", 0.012), ("bang_01", 0.008))],
-         listen_for="The weight of the blast against the other version, on speakers too. These are firework shots: no debris "
-                    "falls in them. Check for a whistle or crackle that says firework."),
+                    "bare rock or in trees, any bird or water in it, whether a faint tone near 500 to 650 Hz slides through its "
+                    "first eight seconds, whether one gust marks each round, and the join."),
+    dict(id="tw.mortar.blast", heard="f", kind="one-shot", level=("L200", -20), channels=1, above=25, speed=0.5,
+         tone={63: 6, 125: 3, 250: 0}, debris=MORTAR_BLAST,
+         # The shots of the set with one report each: the others hold a second one or are too spiky for the level.
+         cuts=[cut(firework(name), start, start + 0.6 * 0.5, 0.002, 0.5) for name, start in
+               (("cannon_02", 0.004), ("bang_07", 0.025), ("bang_06", 0.011), ("fw_06", 0.009))],
+         listen_for="The weight of the blast against the other version, on speakers too. A firework's report, slowed to about half "
+                    "its speed, with the coded version's falling stones under it: whether the two are one event, and whether "
+                    "anything says firework."),
     dict(id="mus.ref.boss", heard="reference", kind="loop", level=("I", -18), channels=2, above=None, loop=None,
          cuts=[cut(PURSUIT, 0.0, None, 0, 0)], category="reference",
          listen_for="A finished piece by a person, beside the boss music being written: not a rival and not for the game. How "
@@ -83,9 +93,9 @@ STANDING = {
     ("amb.thunder.far", "LATE"): "a roll that swells out of silence has no moment to be late for",
     ("amb.thunder.far", "LONG"): "its brief asks for 14 to 20 s",
     ("amb.thunder.far", "FAINT"): "thunder is levelled by its peak, not by loudness",
-    ("amb.thunder.far", "BASS ONLY"): "far thunder lies under 120 Hz by the palette; not equalised, so that the owner judges the "
-                                      "recording as it is",
-    ("amb.thunder.far", "DULLER"): "another place and distance than the other three",
+    ("amb.thunder.far", "BASS ONLY"): "far thunder lies under 120 Hz by the palette",
+    ("amb.thunder.far", "SOFTER"): "levelled by its peak, and one crest of it stands higher over the roll",
+    ("amb.rain", "SHORT"): "the sketch length of the coded one; the source is long enough for the final bed",
     ("mus.ref.boss", "CLIPPED"): "flat tops of the author's own file, kept as published",
 }
 
@@ -107,6 +117,7 @@ def make(cue, again):
     takes, over = [], 0.0
     for piece in cue["cuts"]:
         x = looped_cut(cue, piece) if looped else faded_cut(cue, piece)
+        x = with_debris(x, cue["debris"], len(takes)) if "debris" in cue else x
         x = x * kernel.amplitude(target - kernel.level_of(x, measure, looped))
         over = max(over, 20 * np.log10(sounds.true_peak(x, looped)) - kernel.CEILING)
         takes.append(x)
@@ -127,6 +138,11 @@ def make(cue, again):
     if over > 0.05:
         flags.append(explained(f"HELD {over:.1f} dB under its target by the true-peak ceiling", cue))
     sources = [piece["source"] for piece in cue["cuts"]]
+    if not all(source[2].startswith("CC0") for source in sources):
+        flags.append(UNSHIPPED)
+    if "debris" in cue:
+        sources = [(source[0], f"{source[1]} (slowed); its debris is coded: recipes/E2/towers.py",
+                    f"{source[2]}; the debris Apache-2.0", f"{source[3]}; the debris jTD") for source in sources]
     joined = lambda field: "; ".join(dict.fromkeys(source[field] for source in sources))
     render.record(PACKAGE, {
         "id": cue["id"], "package": "F1", "round": ROUND,
@@ -139,27 +155,55 @@ def make(cue, again):
         enter(name, source)
 
 
-def decoded(source, channels, start, seconds):
+def decoded(source, channels, start, seconds, speed=1.0):
     """A stretch of the file at the kernel's rate; two channels fold to one at half their sum."""
     path = FOUND / source[0]
-    held = sounds.soundfile.info(str(path)).channels
-    stretch = ["-ss", str(start), "-t", str(seconds)] if seconds else []
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), *stretch, "-ar", str(kernel.RATE), "-f", "f32le", "-"],
+    info = sounds.soundfile.info(str(path))
+    # After the slowing, so counted in the result's seconds.
+    stretch = ["-ss", str(start / speed), "-t", str(seconds / speed)] if seconds else []
+    slowed = ["-af", f"asetrate={round(info.samplerate * speed)}"] if speed != 1 else []
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), *slowed, *stretch, "-ar", str(kernel.RATE), "-f", "f32le", "-"],
                          capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, np.float32).reshape(-1, held).astype(float)
-    return x.mean(axis=1, keepdims=True) if channels == 1 else np.repeat(x, 2, axis=1) if held == 1 else x
+    x = np.frombuffer(raw, np.float32).reshape(-1, info.channels).astype(float)
+    return x.mean(axis=1, keepdims=True) if channels == 1 else np.repeat(x, 2, axis=1) if info.channels == 1 else x
 
 
 def stretch(cue, piece, seconds=None):
-    """From the piece's start, high-passed; the filter settles on the second before it."""
-    lead = min(1.0, piece["start"])
-    x = decoded(piece["source"], cue["channels"], piece["start"] - lead, seconds and seconds + lead)
+    """From the piece's start, filtered; the filters settle on the second before it."""
+    lead, speed = min(1.0, piece["start"]), cue.get("speed", 1.0)
+    x = decoded(piece["source"], cue["channels"], piece["start"] - lead, seconds and seconds + lead, speed)
     x = kernel.filtered(x, "above", cue["above"], 0.7, False) if cue["above"] else x
-    return x[round(lead * kernel.RATE):].copy()
+    x = steep(x, "below", cue["below"]) if "below" in cue else x
+    if "middle" in cue:
+        side = steep((x[:, :1] - x[:, 1:]) / 2, "above", cue["middle"]) * kernel.amplitude(cue.get("side", 0))
+        x = x.mean(axis=1, keepdims=True) + side * [1, -1]
+    return x[round(lead / speed * kernel.RATE):].copy()
+
+
+def steep(x, kind, cutoff):
+    return kernel.filtered(kernel.filtered(x, kind, cutoff, 0.7, False), kind, cutoff, 0.7, False)
+
+
+def toned(x, gains, wrap):
+    """The gains run straight between the octaves, on a scale of octaves; the phase stays."""
+    n = len(x) if wrap else len(x) + kernel.RATE
+    octaves = np.log2(np.maximum(np.fft.rfftfreq(n, 1 / kernel.RATE), 1))
+    response = kernel.amplitude(np.interp(octaves, np.log2(list(gains)), list(gains.values())))
+    return np.fft.irfft(np.fft.rfft(x, n, axis=0) * response[:, None], n, axis=0)[:len(x)]
+
+
+def with_debris(x, coded, variant):
+    x = np.pad(x, ((0, round(coded["seconds"] * kernel.RATE) - len(x)), (0, 0)))
+    # The drive brings whatever it gets to one peak, so the two would lose their levels against each other.
+    layers, undriven = coded["steps"][0], dict(coded, drive=0)
+    debris, rest = (kernel.mixed(undriven, [part for part in layers if (part["name"] == "debris") == chosen], variant, len(x), False)
+                    for chosen in (True, False))
+    return kernel.closed(x * kernel.loudest(rest) / kernel.loudest(x) + debris, 0.05)
 
 
 def faded_cut(cue, piece):
     x = stretch(cue, piece, piece["end"] - piece["start"])
+    x = toned(x, cue["tone"], False) if "tone" in cue else x
     for seconds, side in ((piece["fade_in"], x), (piece["fade_out"], x[::-1])):
         size = round(seconds * kernel.RATE)
         side[:size] *= (np.sin(np.pi / 2 * np.arange(size) / size) ** 2)[:, None]
@@ -175,7 +219,7 @@ def looped_cut(cue, piece):
     way = (np.pi / 2 * np.arange(cross) / cross)[:, None]
     out = whole[:size].copy()
     out[:cross] = out[:cross] * np.sin(way) + whole[size:] * np.cos(way)
-    return out
+    return toned(out, cue["tone"], True) if "tone" in cue else out
 
 
 def explained(flag, cue):

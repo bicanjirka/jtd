@@ -57,7 +57,7 @@
       "thunder-falls": {
         "label": "The Thunder has fallen, the game stands still", "stems": ["hold"], "enter": "now", "fade_bars": 0.25,
         "silence": ["amb.rain", "amb.thunder.far"],
-        "play": [{"id": "boss.twin.falls"}], "after": {"seconds": 2.5, "go": "thunder-count"}
+        "play": [{"id": "boss.twin.falls"}], "after": {"seconds": 2.4, "go": "thunder-count"}
       },
       "thunder-count": {
         "label": "Ten seconds to bring the Lightning down", "stems": ["hold", "lightning"], "quieter_db": {"lightning": -12},
@@ -67,7 +67,7 @@
       "lightning-falls": {
         "label": "The Lightning has fallen, the game stands still", "stems": ["hold"], "enter": "now", "fade_bars": 0.25,
         "silence": ["amb.rain", "amb.thunder.far"],
-        "play": [{"id": "boss.twin.falls"}], "after": {"seconds": 2.5, "go": "lightning-count"}
+        "play": [{"id": "boss.twin.falls"}], "after": {"seconds": 2.4, "go": "lightning-count"}
       },
       "lightning-count": {
         "label": "Ten seconds to bring the Thunder down", "stems": ["hold", "thunder"], "quieter_db": {"thunder": -12},
@@ -78,7 +78,19 @@
         "label": "Reborn and stronger: both twins stand again", "stems": ["base", "thunder", "lightning", "fury"],
         "enter": "now", "fade_bars": 0.25,
         "silence": ["amb.thunder.far"], "play": [{"id": "boss.reborn"}],
-        "choices": [{"label": "The Thunder falls", "go": "thunder-falls"}, {"label": "The Lightning falls", "go": "lightning-falls"}]
+        "choices": [{"label": "The Thunder falls", "go": "lightning-alone"}, {"label": "The Lightning falls", "go": "thunder-alone"}]
+      },
+      "lightning-alone": {
+        "label": "The Thunder is down for good, the Lightning fights on alone", "stems": ["base", "lightning", "fury"],
+        "enter": "now", "fade_bars": 0.25,
+        "silence": ["amb.thunder.far"],
+        "choices": [{"label": "The other falls too", "go": "over"}]
+      },
+      "thunder-alone": {
+        "label": "The Lightning is down for good, the Thunder fights on alone", "stems": ["base", "thunder", "fury"],
+        "enter": "now", "fade_bars": 0.25,
+        "silence": ["amb.thunder.far"],
+        "choices": [{"label": "The other falls too", "go": "over"}]
       },
       "over": {
         "label": "Both are down, the fight is won", "stems": [], "once": ["end"], "enter": "now", "fade_bars": 0.05,
