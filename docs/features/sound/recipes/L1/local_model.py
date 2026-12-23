@@ -162,6 +162,14 @@ def sparks(name, seed, **more):
 FIRE = loop("loop.zone.fire", CAMPFIRE, 5.6, heard="n", level="loop", cross=0.4, unlined=True, seeds=(4,), tamed=(0.01, 9),
             parts=[bed("second crackle", CAMPFIRE, 5.6, over=0, cross=0.4, seeds=(3,), of="loop.zone.fire", tamed=(0.01, 9), turned=2.8)],
             listen_for="Beside tw.scorcher.flame: is it a small fire on the ground, and not a stream? Does any one crackle come round?")
+
+
+def flames(name, seed, **more):
+    """A low flutter under the crackle. One render of it swells once and nearly goes, so two lie together, each where the other is low."""
+    return bed(name, "TrackType: SFX. A small low fire burns on the ground, a soft breathy flutter of flames without a pause. Close dry "
+               "outdoor recording, gentle, steady.", 5.6, over=-5, cross=0.4, seeds=(seed,), of="loop.zone.fire", tamed=(0.1, 3), **more)
+
+
 FUSE = ("TrackType: SFX. A long fuse burns with a steady fizz, a soft dense sputter of sparks that never stops. Close dry recording, "
         "constant.")
 
@@ -338,16 +346,15 @@ CUES = [
          parts=[sparks("crackle", 1), sparks("second crackle", 3, turned=3.25)],
          listen_for="Beside boss.thunder.rumble: the same storm, and smaller? Is a crackle heard inside the rumble?"),
     FIRE,
-    FIRE | dict(version="flames", parts=FIRE["parts"] + [
-        bed("flames", "TrackType: SFX. A small low fire burns on the ground, a soft breathy flutter of flames without a pause. Close dry "
-            "outdoor recording, gentle, steady.", 5.6, over=-2, cross=0.4, seeds=(2,), of="loop.zone.fire", tamed=(0.1, 3))],
+    FIRE | dict(version="flames", parts=FIRE["parts"] + [flames("flames", 2), flames("more flames", 3, turned=3.0)],
         listen_for="Beside the plain version: a low flutter lies under the same crackle. Is it more of a fire, or too large a one?"),
     loop("loop.zone.tar", TAR, 7.6, heard="n", level="loop", cross=0.4, unlined=True, seeds=(2,), below=1200, tamed=(0.03, 7),
-         parts=[bed("more bubbles", TAR, 7.6, over=-3, cross=0.4, seeds=(1,), of="loop.zone.tar", below=1200, tamed=(0.03, 7),
-                    turned=0.6)],
+         parts=[bed("more bubbles", TAR, 7.6, over=-3, cross=0.4, seeds=(3,), of="loop.zone.tar", below=1200, tamed=(0.03, 7),
+                    turned=2.8)],
          listen_for="Is it something thick that bubbles, and slowly enough? Does it stay in the background?"),
     flare(5000, "Is it a flare that burns, or only a hiss? Under amb.rain: is it told from the rain? Is it ever sharp?"),
-    flare(2500, "Beside the plain version, the same fizz but brighter: which one can stay until the wave ends?", version="darker"),
+    flare(2500, "Beside the plain version, the same fizz with less of its highs: which one can stay until the wave ends? Is this one still bright?",
+          version="darker"),
 ]
 # The reason for a flag left standing, by its name.
 AS_IT_CAME = "the render's own, left in: nothing of this first batch is filtered but what lies under 25 Hz"
@@ -369,6 +376,7 @@ STANDING = {
     ("en.raindrop.death", "HIGHS APART"): "the render's own, left in: they hold 2% of its energy",
     ("ui.build", "HIGHS APART"): "the render's own, left in: a metal blade in stony ground",
     ("en.raindrop.death", "DULLER"): "its prompt asks for a low round drop, so that the four differ",
+    ("loop.zone.tar", "LONE BAND"): "what is left two octaves over its low-pass, 40 dB and more under the whole",
     ("loop.zone.flare", "LONE BAND"): "what the filter leaves of the decoder's lines: the octave they lie in is 40 dB and more under the whole",
 }
 
