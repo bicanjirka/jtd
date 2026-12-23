@@ -1,0 +1,158 @@
+---
+name: jtd-sound
+description: How jTD's sounds and music are made, measured, judged by the owner and shipped - the round from the order to the owner's verdict and ship.py, what a measurement may say, which kind of sound is made which way, the owner's taste in their own words - and how to render what the game would play. Use whenever asked to make, change, measure, compare, judge or ship a sound, an ambience or a piece of music of jTD, to look for a fault in an audio file, or to work on a recipe, a score or the sound catalogue.
+---
+
+# Making the sound of jTD
+
+**No agent can hear.** Never write that a sound is good, fits, is pleasant or resembles anything. Two things may be said of a
+sound: a figure, with the tool that gave it, or the owner's own words, quoted. A measurement can prove a fault; it never
+proves that a sound is good, and "no flags" means only that no known fault was found. What a sound was *meant* to be is
+said as that: "made from", "meant as".
+
+**Nothing sounds from the machine's speakers.** Start no player, and press no play button on the catalogue's page. An agent
+reads numbers and pictures; the owner listens, when they choose to.
+
+Everything lies in `docs/features/sound/`, called `<sound>` here. Read the file the work needs, not all of them:
+
+| File | What it holds |
+|---|---|
+| `first-set.md` | the brief: the place, the palette, the key, levels and formats, and for every sound what it must say |
+| `recipes/README.md` | how a recipe is written, rendered and corrected |
+| `tools/` | `sounds.py` measures, `catalogue.py` builds the page, `ship.py` puts kept sounds into the game |
+| `ledger.md` | where every file comes from, and its licence |
+| `verdicts/*.json` | the owner's ratings, blind comparisons and notes, word for word |
+| `tool-validation.md` | what the measuring catches and what it misses |
+| `../FEATURE-sound.md` | the owner's answers (Q1 to Q21), and what each round kept and changed |
+| `study/cue_sources_rest.md` | the sounds of The Storm Ridge still to make: the moment in the game each one stands for |
+
+Commands are for Git Bash, from the root of the worktree. It is `python`, never `python3`.
+
+## Measuring a sound
+
+This needs Python 3.12 and the network once, nothing else: no model, no soundfont, no ffmpeg. If
+`docs/features/sound/audition/.venv` does not exist, make it; git ignores `audition/`. If it exists, use it and install nothing into it.
+
+```bash
+python -m venv docs/features/sound/audition/.venv
+docs/features/sound/audition/.venv/Scripts/python -m pip install -r docs/features/sound/tools/requirements.txt
+```
+
+Then, with a sound that the game ships as the example:
+
+```bash
+docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/sounds.py stats "src/main/resources/sound/tw.sniper.shot.*.wav" kind=few
+docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/sounds.py readout src/main/resources/sound/tw.sniper.shot.1.wav
+docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/sounds.py sheet "src/main/resources/sound/tw.sniper.shot.*.wav" docs/features/sound/audition/sniper-shot.png kind=few
+```
+
+`stats` prints a line a file, its flags last, `readout` one sound as a table over time, `sheet` a picture of a family.
+`sounds.py --help` explains every figure and flag and what each cannot tell; `sounds.py limits` gives every threshold with its reason.
+`sheet` and `seam` write a picture where they are told; under `audition/` git does not see it.
+
+**Always pass `kind=` for a file in `src/main/resources/sound`.** The tool takes the kind from a `manifest.json` beside the makers'
+files, and a shipped file has none: it would be measured as a sound of unknown kind, without the limits of length and loudness, or as the
+wrong one. The kind follows the sound's row in `first-set.md`, section 5:
+
+| The sound | `kind=` |
+|---|---|
+| plays once; heard **m**, **f**, or **n** and **r** | `frequent`, `few`, `rare` |
+| `ui.*` | `interface` |
+| a loop: `amb.*`, any other | `ambience`, `loop` |
+| music: a stem that loops; one played once (`mus.twins.intro`, `mus.twins.end`) | `music`, `piece` |
+| `<loop>.start`, `<loop>.end` | `any` (faults only; CUT HEAD and CUT TAIL are meant there) |
+
+`amb.thunder.far` plays once in spite of its name and its `.ogg`: `rare`. A flag is a question, not a verdict: `first-set.md` may
+allow what it names. A flag left standing gets its reason, in the recipe. The Ogg encoding can raise SEAM CLICK at a wrap whose source has none.
+
+## Which way a sound is made
+
+- **Natural, realistic sounds: the local model. Game-like ones: code.** Where the first way fails by the owner's ear, the
+  other is tried. **Rain is from code** (Q2).
+- **Music is a score in text**, played by sampled instruments. A free recording is allowed only under CC0, and none has won a comparison yet.
+- When in doubt make both ways for a blind comparison, or two or three versions that differ in one named direction.
+- **A new piece of music starts from the owner's references** (Q14), which go into its brief word for word: "Braid, Ori (and the blind forest +
+  and the will of the whisps), and then psychill and downtempo electronic music", and "i love violoncello." What to take
+  from each was not said: do not claim to know.
+
+## The round
+
+A round runs only in the worktree that has `<sound>/audition/set1/`: the takes and their manifests lie there and in no commit. Without it a
+sound can be measured, and nothing can be shipped.
+
+1. **The order.** For each sound: its id, what it must *say* in one line, how often it is heard, its longest length, how many
+   variants, and by which way. New sounds become rows of `first-set.md`, section 5, which the catalogue reads. Take the
+   moment from the study or the code, and the taste from the verdicts. Say what the sound must tell, not how to build it.
+2. **Make.** Draft until the measuring has no open question, then render the round. Always name the round. A sound the owner
+   may have heard is never replaced: `--again` is only for a round not yet given to them.
+
+   ```bash
+   docs/features/sound/audition/.venv/Scripts/python docs/features/sound/recipes/render.py ui.build             # code: a draft
+   docs/features/sound/audition/.venv/Scripts/python docs/features/sound/recipes/render.py ui.build --round 4   # code: round 4
+   (cd docs/features/sound && audition/.venv/Scripts/python -m recipes.M1.ridge_c2 draft)                       # a score; a number for a round
+   ```
+
+   The model's command is below. Each file gets its line in `ledger.md`: `render.py` and the model's script write theirs, a score's is
+   written by hand.
+3. **Measure.** `stats` over the round's folder, `readout` of what is in doubt, `compare <old> <new>` for a changed sound, one
+   `sheet` a family. In the round's folders the manifest gives the kind.
+4. **A blind judge**: a fresh agent that made none of it. It gets the order, the files, `sounds.py` and the recipes as text, never the
+   makers' opinion, and takes measurements of its own, since in a trial with planted faults the script alone found 10 of 19
+   and an agent with it all 19. It answers for each sound "no fault found", "fix", with the figure and the change, or "for the owner's ear",
+   with the question. It also checks that rival takes are fair: equal loudness, and nothing that names the way. Faults go
+   back to step 2.
+5. **The catalogue.** `docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/catalogue.py` (needs ffmpeg) builds
+   `<sound>/audition/catalogue/site`; exit code 1 means that something is missing or too large. Publish it over the same private page, whose
+   address is at the top of `FEATURE-sound.md`, so that the owner's answers stay. `listen_for` is a question or a
+   comparison, never a claim about the sound.
+6. **The owner's ear.** They rate each sound keep, change or drop, with a note and a gain. Their time is the scarce part: a sitting is fifteen
+   minutes at most. Only their "keep" lets a sound in; silence is not a yes.
+7. **The verdicts.** Read the page's store (the collections `ratings`, `comparisons` and `notes`) into `verdicts/<date>.json`, in the shape of the
+   file there, with the words unchanged. An answer given elsewhere, such as in a popup, goes under `notes` with where it was given.
+8. **Ship.** `docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/ship.py` (needs ffmpeg with libvorbis). It is the only way
+   into `src/main/resources/sound` (ADR 0054): never copy, encode or edit a file there. It ships the newest kept take of
+   each id. What the ratings alone do not say is a row in its `EXCEPTIONS`: a keep given in a popup, one of two kept
+   versions, a keep the owner took back. It refuses rather than guesses; read what it names. An old file it calls a stray is deleted by hand
+   once its take was replaced.
+
+   The owner's gain is not in the file: it is a number of the game's mix. A shipped sound plays only once the game's sound code names it.
+
+## What the owner said, and what followed
+
+All of it is in `verdicts/` and in `FEATURE-sound.md`, "The three rounds, as the owner judged them". What it teaches:
+
+| The owner's words | On | What followed |
+|---|---|---|
+| "does not sound like electricity spark at all" | `sp.thunderstrike` from code: change | made both ways; the model's won blind and was kept |
+| "make sound like a shovel digging into the ground" | `ui.build`: change | the owner names a thing: the next take was meant as that thing, won blind and was kept |
+| "deeper sound"; then "very good sound but it does not evoke hit" | `tw.sniper.shot`: change, twice | **what a sound says comes before how it sounds.** A new shot was made, and kept 4 dB lower |
+| "high pitch zigg sound in it is unpleasant" | `boss.arrive`: change | the snaps and the noise that ran upward went, a few low flashes took their place; kept |
+| "just two tones, shorter" | `ui.tier`: change | exactly that |
+| "different sound per spell, based on the spell lore" | `ui.spell.ready`: **keep** | a keep with a note is an order too: eleven sounds took its place |
+| "only if an enemy is inside" | `tw.obelisk.field`: keep, 16 dB lower | a note on *when* it plays goes to the game's code, not to the recipe |
+| no words | `tw.burst.throw`: drop | made anew, soft and 6 dB under its class; kept |
+| "music is too disturbing during the level play, rain is ok" | a busy wave with music | the level's music steps back in a wave |
+| "some sound layer is too fast, other feels amazing" | the twins' music: keep | one layer was slowed, the rest left alone |
+
+A change alters what the note names and leaves the rest. Most keeps came without a word: do not invent a reason for one.
+
+## What only making new sounds needs
+
+None of it is in git, and none is needed to measure. Each lies under `<sound>/audition/`; if it is there, leave it alone.
+
+- **The soundfont** MuseScore_General 0.2 (MIT) in `soundfonts/MuseScore_General/`, and **FluidSynth** 2.6.4 in `tools/fluidsynth/`: only for
+  scores. Their addresses are in `ledger.md`; the exact paths in `recipes/music/sampler.py`.
+- **The local model**, Stable Audio 3 Small SFX, from <https://huggingface.co/stabilityai/stable-audio-3-small-sfx>, in `models/sa3-small-sfx/`. The download
+  is gated: the owner accepts its licences with their own account, and an agent never does. Its code and the further
+  libraries are named at the top of `recipes/L1/local_model.py`. Its outputs carry a licence term of their own, which the script writes into each record.
+
+**The model runs on the slow cores at low priority, and never beside a join or a timed run.** Without `--round` it takes round 1,
+so always name one; `--round 0` makes a draft:
+
+```bash
+cmd //c "start /b /wait /low /affinity FF000 docs\features\sound\audition\.venv\Scripts\python.exe -I docs\features\sound\recipes\L1\local_model.py ui.sell --round 4"
+```
+
+## How to run the preview
+
+Not there yet: the tool that renders what the game would play, `.claude/skills/jtd-sound/td/SoundPreview`, comes with the game's sound code.
