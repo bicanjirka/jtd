@@ -193,6 +193,19 @@ with the aim must pass there; avoiding it needs either a jump or memory of the s
 - **Approach:** the side it was last turned to, kept on the tower in the domain as a fact the frame reads (an aim's sign
   that changes only past a margin), if the owner finds the moment worth a field.
 
+### Weak neighbours on the sheet of every family
+
+Seen with every polished family on one floor at one scale, and in no package of the polish session:
+
+- the Flare's lit ground is very faint beside the other blasts;
+- sundered, exposed and backlash are hard to tell apart on a Golem at 1x;
+- the Ruby's and the Bloodstone's bodies are dark on a dark floor: under a fifth of what stands over the footing clears
+  the floor.
+
+- **Where:** `FlareArt`; `EffectMarkerLooks` and `SignShapes`; `AerieWorks` and `ScorcherWorks` for the two bodies. `python .claude/skills/jtd-run/families.py <dir>` lays the sheet.
+- **Approach:** each by `jtd-visual-polish`, old beside new; for the two bodies a mid tone under a pale rim, as the
+  Obelisk got.
+
 ### Weak spots of the spells' pips
 
 - Lightfall's pip, ready at 1x, reads as a plus over a line;
@@ -530,6 +543,16 @@ lie over each other at full strength and the rest fainter; judge at 1x in a late
 
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
+
+### A tower's blindness may lapse for a tick as the last enemy dies
+
+On `PreviewBoard`'s stage, when the enemy whose strike blinded the towers was the level's last and died, the towers'
+blindness lapsed for one tick, so the band and the bolts blinked. Not tried in a real level, and the cause is not known:
+a blink only, or a tick in which a blinded tower may act.
+
+- **Where:** `td/tower/TowerHits.java` (`isBlinded`), `ComposedTower.isBlinded` and what ends an enemy's hold on a tower.
+- **Approach:** find it with the Observe traces in a real level first; if a blinded tower can act in that tick it is a
+  rule's fault and gets a test in `GameEngineTest`.
 
 ### Two files are excused a Checkstyle rule
 
