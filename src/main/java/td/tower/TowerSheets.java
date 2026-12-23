@@ -12,7 +12,6 @@ import java.util.function.Supplier;
 final class TowerSheets {
 
     private final TowerInspector inspector;
-    private final AppliedEffects applied;
     private final LiveSheet liveSheet;
     private final NodeWording nodeWords;
     private final TowerStatuses statuses;
@@ -27,8 +26,7 @@ final class TowerSheets {
         Supplier<OwnedMechanics<? extends Mechanic>> mechanics = kind::ownedMechanics;
         SheetRows rows = new SheetRows(base, new AttackRows(base, published.authored(), parts.site()::cellPixels), content);
         TowerStatParts statParts = new TowerStatParts(published, upgrades, context.towers());
-        this.applied = new AppliedEffects(published, upgrades);
-        this.inspector = new TowerInspector(blueprint.type(), published, upgrades, content, this.applied, rows, statParts,
+        this.inspector = new TowerInspector(blueprint.type(), published, upgrades, content, new AppliedEffects(published, upgrades), rows, statParts,
                 experience, accounting, context.waves());
         this.liveSheet = new LiveSheet(published, upgrades, content, rows, statParts);
         this.nodeWords = new NodeWording(holder, context, published, rows, mechanics);
@@ -52,7 +50,7 @@ final class TowerSheets {
      * mechanics in purchase order. Game loop only.
      */
     List<AppliedEffect> applies() {
-        return this.applied.now();
+        return this.inspector.applies();
     }
 
     /** What {@code node} says on any tower of this kind. */

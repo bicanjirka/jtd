@@ -412,6 +412,7 @@ class ScorcherTowerTest {
         tower.earnXp(60);
 
         assertThat(tower.applies()).extracting(AppliedEffect::term).containsExactly(EffectKind.BURN, EffectKind.SINGED);
+        assertThat(tower.inspect().applies()).isEqualTo(tower.applies());
         assertThat(tower.applies().getFirst().sources()).hasSize(1);
         assertThat(tower.inspect().targeting()).isEqualTo("nearest");
     }

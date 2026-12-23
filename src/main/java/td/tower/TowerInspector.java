@@ -33,8 +33,8 @@ final class TowerInspector {
     private final TowerAccounting accounting;
     private final WaveAnnouncer waves;
 
-    private final KeptAnswer<UpgradeState, OwnedSheet> owned = KeptAnswer.byIdentity();
-    private final Function<UpgradeState, OwnedSheet> sheetOf = OwnedSheet::new;
+    private final KeptAnswer<Held, OwnedSheet> owned = KeptAnswer.by(Held::sameAs);
+    private final Function<Held, OwnedSheet> sheetOf = OwnedSheet::new;
     private final Function<TowerStats, List<TermText>> sayAt = this::saidAt;
 
     TowerInspector(TowerFactory.Type type, InspectedStats stats, InspectedUpgrades upgrades,
@@ -79,12 +79,18 @@ final class TowerInspector {
                 .withShop(new ShopTerms(cached.free(), heading.toBuy(), heading.spells()));
     }
 
+    /** Every effect the tower puts on enemies or gives towers, as its sheet lists them. */
+    List<AppliedEffect> applies() {
+        return this.cachedForUpgrades().applies();
+    }
+
     /**
-     * What changes only when an upgrade is bought or what its mechanics say at the stats now, rebuilt only then: stats
+     * What changes only when an upgrade is bought, a tier opens or what its mechanics say at the stats now, rebuilt only then: stats
      * move often, mostly in ways no mechanic's words quote.
      */
     private InspectionCache cachedForUpgrades() {
-        OwnedSheet sheet = this.owned.get(this.upgrades.upgrades(), this.sheetOf);
+        OwnedSheet sheet = this.owned.get(new Held(this.upgrades.upgrades(),
+                this.upgrades.upgradeTree().tiersHeld(this.experience.tierXp())), this.sheetOf);
         return sheet.content.get(sheet.said.get(this.stats.stats(), this.sayAt), sheet.build);
     }
 
@@ -108,8 +114,16 @@ final class TowerInspector {
         return words;
     }
 
+    /** What decides which nodes a tower holds: what it bought, replaced whole at every change, and the tiers it earned. */
+    private record Held(UpgradeState bought, int tiers) {
+
+        private boolean sameAs(Held other) {
+            return this.bought == other.bought && this.tiers == other.tiers;
+        }
+    }
+
     /**
-     * What is kept for one set of owned nodes: what its mechanics said at the stats last seen, and the sheet's parts
+     * What is kept for one set of held nodes: what its mechanics said at the stats last seen, and the sheet's parts
      * that only those words and the nodes change.
      */
     private final class OwnedSheet {
@@ -119,8 +133,8 @@ final class TowerInspector {
         private final KeptAnswer<List<TermText>, InspectionCache> content = KeptAnswer.byEquality();
         private final Function<List<TermText>, InspectionCache> build;
 
-        private OwnedSheet(UpgradeState state) {
-            this.build = _ -> new InspectionCache(TowerInspector.this.upgrades.upgradeTree().lines(state),
+        private OwnedSheet(Held held) {
+            this.build = _ -> new InspectionCache(TowerInspector.this.upgrades.upgradeTree().lines(held.bought()),
                     TowerInspector.this.applied.now(), TowerInspector.this.wordsOfOwned(),
                     TowerInspector.this.applied.free());
         }
