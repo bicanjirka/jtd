@@ -64,6 +64,30 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   players mix them up. Idea only.
 - **A frozen bonus for the Yeti's cold**: the Yeti's Breath hurts a frozen enemy no more, where the Mortar's frost
   ground hurts it three times as hard. Idea only.
+- **Sound for the other five levels** (`docs/features/shipped/FEATURE-sound.md`, Q1): each level's own music, ambience
+  and its boss's fight, as The Storm Ridge has them; what it costs is in `docs/plans/shipped/sound.md`, "What the next
+  change costs". Idea only.
+- **Sound that runs backwards, and music that grows as a boss's health falls** (the request's Q18): both come with The
+  Last Hour. Idea only.
+- **Music in the menu** (Q9): the menu is silent today. Idea only.
+- **A click for every button** (`ui.click`): left out since keys bypass the buttons. Idea only.
+- **A crowd that grows louder instead of being dropped, and a loop that grows with the number of its sources**: today
+  a crowd sound past its limit is dropped and a loop sounds once a kind. Idea only.
+- **A sound for a refused building place**: by the request's Q13 sound is never the only signal, so it needs a sign on
+  the board first. Idea only.
+- **Shots and hits that differ from tower to tower**: the first set treats all towers alike in what a shot and a hit
+  are. Idea only.
+- **A sound for a hit that armour absorbs**: no state holds such a hit; it would take one kept mark in
+  `td.enemy.MobMoments`, written where the hit's reduction is known, and one read in `EnemySoundings`. Idea only.
+- **A sound for a downgrade**: selling back a node is silent. Idea only.
+- **An order for the victory sound and a boss's end**, which can start together: if they clash to the ear, one figure
+  more in `CueRule` ("waits for the end of") and its read in `CueAdmission`. Idea only.
+- **Five sounds of The Storm Ridge wait for a keep** (`docs/features/sound/first-set.md`, round 6 in the catalogue):
+  the Obelisk's rune (`tw.obelisk.rune`, which also needs a tick kept by `RuneStriker`), a shield breaking
+  (`en.shield.break`), a jammed tower's loop (`loop.jam`), an enemy's aura (`loop.enemy.aura`) and tar on the ground
+  (`loop.zone.tar`). Each needs its keep, then `ship.py`, a value in `Cue`, a row in `CueRules` and its read.
+- **Where:** `RenderPulse.run` and `td.sound.listen`, `SoundDesk.next`, `SampleLoader`, `PerformanceHarness`, the
+- **Approach:** first the tools: the scene timed apart from the frame, and a stored base for the preview's figures.
 
 ## The board's look
 
@@ -609,12 +633,34 @@ pointer.
 - **Approach:** call `SpellInput.focusLost` whenever the frame loses the focus to another component of its window, from
   one focus listener on the frame, so every control that takes the focus is covered.
 
+### Sound's performance and its own metrics
+
+Sound was built whole first, by the owner's word, and nothing of it was tuned. The harness's rows "Frame build" and
+"Frame alloc" cover the scene with the frame, so what the scene alone costs is not known, and the preview's figures
+(a block's time, the buffer's delay, late blocks) have no stored base.
+
+- **Where:** `RenderPulse.run` and `td.sound.listen`, `SoundDesk.next`, `SampleLoader`, `PerformanceHarness`, the
+  preview (`.claude/skills/jtd-sound`).
+- **Approach:** first the tools: the scene timed apart from the frame, and a stored base for the preview's figures.
+  Then measure what a scene costs in time and bytes on a full board, a block's time under load, the delay of the
+  buffer, the decoding and the memory; set limits from what is measured, and tune only what breaks one.
+
+### A Static discharge and a Soulbrand burst are not heard as such
+
+Heard is only the stone, jump or bolt before them: a spirit flies home from every stone, so nothing the game keeps
+tells a discharge or a brand's burst from a stone that landed.
+
+- **Where:** `BurstPassive.discharge`, `BurstPassive.burstSoul`, `BurstSoundings`.
+- **Approach:** keep a mark for each by `MomentMemory` (place, tick, which passive), hand it out through `BurstScene`,
+  and list it as `tw.burst.arc` or `tw.burst.soul`; draw it too, or it is heard and not seen.
+
 ### Two files are excused a Checkstyle rule
 
 **Where:** `checkstyle-debts.xml`. No line may be added. The delegates' findings are in
 `docs/plans/shipped/quality/reports/`.
 **Approach:** accepted, not to be paid: `td.TowerDefense` (`fanOut` 46) is the composition root of the window and
-what is left is wiring; `td.ui.render.DrawHeight` (`fanOut` 98) has one exhaustive switch over every draw record as
+what is left is wiring, in 577 of the 600 lines a file may have: a feature that wires anything more plans the cut
+first, and the header's wiring is the block that can leave as a class of its own; `td.ui.render.DrawHeight` (`fanOut` 98) has one exhaustive switch over every draw record as
 its job. Their lines stay as the record of the exception; do not add to either.
 
 ### Three tower painters each keep a being's art id their own way

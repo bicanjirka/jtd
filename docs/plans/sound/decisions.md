@@ -45,7 +45,7 @@ The numbers follow the order in which the records are written; the last on `main
   engine needs nothing from sound. *The `HitFeed` itself*: it has one consumer, and is off while the numbers are.
   *Comparing in the builder*: a third thing kept from frame to frame, on the wrong thread. *Building the scene on the EDT*:
   it would read live state, and a slow window skips frames.
-- Consequences: 48 of the first 56 sounds need no change to the game, and 39 of the 46 that follow: two of those need a new kept tick, and five get their
+- Consequences: 48 of the first 56 sounds need no change to the game, and of the 41 kept of the 46 that follow, the ten casts are read from one mark of a player's cast, one needs a new kept tick, and five get their
   mark kept past a wave's end (Q21). Sound and picture read the same
   stamps. The price: a second walk over the board each pulse; happenings closer than a pulse merge; the player's acts are heard up to
   17 ms later than an event would be; whatever is to be heard must leave a stamp, which costs a little in every headless play too.

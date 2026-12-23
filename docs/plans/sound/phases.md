@@ -100,60 +100,7 @@ output, the model-made files are left out and the owner is asked. The two texts 
 - **Proved by:** `RenderPulseTest`: a play with the pulse ends as one without, and each of the six signals is listed as its moment comes. The harness is not run here; its rows cover the scene from now on and are read
   after phase 6 (`../sound.md`, "Performance").
 
-**The import map**, whole; each block comes with its package:
-
-```xml
-<!-- At the top: sound is heard at the edge, and nothing below the edge knows it. -->
-<disallow pkg="javax.sound"/>
-<disallow pkg="de.jarnbjo"/>
-<disallow pkg="td.sound"/>
-
-<!-- What the game sounds like: described from the world, then played. The game never knows it is heard. -->
-<subpackage name="sound">
-    <subpackage name="scene">
-        <allow pkg="td.sound.scene"/>
-        <allow pkg="td.board"/>
-        <allow pkg="td.util"/>
-        <disallow pkg="td"/>
-    </subpackage>
-    <subpackage name="listen">
-        <allow pkg="td.sound.listen"/>
-        <allow pkg="td.sound.scene"/>
-        <disallow pkg="td.sound"/>
-        <disallow pkg="td.dev"/>
-        <disallow pkg="td.save"/>
-    </subpackage>
-    <subpackage name="mix">
-        <allow pkg="td.sound.mix"/>
-        <allow pkg="td.sound.scene"/>
-        <allow pkg="td.board"/>
-        <allow pkg="td.util"/>
-        <disallow pkg="td"/>
-    </subpackage>
-    <subpackage name="play">
-        <allow pkg="javax.sound"/>
-        <allow pkg="de.jarnbjo"/>
-        <allow pkg="td.sound.play"/>
-        <allow pkg="td.sound.mix"/>
-        <allow pkg="td.sound.scene"/>
-        <allow pkg="td.util"/>
-        <disallow pkg="td"/>
-    </subpackage>
-</subpackage>
-
-<!-- Among the files of td. LoopDriver leaves the row it shares today and keeps its td.level. -->
-<file name="LoopDriver">
-    <allow pkg="td.level"/>
-    <allow pkg="td.sound.scene"/>
-</file>
-<file name="RenderPulse">
-    <allow pkg="td.sound.listen"/>
-    <allow pkg="td.sound.scene"/>
-</file>
-<file name="GameSound">
-    <allow pkg="td.sound"/>
-</file>
-```
+**The import map** is `checkstyle-imports.xml`, where each block came with its package. As built it is stricter than first written here: `javax.sound` is allowed to the one file `LineOutput`, and `GameSound` gets `td.sound.mix`, `td.sound.play` and `td.sound.scene`, not `td.sound` whole.
 
 `TowerDefense` and `PerformanceHarness` get no line: they name no type of `td.sound`. `RenderPulse` runs on the game loop and gets the two packages it
 needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none either: its rows and switches take plain values.
@@ -218,7 +165,7 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 ## Phase 6: towers, enemies, ambience
 
 - **After it:** every tower's shot and hit, deaths, leaks, a Gale's gust, thunderstrikes, Lightfall; rain, wind and far thunder.
-- **Makes** (13 types, 770 lines): in `td/sound/listen` `PlaceSoundings`, `TowerSoundings`, `SniperSoundings`, `BurstSoundings`, `MortarSoundings`, `ScorcherSoundings`, `AerieSoundings`, `ObeliskSoundings`, `BeaconSoundings`,
+- **Makes** (13 types, 770 lines): in `td/sound/listen` `PlaceSoundings`, `TowerSoundings`, `SniperSoundings`, `BurstSoundings`, `MortarSoundings`, `ScorcherSoundings`, `AerieSoundings`, `ObeliskSoundings`, `BeaconSoundings` (gone in phase 11, when every spell's cast got one read),
   `EnemySoundings`, `EnemyVoices`, `GroundAmbience`; `td/tower/aerie/MissileHit.java`.
 - **Edits:** `SoundSceneBuilder`, `td/enemy/WalkReach.java` (`hasEntered()`, a default query beside `entryOrdinal()`), `TODO.md` (the corpse the frame build draws of a body that never entered), `td/tower/MomentMemory.java` (its Javadoc: a mark is kept for the presentation, not for the picture alone), `SoundingList` (the readers' shared helper: the crowd's window and the pulse's tick, with its test); `td/tower/burst/BurstBlasts.java`, `td/tower/burst/BurstLightning.java` (their Javadoc says today that `endFight()` replaces the
   fight state whole: what landed is no fight state, ADR 0021 and 0027), `td/tower/aerie/AerieImpact.java`, `td/tower/aerie/AerieTower.java`, `td/tower/obelisk/ObeliskTower.java`, `td/tower/CLAUDE.md`;
@@ -274,14 +221,24 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 
 ## Phase 11: the rest of the level
 
-- **After it:** the 46 further sounds of `scene.md`, and the five marks that outlast a wave's end (Q21).
-- **Makes:** about 390 lines: 46 values, 46 rows, the reads. No type is planned; a reader of its own for zones and auras may be made if the code asks for one. Scene scripts where a real play does not reach a sound.
-- **Edits:** `Cue`, `CueRules`, the readers; the preview's `PlayScripts` (plays with the upgrades in question); `td/tower/obelisk/RuneStriker.java`, `td/tower/obelisk/ObeliskTower.java`, `td/tower/obelisk/ShadowCaster.java`,
-  `td/tower/aerie/AerieTower.java`, `td/tower/aerie/AerieIce.java`, `td/tower/burst/BurstHexes.java`, `td/tower/ShatterBurst.java`, `td/tower/scorcher/ScorcherIce.java`.
-- **Needs:** 5, 7, 8, 10, and **the owner's keep for each sound**: a value enters `Cue` only with its files, through `ship.py`. It may be several commits, one a round of sounds. The three doubts of `scene.md` are
-  settled in the code first.
-- **Proved by:** as phase 6, with towers that bought the upgrades in question, or by a scene script where a real play cannot reach the sound. Every one of the 46 is in some preview's list at least once. A film of a
-  wave's last moment for each of the five marks. The harness is read in phase 12.
+Built in wave 5, as three packages (the Sniper, the Burst, the Scorcher and the enemies; the Aerie, the Obelisk, the Mortar, the ground and a
+stopped tower; a player's cast kept once). What each sound reads is in [`scene.md`](scene.md), "The rest The Storm Ridge can play".
+
+- **After it:** 41 of the 46 further sounds of `scene.md`, each kept by the owner and shipped; the five marks that outlast a wave's end (Q21);
+  a spell cast on its wave's last tick is heard. Five sounds wait for the owner's keep and have no value, row or read.
+- **Made:** 41 values in `Cue`, 41 rows in `CueRules`, the reads; in `td/sound/listen` `ZoneSoundings` and `ShatterSoundings`;
+  `td/tower/CastMark.java`. `BeaconSoundings` went. In the preview eight scene scripts (`UpgradesAtWork`, `EaglesAtTheExit`,
+  `EaglesAtSuperFast`, `SpellsOfTheStones`, `StoppedTowers`, `StoppedAtSuperFast`, `SpellsAsTheWaveEnds`, `SpellsAsTheWaveEndsAtSuperFast`)
+  and the towers they play (`PlayedUpgrades`, `PlayedTowers`, `PlayedStops`).
+- **Edited:** the readers, `SoundingList`, `SpellCues`, `EnemyVoices`, `SoundSceneBuilder`; the preview's `PlayScripts`; 36 files of the game,
+  listed in [`../sound.md`](../sound.md), "Every existing file that changes"; `docs/ARCHITECTURE.md` (how a bar is spent); `TODO.md`.
+  `td/tower/obelisk/RuneStriker.java` is unchanged: its sound is not kept.
+- **Needed:** 5, 7, 8, 10, and the owner's keep for each sound: a value entered `Cue` only with its files, through `ship.py`.
+- **Proved by:** every one of the 41 is in some preview's list at least once (checked at the join over `UpgradesAtWork`, `EaglesAtTheExit`,
+  `SpellsOfTheStones`, `StoppedTowers`, `SpellsAsTheWaveEnds` and a play of rounds 10 and 11). All eleven spells cast on a wave's last tick
+  are listed once, at normal speed and at super fast. A film of a wave's last moment for each of the five marks, looked at by its builder.
+  Tests: no sounding of any cue from a hidden heir; the ground's loops; the kept marks of the Aerie, the Obelisk, the Burst and the
+  Scorcher's ice; a Lightfall, a Menhir, a Storm Cloud and an Effigy leave their bar empty. The harness is read in phase 12.
 
 ## Phase 12: wrap-up
 

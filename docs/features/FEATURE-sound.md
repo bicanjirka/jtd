@@ -1,8 +1,8 @@
 # Feature Request: Sound
 
-> **Status: researched; the owner has heard all three rounds, kept every sound of the first set and answered every question. The plan was reviewed, cured and verified. Nothing is built.**
-> The game itself is unchanged. This request says what is wanted, what is true today and what is decided. How it
-> would be built is in the plan proposal, [`docs/plans/sound.md`](../plans/sound.md).
+> **Status: built on the branch `sound`.** The owner has heard the rounds in the catalogue, kept every sound of the first set and 41 of the 46 that follow, and answered every question.
+> This request says what was wanted, what was true before and what was decided; its figures are those of the day it was written. How it
+> was built, and the figures as built, are in the plan, [`docs/plans/sound.md`](../plans/sound.md). Nobody has yet heard a whole level in the running game: that is the owner's last listening.
 
 ## Where we are
 
@@ -14,7 +14,7 @@
 - ✅ **All 56 sounds of the first set are kept**, and with them the music of the level and of the twins.
 - **In the first pilot every tower has a shooting sound and a hitting sound**, all treated alike, as the owner asks. The table is under
   "What the player hears".
-- **The kept audio is not in git yet.** It lies in one ignored folder of one working copy; the plan's first step commits it.
+- **The kept audio is in git** (`src/main/resources/sound`, 244 files, 21 MiB), put there by `ship.py` alone. Every take, kept or not, still lies in one ignored folder of one working copy.
 - **What sound costs the codebase**, by the plan's count and estimate (`docs/plans/sound.md`, "Counts and sizes"):
 
   | | The first 56 sounds | All 102 that are built for The Storm Ridge |
@@ -26,8 +26,7 @@
 
   An earlier estimate said 46 types and 2,300 lines. It was made from a rough size a type; this one adds up each type.
 - **The three largest unknowns:** how the sounds work together in the running game, since they were heard only in the catalogue; the
-  delay from a click to the ear, which is unmeasured; and the design itself, which is unbuilt. Only a decoder, a mixer, the
-  machine's audio line and one recipe were tried in Java, and only on Windows.
+  delay from a click to the ear, which is unmeasured; and the design itself, which was unbuilt when this was written: it is built now, and tried on Windows alone.
 
 Mark: ✅ settled. A path that starts with `study/` or `reports/`, or a bare name such as `sound-map.md`, is under
 `docs/features/sound/`. "The report" is `reports/Game sound design for jTD.md`.
@@ -104,7 +103,7 @@ And then: "every release means every missile leaving the tower, not the ability"
 - eleven sounds for a spell that is ready, one for each spell that can be cast on The Storm Ridge (Q16 names them);
 - six for the towers' shots and hits: three throws of the Burst, and the hits of the Stormcaller, the Hexer and the Sniper.
 
-**Still to make:** the level's other 46 sounds; and the ambience at full length, since the rain is a loop of 20 seconds and the
+**Made since:** 41 of the level's other 46 sounds; five wait for the owner's keep (`tw.obelisk.rune`, `en.shield.break`, `loop.jam`, `loop.enemy.aura`, `loop.zone.tar`). **Still to make:** the ambience at full length, since the rain is a loop of 20 seconds and the
 wind one of 30, where the brief asks for 45 to 90. The brief also asks for boss loops of a minute and more, and the twins' are 32 seconds.
 The level's music has its full length, 128 seconds.
 
@@ -426,9 +425,9 @@ rule for the first pilot make it **102, thirteen more**:
 
 - The Aerie's launch, its Release, and the sounds `tw.burst.arc` and `tw.burst.soul` are among the 90 too.
 - **The first set is 56 of them:** the brief's first 41, less the click and plus the Nuke; ten more for the ready spells; two throws; the hits of
-  the Sniper, the Stormcaller and the Hexer. **46 more** follow, mostly upgrades, spells and common enemies. Two of the 46 need a small
-  change to the game, about 12 lines together: the Aerie's Release and the Obelisk's rune. Five more get about 12 lines so that a wave's last one is
-  drawn and heard (Q21). 39 need none (`study/cue_sources_rest.md`).
+  the Sniper, the Stormcaller and the Hexer. **46 more** follow, mostly upgrades, spells and common enemies. 41 of them are made, kept and heard in the game; five wait for the owner's keep. As built, one needs a new kept tick (the Aerie's Release),
+  five get their mark kept so that a wave's last one is drawn and heard (Q21), and the ten spells' casts are read from one mark of a
+  player's cast (`docs/plans/sound/scene.md`, "The rest The Storm Ridge can play").
 - **The eleven spells** are those the player casts from a tower: Long Shot (Sniper), Storm Cloud and Effigy (Burst), Air Strike (Mortar), Soul
   Hunt, Dragon's Flight and Whiteout (Scorcher), Eagles and Ice Shockwave (Aerie), Menhir (Obelisk), Lightfall (Beacon). The Storm Ridge
   gives no spell of its own. Only The Rift does, the Tether (renamed Morale on `main` since) and the Breach; their ready sounds come with that level.

@@ -30,8 +30,9 @@ flowchart TD
     b --> r[RoundSoundings: clock, lives, outcome, refused casts]
     b --> p[PlaceSoundings: the ground's ambience]
     b --> t[TowerSoundings: hands each tower on]
+    b --> z[ZoneSoundings: the ground, a loop a kind]
     t --> k[a reader per tower kind]
-    b --> a[TowerActSoundings: built, bought, tier, sold, ready]
+    b --> a[TowerActSoundings: built, bought, tier, sold, ready, a spell cast, stopped]
     b --> e[EnemySoundings: one look at each enemy]
     b --> w[TwinsFightReader: at every pulse, and lists nothing while no twin is shown]
     b --> s[SituationReader]
@@ -44,7 +45,7 @@ flowchart TD
     s --> scene
 ```
 
-The builder asks them in this order: round, towers, tower acts, enemies, twins, situation. The order is part of the scene's list and so of the
+The builder asks them in this order: round, place, towers, zones, tower acts, enemies, twins, situation. The order is part of the scene's list and so of the
 preview's bytes; no rule of the mixer leans on it.
 
 **What the world does not hold** comes in `PulseSight(int game, int time, double speed, RoundSight round)`, with
@@ -60,7 +61,7 @@ preview's bytes; no rule of the mixer leans on it.
 |---|---|---|---|---|
 | `GroundAmbience` | `GroundMotif` | the loops; the loops that stop while the board's black opens the ground; the scattered cue; the archetypes whose being listed silences that cue | `RAIN`: `amb.wind`; `amb.rain`; `amb.thunder.far`; `THUNDER` and `LIGHTNING` | no ambience |
 | `EnemyVoices` | `BodyArchetype` | how it sounds as it dies: a cue or nothing; the family of `lastAbilityCast()` that sounds, and its cue | `RAINCLOUD`: `en.raincloud.burst`; `RAINDROP`: `en.raindrop.death`; `GALE`: `en.gale.gust` for `SHOVE`, its death by rank; `THUNDER`, `LIGHTNING`: silent here | its death by rank: `ELITE` and above `en.death.big`, below it `en.death.small` |
-| `SpellCues` | a spell's `Term` | its ready cue | the eleven below | ready in silence |
+| `SpellCues` | a spell's `Term` | its ready cue and its cast cue | the eleven below | ready and cast in silence |
 
 **What `listen` obeys**, as the frame builders do: no lambda, stream, `forEach` or `Optional.map`; an `Optional` read with `isPresent()` and `get()`; no
 field that outlives a pulse; only accessors that the frame build may read on the game loop.
@@ -151,7 +152,7 @@ The owner's rule: "the first pilot will be same for all towers, shooting sound, 
 
 | Id | Reads, through `TowerVisitor` | Number | Listed | Tier | Change |
 |---|---|---|---|---|---|
-| `tw.sniper.shot` | the newest `firedAt()` in `bulletsInFlight()`, and in `recentShots()` (a `ShotTrace`: its `bullet().firedAt()`) those with an empty `hop()`; both without shots whose `shot().cast()` is true (`bullet().shot().cast()` on a trace), which are a Snap or a Long Shot and sound as such | that tick | 20 ticks | crowd, few | as is |
+| `tw.sniper.shot` | the newest `firedAt()` in `bulletsInFlight()`, and in `recentShots()` (a `ShotTrace`: its `bullet().firedAt()`) those with an empty `hop()`; both without bullets whose `shot().rounds()` hold the Snap Shot's or the Long Shot's term: the first is `tw.sniper.snap`, the second is heard as the cast it is ("The rest", below) | that tick | 20 ticks | crowd, few | as is |
 | `tw.sniper.hit` | the newest of `recentShots()` with an empty `hop()`, `struck()` true and `bullet().shot().cast()` false | its `landedAt()` | 20 ticks | crowd, few | as is |
 | `tw.burst.throw`, `.stormcaller`, `.hexer`: three cues | the last of `scene().stonesInFlight()`; `fork()` picks the cue | its `flight().firedAt()` | while the stone flies, 20 ticks at most | crowd, many | as is |
 | `tw.burst.splash` | the last of `scene().recentBlasts()` | its `tick()` | 20 ticks | crowd, many | `BurstBlasts.endFight` keeps the blasts |
@@ -160,12 +161,12 @@ The owner's rule: "the first pilot will be same for all towers, shooting sound, 
 | `tw.mortar.launch` | `scene().ticksSinceFired(T, 20)` | the shot's tick | 20 ticks | crowd, few | as is |
 | `tw.mortar.nuke` | the last of `scene().getBlastMarks()` whose `look()` is `NUKE` | `startedAtTick()` | while the mark is kept, 60 ticks | announcement: rare, and heard at super fast. The map has it as crowd. It silences everything else for 0.2 s (`mix.md`) | as is |
 | `tw.mortar.blast` | the last of the same marks with another look | `startedAtTick()` | 20 ticks | crowd, few | as is |
-| `tw.scorcher.flame` | `isStreaming()` | - | while | loop | as is: the loop's end sound plays when the entry is gone, so a wave's end needs no stamp |
+| `tw.scorcher.flame` | `isStreaming()`, of a fuel that does not pulse cold (one that does is `loop.scorcher.frost`) | - | while | loop | as is: the loop's end sound plays when the entry is gone, so a wave's end needs no stamp |
 | `tw.aerie.launch` | a new `ticksSinceLaunched(T, 20)`, as the Mortar's `ticksSinceFired` | the tick the last missile left | 20 ticks | crowd, many | `AerieTower.act` keeps the tick where it launches and where it calls `release` |
 | `tw.aerie.hit` | the last of a new `recentHits()` | its tick | 20 ticks | crowd, many | `AerieImpact.land` keeps a `MissileHit`; its caller `Guide.land` is given the tick and passes it on |
 | `tw.obelisk.field` | a new `holdsAnyone()` | - | while | loop | an accessor over `fight.inside` |
 | `sp.thunderstrike` | the last of `scene().recentBolts()` with kind `THUNDERSTRIKE` | its `tick()` | while the bolt is kept, 60 ticks | announcement | `BurstLightning.endFight` keeps the bolts |
-| `sp.lightfall` | `lightfall().thrown()`, once `T` has reached its `landedAt()` | `landedAt()` | while it stands | own act: the player casts it (`BeaconSpellCaster`), as the other ten spells | as is |
+| `sp.lightfall` | the tower's `lastPlayerCast(T)`, as every spell the player casts ("The rest", below) | the mark's tick | while the mark is kept | own act | the cast's one mark, in `AbilityBars` |
 
 - The source of every row is the tower's cell; the reader is that of its kind. The place is the tower's own, and the mark's for a blast, a hit or a bolt.
 - **The Aerie's launch is heard for every missile that leaves.** The owner: "every release means every missile leaving the tower, not the ability".
@@ -189,7 +190,7 @@ The owner's rule: "the first pilot will be same for all towers, shooting sound, 
   hidden enemies too. It is empty when nobody is in reach, when the stone is frozen and when the wave ends, so `holdsAnyone()` needs no rule of
   its own.
 - **A missile's hit that a dodge turned away keeps no mark**, as `land` returns first.
-- Lost for good, and accepted: a Lightfall thrown on a wave's last tick, and the bullets still in the air then.
+- Lost for good, and accepted: the bullets still in the air on a wave's last tick. A spell cast on that tick is heard: its mark is no fight state.
 - `MomentMemory` keeps a mark for 60 ticks: three seconds at normal, 0.18 s or about 11 pulses at super fast.
 
 ### Enemies
@@ -241,33 +242,47 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 
 ## The rest The Storm Ridge can play: 46 more
 
-Q16. None of them is made yet: each gets its value in `Cue`, its row and its read once the owner has kept it. What each reads, how long it stands and what tells one from the next is in
-[`cue_sources_rest.md`](../../features/sound/study/cue_sources_rest.md), with file and line; this table adds the tier.
+Q16. **41 of them are kept, shipped and listed** (phase 11). Five wait for the owner's keep, made again in round 6, and have no value, row or
+read: `tw.obelisk.rune`, `en.shield.break`, `loop.jam`, `loop.enemy.aura`, `loop.zone.tar`. What each was to read is in
+[`cue_sources_rest.md`](../../features/sound/study/cue_sources_rest.md), written before the code; where the code reads otherwise, this section holds.
 
 | Tier | Ids |
 |---|---|
 | Own act (the player's spells) | `sp.longshot.shot`, `sp.stormcloud`, `sp.effigy`, `sp.airstrike`, `sp.soulhunt`, `sp.dragonflight`, `sp.whiteout`, `sp.eagles`, `sp.iceshockwave`, `sp.menhir` |
-| Announcement | `tw.stopped`, one entry a tower while it is jammed, blinded or frozen |
-| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.aerie.release`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.shadow`, `tw.obelisk.rune`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.shield.break`, `en.cast` |
-| Loop | `sp.longshot.aim`, `loop.stormcloud`, `loop.scorcher.frost`, `loop.sundial`, `loop.zone.fire`, `loop.zone.tar`, `loop.zone.frost`, `loop.zone.fallout`, `loop.zone.flare`, `loop.jam`, `loop.enemy.aura`, `loop.blind`, `loop.zone.heal`, `loop.zone.haste` |
+| Announcement | `tw.stopped` |
+| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.aerie.release`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.shadow`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.cast`; not kept yet: `tw.obelisk.rune`, `en.shield.break` |
+| Loop | `sp.longshot.aim`, `loop.stormcloud`, `loop.scorcher.frost`, `loop.sundial`, `loop.zone.fire`, `loop.zone.frost`, `loop.zone.fallout`, `loop.zone.flare`, `loop.blind`, `loop.zone.heal`, `loop.zone.haste`; not kept yet: `loop.zone.tar`, `loop.jam`, `loop.enemy.aura` |
 
-- **Two need a change**, about 12 lines: `tw.obelisk.rune` a kept tick in `ObeliskTower`, told by `RuneStriker`, 8 lines; `tw.aerie.release` a tick of its own,
-  kept in `AerieTower.act` where it calls `release`, 4 lines. `ticksSinceStirred` does not serve, since it also counts spells and the Alarm.
-- **Two cues of the first set get more moments**, by default: `tw.burst.arc` also reads `recentBolts()` of the kinds `ARC` and `CLOUD` and the
-  sparks of a discharge, `tw.burst.soul` the souls in `wispsInFlight()`. The number is then the newest tick of them all. No further change to the game.
-- **Rows of the first set change with them:** `tw.scorcher.flame` skips the fuel `YETIS_BREATH`, which is
-  `loop.scorcher.frost`; `boss.thunder.rumble` and `loop.jam` divide the jammers by archetype.
-- **Five more marks are kept past a wave's end** (Q21), about 12 lines more: those of `tw.burst.doombite`, `tw.burst.backlash`,
-  `tw.shatter`, `tw.obelisk.shadow` and `tw.obelisk.knell`. The study names their classes.
-- **A reader of its own for zones and auras** may be made in phase 11, if the code asks for one: no reader of the first set walks the zones.
-- `tw.stopped` can flicker at the edge of an aura. Its least gap answers that.
+- **A player's cast is kept once, and heard from there.** `AbilityBars.payForPlayerCast` is the one place a player's spell is paid for: it
+  spends the charge and keeps a `CastMark` (the spell's `Term`, where the board first shows the cast, the tick) by `MomentMemory`. `Tower`
+  hands it out (`lastPlayerCast`), and `TowerActSoundings` lists it once, by the cast cue of the spell's row in `SpellCues`. The ten own acts
+  above and the first set's `sp.lightfall` are read so; a Long Shot pays, and so sounds, as its shot fires. The bars are not renewed by a
+  wave, so **a cast on its wave's last tick is heard**. Reading a cast from what the spell made (a cloud, a hold, a plane, a stone) was
+  built first and failed three reviews: the wave's end drops what was made before any pulse sees it.
+- **What a spell does later is read in its kind's reader:** the aim's and the cloud's loops, `tw.scorcher.leap`, `sp.whiteout.roar`,
+  `sp.menhir.end`. `sp.hex` and `sp.shockwave` are casts the tower makes in its own turn, read from the Burst's own last cast and its bolts.
+- **One kept tick more in the game:** `tw.aerie.release`, kept in `AerieTower.act` where it calls `release` (`ticksSinceReleased`).
+  `ticksSinceStirred` does not serve, since it also counts spells and the Alarm. `tw.obelisk.rune` would need a tick told by `RuneStriker`,
+  about 8 lines: not built while the sound is not kept.
+- **Five more marks are kept past a wave's end** (Q21): those of `tw.burst.doombite` and `tw.burst.backlash` (`BurstHexes`), `tw.shatter`
+  (`ShatterBurst`, with `AerieIce` and `ScorcherIce`), `tw.obelisk.shadow` (`ShadowCaster`) and `tw.obelisk.knell` (`ObeliskTower`, whose
+  `ticksSinceKnell` answers an `OptionalInt`). Each is forgotten by `MomentMemory`'s time; the board draws each by a shorter length of its own.
+- **`tw.burst.arc` also reads the bolts of the kinds `ARC` and `CLOUD`.** A Static discharge and a Soulbrand burst are not heard as such:
+  a spirit flies home from every stone, so nothing the game keeps tells them from a stone (`TODO.md`).
+- **`tw.shatter`** is listed by `ShatterSoundings`, which the Aerie's and the Scorcher's reader ask with their tower's marks.
+- **The ground has a reader, `ZoneSoundings`:** a row a kind; one entry a kind while a zone of it `isBurning()`, at the mean place of those
+  zones, from `SoundSource.game()`. Ground is listed from the tick it is laid, up to 6 ticks before the board draws it in place of its
+  blast: accepted, since the blast shows where it lies.
+- **`tw.stopped`:** one entry a tower while it is frozen, or, while a wave is out, jammed or blinded: a field that fades after a wave's end
+  hinders its towers once more, which is no news. An aura's edge can flicker it; the tier's gap and its one voice answer that.
+- **`tw.obelisk.yesterday`** sounds once for each day that runs backward, numbered by the tick the day began (`SunClock.ticksIntoDay` over
+  `WaveClock.tickOfWave`). That an enemy was set back is not told: it would need one more mark, and the day is what the board shows.
+- **`loop.sundial`** stands while a wave is out and the stone casts a shadow, through a freeze too: between waves the shadow fades from the board.
+- **The enemies' four** are rows of `EnemyVoices`, whose every voice casts as most do unless its row says otherwise: `en.call` for a summon
+  cast in life, `en.split` for one its death sets off, `en.cast` while it winds a cast up (no number: two wind-ups with no tick between
+  sound once), and `en.dodge`. The twins cast in silence here, the Gale has only its gust, the Raincloud's burst tells what its death
+  sets off. All four stand behind `EnemySoundings.isShown`.
+- `tw.sniper.ricochet` sounds where the hop lands.
 - An own act of this table is a cast that a tick has already landed: a pause cannot delay it further.
 
-| Doubt, from the study | What is not known |
-|---|---|
-| `tw.obelisk.yesterday` | the state says that the day runs backward, not that anyone was set back. The second needs one more mark, about 4 lines |
-| `tw.burst.soul`, if it is to sound at a brand's burst | a burst that hurts nobody leaves nothing to read; whether it is drawn was not checked |
-| `loop.sundial` | whether the drawn shadow turns between waves, and so whether it should sound then |
-
-Each is settled in phase 11, before its cue gets a row. **A cue with no stamp anywhere** gets one more kept mark by
-`MomentMemory`, in the class that makes it happen, never a call to sound.
+**A cue with no stamp anywhere** gets one more kept mark by `MomentMemory`, in the class that makes it happen, never a call to sound.

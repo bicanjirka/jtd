@@ -1,12 +1,12 @@
 # Plan: Sound
 
-> **Proposal, nothing is built.** Implements [`docs/features/FEATURE-sound.md`](../features/FEATURE-sound.md) (the
-> request). Branch `sound`, written from reading the code on 2026-12-23, cured after an independent review of the same
-> day and brought in step with a verification after it. No build, test or game was run for it. No agent can hear, so nothing here says that any sound is good.
+> **Built on the branch `sound`.** Implements [`docs/features/FEATURE-sound.md`](../features/FEATURE-sound.md) (the
+> request). Written from reading the code on 2026-12-23, cured after an independent review of the same day, and brought in step with
+> the code as each phase was built: where a figure or a name was planned and came out otherwise, both stand. No agent can hear, so nothing here says that any sound is good.
 
-**Progress:** none. The owner has heard rounds 1 to 3, kept all 56 sounds of the first set and answered every question.
-The owner picked placement A for the sliders ("The header's seam"). One thing still waits for the owner: the sounds of
-the rest of the level, which phase 11 needs once they are made and kept.
+**Progress:** phases 1 to 12 are built. The owner kept all 56 sounds of the first set and 41 of the 46 that follow, and picked
+placement A for the sliders ("The header's seam"). Still the owner's: five sounds that wait for a keep (`TODO.md`, "Feature ideas"),
+and the last listening, checks 2 to 6 of "Final verification".
 
 Marks: ✅ settled, ❔ open, ⭐ the recommended option. "Q3" is a question of the request. **Every type name here is new
 unless a path of today's code stands beside it.** A number marked *start* is a first value to tune by ear. Every figure is
@@ -139,6 +139,7 @@ sequenceDiagram
 | `CLAUDE.md`: live checks only at the end of the feature | the owner listens between phases ("The owner's acceptance"). No agent runs the live game inside a phase; one `jtd-run` pass comes at the very end | how it sounds is what no test can assert, and unheard code must not pile up |
 | `docs/DESIGN.md` §11: bad built-in content fails at start and never in play | a file that is there but fails to decode later, on the loader's thread, is logged once and its cue is silent | decoding every file before the window opens would take about 8 to 11 s of one core (estimated, below) |
 | `docs/DESIGN.md` §9: no parameter without a second user | the figure `hush` in a cue's rule row has one user, the Nuke | the other way names the Nuke in the mixer's code |
+| the same | three more figures of a cue's rule have one user each: `ownGap` and `takeByNumber` (the bond's count) and `neverRestored` (a wave's start) | the same reason: the other way names a cue in the mixer's code |
 | the same | `Fight` and its parts come from one boss | they are a first shape, and the plan says so ("What the next change costs") |
 | `GameLoop.stop()` joins without bound | the sound thread's stop, at the program's exit, waits 200 ms at most | nothing reads its state afterwards, and an exit must not hang on an audio driver |
 | `CLAUDE.md`: "a tick or frame build slower than the base gets a fix" | for this feature a slower tick or frame build is reported as a figure; only a broken absolute limit gets a fix. The rule's text stays | the owner's word, quoted under "Performance" |
@@ -169,8 +170,8 @@ flowchart TD
 | `td.sound.mix` | what is heard of a scene: policy, music, arithmetic | `sound.scene`, `board`, `util` |
 | `td.sound.play` | the machine: thread, outputs, files, decoder | `sound.mix`, `sound.scene`, `util` |
 
-**82 types as built by wave 4's join**, measured in files: `td.sound.scene` 11 (312 lines), `listen` 21 (1,191), `mix` 29 (3,007), `play` 9
-(1,032), in today's packages 12 with `util/SeedScrambler` (1,224): 6,766 lines, and 13 new test files of 2,452 lines. The tables below keep the
+**84 types as built by wave 5's join**, measured in files: `td.sound.scene` 11 (354 lines), `listen` 22 (1,493), `mix` 29 (3,049), `play` 9
+(1,032), in today's packages 13 with `util/SeedScrambler` and `tower/CastMark` (1,238): 7,166 lines. At wave 4's join it was 82 types and 6,766 lines, with 13 new test files of 2,452 lines. The tables below keep the
 figure each type was planned by, corrected where a review changed the type. "Lines" are estimated one type at a time, with the trial's sizes as the measure (its mixer took 278 lines) and
 today's frame builders beside them (29 to 576 lines). "Ph." is the phase that makes the type.
 
@@ -183,7 +184,7 @@ All immutable, made on the game loop, read by the sound thread.
 | `SoundScene` | record | `int game`, `Situation situation`, `List<Sounding> soundings`, `boolean silent`. Factory `silent(int game)`: nothing sounds, the menu's scene too, and only what it makes says `silent`: a game's scene is never taken for it by what it holds (Fable review 1) | 35 | 1 |
 | `Sounding` | record | `Cue cue`, `SoundSource source`, `OptionalLong number`, `OptionalDouble across`. Factories `happened(cue, source, number)` and `stands(cue, source)`; `at(double across)` places it | 60 | 1 |
 | `SoundSource` | sealed interface | whose sound it is: `Enemy(long id)`, `TowerCell(int x, int y)`, `Slot(String key)`, and `game()` for what has no owner | 40 | 1 |
-| `Cue` | enum | each sound's id and its `CueKind`: the first set's 56 values at once, 46 more in phase 11 | 110 | 1 |
+| `Cue` | enum | each sound's id and its `CueKind`: the first set's 56 values at once, 41 more in phase 11 as their sounds were kept (97 as built, 144 lines) | 110 | 1 |
 | `CueKind` | enum | `ONCE`, `LOOP`, `SCATTERED` | 15 | 1 |
 | `Situation` | record | `GroundMotif place`, `WaveStage wave`, `Optional<Fight> fight`, `boolean standstill`, `double speed`, `Ending ending`. Factory `at(place)` and `withX` copies; `menu()` is the place `GroundMotif.NONE`. **`isPaused()`** is true at the speed 0, as `TickSpeed` has it: the menu and a lost game are paused too, and an ending wins over it | 75 | 1 |
 | `WaveStage` | enum | `BUILDING`, `RUNNING` | 10 | 1 |
@@ -207,17 +208,19 @@ builders are, so they keep nothing between pulses. The tables are built once by 
 | `SoundSceneBuilder` | class | `build(PulseSight, BoardMood)`: asks each reader in a fixed order and returns the finished scene | 90 | 1 |
 | `PulseSight` | record | `int game`, `int time`, `double speed`, `RoundSight round` | 20 | 1 |
 | `RoundSight` | record | what only the engine knows: `Ending ending`, `OptionalInt decidedAt`, `int bonusesPaid` | 20 | 1 |
-| `SoundingList` | class | what this pulse has heard so far, **one entry for a cue and source, the newest**: a reader adds every mark it finds. Turns "ticks since" into the tick itself, a pixel into `across`; from phase 6 it holds the crowd's window and the pulse's tick for every reader | 80 | 1, 6 |
+| `SoundingList` | class | what this pulse has heard so far, **one entry for a cue and source, the newest**: a reader adds every mark it finds. Turns "ticks since" into the tick itself, a pixel into `across`; from phase 6 it holds the crowd's window and the pulse's tick for every reader; from phase 11 `addKept` and `addStanding` are the one way a reader adds an entry with a place (109 lines as built) | 80 | 1, 6, 11 |
 | `RoundSoundings` | class | waves, bonus, last life, outcome; refused casts (phase 7) | 110 | 1 |
 | `PlaceSoundings` | class | what the place sounds like: the rows of `GroundAmbience` for the level's ground, with the board's mood and who is in the wave | 50 | 6 |
 | `SituationReader` | class | the `Situation` | 60 | 1 |
-| `TowerSoundings` | class, `TowerVisitor<Void>` | **only hands each tower to the reader of its kind**, as `td/ui/tower/TowerEffectFrameBuilder.java` does | 90 | 6 |
-| `SniperSoundings`, `BurstSoundings`, `MortarSoundings`, `ScorcherSoundings`, `AerieSoundings`, `ObeliskSoundings`, `BeaconSoundings` | 7 classes | one tower kind's shots, hits, loops and spells | 70, 85, 60, 40, 50, 40, 40 | 6 |
-| `EnemySoundings` | class | deaths, leaks, casts; one look at each enemy | 110 | 6 |
-| `EnemyVoices` | table | `BodyArchetype` → its death cue, its cast cue; without a row, by rank | 70 | 6 |
+| `TowerSoundings` | class, `TowerVisitor<Void>` | **only hands each tower to the reader of its kind**, as `td/ui/tower/TowerEffectFrameBuilder.java` does; makes the one `ShatterSoundings` that both readers of an ice tower ask | 90 | 6 |
+| `SniperSoundings`, `BurstSoundings`, `MortarSoundings`, `ScorcherSoundings`, `AerieSoundings`, `ObeliskSoundings` | 6 classes | one tower kind's shots, hits, loops and what its spells do after their cast. The Beacon has none since phase 11: all it sounds is its spell's cast, which is read as every cast is (as built: 61, 111, 37, 64, 37, 64 lines) | 70, 85, 60, 40, 50, 40 | 6 |
+| `ShatterSoundings` | class | `tw.shatter` from a tower's shatter marks, for both towers that shatter ice (24 lines) | - | 11 |
+| `ZoneSoundings` | class, with its table | the ground: a zone's kind → its loop; one entry a kind while a zone of it burns, at the mean of their places (59 lines) | - | 11 |
+| `EnemySoundings` | class | deaths, leaks, casts, dodges; one look at each enemy | 110 | 6 |
+| `EnemyVoices` | table | `BodyArchetype` → its death cue and how it casts (`CastVoice`: in life, in death, at the wind-up); without a row, its death by rank and its casts as most cast (104 lines as built) | 70 | 6 |
 | `GroundAmbience` | table | `GroundMotif` → its loops and its scattered cue | 50 | 6 |
-| `TowerActSoundings` | class | what every kind shares: built, bought, tier, sold, spell ready | 110 | 7 |
-| `SpellCues` | table | a spell's `Term` → its ready cue | 55 | 7 |
+| `TowerActSoundings` | class | what every kind shares: built, bought, tier, sold, spell ready; from phase 11 a spell cast by the player (`Tower.lastPlayerCast`) and a tower stopped | 110 | 7, 11 |
+| `SpellCues` | table | a spell's `Term` → its ready cue and, from phase 11, its cast cue | 55 | 7, 11 |
 | `TwinsFightReader` | class | the twins' cues and their `Fight`; takes the enemies and the standstill, not the world | 215 | 10 |
 
 ### `td.sound.mix`: 29 types, 2,730 lines
@@ -353,7 +356,7 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
 | `util/RandomSource` | its scramble moves to the new `util/SeedScrambler`, which the mix uses too; bit for bit the same | | ±10 | 4 |
 | `ui/hud/ChoiceButton`, `ui/hud/DevShortcuts` | lose their copies of the key binding to the new `ui/control/KeyBinder` | | ±32 | 8 |
 
-- **No `GameHost` method, no new listener, no change to `GameEngine`, `AerieFactory`, `Main` or `LevelPlay`.** `EconomyListener.paymentRefused`,
+- **No `GameHost` method, no new listener, no change to `GameEngine`, `Main` or `LevelPlay`.** (`AerieFactory` gets one argument in phase 11: it hands the bars to the Aerie's caster.) `EconomyListener.paymentRefused`,
   which `TowerDefense` already hears, passes the refusal on.
 - **The deciding tick** goes into `LevelResult`, whose figures are "as of the tick that decided it": `LevelResults.of` is given that
   tick today. `RoundState` was the other place; it is copied on every change of a round, so it would carry the tick through
@@ -362,8 +365,21 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
 - **The Burst's change is seen as well:** the last blast and bolt of a wave are drawn, as the Mortar's already are. The owner wants it
   (Q21). No rule of ADR 0021 is touched, since nothing in the game reads a kept moment (ADR 0027). The line on fight state in
   `td/tower/CLAUDE.md` gets the exception.
-- **The rest of the level (phase 11)** adds six files and about 24 lines: `RuneStriker`, and for the five marks of Q21 `BurstHexes`,
-  `ShatterBurst`, `AerieIce`, `ScorcherIce`, `ShadowCaster`; `ObeliskTower` and `AerieTower` once more. In all 39 files, about 285 lines.
+- **The rest of the level (phase 11)** changed 36 files of the game's Java (+213, -122, measured at wave 5's join), added one type to it,
+  `tower/CastMark`, and one sentence to `docs/ARCHITECTURE.md`. The plan had six files and about 24 lines; the rest came of three things the code asked for:
+  - **The five marks of Q21:** `tower/ShatterBurst`, `aerie/AerieIce`, `scorcher/ScorcherIce` (shatters); `burst/BurstHexes` (bites and
+    strikes; Javadoc in `BurstScene`, `BurstBlasts`, `BurstLightning`); `obelisk/ShadowCaster`; `obelisk/ObeliskTower` (the knell, whose
+    `ticksSinceKnell` answers an `OptionalInt`: `ui/tower/ObeliskEffectFrameBuilder` and `ObeliskPoses` read it so). `scorcher/LingeringFire`: words.
+  - **One kept tick:** `aerie/AerieTower` (the release). `RuneStriker` is unchanged, since `tw.obelisk.rune` is not kept.
+  - **One place for a figure two readers worked out:** `obelisk/SunClock.ticksIntoDay` (the day's start; `ShadowCaster` uses it too) and
+    `wave/WaveClock.tickOfWave` (`WaveAnnouncer` passes it on).
+  - **A player's cast kept once** (`sound/scene.md`, "The rest"): `tower/AbilityBars.payForPlayerCast`, which spends the charge and keeps a
+    `CastMark`; `SpellHolder.lastPlayerCast` and `ComposedTower` hand it out; `ability/AbilityCharge` (Javadoc). Every payer calls it
+    where it called `spend()`: `aerie/AerieSpellCaster` (made in `AerieFactory`), `beacon/BeaconLightfall`, `burst/BurstSpellCaster`
+    (made in `BurstTower`; `BurstClouds.formAt` answers where the cloud hangs), `mortar/MortarSpellCaster` (made in `MortarParts`;
+    `AirStrike.fly` answers where the plane comes in), `obelisk/Menhir`, `scorcher/ScorcherSpellCaster` (`ScorcherTower`'s constructor
+    takes the parts, to hand the bars on), `sniper/SniperSpells` (made in `SniperTower`). `scorcher/LooseMark`: one Javadoc line.
+    The charge is spent at the same point of the same cast as before; four tests hold that a cast is not free.
 
 **How many other types a class may know (at most 30):**
 
@@ -372,9 +388,9 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
 | `PerformanceHarness` | 29 | learns `RenderPulse`: 30, full. It names no type of `td.sound`, since it calls `.frame()` on what `run` returns |
 | `PanelHeader` | 30, full | stays at 30: the new button comes in the list of `HudButton`s it already loops over ("The header's seam") |
 | `AerieTower` | 28 | learns `MissileHit`: 29 |
-| `TowerSoundings` | new | about 20: the visitor's types, seven readers |
+| `TowerSoundings` | new | about 20: the visitor's types, six readers and `ShatterSoundings` |
 | `BurstSoundings`, the widest reader | new | about 16 |
-| `TowerDefense` | 44, a listed debt | learns `RenderPulse` and `GameSound`. The debt list does not grow |
+| `TowerDefense` | 44, a listed debt; 46 as built, in 577 of 600 lines | learns `RenderPulse` and `GameSound`. The debt list does not grow |
 
 ### The header's seam
 
@@ -490,7 +506,7 @@ Simulated on the design, as `docs/DESIGN.md` §1 asks.
 | **A number tuned by ear** | the cue's row in `CueRules`, or its tier's |
 | **A new cue** for something that already leaves a stamp | a value in `Cue`, a row in `CueRules`, one read in its reader, the files |
 | **A new cue** for something that leaves none | the same, and one mark kept by `MomentMemory` in the class that makes it happen |
-| **A new tower** | its method in `TowerSoundings` (the compiler asks for it) and its reader; its cues. Building, selling, upgrades and tiers sound without a change. A spell of its own: a row in `SpellCues` |
+| **A new tower** | its method in `TowerSoundings` (the compiler asks for it) and its reader; its cues. Building, selling, upgrades and tiers sound without a change. A spell of its own: a row in `SpellCues`, with its ready cue and its cast cue, and a caster that pays through `AbilityBars.payForPlayerCast` |
 | **A new enemy** | nothing: its death sounds by its rank. For a voice of its own, a row in `EnemyVoices` |
 | **A second level's own sound** | a row in `GroundAmbience`, a row in `MusicSets`, its cues, the files. If it shares another level's ground, it shares that music too: `MusicSets` is keyed by the ground's motif. The memory is looked at again ("Settled after the cure") |
 | **A second boss with music** | a reader beside `TwinsFightReader` and one line each in `SoundSceneBuilder` and `SituationReader`; a `MusicSet` in the row of its ground in `MusicSets`, with `withIntro` and a clock of its own. On a ground of its own `Fight` needs no field, since the place picks the set; `MusicDirector` needs no row for a fight of the same stages. More than two fighters with a voice each need new `FightVoice` values (phase 10's review). **More where the boss needs more:** The Last Hour's reversal and its steps by health change the player and the mixer, about 60 lines for the reversal (estimated) |
@@ -504,12 +520,12 @@ One place for each figure; other documents cite this table.
 
 | What | The first set, 56 sounds | All that is built for The Storm Ridge, 102 | How known |
 |---|---|---|---|
-| New types | 78 | 82 as built by wave 4's join, and one more if phase 11 needs a reader for zones and auras | counted in files |
-| New Java | 5,835 lines | about 6,225 estimated; 6,766 measured at wave 4's join, before phase 11 | estimated, a type at a time: scene 415, listen 1,440, mix 2,290, play 905, in today's packages 785. The rest adds 46 values, 46 rows and about 300 lines of reads |
+| New types | 78 | 84 as built by wave 5's join (82 at wave 4's): phase 11 made `ZoneSoundings`, `ShatterSoundings` and the game's `CastMark`, and `BeaconSoundings` went | counted in files |
+| New Java | 5,835 lines | about 6,225 estimated; 6,766 measured at wave 4's join, 7,166 at wave 5's | estimated, a type at a time: scene 415, listen 1,440, mix 2,290, play 905, in today's packages 785. Phase 11 added 41 values, 41 rows and about 300 lines of reads |
 | Existing files changed | 42, about 440 lines | 48, about 465 lines | files counted, lines estimated |
 | of them the game's rules code | 9 files in `td.tower`, about 185 lines (an Aerie's caster rewritten to cure a race the scene build met), `enemy/WalkReach`, 5, and `LevelResult`, 12 | 15 files in `td.tower`, about 210, and the same 17 | the same |
 | New tests | 11 classes, about 1,400 lines | the same | estimated, below |
-| Tools | `ship.py` 220 lines; the preview about 1,090: 580 in phase 2, then the mode `line` 40 (phase 3), a play's acts 30 (phase 7) and eleven more scene scripts of about 40 each (five in phase 4, two in 9, four in 10) | the same, and about 40 for each script phase 11 needs | estimated. The 580: `SoundPreview` 170, `SceneScripts` 40, `PlayScripts` 170, `WavOutput` 80, three scripts 120 |
+| Tools | `ship.py` 220 lines; the preview about 1,090: 580 in phase 2, then the mode `line` 40 (phase 3), a play's acts 30 (phase 7) and eleven more scene scripts of about 40 each (five in phase 4, two in 9, four in 10) | the same, and 411 lines in phase 11: eight scripts and three files of towers they play | estimated. The 580: `SoundPreview` 170, `SceneScripts` 40, `PlayScripts` 170, `WavOutput` 80, three scripts 120 |
 | Audio in the repository | **15.2 MiB in 152 files** | 25 to 27 MiB; budget 40 | first measured, second estimated, below |
 | Decoded in memory | **80 MB** | 126 to 149 MB; looked at again past 200 | first counted from the files' lengths, second estimated |
 | Decoding, one core at low priority | 8 to 11 s | 17 to 22 s | estimated from the trial's 40 to 51 times real time |
@@ -787,7 +803,7 @@ pitch, effects never.
 | **Q10** a warning, once, at one life | a row less |
 | **Q13** sound is never the only signal | nothing here |
 | **Q17** on at the first start, volumes at 70 (*start*), once phase 8 is in | one default |
-| `tw.burst.arc` and `tw.burst.soul` sound in phase 11 also at the lightning's jumps and at a branded enemy's burst, as the sound map has it | sounds of their own there, or silence |
+| `tw.burst.arc` sounds from phase 11 also at the lightning's jumps and the cloud's bolts. A Static discharge and a branded enemy's burst are not heard as such (`TODO.md`) | sounds of their own there, or silence |
 
 ## Settled after the cure
 
