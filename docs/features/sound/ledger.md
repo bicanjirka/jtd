@@ -1,7 +1,7 @@
 # Where every sound comes from
 
-A line for each file, or group of files, of the audition and of the tools that made it. Recordings from outside: CC0 only, until the owner
-decides on credits; instruments and tools as `first-set.md` section 1 allows; code written here. Paths are under `audition/`; recipes are under this folder. Append only.
+A line for each file, or group of files, of the audition and of the tools that made it. Recordings from outside: CC0 only, and none that asks for a credit
+ships (the owner, Dec 23, 2026); a model's outputs ship with a notice beside the audio; instruments and tools as `first-set.md` section 1 allows; code written here. Paths are under `audition/`; recipes are under this folder. Append only.
 
 | File | Source | Licence | Author |
 |---|---|---|---|

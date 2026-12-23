@@ -54,7 +54,7 @@ The brief's 41, less `ui.click` (left out, see "Not in it") and with `tw.mortar.
 | Id | Reads | Source | Number | Listed | Tier | Change |
 |---|---|---|---|---|---|---|
 | `amb.rain` ● | `ground().motif() == RAIN`, and the pulse's `mood().groundOpened()` false | 0 | 0 | while | loop | as is |
-| `amb.wind` ● | the same motif, washed or not | 0 | 0 | while | loop | as is; wind exists in sound only (Q11) |
+| `amb.wind` ● | the same motif, washed or not | 0 | 0 | while | loop | as is; wind exists in sound only (Q11 allows it) |
 | `amb.thunder.far` | the same motif, and no twin alive or in the round | 0 | 0 | while | scattered | as is; when it falls is the mixer's (`mix.md`) |
 | `sig.wave.start` | `waves().clock()`: `out()` | 0 | `started()` | while the wave is out | announcement | as is |
 | `sig.wave.clear` | `clock()`: not `out()`, `endTick() > 0`, `Ending.NONE` | 0 | `started()` | until the next wave | announcement | as is |
@@ -141,7 +141,7 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 
 ## The rest The Storm Ridge can play: 48 more
 
-Q16's ⭐. What each reads, how long it stands and what tells one from the next is in
+Q16. What each reads, how long it stands and what tells one from the next is in
 [`cue_sources_rest.md`](../../features/sound/study/cue_sources_rest.md), with file and line; this table adds the tier.
 
 | Tier | Ids |
@@ -155,6 +155,8 @@ Q16's ⭐. What each reads, how long it stands and what tells one from the next 
   `ObeliskTower`, told by `RuneStriker`.
 - **Rows of the first set change with them:** `tw.scorcher.flame` skips the fuel `YETIS_BREATH`, which is
   `loop.scorcher.frost`; `boss.thunder.rumble` and `loop.jam` divide the jammers by archetype.
+- **Five more marks are kept past a wave's end** (Q21), about 12 lines more: those of `tw.burst.doombite`, `tw.burst.backlash`,
+  `tw.shatter`, `tw.obelisk.shadow` and `tw.obelisk.knell`. The study names their classes.
 - `tw.stopped` can flicker at the edge of an aura. Its least gap answers that.
 - An own act of this table is a cast that a tick has already landed: a pause cannot delay it further.
 

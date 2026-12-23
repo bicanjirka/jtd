@@ -1,16 +1,16 @@
 # Sound plan: the phases
 
 Part of [`../sound.md`](../sound.md). Each phase is one commit with `mvn verify` green and the game playable. "Check" is
-how it is proven by someone who cannot hear. "Waits for" names only an answer that changes code; one that changes a row of
-a table is taken as its ⭐ and changed later. Before phase 1, on unchanged code: `td.PerformanceHarness --store`.
+how it is proven by someone who cannot hear. Every question of the request is answered,
+so "Waits for" names only what is still to come from the owner. Before phase 1, on unchanged code: `td.PerformanceHarness --store`.
 
 ## Phase 0: mock the controls
 
-- **Scope:** two layouts at real size, as pictures, for Q4. No code. **A ⭐** a "Sound" button beside the two view switches, which
+- **Scope:** two layouts at real size, as pictures, of a mute and two volumes (Q4). No code. **A ⭐** a "Sound" button beside the two view switches, which
   opens a small panel with a mute and two sliders. **B** a mute and two small steppers in the header itself, whose buttons
   already fill the width.
 - **Files:** `docs/plans/sound/controls-a.png`, `controls-b.png`.
-- **Check:** the owner picks. **Waits for:** nothing.
+- **Check:** the owner picks, which phase 6 needs. **Waits for:** nothing.
 
 ## Phase 1: the scene
 
@@ -128,13 +128,14 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 - **Scope:** every cue of the first set that sounds once and is neither a twin's nor an own act; gaps, caps, waiting and ducking.
 - **Files, new:** `listen/TowerSoundings`, `listen/EnemySoundings`, `mix/CueAdmission`, `tower/aerie/MissileHit`.
 - **Files, changed:** `CueRules`, `Cue`, `RoundSoundings`, `SoundLog` (the reasons); `BurstBlasts`, `BurstLightning`, `AerieImpact`, `AerieFactory`, `AerieTower`;
-  `.gitattributes`; ADR 0055.
+  `.gitattributes`; ADR 0055; `resources/sound/NOTICES.txt` (new) and the `README`'s paragraph on who made the sound, since the first files the
+  local model made are committed here.
 - **Tests:** `CueAdmissionTest`; in `SoundSceneBuilderTest` what always stands, and the enemy that has not entered.
 - **Check:** the preview of a late wave at normal, fast and super fast. In the cue list no crowd cue is nearer to its last than its gap,
   none of the "many" plays at super fast, and after every leak a `sig.life.lost` starts within its gap at each speed. A Snap Shot
   and a Long Shot give no `tw.sniper.shot`. `sounds.py` on the WAV: peak at most -1 dB. A `PreviewBoard` film of a wave's last
   blast, for the picture that changes. The harness with no flag.
-- **Waits for:** Q3, since the first files are committed; Q5; Q21. **Review after it:** the changes in the domain, the table, the rule for
+- **Waits for:** nothing. **Review after it:** the changes in the domain, the table, the rule for
   what waits, and that nothing hidden is told.
 
 ## Phase 6: controls and the player's acts
@@ -146,27 +147,31 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 - **Tests:** none new. `PlayerSettingsTest` covers keeping any key.
 - **Check:** a `jtd-run` picture of the controls at the window's opening size. With the dev row's log: a tower built, upgraded and sold in a
   pause gives three cues; a wave started again gives none for the towers it puts back; a tower that thaws gives none.
-- **Waits for:** Q4 and phase 0's pick.
+- **Waits for:** the owner's pick between phase 0's layouts.
 
 ## Phase 7: rain, loops and the pause
 
 - **Scope:** loops, the scattered thunder, the ambience's loading, the calmer pause, the standstill.
-- **Files, new:** `mix/LowPass`, `play/VorbisFile`, `resources/sound/NOTICES.txt`. **Changed:** `SceneFollower`, `SoundMixer`,
+- **Files, new:** `mix/LowPass`, `play/VorbisFile`. **Changed:** the notices (J-Ogg), `SceneFollower`, `SoundMixer`,
   `SampleLoader`, `TowerSoundings`, `RoundSoundings`, `ObeliskTower`, `pom.xml`, `docs/ARCHITECTURE.md`.
 - **Tests:** `SoundMixerTest` gains the loop's join.
 - **Check:** the preview through a pause and a wave's end: the flame ends, the rain goes on, darker (`sounds.py`, bands). A wave started
   again leaves no dip in the rain. Every Vorbis file decoded has the frames its last page states. A flight recording of the live
   game while a level loads: the garbage the decoder makes, and no frame build over its limit because of it (T2).
-- **Waits for:** Q6; Q12 before a recording is committed. **Review after it:** the memory, the loading, and the pause against the standstill.
+- **Waits for:** nothing. **Review after it:** the memory, the loading, and the pause against the standstill.
 
 ## Phase 8: the level's music
 
-- **Scope:** `mus.ridge` and its three states.
+- **Scope:** `mus.ridge`, heard in calm moments and giving way to the fight. It is built with the *start* values of `mix.md`: a wave is busy,
+  and the music goes silent.
 - **Files, new:** `scene/WaveStage`, `listen/SituationReader`, `mix/MusicSet`, `mix/MusicSets`, `mix/MusicPlayer`. **Changed:** `Situation`,
-  `SampleLoader`, the notices.
+  `SampleLoader`, the notices (the instruments).
 - **Tests:** `SoundMixerTest`: two stems stay in step across a fade. `CueRulesTest` reads `MusicSets` too.
-- **Check:** the preview's list names each change of state with its sample, and each lies on a bar line: a multiple of 117,600 frames.
-- **Waits for:** Q2. With "no level music" this phase builds the player only, and phase 9 fills it.
+- **Check:** the preview's list names each change of state with its sample, each return lies on a bar line, a multiple of 117,600
+  frames, and each giving way begins within a block of the wave's start. While a wave is out and the fade is over, `mus.ridge` adds nothing to the
+  mix.
+- **Waits for:** nothing. Round 2's try-out decides the measure of calm, the form and the fades. Another measure is about 20 lines more, slowing
+  about 40; both stay in `mix`.
 
 ## Phase 9: the twins
 
@@ -176,16 +181,18 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 - **Tests:** none new: which music plays decides nothing, and the table is checked once below.
 - **Check:** three previews of the last round from scripts: both fall in time; the count runs out; the count is held by a Freeze. For each the
   list is read against the stages of `mix.md`, and the ten pulses are counted. One at super fast: no pulse after the rebirth.
-- **Waits for:** Q8, Q18. **Review after it:** whether a second boss would be a reader, a set and rows, as `../sound.md` says.
+- **Waits for:** nothing. **Review after it:** whether a second boss would be a reader, a set and rows, as `../sound.md` says.
 
 ## Phase 10: the rest of the level
 
-- **Scope:** the 48 further sounds of `scene.md` (Q16 ⭐), as the owner keeps them. More than one commit if their rounds end apart.
-- **Files:** `Cue`, `CueRules`, `TowerSoundings`, `EnemySoundings`; `AerieTower`, `ObeliskTower`, `RuneStriker`; the three doubts settled in the code
+- **Scope:** the 48 further sounds of `scene.md` (Q16), as the owner keeps them, and the five marks that must outlast a wave's end (Q21). More than one commit if their rounds end apart.
+- **Files:** `Cue`, `CueRules`, `TowerSoundings`, `EnemySoundings`; `AerieTower`, `ObeliskTower`, `RuneStriker`; for the five marks also `BurstHexes`, `ShatterBurst`, `AerieIce`,
+  `ScorcherIce`, `ShadowCaster`; the three doubts settled in the code
   first. `TowerSoundings` is split by tower if it nears the size or the number of types a class may have.
 - **Tests:** none new.
-- **Check:** as phase 5, with a script that buys the upgrades in question. Every one of the 48 is in some preview's list at least once.
-- **Waits for:** Q16. **Review after it:** the whole feature, before the wrap-up.
+- **Check:** as phase 5, with a script that buys the upgrades in question. Every one of the 48 is in some preview's list at least once. A `PreviewBoard`
+  film of a wave's last moment for each of the five marks.
+- **Waits for:** nothing. **Review after it:** the whole feature, before the wrap-up.
 
 ## Phase 11: wrap-up
 
@@ -193,4 +200,4 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 - **Files:** `.claude/skills/jtd-sound/` (`SKILL.md`, `recipes/`, `tools/`, `catalogue/`, `ledger.md`), `README.md`, `TODO.md`, the request, this
   plan. The research and the study stay with the request.
 - **Check:** `PerformanceHarness --full` once; "Final verification" of `../sound.md`.
-- **Waits for:** Q20.
+- **Waits for:** nothing.

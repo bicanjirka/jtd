@@ -1,10 +1,12 @@
 # Plan: Sound
 
 > **Proposal, nothing is built.** Implements [`docs/features/FEATURE-sound.md`](../features/FEATURE-sound.md) (the
-> request). Branch `sound`, written from reading the code on 2026-12-23 and revised the same day after two reviews. No
+> request). Branch `sound`, written from reading the code on 2026-12-23, with the owner's answers of that day in it. No
 > build, test or game was run for it. No agent can hear, so nothing here says that any sound is good.
 
-**Progress:** none. The next step is the owner's: listen, then answer the questions under "Open".
+**Progress:** none. The owner has heard round 1 and answered every question of the request. **No phase waits for an answer.** Phase 6
+alone waits for something of the owner's: the pick between the layouts that phase 0 draws. Phase 3's check needs five minutes of the
+owner's, to hear the first sound and record its delay.
 
 Marks: ✅ settled, ❌ dropped, ❔ needs the owner, ⭐ the recommended option. "Q3" is a question of the request, "T1" a
 technical gap of this plan. **Every type name marked *new*, and every number marked *start*, is proposed**: a *start*
@@ -14,7 +16,7 @@ number is a first value to tune by ear.
 
 | You are | Read |
 |---|---|
-| The owner | "The design in short", "What it changes in today's code", "The next change, and what you touch", "Phases", "Open" |
+| The owner | "The design in short", "What it changes in today's code", "The next change, and what you touch", "Phases", "What the owner decided" |
 | The builder | this file whole; `sound/scene.md` and `sound/mix.md` before phase 1; your phase in `sound/phases.md` |
 | The reviewer of a phase | "Fixed for the whole feature", "Decisions", and the phase's "Check" |
 
@@ -31,8 +33,8 @@ The Storm Ridge gets music, ambience and effects, and the sounds every level sha
 heard follows the game and never changes it.
 
 **Not in it:**
-- the other five levels' own music, ambience and bosses (Q1 ⭐), sound running backwards (Q18 ⭐: it comes with The Last
-  Hour), music in the menu (Q9);
+- the other five levels' own music, ambience and bosses (Q1); sound running backwards, and music that grows as a boss's
+  health falls (Q18: both come with The Last Hour); music in the menu (Q9);
 - making the sounds themselves, which goes on in rounds beside this plan ("The rounds of sounds");
 - left out of the first version on purpose, each a line in `TODO.md`:
   - a click for every button (`ui.click`): each act that matters has a sound of its own, and keys bypass the buttons;
@@ -51,7 +53,8 @@ heard follows the game and never changes it.
 3. **The sound thread owns everything audible**: which voices play, the music's clock, the mixer and the machine's line.
 4. **A table of cues** says how each may be heard: its tier, how many at once, how close together, and what raised speed
    does to it.
-5. **Audio is files**, committed beside the text they were rendered from (Q3 ⭐).
+5. **Audio is files**, committed beside the recipe they were made with (Q3): code, a score, or the words and the seed for the
+   local model.
 
 ```mermaid
 flowchart LR
@@ -81,14 +84,14 @@ flowchart LR
 
 This section is the answer to "how big must the impact be". All line counts are estimates.
 
-| The impact, whole | The first set, 41 sounds | All that is built for The Storm Ridge, 89 sounds (Q16 ⭐) |
+| The impact, whole | The first set, 41 sounds | All that is built for The Storm Ridge, 89 sounds (Q16) |
 |---|---|---|
-| Files changed | 28, about 210 lines | 29, about 220 lines |
-| of them in the domain | 7 files, about 40 lines (six in `td.tower`, and `GameEngine`); the game's rules read none of it | 8 files, about 55 lines |
+| Files changed | 28, about 210 lines | 29, about 220 lines; and up to 5 more, about 12 lines, for the marks a wave's end wipes (Q21) |
+| of them in the domain | 7 files, about 40 lines (six in `td.tower`, and `GameEngine`); the game's rules read none of it | 8 files, about 55 lines; and those 5 with their 12 |
 | New code | 46 types, about 2,300 lines | the same types, about 2,600 lines: the rest is rows and reads |
 | New tests | about 700 lines | about the same: tests guard rules, not cues |
-| Audio in the repository | about 20 MiB | about 30 MiB; budget 40 (D5) |
-| Memory while a level is played | up to 200 MB (T2) | the same: music takes nearly all of it |
+| Audio in the repository | about 15 MiB | about 23 MiB; budget 40 (D5) |
+| Memory while a level is played | up to about 140 MB (T2) | the same: music takes nearly all of it |
 | Threads | 2 more: `sound` for as long as the game runs, `sound-loader` while it loads | the same |
 | New dependency | one, a Vorbis decoder of 74 kB, from phase 7 | the same |
 
@@ -106,7 +109,7 @@ The table below is for **the first set**.
 | `GameEngine` (567 of 600) | `closeIfOver` keeps the tick that decided the level, `decidedTick()` hands it to `td` | after a lost level the enemies walk on, and those that walk out then must not sound as lost lives | +4 |
 | `PlayerSettings` | three key names | kept choices | +6 |
 | `util/ThreadConfined`, `util/Threads` | owner `SOUND`, the thread's name | Checkstyle asks every mutable class for an owner | +4 |
-| `tower/burst/BurstBlasts`, `BurstLightning` | `endFight` drops what is in flight and **keeps the marks that landed** | the blast or bolt that ends a wave is neither seen nor heard today (Q21) | ±4 |
+| `tower/burst/BurstBlasts`, `BurstLightning` | `endFight` drops what is in flight and **keeps the marks that landed** | the blast or bolt that ends a wave is neither seen nor heard today; Q21 wants both | ±4 |
 | `tower/aerie/AerieImpact`, `AerieFactory`, `AerieTower` | a kept mark for each hit; the tick of the last launch, as the Mortar keeps its own (`ticksSinceFired`) | neither leaves a trace today | +30 |
 | `tower/obelisk/ObeliskTower` | `holdsAnyone()` over `fight.inside` | the field's own answer, not a second copy of its reach | +4 |
 | `key/Key`, `ui/control/GameKey`, `KeyCommand`, `KeyInterpreter`, `KeyCommandRunner` | one key for the mute, on the way the two view switches' keys take | a mute from the first audible phase on | +13 |
@@ -132,8 +135,8 @@ No listener, no `GameHost` method, no change to `GameLoop`; `GameEngine` keeps o
 | `TowerDefense` | 44, a listed debt | it learns `GameSound` alone: one more in a class that owes the rule already. The debt list does not grow |
 
 ⚠️ The Burst's change is **seen** as well: the last blast and bolt of a wave will be drawn, as the Mortar's already is
-(`MortarImpact` keeps its marks). They age out by themselves, since `BurstTower.settle` runs between waves too. It is
-the owner's to confirm: Q21.
+(`MortarImpact` keeps its marks). They age out by themselves, since `BurstTower.settle` runs between waves too. The
+owner wants it so (Q21).
 
 ## The next change, and what you touch
 
@@ -253,7 +256,7 @@ Details and the rows: [`sound/scene.md`](sound/scene.md).
 | `Situation` | Type | Read from |
 |---|---|---|
 | `place` | `GroundMotif`; none in the menu | `world.level().ground().motif()`: each of the six levels has its own |
-| `wave` | `WaveStage`: `BUILDING`, `RUNNING`, `DANGER` | `waves().clock().out()`; danger: `sound/mix.md`, "The level's music" |
+| `wave` | `WaveStage`: `BUILDING`, `RUNNING` | `waves().clock().out()`. What the level's music makes of it: "The music" |
 | `fight` | `Optional<Fight>` | the reader of the boss in play |
 | `standstill` | `boolean` | `world.phaseTurn().isOn()` |
 | `speed` | `double`, times normal; 0 in a pause | `showPace` keeps it for the next pulse, an independent scalar |
@@ -263,7 +266,7 @@ Details and the rows: [`sound/scene.md`](sound/scene.md).
 |---|---|---|
 | `set` | `FightSet` | `TWINS` |
 | `stage` | `FightStage`: `STANDS`, `HELD`, `COUNTS`, `OVER` | a twin or both fight; the standstill of a fall; the ten seconds; both down |
-| `force` | `int`, how often the fight has grown | 0, and 1 after the rebirth. For a boss in phases: the phase, and a layer that joined stays (Q8 ⭐) |
+| `force` | `int`, how often the fight has grown | 0, and 1 after the rebirth. For a boss in phases: the phase, and a layer that joined stays (Q8) |
 | `voices` | `Set<FightVoice>`: `FIRST`, `SECOND` | the Thunder and the Lightning, each while it stands |
 
 **The rule on the sound thread** (`SceneFollower`), for each cue and source:
@@ -300,7 +303,7 @@ Numbers and sources: [`sound/mix.md`](sound/mix.md). The six tiers in short:
 | Own act | 2 | **answered by the one just begun** (40 ms) | the same | **starts, undulled** | starts | nothing left to do |
 | Announcement | 1 | dropped | the same | plays out | plays out | none |
 | Crowd, every few seconds | 2 a cue | dropped | wider gap | rings out | rings out | none |
-| Crowd, many a second | 3 a cue | dropped | **silent** (Q5 ⭐) | rings out | rings out | none |
+| Crowd, many a second | 3 a cue | dropped | **silent** (Q5) | rings out | rings out | none |
 | Loop | 1 a cue | - | the same | the fight's fade out, the place's go on dulled | the fight's fade out | the place's go on |
 
 At fast (3.3×) every tier is as at normal, with its gaps in real time.
@@ -325,20 +328,34 @@ The sound thread keeps one clock per set, counted in samples. All its stems run 
 moves their volumes. `WaveStage` and `Fight` are read afresh each pulse, so nothing waits for an event that was missed.
 Fades and levels: [`sound/mix.md`](sound/mix.md).
 
+**The level's music is heard in calm moments only** (Q2). In a wave the player hears the rain, the wind and the effects; the
+boss fight has its own set. The owner's words: "as soon as tower and units start making noises, it should go to the background, quiet,
+slow down or stop completely, and start again on calming moment".
+
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> Building : level starts
-    Building --> Running : wave out, next bar
-    Running --> Danger : late round or lives low, next bar
-    Running --> Building : wave cleared, next bar
-    Danger --> Building : wave cleared, next bar
-    Running --> BossFight : a boss with a set, next bar
-    Danger --> BossFight : a boss with a set, next bar
-    Building --> Silent : level over
-    Running --> Silent : level over
-    Danger --> Silent : level over
+    [*] --> Calm : level starts
+    Calm --> Busy : the board gets loud
+    Busy --> Calm : calm again, next bar
+    Calm --> BossFight : a boss with a set, next bar
+    Busy --> BossFight : a boss with a set, next bar
+    Calm --> Silent : level over
+    Busy --> Silent : level over
 ```
+
+**Calm and busy come from the scene, with no new event.** Two measures can be read from it, and the ear has not chosen yet:
+
+| Measure | Busy is | For and against |
+|---|---|---|
+| **The wave**, *start* | `Situation.wave` is `RUNNING` | one value, and it cannot flicker. The music gives way with the call, some seconds before the first shot, and never returns in a lull |
+| **The noise** | crowd entries and tower loops stand in the scene's `soundings`, or did a moment ago | nearer to the owner's words. It needs a hold, so that single shots do not make the music come and go. It must count the scene's entries, not the voices played: at super fast many crowd cues are silent |
+
+Phase 8 is built with the wave. The noise would be about 20 lines more in `MusicPlayer`, and nothing in the domain.
+
+**Undecided, for round 2's try-out:** the measure; whether the music goes quiet, slows down or stops; how fast it goes and how fast it
+returns; whether it then goes on or begins anew; whether anything beside `bed` belongs to it. Slowing is about 40 lines more: the player
+reads its stems at a falling rate. The others are numbers and rows.
 
 The twins' fight. "Force" is `Fight.force`:
 
@@ -361,11 +378,10 @@ stateDiagram-v2
 
 | Case | What the music does |
 |---|---|
-| A wave started again | another `game`: the level's set goes back to `bed`, its clock running on; from a fight's set it fades back to the level's |
+| A wave started again | another `game`: the board is calm, so the level's music returns, its clock running on; from a fight's set it fades back to the level's |
 | A standstill skipped | the next scene says `COUNTS`: the standing twin's voice joins the held tone |
 | The count held by a Freeze or Silence | nothing: no new second is counted, `COUNTS` goes on |
 | Super fast | the count lasts 0.6 s; every change of the fight is "at once", none waits for a bar |
-| Q2 answered "no level music" | the level's set is missing from `MusicSets`; the twins' part stays |
 
 ## Threading
 
@@ -437,7 +453,7 @@ the same WAV in the catalogue.
 | The scene's build | p99 ≤ 0.2 ms, ≤ 64 KB a pulse | `PerformanceHarness`, two rows; the frame build's own limits stay as they are | nothing; it does less than the frame build (≤ 2 ms, ≤ 1 MB) |
 | One block of the mix, 10 ms of sound | p99 ≤ 1 ms, 0 bytes | the preview, which times each block | busy wave, 512 frames: 28 µs median, 104 µs p99, 0 bytes; 72 voices: 269 µs and 707 µs (trial, on a busy machine) |
 | Loading a level's sound | never on the loop or the EDT | the log's one line per level | 40 to 51 times real time, 3.3 MB allocated a second of sound |
-| Memory of a level's sound | ≤ 200 MB | the same line | 176 KB a second of stereo |
+| Memory of a level's sound | ≤ 200 MB | the same line | 176 KB a second of stereo; about 140 MB reckoned |
 
 **What the harness cannot see:** the sound thread's share of a core, the garbage a level's decoding makes while the game
 already runs, and the delay to the ear. The first two are measured once in phase 7, with a flight recording of the live game.
@@ -494,26 +510,29 @@ flowchart LR
 | 2 | an agent can render a wave to a file | 12 | 550, the largest | nothing |
 | 3 | **the first sound in the game**: the call that starts a wave. Off until the mute key turns it on | 4 | 280 | nothing |
 | 4 | sounds are tried without a build | 2 | 130 | nothing |
-| 5 | towers, enemies, spells, signals | 4 | 400 | Q3, Q5, Q21 |
-| 6 | mute and volumes; building, buying and selling heard. **From here sound is on at the first start** | 1 | 200 | Q4 and phase 0's pick |
-| 7 | rain, wind, streams; the calmer pause | 2 | 220 | Q6, Q12 |
-| 8 | the level's music | 5 | 270 | Q2 |
-| 9 | the twins' fight | 5 | 200 | Q8, Q18 |
-| 10 | every upgrade, spell and enemy of the level | - | 300 | Q16 |
-| 11 | the skill, the docs, the live pass | - | - | Q20 |
+| 5 | towers, enemies, spells, signals | 4 | 400 | nothing |
+| 6 | mute and volumes; building, buying and selling heard. **From here sound is on at the first start** | 1 | 200 | **pick between phase 0's layouts** |
+| 7 | rain, wind, streams; the calmer pause | 2 | 220 | nothing |
+| 8 | the level's music, in calm moments | 5 | 270 | nothing; round 2's try-out sets its numbers |
+| 9 | the twins' fight | 5 | 200 | nothing |
+| 10 | every upgrade, spell and enemy of the level | - | 300 | nothing |
+| 11 | the skill, the docs, the live pass | - | - | nothing |
 
 Phases 1 to 9 come to about 2,570 lines: the 2,300 new ones, the changes to today's code, and the preview's tool. Tests are
-not counted. **A review stands after phases 3, 5, 7, 9 and 10**, by a fresh reviewer who built none of it; what
+not counted. A sound is committed only once the owner kept it, but no phase waits for that. **A review stands after phases 3, 5, 7, 9 and 10**, by a fresh reviewer who built none of it; what
 each asks is in `sound/phases.md`.
 
 ## The rounds of sounds
 
-The sounds are made in rounds beside the phases: round 2 follows the owner's verdicts on round 1. What a round is, who
-judges, and the owner's listening time stand in the request, "The rounds". For the plan it matters that:
+The sounds are made in rounds beside the phases: round 2 follows the owner's verdicts on round 1. What a round is, what
+round 2 makes, who judges, and the owner's listening time stand in the request, "The rounds". For the plan it matters that:
 
 - a sound is committed only after the owner's "keep"; until then it plays from the folder and no phase waits for it;
+- of the first set 16 sounds are kept, 5 are to change, 1 was dropped and 19 do not exist yet;
 - phase 5 takes the first set as it stands after round 2, and phase 10 the level's other 48 sounds as their rounds end;
-- a new take changes a file and at most one number in `CueRules`.
+- a new take changes a file and at most one number in `CueRules`;
+- effects are made by kind (Q2): the local model for natural sounds, code for game-like ones, the other way where the first fails. The
+  game sees no difference: each is a file.
 
 ## Decisions
 
@@ -525,7 +544,7 @@ The records, with context, what was rejected and the consequences: [`sound/decis
 | D2 | The player's acts are read from the state too | - |
 | D3 | One line and our own mixer; a block of 10 ms and a buffer of 40 ms | - |
 | D4 | A fault in sound is silence, never a stop | - |
-| D5 | Sound ships as finished files; the build renders none. Only if Q3 is A | 0055 |
+| D5 | Sound ships as finished files; the build renders none | 0055 |
 | D6 | Decoded sound is kept in memory, a level at a time | - |
 
 ## Docs, ADRs and `TODO.md`
@@ -533,7 +552,7 @@ The records, with context, what was rejected and the consequences: [`sound/decis
 | File | Change | Phase |
 |---|---|---|
 | `docs/adr/0054-a-sound-scene-is-described-then-played.md`, and its row in `docs/adr/README.md` | new, D1 | 1 |
-| `docs/adr/0055-sound-ships-as-finished-files.md`, and its row | new, D5, before the first file is committed and only if Q3 is A | 5 |
+| `docs/adr/0055-sound-ships-as-finished-files.md`, and its row | new, D5, before the first file is committed | 5 |
 | `CLAUDE.md`, "Working here", the performance budget | the scene's build: at most 0.2 ms and 64 KB (p99) | 1 |
 | `CLAUDE.md`, "Threading" | "The `sound` thread owns every voice and the line; it reads one published `SoundScene` and never the world" | 3 |
 | `td/sound/CLAUDE.md` | new, three lines: gaps and fades are counted in samples, never in ticks; only a crowd cue may read a mark that is gone within a second; a cue is a value in `Cue`, a row in `CueRules` and one read in `listen`. What Checkstyle and the import map hold is not repeated | 1 |
@@ -543,8 +562,8 @@ The records, with context, what was rejected and the consequences: [`sound/decis
 | `docs/TOOLING.md` | the harness's rows, the preview, the dev row, the two properties | 1, 2, 4 |
 | `docs/GAMEPLAY.md`, the window's welcome text | the mute key; the controls; what is heard | 3, 6 |
 | `docs/UI.md` | the switches; that sound is never the only signal (Q13) | 6 |
-| `README.md` | who made the sound (Q20), the notices | 11 |
-| `src/main/resources/sound/NOTICES.txt` | new: J-Ogg's sentence, the instruments' MIT notice, one line per recording. It is in the jar | 7, 8 |
+| `README.md` | who made the sound (Q20): written by Claude, judged by the owner, every outside source named, and which sounds a local model made. It comes with the first of those files, since the repository is public | 5, complete in 11 |
+| `src/main/resources/sound/NOTICES.txt` | new: the sounds the local model made, with their licence term; J-Ogg's sentence; the instruments' MIT notice. It is in the jar | 5, 7, 8 |
 | `TODO.md` | what "Not in it" lists; a sound for a downgrade; whatever T1 to T3 leave | 11 |
 | `docs/features/FEATURE-sound.md` | answers turned into decisions; moved to `shipped/` with this plan | 11 |
 
@@ -564,29 +583,34 @@ delay to the ear and the buffer are settled in phase 3, not here.
 | 7 | Half an hour of play beside a full build in another window | gaps under real load, and drift |
 | 8 | The controls at the window's opening size and narrowed | Swing layout |
 
-## Open
+## What the owner decided
 
-### The owner's, first (from the request)
+The answers in full, with the owner's words, are in the request. This is what they mean here:
 
-**To answer:**
-
-| Q | This plan assumes | Another answer changes | Needed by phase |
+| Q | Decided | What it means for the plan | Phase |
 |---|---|---|---|
-| **Q1** first version | ⭐ all for The Storm Ridge | nothing in the code; when it ships | - |
-| **Q2** level music; invented or recorded | a set of three layers | "None": phase 8 builds the player only. Recordings: nothing, they are files | 8 |
-| **Q3** what lies in the repository | ⭐ A, files (D5) | B: the loader calls recipes, and a port of about 1,000 lines joins phase 5. C: the build | 5 |
-| **Q4** controls | ⭐ a mute and two volumes: music, and effects with ambience | one volume: one number less. Three: a bus more | 6 |
-| **Q5** raised speed | ⭐ music keeps its tempo, the crowd is thinned | the mixer would read everything faster: its clock takes a rate | 5 |
-| **Q6** pause | ⭐ dulled | B, slowing: the rate falls with the filter, about 40 lines. C, thinning to the ambience: a row of the buses' table | 7 |
-| **Q8** the boss's music | ⭐ the fight's own phases where it has them | by health: `Fight.force` counts steps of health, the twins' too | 9 |
-| **Q16** how full | ⭐ all the level can play, 48 more rows | the first set only: phase 10 falls away | 10 |
-| **Q12** licences | ⭐ CC0 only | the notices grow a credits page | 7 |
-| **Q18** the three wishes | ⭐ the calmer pause only | B: a layer by the twins' health, one more stem and one read. C: the mixer also keeps its last seconds, about 60 lines | 9 |
-| **Q20** who made it | ⭐ said openly in the `README` | one paragraph | 11 |
-| **Q21** a wave's last blast and bolt | A ⭐: the Burst keeps them, so they are heard and, as the Mortar's, drawn | B: as today, neither heard nor drawn; phase 5 is four lines smaller, and a wave that ends on a Burst's stone ends without its splash | 5 |
+| **Q1** first version | The Storm Ridge first | nothing in the code; when it ships | - |
+| **Q2** level music | in calm moments only; direction C | `mus.ridge` starts as one stem, `bed`; the measure and the fades are open ("The music") | 8 |
+| **Q2** effects | by kind: the local model or code. Rain from code | files either way | 5, 7, 10 |
+| **Q3** what lies in the repository | finished files beside their recipes | D5 | 5 |
+| **Q4** controls | a mute and two volumes: music, and effects with ambience | two numbers in the settings | 6 |
+| **Q5** raised speed | the music keeps its tempo, the crowd is thinned | the tiers' column | 5 |
+| **Q6** pause | dulled | one low-pass filter | 7 |
+| **Q8** the boss's music | the fight's own phases where it has them, health otherwise | `Fight.stage` and `Fight.force` | 9 |
+| **Q11** ambience | may be invented | the rows of wind and far thunder stand | 7 |
+| **Q12** licences | no recording that asks for credit; the local model's sounds with a notice | `NOTICES.txt` from the first such file on | 5 |
+| **Q15** the next level | The Last Hour | its boss brings the two wishes of Q18 | - |
+| **Q16** how full | all the level can play | 48 more rows | 10 |
+| **Q18** the three wishes | the calmer pause; the other two with The Last Hour | no layer by the twins' health, and the mixer keeps no last seconds yet | - |
+| **Q20** who made it | openly in the `README` | one paragraph | 5, 11 |
+| **Q21** a wave's last blast and bolt | drawn and heard | the Burst keeps its marks | 5, 10 |
 
-With Q21 A phase 10 can do the same for five more marks a wave's end wipes: Doom's bite, Backlash, a shatter, the
-Obelisk's shadow and its knell. That is about 12 lines in the domain, not counted in the impact, and seen on the board as well.
+- **With Q16, Q21 covers five more marks a wave's end wipes:** Doom's bite, Backlash, a shatter, the Obelisk's shadow and its knell. Phase 10
+  keeps them too, about 12 lines in the domain, and they are then seen on the board as well.
+- **For The Last Hour, not built here:** as time turns back, the ambience is always reversed; the music is reversed at its true pitch, and
+  only if that sounds natural; game effects never. The mixer would then keep its last seconds, at least about 60 lines, and
+  keep them bus by bus.
+- Q14 and Q19 change nothing here.
 
 **Defaults taken, overrule any:**
 
@@ -598,18 +622,21 @@ Obelisk's shadow and its knell. That is about 12 lines in the domain, not counte
 | **Q13** never the only signal | yes | nothing here |
 | **Q17** at the first start | on, volumes at 70 (*start*), once the controls ship | one default |
 
-Q11 (invented ambience) changes rows of the table. Q14, Q15 and Q19 change nothing here.
+## Still open
+
+What only the ear can settle is in "The music" and in the request, "What the answers leave to the ear".
 
 ### Technical gaps
 
 | T | Gap | Options |
 |---|---|---|
 | **T1** ❔ | A buffer of 40 ms leaves about 20 ms for a late block; a loaded machine once took 51 ms | A ⭐: 40 ms; phase 3 counts gaps beside a full build and decides. B: 80 ms at once, and every act is heard 40 ms later |
-| **T2** ❔ | A level's sound takes up to 200 MB and 26 s to decode | A ⭐: in memory (D6). B: streams, about 15 % of a core and 23 MB of garbage a second for seven stems |
+| **T2** ❔ | A level's sound takes up to about 140 MB and 18 s to decode | A ⭐: in memory (D6). B: streams, about 15 % of a core and 23 MB of garbage a second for seven stems |
 | **T3** ❔ | A click on a cell that cannot be built on ends placing without a sign, and the map wants `ui.refuse` there | A ⭐: silent for now, since by Q13 it would need a sign first. B: `BoardPointer.click` puts the cue into the queue |
 
 ### Figures still missing
 
+- The numbers of the calm-moment music: round 2.
 - The delay to the ear. Known parts: up to 17 ms for the pulse, 10 for the block, up to 40 for the buffer. What Windows
   and the driver add is unknown. Phase 3 measures the whole.
 - How far the measuring script can be trusted is in `docs/features/sound/tool-validation.md`, written after this plan: it

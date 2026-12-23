@@ -12,7 +12,7 @@ Part of [`../sound.md`](../sound.md). *start* marks a first value to tune by ear
 | `OWN_ACT` | 2 *start* | 40 ms *start*, each cue its own | the one just begun answers both | its oldest gives way | the same |
 | `ANNOUNCE` | 1 (craft: rare, 1; now and then, 1 to 2) | 250 ms *start* | dropped | dropped | the same |
 | `CROWD_FEW`, "every few seconds" | 2 (craft: 1 to 3) | 120 ms *start* | dropped | below | gap 400 ms *start* |
-| `CROWD_MANY`, "many a second" | 3 (craft: 2 to 4; density: 3 to 7 in shipped games) | 70 ms (density: 50 to 100 ms, an inference there) | dropped | below | not played (Q5 ⭐) |
+| `CROWD_MANY`, "many a second" | 3 (craft: 2 to 4; density: 3 to 7 in shipped games) | 70 ms (density: 50 to 100 ms, an inference there) | dropped | below | not played (Q5) |
 | `LOOP` | 1 (density: one loop a kind) | - | - | - | the same |
 
 **The one exception, `boss.bond.count`:** of the tier `ALWAYS`, with a gap of 150 ms *start*; a newer second replaces the
@@ -50,7 +50,7 @@ flowchart LR
 | What | Value | Source |
 |---|---|---|
 | Player's volume 0 to 100 | gain is its square: 50 is -12 dB | *start* |
-| Which volume moves which | the music's: music. The effects': ambience, effects, always-heard and interface | Q4 ⭐ |
+| Which volume moves which | the music's: music. The effects': ambience, effects, always-heard and interface | Q4 |
 | Pan | equal power, at most ±0.5 of full; places right and left of the middle | craft: ±0.3 to 0.6 |
 | Ducking under an always-heard cue | music, ambience and effects -8 dB, down in 20 ms, back in 500 ms | craft: -6 to -12 dB, 10 to 50, 300 to 800 ms. One duck at a time, never summed |
 | Pause | low-pass at 500 Hz and -6 dB, moved over 0.4 s | density: Mindustry; the -6 dB is *start* |
@@ -62,23 +62,24 @@ flowchart LR
 **Which wins**, first that holds: an ending, a standstill, a pause, the speed. An ending lifts the pause's filter.
 
 A file is mastered to its class (set, section 4). The table's gain for a cue starts at 0 dB, and the owner's sliders in the catalogue
-become its values.
+become its values. The mix saved with round 1 has ambience and effects at -30 against music at 0. It is read as a setting of the
+try-out, and is not taken over.
 
 ## The level's music
 
-`MusicSets` maps a `GroundMotif` to a set. `mus.ridge`: 90 BPM, a bar is 2.67 s, 117,600 frames.
+`MusicSets` maps a `GroundMotif` to a set. `mus.ridge` is direction C: 90 BPM, a bar is 2.67 s, 117,600 frames. It is heard in calm moments
+only (Q2), and starts with one stem, `bed`, which round 2 makes anew. C's `pulse` and `danger` were written for waves; they stay out
+unless the try-out finds a place for them.
 
-| State | `bed` | `pulse` | `danger` | The change comes |
-|---|---|---|---|---|
-| `BUILDING` | on | off | off | next bar line; fade over one bar |
-| `RUNNING` | on | on | off | next bar line; fade over half a bar |
-| `DANGER` | on | on | on | next bar line; fade over one bar |
-| over | off | off | off | at once, over 1 s |
-| the twins' round | off | off | off | next bar line, as the twins' set starts |
+| State | Read from | `bed` | The change comes |
+|---|---|---|---|
+| calm | `BUILDING` | on | next bar line; fade over one bar *start* |
+| busy | `RUNNING` *start*; the noise is the other measure (`../sound.md`, "The music") | off *start*; quiet or slowed are the other forms | at once, over 1 s *start* |
+| over | an ending | off | at once, over 1 s |
+| the twins' round | a `Fight` | off | at once, as busy; the twins' set starts on the next bar line |
 
-**Danger**, while a wave is out: it is one of the last three rounds (`round > waveCount - 3`), or at most half the lives the
-level began with are left (`LoadedLevel.startingLives`, rounded down). *start*: the set says only "late rounds, lives being lost".
-It has no memory, and none is needed: neither turns back within a wave.
+Every *start* in this table waits for round 2's try-out: nobody has heard music give way yet. Its clock runs on while it is silent, so it goes
+on where it would be; whether it should begin anew is asked there too.
 
 ## The twins' music
 
@@ -144,7 +145,10 @@ the two is read from the recording. It needs the owner's hand once.
 The sizes, of the pilot and reckoned for the first version, are in `decisions.md`, D5.
 
 **Notices**, in `sound/NOTICES.txt`: J-Ogg's sentence, word for word, since the jar has no licence file; the MIT notice of the sampled
-instruments, for each piece that uses them; a line for each recording. What is computed by our own recipes is Apache-2.0, as the code.
+instruments, for each piece that uses them; and a list of the files the local model made (Stable Audio 3 Small SFX), with their term. The ledger
+words it: "Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to
+create or improve a foundational generative AI model (4.b)". The model itself never ships. What is computed by our own recipes is
+Apache-2.0, as the code. No recording is in use; a CC0 one would get a line too.
 
 ## What the player can set
 
