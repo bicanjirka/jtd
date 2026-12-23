@@ -21,14 +21,17 @@ final class SheetRows {
         this.content = content;
     }
 
-    /** The rows at {@code stats}: range, how it attacks, then every stat whose row shows. */
-    List<TowerStatLine> at(TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
+    /**
+     * The rows at {@code stats}: range, how it attacks, then every stat whose row shows at {@code built}, so what
+     * passes over the tower changes what a row reads but never which rows there are.
+     */
+    List<TowerStatLine> at(TowerStats stats, TowerStats built, Function<TowerStat, List<StatPart>> parts) {
         List<TowerStatLine> rows = new ArrayList<>();
         rows.add(this.row(TowerStat.RANGE, stats, parts));
         rows.addAll(this.content.attackRows(this.attack, stats, parts));
         Set<TowerStat> unlisted = this.content.unlistedRows();
         for (TowerStat stat : TowerStat.values()) {
-            if (!unlisted.contains(stat) && this.shows(stat, stats)) {
+            if (!unlisted.contains(stat) && this.shows(stat, built)) {
                 rows.add(this.row(stat, stats, parts));
             }
         }

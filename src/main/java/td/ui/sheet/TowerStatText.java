@@ -1,11 +1,13 @@
 package td.ui.sheet;
 
 import td.stat.StatBreakdown;
+import td.stat.StatGroup;
 import td.stat.StatModifiers;
 import td.stat.StatWording;
 import td.tower.TowerInspection;
 import td.tower.TowerStat;
 import td.tower.TowerStatLine;
+import td.tower.TowerStatRow;
 import td.tower.upgrade.UpgradeBonus;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Row;
@@ -28,6 +30,19 @@ public final class TowerStatText {
         return tower.stats().stream().map(TowerStatLine::breakdown).toList();
     }
 
+    /**
+     * The stats of a placed tower, the damage a second of this wave among them for every tower that deals any: before a
+     * wave has one it reads 0, so no row comes or goes as waves start and end.
+     */
+    static List<StatBreakdown> placed(TowerInspection tower) {
+        List<StatBreakdown> stats = new ArrayList<>(breakdowns(tower));
+        boolean deals = tower.damageDealt() > 0 || stats.stream().anyMatch(stat -> stat.stat().group() == StatGroup.DAMAGE);
+        if (deals && stats.stream().noneMatch(stat -> stat.stat() == TowerStatRow.WAVE_DPS)) {
+            stats.add(TowerStatLine.fixed(TowerStatRow.WAVE_DPS, TowerStat.DAMAGE, 0f).breakdown());
+        }
+        return stats;
+    }
+
     /** The stats as authored, a row each. */
     static List<SheetLine> catalog(TowerInspection tower) {
         return StatRowText.catalog(breakdowns(tower), WORDING);
@@ -35,7 +50,8 @@ public final class TowerStatText {
 
     /** The stats as they are now, each against what it started from. */
     static List<SheetLine> live(List<StatBreakdown> stats) {
-        return List.copyOf(StatRowText.live(stats, WORDING));
+        boolean noWave = stats.stream().anyMatch(stat -> stat.stat() == TowerStatRow.WAVE_DPS && stat.current() == 0f);
+        return List.copyOf(StatRowText.live(stats, stat -> noWave && stat == TowerStatRow.WAVE_DPS, WORDING));
     }
 
     /** What {@code changes} does to each stat it touches, a row each. */

@@ -57,7 +57,7 @@ final class TowerInspector {
         InspectionCache cached = this.cachedForUpgrades();
         TowerStats now = this.stats.stats();
         StatModifiers<TowerStat> jam = TowerStatParts.jamOf(now);
-        List<TowerStatLine> lines = new ArrayList<>(this.rows.at(now, stat -> this.parts.of(stat, jam)));
+        List<TowerStatLine> lines = new ArrayList<>(this.rows.at(now, this.stats.built(), stat -> this.parts.of(stat, jam)));
         account.pointsPerSecondIn(this.waves.started()).ifPresent(rate -> lines.add(
                 TowerStatLine.fixed(TowerStatRow.WAVE_DPS, TowerStat.DAMAGE, (float) rate)));
         int auras = this.parts.givers();

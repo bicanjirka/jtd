@@ -22,12 +22,14 @@ import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
+import td.ui.sheet.LivePaneText.Part;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -58,7 +60,11 @@ public final class EnemyStatText {
             lines.add(new SheetLine.Gap());
             lines.add(group);
         });
-        role(inspection, lines);
+        List<SheetLine> role = role(inspection);
+        if (!role.isEmpty()) {
+            lines.add(new SheetLine.Gap());
+            lines.addAll(role);
+        }
         return new InfoSheet(lines);
     }
 
@@ -68,31 +74,24 @@ public final class EnemyStatText {
      * so nothing moves while the player reads it.
      */
     static InfoSheet live(EnemyInspection inspection, StatWording wording) {
-        List<SheetLine> lines = new ArrayList<>();
-        lines.add(header(inspection));
-        lines.add(new SheetLine.HealthBar(inspection.health(), inspection.maxHealth(), EnemyFigureText.tallies(inspection),
+        SheetLine health = new SheetLine.HealthBar(inspection.health(), inspection.maxHealth(), EnemyFigureText.tallies(inspection),
                 switch (inspection.fate()) {
                     case ALIVE -> Optional.empty();
                     case KILLED -> Optional.of("Killed");
                     case LEAKED -> Optional.of("Leaked");
                     case HATCHED -> Optional.of("Hatched");
-                }).withShields(shieldsOf(inspection)));
-        lines.add(new SheetLine.Gap());
-        lines.addAll(StatRowText.live(breakdowns(inspection, StatRows::listed), idleStats(inspection)::contains,
-                wording));
+                }).withShields(shieldsOf(inspection));
+        List<SheetLine> stats = new ArrayList<>(StatRowText.live(breakdowns(inspection, StatRows::listed),
+                idleStats(inspection)::contains, wording));
         Row dodged = Row.plain(Glyph.DOT, "Dodged", TermNumbers.number(inspection.dodges()))
                 .withGloss(inspection.dodges() == 1 ? "hit" : "hits", "");
-        lines.add(inspection.dodges() > 0 ? dodged : dodged.withTrend(SheetLine.Trend.IDLE));
-        List<SheetLine> casts = castRows(inspection);
-        if (!casts.isEmpty()) {
-            lines.add(new SheetLine.Gap());
-            lines.addAll(casts);
-        }
-        lines.add(new SheetLine.IconRow("Traits", EnemyTraitText.icons(inspection)));
-        lines.add(new SheetLine.IconRow("Buffs", effectIcons(inspection, Side.BUFF)));
-        lines.add(new SheetLine.IconRow("Debuffs", debuffIcons(inspection)));
-        role(inspection, lines);
-        return new InfoSheet(lines);
+        stats.add(inspection.dodges() > 0 ? dodged : dodged.withTrend(SheetLine.Trend.IDLE));
+        return LivePaneText.of(Map.of(Part.HEADING, List.of(header(inspection)), Part.STANDING, List.of(health),
+                Part.STATS, stats, Part.GAUGES, castRows(inspection),
+                Part.OWN, List.of(new SheetLine.IconRow("Traits", EnemyTraitText.icons(inspection))),
+                Part.HOLDING, List.of(new SheetLine.IconRow("Buffs", effectIcons(inspection, Side.BUFF)),
+                        new SheetLine.IconRow("Debuffs", debuffIcons(inspection))),
+                Part.DESCRIPTION, role(inspection)));
     }
 
     private static SheetLine.EnemyHeader header(EnemyInspection inspection) {
@@ -100,11 +99,9 @@ public final class EnemyStatText {
                 EnemyBadgeFrameBuilder.badgeFor(inspection.rank()), inspection.name(), inspection.rank());
     }
 
-    private static void role(EnemyInspection inspection, List<SheetLine> lines) {
-        if (!inspection.description().isEmpty()) {
-            lines.add(new SheetLine.Gap());
-            lines.add(new SheetLine.Prose(TermText.of(inspection.description())));
-        }
+    private static List<SheetLine> role(EnemyInspection inspection) {
+        return inspection.description().isEmpty() ? List.of()
+                : List.of(new SheetLine.Prose(TermText.of(inspection.description())));
     }
 
     /** The stats {@code which} picks, each with what made it; one nothing broke down reads as unchanged. */

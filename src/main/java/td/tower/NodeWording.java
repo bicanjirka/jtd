@@ -54,8 +54,8 @@ final class NodeWording {
         TowerStats with = this.owner.upgradeTree().switchFor(node, this.owner, this.world)
                 .map(change -> this.published.lastingAt(change.kept()))
                 .orElseGet(() -> this.published.lasting(List.of(node)));
-        List<TowerStatLine> before = this.rows.at(now, noParts);
-        List<TowerStatLine> after = this.rows.at(with, noParts);
+        List<TowerStatLine> before = this.rows.at(now, now, noParts);
+        List<TowerStatLine> after = this.rows.at(with, with, noParts);
         return bonuses.stream().map(bonus -> {
             if (bonus.given()) {
                 return bonus;

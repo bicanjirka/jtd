@@ -12,6 +12,7 @@ import td.fixtures.MagazineFixtures;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionAura;
+import td.stat.StatModifier;
 import td.stat.StatModifiers;
 import td.term.Term;
 import td.term.TermNumbers;
@@ -23,6 +24,7 @@ import td.tower.Tower;
 import td.tower.TowerBuffState;
 import td.tower.TowerFactory;
 import td.tower.TowerModifiers;
+import td.tower.TowerStat;
 import td.tower.TowerStatRow;
 import td.tower.TowerStatus;
 import td.tower.TowerTerm;
@@ -63,6 +65,7 @@ import td.zone.ZonePulse;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static td.tower.upgrade.MechanicCatalogue.entry;
@@ -178,11 +181,11 @@ class TowerSheetTextTest {
         assertThat(((SheetLine.TowerHeader) sheet.lines().getFirst()).value()).isEqualTo("$" + nextCopy);
     }
 
-
     @Test
     void aTowerThatFiresShowsItsDpsAndOneThatCritsShowsItsCritDamage() {
-        Tower sniper = TowerFixtures.buffed(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 0, 0), this.world,
-                TowerModifiers.critChance(0.1f));
+        Tower sniper = TowerFixtures.sniperOwning(this.world, 0, 0,
+                UpgradeTree.of(UpgradeNode.of("test.crit", "Crit", 1).withModifiers(TowerModifiers.critChance(0.1f))),
+                MechanicCatalogue.empty());
 
         InfoSheet sheet = TowerSheetText.status(sniper.inspect());
 
@@ -201,6 +204,19 @@ class TowerSheetTextTest {
                 .containsExactly(Trend.BETTER, SheetLine.Arrow.UP);
         assertThat(row(sheet, "Fire rate").trend()).isEqualTo(Trend.NONE);
         assertThat(iconRow(sheet, "Buffs").icons()).hasSize(1);
+    }
+
+    @Test
+    void whatPassesOverATowerNeverAddsAStatRow() {
+        Tower burst = this.place(TowerFactory.Type.BURST, 0, 0);
+        List<String> before = labels(liveStatus(burst));
+        StatModifiers<TowerStat> everything = Stream.of(TowerStat.values())
+                .map(stat -> StatModifiers.of(stat, StatModifier.flat(1f))).reduce(StatModifiers.none(), StatModifiers::plus);
+
+        this.world.towers().add(FakeTower.giving(this.world, 1, 0, everything));
+        burst.recalculateStats();
+
+        assertThat(labels(liveStatus(burst))).isEqualTo(before);
     }
 
     @Test

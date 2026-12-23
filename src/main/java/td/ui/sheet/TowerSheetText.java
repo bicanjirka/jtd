@@ -30,6 +30,7 @@ import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
+import td.ui.sheet.LivePaneText.Part;
 import td.ui.tower.TowerBodyLooks;
 import td.util.TickRate;
 
@@ -41,7 +42,7 @@ import java.util.Optional;
 
 /**
  * Turns a {@link TowerInspection} into the tower pane, a gap between its groups: stat rows and what it gives; its
- * Perks with the abilities and their bars; the icon rows of what it is under and what it applies; under a rule, its
+ * Perks with the abilities and their bars; the icon rows of what it applies and what it is under; under a rule, its
  * record. The shop shows the tower as authored; the status shows it as it is now.
  * No Swing, no live tower; pure but for the cache a sheet built every frame keeps its parts in.
  */
@@ -101,7 +102,7 @@ public final class TowerSheetText {
 
     /**
      * A placed tower: current stats, whom it targets, its perks and its gauges (what it holds in places, its abilities
-     * with their bars, its tank, its magazine), buffs, debuffs and applies, then its record.
+     * with their bars, its tank, its magazine), what it applies, buffs and debuffs, then its record.
      */
     public static InfoSheet status(TowerInspection tower) {
         return status(tower, new TowerSheetCache());
@@ -109,30 +110,27 @@ public final class TowerSheetText {
 
     /** {@link #status(TowerInspection)}, with what came out the same in the last sheet {@code cache} built taken from it. */
     public static InfoSheet status(TowerInspection tower, TowerSheetCache cache) {
-        List<SheetLine> lines = new ArrayList<>();
-        lines.add(title(tower, ""));
-        lines.add(new SheetLine.Gap());
-        lines.addAll(cache.statRows().of(TowerStatText.breakdowns(tower), TowerStatText::live));
-        lines.addAll(TowerStatText.gives(tower));
-        targets(tower).ifPresent(lines::add);
+        List<SheetLine> stats = new ArrayList<>(cache.statRows().of(TowerStatText.placed(tower), TowerStatText::live));
+        stats.addAll(TowerStatText.gives(tower));
+        targets(tower).ifPresent(stats::add);
         List<SheetLine> loaded = new ArrayList<>();
         iconRow("Perks", cache.perks().of(PerkIconText.PerkBasis.of(tower), PerkIconText::icons)).ifPresent(loaded::add);
         tower.counts().forEach(count -> loaded.add(countRow(count)));
         tower.abilities().forEach(ability -> loaded.add(abilityRow(ability)));
         tower.tank().ifPresent(tank -> loaded.add(tankRow(tank)));
         tower.magazine().ifPresent(magazine -> loaded.add(MagazineText.row(magazine)));
-        section(lines, loaded);
         List<SheetLine> held = new ArrayList<>();
         iconRow("Buffs", ConditionIconText.icons(tower, Side.BUFF)).ifPresent(held::add);
         iconRow("Debuffs", ConditionIconText.icons(tower, Side.DEBUFF)).ifPresent(held::add);
-        iconRow("Applies", cache.applies().of(tower.applies(), TowerSheetText::appliesIcons)).ifPresent(held::add);
-        iconRow("Carries", tower.carries().stream().map(TowerSheetText::carriedIcon).toList()).ifPresent(held::add);
-        section(lines, held);
-        lines.add(new SheetLine.Divider());
-        lines.add(Row.plain(Glyph.FILLED_DIAMOND, "XP", TermNumbers.number(tower.xp())));
-        lines.add(Row.plain(Glyph.SKULL, "Kills", TermNumbers.number(tower.kills()) + " · "
+        List<SheetLine> gives = new ArrayList<>();
+        iconRow("Applies", cache.applies().of(tower.applies(), TowerSheetText::appliesIcons)).ifPresent(gives::add);
+        iconRow("Carries", tower.carries().stream().map(TowerSheetText::carriedIcon).toList()).ifPresent(gives::add);
+        List<SheetLine> record = new ArrayList<>();
+        record.add(Row.plain(Glyph.FILLED_DIAMOND, "XP", TermNumbers.number(tower.xp())));
+        record.add(Row.plain(Glyph.SKULL, "Kills", TermNumbers.number(tower.kills()) + " · "
                 + TermNumbers.number(DamageUnits.inPoints(tower.damageDealt()))).withGloss("dmg", ""));
-        return new InfoSheet(lines);
+        return LivePaneText.of(Map.of(Part.HEADING, List.of(title(tower, "")), Part.STATS, stats, Part.GAUGES, loaded,
+                Part.OWN, gives, Part.HOLDING, held, Part.RECORD, record));
     }
 
     /** {@code group} after what is there, set apart from it by a gap; nothing for an empty group. */

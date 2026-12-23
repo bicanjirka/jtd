@@ -143,6 +143,13 @@ public final class TowerStatPublisher implements InspectedStats {
     }
 
     @Override
+    public TowerStats built() {
+        UpgradeState upgrades = this.upgrades();
+        return TowerStats.of(this.base, this.lastingModifiers(upgrades), StatModifiers.none(), DisruptionPenalty.none(),
+                this.cellPixels, upgrades.capabilities());
+    }
+
+    @Override
     public List<TowerStatus> heldStatuses() {
         return this.statuses.held();
     }

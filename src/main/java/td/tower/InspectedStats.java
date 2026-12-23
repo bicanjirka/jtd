@@ -12,6 +12,9 @@ interface InspectedStats {
     /** Its stats now. */
     TowerStats stats();
 
+    /** The stats its base and its upgrades make alone, whatever else reaches it. */
+    TowerStats built();
+
     /** The statuses it holds, in the order granted, as last published with its stats. */
     List<TowerStatus> heldStatuses();
 
