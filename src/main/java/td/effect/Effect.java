@@ -277,11 +277,6 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return timed(EffectKind.PRIORITY, durationTicks, sink);
     }
 
-    /** Can neither hide nor dodge. */
-    public static Effect tethered(int durationTicks, DamageSink sink) {
-        return timed(EffectKind.TETHERED, durationTicks, sink);
-    }
-
     /**
      * Radiation: {@code pointsPerSecond} of magic damage that halves every {@code halfLifeTicks}, and lasts until it is
      * spent; a second dose adds to what is left of the first.

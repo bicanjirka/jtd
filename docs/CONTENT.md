@@ -161,8 +161,8 @@ waves per lane, 4 lives: Gales shove whatever walks beside them further along, R
 at the end the storm's twins, the Thunder down the road and the Lightning down the lane, who have to fall close
 together), **The Rift** (a 17×15 board: lanes
 that start and end at a tear in the middle of the board, one of them silent for the first rounds, 12 waves per lane, 3
-lives, one round in which a single enemy walks alone, and the Ghost's boss in the last; its own spell is the
-Tether, a thread of the rift that holds one enemy for every tower to see and strike, or drives one tower into a Frenzy,
+lives, one round in which a single enemy walks alone, and the Ghost's boss in the last; its own spell is
+Morale, which breaks one enemy's, so that it stops for every tower to see and strike, or lifts one tower's, so that it attacks faster,
 and once the Monolith's round is won the Breach, where the rift's floor opens and swallows those on it, to spit them
 out again where their lanes begin) and **Iron Crossing** (an 18×13
 board, the hardest: a long steel lane winds Golems, Juggernauts, Magma and their support back and forth

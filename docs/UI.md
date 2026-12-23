@@ -398,10 +398,12 @@ columns harden, drops and rings are rain, whirlwinds hasten; a dome in a plate i
 coming up as it arms; broken panes of mirror blind towers and hooked stings jam them, clear of
 the towers they stand among. Its field is dark under a rim in the colour of what it gives. It moves only for those it works on (`ZoneStir`); rain alone always falls.
 
-**A level's own spells** lie on the floor and come out of the rift (`TetherArt`, `BreachArt`, `BreachReturnArt`). The Tether is a cord on
-the ground from a small tear where the lanes start to a loop round the foot of what it holds, so what it holds stands in
-the loop: it lashes out within a moment of the cast, winds and draws tight, lies still on an enemy, carries the rift's
-light into a tower it drives while that loop unwinds with the time left, and is drawn back into the tear as it lets go.
+**A level's own spells** (`MoraleArt`, `BreachArt`, `BreachReturnArt`). Morale is one look with two directions, so which way it
+goes tells whom it is for: broken discs of light with needle rays travel along the body, gold and upward off the ground
+round a tower it lifts, crimson and downward on an enemy it breaks, closing on it as they land. The far half of each
+passes behind the body and the near half before it. The cast sends three at once; then one follows another, faint and
+slow, over a ring at the foot whose marks go out one by one with the time left. Over an enemy no ray stands up from a
+disc: that is a crown.
 The Breach is an opening, never a blast: the floor shatters at once over all of the true radius, like a shell under a
 weight, whoever stands on it: cracks from the middle out, broken across at uneven depths, full of the rift's light, with
 tongues of it rising out of them. The shards drop from the middle out into a pit whose far wall is lit from below, and the

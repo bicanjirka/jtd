@@ -218,7 +218,7 @@ walks out of the picture and no wave gets in the way.
 
 - `stage <w> <h> [floor=<level>] [enemies=<level>]`: a board of its own, `w` by `h` cells, one straight lane along its middle row, that
   level's floor and light. Every other cell takes a tower (`place`, `upgrade`, `bars`, `tier` work as on a level); money
-  and lives don't run out. It knows every level's own enemies (with `enemies=` that level's alone, where two levels give one id), and has the spells Tether and Breach. Its luck starts over,
+  and lives don't run out. It knows every level's own enemies (with `enemies=` that level's alone, where two levels give one id), and has the spells Morale and Breach. Its luck starts over,
   so a stage plays the same whatever came before it.
 - `put <id> [rank] [at=<cells>] [side=<cells>] [speed=<share>]`: an enemy `at` cells along the lane, `side` cells off it,
   at that share of its speed. 0, the default, stands still and holds one stride pose. Several `put` of one enemy make a

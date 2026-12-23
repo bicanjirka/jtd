@@ -1,41 +1,39 @@
 package td.ui.board;
 
 import td.board.BoardGeometry;
-import td.enemy.DefinedEnemyMob;
-import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
-import td.path.Path;
 import td.path.Vec2;
 import td.spell.BreachMark;
-import td.spell.TetherMark;
+import td.spell.MoraleMark;
 import td.tower.Tower;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.BreachDraw;
 import td.ui.render.EnemyBodyDraw;
+import td.ui.render.MoraleDraw;
 import td.ui.render.PlacedDraw;
-import td.ui.render.TetherCordDraw;
 import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Describes what a level's own spells hold: each Tether as a cord from the tear the lanes pour out of to a loop round
- * what it holds, and each breach as the floor shattering, the taken dragged down its middle, the crust growing back, and
+ * Describes what a level's own spells hold: each Morale as the discs that travel round whom it lifts or
+ * breaks, and each breach as the floor shattering, the taken dragged down its middle, the crust growing back, and
  * each coming up again where it walks in. Keeps nothing between frames.
  */
 final class LevelSpellFrameBuilder {
 
-    /** How far out of an enemy's body the loop round its feet lies, and the least it lies out at all. */
-    private static final float ENEMY_LOOP_FACTOR = 1.25f;
-    private static final float ENEMY_LOOP_MIN = 9f;
-    /** A share of a cell: how far out of a tower's middle the loop round its footing lies. */
-    private static final float TOWER_LOOP_SHARE = 0.56f;
-    /** How long the cord takes to run out as it is cast, and to let go at the end of its time. */
-    private static final int RUN_TICKS = MomentLength.QUICK.ticks();
-    private static final int RELEASE_TICKS = MomentLength.SHORT.ticks();
+    /** How far out of a body's middle Morale's discs lie and how high they travel, in bodies, and the least of a body. */
+    private static final float ENEMY_REACH = 1.6f;
+    private static final float ENEMY_HEIGHT = 2.6f;
+    private static final float LEAST_BODY = 7f;
+    /** The same of a tower, in cells. */
+    private static final float TOWER_REACH = 0.6f;
+    private static final float TOWER_HEIGHT = 0.8f;
+    /** How far off a body's row its two halves are placed, in board pixels: behind and before that body alone. */
+    private static final float ROW_ASIDE = 0.5f;
     /** How long a breach takes to shatter the floor, and to drag what it took down its middle. */
     private static final float CRACK_TICKS = MomentLength.FLICKER.ticks();
     private static final float FALL_TICKS = MomentLength.LONG.ticks();
@@ -54,41 +52,36 @@ final class LevelSpellFrameBuilder {
     private LevelSpellFrameBuilder() {
     }
 
-    /** The draws of {@code tethers} on {@code board} with {@code paths}, on tick {@code gameTime}; none while nothing is held. */
-    static List<PlacedDraw> build(List<TetherMark> tethers, List<Path> paths, BoardGeometry board, int gameTime,
-                                  double interpolationAlpha) {
-        if (tethers.isEmpty()) {
+    /** The draws of {@code marks} on {@code board}, on tick {@code gameTime}; none while nobody's morale is moved. */
+    static List<PlacedDraw> morale(List<MoraleMark> marks, BoardGeometry board, int gameTime, double interpolationAlpha) {
+        if (marks.isEmpty()) {
             return List.of();
         }
-        List<PlacedDraw> placed = new ArrayList<>(tethers.size());
-        for (TetherMark tether : tethers) {
-            float x;
-            float y;
-            float loop;
-            if (tether.enemy().isPresent()) {
-                EnemyMob enemy = tether.enemy().get();
-                DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
-                x = (float) (mob.appearance().prevX() + (enemy.getX() - mob.appearance().prevX()) * interpolationAlpha);
-                y = (float) (mob.appearance().prevY() + (enemy.getY() - mob.appearance().prevY()) * interpolationAlpha);
-                loop = Math.max(ENEMY_LOOP_FACTOR * enemy.getBodyScale(), ENEMY_LOOP_MIN);
-            } else if (tether.tower().isPresent()) {
-                Tower tower = tether.tower().get();
-                x = tower.getX();
-                y = tower.getY();
-                loop = TOWER_LOOP_SHARE * board.scale();
-            } else {
-                continue;
+        List<PlacedDraw> placed = new ArrayList<>(2 * marks.size());
+        for (MoraleMark mark : marks) {
+            float seconds = (float) (gameTime - mark.from() + interpolationAlpha) / TickRate.TICKS_PER_SECOND;
+            float length = (float) (mark.until() - mark.from()) / TickRate.TICKS_PER_SECOND;
+            if (mark.enemy().isPresent()) {
+                EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(mark.enemy().get(), interpolationAlpha);
+                float size = Math.max(mark.enemy().get().getBodyScale(), LEAST_BODY);
+                addMorale(placed, body.x(), body.y(), body.row(), ENEMY_REACH * size, ENEMY_HEIGHT * size, false,
+                        seconds, length, board.scale());
+            } else if (mark.tower().isPresent()) {
+                Tower tower = mark.tower().get();
+                addMorale(placed, tower.getX(), tower.getY(), tower.getY(), TOWER_REACH * board.scale(),
+                        TOWER_HEIGHT * board.scale(), true, seconds, length, board.scale());
             }
-            float since = (float) (gameTime - tether.from() + interpolationAlpha);
-            float length = tether.until() - tether.from();
-            float run = Math.clamp(since / RUN_TICKS, 0f, 1f);
-            float left = Math.clamp(1f - since / length, 0f, 1f);
-            float release = Math.clamp((since - length + RELEASE_TICKS) / RELEASE_TICKS, 0f, 1f);
-            Vec2 anchor = nearestStart(paths, board, x, y);
-            placed.add(PlacedDraw.of(new TetherCordDraw(x, y, (float) anchor.x(), (float) anchor.y(), loop,
-                    tether.tower().isPresent(), run, left, release, since / TickRate.TICKS_PER_SECOND, board.scale()), y));
         }
         return placed;
+    }
+
+    /** Both halves of one: the far one just behind what stands at {@code row}, the near one just before it. */
+    private static void addMorale(List<PlacedDraw> placed, float x, float y, float row, float radius, float height,
+                                  boolean lifts, float seconds, float length, float cell) {
+        placed.add(PlacedDraw.of(new MoraleDraw(x, y, radius, height, lifts, false, seconds, length, cell),
+                row - ROW_ASIDE));
+        placed.add(PlacedDraw.of(new MoraleDraw(x, y, radius, height, lifts, true, seconds, length, cell),
+                row + ROW_ASIDE));
     }
 
     /** The draws of {@code breaches} on {@code board}, on tick {@code gameTime}; none while none is open. */
@@ -145,26 +138,5 @@ final class LevelSpellFrameBuilder {
     /** {@code body} standing at {@code x}, {@code y}, facing {@code heading}. */
     private static EnemyBodyDraw at(EnemyBodyDraw body, double x, double y, double heading) {
         return body.at((float) x, (float) y, heading);
-    }
-
-    /** Where the lane whose start on the board lies nearest {@code x}, {@code y} starts: the tear the lanes pour out of. */
-    private static Vec2 nearestStart(List<Path> paths, BoardGeometry board, float x, float y) {
-        Vec2 nearest = new Vec2(x, y);
-        double best = Double.POSITIVE_INFINITY;
-        boolean onBoard = false;
-        for (Path path : paths) {
-            if (path.points().isEmpty()) {
-                continue;
-            }
-            Vec2 start = path.points().getFirst();
-            boolean inside = board.containsPoint(start.x(), start.y());
-            double distance = Math.hypot(start.x() - x, start.y() - y);
-            if (inside && !onBoard || inside == onBoard && distance < best) {
-                best = distance;
-                nearest = start;
-                onBoard = inside;
-            }
-        }
-        return nearest;
     }
 }

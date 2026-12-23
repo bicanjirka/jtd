@@ -22,8 +22,7 @@ import java.util.Locale;
 public enum TowerTerm implements Term {
     STEADY_AIM("Steady Aim", Side.BUFF, "each shot adds a stack, kept across targets and kills; " + TermNumbers.seconds(AimFocus.STACK_SECONDS)
             + " after the last shot a stack fades, then the next"),
-    FRENZY("Frenzy", Side.BUFF, "faster attacks for the next few shots, or for a while; a second one starts it over, "
-            + "but one for shots never cuts one for a while short"),
+    FRENZY("Frenzy", Side.BUFF, "faster attacks for the next few shots; a second one starts it over"),
     HASTE("Haste", Side.BUFF, "faster attacks for a while"),
     FOURTH_SHOT("Fourth Shot", Side.BUFF, "a shot that is sure to crit"),
     SILVER_ROUND("Silver Round", Side.BUFF, "a shot of magic damage that ignores some magic resist"),

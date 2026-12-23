@@ -29,7 +29,7 @@ record SignBelt(List<BeltSign> signs, int piled) {
     private static final List<EffectKind> ORDER = List.of(EffectKind.TOLL, EffectKind.EXPOSED, EffectKind.VULNERABLE,
             EffectKind.PRIORITY, EffectKind.SUNDERED, EffectKind.CRACKED, EffectKind.UNRAVELED, EffectKind.SINGED,
             EffectKind.SCORCHED, EffectKind.SICKENED, EffectKind.WITHERED, EffectKind.AGES, EffectKind.DEAD_ZONE,
-            EffectKind.REVEALED, EffectKind.TETHERED);
+            EffectKind.REVEALED);
 
     static {
         Set<EffectKind> belted = EnumSet.noneOf(EffectKind.class);

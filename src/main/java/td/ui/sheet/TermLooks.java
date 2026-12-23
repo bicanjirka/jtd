@@ -99,9 +99,9 @@ public final class TermLooks {
         return Map.copyOf(looks);
     }
 
-    /** A level's own spells share the tone their tiles and cords are drawn in. */
+    /** A level's own spells share the tone their tiles and their works on the board are drawn in. */
     private static TermLook levelSpell() {
-        return new TermLook(MarkerLook.TETHERED, Palette.TERM_FRAME_MECHANIC);
+        return new TermLook(Palette.TERM_LEVEL_SPELL, Palette.TERM_FRAME_MECHANIC);
     }
 
     /** A kind that helps its carrier reads as a boon, whatever its category. */

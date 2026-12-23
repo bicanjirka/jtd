@@ -194,7 +194,7 @@ without the jam nodes only lessens it).
 
 ### The Rift's spells
 
-- **Basic, Tether:** a thread of the rift, cast on one enemy or one tower (the single-unit shape). A stock: the level
+- **Basic, Tether** (since 2026-12-23 Morale: Daze, Priority and Reveal on an enemy, Haste on a tower): a thread of the rift, cast on one enemy or one tower (the single-unit shape). A stock: the level
   starts with one stack, each wave won adds one, and at most two are held; a stack past two is lost.
   - **On an enemy** (a hidden one too; it can be clicked): for a short time it is Dazed, has Priority, so every tower
     that picks one target and has it in range aims at it first, and is Revealed and cannot hide or dodge. The Daze

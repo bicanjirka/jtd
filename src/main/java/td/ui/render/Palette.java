@@ -108,6 +108,8 @@ public enum Palette implements ColorRole {
     TERM_FRENZY,
     /** Haste's tone. */
     TERM_HASTE,
+    /** The tone of a level's own spells. */
+    TERM_LEVEL_SPELL,
     /** Patience's tone. */
     /** Fourth Shot's tone. */
     TERM_FOURTH_SHOT,

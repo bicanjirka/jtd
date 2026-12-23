@@ -34,7 +34,7 @@ public final class PlayerSpells {
 
     private final TowerRoster towers;
     private final Supplier<LevelSpellSet> levelSpells;
-    private final TetherSpell tether;
+    private final MoraleSpell morale;
     private final BreachSpell breach;
     private final CastResolver resolver;
     private final BooleanSupplier castThemselves;
@@ -64,7 +64,7 @@ public final class PlayerSpells {
                         BooleanSupplier castThemselves) {
         this.towers = towers;
         this.levelSpells = levelSpells;
-        this.tether = new TetherSpell(enemies, towers, board, () -> this.now);
+        this.morale = new MoraleSpell(enemies, towers, board, () -> this.now);
         this.breach = new BreachSpell(enemies, board, () -> this.now);
         this.resolver = new CastResolver(towers, enemies, enemySelection, board, this::casterOf);
         this.castThemselves = castThemselves;
@@ -73,7 +73,7 @@ public final class PlayerSpells {
     /** What casts the level's spell {@code spell}. */
     private SpellCaster casterOf(LevelSpell spell) {
         return switch (spell) {
-            case TETHER -> this.tether;
+            case MORALE -> this.morale;
             case BREACH -> this.breach;
         };
     }
@@ -90,7 +90,7 @@ public final class PlayerSpells {
      */
     public void castDue(int gameTime, boolean enemiesOut, CellHighlight selection) {
         this.now = gameTime;
-        this.tether.settle(gameTime);
+        this.morale.settle(gameTime);
         this.breach.settle(gameTime);
         this.noteSlots();
         for (CastRequest cast = this.requests.poll(); cast != null; cast = this.requests.poll()) {
@@ -179,7 +179,7 @@ public final class PlayerSpells {
     /** Whether the level's spell {@code spell} waits for its round to be won before it opens. */
     private boolean locked(LevelSpell spell) {
         return switch (spell) {
-            case TETHER -> false;
+            case MORALE -> false;
             case BREACH -> this.breach.locked();
         };
     }
@@ -187,7 +187,7 @@ public final class PlayerSpells {
     /** How many casts of the level's spell {@code spell} are held now: its stock. */
     private int castsHeld(LevelSpell spell) {
         return switch (spell) {
-            case TETHER -> this.tether.stock();
+            case MORALE -> this.morale.stock();
             case BREACH -> 1;
         };
     }
@@ -225,11 +225,11 @@ public final class PlayerSpells {
     }
 
     /**
-     * A round won: the Tether gains a cast in stock, what the level's spells hold lets go, and the Breach opens once
+     * A round won: Morale gains a cast in stock, what the level's spells hold lets go, and the Breach opens once
      * enough rounds are won.
      */
     public void roundWon() {
-        this.tether.roundWon();
+        this.morale.roundWon();
         this.roundsDone++;
         this.breach.roundsDone(this.roundsDone, this.levelSpells.get().advancedAfterWave());
     }
@@ -240,14 +240,14 @@ public final class PlayerSpells {
         this.breach.roundSent(round, this.levelSpells.get().advancedAfterWave());
     }
 
-    /** Any thread: the Tether's casts in stock, which a save keeps. */
+    /** Any thread: Morale's casts in stock, which a save keeps. */
     public int stock() {
-        return this.tether.stock();
+        return this.morale.stock();
     }
 
-    /** Game loop: what the Tether holds now, for the board. */
-    public List<TetherMark> tethers() {
-        return this.tether.marks();
+    /** Game loop: whom Morale works on now, for the board. */
+    public List<MoraleMark> moraleMarks() {
+        return this.morale.marks();
     }
 
     /** Game loop: the breaches open now, for the board. */
@@ -267,7 +267,7 @@ public final class PlayerSpells {
 
     /**
      * Puts {@code saved} back: the level's slots first, then those, in their order, none refused, {@code stock} casts
-     * of the Tether, and the Breach as {@code roundsDone} rounds over leave it; a cast asked for before is dropped.
+     * of Morale, and the Breach as {@code roundsDone} rounds over leave it; a cast asked for before is dropped.
      */
     public void restore(List<SpellSource> saved, int stock, int roundsDone) {
         this.requests.clear();
@@ -275,19 +275,19 @@ public final class PlayerSpells {
         this.noteLevelSlots();
         saved.forEach(source -> this.slots.putIfAbsent(source, 0));
         this.order = List.copyOf(this.slots.keySet());
-        this.tether.restore(stock);
+        this.morale.restore(stock);
         this.breach.clear();
         this.roundsDone = roundsDone;
         this.breach.roundsDone(roundsDone, this.levelSpells.get().advancedAfterWave());
     }
 
-    /** A level unloaded: no slot, no cast waiting, an empty bar, the Tether's stock as a level starts it. */
+    /** A level unloaded: no slot, no cast waiting, an empty bar, Morale's stock as a level starts it. */
     public void clear() {
         this.requests.clear();
         this.slots.clear();
         this.order = List.of();
         this.bar = SpellBar.empty();
-        this.tether.restore(TetherSpell.STOCK_AT_START);
+        this.morale.restore(MoraleSpell.STOCK_AT_START);
         this.breach.clear();
         this.roundsDone = 0;
     }

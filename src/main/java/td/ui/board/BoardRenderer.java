@@ -4,7 +4,6 @@ import td.board.BoardGeometry;
 import td.cell.CellHighlight;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
-import td.path.Path;
 import td.projectile.Projectile;
 import td.spell.CastRequest;
 import td.stat.StatWording;
@@ -169,11 +168,10 @@ public final class BoardRenderer {
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
         Optional<CastRequest> aiming = this.aiming.get();
-        List<Path> paths = level.paths().stream().map(PathRuntime::path).toList();
         List<PlacedDraw> aim = aiming.isPresent() ? AimFrameBuilder.build(this.world.spells().sight(aiming.get(),
                 highlight), level.paths().stream().map(PathRuntime::lane).toList(), board.scale(), interpolationAlpha,
                 board.maxY()) : List.of();
-        aim = withLevelSpells(aim, LevelSpellFrameBuilder.build(this.world.spells().tethers(), paths, board, gameTime,
+        aim = withLevelSpells(aim, LevelSpellFrameBuilder.morale(this.world.spells().moraleMarks(), board, gameTime,
                 interpolationAlpha));
         aim = withLevelSpells(aim, LevelSpellFrameBuilder.breaches(this.world.spells().breaches(), board, gameTime,
                 interpolationAlpha));

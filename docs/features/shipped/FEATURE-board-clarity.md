@@ -37,7 +37,7 @@ Each family shipped by the `jtd-visual-polish` skill or a skill built on it.
 | The ice on a frozen enemy, in all three ices, and its breaking: the colour pass | Shipped 2026-12-21 |
 | The player's spells in hand: every aim, its marks and the casting tower, the spells' tiles, a spell's pip on every tower that casts one | Shipped 2026-12-22 |
 | The towers' new spells: the Air Strike's plane and the shells it drops, Lightfall's thrown light, the Menhir's stone | Shipped 2026-12-22 |
-| The Rift's spells: the Tether's cord and loop on an enemy and on a tower, the Breach's shattered floor and regrowing crust, the holes it gives back through | Built 2026-12-22, reviewed and fixed; the Breach redrawn the same day |
+| The Rift's spells: Morale's discs, up a tower and down an enemy (redrawn 2026-12-23 from the Tether's cord and loop), the Breach's shattered floor and regrowing crust, the holes it gives back through | Built 2026-12-22, reviewed and fixed; the Breach redrawn the same day |
 | The Bloodstone Aerie's Ice Shockwave: a swell of ruby ice that swallows what it passes | Shipped 2026-12-22 |
 | The Aerie's nest and birds, and what is left over | Shipped: the nest's gauge, its hollow places and the missile from the spire's tip 2026-12-21, with the Aerie's polish; the Ruby's ember birds 2026-12-22 |
 | A tower's own moments (jam, leaving the cell, placement, range, selection) and a crit's star | Shipped 2026-12-22 |
@@ -161,7 +161,6 @@ counts it on its gauge. The marks at a landing's heart and every X stand over th
 - **An aim on a unit with no enemy under it** shows only the casting tower's ring: nothing marks the pointer.
 - **A stretch of lane** sits on the path's own dashes and chevrons; only its field and the X at its near end part it
   from the lane when it fails.
-- **The Tether's tile**, a belted body on a slack rope to a stake, can still read as a ball on a string at bar size.
 - **The Charge gauge** holds the spell's pip after the other gauges, so a Mortar's row grows by one beside its shells.
 
 ### 10. The Rift's spells
@@ -169,8 +168,9 @@ counts it on its gauge. The marks at a landing's heart and every X stand over th
 Built 2026-12-22 by the player spells' polish (`plans/shipped/player-spells/looks.md`, phase 12), and fixed after its strict
 review the same day.
 
-- **The Tether** is a cord on the ground out of a tear at the lanes' start, to a loop round the foot of what it holds:
-  taut and still on an enemy, carrying light into a tower it drives, whose loop unwinds with the Frenzy's time.
+- **Morale**, the Tether until 2026-12-23, is discs of light with rays that rise round a tower it lifts and come down on
+  an enemy it breaks, over a ring at the foot that runs out with its time. Renamed and redrawn on the owner's ask; it
+  lost its own effect on the enemy for Reveal, and gives a tower Haste, no longer the Sniper's Frenzy.
 - **The Breach** shatters the floor over its whole true radius at once, whoever stands on it (redrawn 2026-12-22 on the
   requester's ask, after a hole in cracked ground and broken glass): shards drop from the middle out, the taken are swung
   down the middle, turning and shrinking, and the rift's crust grows back from the rim inward ahead of whoever walks up
@@ -178,9 +178,9 @@ review the same day.
   off the board.
 - ✅ **The shatter takes about five frames**, and the hole stays at the spell's reach (2026-12-22).
 - Weak: a tower inside the circle stands over the open pit on nothing until the crust is back.
-- Weak neighbours seen: the Rift's tear is a heap of slate stones the return opens over without parting them; a held
-  enemy wears the daze's stars, Priority's red glow and flag and the Tether's own belt sign besides the loop, crowded
-  at 1x; only the Sniper shows a Frenzy on its body, so another tower driven by the Tether shows it by the cord alone.
+- Weak neighbours seen: the Rift's tear is a heap of slate stones the return opens over without parting them; an enemy
+  Morale breaks wears the daze's stars, Priority's red glow and flag and Reveal's eye besides the discs, crowded at 1x;
+  a round's end or the enemy's death puts its discs out at once.
 
 ## Out of scope
 

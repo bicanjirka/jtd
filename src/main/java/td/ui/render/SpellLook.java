@@ -32,8 +32,8 @@ public enum SpellLook {
     MENHIR,
     /** A Beacon's light, thrown. */
     LIGHTFALL,
-    /** A level's spell: the board holds an enemy or drives a tower. */
-    TETHER,
+    /** A level's spell: it lifts a tower's morale or breaks an enemy's. */
+    MORALE,
     /** A level's spell: the floor opens and takes the enemies over it. */
     BREACH,
     /** Not a spell: an Aerie's Release, its pip filling with the freezes toward it. */

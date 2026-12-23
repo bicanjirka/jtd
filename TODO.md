@@ -915,7 +915,7 @@ each set to what one application dealt under the old decaying rule.
 ### Balance the player spells
 
 Every number of the player spells is a starting guess: the new spells' costs, what charges them, their reach, time and
-strength (Air Strike, Lightfall, Menhir and its Tithe), the Rift's Tether and Breach, and the snap and reach the
+strength (Air Strike, Lightfall, Menhir and its Tithe), the Rift's Morale and Breach, and the snap and reach the
 handed-over spells gained. Two things moved the old spells' measured worth a little: the towers no longer cast for
 themselves in play, so the benches measure them cast by the house caster just before the towers' turns under the
 playtest rule, and a spell's bar no longer banks past its cost.

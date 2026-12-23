@@ -200,7 +200,7 @@ final class RiftLevel {
                     .withLight(BoardLight.of(0xE0C8FF, 0x0C0818, 0x5A4878)).withHaze(0.18f)
                     .withSign(GroundSign.SEAM, "monolith"))
             .withCustomRankedEnemies(List.of(ECHO, MIRAGE, HERALD, ECLIPSE, MonolithEnemy.monolith()))
-            .withSpells(LevelSpellSet.basic(LevelSpell.TETHER).withAdvanced(LevelSpell.BREACH, 8));
+            .withSpells(LevelSpellSet.basic(LevelSpell.MORALE).withAdvanced(LevelSpell.BREACH, 8));
 
     private RiftLevel() {
     }

@@ -14,7 +14,7 @@ import td.util.TickRate;
  */
 public enum LevelSpell implements Term {
 
-    TETHER("spell.tether", "Tether", AimShape.UNIT, false),
+    MORALE("spell.morale", "Morale", AimShape.UNIT, false),
     BREACH("spell.breach", "Breach", AimShape.CIRCLE, true);
 
     private final String key;
@@ -52,14 +52,14 @@ public enum LevelSpell implements Term {
     @Override
     public TermText describe() {
         return switch (this) {
-            case TETHER -> TermText.of("the board holds an enemy, hidden or not, for "
-                            + TermNumbers.seconds(TetherSpell.HOLD_TICKS / TickRate.TICKS_PER_SECOND) + ": ")
-                    .plus(EffectKind.DAZED).plus(", ").plus(EffectKind.PRIORITY).plus(" and ").plus(EffectKind.TETHERED)
+            case MORALE -> TermText.of("it breaks the morale of an enemy, hidden or not, for "
+                            + TermNumbers.seconds(MoraleSpell.HOLD_TICKS / TickRate.TICKS_PER_SECOND) + ": ")
+                    .plus(EffectKind.DAZED).plus(", ").plus(EffectKind.PRIORITY).plus(" and ").plus(EffectKind.REVEALED)
                     .plus(", the last two whatever keeps others out")
-                    .plus("; or it gives a tower that attacks ").plus(TowerTerm.FRENZY).plus(" for "
-                            + TermNumbers.seconds(TetherSpell.FRENZY_TICKS / TickRate.TICKS_PER_SECOND)
-                            + "; a cast is kept in stock, " + TetherSpell.STOCK_AT_START + " as the level starts and one more "
-                            + "for each round won, at most " + TetherSpell.MOST_STOCK);
+                    .plus("; or it lifts the morale of a tower that attacks: ").plus(TowerTerm.HASTE).plus(" for "
+                            + TermNumbers.seconds(MoraleSpell.HASTE_TICKS / TickRate.TICKS_PER_SECOND)
+                            + "; a cast is kept in stock, " + MoraleSpell.STOCK_AT_START + " as the level starts and one more "
+                            + "for each round won, at most " + MoraleSpell.MOST_STOCK);
             case BREACH -> TermText.of("the floor opens and takes every enemy within "
                     + TermNumbers.cells(BreachSpell.RADIUS_CELLS) + " that walks on its feet, hidden or not, but a Boss;"
                     + " each walks in again from the start of its lane after " + TermNumbers.seconds(

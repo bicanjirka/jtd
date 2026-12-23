@@ -106,8 +106,8 @@ public final class SpellLooks {
         rows.put(SpellLook.LIGHTFALL, row(new Color(255, 235, 170),
                 "M12 0.8L14.6 8L20.6 10.8L14.6 13.4L12 18L9.4 13.4L3.4 10.8L9.4 8Z M8 19H16C17.8 19 18.6 19.6 18.6 "
                         + "20.4C18.6 21.2 17.8 21.8 16 21.8H8C6.2 21.8 5.4 21.2 5.4 20.4C5.4 19.6 6.2 19 8 19Z"));
-        // A ring on its thread.
-        rows.put(SpellLook.TETHER, row(new Color(0xA05AE6), "O12 7.6 4.6 M10.9 11.6H13.1V21.2H10.9Z"));
+        // An arrow up beside an arrow down.
+        rows.put(SpellLook.MORALE, row(new Color(0xA05AE6), "M7.4 3L12 10H9.2V19H5.6V10H2.8Z M16.6 21L12 14H14.8V5H18.4V14H21.2Z"));
         // A hole in the floor, a crack running out of it each way.
         rows.put(SpellLook.BREACH, row(new Color(0xA05AE6),
                 "O12 12 5.2 M2.6 11.2L6.4 10.4L6.8 12.6L3 13.4Z M21.4 12.8L17.6 13.6L17.2 11.4L21 10.6Z"));

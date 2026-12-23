@@ -238,7 +238,7 @@ public class PreviewBoard {
                         List.of(td.wave.RoundDefinition.of("e")))
                 .withCustomRankedEnemies(levelOf(parts, "enemies=").stream().mapToObj(levels::get).findFirst().map(List::of).orElse(levels)
                         .stream().flatMap(level -> level.customRankedEnemies().stream()).toList())
-                .withSpells(td.spell.LevelSpellSet.basic(td.spell.LevelSpell.TETHER).withAdvanced(td.spell.LevelSpell.BREACH, 0))
+                .withSpells(td.spell.LevelSpellSet.basic(td.spell.LevelSpell.MORALE).withAdvanced(td.spell.LevelSpell.BREACH, 0))
                 .withGround(looks.ground()).withStartingCredits(999_999).withStartingLives(999_999);
         levelIndex = floor;
         // An engine of its own, so a stage's luck does not hang on what was played before it.

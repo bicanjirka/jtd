@@ -31,7 +31,7 @@ public final class SpellTermLooks {
             Map.entry(TowerTerm.AIR_STRIKE, SpellLook.AIR_STRIKE),
             Map.entry(TowerTerm.MENHIR, SpellLook.MENHIR),
             Map.entry(TowerTerm.LIGHTFALL, SpellLook.LIGHTFALL),
-            Map.entry(LevelSpell.TETHER, SpellLook.TETHER),
+            Map.entry(LevelSpell.MORALE, SpellLook.MORALE),
             Map.entry(LevelSpell.BREACH, SpellLook.BREACH));
 
     private SpellTermLooks() {

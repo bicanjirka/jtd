@@ -30,17 +30,18 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
- * The Tether: the board holds one enemy, hidden or not, so it stops, every tower that picks one target picks it, and
- * it can neither hide nor dodge; or it drives one tower that attacks into a Frenzy. Its casts are a stock: some as the
- * level starts, one more for each round won, up to a cap, kept in the save. What it holds is fight state.
+ * Morale: it breaks one enemy's, hidden or not, so it stops, cannot hide and every tower that picks one target picks
+ * it; or it lifts that of one tower that attacks, which attacks faster for a while. Its casts are a stock: some as the
+ * level starts, one more for each round won, up to a cap, kept in the save. Whom it holds is fight state.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class TetherSpell implements SpellCaster {
+public final class MoraleSpell implements SpellCaster {
 
     public static final int STOCK_AT_START = 1;
     public static final int MOST_STOCK = 2;
     public static final int HOLD_TICKS = Math.round(3 * TickRate.TICKS_PER_SECOND);
-    public static final int FRENZY_TICKS = Math.round(9 * TickRate.TICKS_PER_SECOND);
+    public static final int HASTE_TICKS = Math.round(9 * TickRate.TICKS_PER_SECOND);
+    private static final float HASTE_ATTACK_SPEED = 0.30f;
 
     private final EnemyRegistry enemies;
     private final TowerRoster towers;
@@ -48,12 +49,12 @@ public final class TetherSpell implements SpellCaster {
     private final IntSupplier now;
     // A save between rounds reads it off the game loop.
     private volatile int stock = STOCK_AT_START;
-    private final List<TetherMark> held = new ArrayList<>();
+    private final List<MoraleMark> held = new ArrayList<>();
     // What the frame reads: the holds as the last tick left them, replaced whole.
-    private volatile List<TetherMark> marks = List.of();
+    private volatile List<MoraleMark> marks = List.of();
 
-    /** The Tether over {@code enemies} and {@code towers} on {@code board}, on the tick {@code now} tells. */
-    TetherSpell(EnemyRegistry enemies, TowerRoster towers, Supplier<BoardGeometry> board, IntSupplier now) {
+    /** Morale over {@code enemies} and {@code towers} on {@code board}, on the tick {@code now} tells. */
+    MoraleSpell(EnemyRegistry enemies, TowerRoster towers, Supplier<BoardGeometry> board, IntSupplier now) {
         this.enemies = enemies;
         this.towers = towers;
         this.board = board;
@@ -62,7 +63,7 @@ public final class TetherSpell implements SpellCaster {
 
     @Override
     public SpellOffer offer() {
-        return new SpellOffer(LevelSpell.TETHER, AimShape.UNIT, this.ready(), 0);
+        return new SpellOffer(LevelSpell.MORALE, AimShape.UNIT, this.ready(), 0);
     }
 
     @Override
@@ -93,16 +94,22 @@ public final class TetherSpell implements SpellCaster {
             EnemyMob held = enemy.get();
             held.applyEffect(Effect.dazed(HOLD_TICKS, DamageSink.none()));
             held.impose(Effect.priority(HOLD_TICKS, DamageSink.none()));
-            held.impose(Effect.tethered(HOLD_TICKS, DamageSink.none()));
-            this.held.add(TetherMark.onEnemy(held, gameTime, gameTime + HOLD_TICKS));
+            held.impose(Effect.revealed(HOLD_TICKS, DamageSink.none()));
+            this.hold(MoraleMark.onEnemy(held, gameTime, gameTime + HOLD_TICKS));
         } else {
             Tower tower = this.towerAt(aim.at()).orElseThrow();
-            tower.receiveStatus(TowerStatus.timed(TowerTerm.FRENZY, TowerModifiers.frenzy(), FRENZY_TICKS));
-            this.held.add(TetherMark.onTower(tower, gameTime, tower.timedStatusEnd(TowerTerm.FRENZY).orElseThrow()));
+            tower.receiveStatus(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(HASTE_ATTACK_SPEED), HASTE_TICKS));
+            this.hold(MoraleMark.onTower(tower, gameTime, tower.timedStatusEnd(TowerTerm.HASTE).orElseThrow()));
         }
         this.stock--;
         this.marks = List.copyOf(this.held);
         return true;
+    }
+
+    /** Keeps {@code mark} in place of the one on the same enemy or tower, if there is one. */
+    private void hold(MoraleMark mark) {
+        this.held.removeIf(mark::isOnTheSameAs);
+        this.held.add(mark);
     }
 
     /**
@@ -128,7 +135,7 @@ public final class TetherSpell implements SpellCaster {
     }
 
     /** What it holds now, for the board. */
-    public List<TetherMark> marks() {
+    public List<MoraleMark> marks() {
         return this.marks;
     }
 

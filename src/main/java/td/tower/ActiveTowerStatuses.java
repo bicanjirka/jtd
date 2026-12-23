@@ -17,15 +17,12 @@ final class ActiveTowerStatuses {
 
     /**
      * Grants {@code status} at {@code nowTick}: a running copy of a status that adds takes its shots on top,
-     * any other is replaced, but a timed one by shots: what runs for a time is never cut short by a count of shots.
+     * any other is replaced.
      * A timed status lasts its duration times {@code buffLength}; a shot status its shots, times {@code buffLength}
      * when it is lengthened.
      */
     void grant(TowerStatus status, int nowTick, float buffLength) {
         int running = this.indexOf(status.term());
-        if (running >= 0 && status.shots() > 0 && this.held.get(running).status().shots() == 0) {
-            return;
-        }
         int since = running >= 0 ? this.held.get(running).since() : nowTick;
         Held next = status.shots() > 0
                 ? Held.ofShots(status, since, status.lengthened() ? Math.round(status.shots() * buffLength) : status.shots())

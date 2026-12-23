@@ -26,12 +26,12 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class TetherSpellTest {
+class MoraleSpellTest {
 
     private static final int CAST_TICK = 10;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
-    private final TetherSpell tether = new TetherSpell(this.world.enemies(), this.world.towers(), this.world::getBoard,
+    private final MoraleSpell morale = new MoraleSpell(this.world.enemies(), this.world.towers(), this.world::getBoard,
             () -> CAST_TICK);
 
     private DefinedEnemyMob nimble() {
@@ -50,16 +50,16 @@ class TetherSpellTest {
     @Test
     void anEnemyHeldIsDazedTakenFirstAndCanNeitherHideNorDodgeForTheHold() {
         DefinedEnemyMob enemy = this.nimble();
-        enemy.applyEffect(Effect.invisible(10 * TetherSpell.HOLD_TICKS, DamageSink.none()));
+        enemy.applyEffect(Effect.invisible(10 * MoraleSpell.HOLD_TICKS, DamageSink.none()));
 
-        boolean cast = this.tether.cast(SpellAim.on(enemy));
+        boolean cast = this.morale.cast(SpellAim.on(enemy));
 
         assertThat(cast).isTrue();
-        assertThat(enemy.activeEffectKinds()).contains(EffectKind.DAZED, EffectKind.PRIORITY, EffectKind.TETHERED);
+        assertThat(enemy.activeEffectKinds()).contains(EffectKind.DAZED, EffectKind.PRIORITY, EffectKind.REVEALED);
         assertThat(enemy.isHidden()).isFalse();
         assertThat(enemy.stats().value(EnemyStat.AGILITY)).isZero();
-        EnemyFixtures.tickEnemies(this.world, 1, TetherSpell.HOLD_TICKS + 1);
-        assertThat(enemy.activeEffectKinds()).doesNotContain(EffectKind.DAZED, EffectKind.PRIORITY, EffectKind.TETHERED);
+        EnemyFixtures.tickEnemies(this.world, 1, MoraleSpell.HOLD_TICKS + 1);
+        assertThat(enemy.activeEffectKinds()).doesNotContain(EffectKind.DAZED, EffectKind.PRIORITY, EffectKind.REVEALED);
         assertThat(enemy.isHidden()).isTrue();
     }
 
@@ -67,14 +67,13 @@ class TetherSpellTest {
     void anEnemyThatShrugsOffADazeIsNotDazedButIsStillTakenFirstAndInSight() {
         DefinedEnemyMob enemy = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("steady")
                 .withAgility(50f).withTenacity(100f).withTraits(List.of(new ImmunityTrait(EffectKind.DAZED))));
-        enemy.applyEffect(Effect.invisible(10 * TetherSpell.HOLD_TICKS, DamageSink.none()));
+        enemy.applyEffect(Effect.invisible(10 * MoraleSpell.HOLD_TICKS, DamageSink.none()));
 
-        this.tether.cast(SpellAim.on(enemy));
+        this.morale.cast(SpellAim.on(enemy));
 
         assertThat(enemy.activeEffectKinds()).doesNotContain(EffectKind.DAZED)
-                .contains(EffectKind.PRIORITY, EffectKind.TETHERED);
+                .contains(EffectKind.PRIORITY, EffectKind.REVEALED);
         assertThat(enemy.isHidden()).isFalse();
-        assertThat(enemy.stats().value(EnemyStat.AGILITY)).isZero();
     }
 
     @Test
@@ -82,21 +81,21 @@ class TetherSpellTest {
         DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 0);
         enemy.applyEffect(Effect.invisible(100, DamageSink.none()));
 
-        assertThat(this.tether.preview(SpellAim.on(enemy)).valid()).isTrue();
+        assertThat(this.morale.preview(SpellAim.on(enemy)).valid()).isTrue();
     }
 
     @Test
-    void aTowerDrivenAttacksFasterForTheFrenzysTimeAndNoLonger() {
+    void aTowerLiftedAttacksFasterForItsTimeAndNoLonger() {
         ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 3, 3, UpgradeTree.none());
         this.world.towers().add(tower);
         tower.beginTick(CAST_TICK);
         float before = fireRate(tower);
 
-        boolean cast = this.tether.cast(atCell(3, 3));
+        boolean cast = this.morale.cast(atCell(3, 3));
         float driven = fireRate(tower);
-        tower.beginTick(CAST_TICK + TetherSpell.FRENZY_TICKS - 1);
+        tower.beginTick(CAST_TICK + MoraleSpell.HASTE_TICKS - 1);
         float late = fireRate(tower);
-        tower.beginTick(CAST_TICK + TetherSpell.FRENZY_TICKS);
+        tower.beginTick(CAST_TICK + MoraleSpell.HASTE_TICKS);
 
         assertThat(cast).isTrue();
         assertThat(driven).isGreaterThan(before);
@@ -108,37 +107,37 @@ class TetherSpellTest {
     void aTowerThatNeverAttacksAndACellWithNobodyAreRefusedAndKeepTheStock() {
         this.world.towers().add(FakeTower.passive(this.world, 3, 3));
 
-        boolean onPassive = this.tether.cast(atCell(3, 3));
-        boolean onNobody = this.tether.cast(atCell(6, 6));
+        boolean onPassive = this.morale.cast(atCell(3, 3));
+        boolean onNobody = this.morale.cast(atCell(6, 6));
 
         assertThat(onPassive).isFalse();
         assertThat(onNobody).isFalse();
-        assertThat(this.tether.stock()).isEqualTo(TetherSpell.STOCK_AT_START);
+        assertThat(this.morale.stock()).isEqualTo(MoraleSpell.STOCK_AT_START);
     }
 
     @Test
     void theStockGrowsByARoundWonUpToItsCapAndIsSpentOnlyByACastThatLanded() {
-        int atStart = this.tether.stock();
-        this.tether.roundWon();
-        int afterARound = this.tether.stock();
-        for (int round = 0; round < TetherSpell.MOST_STOCK; round++) {
-            this.tether.roundWon();
+        int atStart = this.morale.stock();
+        this.morale.roundWon();
+        int afterARound = this.morale.stock();
+        for (int round = 0; round < MoraleSpell.MOST_STOCK; round++) {
+            this.morale.roundWon();
         }
-        int capped = this.tether.stock();
+        int capped = this.morale.stock();
         DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 0);
-        this.tether.cast(atCell(6, 6));
-        int afterRefused = this.tether.stock();
-        for (int cast = 0; cast < TetherSpell.MOST_STOCK; cast++) {
-            this.tether.cast(SpellAim.on(enemy));
+        this.morale.cast(atCell(6, 6));
+        int afterRefused = this.morale.stock();
+        for (int cast = 0; cast < MoraleSpell.MOST_STOCK; cast++) {
+            this.morale.cast(SpellAim.on(enemy));
         }
-        boolean pastTheStock = this.tether.cast(SpellAim.on(enemy));
+        boolean pastTheStock = this.morale.cast(SpellAim.on(enemy));
 
-        assertThat(atStart).isEqualTo(TetherSpell.STOCK_AT_START);
-        assertThat(afterARound).isEqualTo(Math.min(TetherSpell.MOST_STOCK, TetherSpell.STOCK_AT_START + 1));
-        assertThat(capped).isEqualTo(TetherSpell.MOST_STOCK);
-        assertThat(afterRefused).isEqualTo(TetherSpell.MOST_STOCK);
+        assertThat(atStart).isEqualTo(MoraleSpell.STOCK_AT_START);
+        assertThat(afterARound).isEqualTo(Math.min(MoraleSpell.MOST_STOCK, MoraleSpell.STOCK_AT_START + 1));
+        assertThat(capped).isEqualTo(MoraleSpell.MOST_STOCK);
+        assertThat(afterRefused).isEqualTo(MoraleSpell.MOST_STOCK);
         assertThat(pastTheStock).isFalse();
-        assertThat(this.tether.stock()).isZero();
+        assertThat(this.morale.stock()).isZero();
     }
 
     @Test
@@ -146,7 +145,7 @@ class TetherSpellTest {
         PlayerSpells plain = this.world.spells();
         plain.publishBar(CellHighlight.none());
         List<SpellSource> none = plain.slots();
-        this.world.installLevel(this.world.level().withSpells(LevelSpellSet.basic(LevelSpell.TETHER)));
+        this.world.installLevel(this.world.level().withSpells(LevelSpellSet.basic(LevelSpell.MORALE)));
         this.world.towers().add(FakeTower.casting(this.world, 2, 2, FakeSpellCaster.charging(AimShape.CIRCLE)));
 
         plain.castDue(CAST_TICK, true, CellHighlight.none());
@@ -154,9 +153,9 @@ class TetherSpellTest {
         plain.publishBar(CellHighlight.none());
 
         assertThat(none).isEmpty();
-        assertThat(plain.slots()).first().isEqualTo(new SpellSource.OfLevel(LevelSpell.TETHER));
+        assertThat(plain.slots()).first().isEqualTo(new SpellSource.OfLevel(LevelSpell.MORALE));
         assertThat(plain.slots()).hasSize(2);
         assertThat(plain.bar().slots().getFirst().ready()).as("the casts its stock holds")
-                .isEqualTo(Math.min(TetherSpell.MOST_STOCK, TetherSpell.STOCK_AT_START + 1));
+                .isEqualTo(Math.min(MoraleSpell.MOST_STOCK, MoraleSpell.STOCK_AT_START + 1));
     }
 }

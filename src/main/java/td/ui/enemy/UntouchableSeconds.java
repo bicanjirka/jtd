@@ -58,7 +58,7 @@ final class UntouchableSeconds {
     private static final double FLUNG = 0.8;
 
     /** What takes its agility whole for as long as it lasts, and them with it. */
-    private static final EffectKind[] HOLDS = {EffectKind.FREEZE, EffectKind.DAZED, EffectKind.TETHERED};
+    private static final EffectKind[] HOLDS = {EffectKind.FREEZE, EffectKind.DAZED};
     /** How long they take out of it and back into it as such a hold ends or begins, and one more to be drawn as it takes its stance. */
     private static final int STEPS_OUT_TICKS = MomentLength.QUICK.ticks();
     private static final int DRAWN_TICKS = MomentLength.SHORT.ticks();

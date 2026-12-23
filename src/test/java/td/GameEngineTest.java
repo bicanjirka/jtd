@@ -77,8 +77,8 @@ import td.spell.BreachSpell;
 import td.spell.CastRequest;
 import td.spell.LevelSpell;
 import td.spell.LevelSpellSet;
+import td.spell.MoraleSpell;
 import td.spell.SpellSource;
-import td.spell.TetherSpell;
 import td.stat.DisruptionAura;
 import td.stat.TowerFreeze;
 import td.stat.TowerFreezes;
@@ -353,11 +353,11 @@ class GameEngineTest {
     }
 
     @Test
-    void theTethersStockIsSavedWithTheRoundAndARestartPutsBackACastSpentInIt() {
+    void theStockOfMoraleIsSavedWithTheRoundAndARestartPutsBackACastSpentInIt() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("slow"), RoundDefinition.of("slow")), 1000)
                 .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("slow").withBaseSpeed(0.1f)))
-                .withSpells(LevelSpellSet.basic(LevelSpell.TETHER)));
+                .withSpells(LevelSpellSet.basic(LevelSpell.MORALE)));
         engine.getGameWorld().playtestRules().setSpellsCastThemselves(false);
         engine.nextWave();
         engine.doTick(1);
@@ -368,14 +368,14 @@ class GameEngineTest {
         engine.nextWave();
         engine.doTick(3000);
         EnemyMob walking = engine.getGameWorld().enemies().getEnemies()[0];
-        engine.getGameWorld().spells().request(new CastRequest(new SpellSource.OfLevel(LevelSpell.TETHER), 0,
+        engine.getGameWorld().spells().request(new CastRequest(new SpellSource.OfLevel(LevelSpell.MORALE), 0,
                 new AimInput.AtPoint(new Vec2(walking.getX(), walking.getY()))));
         engine.doTick(3001);
         int afterACast = engine.getGameWorld().spells().stock();
 
         engine.restartWave();
 
-        assertThat(afterARound).isEqualTo(Math.min(TetherSpell.MOST_STOCK, TetherSpell.STOCK_AT_START + 1));
+        assertThat(afterARound).isEqualTo(Math.min(MoraleSpell.MOST_STOCK, MoraleSpell.STOCK_AT_START + 1));
         assertThat(beforeSending.spells().stock()).isEqualTo(afterARound);
         assertThat(afterACast).isEqualTo(afterARound - 1);
         assertThat(engine.getGameWorld().spells().stock()).isEqualTo(afterARound);
@@ -2162,7 +2162,7 @@ class GameEngineTest {
     void aSaveNamingASpellOfALevelsOwnThatTheLevelDoesNotGiveLoadsTheOtherSlotsAndNamesIt() {
         LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("still")), 100)
                 .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("still")))
-                .withSpells(LevelSpellSet.basic(LevelSpell.TETHER));
+                .withSpells(LevelSpellSet.basic(LevelSpell.MORALE));
         GameEngine loaded = FakeGameHost.newBoundEngine();
         loaded.loadLevel(level);
         String notGiven = new SpellSource.OfLevel(LevelSpell.BREACH).word();
@@ -2172,7 +2172,7 @@ class GameEngineTest {
         Optional<String> problem = loaded.restore(save);
 
         assertThat(problem).hasValueSatisfying(text -> assertThat(text).contains(notGiven));
-        assertThat(loaded.getGameWorld().spells().slots()).containsExactly(new SpellSource.OfLevel(LevelSpell.TETHER),
+        assertThat(loaded.getGameWorld().spells().slots()).containsExactly(new SpellSource.OfLevel(LevelSpell.MORALE),
                 new SpellSource.OfTower(TowerFactory.Type.SNIPER));
     }
 
