@@ -32,6 +32,10 @@ public final class SoundSceneBuilder {
             new TowerActSoundings(this.world.towers(), this.spells, heard).list();
         }
         new EnemySoundings(this.world.enemies(), this.voices, sight.round(), heard).list();
-        return new SoundScene(sight.game(), new SituationReader(this.world).read(sight), heard.all());
+        TwinsFightReader twins = new TwinsFightReader(this.world.enemies(), this.world.phaseTurn(), heard);
+        if (sight.round().ending() != Ending.LOST) {
+            twins.list();
+        }
+        return new SoundScene(sight.game(), new SituationReader(this.world, twins).read(sight), heard.all());
     }
 }

@@ -33,7 +33,7 @@ flowchart TD
     t --> k[a reader per tower kind]
     b --> a[TowerActSoundings: built, bought, tier, sold, ready]
     b --> e[EnemySoundings: one look at each enemy]
-    b --> w[TwinsFightReader: only when a twin is listed]
+    b --> w[TwinsFightReader: at every pulse, and lists nothing while no twin is shown]
     b --> s[SituationReader]
     r --> l[SoundingList]
     k --> l
@@ -105,7 +105,7 @@ for the first pilot's rule there are two more throws of the Burst and the hits `
 | `boss.thunder.clap` | the `THUNDER`'s `moments().lastAbilityCast()`, family `HEX` | `id()` | its `tick()` | while it lives | always | as is |
 | `boss.lightning.sprint` | the `LIGHTNING`'s `lastAbilityCast()`, family `BOON` | `id()` | its `tick()` | 20 ticks | crowd, few | as is |
 | `boss.twin.falls` | the survivor's `appearance().mechanic(MobKinCallBack.class)` with `rising()` present; `ticksSince(KIN_FELL, T)` | the survivor's `id()` | its tick | while rising | always | as is. Placed where the other fell |
-| `boss.bond.count` | the same, and `phaseTurn()` not on: `(int) (appearance().waited(AbilityTerm.BOND) × 10) + 1` | the survivor's `id()` | 1 to 10 | while rising | always | as is. The number picks the take, in order; with fewer than ten the last one repeats. Each number is the *start* of a second, since `waited(BOND)` reaches 1 only on the tick of the rebirth, when `rising()` is empty: so all ten are seen |
+| `boss.bond.count` | the same, once the fight is not `HELD` (the table below): `(int) (appearance().waited(AbilityTerm.BOND) × 10) + 1` | the survivor's `id()` | 1 to 10 | while rising | always | as is. The number picks the take, in order; with fewer than ten the last one repeats. Each number is the *start* of a second, since `waited(BOND)` reaches 1 only on the tick of the rebirth, when `rising()` is empty: so all ten are seen |
 | `boss.reborn` | a living twin with a `caller()` | `id()` | - | while it lives | always | as is |
 | `boss.end` | every twin listed is dead, two at least, none `LEAKED` | the newest dead one's `id()` | its `DEATH` tick | until the next wave | always | as is |
 
@@ -115,10 +115,13 @@ for the first pilot's rule there are two more throws of the Burst and the hits `
   |---|---|---|---|
   | no twin listed | no `Fight` | - | - |
   | two or more listed, all dead | `OVER` | 1 if one has a `caller()`, else 0 | none |
-  | a survivor's `rising()` present, `phaseTurn().isOn()` | `HELD` | 0 | the survivor's |
-  | the same, no standstill | `COUNTS` | 0 | the survivor's |
+  | a survivor's `rising()` present, and `phaseTurn().isOn()` or the survivor still shows its first phase (`appearance().phase().shown() == 0`) | `HELD` | 0 | the survivor's |
+  | the same, the standstill over and the survivor's next phase shown | `COUNTS` | 0 | the survivor's |
   | else | `STANDS` | as above | each twin that lives: `FIRST` the Thunder, `SECOND` the Lightning |
 
+- **The fight is `HELD` from the fall itself** (found in phase 10): the standstill begins a tick after the fall, later for a survivor in ice.
+  Were `HELD` only the standstill, the fight would read `COUNTS`, `HELD`, `COUNTS` and the count's first number would be listed twice.
+- Whether a mob is shown (it has entered and is not unborn) is asked in one place, `EnemySoundings.isShown`, by every reader of a mob.
 - Its test (`TwinsFightReaderTest`) has a fixture for each: both fall in one tick, so `STANDS` goes to `OVER` with no `HELD`; the first falls
   before the second has entered, so one dead twin alone is never `OVER`; a standstill skipped, so `HELD` goes to `COUNTS`; a survivor frozen or silenced,
   so the count's number stands still; a rebirth.

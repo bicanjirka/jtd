@@ -66,8 +66,9 @@ public final class SoundDesk {
     /**
      * Makes the next block, of {@link #BLOCK_BYTES}. In this order, each step a statement of its own: what was asked for
      * since the last block is in the starts already; the scene adds to them; as another game begins, what still plays once
-     * is let go; what is scattered falls; those that are to be heard are left; they start; the loops follow; the music
-     * follows, and ends where no scene comes any more; the gains are set; the voices are summed.
+     * is let go, but for the music; what is scattered falls; those that are to be heard are left; they start; the loops
+     * follow; the music follows, which lets go of its own, and ends where no scene comes any more; the gains are set; the
+     * voices are summed.
      *
      * @param scene the newest scene, the same object while there is no newer one
      */

@@ -1,5 +1,7 @@
 package td.sound.mix;
 
+import td.sound.scene.Fight;
+import td.sound.scene.FightVoice;
 import td.util.GameStartupException;
 
 import java.util.Arrays;
@@ -7,14 +9,17 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * A piece of music made of stems that run in step, and how it is mixed in each {@link MusicState}.
  *
- * @param name  what the names of its stems' files begin with
- * @param mixes the states it is heard in; in any other it is off
+ * @param name      what the names of its stems' files begin with
+ * @param introBars how many bars its intro lasts, which are over before the fight's own music comes; 0 where it has none
+ * @param clock     from when the stems that go on and on are counted
+ * @param mixes     the states it is heard in; in any other it is off
  */
-record MusicSet(String name, int beatsAMinute, int beatsABar, Map<MusicState, Mix> mixes) {
+record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, Clock clock, Map<MusicState, Mix> mixes) {
 
     private static final int SECONDS_A_MINUTE = 60;
     /** How it goes where a state has no mix of its own. */
@@ -23,12 +28,77 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, Map<MusicState, Mi
     MusicSet {
         Map<MusicState, Mix> ordered = new EnumMap<>(MusicState.class);
         ordered.putAll(mixes);
+        if (ordered.containsKey(MusicState.INTRO) != introBars > 0) {
+            throw new GameStartupException("The intro of " + name + " and how many bars it lasts do not come together");
+        }
         ordered.forEach((state, mix) -> {
             if (mix.levels().stream().map(Level::stem).distinct().count() < mix.levels().size()) {
                 throw new GameStartupException("The mix of " + name + " for " + state + " names a stem twice");
             }
         });
+        List<Stem> stems = stemsOf(ordered);
+        if (stems.stream().map(Stem::name).distinct().count() < stems.size()) {
+            throw new GameStartupException("The mixes of " + name + " do not agree on how a stem plays");
+        }
         mixes = Collections.unmodifiableMap(ordered);
+    }
+
+    /** From when a set's clock counts. */
+    enum Clock {
+        /** From when its place is first seen. It never starts anew, so the music goes on where it is. */
+        OF_THE_PLACE,
+        /** From when it begins to be heard, and anew as a state is left whose stems play once: what follows has its own beginning. */
+        OF_ITS_OWN
+    }
+
+    /** How a stem plays. */
+    enum Play {
+        /** On and on, by the set's clock. */
+        LOOPS,
+        /** Once, from its own beginning as a state begins that has it. */
+        ONCE,
+        /** The same, and the silence of its level's ending does not cut it. */
+        ONCE_TO_ITS_END
+    }
+
+    /**
+     * One stem.
+     *
+     * @param voice whose part it is: it is heard only while that one still has a part in the fight. Empty for one that
+     *              hangs on nobody
+     */
+    record Stem(String name, Play play, Optional<FightVoice> voice) {
+
+        static Stem looped(String name) {
+            return new Stem(name, Play.LOOPS, Optional.empty());
+        }
+
+        static Stem once(String name) {
+            return new Stem(name, Play.ONCE, Optional.empty());
+        }
+
+        static Stem onceToItsEnd(String name) {
+            return new Stem(name, Play.ONCE_TO_ITS_END, Optional.empty());
+        }
+
+        static Stem partOf(FightVoice voice, String name) {
+            return new Stem(name, Play.LOOPS, Optional.of(voice));
+        }
+
+        boolean playsOnce() {
+            return this.play != Play.LOOPS;
+        }
+
+        /** Whether whoever it hangs on still has a part in {@code fight}; always where it hangs on nobody. */
+        boolean isHeardIn(Optional<Fight> fight) {
+            // Asked at every block, which makes nothing: a filter here would need a predicate made at each call.
+            return this.voice.isEmpty() || fight.isPresent() && fight.get().voices().contains(this.voice.get());
+        }
+
+        /** This stem, louder than its file by {@code decibels}. */
+        Level at(double decibels) {
+            return new Level(this, CueRule.gain(decibels));
+        }
     }
 
     /**
@@ -45,14 +115,14 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, Map<MusicState, Mi
     }
 
     /** How loud one stem is, 1 being as its file is. */
-    record Level(String stem, float gain) {
+    record Level(Stem stem, float gain) {
     }
 
     /** A mix and the state it is for. */
     record Row(MusicState state, Mix mix) {
     }
 
-    /** The set of {@code rows}, one a state at most. */
+    /** The set of {@code rows}, one a state at most, on the clock of its place and without an intro. */
     static MusicSet of(String name, int beatsAMinute, int beatsABar, Row... rows) {
         Map<MusicState, Mix> mixes = new EnumMap<>(MusicState.class);
         for (Row row : rows) {
@@ -60,7 +130,20 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, Map<MusicState, Mi
                 throw new GameStartupException("Two mixes of " + name + " for " + row.state());
             }
         }
-        return new MusicSet(name, beatsAMinute, beatsABar, mixes);
+        return new MusicSet(name, beatsAMinute, beatsABar, 0, Clock.OF_THE_PLACE, mixes);
+    }
+
+    /** This set on {@code next}. */
+    MusicSet withClock(Clock next) {
+        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, this.introBars, next, this.mixes);
+    }
+
+    /** This set, led in for {@code bars} bars by {@code levels}, which are there {@code seconds} after the intro begins. */
+    MusicSet withIntro(int bars, double seconds, Level... levels) {
+        Map<MusicState, Mix> led = new EnumMap<>(MusicState.class);
+        led.putAll(this.mixes);
+        led.put(MusicState.INTRO, in(MusicState.INTRO, seconds, levels).mix());
+        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, bars, this.clock, led);
     }
 
     /** In {@code state} the stems of {@code levels} are heard, and are there {@code seconds} after the change to it. */
@@ -68,9 +151,9 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, Map<MusicState, Mi
         return new Row(state, new Mix(Sample.framesIn(seconds), List.of(levels)));
     }
 
-    /** The stem {@code stem}, louder than its file by {@code decibels}. */
+    /** The stem {@code stem}, which goes on and on and hangs on nobody, louder than its file by {@code decibels}. */
     static Level stem(String stem, double decibels) {
-        return new Level(stem, CueRule.gain(decibels));
+        return Stem.looped(stem).at(decibels);
     }
 
     /** How long a bar is, in frames. */
@@ -79,17 +162,26 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, Map<MusicState, Mi
     }
 
     /** Every stem that is heard in any state. */
-    List<String> stems() {
-        return this.mixes.values().stream().flatMap(mix -> mix.levels().stream()).map(Level::stem).distinct().toList();
+    List<Stem> stems() {
+        return stemsOf(this.mixes);
+    }
+
+    private static List<Stem> stemsOf(Map<MusicState, Mix> mixes) {
+        return mixes.values().stream().flatMap(mix -> mix.levels().stream()).map(Level::stem).distinct().toList();
     }
 
     /** What the files of {@code stem} are named. */
-    String fileOf(String stem) {
-        return this.name + "." + stem;
+    String fileOf(Stem stem) {
+        return this.name + "." + stem.name();
     }
 
     boolean isHeardIn(MusicState state) {
         return this.mixes.containsKey(state);
+    }
+
+    /** Whether what is heard in {@code state} plays once. */
+    boolean playsOnceIn(MusicState state) {
+        return this.mixOf(state).levels().stream().anyMatch(level -> level.stem().playsOnce());
     }
 
     /** How long the change to {@code state} takes, in frames. */
@@ -98,12 +190,12 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, Map<MusicState, Mi
     }
 
     /** How loud {@code stem} is in {@code state}: 0 where it is off. */
-    float gainOf(String stem, MusicState state) {
+    float gainOf(Stem stem, MusicState state) {
         return this.mixOf(state).levels().stream().filter(level -> level.stem().equals(stem)).map(Level::gain).findFirst().orElse(0f);
     }
 
     /** The gains of {@code stem} in the order of {@link MusicState}. */
-    float[] gainsOf(String stem) {
+    float[] gainsOf(Stem stem) {
         float[] gains = new float[MusicState.values().length];
         Arrays.stream(MusicState.values()).forEach(state -> gains[state.ordinal()] = this.gainOf(stem, state));
         return gains;

@@ -5,15 +5,10 @@ import td.level.LevelDefinition;
 import td.sound.mix.Sample;
 import td.sound.scene.SoundScene;
 import td.tower.upgrade.UpgradeTier;
-import td.ui.board.BoardRenderer;
-import td.ui.enemy.TurnLengths;
-import td.ui.render.RenderFrame;
 import td.util.TickRate;
 import td.util.TickSpeed;
 import td.wave.WaveClock;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
 
@@ -29,25 +24,16 @@ final class PlayScripts implements SceneScripts.Script {
     static final int TOP_TIER = UpgradeTier.standard().size() - 1;
 
     private static final String LEVEL = "The Storm Ridge";
-    /** The one level loaded. */
-    private static final int GAME = 1;
-    static final int PULSES_PER_SECOND = 60;
     /** How many ticks after a clear the next wave is sent. */
     private static final int PAUSE = Math.round(TickRate.TICKS_PER_SECOND);
     /** What was heard last rings out. */
     private static final int TAIL = 3 * Sample.FRAMES_PER_SECOND;
 
     private final GameEngine engine;
-    private final RenderPulse<RenderFrame> pulse;
     private final HarnessPlay play;
-    private final Standstill standstill;
-    private final TickSpeed speed;
+    private final PulsedGame game;
     private final long wavesBefore;
     private final long lastWave;
-    private int time = HarnessLoadout.LANDED_AT;
-    private int pulses;
-    /** The ticks that are due and not run yet. */
-    private double due;
     private OptionalLong clearedAt = OptionalLong.empty();
 
     /**
@@ -64,11 +50,9 @@ final class PlayScripts implements SceneScripts.Script {
         }
         HarnessLoadout loadout = new HarnessLoadout(LEVEL, level, PairedTowers.of(HarnessLoadout.funded(level), tier, picks),
                 HarnessSpan.FIGHT, HarnessLoadout.Judged.NONE, begun -> HarnessPlay.from(begun, round - 1));
-        this.speed = speed;
         this.engine = HarnessLoadout.newGame();
-        this.pulse = pulseOf(this.engine);
         this.play = loadout.begin(this.engine);
-        this.standstill = new Standstill(this.engine.getGameWorld().phaseTurn(), TurnLengths::seconds);
+        this.game = new PulsedGame(this.engine, speed, this::sendDueWave);
         this.wavesBefore = this.waves().started();
         this.lastWave = this.wavesBefore + rounds;
     }
@@ -78,32 +62,9 @@ final class PlayScripts implements SceneScripts.Script {
         return new BuiltInLevelCatalog().levels().stream().filter(each -> each.name().equals(LEVEL)).findFirst().orElseThrow();
     }
 
-    /** The game's own render pulse over {@code engine}. */
-    static RenderPulse<RenderFrame> pulseOf(GameEngine engine) {
-        BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, Optional::empty, List::of,
-                engine::getCurrentWaveIndex);
-        return new RenderPulse<>(engine, renderer::buildFrame, RenderFrame::askedMood);
-    }
-
-    /** {@code scene}, described after tick {@code time}, unless its pulse failed to make one. */
-    static SoundScene made(SoundScene scene, int time) {
-        if (scene.silent()) {
-            throw new IllegalStateException("The scene could not be made after tick " + time + ": the log says why");
-        }
-        return scene;
-    }
-
-    /** Runs the ticks that are due by this pulse, and describes the moment. */
     @Override
     public SoundScene sceneAt(long frame) {
-        if (this.pulses > 0) {
-            this.runTicks();
-        }
-        double seconds = this.pulses / (double) PULSES_PER_SECOND;
-        this.pulses++;
-        this.standstill.advance(seconds);
-        SoundScene scene = made(this.pulse.run(GAME, this.time, Math.min(this.due, 1), seconds, this.speed.multiplier()).scene(),
-                this.time);
+        SoundScene scene = this.game.nextScene();
         if (this.clearedAt.isEmpty() && this.isPlayed()) {
             this.clearedAt = OptionalLong.of(frame);
         }
@@ -115,25 +76,16 @@ final class PlayScripts implements SceneScripts.Script {
         return this.clearedAt.isPresent() && frame > this.clearedAt.getAsLong() + TAIL;
     }
 
-    /** As the game loop: none falls due while a boss holds the game still. */
-    private void runTicks() {
-        if (this.standstill.isOn()) {
-            return;
-        }
-        this.due += this.speed.multiplier() * TickRate.TICKS_PER_SECOND / PULSES_PER_SECOND;
-        while (this.due >= 1 && !this.standstill.isOn()) {
-            this.due--;
-            if (this.isWaveDue()) {
-                this.play.send();
-            }
-            this.engine.doTick(++this.time);
+    private void sendDueWave() {
+        if (this.isWaveDue()) {
+            this.play.send();
         }
     }
 
     private boolean isWaveDue() {
         WaveClock waves = this.waves();
         boolean first = waves.started() == this.wavesBefore;
-        return first || waves.started() < this.lastWave && !waves.out() && this.time >= waves.endTick() + PAUSE;
+        return first || waves.started() < this.lastWave && !waves.out() && this.game.time() >= waves.endTick() + PAUSE;
     }
 
     private boolean isPlayed() {

@@ -37,9 +37,6 @@ public class PlayedActs implements SceneScripts.Script {
     private record SpellTower(Type type, Set<String> nodes) {
     }
 
-    private record Act(double atSeconds, String words, Runnable does) {
-    }
-
     private static final List<SpellTower> SPELLS = List.of(
             new SpellTower(Type.SNIPER, Set.of("sniper.long_shot")),
             new SpellTower(Type.BURST, Set.of("burst.storm_cloud")),
@@ -57,11 +54,10 @@ public class PlayedActs implements SceneScripts.Script {
     private static final double TAIL_SECONDS = 3;
 
     private final GameEngine engine = newGame();
-    private final RenderPulse<RenderFrame> pulse = PlayScripts.pulseOf(this.engine);
-    private final List<Act> acts = new ArrayList<>();
+    private final RenderPulse<RenderFrame> pulse = PulsedGame.pulseOf(this.engine);
+    private final TimedActs acts = new TimedActs(words -> System.out.printf(Locale.ROOT, "%6.2f  %s%n", this.seconds(), words));
     private final List<Point> free;
     private double planned;
-    private int done;
     private int game = 1;
     private int time;
     private int pulses;
@@ -132,7 +128,7 @@ public class PlayedActs implements SceneScripts.Script {
     /** Plans {@code does} a second after the act before. */
     private void then(String words, Runnable does) {
         this.planned++;
-        this.acts.add(new Act(this.planned, words, does));
+        this.acts.plan(this.planned, words, does);
     }
 
     private void build(Type type) {
@@ -190,22 +186,18 @@ public class PlayedActs implements SceneScripts.Script {
         if (this.pulses > 0 && !this.paused) {
             this.runTicks();
         }
-        if (this.done < this.acts.size() && this.seconds() >= this.acts.get(this.done).atSeconds()) {
-            Act act = this.acts.get(this.done++);
-            System.out.printf(Locale.ROOT, "%6.2f  %s%n", this.seconds(), act.words());
-            act.does().run();
-        }
+        this.acts.doDue(this.seconds());
         SoundScene scene = this.describe();
         this.pulses++;
         return scene;
     }
 
     private double seconds() {
-        return this.pulses / (double) PlayScripts.PULSES_PER_SECOND;
+        return this.pulses / (double) PulsedGame.PULSES_PER_SECOND;
     }
 
     private void runTicks() {
-        this.due += TickRate.TICKS_PER_SECOND / PlayScripts.PULSES_PER_SECOND;
+        this.due += TickRate.TICKS_PER_SECOND / PulsedGame.PULSES_PER_SECOND;
         while (this.due >= 1) {
             this.due--;
             this.engine.doTick(++this.time);
@@ -213,7 +205,7 @@ public class PlayedActs implements SceneScripts.Script {
     }
 
     private SoundScene describe() {
-        return PlayScripts.made(this.pulse.run(this.game, this.time, Math.min(this.due, 1), this.seconds(), this.paused ? 0 : 1).scene(),
+        return PulsedGame.made(this.pulse.run(this.game, this.time, Math.min(this.due, 1), this.seconds(), this.paused ? 0 : 1).scene(),
                 this.time);
     }
 

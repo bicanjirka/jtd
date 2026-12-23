@@ -7,11 +7,15 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import td.board.GroundMotif;
 import td.sound.scene.Ending;
+import td.sound.scene.Fight;
+import td.sound.scene.FightStage;
 import td.sound.scene.Situation;
 import td.sound.scene.WaveStage;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,10 +26,14 @@ class MusicPlayerTest {
     private static final int WAIT_BLOCKS = MusicDirector.CALM_AFTER / BLOCK;
     private static final Situation CALM = Situation.at(GroundMotif.COMB);
     private static final Situation WAVE = CALM.withWave(WaveStage.RUNNING);
+    private static final Situation WON_BY_THE_FIGHT = WAVE.withFight(Optional.of(new Fight(FightStage.OVER, 0, Set.of())))
+            .withEnding(Ending.WON);
 
     private final MusicSets sets = MusicSets.of(MusicSets.row(GroundMotif.COMB, MusicSet.of("set", 90, 3,
-            MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)), MusicSet.in(MusicState.BACK, 1, MusicSet.stem("stem", -6)))));
-    private SoundBank bank = SoundBank.empty().with(Map.of("set.stem", List.of(new Sample(new short[BLOCK], 1))));
+            MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)), MusicSet.in(MusicState.BACK, 1, MusicSet.stem("stem", -6))),
+            MusicSet.of("fight", 90, 3, MusicSet.in(MusicState.FIGHT_OVER, 1, MusicSet.Stem.onceToItsEnd("end").at(0)))));
+    private SoundBank bank = SoundBank.empty().with(Map.of("set.stem", List.of(new Sample(new short[BLOCK], 1)),
+            "fight.end", List.of(new Sample(new short[Sample.FRAMES_PER_SECOND], 1))));
     private final SoundMixer mixer = new SoundMixer(BLOCK);
     private final SoundLog log = new SoundLog();
     private final MusicPlayer player = new MusicPlayer(this.sets, this.mixer, new LoadedSamples(this.bank), this.log);
@@ -91,6 +99,21 @@ class MusicPlayerTest {
                 MusicState.CALM.id());
     }
 
+    @ParameterizedTest
+    @MethodSource("staysWithoutMusic")
+    void whatRingsOutUnderAnEndingIsLetGoAsItsLevelIsLeft(Situation without) {
+        this.follow(WAVE, 1);
+        this.follow(WON_BY_THE_FIGHT, 2);
+        String afterTheEnding = this.latestState();
+        List<SoundLog.Outcome> underTheEnding = this.outcomesOf("fight.end");
+
+        this.follow(without, 1);
+
+        assertThat(afterTheEnding).isEqualTo(MusicState.SILENT.id());
+        assertThat(underTheEnding).containsExactly(SoundLog.Outcome.PLAYED);
+        assertThat(this.outcomesOf("fight.end")).containsExactly(SoundLog.Outcome.PLAYED, SoundLog.Outcome.ENDED);
+    }
+
     private void follow(Situation situation, int blocks) {
         for (int i = 0; i < blocks; i++) {
             this.player.follow(situation, this.bank, this.frame);
@@ -107,6 +130,10 @@ class MusicPlayerTest {
     /** Those it went over to, in order. */
     private List<String> states() {
         return this.log.entries().stream().map(SoundLog.Entry::name).filter(name -> name.startsWith("mus.")).toList();
+    }
+
+    private List<SoundLog.Outcome> outcomesOf(String name) {
+        return this.log.entries().stream().filter(entry -> entry.name().equals(name)).map(SoundLog.Entry::outcome).toList();
     }
 
     /** Has all it is asked for from the start. */

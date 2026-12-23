@@ -37,10 +37,6 @@ class SoundFilesTest {
     /** The one file of the folder that is no sound. */
     private static final String NOTICES = "NOTICES.txt";
 
-    /** Shipped for a fight whose music nobody plays yet: each leaves this list as a set names it. */
-    private static final List<String> NOT_PLAYED_YET = List.of("mus.twins.base", "mus.twins.end", "mus.twins.fury", "mus.twins.hold",
-            "mus.twins.intro", "mus.twins.lightning", "mus.twins.thunder");
-
     @TempDir
     private Path folder;
 
@@ -76,8 +72,7 @@ class SoundFilesTest {
                 .flatMap(cue -> cue.kind() == CueKind.LOOP ? Stream.of(cue.id(), cue.startId(), cue.endId()) : Stream.of(cue.id()));
         Set<String> owned = Stream.concat(ofCues, MusicSets.inGame().files().stream()).collect(Collectors.toSet());
 
-        assertThat(namesOfFiles().stream().distinct().filter(name -> !owned.contains(name)))
-                .containsExactlyInAnyOrderElementsOf(NOT_PLAYED_YET);
+        assertThat(namesOfFiles().stream().distinct().filter(name -> !owned.contains(name))).isEmpty();
         assertThat(files().stream().filter(file -> !TAKE.matcher(file).matches())).containsExactly(NOTICES);
     }
 

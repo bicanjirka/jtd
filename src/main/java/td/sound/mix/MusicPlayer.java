@@ -9,8 +9,9 @@ import td.util.ThreadConfined;
 import java.util.List;
 
 /**
- * Plays the music of the place: keeps each set's clock and has every stem as loud as the state asks. A set's clock starts
- * as its place is first seen and never stops, so a stem that comes late, or comes back, joins where the others are.
+ * Plays the music of the place: keeps each set's clock and has every stem as loud as the state asks, and as who still
+ * fights. A clock that has started runs on whatever is heard, so a stem that comes late, or comes back, joins where the
+ * others are. What plays once has its own beginning, and one that is not there then is left out: late, it would be wrong.
  */
 @ThreadConfined(value = ThreadConfined.Owner.SOUND)
 final class MusicPlayer {
@@ -23,6 +24,8 @@ final class MusicPlayer {
     private final Part[] parts;
 
     private MusicState state = MusicState.SILENT;
+    /** The frame it went over to that state. */
+    private long since;
     /** What the director asked for last; until {@link #due} it is waited for. */
     private MusicState asked = MusicState.SILENT;
     private long due;
@@ -48,6 +51,8 @@ final class MusicPlayer {
         private final MusicSet set;
         private final int barFrames;
         private final Stem[] stems;
+        /** Whether its clock starts anew as a state is left, by the state's ordinal. */
+        private final boolean[] startsAnewAfter;
         private boolean started;
         /** The frame its clock counts from, once it has started. */
         private long start;
@@ -56,14 +61,31 @@ final class MusicPlayer {
             this.place = place;
             this.set = set;
             this.barFrames = set.barFrames();
-            this.stems = set.stems().stream().map(stem -> new Stem(set.fileOf(stem), set.gainsOf(stem))).toArray(Stem[]::new);
+            this.stems = set.stems().stream().map(stem -> new Stem(stem, set.fileOf(stem), set.gainsOf(stem))).toArray(Stem[]::new);
+            this.startsAnewAfter = new boolean[MusicState.values().length];
+            for (MusicState state : MusicState.values()) {
+                this.startsAnewAfter[state.ordinal()] =
+                        set.clock() == MusicSet.Clock.OF_ITS_OWN && (!set.isHeardIn(state) || set.playsOnceIn(state));
+            }
         }
 
-        void startAt(long frame) {
+        /** Its place is seen at {@code frame}. */
+        void seePlace(long frame) {
             if (!this.started) {
-                this.started = true;
-                this.start = frame;
+                this.startAnew(frame);
             }
+        }
+
+        /** The music goes over from {@code before} at {@code frame}. */
+        void leave(MusicState before, long frame) {
+            if (this.startsAnewAfter[before.ordinal()]) {
+                this.startAnew(frame);
+            }
+        }
+
+        private void startAnew(long frame) {
+            this.started = true;
+            this.start = frame;
         }
 
         /** How many frames after {@code frame} the bar line number {@code bars} comes; one that falls on it is the first. */
@@ -77,6 +99,7 @@ final class MusicPlayer {
     @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
     private static final class Stem {
 
+        private final MusicSet.Stem plays;
         private final String file;
         /** How loud it is in each state, by the state's ordinal. */
         private final float[] gains;
@@ -84,9 +107,20 @@ final class MusicPlayer {
         /** Whether it was told that no voice is free for it, which is told once and not at every block. */
         private boolean waits;
 
-        Stem(String file, float[] gains) {
+        Stem(MusicSet.Stem plays, String file, float[] gains) {
+            this.plays = plays;
             this.file = file;
             this.gains = gains;
+        }
+
+        /** How loud it is in {@code state}: 0 where it is off, and where the one whose part it is has none any more. */
+        float gainIn(MusicState state, Situation now) {
+            return this.plays.isHeardIn(now.fight()) ? this.gains[state.ordinal()] : 0;
+        }
+
+        /** Whether it plays on where it is no longer asked for: an ending of its own level leaves it, and nothing else does. */
+        boolean ringsOutUnder(MusicState state, boolean inItsPlace) {
+            return inItsPlace && state == MusicState.SILENT && this.plays.play() == MusicSet.Play.ONCE_TO_ITS_END;
         }
     }
 
@@ -94,13 +128,13 @@ final class MusicPlayer {
     void follow(Situation now, SoundBank bank, long frame) {
         for (Part part : this.parts) {
             if (part.place == now.place()) {
-                part.startAt(frame);
+                part.seePlace(frame);
                 this.wantMissing(part, bank);
             }
         }
         this.move(this.director.next(this.state, now, this.sinceWave), now.place(), frame);
         for (Part part : this.parts) {
-            this.sound(part, part.place == now.place() ? this.state : MusicState.SILENT, bank, frame);
+            this.sound(part, now, bank, frame);
         }
         this.sinceWave = this.sinceWaveAfter(now);
     }
@@ -126,7 +160,11 @@ final class MusicPlayer {
             this.due = change.bars() == 0 ? frame : frame + this.framesTo(change.bars(), place, frame);
         }
         if (this.asked != this.state && frame >= this.due) {
+            for (Part part : this.parts) {
+                part.leave(this.state, frame);
+            }
             this.state = this.asked;
+            this.since = frame;
             this.log.tell(frame, this.state.id(), SoundSource.game(), SoundLog.Outcome.PLAYED);
         }
     }
@@ -141,29 +179,52 @@ final class MusicPlayer {
         return 0;
     }
 
-    private void sound(Part part, MusicState as, SoundBank bank, long frame) {
+    private void sound(Part part, Situation now, SoundBank bank, long frame) {
+        boolean inItsPlace = part.place == now.place();
+        MusicState as = inItsPlace ? this.state : MusicState.SILENT;
         int fade = part.set.fadeTo(as);
         for (Stem stem : part.stems) {
-            float gain = stem.gains[as.ordinal()];
+            float gain = stem.gainIn(as, now);
             if (gain == 0) {
-                this.letGo(stem, fade, frame);
-            } else if (stem.voice.state() == Voice.State.OVER) {
-                this.join(stem, bank, gain, fade, frame - part.start, frame);
+                this.silence(stem, stem.ringsOutUnder(as, inItsPlace), fade, frame);
+            } else if (stem.plays.playsOnce()) {
+                this.playAsStateBegins(stem, bank, gain, frame);
             } else {
-                if (stem.voice.state() == Voice.State.FADES) {
-                    this.log.tell(frame, stem.file, SoundSource.game(), SoundLog.Outcome.PLAYED);
-                }
-                stem.voice.moveTo(gain, fade);
+                this.loop(stem, bank, gain, fade, frame - part.start, frame);
             }
         }
     }
 
-    private void letGo(Stem stem, int fade, long frame) {
+    private void loop(Stem stem, SoundBank bank, float gain, int fade, long clock, long frame) {
+        if (stem.voice.state() == Voice.State.OVER) {
+            this.join(stem, bank, gain, fade, clock, frame);
+            return;
+        }
+        if (stem.voice.state() == Voice.State.FADES) {
+            this.log.tell(frame, stem.file, SoundSource.game(), SoundLog.Outcome.PLAYED);
+        }
+        stem.voice.moveTo(gain, fade);
+    }
+
+    private void silence(Stem stem, boolean ringsOut, int fade, long frame) {
         stem.waits = false;
-        if (stem.voice.state() == Voice.State.SOUNDS) {
+        if (stem.voice.state() == Voice.State.SOUNDS && !ringsOut) {
             stem.voice.letGo(fade);
             this.log.tell(frame, stem.file, SoundSource.game(), SoundLog.Outcome.ENDED);
         }
+    }
+
+    private void playAsStateBegins(Stem stem, SoundBank bank, float gain, long frame) {
+        if (this.since != frame) {
+            return;
+        }
+        List<Sample> loaded = bank.takes(stem.file);
+        SoundLog.Outcome outcome = SoundLog.Outcome.NOT_LOADED;
+        if (!loaded.isEmpty()) {
+            boolean played = this.mixer.playOnce(stem.voice, loaded.getFirst(), SoundBus.MUSIC, gain, Voice.MIDDLE, 1);
+            outcome = played ? SoundLog.Outcome.PLAYED : SoundLog.Outcome.NO_VOICE;
+        }
+        this.log.tell(frame, stem.file, SoundSource.game(), outcome);
     }
 
     /** Begins where the set's clock stands. Without a sample or a free voice it is tried again at the next block. */

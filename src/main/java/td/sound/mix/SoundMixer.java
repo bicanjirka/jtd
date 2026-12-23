@@ -98,7 +98,7 @@ final class SoundMixer {
         return free;
     }
 
-    /** Lets everything that plays once fade within {@code frames}, but for the music, which ends by fades of its own. */
+    /** Lets everything that plays once fade within {@code frames}, but for the music, whose player lets go of it. */
     void letGoOfOnce(int frames) {
         for (Voice voice : this.voices) {
             if (!voice.loops() && voice.bus() != SoundBus.MUSIC) {

@@ -209,10 +209,10 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 ## Phase 5: the dev row
 
 - **After it:** any cue is played, takes are reloaded, and what was held back is seen, without a build.
-- **Makes** (1 type, 130 lines): `td/ui/hud/DevSoundSection.java`. **Edits:** `td/ui/hud/PanelDev.java`, `td/ui/hud/DevHelpText.java`, `td/TowerDefense.java`, `td/GameSound.java` (hands the log's list and count on as plain
+- **Makes** (2 types, 190 lines): `td/ui/hud/DevSoundSection.java`, `td/ui/hud/HeardSound.java`. **Edits:** `td/ui/hud/PanelDev.java`, `td/ui/hud/DevHelpText.java`, `td/TowerDefense.java`, `td/GameSound.java` (hands the log's list and count on as plain
   values, and whether the row shows), `docs/TOOLING.md`. No file of `mix` or `play`: `SoundLog` has all three since phase 2.
 - **Needs:** 3, 4.
-- **Proved by:** it compiles against plain strings and callbacks; its Swing wiring is checked in the one live pass at the end. That "Reload" reads a changed file is shown in the preview, through the same
+- **Proved by:** it compiles against plain values and callbacks; its Swing wiring is checked in the one live pass at the end. That "Reload" reads a changed file is shown in the preview, through the same
   `SoundRequest`.
 
 ## Phase 6: towers, enemies, ambience
@@ -243,9 +243,9 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 
 - **After it:** a mute and two sliders, silence while the window is not in front. **Sound is on at the first start.**
 - **The owner picked placement A:** what `ViewSwitches` hands the header and what holds the opened panel is `../sound.md`, "The header's seam".
-- **Makes** (5 types, 510 lines): `td/ui/control/HudSlider.java`, `td/ui/control/SliderTrack.java`, `td/ui/control/KeyBinder.java` (with it `td/ui/hud/ChoiceButton.java` and `DevShortcuts.java` lose their copies), `td/ui/hud/SoundSwitches.java`, `td/ui/hud/SoundPanel.java`; `SliderTrackTest` (50).
-- **Edits:** `td/ui/hud/ViewSwitches.java`, `td/ui/hud/PanelHeader.java`, `td/ui/hud/PanelGameConsole.java` (a comment), `td/ui/hud/GameScreen.java`, `td/ui/control/HudControls.java`, `td/TowerDefense.java`, `td/GameSound.java`, `td/PlayerSettings.java`,
-  `checkstyle.xml` (the rule on controls: `JSlider` joins the pattern, and the message reads "Every control is a HudButton, a HudToggleButton, a HudTextField or a HudSlider."), `docs/GAMEPLAY.md`, `docs/UI.md`.
+- **Makes** (6 types, 720 lines): `td/ui/control/HudSlider.java`, `td/ui/control/SliderTrack.java`, `td/ui/control/KeyBinder.java` (with it `td/ui/hud/ChoiceButton.java` and `DevShortcuts.java` lose their copies), `td/ui/hud/SoundSwitches.java`, `td/ui/hud/SoundPanel.java`, `td/SoundChoice.java`; `SliderTrackTest` (50), `SoundChoiceTest` (75).
+- **Edits:** `td/ui/hud/ViewSwitches.java`, `td/ui/hud/PanelHeader.java`, `td/ui/hud/PanelGameConsole.java` (a comment), `td/ui/hud/GameScreen.java`, `td/ui/control/HudControls.java`, `td/ui/control/GameKey.java`, `td/TowerDefense.java`, `td/GameSound.java`, `td/PlayerSettings.java`,
+  `checkstyle.xml` (the rule on controls: `JSlider` joins the pattern, and the message reads "Every control is a HudButton, a HudToggleButton, a HudTextField or a HudSlider."), `docs/GAMEPLAY.md`, `docs/UI.md`, `docs/ARCHITECTURE.md`, ADR 0055 and `td/sound/CLAUDE.md` (what reaches the sound thread beside the scene).
 - **Needs:** 3; C.
 - **Proved by:** the test, and the panel rendered off screen to a picture at real size, dim and focused too. The live wiring waits for the end.
 
@@ -261,11 +261,11 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 ## Phase 10: the twins
 
 - **After it:** the boss's sounds and the fight's music.
-- **Makes** (1 type, 190 lines): `td/sound/listen/TwinsFightReader.java`; `TwinsFightReaderTest` (220; **it holds the test that nothing is heard of an unborn body**, which phase 6 could not make fail: a standing cue of the fight is what such a body could list), and 40 lines more in `MusicDirectorTest`; four scene scripts.
-- **Edits:** `SoundSceneBuilder`, `SituationReader` (`fight`), `MusicSets`, `MusicDirector`, and `MusicSet` and `MusicPlayer`, which after phase 9 play one
+- **Makes** (1 type, 215 lines): `td/sound/listen/TwinsFightReader.java`; `TwinsFightReaderTest` (295; **it holds the test that nothing is heard of an unborn body**, which phase 6 could not make fail: a standing cue of the fight is what such a body could list), and 85 lines more in `MusicDirectorTest` and `MusicPlayerTest`; four scene scripts on the preview's `PlayedTwins`, which shares its pulse loop (`PulsedGame`) and its timed acts (`TimedActs`) with the older plays.
+- **Edits:** `SoundSceneBuilder`, `SituationReader` (`fight`), `EnemySoundings` (`isShown`, the one place that says whether a mob is shown), `MusicSets`, `MusicDirector`, and `MusicSet` and `MusicPlayer`, which after phase 9 play one
   looped set on a clock that starts as its place is first seen. The fight asks four things more of them: a set's clock that starts as the intro ends, or at
   the fall that cuts it; a stem that plays once from its own start, on a hold, so that a fall can cut it (`intro`, `end`: the held one-shot of `SoundMixer`,
-  phase 4's or made here); a stem's level that follows which twin stands, not the state alone; `end` ringing out under `SILENT`. Each is an addition to the
+  phase 4's or made here); a stem's level that follows which twin stands, not the state alone; `end` ringing out under `SILENT`, as long as its level is the scene's. Each is an addition to the
   set's and the player's parts, not a second player.
 - **Needs:** 6, 9.
 - **Proved by:** the tests: the reader's say that the game makes these scenes, the director's which state each gives. Three scene scripts: both fall in time; the count runs out; the count is held. For each the

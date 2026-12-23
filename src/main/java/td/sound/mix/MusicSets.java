@@ -1,6 +1,8 @@
 package td.sound.mix;
 
 import td.board.GroundMotif;
+import td.sound.mix.MusicSet.Stem;
+import td.sound.scene.FightVoice;
 import td.util.GameStartupException;
 
 import java.util.EnumMap;
@@ -19,6 +21,14 @@ public final class MusicSets {
     /** How far back it stands in a wave, in decibels. */
     private static final double FAR_BACK = -18;
 
+    /** How long each change of the fight's music takes, in seconds: those within it are all but cuts. */
+    private static final double BEGINS = 0.01;
+    private static final double FALLS_STILL = 0.15;
+    private static final double COUNTS = 0.5;
+    private static final double TURNS = 0.05;
+    /** How far back the voice of the one that stands is while the time runs, in decibels. */
+    private static final double UNDER_THE_COUNT = -12;
+
     private final Map<GroundMotif, List<MusicSet>> rows;
 
     private MusicSets(Map<GroundMotif, List<MusicSet>> rows) {
@@ -31,6 +41,11 @@ public final class MusicSets {
      * @param sets the level's own, then its boss's where that has one: they are loaded in this order
      */
     record Row(GroundMotif place, List<MusicSet> sets) {
+
+        /** How many bars a fight here is led in for; 0 where no set has an intro. */
+        int introBars() {
+            return this.sets.stream().mapToInt(MusicSet::introBars).max().orElse(0);
+        }
     }
 
     /** The table of {@code rows}, one a place at most. */
@@ -54,7 +69,21 @@ public final class MusicSets {
                 row(GroundMotif.RAIN,
                         MusicSet.of("mus.ridge", 60, 4,
                                 in(MusicState.CALM, COMES_NEAR, stem("bed", 0)),
-                                in(MusicState.BACK, STEPS_BACK, stem("bed", FAR_BACK)))));
+                                in(MusicState.BACK, STEPS_BACK, stem("bed", FAR_BACK))),
+                        twins()));
+    }
+
+    private static MusicSet twins() {
+        Stem thunder = Stem.partOf(FightVoice.FIRST, "thunder");
+        Stem lightning = Stem.partOf(FightVoice.SECOND, "lightning");
+        return MusicSet.of("mus.twins", 120, 4,
+                in(MusicState.STANDS, BEGINS, stem("base", 0), thunder.at(0), lightning.at(0)),
+                in(MusicState.HELD, FALLS_STILL, stem("hold", 0)),
+                in(MusicState.COUNTS, COUNTS, stem("hold", 0), thunder.at(UNDER_THE_COUNT), lightning.at(UNDER_THE_COUNT)),
+                in(MusicState.REBORN, TURNS, stem("base", 0), stem("fury", 0), thunder.at(0), lightning.at(0)),
+                in(MusicState.FIGHT_OVER, TURNS, Stem.onceToItsEnd("end").at(0)))
+                .withIntro(4, BEGINS, Stem.once("intro").at(0))
+                .withClock(MusicSet.Clock.OF_ITS_OWN);
     }
 
     /** What the files of every stem are named, of all places. */
@@ -65,9 +94,5 @@ public final class MusicSets {
     /** The rows, in the order of the grounds. */
     List<Row> rows() {
         return this.rows.entrySet().stream().map(row -> new Row(row.getKey(), row.getValue())).toList();
-    }
-
-    boolean hasMusic(GroundMotif place) {
-        return this.rows.containsKey(place);
     }
 }

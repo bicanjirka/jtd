@@ -189,6 +189,7 @@ Then, in the same shell (`CP` is gone in the next one):
 ```bash
 java -cp "$CP" td.SoundPreview scene=SixWaves
 java -cp "$CP" td.SoundPreview scene=PlayerActs
+java -cp "$CP" td.SoundPreview scene=TwinsCountRunsOut
 java -cp "$CP" td.SoundPreview play
 java -cp "$CP" td.SoundPreview play round=10 rounds=3 speed=superfast tier=2 name=late
 java -Djtd.sound.folder=target/sound/tried -cp "$CP" td.SoundPreview scene=TakeReloaded
@@ -197,11 +198,12 @@ java -cp "$CP" td.SoundPreview play round=1 rounds=2 line
 
 - **A script** is a class in `td/scripts/`, named by `scene=`: it says what each moment's scene holds. Copy one of those there; it needs no entry anywhere. Its first scene counts as heard already, as after a game was loaded, so begin with one that has a place and holds nothing (`SoundScene.silent` counts as no scene).
 - **`scene=PlayerActs`** is a script that is a play, not scenes built by hand: a real play of the player's acts (building, buying, tiers, selling, refused casts, ready spells), which prints each act with its time, to be read beside the list.
+- **The twins' fight** is four real plays of their round with nobody else in it, each twin brought down at a set moment: `TwinsFallInTime`, `TwinsCountRunsOut`, `TwinsCountIsHeld` and `TwinsAtSuperFast`. Each prints what the scenes say of the fight with its time, to be read beside the list. A fifth is a class of a few lines over `td/PlayedTwins.java`.
 - **A real play** takes `round=` (1), `rounds=` (2), `speed=normal|fast|superfast`, the towers' `tier=` (the highest) and `pick=<node id>,<node id>`. `name=` names the files.
 - **With `line`**, for a script or a play, it runs in its own time through the game's sound thread and opens the machine's audio
   line; it writes the list alone and prints each block that came late. Two things keep it unheard: the desk gets a master gain of zero, and the tool refuses to hand on a block that is not all zeros. Never weaken either. It ends with an error where the sound ends before the script, or where a sound cannot be loaded.
 - **To try a take in the game's mix**, lay it as `<sound>.1.wav` in a folder and name that folder with `-Djtd.sound.folder=`. It takes the place of all the game's takes of that sound.
 - **Look at the render** with `sounds.py`, as at any WAV. Its flags are made for one sound: silence in front and behind is no fault here.
 - **A loop in the list** has a line as it begins, as it comes back before it has faded, and as it ends; its start and its end have lines of their own, under the names of their files. One that finds no voice says so once, however long it waits.
-- **The music in the list** has a line as it goes over to another state, named `mus.<state>` (`mus.calm`, `mus.back`, `mus.silent`), at the frame of the change. Each stem has lines like a loop's, under the name of its file (`mus.ridge.bed`); one that only gets louder or softer has none.
+- **The music in the list** has a line as it goes over to another state, named `mus.<state>` (`mus.calm`, `mus.back`, `mus.silent`; in a fight `mus.intro`, `mus.stands`, `mus.held`, `mus.counts`, `mus.reborn`, `mus.fight.over`), at the frame of the change. Each stem has lines like a loop's, under the name of its file (`mus.ridge.bed`); one that only gets louder or softer has none, and one that plays once has none as it comes to its end.
 - `not loaded` in the list is a sound that plays once and whose file could not be read (the log above says why), or whose sample a script holds back. A loop without its file, or a start or an end without one, has no line.

@@ -204,7 +204,7 @@ moments and far back in a wave (Q2).
 |---|---|---|---|
 | `CALM` | `BUILDING`, and 3 s (132,300 frames) have passed since the last `RUNNING`; at once where none was heard since the music was last silent: a level that starts from the menu or after an ending is calm, and a wave started again in its course finds the music back | 0 dB | as the 3 s are over, with no wait for a bar; fade over 4 s |
 | `BACK` | `RUNNING`, and the 3 s after it | -18 dB | at once, over 1 s |
-| `SILENT` | an ending, the menu, or a place with no set | off | at once, over 1 s *start* |
+| `SILENT` | an ending, the menu, or a place with no set | off | at once, over 1 s *start*; where the last fall of a fight wins the level, one block after `FIGHT_OVER` ("The twins' music") |
 | the twins' states | a `Fight` | off | at once, over 1 s *start* |
 
 The 1 s, 18 dB, 3 s and 4 s are the owner's settings from the try-out, and the wave as the signal is too. They are a starting point, to be heard again in the
@@ -251,11 +251,15 @@ stateDiagram-v2
     FIGHT_OVER --> [*]
 ```
 
-- `intro` and `end` play once and have their own start. The others run in step from the end of the intro, or from the fall that cuts it.
+- `intro` and `end` play once and have their own start. The others run in step from the end of the intro, or from the fall that cuts it: the set has a clock of its own (`MusicSet.Clock.OF_ITS_OWN`), which starts anew as a state is left whose stems play once. How many bars the intro lasts is the set's own figure (`MusicSet.withIntro`), not the director's.
+- A twin's voice that joins late (the Lightning enters after the Thunder) comes in at once, in step with that clock, not on a bar line. *Start*: the owner has not heard it.
 - **The stage decides, not the way there:** a scene that skips one (a standstill skipped, both twins down at once) goes straight to the state it names. A fight
   first seen in any other stage than `STANDS` begins there, without the intro.
 - Nothing before the end of the count tells which way it goes, as the set demands: both ways leave from `COUNTS`. A count held by a Freeze or Silence stays there.
-- `end` rings out under `SILENT`: an ending after `FIGHT_OVER` stops nothing.
+- `end` rings out under `SILENT`, under its own level's ending only: an ending after `FIGHT_OVER` stops nothing, and the level left for the menu or for another ground lets it go like every other stem, over 1 s.
+- **Where the last fall wins the level,** the fight's `OVER` and the ending come in one scene. The director's first row sends the music to `FIGHT_OVER` and its second, a block later, to `SILENT`: by the ending's row alone `end` would never begin.
+- The diagram shows the usual ways. From `CALM` or `BACK` the table also goes straight to `HELD`, `COUNTS`, `REBORN` or `FIGHT_OVER`, and from `INTRO` to `COUNTS` or `REBORN`, as the next line says.
+- A fight that is over by a leak (one twin dead, the other walked out) also plays `end`, while `boss.end` stays silent. *Start*: left as the table gives it, for the owner's ear.
 - A wave started again gives a scene without a `Fight`: the fight's set fades out over 1 s and the level's returns after its 3 s.
 - At super fast the count lasts 0.6 s; every change within the fight is "at once", so none is late for it.
 
@@ -329,7 +333,7 @@ stateDiagram-v2
 - **Takes are found by name.** `SoundFiles` asks for `<name>.1`, `<name>.2` and so on, each as `.wav`, then `.ogg`, until neither is there. No count stands in Java. A gap in the numbers
   would hide the takes behind it: `SoundFilesTest` refuses one. Nothing in `docs/DESIGN.md` speaks against finding content by name (checked).
 - **Each cue in `Cue` and each stem in `MusicSets` must have a take 1**, or the start fails. The reverse is allowed for a while: a committed file no cue names yet, as
-  the music's are until phase 9; from then on the test refuses those too.
+  the fight's stems were until phase 10; since then the test refuses those too.
 - **The order of loading is the order of asking**, since one thread does it, task by task. No list of what comes first stands in `SampleLoader`.
 - **From `jtd.sound.folder`:** if it holds any take of a name, its takes replace the jar's for that name. "Reload" reads both again.
 - **Decoding** runs through two reused buffers into the final `short[]`, whose length the file states: the WAV header, or the position in the last Ogg page. What the
@@ -344,8 +348,8 @@ Sizes: `../sound.md`, "Counts and sizes". Notices: [`phases.md`](phases.md), pre
 
 | Key in `settings.properties` | Values | First start |
 |---|---|---|
-| `sound` | `on`, `off` | `off` until phase 8, then `on` (Q17). The mute key and later the button write it, so the choice is kept between runs |
-| `musicVolume`, `effectsVolume` (ambience with it) | 0 to 100 | 70 *start* |
+| `sound` | `on`, `off` | `on` (Q17; it was `off` until phase 8). The mute's key and button write it, so the choice is kept between runs |
+| `musicVolume`, `effectsVolume` (ambience with it) | 0 to 100 | 70 *start*; written once the player has moved it |
 
 An unreadable value counts as the first start's. `jtd.sound=off`, a system property for tools, puts the null output in the line's place whatever the setting says.
 
@@ -359,4 +363,4 @@ An unreadable value counts as the first start's. `jtd.sound=off`, a system prope
 | Keyboard | reached with Tab. Left and Right move by 5 *start*, Home and End go to the ends. The slider binds no other key: **Enter, Escape and Tab are its owner's**, as a field's are `DevShortcuts`' (the sound panel binds Enter and Escape once and keeps Tab among its own controls). While a slider has the focus, the game's own keys rest, as with a dev panel's field |
 | Look | the knob and the filled part in the accent, a border when focused and none at rest, dim while muted. **Dim is a look of its own (`setDimmed`), not disabled:** a muted slider can still be set, so muting never takes the focus from it |
 
-**The mute** is a `HudToggleButton` and the key `V`. The plain key is free; Alt+V is the dev panel's save. Where button and sliders stand is preparation C's question.
+**The mute** is a `HudToggleButton` and the key `V`. The plain key is free; Alt+V is the dev panel's save. Button and sliders stand in a panel that a "Sound" button in the header opens (the owner picked placement A; `../sound.md`, "The header's seam").

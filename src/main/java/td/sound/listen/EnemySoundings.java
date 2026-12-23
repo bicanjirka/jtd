@@ -33,11 +33,15 @@ final class EnemySoundings {
     void list() {
         for (EnemyMob enemy : this.enemies.getEnemies()) {
             DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
-            // The board has not shown the others alive, so nothing of theirs may be heard.
-            if (mob.hasEntered() && !mob.appearance().phase().isUnborn()) {
+            if (isShown(mob)) {
                 this.list(mob);
             }
         }
+    }
+
+    /** Whether the board has shown {@code mob} alive: nothing of any other may be heard. */
+    static boolean isShown(DefinedEnemyMob mob) {
+        return mob.hasEntered() && !mob.appearance().phase().isUnborn();
     }
 
     private void list(DefinedEnemyMob mob) {
