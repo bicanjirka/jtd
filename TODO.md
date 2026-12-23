@@ -310,6 +310,27 @@ Left after the soldiers' redraw, none of them hides what the player acts on:
 - **Approach:** lift the Eclipse's horns and the Gale's wisps off the veil and lay the Herald's cap point lower; a
   smaller swing of the Colossus's fist.
 
+### The Shade is the one small enemy not round and smooth
+
+The Haunting's small one is cut from its boss's faceted cloth: grey-green planes, no eyes, a blurred light in the hood
+at Champion, beside beings that are round, smooth and faced. At 1x a Grunt is a pale chip with a dark hole. It draws no
+affix on its body.
+
+- **Where:** `td/ui/enemy/HauntingBeing.java` (`shade`), `HauntingShroud`.
+- **Approach:** a small round hood with a trailing rag on the smooth hand, in the Haunting's pale green-greys, two pale
+  eyes in the hood's dark that read at 1x, no halo, the ranks told by sleeves and rag as now; seats for a helm and a
+  plate. The Haunting's own body stays faceted. By `jtd-visual-polish-of-enemy`, with its review rounds.
+
+### A crimson crest on two bosses
+
+A crimson crest means Iron on every enemy. Talos wears a helm with an upright red crest and the Citadel a red plume;
+both shipped before that rule and are far larger than any Iron enemy.
+
+- **Where:** `td/ui/enemy/TalosBeing.java`, `CitadelBeing.java`; the rule in
+  `docs/features/shipped/enemy-look-polish/pick.md`.
+- **Approach:** the owner decides: the bosses are the rule's exception, written into the pick, or Talos's crest goes
+  dark bronze and the Citadel's plume its amber.
+
 ### An affix is told by its pip alone on the smallest bodies
 
 At 1x the part an affix lays on a body is not read on these, and the pip over the enemy tells it:
@@ -472,10 +493,13 @@ Even at the most poses a look keeps, a part of these moves so far between two of
 - the white blurred disc under a health bar as a cast is released is larger and softer than anything round it, at the
   boss's feet;
 - the ground's violet tears are one violet on every level, also in the Molten Core's orange fight, and on the Rift they
-  are busier than the boss on them.
+  are busier than the boss on them;
+- the Regrowth's body, the leaves lying round it and its light are nearly one lime, so at 1x its legs and back run into
+  the leaves and only its head reads.
 
-- **Where:** `EnemyBarArt`, `GroundTears`.
-- **Approach:** a small flat flash at the bar; the tears' tone taken from the level or the boss's fight.
+- **Where:** `EnemyBarArt`, `GroundTears`, `RegrowthAura`.
+- **Approach:** a small flat flash at the bar; the tears' tone taken from the level or the boss's fight; the leaves nearest
+  the Regrowth darker and clear of its outline.
 
 ### Damage number density is on dev knobs until the live review
 
