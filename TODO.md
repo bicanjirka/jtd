@@ -317,11 +317,13 @@ Left after the soldiers' redraw, none of them hides what the player acts on:
 - an Ember passing the Core presses its health bar onto the Core's;
 - the Colossus's fist moves several pixels a pose, so its walk steps;
 - the Colossus's open door is a thin sliver walking right and up;
-- at 1x the Colossus's near fist and boots run into the grate's bars, close to them in tone.
+- the Colossus's shaded side is still close to its grate's bars in tone, where its lit planes stand clear of them;
+- the ground right under the Molten Core is a deep red, so its face reads, and the pool has lost its white heat: its
+  last phase reads as clearly as its first, no greater.
 
-- **Where:** `td/ui/enemy/StormBeings.java`, `RiftBeings.java`, `ForgeBeings.java`.
+- **Where:** `td/ui/enemy/StormBeings.java`, `RiftBeings.java`, `ForgeBeings.java`; `ColossusAura`, `MoltenCoreAura`.
 - **Approach:** lift the Eclipse's horns and the Gale's wisps off the veil and lay the Herald's cap point lower; a
-  smaller swing of the Colossus's fist.
+  smaller swing of the Colossus's fist; a light of the Core's last phase that grows clear of its body.
 
 ### The Shade is the one small enemy not round and smooth
 
