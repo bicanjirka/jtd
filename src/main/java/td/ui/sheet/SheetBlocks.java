@@ -51,7 +51,7 @@ final class SheetBlocks {
     /** How wide a column the glosses of {@code rows} take; 0 where none has one, or a row has no room beside it. */
     private static int glossColumn(List<SheetLine.Row> rows, Pen pen) {
         Font small = pen.metrics().getFont().deriveFont((float) Hud.CAPTION);
-        int gloss = rows.stream().mapToInt(row -> StatRows.glossWidth(row, small)).max().orElse(0);
+        int gloss = rows.stream().mapToInt(row -> StatRows.glossWidth(row, small, pen.metrics().getFontRenderContext())).max().orElse(0);
         int stated = rows.stream().mapToInt(row -> StatRows.statedWidth(row, pen.metrics(), LEAST_VALUE_GAP)).max().orElse(0);
         boolean fits = stated + SheetDocumentWriter.GLOSS_GAP + gloss <= pen.width() - SheetDocumentWriter.EDGE_MARGIN;
         return fits ? gloss : 0;

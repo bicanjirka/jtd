@@ -9,6 +9,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.font.FontRenderContext;
 import java.awt.geom.Path2D;
 
 /**
@@ -44,9 +45,9 @@ final class StatRows {
     }
 
     /** How wide what follows {@code row}'s value is, written by {@link #glossed}. */
-    static int glossWidth(SheetLine.Row row, Font small) {
+    static int glossWidth(SheetLine.Row row, Font small, FontRenderContext drawn) {
         String gloss = glossOf(row);
-        return (gloss.isEmpty() ? 0 : FaceLine.textWidth(small, gloss)) + (row.arrow() == SheetLine.Arrow.NONE ? 0 : ARROW_BOX);
+        return (gloss.isEmpty() ? 0 : (int) Math.ceil(small.getStringBounds(gloss, drawn).getWidth())) + (row.arrow() == SheetLine.Arrow.NONE ? 0 : ARROW_BOX);
     }
 
     /** How much room {@code row} takes before its gloss, with {@code gap} between its label and its value. */
