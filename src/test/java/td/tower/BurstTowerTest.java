@@ -30,6 +30,7 @@ import td.tower.burst.BacklashStrike;
 import td.tower.burst.BlightCloudMechanic;
 import td.tower.burst.BlightHex;
 import td.tower.burst.BurstMechanic;
+import td.tower.burst.BurstScene;
 import td.tower.burst.BurstTower;
 import td.tower.burst.ChargeRate;
 import td.tower.burst.ChargedStonesMechanic;
@@ -741,6 +742,34 @@ class BurstTowerTest {
 
         assertThat(tower.kind().scene().recentBacklashStrikes()).singleElement()
                 .extracting(BacklashStrike::enemy, BacklashStrike::share).containsExactly(enemy, 0.05f);
+    }
+
+    @Test
+    void aBiteAndAStrikeOutlastTheWaveTheyEndForAsLongAsAMomentIsKept() {
+        ComposedTower<BurstTower> tower = this.casting("Hex of Doom", "Hex of Backlash");
+        FakeEnemyMob enemy = near(tower, 1, 0).withMaxHealthPoints(1000).thatRegenerates();
+        this.enemies(enemy);
+        this.runUntil(tower, () -> enemy.hasEffect(EffectKind.DOOM) && enemy.hasEffect(EffectKind.BACKLASH));
+        enemy.doDamage(Damage.physical(10_000), AttackProfile.none());
+        enemy.activeEffect(EffectKind.BACKLASH).orElseThrow().sink().apply(Damage.magic(5_000));
+        enemy.expire(EffectKind.DOOM);
+        this.run(tower, 1);
+        int bitten = tower.kind().scene().recentDoomBites().getLast().tick();
+
+        this.enemies();
+        tower.readyForWave();
+        BurstScene atTheEnd = tower.kind().scene();
+        List<DoomBite> bites = atTheEnd.recentDoomBites();
+        List<BacklashStrike> strikes = atTheEnd.recentBacklashStrikes();
+        this.run(tower, bitten + MomentMemory.TICKS - this.now);
+        List<DoomBite> bitesAtTheLast = tower.kind().scene().recentDoomBites();
+        this.run(tower, 1);
+
+        assertThat(bites).isNotEmpty();
+        assertThat(strikes).isNotEmpty();
+        assertThat(bitesAtTheLast).isNotEmpty();
+        assertThat(tower.kind().scene().recentDoomBites()).isEmpty();
+        assertThat(tower.kind().scene().recentBacklashStrikes()).isEmpty();
     }
 
     @Test

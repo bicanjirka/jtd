@@ -9,6 +9,7 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.path.Vec2;
 import td.tower.Arrivals;
+import td.tower.MomentMemory;
 import td.tower.ShotFlight;
 import td.tower.TowerHits;
 import td.tower.TowerSite;
@@ -27,14 +28,12 @@ import java.util.function.Supplier;
 /**
  * The Hexer's hexes: the curses a cast sends and a Blight Cloud forks, each laid as it arrives, and the
  * {@link HexKeeper} that watches every hex laid and pays it out or jumps it on. What is on its way and watched is fight
- * state, which {@link #endFight()} replaces whole.
+ * state, which {@link #endFight()} replaces whole; the bites and strikes outlast a wave's end.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstHexes {
 
     private static final float CURSE_CELLS_PER_TICK = 0.35f;
-    /** How long a Doom's bite and a Backlash strike are told about after they happen. */
-    private static final int MOMENT_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
 
     private final TowerSite site;
     private final TurnClock clock;
@@ -43,6 +42,8 @@ final class BurstHexes {
     private final TowerHits hits;
     private final Supplier<BurstSpec> spec;
     private final Hexing hexing = new Hexing();
+    private final List<DoomBite> bites = new ArrayList<>();
+    private final List<BacklashStrike> strikes = new ArrayList<>();
     private Cursing cursing = new Cursing(this.hexing);
 
     /** The hexes of a Hexer at {@code site}, whose owned mechanics make {@code spec} now. */
@@ -58,9 +59,8 @@ final class BurstHexes {
 
     /** What the hexes it watches pay out as they end, and where they jump as their carriers are killed. */
     void keep(HexSpec hexes) {
-        int since = this.clock.now() - MOMENT_TICKS;
-        this.cursing.bites.removeIf(bite -> bite.tick() < since);
-        this.cursing.strikes.removeIf(strike -> strike.tick() < since);
+        this.bites.removeIf(bite -> MomentMemory.forgets(bite.tick(), this.clock.now()));
+        this.strikes.removeIf(strike -> MomentMemory.forgets(strike.tick(), this.clock.now()));
         this.cursing.hexKeeper.doTick(hexes);
     }
 
@@ -69,14 +69,14 @@ final class BurstHexes {
         return this.cursing.hexKeeper.held(hexes);
     }
 
-    /** The Dooms that paid out in the last second. */
+    /** The Dooms that paid out in the last moments. */
     List<DoomBite> recentBites() {
-        return List.copyOf(this.cursing.bites);
+        return List.copyOf(this.bites);
     }
 
-    /** The Backlash strikes of the last second. */
+    /** The Backlash strikes of the last moments. */
     List<BacklashStrike> recentStrikes() {
-        return List.copyOf(this.cursing.strikes);
+        return List.copyOf(this.strikes);
     }
 
     /**
@@ -216,9 +216,8 @@ final class BurstHexes {
 
         /** {@code sink}, telling each strike it deals to {@code target}. */
         private DamageSink striking(EnemyMob target, DamageSink sink) {
-            List<BacklashStrike> strikes = BurstHexes.this.cursing.strikes;
             return damage -> {
-                strikes.add(new BacklashStrike(target, HexKeeper.share(target, damage.amount()), BurstHexes.this.clock.now()));
+                BurstHexes.this.strikes.add(new BacklashStrike(target, HexKeeper.share(target, damage.amount()), BurstHexes.this.clock.now()));
                 sink.apply(damage);
             };
         }
@@ -241,7 +240,7 @@ final class BurstHexes {
 
         @Override
         public void payDoom(EnemyMob target, Damage damage, boolean ranItsTime) {
-            BurstHexes.this.cursing.bites.add(new DoomBite(target, HexKeeper.share(target, damage.amount()),
+            BurstHexes.this.bites.add(new DoomBite(target, HexKeeper.share(target, damage.amount()),
                     BurstHexes.this.clock.now(), ranItsTime));
             BurstHexes.this.hits.land(target, damage, BurstHexes.this.published.stats().attack().withoutCrits().asShadow());
         }
@@ -299,14 +298,11 @@ final class BurstHexes {
     }
 
     /**
-     * The curses on their way, the keeper of the hexes laid and their latest bites and strikes; a wave's end replaces it
-     * whole.
+     * The curses on their way and the keeper of the hexes laid; a wave's end replaces it whole.
      */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class Cursing {
         private final List<PendingCurse> curses = new ArrayList<>();
-        private final List<DoomBite> bites = new ArrayList<>();
-        private final List<BacklashStrike> strikes = new ArrayList<>();
         private final HexKeeper hexKeeper;
 
         private Cursing(HexCaster caster) {

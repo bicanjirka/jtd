@@ -28,7 +28,7 @@ record BurstParts(BurstPassive passive, BurstLightning lightning, BurstBlasts bl
                 lightning);
         BurstHexes hexes = new BurstHexes(parts.site(), parts.clock(), enemies, parts.published(), hits, spec);
         BurstClouds clouds = new BurstClouds(parts.site(), parts.clock(), enemies, parts.published(), lightning);
-        BurstEffigies effigies = new BurstEffigies(parts.site(), enemies, parts.published(), hits);
+        BurstEffigies effigies = new BurstEffigies(parts.site(), parts.clock(), enemies, parts.published(), hits);
         BurstCasts casts = new BurstCasts(parts.clock(), parts.published(), statuses, bars, lightning, hexes);
         return new BurstParts(passive, lightning, blasts, hexes, clouds, effigies, casts);
     }

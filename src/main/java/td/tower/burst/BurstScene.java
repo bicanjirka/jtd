@@ -56,12 +56,12 @@ public final class BurstScene {
         return this.hexes.held(this.spec.get().hexes());
     }
 
-    /** The Dooms that paid out in the last second. */
+    /** The Dooms that paid out in the last moments. */
     public List<DoomBite> recentDoomBites() {
         return this.hexes.recentBites();
     }
 
-    /** The Backlash strikes of the last second. */
+    /** The Backlash strikes of the last moments. */
     public List<BacklashStrike> recentBacklashStrikes() {
         return this.hexes.recentStrikes();
     }
@@ -81,12 +81,12 @@ public final class BurstScene {
         return this.passive.wispsInFlight();
     }
 
-    /** The blasts that landed in the last few ticks. */
+    /** The blasts that landed in the last moments. */
     public List<Blast> recentBlasts() {
         return this.blasts.recent();
     }
 
-    /** The bolts that struck in the last few ticks: the Arc's jumps and the casts. */
+    /** The bolts that struck in the last moments: the Arc's jumps and the casts. */
     public List<Bolt> recentBolts() {
         return this.lightning.recentBolts();
     }

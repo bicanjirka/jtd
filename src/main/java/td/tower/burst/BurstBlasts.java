@@ -123,7 +123,7 @@ final class BurstBlasts {
         }
     }
 
-    /** The blasts that landed in the last few ticks. */
+    /** The blasts that landed in the last moments. */
     List<Blast> recent() {
         return List.copyOf(this.blasts);
     }

@@ -11,6 +11,7 @@ import td.enemy.HitResult;
 import td.tower.TowerHits;
 import td.tower.TowerSite;
 import td.tower.TowerStatPublisher;
+import td.tower.TurnClock;
 import td.tower.targeting.InRangeTargetQuery;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -34,13 +35,15 @@ final class BurstEffigies {
             Comparator.comparing(EnemyMob::getRank).thenComparingInt(EnemyMob::getHealth);
 
     private final TowerSite site;
+    private final TurnClock clock;
     private final EnemyRegistry enemies;
     private final TowerStatPublisher published;
     private final TowerHits hits;
     private List<Binding> bindings = new ArrayList<>();
 
-    BurstEffigies(TowerSite site, EnemyRegistry enemies, TowerStatPublisher published, TowerHits hits) {
+    BurstEffigies(TowerSite site, TurnClock clock, EnemyRegistry enemies, TowerStatPublisher published, TowerHits hits) {
         this.site = site;
+        this.clock = clock;
         this.enemies = enemies;
         this.published = published;
         this.hits = hits;
@@ -79,7 +82,7 @@ final class BurstEffigies {
         this.hits.apply(enemy, sink -> Effect.timed(EffectKind.EFFIGY, ticks, sink));
         Optional<Effect> taken = enemy.activeEffect(EffectKind.EFFIGY);
         taken.ifPresent(effigy -> {
-            this.bindings.add(new Binding(enemy, effigy.sink(), spell.share(), radius, ticks));
+            this.bindings.add(new Binding(enemy, effigy.sink(), spell.share(), radius, ticks, this.clock.now()));
             if (marks) {
                 this.hits.apply(enemy, sink -> Effect.vulnerable(1, ticks, sink));
             }
@@ -126,9 +129,8 @@ final class BurstEffigies {
         }
         return this.bindings.stream()
                 .filter(binding -> !binding.enemy.isDead())
-                .map(binding -> new EffigyHold(binding.enemy, binding.radius,
-                        binding.enemy.activeEffect(EffectKind.EFFIGY).map(Effect::remainingTicks).orElse(0),
-                        binding.castTicks))
+                .map(binding -> EffigyHold.boundAt(binding.boundAt, binding.enemy, binding.radius, binding.castTicks)
+                        .withTicksLeft(binding.enemy.activeEffect(EffectKind.EFFIGY).map(Effect::remainingTicks).orElse(0)))
                 .toList();
     }
 
@@ -151,6 +153,7 @@ final class BurstEffigies {
         private final float share;
         private final float radius;
         private final int castTicks;
+        private final int boundAt;
         private EnemyMob[] watched = new EnemyMob[FIRST_ROOM];
         private long[] lostAt = new long[FIRST_ROOM];
         private int count;
@@ -159,12 +162,13 @@ final class BurstEffigies {
         private long lost;
         private long passed;
 
-        private Binding(EnemyMob enemy, DamageSink effigy, float share, float radius, int castTicks) {
+        private Binding(EnemyMob enemy, DamageSink effigy, float share, float radius, int castTicks, int boundAt) {
             this.enemy = enemy;
             this.effigy = effigy;
             this.share = share;
             this.radius = radius;
             this.castTicks = castTicks;
+            this.boundAt = boundAt;
         }
 
         /**

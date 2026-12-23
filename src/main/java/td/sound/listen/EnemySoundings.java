@@ -10,12 +10,11 @@ import td.enemy.MobMoments;
 import td.sound.scene.Cue;
 import td.sound.scene.Ending;
 import td.sound.scene.SoundSource;
-import td.sound.scene.Sounding;
 
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/** What the enemies let be heard, in one look at each: its death, its getting through and its last cast. */
+/** What the enemies let be heard, in one look at each: its end, its casts and the hit it dodged. */
 final class EnemySoundings {
 
     private final EnemyRegistry enemies;
@@ -50,6 +49,8 @@ final class EnemySoundings {
         // The enemies walk on after a loss, unheard.
         if (this.round.ending() != Ending.LOST) {
             this.listCast(mob, source);
+            this.listWindUp(mob, source);
+            this.listDodge(mob, source);
         }
     }
 
@@ -71,7 +72,7 @@ final class EnemySoundings {
     private void listLeak(DefinedEnemyMob mob, SoundSource source, long tick) {
         OptionalInt decidedAt = this.round.decidedAt();
         if (decidedAt.isEmpty() || tick <= decidedAt.getAsInt()) {
-            this.heard.add(Sounding.happened(Cue.SIG_LIFE_LOST, source, tick).at(this.heard.across(mob.getX())));
+            this.heard.addKept(Cue.SIG_LIFE_LOST, source, tick, mob.getX());
         }
     }
 
@@ -87,9 +88,30 @@ final class EnemySoundings {
         if (cast.isEmpty()) {
             return;
         }
-        Optional<Cue> voice = this.voices.castOf(bodyOf(mob), cast.get().family());
+        Optional<Cue> voice = this.isOfItsDeath(mob, cast.get())
+                ? this.voices.castInDeathOf(bodyOf(mob), cast.get().family())
+                : this.voices.castOf(bodyOf(mob), cast.get().family());
         if (voice.isPresent()) {
             this.heard.addRecent(voice.get(), source, cast.get().tick(), mob.getX());
+        }
+    }
+
+    private boolean isOfItsDeath(DefinedEnemyMob mob, AbilityCast cast) {
+        OptionalInt sinceEnd = mob.moments().ticksSince(MobMoments.Moment.DEATH, this.heard.time());
+        return sinceEnd.isPresent() && cast.tick() >= this.heard.tickOf(sinceEnd.getAsInt());
+    }
+
+    private void listWindUp(DefinedEnemyMob mob, SoundSource source) {
+        Optional<Cue> voice = this.voices.windUpOf(bodyOf(mob));
+        if (voice.isPresent() && mob.moments().casting().windUp().isPresent()) {
+            this.heard.addStanding(voice.get(), source, mob.getX());
+        }
+    }
+
+    private void listDodge(DefinedEnemyMob mob, SoundSource source) {
+        OptionalInt since = mob.moments().ticksSince(MobMoments.Moment.DODGE, this.heard.time());
+        if (since.isPresent()) {
+            this.heard.addRecent(Cue.EN_DODGE, source, this.heard.tickOf(since.getAsInt()), mob.getX());
         }
     }
 

@@ -10,7 +10,7 @@ import java.util.Optional;
 
 import static java.util.Map.entry;
 
-/** How each kind of body sounds as it dies and as it casts. One without a row dies by its rank and casts in silence. */
+/** How each kind of body sounds as it dies and as it casts. One without a row dies by its rank and casts as most do. */
 final class EnemyVoices {
 
     private static final Rank BIG_FROM = Rank.ELITE;
@@ -24,9 +24,9 @@ final class EnemyVoices {
 
     static EnemyVoices builtIn() {
         return new EnemyVoices(Map.ofEntries(
-                entry(BodyArchetype.RAINCLOUD, Voice.dyingAs(Cue.EN_RAINCLOUD_BURST)),
+                entry(BodyArchetype.RAINCLOUD, Voice.dyingAs(Cue.EN_RAINCLOUD_BURST).casting(CastVoice.common().silentInDeath())),
                 entry(BodyArchetype.RAINDROP, Voice.dyingAs(Cue.EN_RAINDROP_DEATH)),
-                entry(BodyArchetype.GALE, Voice.byRank().casting(Map.of(CastFamily.SHOVE, Cue.EN_GALE_GUST))),
+                entry(BodyArchetype.GALE, Voice.byRank().casting(CastVoice.only(Map.of(CastFamily.SHOVE, Cue.EN_GALE_GUST)))),
                 entry(BodyArchetype.THUNDER, Voice.dyingElsewhere()),
                 entry(BodyArchetype.LIGHTNING, Voice.dyingElsewhere())));
     }
@@ -37,33 +37,68 @@ final class EnemyVoices {
         return rank.compareTo(BIG_FROM) < 0 ? voice.smallDeath() : voice.bigDeath();
     }
 
-    /** What is heard as a {@code body} casts something of {@code family}. */
+    /** What is heard as a living {@code body} casts something of {@code family}. */
     Optional<Cue> castOf(BodyArchetype body, CastFamily family) {
-        return Optional.ofNullable(this.voiceOf(body).casts().get(family));
+        return Optional.ofNullable(this.voiceOf(body).casts().inLife().get(family));
+    }
+
+    /** What is heard as the death of a {@code body} sets off something of {@code family}. */
+    Optional<Cue> castInDeathOf(BodyArchetype body, CastFamily family) {
+        return Optional.ofNullable(this.voiceOf(body).casts().inDeath().get(family));
+    }
+
+    /** What is heard as a {@code body} begins to wind a cast up; empty for one whose casts are told with its own sounds. */
+    Optional<Cue> windUpOf(BodyArchetype body) {
+        return this.voiceOf(body).casts().windUp();
     }
 
     private Voice voiceOf(BodyArchetype body) {
         return this.rows.getOrDefault(body, PLAIN);
     }
 
-    private record Voice(Optional<Cue> smallDeath, Optional<Cue> bigDeath, Map<CastFamily, Cue> casts) {
+    private record Voice(Optional<Cue> smallDeath, Optional<Cue> bigDeath, CastVoice casts) {
 
+        /** Dies by its rank and casts as most do. */
         static Voice byRank() {
-            return new Voice(Optional.of(Cue.EN_DEATH_SMALL), Optional.of(Cue.EN_DEATH_BIG), Map.of());
+            return new Voice(Optional.of(Cue.EN_DEATH_SMALL), Optional.of(Cue.EN_DEATH_BIG), CastVoice.common());
         }
 
-        /** Its own death, whatever its rank. */
+        /** Its own death, whatever its rank; casts as most do. */
         static Voice dyingAs(Cue death) {
-            return new Voice(Optional.of(death), Optional.of(death), Map.of());
+            return new Voice(Optional.of(death), Optional.of(death), CastVoice.common());
         }
 
+        /** Its death and its casts are told with its fight. */
         static Voice dyingElsewhere() {
-            return new Voice(Optional.empty(), Optional.empty(), Map.of());
+            return new Voice(Optional.empty(), Optional.empty(), CastVoice.silent());
         }
 
-        /** This voice with {@code all} it casts aloud. */
-        Voice casting(Map<CastFamily, Cue> all) {
-            return new Voice(this.smallDeath, this.bigDeath, all);
+        /** This voice casting as {@code casts}. */
+        Voice casting(CastVoice casts) {
+            return new Voice(this.smallDeath, this.bigDeath, casts);
+        }
+    }
+
+    /** What is heard of a body's casts: those it lets go alive, those its death sets off, and any as it winds up. */
+    private record CastVoice(Map<CastFamily, Cue> inLife, Map<CastFamily, Cue> inDeath, Optional<Cue> windUp) {
+
+        static CastVoice silent() {
+            return only(Map.of());
+        }
+
+        static CastVoice common() {
+            return new CastVoice(Map.of(CastFamily.SUMMON, Cue.EN_CALL), Map.of(CastFamily.SUMMON, Cue.EN_SPLIT),
+                    Optional.of(Cue.EN_CAST));
+        }
+
+        /** Nothing but {@code inLife}. */
+        static CastVoice only(Map<CastFamily, Cue> inLife) {
+            return new CastVoice(inLife, Map.of(), Optional.empty());
+        }
+
+        /** The same, for a body whose own death tells what it sets off. */
+        CastVoice silentInDeath() {
+            return new CastVoice(this.inLife, Map.of(), this.windUp);
         }
     }
 }

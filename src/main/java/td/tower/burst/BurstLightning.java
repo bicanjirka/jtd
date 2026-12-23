@@ -213,7 +213,7 @@ final class BurstLightning {
                 Math.round(SpellMarkMechanic.JOLT_SECONDS * TickRate.TICKS_PER_SECOND), sink));
     }
 
-    /** The bolts that struck in the last few ticks: the Arc's jumps and the casts. */
+    /** The bolts that struck in the last moments: the Arc's jumps and the casts. */
     List<Bolt> recentBolts() {
         return List.copyOf(this.bolts);
     }

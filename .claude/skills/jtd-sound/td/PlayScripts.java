@@ -13,8 +13,8 @@ import java.util.OptionalLong;
 import java.util.Set;
 
 /**
- * A real play of ordinary waves as a script: a pair of every tower on one level, seeded, played by the parts of the
- * performance harness and pulsed as often as the game loop pulses, on a clock that is made up. A wave is
+ * A real play of ordinary waves as a script: a pair of every tower on one level, or the towers it is given, seeded, played
+ * by the parts of the performance harness and pulsed as often as the game loop pulses, on a clock that is made up. A wave is
  * sent a while after the one before is cleared, so that a pulse falls between the two at every speed the player has. Lives
  * are unlimited, so no play lists the last life or a defeat.
  */
@@ -43,12 +43,21 @@ final class PlayScripts implements SceneScripts.Script {
      * @param picks  the ids of nodes that the first tower of their kind takes before any other
      */
     PlayScripts(int round, int rounds, TickSpeed speed, int tier, Set<String> picks) {
+        this(round, rounds, speed, PairedTowers.of(HarnessLoadout.funded(level()), tier, picks));
+    }
+
+    /**
+     * @param round  the first round played, the first of the level being 1
+     * @param rounds how many are played
+     * @param board  the towers that play them
+     */
+    PlayScripts(int round, int rounds, TickSpeed speed, HarnessBoard board) {
         LevelDefinition level = level();
         if (round < 1 || rounds < 1 || round + rounds - 1 > level.rounds().size() || speed.isPaused()) {
             throw new IllegalArgumentException("Rounds " + round + " to " + (round + rounds - 1) + " at speed " + speed.multiplier()
                     + ": the level has " + level.rounds().size() + ", and a pause plays none");
         }
-        HarnessLoadout loadout = new HarnessLoadout(LEVEL, level, PairedTowers.of(HarnessLoadout.funded(level), tier, picks),
+        HarnessLoadout loadout = new HarnessLoadout(LEVEL, level, board,
                 HarnessSpan.FIGHT, HarnessLoadout.Judged.NONE, begun -> HarnessPlay.from(begun, round - 1));
         this.engine = HarnessLoadout.newGame();
         this.play = loadout.begin(this.engine);

@@ -53,8 +53,21 @@ final class SoundingList {
      */
     void addRecent(Cue cue, SoundSource source, long tick, double x) {
         if (this.isRecent(tick)) {
-            this.add(Sounding.happened(cue, source, tick).at(this.across(x)));
+            this.addKept(cue, source, tick, x);
         }
+    }
+
+    /**
+     * Adds what happened at {@code tick} on the board's pixel column {@code x}, for as long as the game keeps its mark or
+     * it goes on.
+     */
+    void addKept(Cue cue, SoundSource source, long tick, double x) {
+        this.add(Sounding.happened(cue, source, tick).at(this.across(x)));
+    }
+
+    /** Adds what is so for now, on the board's pixel column {@code x}. */
+    void addStanding(Cue cue, SoundSource source, double x) {
+        this.add(Sounding.stands(cue, source).at(this.across(x)));
     }
 
     /** Whether {@code tick} has come, and no longer ago than one of many alike stays listed. */
