@@ -94,7 +94,7 @@ final class CitadelFrameBuilder implements BossBody {
         float y = footY + HEAP_DOWN_CELLS * cell;
         float flown = Math.min(1f, gone * FALL_TICKS / COLLAPSE_TICKS);
         return List.of(new BossDebrisDraw(EnemyLook.CITADEL, x, y, WRECK_CELLS * cell, flown,
-                        1f - (float) Easing.inOut(WRECK_LIES, 1, gone)),
+                        1f - (float) Easing.inOut(WRECK_LIES, 1, gone), 0f),
                 new CitadelFallDraw(x, y, HEAP_CELLS * cell, gone, seconds));
     }
 
@@ -114,7 +114,7 @@ final class CitadelFrameBuilder implements BossBody {
         if (since >= 0f && fight.mob().hasEffect(EffectKind.DAZED)) {
             draws.add(new BossDebrisDraw(EnemyLook.CITADEL, at.x(), footY, RUBBLE_CELLS * fight.mob().cellSize(),
                     Math.min(1f, since / RUBBLE_LANDS_TICKS),
-                    Math.min(1f, fight.mob().appearance().timeLeftShare(EffectKind.DAZED) / RUBBLE_GOES)));
+                    Math.min(1f, fight.mob().appearance().timeLeftShare(EffectKind.DAZED) / RUBBLE_GOES), 0f));
         }
     }
 

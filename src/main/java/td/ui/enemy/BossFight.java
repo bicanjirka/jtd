@@ -115,7 +115,7 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
         float broken = this.broken();
         Vec2 at = this.brokeAt(x, footY);
         return gathered(this.mob) < 1f || broken >= 1f ? List.of() : List.of(new BossDebrisDraw(this.look, (float) at.x(), (float) at.y(),
-                SHED_CELLS * this.mob.cellSize(), Math.min(1f, broken / SHED_LANDS), 1f - (float) Easing.inOut(SHED_LIES, 1, broken)));
+                SHED_CELLS * this.mob.cellSize(), Math.min(1f, broken / SHED_LANDS), 1f - (float) Easing.inOut(SHED_LIES, 1, broken), 0f));
     }
 
     /**
@@ -127,7 +127,7 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
             return null;
         }
         return new BossDebrisDraw(look, (float) x, (float) y, cells * this.mob.cellSize(), Math.min(1f, share / BURST_LANDS),
-                1f - share * share);
+                1f - share * share, 0f);
     }
 
     /** How long ago a hit broke its shield, as a share of how long that shows; none if it is below 0. */

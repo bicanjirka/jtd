@@ -105,7 +105,7 @@ final class UntouchableFrameBuilder implements BossBody {
         }
         float scattered = isHeld ? heldFor(fight) / SCATTER_TICKS : 1f;
         if (scattered < 1f) {
-            draws.add(new BossDebrisDraw(EnemyLook.UNTOUCHABLE, at.x(), footY, SCATTER_CELLS * cell, scattered, 1f - scattered));
+            draws.add(new BossDebrisDraw(EnemyLook.UNTOUCHABLE, at.x(), footY, SCATTER_CELLS * cell, scattered, 1f - scattered, 0f));
         }
         return draws;
     }

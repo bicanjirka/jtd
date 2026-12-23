@@ -91,7 +91,7 @@ final class LongWinterFrameBuilder implements BossBody {
         return List.of(board(fight, WinterBoardDraw.Piece.FROST, grown(fight) * (1f - melted), 0f),
                 new WinterDraw(Piece.SPRING, x, footY, SPRING_CELLS * cell, gone, 1f),
                 new BossDebrisDraw(EnemyLook.LONG_WINTER, x, footY, SHARDS_CELLS * cell, Math.min(1f, gone / FLY),
-                        1f - (float) Easing.inOut(FLY, LIE, gone)));
+                        1f - (float) Easing.inOut(FLY, LIE, gone), 0f));
     }
 
     /** How far winter has got: on from what it was as the boss breaks into a phase. */

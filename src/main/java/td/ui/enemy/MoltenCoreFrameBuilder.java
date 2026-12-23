@@ -211,7 +211,7 @@ final class MoltenCoreFrameBuilder implements BossBody {
         draws.addAll(this.shell(fight, false));
         BossDebrisDraw lump = fight.burst(EnemyLook.MOLTEN_CORE, x, footY, TEAR_CELLS, 0f);
         if (lump != null) {
-            draws.add(lump);
+            draws.add(lump.cooled(out));
         }
         return draws;
     }

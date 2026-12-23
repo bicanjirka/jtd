@@ -134,7 +134,7 @@ final class VigilFrameBuilder implements BossBody {
             draws.add(new VigilDraw(Piece.DAWN, x, footY, DAWN_CELLS * cell, 0, dawn, seconds, 1f, fight.isLast()));
         }
         draws.add(new BossDebrisDraw(EnemyLook.VIGIL, x, footY, WRECK_CELLS * cell, Math.min(1f, gone * 6f),
-                1f - (float) Easing.inOut(WRECK_LIES, 0.9, gone)));
+                1f - (float) Easing.inOut(WRECK_LIES, 0.9, gone), 0f));
         if (kneeling && snuffed < 1f) {
             List<VigilFlame> flames = new ArrayList<>();
             int candles = VigilPoses.candles(mob);

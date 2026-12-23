@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.ui.being.BeingPainter;
 import td.ui.paint.BossLook.Material;
 import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
@@ -19,6 +20,8 @@ final class BossDebrisArt {
     private static final double SIZE = 0.05;
     private static final double HOP = 0.42;
     private static final double TURNS = 5;
+    /** How far towards its dark side the lit side of a piece goes as it cools: not all the way, or a piece would lose its cut. */
+    private static final double COOLS_TO = 0.7;
 
     private BossDebrisArt() {
     }
@@ -40,7 +43,7 @@ final class BossDebrisArt {
             g2.setColor(EnemyEffects.faded(material.dark(), debris.left()));
             g2.fill(FlatShapes.polygon(new double[] {-l, -w * 0.3}, new double[] {-l * 0.4, -w}, new double[] {l * 0.5, -w * 0.8},
                     new double[] {l, w * 0.1}, new double[] {l * 0.3, w}, new double[] {-l * 0.7, w * 0.7}));
-            g2.setColor(EnemyEffects.faded(material.lit(), debris.left()));
+            g2.setColor(EnemyEffects.faded(BeingPainter.mix(material.lit(), material.dark(), COOLS_TO * debris.cooled()), debris.left()));
             g2.fill(FlatShapes.polygon(new double[] {-l, -w * 0.3}, new double[] {-l * 0.4, -w}, new double[] {l * 0.5, -w * 0.8},
                     new double[] {l * 0.2, w * 0.05}));
             g2.setTransform(board);
