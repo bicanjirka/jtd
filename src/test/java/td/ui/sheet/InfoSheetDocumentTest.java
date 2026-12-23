@@ -7,6 +7,7 @@ import td.fixtures.EventDispatchThreadExtension;
 import td.term.TermText;
 import td.ui.paint.Hud;
 import td.ui.paint.TermIconPainter;
+import td.ui.render.GaugeReadout;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;
@@ -119,11 +120,11 @@ class InfoSheetDocumentTest {
     }
 
     @Test
-    void anAbilityRowHoversAsOneLineToItsEnd() {
+    void aGaugeHoversAsOneLineToItsEnd() {
         IconFace face = TermLooks.faceOf(EffectKind.CHILL);
         SheetTooltip tooltip = new SheetTooltip(TooltipKey.of("ability", "bolt"), new InfoSheet(List.of()));
 
-        StyledDocument doc = layOutLines(new SheetLine.AbilityRow(face, "Bolt", face, 3, 2, 1f, tooltip),
+        StyledDocument doc = layOutLines(new SheetLine.Gauge(face, "Bolt", GaugeReadout.Meter.of(face.tone(), 1f, "ready"), tooltip),
                 Row.plain(Glyph.DOT, "Targets", "first"));
 
         Object bar = doc.getCharacterElement(0).getAttributes().getAttribute(HoverKey.INSTANCE);
@@ -172,7 +173,7 @@ class InfoSheetDocumentTest {
                 SheetLine.Sentence.of(TermText.of(sentence).plus(EffectKind.UNRAVELED)),
                 new SheetLine.IconRow("Debuffs", List.of(new SheetIcon(face, TooltipKey.of("effect", "e"),
                         new InfoSheet(List.of())))),
-                new SheetLine.CastRow(face, "Winding", cast, "", new SheetTooltip(TooltipKey.of("cast", "c"),
+                new SheetLine.Gauge(face, "Winding", GaugeReadout.Meter.of(face.tone(), cast, "idle"), new SheetTooltip(TooltipKey.of("cast", "c"),
                         new InfoSheet(List.of()))),
                 Row.plain(Glyph.SKULL, "Kills", kills)));
     }

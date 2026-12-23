@@ -1,6 +1,7 @@
 package td.ui.sheet;
 
 import td.term.TermText;
+import td.ui.render.GaugeReadout;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetTooltip;
 
@@ -24,13 +25,13 @@ sealed interface HoverRun {
     }
 
     /**
-     * One embedded icon holding a magazine's face and name, which open its tooltip, and from {@code left} its slots,
-     * {@code top} down, each opening its own.
+     * One embedded icon holding a magazine's face and name, which open its tooltip, and from where every readout
+     * starts its slots, {@code top} down, each opening its own.
      */
-    record SlotRowRun(SheetLine.MagazineRow row, SlotRowLayout layout, int left, int top) implements HoverRun {
+    record SlotRowRun(SheetTooltip label, GaugeReadout.Shells shells, SlotRowLayout layout, int top) implements HoverRun {
     }
 
-    /** A whole line that opens a tooltip: a row, an ability's bar. */
+    /** A whole line that opens a tooltip: a row, a gauge. */
     record RowRun(SheetTooltip tooltip) implements HoverRun {
     }
 }

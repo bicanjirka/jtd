@@ -51,6 +51,7 @@ import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
+import td.ui.render.GaugeReadout;
 import td.ui.render.InfoSheet;
 import td.ui.render.LoadedShell;
 import td.ui.render.SheetLine;
@@ -115,6 +116,11 @@ class TowerSheetTextTest {
     private static SheetLine.IconRow iconRow(InfoSheet sheet, String label) {
         return sheet.lines().stream().filter(SheetLine.IconRow.class::isInstance).map(SheetLine.IconRow.class::cast)
                 .filter(row -> row.label().equals(label)).findFirst().orElseThrow();
+    }
+
+    private static SheetLine.Gauge gauge(List<SheetLine> lines) {
+        return lines.stream().filter(SheetLine.Gauge.class::isInstance).map(SheetLine.Gauge.class::cast).findFirst()
+                .orElseThrow();
     }
 
     private static InfoSheet liveStatus(Tower tower) {
@@ -290,16 +296,16 @@ class TowerSheetTextTest {
 
         InfoSheet sheet = TowerSheetText.status(sniper.inspect().withCounts(List.of(count)));
 
-        SheetLine.CountRow row = sheet.lines().stream().filter(SheetLine.CountRow.class::isInstance)
-                .map(SheetLine.CountRow.class::cast).findFirst().orElseThrow();
+        SheetLine.Gauge gauge = gauge(sheet.lines());
+        GaugeReadout.Cells row = (GaugeReadout.Cells) gauge.readout();
         assertThat(row.places()).isEqualTo(4);
         assertThat(row.units()).containsExactly(TermLooks.faceOf(TowerTerm.HOLLOW_POINT),
                 TermLooks.faceOf(TowerTerm.SILVER_ROUND));
-        assertThat(row(row.tooltip().sheet(), "Holds").value()).isEqualTo("2 / 4");
+        assertThat(row(gauge.tooltip().sheet(), "Holds").value()).isEqualTo("2 / 4");
     }
 
     @Test
-    void eachAbilityShowsItsBarOneUnitLongerThanItsCostAndItsHoverReadsTheFillInUnits() {
+    void anAbilityShowsHowFarItsBarIsTowardOneCastAndItsHoverHowFarTowardFull() {
         UpgradeNode bolt = UpgradeNode.of("test.bolt", "Bolt", 0);
         ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.of(bolt),
                 MechanicCatalogue.of(
@@ -311,12 +317,10 @@ class TowerSheetTextTest {
         InfoSheet sheet = TowerSheetText.status(tower.inspect().withConditions(tower.liveReadout().conditions())
                 .withProgress(tower.liveReadout().progress()).withAbilities(tower.abilities()));
 
-        SheetLine.AbilityRow ability = sheet.lines().stream().filter(SheetLine.AbilityRow.class::isInstance)
-                .map(SheetLine.AbilityRow.class::cast).findFirst().orElseThrow();
+        SheetLine.Gauge ability = gauge(sheet.lines());
         assertThat(ability.name()).isEqualTo(TowerTerm.HOLLOW_POINT.title());
-        assertThat(ability.capacity()).isEqualTo(AbilityBar.CAPACITY);
-        assertThat(ability.cost()).isEqualTo(2);
-        assertThat(row(ability.tooltip().sheet(), EffectKind.EXPOSED.title()).value()).isEqualTo("1.3 / " + AbilityBar.CAPACITY);
+        assertThat(((GaugeReadout.Meter) ability.readout()).says()).isEqualTo("1.2 / 2");
+        assertThat(row(ability.tooltip().sheet(), EffectKind.EXPOSED.title()).value()).isEqualTo("1.2 / " + AbilityBar.CAPACITY);
     }
 
     @Test
@@ -329,10 +333,8 @@ class TowerSheetTextTest {
 
         InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(scorcher));
 
-        SheetLine.FillRow bar = sheet.lines().stream().filter(SheetLine.FillRow.class::isInstance)
-                .map(SheetLine.FillRow.class::cast).findFirst().orElseThrow();
-        assertThat(bar.capacity()).isEqualTo(scorcher.kind().tank().capacity());
-        assertThat(bar.held()).isEqualTo(scorcher.kind().tank().held()).isBetween(1f, bar.capacity() - 1f);
+        GaugeReadout.Meter bar = (GaugeReadout.Meter) gauge(sheet.lines()).readout();
+        assertThat(bar.fill()).isEqualTo(scorcher.kind().tank().share()).isStrictlyBetween(0f, 1f);
     }
 
     @Test
@@ -342,8 +344,8 @@ class TowerSheetTextTest {
 
         InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(mortar));
 
-        SheetLine.MagazineRow row = sheet.lines().stream().filter(SheetLine.MagazineRow.class::isInstance)
-                .map(SheetLine.MagazineRow.class::cast).findFirst().orElseThrow();
+        SheetLine.Gauge gauge = gauge(sheet.lines());
+        GaugeReadout.Shells row = gauge.shells().orElseThrow();
         List<SheetLine.MagazineSlot> sent = row.slots().subList(0, row.loading());
         List<SheetLine.MagazineSlot> sneaked = sent.stream().filter(slot -> !slot.fromMagazine()).toList();
         assertThat(sent).hasSizeGreaterThan(1);
@@ -365,13 +367,13 @@ class TowerSheetTextTest {
         InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(mortar));
 
         List<SheetLine> lines = sheet.lines();
-        SheetLine.MagazineRow row = lines.stream().filter(SheetLine.MagazineRow.class::isInstance)
-                .map(SheetLine.MagazineRow.class::cast).findFirst().orElseThrow();
+        SheetLine.Gauge gauge = gauge(lines);
+        GaugeReadout.Shells row = gauge.shells().orElseThrow();
         MagazineView view = MortarTower.magazineViewOf(mortar).orElseThrow();
         assertThat(row.slots()).hasSize(view.shells().size()).extracting(SheetLine.MagazineSlot::shell)
                 .startsWith(LoadedShell.TAR, LoadedShell.HEAVY);
         assertThat(row.loading()).isEqualTo(1);
-        List<Row> kinds = row.label().sheet().lines().stream().filter(Row.class::isInstance).map(Row.class::cast)
+        List<Row> kinds = gauge.tooltip().sheet().lines().stream().filter(Row.class::isInstance).map(Row.class::cast)
                 .toList();
         assertThat(kinds).extracting(Row::label).containsExactly(ShellKind.NORMAL.title(), ShellKind.HEAVY.title(),
                 ShellKind.TAR.title());
@@ -386,8 +388,8 @@ class TowerSheetTextTest {
 
         InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(mortar));
 
-        SheetLine.MagazineRow row = sheet.lines().stream().filter(SheetLine.MagazineRow.class::isInstance)
-                .map(SheetLine.MagazineRow.class::cast).findFirst().orElseThrow();
+        SheetLine.Gauge gauge = gauge(sheet.lines());
+        GaugeReadout.Shells row = gauge.shells().orElseThrow();
         SheetLine.MagazineSlot normal = row.slots().get(1);
         assertThat(normal.carried()).contains(LoadedShell.NAPALM);
         assertThat(row.slots().get(2).carried()).isEmpty();

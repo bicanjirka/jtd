@@ -14,6 +14,7 @@ import td.ui.render.SheetLine.Row;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /** A tower's stats as rows, in the words a tower's numbers take: what it has, what changes it, what it hands out. */
 public final class TowerStatText {
@@ -32,10 +33,12 @@ public final class TowerStatText {
 
     /**
      * The stats of a placed tower, the damage a second of this wave among them for every tower that deals any: before a
-     * wave has one it reads 0, so no row comes or goes as waves start and end.
+     * wave has one it reads 0, so no row comes or goes as waves start and end. What its gauges say has no row.
      */
     static List<StatBreakdown> placed(TowerInspection tower) {
-        List<StatBreakdown> stats = new ArrayList<>(breakdowns(tower));
+        Set<TowerStat> said = TowerGaugeText.said(tower);
+        List<StatBreakdown> stats = new ArrayList<>(breakdowns(tower).stream()
+                .filter(stat -> said.stream().noneMatch(stat.stat()::equals)).toList());
         boolean deals = tower.damageDealt() > 0 || stats.stream().anyMatch(stat -> stat.stat().group() == StatGroup.DAMAGE);
         if (deals && stats.stream().noneMatch(stat -> stat.stat() == TowerStatRow.WAVE_DPS)) {
             stats.add(TowerStatLine.fixed(TowerStatRow.WAVE_DPS, TowerStat.DAMAGE, 0f).breakdown());

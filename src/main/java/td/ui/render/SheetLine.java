@@ -5,7 +5,6 @@ import td.term.TermText;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 /** One line of an {@link InfoSheet}. */
 public sealed interface SheetLine {
@@ -17,6 +16,11 @@ public sealed interface SheetLine {
 
     /** This line as a stat row, if it is one: a run of them shares columns. */
     default Optional<Row> statRow() {
+        return Optional.empty();
+    }
+
+    /** The magazine this line shows, if it shows one. */
+    default Optional<GaugeReadout.Shells> shells() {
         return Optional.empty();
     }
 
@@ -212,100 +216,20 @@ public sealed interface SheetLine {
     }
 
     /**
-     * An ability: its face and name, and on the right its bar, one cell per unit it holds when full, each with a faint
-     * picture of the currency behind it. A costlier ability's bar is longer.
+     * What something holds, fills or winds up: its face, its name and beside them its readout.
      *
-     * @param currency the currency's face, drawn faint in every cell
-     * @param capacity how many units the bar holds
-     * @param cost     how many of them one cast takes
-     * @param fill     what it holds now, in units
-     * @param tooltip  what hovering it opens: its numbers
+     * @param tooltip what hovering it opens; in a magazine, its face and name
      */
-    record AbilityRow(IconFace face, String name, IconFace currency, int capacity, int cost, float fill,
-                      SheetTooltip tooltip) implements SheetLine {
+    record Gauge(IconFace face, String name, GaugeReadout readout, SheetTooltip tooltip) implements SheetLine {
 
         @Override
-        public Optional<InfoSheet> tooltipFor(TooltipKey key) {
-            return this.tooltip.key().equals(key) ? Optional.of(this.tooltip.sheet()) : Optional.empty();
-        }
-    }
-
-    /**
-     * What a tower holds of something it uses up: its face and name, and beside them a bar as long as it holds when full
-     * next to the most any upgrade gives.
-     *
-     * @param perSecond what it gains a second, below 0 what it loses, which the bar marks off
-     * @param tone      the bar's colour, the board's own for what it holds
-     * @param tooltip   what hovering it opens
-     */
-    record FillRow(IconFace face, String name, float held, float capacity, float most, float perSecond, ColorRole tone,
-                   SheetTooltip tooltip) implements SheetLine {
-
-        @Override
-        public Optional<InfoSheet> tooltipFor(TooltipKey key) {
-            return this.tooltip.key().equals(key) ? Optional.of(this.tooltip.sheet()) : Optional.empty();
-        }
-    }
-
-    /**
-     * A spell an enemy takes time to cast: its face and name, and beside them a bar that fills as it winds up.
-     *
-     * @param fill    how far it is wound up, 0 to 1
-     * @param says    what is written across the bar; empty for nothing
-     * @param tooltip what hovering it opens: its numbers
-     */
-    record CastRow(IconFace face, String name, float fill, String says, SheetTooltip tooltip) implements SheetLine {
-
-        @Override
-        public Optional<InfoSheet> tooltipFor(TooltipKey key) {
-            return this.tooltip.key().equals(key) ? Optional.of(this.tooltip.sheet()) : Optional.empty();
-        }
-    }
-
-    /**
-     * A count a tower holds in places: its face and name, and a cell per place, each it holds in its unit's face.
-     *
-     * @param units   the face of each unit it holds, front first
-     * @param places  how many cells, at least as many as it holds
-     * @param fading  how far the last unit it holds is toward going, 0 to 1
-     * @param coming  how far the next unit is toward the first free place, 0 to 1
-     * @param tooltip what hovering it opens
-     */
-    record CountRow(IconFace face, String name, List<IconFace> units, int places, float fading, float coming,
-                    SheetTooltip tooltip) implements SheetLine {
-
-        public CountRow {
-            units = List.copyOf(units);
+        public Optional<GaugeReadout.Shells> shells() {
+            return this.readout.shells();
         }
 
         @Override
         public Optional<InfoSheet> tooltipFor(TooltipKey key) {
-            return this.tooltip.key().equals(key) ? Optional.of(this.tooltip.sheet()) : Optional.empty();
-        }
-    }
-
-    /**
-     * A magazine's face and name, then its shells, front first, the ones the next firing loads marked; each shell opens
-     * what its kind does.
-     *
-     * @param label   what hovering the face and name opens
-     * @param slots   the shells, in the order they are sent
-     * @param loading how many front shells the next firing sends
-     * @param sent    how many shells the magazine has fired so far: the row moves its shells as it rises
-     * @param next    what the shell drawn behind the last one may be, beside the row where it joins
-     */
-    record MagazineRow(IconFace face, String name, SheetTooltip label, List<MagazineSlot> slots, int loading, long sent,
-                       NextShells next) implements SheetLine {
-
-        public MagazineRow {
-            slots = List.copyOf(slots);
-        }
-
-        @Override
-        public Optional<InfoSheet> tooltipFor(TooltipKey key) {
-            return Stream.of(Stream.of(this.label), this.slots.stream().flatMap(slot -> slot.tooltip().stream()),
-                            this.next.tooltip().stream()).flatMap(tooltips -> tooltips)
-                    .filter(tooltip -> tooltip.key().equals(key)).map(SheetTooltip::sheet).findFirst();
+            return this.tooltip.key().equals(key) ? Optional.of(this.tooltip.sheet()) : this.readout.tooltipFor(key);
         }
     }
 

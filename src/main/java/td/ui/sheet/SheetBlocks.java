@@ -1,6 +1,7 @@
 package td.ui.sheet;
 
 import td.ui.paint.Hud;
+import td.ui.render.GaugeReadout;
 import td.ui.render.SheetLine;
 import td.ui.sheet.InfoSheetDocument.Pen;
 
@@ -110,33 +111,25 @@ final class SheetBlocks {
     /** What a paragraph or two of a sheet show: one line, or two stat rows of a run side by side in two columns. */
     sealed interface Block {
 
-        /** Whether it shows {@code line}. */
-        boolean holds(SheetLine line);
+        /** The magazine it shows, if it shows one. */
+        default Optional<GaugeReadout.Shells> shells() {
+            return Optional.empty();
+        }
 
         record Line(SheetLine line) implements Block {
 
             @Override
-            public boolean holds(SheetLine shown) {
-                return this.line.equals(shown);
+            public Optional<GaugeReadout.Shells> shells() {
+                return this.line.shells();
             }
         }
 
         /** A stat row in a run whose glosses share a column {@code gloss} px wide. */
         record Glossed(SheetLine.Row row, int gloss) implements Block {
-
-            @Override
-            public boolean holds(SheetLine shown) {
-                return this.row.equals(shown);
-            }
         }
 
         /** A row of the left column, and the row of the right one beside it, which the last of an odd run lacks. */
         record Columns(SheetLine.Row left, Optional<SheetLine.Row> right) implements Block {
-
-            @Override
-            public boolean holds(SheetLine shown) {
-                return this.left.equals(shown) || this.right.filter(shown::equals).isPresent();
-            }
         }
     }
 }

@@ -26,6 +26,7 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.StatWording;
 import td.ui.hud.PanelEnemy;
+import td.ui.render.GaugeReadout;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
@@ -307,14 +308,14 @@ class EnemyStatTextTest {
 
         InfoSheet casting = EnemyStatText.live(mob.inspect(), WORDING);
 
-        assertThat(castRow(idle).fill()).isZero();
-        assertThat(castRow(casting).fill()).isEqualTo(0.5f);
+        assertThat(castMeter(idle).fill()).isZero();
+        assertThat(castMeter(casting).fill()).isEqualTo(0.5f);
         assertThat(shape(casting)).isEqualTo(shape(idle));
     }
 
-    private static SheetLine.CastRow castRow(InfoSheet sheet) {
-        return sheet.lines().stream().filter(SheetLine.CastRow.class::isInstance).map(SheetLine.CastRow.class::cast)
-                .findFirst().orElseThrow();
+    private static GaugeReadout.Meter castMeter(InfoSheet sheet) {
+        return sheet.lines().stream().filter(SheetLine.Gauge.class::isInstance).map(SheetLine.Gauge.class::cast)
+                .map(gauge -> (GaugeReadout.Meter) gauge.readout()).findFirst().orElseThrow();
     }
 
     @Test

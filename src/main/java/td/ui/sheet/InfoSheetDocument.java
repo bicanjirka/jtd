@@ -1,7 +1,7 @@
 package td.ui.sheet;
 
+import td.ui.render.GaugeReadout;
 import td.ui.render.InfoSheet;
-import td.ui.render.SheetLine;
 import td.ui.sheet.SheetBlocks.Block;
 
 import javax.swing.text.BadLocationException;
@@ -53,7 +53,7 @@ final class InfoSheetDocument {
             return of(sheet, pen, shift);
         }
         StyledDocument doc = before.document();
-        List<SheetLine.MagazineRow> moved = shift.equals(before.shift()) ? List.of()
+        List<GaugeReadout.Shells> moved = shift.equals(before.shift()) ? List.of()
                 : Stream.of(shift, before.shift()).flatMap(Optional::stream).map(MagazineShift::after).toList();
         List<WrittenBlock> written = new ArrayList<>(before.blocks());
         int start = doc.getLength();
@@ -62,7 +62,7 @@ final class InfoSheetDocument {
             WrittenBlock old = written.get(i);
             start -= old.length();
             Block block = blocks.get(i);
-            if (block.equals(old.block()) && moved.stream().noneMatch(block::holds)) {
+            if (block.equals(old.block()) && block.shells().filter(moved::contains).isEmpty()) {
                 continue;
             }
             remove(doc, start, old.length());

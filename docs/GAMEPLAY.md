@@ -92,8 +92,8 @@ shows as mood, and only while it has something to tell:
 - **Queue**, the Mortar's whole magazine in firing order, the shells the next firing loads first and larger, each in
   its kind's colour; shown while it holds any shell but a Normal. At low zoom the queued shells are dots.
 - **Fill**, the Scorcher's tank: a bar as full as its tank. Hidden while the tank is full and no enemy is in range. The
-  Info pane's bar, named for the fuel it burns, is as long as the tank is large, the gauge column's width for the
-  largest, and marks off what the next second takes or brings.
+  Info pane's bar, named for the fuel it burns, says how much it holds of how much and marks off what the next second
+  takes or brings.
 - **Notches**, an Obelisk's days toward Yesterday: a notch a day, the full ones lit, every one lit while its sun runs
   backward.
 
@@ -109,18 +109,20 @@ where Sanctuary shelters it. From Tier I a ring of panes round its lantern light
 its light, the kinds Kinship counts; with Prism each burns in the colour of the mark it carries from that kind. A gold
 star stands over the tower Mentor teaches.
 
-In a selected tower's Info pane, what it holds is one line each, its face and name on the left and its gauge from the
-middle of the pane, where the right column of stats starts: Steady Aim's stacks and the Aerie's Nest as a cell per
-place (each missile in its kind's face, the stack that fades next dimming, the next missile filling its place), every
+In the Info pane, what the selected tower or enemy holds or fills is one gauge each: its face, its name, and to the
+line's end its bar, whose words say where it stands, an empty one's too. A tower shows Steady Aim's stacks and the Aerie's Nest as a cell per
+place (each missile in its kind's face, the stack that fades next dimming, the next missile filling its place), the
+Scorcher's tank, the Mortar's Magazine as its shells, whose name opens each kind's share of the shots, and every
 spell as its bar (the Sniper's Patience, a Burst fork's Sparks or Souls, the Scorcher's Strain, the bar of the
-Aerie's stone), the Scorcher's tank, and the Mortar's Magazine as its shells, whose name opens each kind's share of
-the shots.
+Aerie's stone), lit once a cast is in; the bar of a spell the player casts holds that one cast. An enemy shows each spell it takes
+time to cast: how long until it is due, how far it is wound up, or that it is spent.
 
 A tower's info pane shows Range, then how it deals damage: a hit tower its Physical or Magic damage (/hit), Fire
 rate (/s) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its
 Flame (/s) and Stream fuel (what one stream of a full tank pours into an enemy), the Obelisk its damage a second, a placed tower its Wave DPS (what it really
-dealt this wave, over the span from its first damage to its last, once that span reaches a second); then every other stat off its default
-(Crit damage whenever it can crit), and what a Beacon gives.
+dealt this wave, over the span from its first damage to its last, once that span reaches a second); then every other stat its base or its
+upgrades take off its default (Crit damage whenever it can crit), and what a Beacon gives. What only passes over the tower
+changes a row, never which rows there are, and a stat that says how large a gauge is stands in that gauge's hover.
 A changed value has an arrow for which way it moved, and is red only when that is worse; hovering a row says what
 the stat does and what made it. An upgrade's hover shows each change and what the row it moves would become
 (`Fire rate +25% 1.3 → 1.6 /s`).

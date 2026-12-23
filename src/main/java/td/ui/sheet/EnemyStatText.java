@@ -2,8 +2,6 @@ package td.ui.sheet;
 
 import td.damage.DamageType;
 import td.effect.EffectKind;
-import td.enemy.CastStance;
-import td.enemy.CastState;
 import td.enemy.EnemyInspection;
 import td.enemy.StatRows;
 import td.stat.EnemyStat;
@@ -20,7 +18,6 @@ import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
-import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.sheet.LivePaneText.Part;
 import td.util.ThreadConfined;
@@ -87,7 +84,7 @@ public final class EnemyStatText {
                 .withGloss(inspection.dodges() == 1 ? "hit" : "hits", "");
         stats.add(inspection.dodges() > 0 ? dodged : dodged.withTrend(SheetLine.Trend.IDLE));
         return LivePaneText.of(Map.of(Part.HEADING, List.of(header(inspection)), Part.STANDING, List.of(health),
-                Part.STATS, stats, Part.GAUGES, castRows(inspection),
+                Part.STATS, stats, Part.GAUGES, CastGaugeText.gauges(inspection),
                 Part.OWN, List.of(new SheetLine.IconRow("Traits", EnemyTraitText.icons(inspection))),
                 Part.HOLDING, List.of(new SheetLine.IconRow("Buffs", effectIcons(inspection, Side.BUFF)),
                         new SheetLine.IconRow("Debuffs", debuffIcons(inspection))),
@@ -132,61 +129,6 @@ public final class EnemyStatText {
             }
         }
         return idle;
-    }
-
-    /** A bar per spell it takes time to cast, kept while it casts nothing, so a cast that starts moves nothing. */
-    private static List<SheetLine> castRows(EnemyInspection inspection) {
-        List<SheetLine> rows = new ArrayList<>();
-        for (int i = 0; i < inspection.casts().size(); i++) {
-            CastState cast = inspection.casts().get(i);
-            IconFace face = TermLooks.faceOf(cast.term());
-            rows.add(new SheetLine.CastRow(cast.stage() == CastState.Stage.SPENT ? face.asFaded() : face,
-                    cast.term().title(), cast.fill(), switch (cast.stage()) {
-                        case IDLE -> "";
-                        case WAITING -> "waiting";
-                        case CASTING -> tenths(cast.woundTicks()) + " / " + tenths(cast.cast().windUpTicks()) + " s";
-                        case SPENT -> "spent";
-                    }, new SheetTooltip(TooltipKey.ofTerm("cast", i, cast.term()), castSheet(cast,
-                            inspection.stat(EnemyStat.CAST_SPEED)))));
-        }
-        return rows;
-    }
-
-    /** What a spell does, how long it takes at {@code castSpeed}, where it stands now and what breaks it. */
-    private static InfoSheet castSheet(CastState cast, float castSpeed) {
-        List<SheetLine> rows = new ArrayList<>();
-        rows.add(Row.plain(Glyph.DOT, "Cast time", tenths(cast.cast().windUpTicks())).withGloss("s", ""));
-        rows.add(Row.plain(Glyph.DOT, "Cast speed", TermNumbers.percent(castSpeed)));
-        rows.add(Row.plain(Glyph.DOT, "While casting",
-                cast.cast().stance() == CastStance.FOCUSED ? "stands still" : "keeps walking"));
-        switch (cast.stage()) {
-            case CASTING -> rows.add(castSpeed > 0f ? Row.plain(Glyph.DOT, "Done in",
-                    tenths((cast.cast().windUpTicks() - cast.woundTicks()) / castSpeed)).withGloss("s", "")
-                    : Row.plain(Glyph.DOT, "Now", "held up"));
-            case WAITING -> rows.add(Row.plain(Glyph.DOT, "Now", "waits to be cast"));
-            case SPENT -> rows.add(Row.plain(Glyph.DOT, "Now", "spent"));
-            case IDLE -> cast.nextTicks().ifPresent(ticks ->
-                    rows.add(Row.plain(Glyph.DOT, "Next in", tenths(ticks)).withGloss("s", "")));
-        }
-        rows.add(SheetLine.Sentence.of(breaking(cast).asSentence()));
-        return TermSheets.of(cast.term(), cast.text(), rows);
-    }
-
-    /** What breaks a cast now, and what becomes of it then. */
-    private static TermText breaking(CastState cast) {
-        List<TermText> breakers = cast.brokenBy().stream().map(TermText::of).toList();
-        if (breakers.isEmpty()) {
-            return TermText.of("nothing that holds or silences breaks it now");
-        }
-        TermText first = TermText.join(", ", breakers.subList(0, breakers.size() - 1));
-        return TermText.join(" or ", List.of(first, breakers.getLast()))
-                .plus(cast.startsOver() ? " breaks it, and it starts over once the enemy is free"
-                        : " breaks it, and it waits until it is due again");
-    }
-
-    /** {@code ticks} in seconds, to a tenth, so a running time changes no more often than it can be read. */
-    private static String tenths(float ticks) {
-        return TermNumbers.number(Math.round(ticks * 10 / TickRate.TICKS_PER_SECOND) / 10f);
     }
 
     private static List<SheetIcon> effectIcons(EnemyInspection inspection, Side side) {

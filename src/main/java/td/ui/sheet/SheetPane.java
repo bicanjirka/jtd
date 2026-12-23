@@ -3,6 +3,7 @@ package td.ui.sheet;
 import td.ui.control.HeldIconKit;
 import td.ui.paint.Hud;
 import td.ui.paint.TermIconPainter;
+import td.ui.render.GaugeReadout;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
@@ -46,7 +47,7 @@ public final class SheetPane extends JTextPane {
 
     private Optional<Point> lastPoint = Optional.empty();
     private Optional<HoverTarget> highlighted = Optional.empty();
-    private Optional<SheetLine.MagazineRow> lastMagazine = Optional.empty();
+    private Optional<GaugeReadout.Shells> lastMagazine = Optional.empty();
     private Optional<MagazineShift> shift = Optional.empty();
     /** The sheet last shown, while the pane still shows its document. */
     private Optional<InfoSheetDocument.WrittenSheet> written = Optional.empty();
@@ -90,8 +91,7 @@ public final class SheetPane extends JTextPane {
      */
     private void followMagazine(InfoSheet sheet) {
         long now = System.nanoTime();
-        Optional<SheetLine.MagazineRow> row = sheet.lines().stream()
-                .filter(SheetLine.MagazineRow.class::isInstance).map(SheetLine.MagazineRow.class::cast).findFirst();
+        Optional<GaugeReadout.Shells> row = sheet.lines().stream().flatMap(line -> line.shells().stream()).findFirst();
         Optional<MagazineShift> started = this.lastMagazine
                 .flatMap(before -> row.flatMap(after -> MagazineShift.between(before, after, now)));
         this.shift = started.or(() -> this.shift.filter(shift -> row.equals(Optional.of(shift.after()))
@@ -246,18 +246,18 @@ public final class SheetPane extends JTextPane {
     private Optional<HoverTarget> slotAt(Point point, Element element, HoverRun.SlotRowRun run)
             throws BadLocationException {
         Rectangle box = this.modelToView2D(element.getStartOffset()).getBounds();
-        List<SheetLine.MagazineSlot> slots = run.row().slots();
-        if (point.x - box.x < run.left()) {
-            Rectangle label = new Rectangle(box.x, box.y, run.left(), TermIconPainter.ROW);
-            return Optional.of(new HoverTarget.Row(run.row().label(), label));
+        List<SheetLine.MagazineSlot> slots = run.shells().slots();
+        if (point.x - box.x < GaugeRows.LEFT) {
+            Rectangle label = new Rectangle(box.x, box.y, GaugeRows.LEFT, TermIconPainter.ROW);
+            return Optional.of(new HoverTarget.Row(run.label(), label));
         }
-        int x = point.x - box.x - run.left();
+        int x = point.x - box.x - GaugeRows.LEFT;
         int y = point.y - box.y - run.top();
         if (run.layout().onNext(x, y, slots.size())) {
             int slot = run.layout().slot();
-            Rectangle bounds = new Rectangle(box.x + run.left() + run.layout().nextLeft(slots.size()),
+            Rectangle bounds = new Rectangle(box.x + GaugeRows.LEFT + run.layout().nextLeft(slots.size()),
                     box.y + run.top(), slot, slot);
-            return run.row().next().tooltip().map(tooltip -> new HoverTarget.Row(tooltip, bounds));
+            return run.shells().next().tooltip().map(tooltip -> new HoverTarget.Row(tooltip, bounds));
         }
         return run.layout().slotAt(x, y, slots.size()).stream()
                 .mapToObj(index -> slotTarget(run, box, index)).flatMap(Optional::stream).findFirst();
@@ -266,8 +266,8 @@ public final class SheetPane extends JTextPane {
     /** Slot {@code index} of {@code run}, laid out in {@code box}, if it has a tooltip. */
     private static Optional<HoverTarget> slotTarget(HoverRun.SlotRowRun run, Rectangle box, int index) {
         int slot = run.layout().slot();
-        Rectangle bounds = new Rectangle(box.x + run.left() + run.layout().left(index), box.y + run.top(), slot, slot);
-        return run.row().slots().get(index).tooltip().map(tooltip -> new HoverTarget.Row(tooltip, bounds));
+        Rectangle bounds = new Rectangle(box.x + GaugeRows.LEFT + run.layout().left(index), box.y + run.top(), slot, slot);
+        return run.shells().slots().get(index).tooltip().map(tooltip -> new HoverTarget.Row(tooltip, bounds));
     }
 
     /**

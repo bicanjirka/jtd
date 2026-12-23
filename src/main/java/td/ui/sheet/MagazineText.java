@@ -13,6 +13,7 @@ import td.tower.mortar.ShellKind;
 import td.tower.mortar.ShellProfile;
 import td.ui.render.ColorRole;
 import td.ui.render.EffectLook;
+import td.ui.render.GaugeReadout;
 import td.ui.render.InfoSheet;
 import td.ui.render.LoadedShell;
 import td.ui.render.Palette;
@@ -34,7 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** A magazine as a gauge row: the shells it holds, each kind's share of the shots, and the sheet of what a kind does. */
+/** A magazine as a gauge: the shells it holds, each kind's share of the shots, and the sheet of what a kind does. */
 final class MagazineText {
 
     private MagazineText() {
@@ -44,7 +45,7 @@ final class MagazineText {
      * The shells it holds, front first, beside its face and name, whose hover says what a magazine is with a row per
      * kind it can load and its share of the shots; a shell and a kind's row both open what that kind does.
      */
-    static SheetLine.MagazineRow row(MagazineView magazine) {
+    static SheetLine.Gauge gauge(MagazineView magazine) {
         Map<HeldShell, SheetTooltip> sheets = new LinkedHashMap<>();
         magazine.profiles().forEach(profile -> sheets.put(new HeldShell(profile.kind(), profile.carried()),
                 new SheetTooltip(TooltipKey.of("shell", profile.kind().name()
@@ -64,8 +65,8 @@ final class MagazineText {
         });
         SheetTooltip label = new SheetTooltip(TooltipKey.ofTerm("magazine", TowerTerm.MAGAZINE),
                 TermSheets.of(TowerTerm.MAGAZINE, TowerTerm.MAGAZINE.describe(), shares));
-        return new SheetLine.MagazineRow(TermLooks.faceOf(TowerTerm.MAGAZINE), TowerTerm.MAGAZINE.title(), label, slots,
-                magazine.loading(), magazine.sent(), nextShells(magazine, sheets));
+        return new SheetLine.Gauge(TermLooks.faceOf(TowerTerm.MAGAZINE), TowerTerm.MAGAZINE.title(),
+                new GaugeReadout.Shells(slots, magazine.loading(), magazine.sent(), nextShells(magazine, sheets)), label);
     }
 
     /**

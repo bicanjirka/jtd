@@ -13,7 +13,7 @@ final class SheetBlockWriter {
     private final StatRows stats;
     private final HealthRows health;
     private final TermRows terms;
-    private final AbilityRows abilities;
+    private final GaugeRows gauges;
 
     SheetBlockWriter(SheetDocumentWriter writer, GlyphPainter renderer, Optional<MagazineShift> shift) {
         SheetMarks marks = new SheetMarks(writer, renderer);
@@ -22,7 +22,7 @@ final class SheetBlockWriter {
         this.stats = new StatRows(writer, marks);
         this.health = new HealthRows(writer, marks);
         this.terms = new TermRows(writer, marks, renderer);
-        this.abilities = new AbilityRows(writer, renderer, shift);
+        this.gauges = new GaugeRows(writer, renderer, shift);
     }
 
     /** Writes {@code block} where its writer stands. */
@@ -61,11 +61,7 @@ final class SheetBlockWriter {
             case SheetLine.Sentence sentence -> this.terms.sentence(sentence);
             case SheetLine.IconRow row -> this.terms.icons(row);
             case SheetLine.TermGroup group -> this.terms.group(group);
-            case SheetLine.AbilityRow ability -> this.abilities.ability(ability);
-            case SheetLine.FillRow fill -> this.abilities.fill(fill);
-            case SheetLine.CastRow cast -> this.abilities.cast(cast);
-            case SheetLine.CountRow count -> this.abilities.count(count);
-            case SheetLine.MagazineRow magazine -> this.abilities.magazine(magazine);
+            case SheetLine.Gauge gauge -> this.gauges.gauge(gauge);
             case SheetLine.Divider divider -> {
                 this.writer.rule();
                 return;

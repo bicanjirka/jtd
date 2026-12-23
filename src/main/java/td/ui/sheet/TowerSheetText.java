@@ -7,35 +7,22 @@ import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.AppliedEffect;
 import td.tower.FightReadout;
-import td.tower.HeldCount;
 import td.tower.ShopTerms;
 import td.tower.Tower;
-import td.tower.TowerBuffState;
 import td.tower.TowerInspection;
-import td.tower.TowerTerm;
-import td.tower.ability.Ability;
-import td.tower.ability.AbilityBar;
-import td.tower.ability.AbilityState;
 import td.tower.beacon.BeaconTower;
 import td.tower.mortar.MortarTower;
 import td.tower.scorcher.ScorcherTower;
-import td.tower.scorcher.TankLevel;
-import td.ui.render.ColorRole;
-import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
-import td.ui.render.Palette;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
-import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.sheet.LivePaneText.Part;
 import td.ui.tower.TowerBodyLooks;
-import td.util.TickRate;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -115,10 +102,7 @@ public final class TowerSheetText {
         targets(tower).ifPresent(stats::add);
         List<SheetLine> loaded = new ArrayList<>();
         iconRow("Perks", cache.perks().of(PerkIconText.PerkBasis.of(tower), PerkIconText::icons)).ifPresent(loaded::add);
-        tower.counts().forEach(count -> loaded.add(countRow(count)));
-        tower.abilities().forEach(ability -> loaded.add(abilityRow(ability)));
-        tower.tank().ifPresent(tank -> loaded.add(tankRow(tank)));
-        tower.magazine().ifPresent(magazine -> loaded.add(MagazineText.row(magazine)));
+        loaded.addAll(TowerGaugeText.gauges(tower));
         List<SheetLine> held = new ArrayList<>();
         iconRow("Buffs", ConditionIconText.icons(tower, Side.BUFF)).ifPresent(held::add);
         iconRow("Debuffs", ConditionIconText.icons(tower, Side.DEBUFF)).ifPresent(held::add);
@@ -156,60 +140,6 @@ public final class TowerSheetText {
 
     private static Optional<SheetLine> iconRow(String label, List<SheetIcon> icons) {
         return icons.isEmpty() ? Optional.empty() : Optional.of(new SheetLine.IconRow(label, icons));
-    }
-
-    /** An ability and its bar; its hover gives the bar in units, what a cast costs and what the ability does. */
-    private static SheetLine.AbilityRow abilityRow(AbilityState state) {
-        Ability ability = state.ability();
-        AbilityBar bar = state.bar();
-        IconFace face = TermLooks.faceOf(ability.term());
-        IconFace currency = TermLooks.faceOf(ability.currency());
-        float fill = bar.fill().inUnits();
-        List<SheetLine> rows = new ArrayList<>();
-        rows.add(Row.faced(currency, ability.currency().title(),
-                TermNumbers.number(fill) + " / " + TermNumbers.whole(bar.capacity())));
-        rows.add(Row.plain(Glyph.DOT, "Cost", TermNumbers.whole(bar.cost())));
-        InfoSheet hover = TermSheets.of(ability.term(), ability.term().describe(), rows);
-        return new SheetLine.AbilityRow(face, ability.term().title(), currency, bar.capacity(), bar.cost(), fill,
-                new SheetTooltip(TooltipKey.ofTerm("ability", ability.term()), hover));
-    }
-
-    /**
-     * A count in its places; its hover says what it holds of how many, how long until the unit that goes next goes, each
-     * kind of unit it holds with how many, opening what that kind is, and the count's own numbers.
-     */
-    private static SheetLine.CountRow countRow(HeldCount count) {
-        TowerBuffState state = count.state();
-        Term term = state.term();
-        List<SheetLine> rows = new ArrayList<>();
-        rows.add(Row.plain(Glyph.DOT, "Holds", count.units().size() + " / " + count.places()));
-        state.remainingTicks().ifPresent(ticks -> rows.add(Row.plain(Glyph.DOT, "Next goes in",
-                TermNumbers.number(ticks / (float) TickRate.TICKS_PER_SECOND)).withGloss("s", "")));
-        Map<Term, Integer> kinds = new LinkedHashMap<>();
-        count.units().stream().filter(unit -> unit != term).forEach(unit -> kinds.merge(unit, 1, Integer::sum));
-        kinds.forEach((kind, held) -> rows.add(Row.faced(TermLooks.faceOf(kind), kind.title(), TermNumbers.number(held))
-                .withTooltip(TooltipKey.ofTerm("held", kind), TermSheets.of(kind, kind.describe(), List.of()))));
-        rows.addAll(TowerStatText.live(state.stats()));
-        return new SheetLine.CountRow(TermLooks.faceOf(term), term.title(),
-                count.units().stream().map(TermLooks::faceOf).toList(), count.places(), count.fading(), count.coming(),
-                new SheetTooltip(TooltipKey.ofTerm("count", term), TermSheets.of(term, state.detail(), rows)));
-    }
-
-    private static SheetLine.FillRow tankRow(TankLevel tank) {
-        TowerTerm fuel = tank.fuel();
-        IconFace face = TermLooks.faceOf(fuel);
-        return new SheetLine.FillRow(face, fuel.title(), tank.held(), tank.capacity(), tank.most(), tank.perSecond(),
-                tankTone(fuel, face),
-                new SheetTooltip(TooltipKey.ofTerm("tank", fuel),
-                        TermSheets.of(fuel, fuel.describe(), List.of())));
-    }
-
-    /** The colour a tank of {@code fuel} fills in on the board: the fire it burns as. */
-    private static ColorRole tankTone(TowerTerm fuel, IconFace face) {
-        if (fuel == TowerTerm.DAEMONS_BLOOD) {
-            return Palette.TOWER_TANK_SOUL;
-        }
-        return fuel == TowerTerm.YETIS_BREATH ? Palette.TOWER_TANK_COLD : face.tone();
     }
 
     private static List<SheetIcon> appliesIcons(List<AppliedEffect> applies) {

@@ -22,11 +22,7 @@ final class AlignedValueLines {
             case SheetLine.Prose prose -> false;
             case SheetLine.IconRow row -> false;
             case SheetLine.TermGroup group -> false;
-            case SheetLine.AbilityRow ability -> false;
-            case SheetLine.FillRow fill -> false;
-            case SheetLine.CastRow cast -> false;
-            case SheetLine.CountRow count -> false;
-            case SheetLine.MagazineRow magazine -> false;
+            case SheetLine.Gauge gauge -> false;
             case SheetLine.Sentence sentence -> false;
             case SheetLine.Divider divider -> false;
             case SheetLine.Gap gap -> false;
