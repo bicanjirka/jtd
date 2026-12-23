@@ -81,7 +81,7 @@ Which levels offer which towers is not said; all seven are counted for every lev
 | Event | What happens | How often | Proposed | Shares | Source |
 |---|---|---|---|---|---|
 | Sniper shot | One aimed shot; its tracer arrives a moment later | every few seconds (inferred) | crowd | `tw.sniper.shot` * | CONTENT, Towers |
-| Sniper hit | The enemy is struck; a crit shows a larger number | every few seconds | silent | — | first-set, 5 (no hit sound listed) |
+| Sniper hit | The enemy is struck; a crit shows a larger number | every few seconds | crowd | `tw.sniper.hit` * | first-set, 5 |
 | Ricochet | A shot hops to another enemy | every few seconds | crowd | `tw.sniper.ricochet` | CONTENT, Towers |
 | Loaded round (Fourth Shot, Silver Round, Hollow Point) | Every 4th shot is sure to crit or does something more | every 4th shot | crowd | `tw.sniper.shot` * | CONTENT, Towers |
 | Execution (Executioner) | A crit kills a badly hurt enemy outright; `LETHAL` shows | now and then | crowd | `tw.sniper.execute` | GAMEPLAY, Damage numbers |
@@ -97,6 +97,7 @@ Which levels offer which towers is not said; all seven are counted for every lev
 | Event | What happens | How often | Proposed | Shares | Source |
 |---|---|---|---|---|---|
 | Burst throw | A stone is thrown at a random target | many a second | crowd | `tw.burst.throw` * | CONTENT, Towers |
+| Stormcaller or Hexer throw | The same stone from a forked tower | many a second | crowd | `tw.burst.throw.stormcaller` *, `tw.burst.throw.hexer` * | first-set, 5 |
 | Burst splash | The stone bursts where the target stood | many a second | crowd | `tw.burst.splash` * | CONTENT, Towers |
 | Arc, Chain Lightning, Wild Arc (Stormcaller) | Lightning jumps from enemy to enemy | every few seconds | crowd | `tw.burst.arc` | GAMEPLAY, Tower terms |
 | Static discharge | A badly hurt tagged enemy discharges into itself | every few seconds | crowd | `tw.burst.arc` | GAMEPLAY, Tower terms |
@@ -196,7 +197,7 @@ Which levels offer which towers is not said; all seven are counted for every lev
 |---|---|---|---|---|---|
 | A tier opens | XP opens it; the tower dips, rises and raises dust | rare | announce | `ui.tier` * | GAMEPLAY, Towers and upgrades |
 | A tower can afford an upgrade | A green arrow shows on the tower | every few seconds | silent | — | GAMEPLAY, Towers and upgrades |
-| A spell is ready | Its pip lights and the spell bar counts it; several within a second count as one | now and then | announce | `ui.spell.ready` * | first-set, 5 |
+| A spell is ready | Its pip lights and the spell bar counts it; several within a second count as one | now and then | announce | `ui.spell.ready.<spell>` *, one for each of the eleven spells the player casts from a tower | first-set, 5 |
 | Frenzy or Haste on a tower | It fires faster for a while | now and then | silent | — | GAMEPLAY, Tower terms |
 | A tower is jammed or blinded | It fires slower or misses | now and then | announce | `tw.stopped` | GAMEPLAY, Tower terms |
 | A tower is iced over | It stands still until the ice falls; the arc shows how long | rare | announce | `tw.stopped` | GAMEPLAY, Towers in ice |

@@ -32,6 +32,7 @@ sys.path[:0] = [str(SOUND / "recipes"), str(CODE)]
 
 import numpy as np  # noqa: E402
 import soundfile  # noqa: E402
+from scipy import signal  # noqa: E402
 
 import kernel  # noqa: E402
 import records  # noqa: E402
@@ -50,7 +51,8 @@ def shot(id, prompt, most, *, heard, level, rendered, reach=0.05, fade=0.4, chan
     """At most `most` seconds, from the start of the render's loudest event: where it last lay 30 dB under its loudest, `reach`
     seconds before that at the most. The last `fade` of the length, as a share, fades out. `rendered` is the length asked of
     the model, in whole seconds: asked for a broken second under 2 s it often gave waves 5 to 30 times over full scale.
-    `prompt` may be a list, one for each take; `seeds` has a seed for each."""
+    `prompt` may be a list, one for each take; `seeds` has a seed for each. `slow` plays the
+    render that many times slower, and so lower; `added` lays a layer of the kernel's over each take's start, `over` dB against it."""
     return dict(id=id, prompt=prompt, most=most, heard=heard, level=level, rendered=rendered, reach=reach, fade=fade,
                 channels=channels, **more)
 
@@ -68,6 +70,27 @@ RAIN_THINS = kernel.sound(
     kernel.layer("drops", kernel.grains([(0, 200), (0.8, 90), (1.8, 22), (2.8, 6), (3.8, 2)], hz=(900, 3200), fall=(0.01, 0.04), spread=16),
                  below=5000, attack=0.2, hold=3.3, fall=1.2, gain=-1),
     heard="r", level="big", seconds=4.0, air=-14)
+
+# What the model's packed snow lacks of a spell: tw.aerie.hit's own thump and glimmer.
+FROST = kernel.sound(
+    "tw.aerie.hit.frost",
+    kernel.layer("thump", kernel.tone([(0, 260), (0.05, 105)]), attack=0.003, hold=0.012, fall=0.13, gain=0, drive=5),
+    kernel.layer("glimmer", kernel.tone([(0, kernel.note("D5") * 1.02), (0.06, kernel.note("D5"))], fm=(1.414, [(0, 0.9), (0.2, 0.1)])),
+                 at=0.015, attack=0.02, hold=0.03, fall=0.33, gain=-7),
+    kernel.layer("fifth", kernel.tone(kernel.note("A5")), at=0.03, attack=0.025, hold=0.02, fall=0.32, gain=-11),
+    heard="m", level="many", seconds=0.32, air=-18)
+
+# The weight a splash keeps once no knock carries it: a swell with no edge and no note.
+WET = kernel.sound(
+    "en.raincloud.burst.wet",
+    kernel.layer("swell", kernel.noise("pink"), around=[(0, 650), (0.15, 330)], q=0.7, below=1500, attack=0.012, hold=0.03, fall=0.26, gain=0),
+    heard="f", level="few", seconds=0.35, air=-20)
+
+SACK = kernel.sound(
+    "ui.sell.sack",
+    kernel.layer("sack", kernel.noise("pink"), above=90, below=[(0, 650), (0.1, 260)], attack=0.006, hold=0.02, fall=0.2, gain=0, drive=3),
+    kernel.layer("weight", kernel.tone([(0, 135), (0.07, 88)]), at=0.002, attack=0.005, hold=0.02, fall=0.2, gain=0, drive=6),
+    heard="n", level="act", seconds=0.35, air=-20)
 
 # A prompt names the source, what it does and for how long, and the recording, as the model's prompt guide asks, with the tag
 # that guide gives for effects. The model takes no "not": what must be absent is left unsaid or put as its opposite.
@@ -125,13 +148,17 @@ CUES = [
     shot("boss.end", "TrackType: SFX. The end of a thunderstorm: one last soft thunder rolls away into the distance while the rain "
          "thins out to a few single drops and stops. Outdoor field recording, calm, fading into silence.",
          # Of seeds 1 to 4 the one with the lowest true peak. None of the four held rain that could be measured, so that is coded.
-         4, heard="r", level="big", rendered=5, reach=0.6, fade=0.4, seeds=(2,), added=RAIN_THINS, over=-9,
+         4, heard="r", level="big", rendered=5, reach=0.6, fade=0.4, seeds=(2,), added=RAIN_THINS, adds="thinning rain", over=-9,
          listen_for="After the clap and the count: is the storm over? Is the rain heard to thin out under the thunder?"),
-    shot("en.raincloud.burst", ["TrackType: SFX. A small water balloon bursts softly, a wet splash and a short patter of drops on "
-                                f"stone{way}. Close dry recording, short, fast decay."
-                                for way in ("", ", many tiny drops", ", a few heavy drops")],
-         0.59, heard="f", level="few", rendered=3, reach=0.02, seeds=(4, 2, 3), below=4500,  # as they came, half the energy of two lay over 5 kHz
-         listen_for="A soft wet burst, then drops? Is it told from the rain bed and from a small death?"),
+    # The owner on round 2: its high wet sound is good, "a pebble falling on an empty tin can" is not. That was a knock at 441 and
+    # 641 Hz in two of the takes, half of the blow's energy within 60 Hz of it: a balloon, a stone. So neither is in the words now.
+    shot("en.raincloud.burst", ["TrackType: SFX. A small rain cloud bursts softly, a wet splash of fine spray and then many light drops "
+                                "pattering onto wet grass. Close dry recording, soft, short, fast decay."]
+         + ["TrackType: SFX. A handful of water splashes softly onto wet moss, a round wet burst with fine drizzle falling after it. "
+            "Close dry recording, gentle, short, fast decay."] * 2,
+         0.59, heard="f", level="few", rendered=3, reach=0.02, seeds=(1, 1, 2), below=3800, added=WET, adds="a soft swell without a note",
+         over=-5,
+         listen_for="Is the pebble on the tin can gone, and is the high wet sound still there?"),
     shot("en.raindrop.death", [f"TrackType: SFX. A single {drop} water drop falls into a small puddle, one tiny plip. Close dry "
                                "recording, very short, soft." for drop in ("small", "tiny high", "round low", "light quick")],
          0.14, heard="m", level="many", rendered=3, reach=0.02, seeds=(1, 5, 3, 4),
@@ -141,6 +168,17 @@ CUES = [
                       for earth in ("gravelly soil", "damp soft soil", "wet stony ground")],
          0.6, heard="n", level="act", rendered=3, reach=0.15, fade=0.35,
          listen_for="Is it a shovel going into the ground? Against the other version: which of the two digs?"),
+    # Words for the magic gave a tone with no hit in it, words for both a rumble; so the words are for the snow alone.
+    shot("tw.aerie.hit", "TrackType: SFX. A snowball packed with ice hits a frozen wall, a soft crunchy impact, then frost crackles quietly as "
+         "it freezes. Close dry recording, very short, fast decay.",
+         0.32, heard="m", level=("L200", -26), rendered=3, seeds=(1, 2, 3, 4), below=3200, added=FROST, adds="a muffled thump and a glimmer on D and A",
+         over=-1,
+         listen_for="Is it frost and magic now? Against the other version: which one freezes? Does it tire at many a second?"),
+    # Every wording gave coins of 5 to 16 kHz: played at half speed they are larger and lie an octave lower.
+    shot("ui.sell", "TrackType: SFX. A small sack of coins is dropped on a wooden table, the coins clink dully inside the cloth. Close dry "
+         "recording, mid-range, warm, short, fast decay.",
+         0.55, heard="n", level="act", rendered=3, reach=0.02, fade=0.5, slow=2, below=3200, added=SACK, adds="the sack's weight", over=-2,
+         listen_for="Are they coins that drop into a sack, and is it deep enough? Against the other version: which one pays you back?"),
     shot("ui.upgrade", "TrackType: SFX. A soft thunk of a stone set down on wet stone, then two small warm notes rising from D to A. "
          "Game interface confirmation sound, dry, short, gentle.",
          0.39, heard="n", level="act", rendered=3,
@@ -167,8 +205,6 @@ STANDING = {
     ("ui.upgrade", "HELD"): "take 2's hit is that sharp, and the three keep one level",
     ("tw.aerie.launch", "BRIGHT"): AS_IT_CAME,
     ("en.raincloud.burst", "LONG"): "its brief gives it up to 0.6 s",
-    ("en.raincloud.burst", "HELD"): "take 1's burst is that sharp, and the three keep one level",
-    ("en.raincloud.burst", "BRIGHTER"): "its prompt asks for many tiny drops, so that the three differ",
     ("en.raindrop.death", "HIGHS APART"): "the render's own, left in: they hold 2% of its energy",
     ("ui.build", "HIGHS APART"): "the render's own, left in: a metal blade in stony ground",
     ("en.raindrop.death", "DULLER"): "its prompt asks for a low round drop, so that the four differ",
@@ -320,6 +356,7 @@ def make(cue, rendered, take):
               if np.abs(wave).max() > BROKEN]
     for wave in waves:
         x = kernel.filtered(wave.mean(axis=1, keepdims=True) if cue["channels"] == 1 else wave, "above", 25, 0.7, False)
+        x = signal.resample_poly(x, cue["slow"], 1, axis=0) if "slow" in cue else x
         x = looped_cut(cue, x) if looped else event(cue, shaped(cue, x))
         if "added" in cue:
             x = joined(x, kernel.family(cue["added"])[0][0][""], cue["over"])
@@ -345,7 +382,8 @@ def make(cue, rendered, take):
         "model": NAME, "prompt": cue["prompt"], "seeds": seeds, "steps": STEPS, "rendered_seconds": cue["rendered"]}
         | {part["id"].rsplit(".", 1)[1]: {"prompt": part["prompt"], "seeds": [seed for _, seed in asks(part)],
                                           "rendered_seconds": part["rendered"]} for part in edges(cue)}
-        | ({"added": f"a layer from code, {cue['over']} dB against the render: thinning rain"} if "added" in cue else {})
+        | ({"added": f"a layer from code, {cue['over']} dB against the render: {cue['adds']}"} if "added" in cue else {})
+        | ({"slowed": f"played {cue['slow']} times slower, and so lower"} if "slow" in cue else {})
         | ({"shaped": f"low-pass at {cue['below']} Hz, 12 dB an octave" + (f"; the first {cue['attack']} s fade in" if "attack" in cue else "")}
            if "below" in cue else {}),
         standing, notes + broken + cue.get("notes", []))

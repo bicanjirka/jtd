@@ -142,15 +142,20 @@ version is its round folder.
 
 | Id | What it must say | Heard | Kind | Var | R |
 |---|---|---|---|---|---|
-| `tw.sniper.shot` | One aimed shot: a dry crack and a short air tail | f | one-shot, under 0.4 s | 4 | 1 |
-| `tw.burst.throw` | A stone thrown: a short whoosh | m | one-shot, under 0.2 s | 4 | 1 |
+| `tw.sniper.shot` | One aimed shot: a clear crack, then a deep weight and a short air tail | f | one-shot, under 0.4 s | 4 | 1 |
+| `tw.sniper.hit` | The bullet lands: a small soft thud | f | one-shot, under 0.2 s | 4 | 3 |
+| `tw.burst.throw` | A stone thrown: a low, soft, short whoosh, 6 dB under its class | m | one-shot, under 0.25 s | 4 | 1 |
+| `tw.burst.throw.stormcaller` | The same throw with a little static on the stone | m | one-shot, under 0.25 s | 4 | 3 |
+| `tw.burst.throw.hexer` | The same throw with a hollow whisper on the stone | m | one-shot, under 0.25 s | 4 | 3 |
 | `tw.burst.splash` | The stone bursts on the ground: stony, small | m | one-shot, under 0.25 s | 5 | 1 |
+| `tw.burst.arc` | The Stormcaller's hit, over the splash: a small low electric snap | m | one-shot, under 0.25 s | 4 | 3 |
+| `tw.burst.soul` | The Hexer's hit, over the splash: a soft burst and a breath that leaves | m | one-shot, under 0.26 s | 4 | 3 |
 | `tw.mortar.launch` | A shell leaves the tube: a hollow thump | f | one-shot, under 0.3 s | 3 | 2 |
 | `tw.mortar.blast` | The shell lands: a low blast with falling debris; the towers' heaviest sound | f | one-shot, under 0.9 s | 4 | 1+ |
-| `tw.mortar.nuke` | Two fused shells land as one: a far wider, heavier blast and a flash over the whole board; a big moment | r | one-shot, under 3 s | 1 | 2 |
+| `tw.mortar.nuke` | Two fused shells land as one: a far wider, heavier blast and a flash over the whole board; a big moment. Its file begins with exactly 0.2 s of silence (8,820 frames), in which the game's mix holds everything else down | r | one-shot, under 3 s | 1 | 2 |
 | `tw.scorcher.flame` | A flamethrower's stream, with its lighting and its dying away | while it fires | loop, 4 s, with a start and an end | 1 | 2 |
 | `tw.aerie.launch` | A small homing missile leaves its nest: a hiss | m | one-shot, under 0.25 s | 4 | 2 |
-| `tw.aerie.hit` | The missile hits: a small pop | m | one-shot, under 0.2 s | 4 | 2 |
+| `tw.aerie.hit` | The missile hits and freezes: packed snow, a muffled thump and a faint arcane glimmer | m | one-shot, under 0.33 s | 4 | 2 |
 | `tw.obelisk.field` | A magic field that hurts what stands in it: a low hum, barely there | while enemies are in it | loop, 6 s | 1 | 2 |
 | `sp.thunderstrike` | A tower's spell: lightning onto one enemy, a dry electric crack with no rolling boom | n | one-shot, under 1 s | 3 | 1 |
 | `sp.lightfall` | The Beacon throws its light onto a place: a bright bloom | r | one-shot, about 1.2 s | 2 | 2 |
@@ -161,10 +166,21 @@ version is its round folder.
 | `en.gale.gust` | A Gale shoves its neighbours forward: a short gust | f | one-shot, under 0.5 s | 3 | 2 |
 | `ui.build` | A tower is placed: a soft thunk on wet stone | n | one-shot, under 0.3 s | 3 | 1 |
 | `ui.upgrade` | An upgrade is bought: the thunk and a small rise | n | one-shot, under 0.4 s | 3 | 2 |
-| `ui.tier` | A tower opens a new tier: a brighter rise, rarer and larger than an upgrade | r | one-shot, under 0.8 s | 1 | 2 |
-| `ui.sell` | A tower is sold: the rise turned downward | n | one-shot, under 0.4 s | 2 | 2 |
+| `ui.tier` | A tower opens a new tier: two rising tones and no more | r | one-shot, under 0.5 s | 1 | 2 |
+| `ui.sell` | A tower is sold: coins drop into a sack, deep and muffled | n | one-shot, under 0.6 s | 2 | 2 |
 | `ui.refuse` | Not enough money: a short dull double tap, never an alarm | n | one-shot, under 0.25 s | 2 | 2 |
-| `ui.spell.ready` | A spell is ready to cast: a soft chime on D | n | one-shot, under 0.5 s | 1 | 2 |
+| `ui.spell.ready` | A spell is ready to cast: a soft chime on D; the family of the eleven below, each the chime with an echo of its spell | n | one-shot, under 0.5 s | 1 | 2 |
+| `ui.spell.ready.longshot` | Long Shot: a breath held, a rifle's bolt closed | n | one-shot, under 0.5 s | 1 | 3 |
+| `ui.spell.ready.stormcloud` | Storm Cloud: a far crackle in a small rumble | n | one-shot, under 0.5 s | 1 | 3 |
+| `ui.spell.ready.effigy` | Effigy: a cord pulled tight round a doll, a minor third | n | one-shot, under 0.5 s | 1 | 3 |
+| `ui.spell.ready.airstrike` | Air Strike: an engine passing over | n | one-shot, under 0.5 s | 1 | 3 |
+| `ui.spell.ready.soulhunt` | Soul Hunt: a daemon's low growl | n | one-shot, under 0.5 s | 1 | 3 |
+| `ui.spell.ready.dragonflight` | Dragon's Flight: two beats of a great wing, embers | n | one-shot, under 0.5 s | 1 | 3 |
+| `ui.spell.ready.whiteout` | Whiteout: a cold gust rising | n | one-shot, under 0.5 s | 1 | 3 |
+| `ui.spell.ready.eagles` | Eagles: light wings and a soft gliding call | n | one-shot, under 0.5 s | 1 | 3 |
+| `ui.spell.ready.iceshockwave` | Ice Shockwave: the frost of `tw.aerie.hit`, spreading | n | one-shot, under 0.5 s | 1 | 3 |
+| `ui.spell.ready.menhir` | Menhir: a heavy stone set down | n | one-shot, under 0.5 s | 1 | 3 |
+| `ui.spell.ready.lightfall` | Lightfall: its bloom and open chord, small | n | one-shot, under 0.5 s | 1 | 3 |
 | `ui.click` | A button: the smallest sound of the set | n | one-shot, under 0.08 s | 2 | 2 |
 
 Silent on purpose in this set: damage over time, a status put on or worn off, a heal, an enemy's steps, the

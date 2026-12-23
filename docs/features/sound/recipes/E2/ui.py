@@ -16,25 +16,34 @@ BUILD = sound(
     vary=dict(gain=2, time=14, colour=18),
     listen_for="Is it a shovel going into the ground, or only a scrape? Against the other version: which of the two digs?")
 
+# The owner on round 2: "just two tones, shorter". A fourth up to D, each tone struck once.
 TIER = sound(
     "ui.tier",
-    layer("thunk", strike(190, hard=0.3), attack=0.002, hold=0.005, fall=0.17, gain=-4),
-    layer("one", tone(note("D5"), "triangle"), at=0.05, attack=0.008, hold=0.04, fall=0.3, gain=-4),
-    layer("two", tone(note("A5"), "triangle"), at=0.15, attack=0.008, hold=0.04, fall=0.34, gain=-3),
-    layer("three", tone(note("D6"), "triangle"), at=0.25, attack=0.01, hold=0.1, fall=0.55, gain=0),
-    layer("glow", strike(note("D6"), MALLET, hard=0.35), at=0.25, attack=0.002, fall=0.5, gain=-7),
-    layer("under", tone(note("D4"), "saw"), at=0.25, below=1400, attack=0.03, hold=0.1, fall=0.5, gain=-8),
-    heard="r", level="act", seconds=0.8, air=-18, drive=2,
-    listen_for="After ui.upgrade: is it the same kind of event, only larger and rarer?")
+    layer("one", tone(note("A4"), "triangle"), attack=0.006, hold=0.03, fall=0.2, gain=-3),
+    layer("wood", strike(note("A4"), MALLET, hard=0.3), attack=0.002, fall=0.16, gain=-8),
+    layer("two", tone(note("D5"), "triangle"), at=0.11, attack=0.006, hold=0.05, fall=0.31, gain=0),
+    layer("wood2", strike(note("D5"), MALLET, hard=0.3), at=0.11, attack=0.002, fall=0.26, gain=-6),
+    heard="r", level="act", seconds=0.42, air=-18, drive=2,
+    listen_for="Two tones and no more: is it short enough? After ui.upgrade: is it still the larger event?")
+
+# The owner on round 2: "deeper sound, cash back sound, coins in the sack". Coins slide in, muffled by the cloth, and the sack
+# comes down in the hand. No tones: a coin's partials are in no simple ratio.
+COIN = (1, 1.58, 2.24, 2.92)
+
+
+def coin(name, at, hz, gain):
+    return layer(name, strike(hz, COIN, hard=0.55, damp=0.7), at=at, attack=0.0015, fall=0.11, below=2600, gain=gain)
+
 
 SELL = sound(
     "ui.sell",
-    layer("one", tone(note("A5"), "triangle"), attack=0.008, hold=0.03, fall=0.2, gain=-3),
-    layer("two", tone(note("D5"), "triangle"), at=0.11, attack=0.008, hold=0.05, fall=0.28, gain=0),
-    layer("wood", strike(note("D5"), MALLET, hard=0.3), at=0.11, attack=0.002, fall=0.22, gain=-8),
-    layer("crumbs", grains([(0, 90), (0.2, 30)], hz=(500, 1900), fall=(0.006, 0.022), spread=16), at=0.12, fall=0.35, gain=-15),
-    heard="n", level="act", seconds=0.4, variants=2, air=-18, drive=2, vary=dict(gain=2, time=9, colour=20),
-    listen_for="After ui.upgrade: is it the way back? Is it neutral, not a loss?")
+    coin("coin1", 0, 890, -7), coin("coin2", 0.045, 1130, -4), coin("coin3", 0.075, 760, -3), coin("coin4", 0.125, 980, -2),
+    coin("coin5", 0.16, 690, -3), coin("coin6", 0.215, 840, -7),
+    layer("slide", grains([(0, 120), (0.12, 260), (0.2, 60)], hz=(500, 1700), fall=(0.005, 0.02), spread=16), below=2200, fall=0.5, gain=-9),
+    layer("sack", noise("pink"), at=0.14, above=90, below=[(0, 650), (0.1, 260)], attack=0.006, hold=0.02, fall=0.2, gain=-1, drive=3),
+    layer("weight", tone([(0, 135), (0.07, 88)]), at=0.142, attack=0.005, hold=0.02, fall=0.2, gain=-1, drive=6),
+    heard="n", level="act", seconds=0.45, variants=2, air=-20, drive=2, vary=dict(pitch=60, gain=2.5, time=12, colour=16),
+    listen_for="Are they coins that drop into a sack, and is it deep enough? Against the other version: which one pays you back?")
 
 REFUSE = sound(
     "ui.refuse",

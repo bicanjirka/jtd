@@ -86,18 +86,20 @@ SPRINT = sound(
     heard="f", level=("L200", -20), seconds=0.48, variants=3, air=-22, drive=8, vary=dict(pitch=120, gain=2, time=12, colour=20),
     listen_for="Is it quick and electric, and told from the towers' thunderstrike? Does it tire when the twin sprints often?")
 
-# First the slow one, then the quick one over it. The swell is surges like far thunder's, not a held note.
+# First the slow one, then the quick one over it. The swell is surges like far thunder's, not a held note. The owner on round 2:
+# "high pitch zigg sound in it is unpleasant". That was the quick one: snaps that ran up to a buzz, and a noise that swept up
+# with them. Now it is a few soft flashes low down, on no beat and with no sweep.
 ARRIVE = sound(
     "boss.arrive",
     layer("swell", grains([(0, 14), (1.6, 14), (2.6, 9), (3.8, 0)], hz=(35, 95), fall=(0.3, 1.3), spread=14, rise=0.05), below=190,
           level=[(0, -9), (1.5, -5), (2.1, 0), (2.7, -6), (3.8, -60)], attack=0.02, gain=0),
     layer("growl", grains([(0, 20), (1.6, 22), (2.6, 12), (3.8, 0)], hz=(200, 560), fall=(0.12, 0.7), spread=16, rise=0.03), above=200,
-          below=[(0, 350), (2.1, 900), (3.8, 300)], level=[(0, -9), (1.5, -5), (2.1, 0), (2.7, -7), (3.8, -60)], attack=0.02, gain=-5),
-    layer("crackle", arc([(0, 25), (0.7, 130), (1.0, 85), (1.7, 30)], hz=(600, 2200), fall=(0.002, 0.008), jitter=0.6, spread=12), at=1.5,
-          above=450, below=5500, level=[(0, -20), (0.65, 0), (0.85, -7), (1.1, -3), (1.4, -12), (2.2, -60)], gain=0, drive=7),
-    layer("bright", noise("pink"), at=1.6, around=[(0, 700), (0.6, 2200), (1.6, 900)], q=0.8, level=[(0, -24), (0.55, 0), (1.7, -60)],
-          attack=0.01, gain=-10),
+          below=[(0, 350), (2.1, 900), (3.8, 300)], level=[(0, -9), (1.5, -5), (2.1, 0), (2.7, -7), (3.8, -60)], attack=0.02, gain=-3),
+    layer("flash", noise("pink"), at=1.95, above=180, below=[(0, 1500), (0.25, 500)], attack=0.004, hold=0.03, fall=0.5, gain=-3, drive=3),
+    layer("flash2", noise("pink"), at=2.2, above=220, below=[(0, 1700), (0.2, 600)], attack=0.004, hold=0.015, fall=0.4, gain=-6, drive=3),
+    layer("flicker", grains([(0, 10), (0.4, 22), (1.2, 6), (1.5, 0)], hz=(300, 1000), fall=(0.03, 0.12), spread=12, rise=0.004), at=1.6,
+          below=1500, fall=3.5, gain=-7),
     heard="r", level="big", seconds=3.9, air=-16, drive=3,
-    listen_for="Do two beings come in, one low and slow and then one bright and quick? Does it threaten, with the board still calm?")
+    listen_for="Is the unpleasant high sound gone? Is the quick twin still heard to follow the slow one in, now as soft flashes?")
 
 SOUNDS = [THUNDER_CLAP, THUNDER_CLAP_HEAVIER, TWIN_FALLS, BOND_COUNT, REBORN, SPRINT, ARRIVE]

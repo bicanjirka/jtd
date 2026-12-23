@@ -43,8 +43,8 @@ def layer(name, source, at=0.0, gain=0.0, attack=0.001, hold=0.0, fall=None, lev
 
 
 def sound(id, *layers, heard, level, seconds=None, loop=None, variants=1, vary=None, air=-16.0, space="open",
-          stereo=False, drive=0.0, trim=0.0, start=None, end=None, listen_for="", standing=None, steps=None):
-    """`seconds` is the most a one-shot may last, `loop` the exact length of a loop. `vary` bounds what variants differ by:
+          stereo=False, drive=0.0, trim=0.0, lead=0.0, start=None, end=None, listen_for="", standing=None, steps=None):
+    """`seconds` is the most a one-shot may last, after `lead` seconds of silence; `loop` the exact length of a loop. `vary` bounds what variants differ by:
     pitch (cents, the whole sound), gain (dB), time (%) and colour (% of every cutoff), each layer by itself.
     `start` and `end` of a loop are (seconds, [layers]). `standing` gives the reason for each flag left standing.
     `level` is a class of LEVELS or a pair like its values; `trim` moves it, by what the owner's slider said."""
@@ -59,7 +59,7 @@ def sound(id, *layers, heard, level, seconds=None, loop=None, variants=1, vary=N
         if len(set(names)) < len(names):
             raise ValueError(f"{id}: two layers share a name, and with it their random numbers")
     return dict(id=id, steps=steps, order=order, heard=heard, level=level, seconds=seconds, loop=loop, variants=variants,
-                vary=vary, air=air, space=space, stereo=stereo, drive=drive, trim=trim, start=start, end=end,
+                vary=vary, air=air, space=space, stereo=stereo, drive=drive, trim=trim, lead=lead, start=start, end=end,
                 listen_for=listen_for, standing=standing, way="code", version=None)
 
 
@@ -465,7 +465,8 @@ def rendered(spec, variant):
     if spec["loop"] is None:
         n = round(spec["seconds"] * RATE)
         whole, fade = mixed(spec, layers, variant, n, False), min(0.05, spec["seconds"] * 0.12)
-        return {"": closed(whole, fade)}, cut_short(whole, fade)
+        silence = np.zeros((round(spec["lead"] * RATE), whole.shape[1]))
+        return {"": np.concatenate([silence, closed(whole, fade)])}, cut_short(whole, fade)
     loop = mixed(spec, layers, variant, round(spec["loop"] * RATE), True)
     parts = {"": loop}
     for edge in ("start", "end"):

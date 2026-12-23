@@ -27,6 +27,7 @@ Any of these that moves takes points `[(seconds, value), ...]` or `wander(low, h
 - A layer without `fall` in a loop is a bed. Detuned `voices` in a loop beat in a regular cycle: use one voice whose pitch wanders.
 - Two wanderers with the same name and hold move together: a gust's `level` and its `below`.
 - `version(SOUND, "heavier", low=dict(gain=0))` is the second take to offer; `sequence(id, [layers, layers...])` is played in order.
+- `lead` is silence before a one-shot, exact to the sample and outside `seconds`.
 - A loop's `start` and `end` are `(seconds, [layers])`; the bed fades in and out by itself.
 - A flag stays only with its reason in `standing`, by its whole name. A sound HELD by the ceiling is too spiky: a longer body, or
   some `drive`. One CUT SHORT still sounds where `seconds` ends: give it more of them, or its longest layer a shorter `fall`.
