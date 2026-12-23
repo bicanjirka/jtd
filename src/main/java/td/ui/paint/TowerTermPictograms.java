@@ -109,10 +109,20 @@ final class TowerTermPictograms {
             // Strain: two links of a chain, pulled
             Map.entry("tower.strain", "S M4 9.6H10A2.4 2.4 0 0 1 10 14.4H4A2.4 2.4 0 0 1 4 9.6Z M14 9.6H20A2.4 2.4 0 0 1 20 14.4H14A2.4 2.4 0 0 1 14 9.6Z ; T M8.6 12H15.4"),
             // Unchained: a chain snapped, its ends flying apart
+            // What the shop names of the nodes to buy, which their nodes reuse
+            Map.entry("tower.ricochet", "T M2.6 20.6H21.4 ; S M3.4 4.6L10.4 18.4L16.6 8.2 ; F M19.2 4.2L14.6 6.6L18.6 10.2Z ; F O10.4 18.4 1.6"),
+            Map.entry("tower.executioner", "S M3.6 20.6L14 8.2 ; F M10.8 2.8C15.6 3 19.8 6.6 20.8 11.4L13.8 12.6L10.6 9.6Z"),
+            Map.entry("tower.aftershock", "F O12 17.4 2.4 ; S M5.6 17.4A6.4 6.4 0 0 1 18.4 17.4 ; T M2 17.4A10 10 0 0 1 22 17.4 ; S M1.6 21.4H22.4"),
+            Map.entry("tower.scorched_earth", "T M1.6 20.6H22.4 ; F M6 19.6C4.4 18.6 4 16.4 6 13.6C8 16.4 7.6 18.6 6 19.6Z M12 19.6C10 18.4 9.6 15.6 12 12C14.4 15.6 14 18.4 12 19.6Z M18 19.6C16.4 18.6 16 16.4 18 13.6C20 16.4 19.6 18.6 18 19.6Z"),
+            Map.entry("tower.moon_shadow", "F M14.2 2.6A9.6 9.6 0 1 0 21.4 14.6A7.6 7.6 0 1 1 14.2 2.6Z ; T M3 21.4L8.4 16"),
+            Map.entry("tower.knell", "F M12 3.2C8.4 3.2 6.2 6.2 6.2 9.6V14L4 16.8V17.6H20V16.8L17.8 14V9.6C17.8 6.2 15.6 3.2 12 3.2Z ; F O12 19.6 2.2 ; S M12 3.2V1.8 ; S M2 6.4C2.8 4.6 3.8 3.4 5.2 2.6 M22 6.4C21.2 4.6 20.2 3.4 18.8 2.6"),
+            Map.entry("tower.yesterday", "S M5.2 8.2A8 8 0 1 1 4 12.6 ; F M2 4.6L7.8 4.2L6.6 9.6Z ; F O12 12 2.4"),
+            Map.entry("tower.afterglow", "F M12 20.4L2.8 9.4A13 13 0 0 1 21.2 9.4Z ; X M7.2 14.6A7 7 0 0 1 16.8 14.6 M4.6 11.6A10.6 10.6 0 0 1 19.4 11.6"),
+            Map.entry("tower.sanctuary", "S M3.4 20.4A8.6 8.6 0 0 1 20.6 20.4 ; S M2 20.4H22 ; F M12 9.6C14.2 12 14.4 14.6 12 16.8C9.6 14.6 9.8 12 12 9.6Z ; T M12 2.6V5.4 M5.2 5.4L7 7.2 M18.8 5.4L17 7.2"),
             Map.entry("tower.unchained", "S M2.4 9.6H7.6A2.4 2.4 0 0 1 7.6 14.4H2.4 M21.6 9.6H16.4A2.4 2.4 0 0 0 16.4 14.4H21.6 ; T M12 3.6V7.6 M9 4.8L10.4 8.2 M15 4.8L13.6 8.2 M12 16.4V20.4 M9 19.2L10.4 15.8 M15 19.2L13.6 15.8"),
-            Map.entry("tower.soul_hunt", "=tower.unchained"),
-            Map.entry("tower.dragon_flight", "=tower.unchained"),
-            Map.entry("tower.whiteout", "=tower.unchained"),
+            Map.entry("tower.soul_hunt", "F " + SpellLooks.SOUL_HUNT),
+            Map.entry("tower.dragon_flight", "F " + SpellLooks.DRAGON_FLIGHT),
+            Map.entry("tower.whiteout", "F " + SpellLooks.WHITEOUT),
             // Terror
             Map.entry("tower.terror", "S O12 12 9.4 ; F M12 5.4C12 5.4 16.4 9.4 16.4 13A4.4 4.4 0 0 1 7.6 13C7.6 11 8.8 9.6 9.8 8.8C10 10.2 10.6 11 11.4 11.2C11 9.2 11.2 7 12 5.4Z"),
             // Sundial

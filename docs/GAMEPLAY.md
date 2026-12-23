@@ -478,6 +478,8 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Snap Shot | Buff | A shot outside the reload at the first enemy in range that starts a cast: sure to crit, it breaks the cast, and no two Snipers spend one on the same cast. |
 | Long Shot | Buff | The rifle falls silent and aims at the enemy it is cast on, which must be in sight anywhere, following it; then one shot hits it many times over, and every other enemy in sight near its line for a share. A Freeze, or the enemy dying or hiding, breaks the aim and keeps the cost. |
 | Pursuit | Buff | A target that walks out of range alive and in sight is shot at a few more times, at the normal reload, before any other target; it ends when the enemy dies or hides or the tower is stopped. |
+| Ricochet | Buff | A hit, or only a crit, hops on to another enemy close by as a weaker shot of its own. |
+| Executioner | Buff | A crit that leaves an enemy nearly dead kills it outright, but a Champion or a Boss. |
 | Splash | Buff | Where a shot lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it. |
 | Heavy | Buff | A shell that hits harder than a Normal one and flies slower. |
 | Nuke | Buff | Two Heavy shells fused: a harder hit in a wider Splash that leaves fallout applying Dead Zone and Sicken, and a flash that gives every enemy on the board Radiation. |
@@ -486,6 +488,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Tar Shell | Buff | A Payload that leaves tar applying Tar and Poison, and holding Wither on whatever stands in it. |
 | Cryo | Buff | A Payload that leaves frost dealing magic damage, more to an enemy under Freeze, and applying Chill, and Freeze to an enemy once it has taken enough pulses of frost. |
 | Flare | Buff | A Normal shell that also leaves a flare lasting until the wave ends; every enemy that enters it gains Reveal. |
+| Aftershock | Buff | Where a Normal or a Flare shell lands, the ground bursts again a moment later in the same Splash. |
 | Magazine | Buff | The shells it holds, front first: each firing loads the front ones, and new ones drawn by lot join behind; a kind's share is how many of the shots it is over a long run. |
 | Barrage | Buff | The front shells loaded together and fired one after another at one target. |
 | Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target. |
@@ -504,6 +507,8 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Ice Shockwave | Buff | A Bloodstone Aerie's spell, cast at once with no aim, an enemy in range or not: a ring grows slowly from the tower over the whole board, and each enemy it passes takes magic damage, one Unravel and a Freeze that holds the immune and passes a Shield, with Wither for as long. |
 | Light | Buff | A Beacon's circle: every enemy in it gains Reveal, while inside and a moment after, and the Beacon and every tower but another Beacon whose centre is in it takes less of the jam; lights that overlap stack. |
 | Lit | Buff | In a Beacon's Light: it takes less of the jam and the blinding enemies put on it. |
+| Afterglow | Buff | An enemy that leaves the Light keeps its Reveal longer. |
+| Sanctuary | Buff | No Lit tower takes any of the jam or the blinding enemies put on it. |
 | Spotlight | Buff | The lantern's beam holds one enemy in the light until it dies or leaves, then picks again; the held enemy has Priority, so every tower that picks one target turns to it. |
 | Jammed | Debuff | An enemy nearby slows its attacks and shortens its range, or its blast makes the tower miss. |
 | Flame | Buff | Fuel a second the stream pours into the Burn of each enemy in the cone. |
@@ -512,6 +517,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Daemon's Blood | Buff | A captive daemon's blood for a fuel: a hot stream of Soulfire that is slow to refill. |
 | Dragon's Breath | Buff | A captive dragon's fire for a fuel: a weak stream that almost never stops. |
 | Yeti's Breath | Buff | A captive yeti's breath for a fuel: it feeds no pool, but pulses cold, magic damage and Chill. |
+| Scorched Earth | Buff | The ground a breath lay on stays alight for a while and feeds Burn. |
 | Torment | Buff | Each second of the stream, an enemy whose Soulfire holds enough fuel gets Daze. |
 | Terror | Buff | Each second of the stream, an enemy whose Burn holds enough fuel gets Daze; its armor and plating add to the Burn it takes. |
 | Cold Snap | Buff | The cold pulses count toward a Freeze, with every other frost the enemy takes. |
@@ -521,6 +527,9 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Dragon's Flight | Buff | Unchained with a dragon in the tank: it flies across the whole board through the tower, the way it is cast, and pours into each enemy near its line once. |
 | Whiteout | Buff | Unchained with a yeti in the tank: a storm grows where it is cast, its gusts cold on everyone inside, and ends in a roar that gives everyone still in it Freeze. |
 | Sundial | Buff | The stone's shadow, turning around it all the time, past the field; every enemy it passes, hidden ones too, takes a hit it cannot dodge, and one stack of Toll a turn from every stone together. |
+| Moon Shadow | Buff | A second shadow turns opposite the Sundial and hits as it does, with far more Toll for an enemy under Reveal. |
+| Knell | Buff | Every few seconds the stone rings, and its rune strikes every enemy in the field. |
+| Yesterday | Buff | Every few turns the Sundial runs backward: each enemy its shadow passes, but a Boss, is put back along its lane, farther the more Toll it carries. |
 | Frailty | Buff | Each stack of Toll makes the enemy take more damage from every source. |
 | Menhir | Buff | An Obelisk's spell: a stone dropped on a path cell that no enemy walks into while it stands; the crowd waiting behind it gains Toll, and a Boss waiting there soon breaks it. |
 | Tithe | Buff | The Obelisk's currency: every 10 Toll the enemies in its field gain earn one; the Toll a stone gives, or its stone's own crowd gains, earns none. |

@@ -15,16 +15,25 @@ public sealed interface SheetLine {
         return Optional.empty();
     }
 
+    /** This line as a stat row, if it is one: a run of them shares columns. */
+    default Optional<Row> statRow() {
+        return Optional.empty();
+    }
+
+    /** A line that heads a sheet. */
+    sealed interface Heading extends SheetLine {
+    }
+
     /** The enemy's body glyph and name, with its rank badge and rank name on the right, which open the rank's rules. */
-    record EnemyHeader(EnemyLook body, RankBadge badge, String name, Term rank) implements SheetLine {
+    record EnemyHeader(EnemyLook body, RankBadge badge, String name, Term rank) implements Heading {
     }
 
     /** A tower's body glyph and bold name, with a value on the right such as its price. */
-    record TowerHeader(TowerLook body, String name, String value) implements SheetLine {
+    record TowerHeader(TowerLook body, String name, String value) implements Heading {
     }
 
     /** A glyph and a bold name, with a value on the right, such as an upgrade node and its price. */
-    record Title(Glyph glyph, ColorRole tone, String name, String value) implements SheetLine {
+    record Title(Glyph glyph, ColorRole tone, String name, String value) implements Heading {
     }
 
     /**
@@ -72,12 +81,34 @@ public sealed interface SheetLine {
         }
     }
 
+    /** What a sheet's thing comes down to, large, side by side under its header. */
+    record KeyFigures(List<KeyFigure> figures) implements Heading {
+
+        public KeyFigures {
+            figures = List.copyOf(figures);
+        }
+
+        @Override
+        public Optional<InfoSheet> tooltipFor(TooltipKey key) {
+            return this.figures.stream().map(KeyFigure::icon).filter(icon -> icon.key().equals(key)).map(SheetIcon::tooltip)
+                    .findFirst();
+        }
+    }
+
+    /**
+     * One number that counts most, beside its face.
+     *
+     * @param unit the dim word after it; empty for none
+     */
+    record KeyFigure(SheetIcon icon, String value, String unit) {
+    }
+
     /** A painted face and the number beside it: {@code [$]5}. */
     record Tally(IconFace face, String value) {
     }
 
     /** A stat's mark and full name, bold: the head of a stat's hover. */
-    record StatTitle(Glyph glyph, Optional<ColorRole> tone, Optional<IconFace> face, String name) implements SheetLine {
+    record StatTitle(Glyph glyph, Optional<ColorRole> tone, Optional<IconFace> face, String name) implements Heading {
     }
 
     /**
@@ -134,6 +165,11 @@ public sealed interface SheetLine {
         }
 
         @Override
+        public Optional<Row> statRow() {
+            return Optional.of(this);
+        }
+
+        @Override
         public Optional<InfoSheet> tooltipFor(TooltipKey key) {
             return this.tooltip.filter(tooltip -> tooltip.key().equals(key)).map(SheetTooltip::sheet);
         }
@@ -156,6 +192,22 @@ public sealed interface SheetLine {
         @Override
         public Optional<InfoSheet> tooltipFor(TooltipKey key) {
             return this.icons.stream().filter(icon -> icon.key().equals(key)).map(SheetIcon::tooltip).findFirst();
+        }
+    }
+
+    /**
+     * Terms of one kind under their caption, each its face with its title beside it, in columns.
+     */
+    record TermGroup(String caption, List<TitledIcon> terms) implements SheetLine {
+
+        public TermGroup {
+            terms = List.copyOf(terms);
+        }
+
+        @Override
+        public Optional<InfoSheet> tooltipFor(TooltipKey key) {
+            return this.terms.stream().map(TitledIcon::icon).filter(icon -> icon.key().equals(key)).map(SheetIcon::tooltip)
+                    .findFirst();
         }
     }
 
@@ -286,7 +338,7 @@ public sealed interface SheetLine {
     }
 
     /** A face, a bold name in the face's tone, and a value on the right: the head of a tooltip. */
-    record IconTitle(IconFace face, String name, ColorRole tone, String value) implements SheetLine {
+    record IconTitle(IconFace face, String name, ColorRole tone, String value) implements Heading {
     }
 
     /**

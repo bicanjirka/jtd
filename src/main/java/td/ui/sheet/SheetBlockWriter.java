@@ -1,7 +1,7 @@
 package td.ui.sheet;
 
 import td.ui.render.SheetLine;
-import td.ui.sheet.InfoSheetDocument.Block;
+import td.ui.sheet.SheetBlocks.Block;
 
 import java.util.Optional;
 
@@ -29,8 +29,16 @@ final class SheetBlockWriter {
     void write(Block block) {
         switch (block) {
             case Block.Line line -> this.append(line.line());
+            case Block.Glossed glossed -> this.glossed(glossed);
             case Block.Columns columns -> this.columns(columns);
         }
+    }
+
+    /** A stat row whose value and gloss stand in the columns its run shares. */
+    private void glossed(Block.Glossed line) {
+        int start = this.writer.position();
+        this.stats.glossed(line.row());
+        this.writer.endGlossedLine(start, line.gloss());
     }
 
     /** One line of two columns, a paragraph with the columns' tab stops. */
@@ -46,16 +54,13 @@ final class SheetBlockWriter {
 
     private void append(SheetLine line) {
         switch (line) {
-            case SheetLine.EnemyHeader header -> this.headings.enemy(header);
-            case SheetLine.TowerHeader header -> this.headings.tower(header);
-            case SheetLine.Title title -> this.headings.title(title);
-            case SheetLine.StatTitle title -> this.headings.stat(title);
-            case SheetLine.IconTitle title -> this.headings.icon(title);
+            case SheetLine.Heading heading -> this.headings.heading(heading);
             case SheetLine.HealthBar bar -> this.health.bar(bar);
             case SheetLine.Row row -> this.stats.row(row);
             case SheetLine.Prose prose -> this.terms.prose(prose);
             case SheetLine.Sentence sentence -> this.terms.sentence(sentence);
             case SheetLine.IconRow row -> this.terms.icons(row);
+            case SheetLine.TermGroup group -> this.terms.group(group);
             case SheetLine.AbilityRow ability -> this.abilities.ability(ability);
             case SheetLine.FillRow fill -> this.abilities.fill(fill);
             case SheetLine.CastRow cast -> this.abilities.cast(cast);

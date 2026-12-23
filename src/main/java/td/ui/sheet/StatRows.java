@@ -2,9 +2,12 @@ package td.ui.sheet;
 
 import td.ui.control.PaintedIcon;
 import td.ui.paint.Hud;
+import td.ui.paint.TermIconPainter;
 import td.ui.render.SheetLine;
 
 import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
 
@@ -32,6 +35,31 @@ final class StatRows {
 
     /** The row, without its line's end: two of them share a line where the pane has two columns. */
     void row(SheetLine.Row row) {
+        this.write(row, false);
+    }
+
+    /** The row, its gloss at a tab stop of its own after the value's; without its line's end. */
+    void glossed(SheetLine.Row row) {
+        this.write(row, true);
+    }
+
+    /** How wide what follows {@code row}'s value is, written by {@link #glossed}. */
+    static int glossWidth(SheetLine.Row row, Font small) {
+        String gloss = glossOf(row);
+        return (gloss.isEmpty() ? 0 : FaceLine.textWidth(small, gloss)) + (row.arrow() == SheetLine.Arrow.NONE ? 0 : ARROW_BOX);
+    }
+
+    /** How much room {@code row} takes before its gloss, with {@code gap} between its label and its value. */
+    static int statedWidth(SheetLine.Row row, FontMetrics text, int gap) {
+        return TermIconPainter.MENTION + text.stringWidth(" " + row.label()) + gap + text.stringWidth(row.value());
+    }
+
+    private static String glossOf(SheetLine.Row row) {
+        return row.unit() + (row.unit().isEmpty() || row.meaning().isEmpty() ? "" : " ") + row.meaning();
+    }
+
+    /** The row; {@code inColumn}, a tab stands between its value and whatever follows it. */
+    private void write(SheetLine.Row row, boolean inColumn) {
         row.tooltip().map(HoverRun.RowRun::new).ifPresentOrElse(this.writer::hovering, this.writer::hoverEnds);
         this.marks.mark(row.glyph(), row.tone(), row.face());
         boolean idle = row.trend() == SheetLine.Trend.IDLE;
@@ -44,15 +72,22 @@ final class StatRows {
         if (!row.value().isEmpty()) {
             this.writer.text("\t" + row.value(), valueColor);
         }
-        if (!row.unit().isEmpty()) {
-            this.writer.small(" " + row.unit(), GLOSS_COLOR);
+        boolean moved = row.arrow() != SheetLine.Arrow.NONE;
+        String apart = " ";
+        if (inColumn && (moved || !glossOf(row).isEmpty())) {
+            this.writer.small("\t", GLOSS_COLOR);
+            apart = "";
         }
-        if (row.arrow() != SheetLine.Arrow.NONE) {
+        if (!row.unit().isEmpty()) {
+            this.writer.small(apart + row.unit(), GLOSS_COLOR);
+            apart = " ";
+        }
+        if (moved) {
             boolean up = row.arrow() == SheetLine.Arrow.UP;
             this.writer.icon(new PaintedIcon(ARROW_BOX, ARROW_BOX, g2 -> paintArrow(g2, up, valueColor)));
         }
         if (!row.meaning().isEmpty()) {
-            this.writer.small(" " + row.meaning(), GLOSS_COLOR);
+            this.writer.small(apart + row.meaning(), GLOSS_COLOR);
         }
         this.writer.hoverEnds();
     }

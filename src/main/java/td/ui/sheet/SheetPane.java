@@ -3,6 +3,7 @@ package td.ui.sheet;
 import td.ui.paint.Hud;
 import td.ui.paint.TermIconPainter;
 import td.ui.render.InfoSheet;
+import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
 import td.util.ThreadConfined;
 
@@ -126,11 +127,13 @@ public final class SheetPane extends JTextPane {
         Element element = this.getStyledDocument().getCharacterElement(position);
         Object run = element.getAttributes().getAttribute(HoverKey.INSTANCE);
         if (run == null && position > 0) {
-            // Past the middle of an icon row's one wide icon the position is the one after it, the line's end.
+            // Past the middle of one wide icon the position is the one after it, the line's end.
             Element before = this.getStyledDocument().getCharacterElement(position - 1);
             Object prior = before.getAttributes().getAttribute(HoverKey.INSTANCE);
             if (switch (prior) {
                 case HoverRun.IconRowRun row -> true;
+                case HoverRun.TermGroupRun group -> true;
+                case HoverRun.KeyFiguresRun figures -> true;
                 case HoverRun.SlotRowRun row -> true;
                 case null, default -> false;
             }) {
@@ -142,6 +145,8 @@ public final class SheetPane extends JTextPane {
             return switch (run) {
                 case HoverRun.MentionRun mention -> this.mentionAt(point, element, mention);
                 case HoverRun.IconRowRun row -> this.iconAt(point, element, row);
+                case HoverRun.TermGroupRun group -> this.termAt(point, element, group);
+                case HoverRun.KeyFiguresRun figures -> this.figureAt(point, element, figures);
                 case HoverRun.SlotRowRun row -> this.slotAt(point, element, row);
                 case HoverRun.RowRun row -> Optional.of(this.rowTarget(element, row));
                 case null, default -> Optional.empty();
@@ -226,6 +231,28 @@ public final class SheetPane extends JTextPane {
         Point cell = run.layout().cell(index);
         return new HoverTarget.Icon(run.row().icons().get(index),
                 new Rectangle(box.x + cell.x, box.y + cell.y, TermIconPainter.ROW, TermIconPainter.ROW));
+    }
+
+    private Optional<HoverTarget> termAt(Point point, Element element, HoverRun.TermGroupRun run)
+            throws BadLocationException {
+        Rectangle box = this.modelToView2D(element.getStartOffset()).getBounds();
+        return run.layout().termAt(point.x - box.x, point.y - box.y).stream()
+                .mapToObj(index -> this.cellTarget(run.group().terms().get(index).icon(), box, run.layout().cell(index)))
+                .findFirst();
+    }
+
+    private Optional<HoverTarget> figureAt(Point point, Element element, HoverRun.KeyFiguresRun run)
+            throws BadLocationException {
+        Rectangle box = this.modelToView2D(element.getStartOffset()).getBounds();
+        return run.layout().figureAt(point.x - box.x, point.y - box.y).stream()
+                .mapToObj(index -> this.cellTarget(run.figures().figures().get(index).icon(), box, run.layout().cell(index)))
+                .findFirst();
+    }
+
+    /** {@code icon} in {@code cell} of what is laid out in {@code box}. */
+    private HoverTarget cellTarget(SheetIcon icon, Rectangle box, Rectangle cell) {
+        cell.translate(box.x, box.y);
+        return new HoverTarget.Cell(icon, new Rectangle(0, cell.y, this.getWidth(), cell.height), cell);
     }
 
     private Optional<HoverTarget> slotAt(Point point, Element element, HoverRun.SlotRowRun run)

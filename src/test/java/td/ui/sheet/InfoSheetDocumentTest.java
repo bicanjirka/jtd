@@ -79,7 +79,7 @@ class InfoSheetDocumentTest {
                 new SheetLine.Gap(), Row.plain(Glyph.CHEVRON, "Fire rate", "2")));
 
         StyledDocument wide = InfoSheetDocument.of(sheet,
-                new InfoSheetDocument.Pen(new GlyphPainter(), InfoSheetDocument.TWO_COLUMN_WIDTH, metrics), Optional.empty())
+                new InfoSheetDocument.Pen(new GlyphPainter(), SheetBlocks.TWO_COLUMN_WIDTH, metrics), Optional.empty())
                 .document();
         StyledDocument narrow = layOutLines(sheet.lines().toArray(SheetLine[]::new));
 
@@ -146,7 +146,7 @@ class InfoSheetDocumentTest {
                 new InfoSheet(List.of(Row.plain(Glyph.RING, "Range", "4"), new SheetLine.Gap())),
                 sheetOf("5", "3", "8", "applies ", 1f));
 
-        for (int width : List.of(170, InfoSheetDocument.TWO_COLUMN_WIDTH)) {
+        for (int width : List.of(170, SheetBlocks.TWO_COLUMN_WIDTH)) {
             InfoSheetDocument.Pen pen = new InfoSheetDocument.Pen(new GlyphPainter(), width, metrics);
             InfoSheetDocument.WrittenSheet shown = InfoSheetDocument.of(sheets.getFirst(), pen, Optional.empty());
             for (InfoSheet next : sheets) {

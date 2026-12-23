@@ -1,16 +1,11 @@
 package td.ui.sheet;
 
 import td.damage.DamageType;
-import td.economy.StatusTerm;
 import td.effect.EffectKind;
-import td.enemy.AbilityEntry;
-import td.enemy.AbilityTerm;
-import td.enemy.Affix;
 import td.enemy.CastStance;
 import td.enemy.CastState;
 import td.enemy.EnemyInspection;
 import td.enemy.StatRows;
-import td.enemy.TraitEntry;
 import td.stat.EnemyStat;
 import td.stat.StatBreakdown;
 import td.stat.StatWording;
@@ -48,15 +43,21 @@ public final class EnemyStatText {
     private EnemyStatText() {
     }
 
-    /** The wave-preview hover: identity, full health, its stats, the Traits row and its role sentence. */
+    /**
+     * The preview of an enemy not on the board: identity, what it has, pays and costs, its stats, its terms in groups and
+     * its role sentence.
+     */
     static InfoSheet preview(EnemyInspection inspection, StatWording wording) {
         List<SheetLine> lines = new ArrayList<>();
         lines.add(header(inspection));
-        lines.add(new SheetLine.HealthBar(inspection.maxHealth(), inspection.maxHealth(), tallies(inspection),
-                Optional.empty()));
+        lines.add(new SheetLine.Gap());
+        lines.add(EnemyFigureText.figures(inspection));
         lines.add(new SheetLine.Gap());
         lines.addAll(StatRowText.catalog(breakdowns(inspection, stat -> says(inspection, stat)), wording));
-        iconRow("Traits", traitIcons(inspection)).ifPresent(lines::add);
+        EnemyTraitText.groups(inspection).forEach(group -> {
+            lines.add(new SheetLine.Gap());
+            lines.add(group);
+        });
         role(inspection, lines);
         return new InfoSheet(lines);
     }
@@ -69,7 +70,7 @@ public final class EnemyStatText {
     static InfoSheet live(EnemyInspection inspection, StatWording wording) {
         List<SheetLine> lines = new ArrayList<>();
         lines.add(header(inspection));
-        lines.add(new SheetLine.HealthBar(inspection.health(), inspection.maxHealth(), tallies(inspection),
+        lines.add(new SheetLine.HealthBar(inspection.health(), inspection.maxHealth(), EnemyFigureText.tallies(inspection),
                 switch (inspection.fate()) {
                     case ALIVE -> Optional.empty();
                     case KILLED -> Optional.of("Killed");
@@ -87,7 +88,7 @@ public final class EnemyStatText {
             lines.add(new SheetLine.Gap());
             lines.addAll(casts);
         }
-        lines.add(new SheetLine.IconRow("Traits", traitIcons(inspection)));
+        lines.add(new SheetLine.IconRow("Traits", EnemyTraitText.icons(inspection)));
         lines.add(new SheetLine.IconRow("Buffs", effectIcons(inspection, Side.BUFF)));
         lines.add(new SheetLine.IconRow("Debuffs", debuffIcons(inspection)));
         role(inspection, lines);
@@ -99,22 +100,11 @@ public final class EnemyStatText {
                 EnemyBadgeFrameBuilder.badgeFor(inspection.rank()), inspection.name(), inspection.rank());
     }
 
-    private static Optional<SheetLine> iconRow(String label, List<SheetIcon> icons) {
-        return icons.isEmpty() ? Optional.empty() : Optional.of(new SheetLine.IconRow(label, icons));
-    }
-
     private static void role(EnemyInspection inspection, List<SheetLine> lines) {
         if (!inspection.description().isEmpty()) {
             lines.add(new SheetLine.Gap());
             lines.add(new SheetLine.Prose(TermText.of(inspection.description())));
         }
-    }
-
-    /** What it is worth: the bounty a kill pays and the lives a leak costs, each with its status-bar face. */
-    private static List<SheetLine.Tally> tallies(EnemyInspection inspection) {
-        return List.of(new SheetLine.Tally(TermLooks.faceOf(StatusTerm.CASH), TermNumbers.number(inspection.bounty())),
-                new SheetLine.Tally(TermLooks.faceOf(StatusTerm.LIVES), inspection.takesAllLives() ? "all"
-                        : TermNumbers.number(inspection.leakCost().lives())));
     }
 
     /** The stats {@code which} picks, each with what made it; one nothing broke down reads as unchanged. */
@@ -145,70 +135,6 @@ public final class EnemyStatText {
             }
         }
         return idle;
-    }
-
-    private static List<SheetIcon> traitIcons(EnemyInspection inspection) {
-        List<SheetIcon> icons = new ArrayList<>();
-        for (EnemyInspection.AffixEntry entry : inspection.affixes()) {
-            List<SheetIcon> added = entryIcons(entry.traits(), entry.abilities());
-            List<SheetLine> more = added.isEmpty() ? List.of() : List.of(new SheetLine.IconRow("Adds", added));
-            Affix affix = entry.carried().affix();
-            IconFace face = TermLooks.faceOf(affix);
-            icons.add(new SheetIcon(face, TooltipKey.ofTerm("affix", affix),
-                    TermSheets.headed(face, affix.title(), entry.carried().describe(), more)));
-        }
-        List<TraitEntry> traits = inspection.traitEntries();
-        icons.addAll(entryIcons(traits, inspection.abilityEntries()));
-        for (EnemyInspection.Immunity immunity : inspection.immunities()) {
-            boolean shown = traits.stream().anyMatch(entry -> entry.immune() && entry.term() == immunity.kind());
-            if (immunity.keptOutBy().isEmpty() || shown) {
-                continue;
-            }
-            EffectKind kind = immunity.kind();
-            icons.add(new SheetIcon(TermLooks.faceOf(kind).withWard(IconFace.Ward.IMMUNE),
-                    TooltipKey.ofTerm("immune", kind),
-                    TermSheets.of(kind, TermText.format("immune to {} while it has {}", kind,
-                            immunity.keptOutBy().get()), List.of())));
-        }
-        return icons;
-    }
-
-    /** One icon per trait, dimmed while it does not work, then per ability's term, each opening its sentences. */
-    private static List<SheetIcon> entryIcons(List<TraitEntry> traits, List<AbilityEntry> abilities) {
-        List<SheetIcon> icons = new ArrayList<>();
-        for (int i = 0; i < traits.size(); i++) {
-            TraitEntry entry = traits.get(i);
-            IconFace face = TermLooks.faceOf(entry.term());
-            if (entry.immune()) {
-                face = face.withWard(IconFace.Ward.IMMUNE);
-            }
-            if (entry.dormant()) {
-                face = face.asFaded();
-            }
-            icons.add(new SheetIcon(face, TooltipKey.ofTerm("trait", i, entry.term()),
-                    TermSheets.of(entry.term(), entry.text(), List.of())));
-        }
-        List<AbilityTerm> terms = new ArrayList<>();
-        for (AbilityEntry entry : abilities) {
-            if (!terms.contains(entry.term())) {
-                terms.add(entry.term());
-            }
-        }
-        for (AbilityTerm term : terms) {
-            List<TermText> sentences = new ArrayList<>();
-            for (AbilityEntry entry : abilities) {
-                if (entry.term() == term) {
-                    sentences.add(entry.text());
-                }
-            }
-            List<SheetLine> more = new ArrayList<>();
-            for (TermText sentence : sentences.subList(1, sentences.size())) {
-                more.add(SheetLine.Sentence.of(sentence.asSentence()));
-            }
-            icons.add(new SheetIcon(TermLooks.faceOf(term), TooltipKey.ofTerm("ability", term),
-                    TermSheets.of(term, sentences.getFirst(), List.copyOf(more))));
-        }
-        return icons;
     }
 
     /** A bar per spell it takes time to cast, kept while it casts nothing, so a cast that starts moves nothing. */

@@ -16,10 +16,12 @@ final class AlignedValueLines {
             case SheetLine.Title title -> !title.value().isEmpty();
             case SheetLine.IconTitle title -> !title.value().isEmpty();
             case SheetLine.Row row -> !row.value().isEmpty();
+            case SheetLine.KeyFigures figures -> false;
             case SheetLine.HealthBar bar -> false;
             case SheetLine.StatTitle title -> false;
             case SheetLine.Prose prose -> false;
             case SheetLine.IconRow row -> false;
+            case SheetLine.TermGroup group -> false;
             case SheetLine.AbilityRow ability -> false;
             case SheetLine.FillRow fill -> false;
             case SheetLine.CastRow cast -> false;

@@ -76,6 +76,35 @@ sealed interface HoverTarget {
         }
     }
 
+    /**
+     * One term of a group, or one key figure.
+     *
+     * @param bounds the whole line it stands on, so its tooltip opens beside the sheet and not over the next column
+     * @param cell   its own face and words
+     */
+    record Cell(SheetIcon icon, Rectangle bounds, Rectangle cell) implements HoverTarget {
+
+        public Cell {
+            bounds = new Rectangle(bounds);
+            cell = new Rectangle(cell);
+        }
+
+        @Override
+        public List<Rectangle> areas() {
+            return List.of(new Rectangle(this.cell));
+        }
+
+        @Override
+        public TooltipKey key() {
+            return this.icon.key();
+        }
+
+        @Override
+        public InfoSheet sheet() {
+            return this.icon.tooltip();
+        }
+    }
+
     /** A whole line that opens a tooltip. */
     record Row(SheetTooltip tooltip, Rectangle bounds) implements HoverTarget {
 

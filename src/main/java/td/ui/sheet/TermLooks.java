@@ -119,7 +119,8 @@ public final class TermLooks {
             case SILVER_ROUND -> new TermLook(Palette.TOWER_SNIPER_SILVER, Palette.TERM_FRAME_TOWER_BUFF);
             case HOLLOW_POINT -> new TermLook(Palette.DAMAGE_PHYSICAL, Palette.TERM_FRAME_TOWER_BUFF);
             case GRUDGE -> new TermLook(Palette.TOWER_SNIPER_LASER, Palette.TERM_FRAME_TOWER_BUFF);
-            case PATIENCE, SNAP_SHOT, LONG_SHOT, PURSUIT -> new TermLook(Palette.TOWER_SNIPER_LASER, Palette.TERM_FRAME_MECHANIC);
+            case PATIENCE, SNAP_SHOT, LONG_SHOT, PURSUIT, RICOCHET, EXECUTIONER ->
+                    new TermLook(Palette.TOWER_SNIPER_LASER, Palette.TERM_FRAME_MECHANIC);
             case HEAVY_SHELL -> new TermLook(EffectLook.HEAVY, Palette.TERM_FRAME_TOWER_BUFF);
             case PAYLOAD -> new TermLook(EffectLook.NAPALM, Palette.TERM_FRAME_TOWER_BUFF);
             case FLARE -> new TermLook(ZoneLook.FLARE, Palette.TERM_FRAME_TOWER_BUFF);
@@ -138,16 +139,18 @@ public final class TermLooks {
             case EAGLES -> new TermLook(EffectLook.PEARL, Palette.TERM_FRAME_MECHANIC);
             case ICE_SHOCKWAVE -> new TermLook(EffectLook.RUBY, Palette.TERM_FRAME_MECHANIC);
             case LIT -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_TOWER_BUFF);
-            case LIGHT, SPOTLIGHT, DAYLIGHT, PRISM, WATCHMAN, LIGHTFALL, RADIANCE -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_MECHANIC);
+            case LIGHT, AFTERGLOW, SANCTUARY, SPOTLIGHT, DAYLIGHT, PRISM, WATCHMAN, LIGHTFALL, RADIANCE ->
+                    new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_MECHANIC);
             case NEST -> new TermLook(Palette.TOWER_AERIE_BODY, Palette.TERM_FRAME_TOWER_BUFF);
             case JAMMED -> new TermLook(MarkerLook.DISRUPTION, Palette.TERM_FRAME_TOWER_DEBUFF);
             case FLAME, OIL, CORE, DAEMONS_BLOOD, DRAGONS_BREATH, YETIS_BREATH, TORMENT, TERROR, COLD_SNAP, STRAIN,
-                 UNCHAINED, SOUL_HUNT, DRAGON_FLIGHT, WHITEOUT ->
+                 SCORCHED_EARTH, UNCHAINED, SOUL_HUNT, DRAGON_FLIGHT, WHITEOUT ->
                     new TermLook(Palette.TOWER_STREAM_MIDDLE, Palette.TERM_FRAME_MECHANIC);
-            case SUNDIAL, FRAILTY, SHADOW, MENHIR, TITHE -> new TermLook(Palette.TOWER_OBELISK_BODY, Palette.TERM_FRAME_MECHANIC);
+            case SUNDIAL, MOON_SHADOW, KNELL, YESTERDAY, FRAILTY, SHADOW, MENHIR, TITHE ->
+                    new TermLook(Palette.TOWER_OBELISK_BODY, Palette.TERM_FRAME_MECHANIC);
             case KINSHIP, MENTOR, BREAKTHROUGH -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_MECHANIC);
             case SHATTER -> new TermLook(Palette.FREEZE_CRYSTAL, Palette.TERM_FRAME_MECHANIC);
-            case SPLASH -> new TermLook(Palette.TOWER_BURST_BODY, Palette.TERM_FRAME_MECHANIC);
+            case SPLASH, AFTERSHOCK -> new TermLook(Palette.TOWER_BURST_BODY, Palette.TERM_FRAME_MECHANIC);
             case ARC -> new TermLook(EffectLook.ARC, Palette.TERM_FRAME_MECHANIC);
             case HEX -> new TermLook(Palette.HEX_RUNE, Palette.TERM_FRAME_MECHANIC);
             case STATIC, SPARK, SHOCKWAVE, THUNDERSTRIKE, STORM_CLOUD -> new TermLook(EffectLook.ARC, Palette.TERM_FRAME_MECHANIC);

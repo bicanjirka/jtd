@@ -122,9 +122,20 @@ broader where they hold it, its reach a ring in its own colour, paled.
 **Free nodes and the buy popup.** A tier's free node is a rhombus, not a tile, in every tier, Tier 0 too: it carries
 the glyph of what it gives (the pictogram of its mechanic or perk, the icon of its stat for a tier that gives only
 stats) and never a numeral. The numerals I to IV stand only in the tier band's strip, all one size and on one line. A
-tower tile's popup shows two rows: **Free**, what the tower applies from the free nodes of every tier, read from its
-tree, never written by hand; and **To buy**, a fixed list of at most six things its paid nodes add. Under them, two
-short sentences: what the tower does, then when to build it.
+tower tile's popup shows three groups of terms: **Free**, what the tower applies from the free nodes of every tier, read
+from its tree, never written by hand; **To buy**, a fixed list of at most six things its paid nodes add; and **Your
+spells**, every spell its nodes may give the player to cast. Under them, two short sentences: what the tower does, then
+when to build it.
+
+**A group of terms.** Wherever a popup lists terms, it is one component (`SheetLine.TermGroup`): a dim caption with a
+hairline running on from it, then each term as its face with its title beside it, in two aligned columns, a gap before the
+next group. Every entry is a term, so every one opens what it means, beside the popup. In a run of stats the values stand
+under each other, and so do the units after them.
+
+**The enemy popup.** An enemy that is not on the board has no health bar. Under the header, which is the tower's with the
+rank in the price's place, stand its three key figures, large: health, bounty and the lives a leak costs, each opening what
+it means. After its stats come its groups of terms: **Traits**, **Abilities** and **Immune to**, the last with the sign of
+immunity over each face. One that does not work yet, such as a trait of a later phase, is faded with its title dimmed.
 
 **The results sheet.** A card of one size at every window, centred over the board's whole room (the narrowest boards
 are narrower than it), on a flat veil: Background at half strength, so the board still reads. The card is Raised with a

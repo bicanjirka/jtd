@@ -2,7 +2,6 @@ package td.tower.beacon;
 
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
-import td.term.TermText;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -22,8 +21,9 @@ final class BeaconSheet implements TowerSheetContent {
     /** What a Beacon is for; it aims at no one, and what it gives follows its light. */
     private static final SheetHeading HEADING = SheetHeading.of("Never attacks; its light shows hidden enemies and "
             + "shields towers from jams. Build it among your towers when enemies hide.", "")
-            .withToBuy(TermText.of("Afterglow"), TermText.of(TowerTerm.SPOTLIGHT), TermText.of(TowerTerm.DAYLIGHT),
-                    TermText.of("Sanctuary"), TermText.of(TowerTerm.PRISM), TermText.of(TowerTerm.WATCHMAN));
+            .withToBuy(TowerTerm.AFTERGLOW, TowerTerm.SPOTLIGHT, TowerTerm.DAYLIGHT, TowerTerm.SANCTUARY, TowerTerm.PRISM,
+                    TowerTerm.WATCHMAN)
+            .withSpells(TowerTerm.LIGHTFALL);
 
     private final BeaconLight light;
 

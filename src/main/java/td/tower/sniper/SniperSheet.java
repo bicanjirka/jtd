@@ -4,7 +4,6 @@ import td.damage.DamageType;
 import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
-import td.term.TermText;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -50,8 +49,8 @@ final class SniperSheet implements TowerSheetContent {
     public SheetHeading heading() {
         return SheetHeading.of("Hits one enemy at a time, faster the longer it keeps firing. Build it with a long view "
                 + "of the path, against strong enemies.", this.spec.get().aim().label())
-                .withToBuy(TermText.of("Ricochet"), TermText.of(EffectKind.BLEEDING), TermText.of(TowerTerm.SNAP_SHOT),
-                        TermText.of(TowerTerm.GRUDGE), TermText.of("Executioner"), TermText.of(TowerTerm.LONG_SHOT));
+                .withToBuy(TowerTerm.RICOCHET, EffectKind.BLEEDING, TowerTerm.SNAP_SHOT, TowerTerm.GRUDGE, TowerTerm.EXECUTIONER)
+                .withSpells(TowerTerm.LONG_SHOT);
     }
 
     @Override

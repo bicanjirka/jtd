@@ -55,6 +55,7 @@ import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.render.SheetLine.Trend;
+import td.ui.render.TitledIcon;
 import td.world.GameHost;
 import td.world.GameWorld;
 import td.zone.ZoneKind;
@@ -122,7 +123,7 @@ class TowerSheetTextTest {
     }
 
     @Test
-    void theShopsFreeRowNamesWhatTheTiersOwnNodesGiveAtEveryTierAndNothingAPaidNodeGives() {
+    void theShopsFreeGroupNamesWhatTheTiersOwnNodesGiveAtEveryTierAndNothingAPaidNodeGives() {
         UpgradeNode paid = UpgradeNode.of("test.paid", "Paid", 1)
                 .withProc(Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.UNRAVELED, 1))).inTier(1);
         UpgradeTree tree = UpgradeTree.of(List.of(UpgradeTier.open().withMechanics(), UpgradeTier.gated(60),
@@ -141,8 +142,8 @@ class TowerSheetTextTest {
                 TowerFixtures.mortarOn(new GameWorld(GameHost.noOp()), 0, 0, tree, mechanics).inspect());
 
         assertThat(namedIn(sheet, "Free"))
-                .containsExactly(TowerTerm.SPLASH, EffectKind.CRACKED, EffectKind.SUNDERED, TowerTerm.STEADY_AIM,
-                        TowerTerm.FLARE);
+                .containsExactly(TowerTerm.SPLASH.title(), EffectKind.CRACKED.title(), EffectKind.SUNDERED.title(),
+                        TowerTerm.STEADY_AIM.title(), TowerTerm.FLARE.title());
     }
 
     /** A mechanic whose words name {@code named} first and that applies {@code applied}. */
@@ -158,11 +159,11 @@ class TowerSheetTextTest {
         }
     }
 
-    /** The terms the sheet's row called {@code label} names, in its order. */
-    private static List<Term> namedIn(InfoSheet sheet, String label) {
-        return sheet.lines().stream().filter(SheetLine.Sentence.class::isInstance).map(SheetLine.Sentence.class::cast)
-                .map(SheetLine.Sentence::text).filter(text -> text.plain().startsWith(label + ":")).findFirst()
-                .orElseThrow().mentions();
+    /** The titles of the terms the sheet's group under {@code caption} holds, in its order. */
+    private static List<String> namedIn(InfoSheet sheet, String caption) {
+        return sheet.lines().stream().filter(SheetLine.TermGroup.class::isInstance).map(SheetLine.TermGroup.class::cast)
+                .filter(group -> group.caption().equals(caption)).findFirst().orElseThrow().terms().stream()
+                .map(TitledIcon::title).toList();
     }
 
     @Test

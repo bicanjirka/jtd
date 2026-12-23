@@ -15,6 +15,8 @@ public final class StatusPictograms {
     public static final String SKULL_ELITE = "round.skull.elite";
     public static final String SKULL_CHAMPION = "round.skull.champion";
     public static final String SKULL_BOSS = "round.skull.boss";
+    /** An enemy's health, before its number. */
+    public static final String HEALTH = "mark.health";
     /** Appended to a skull's key: the same skull with a crack down its crown. */
     public static final String CRACKED = ".cracked";
 
@@ -52,6 +54,8 @@ public final class StatusPictograms {
                 Map.entry("status.score", "F M12 2.6L14.9 8.9L21.6 9.6L16.6 14.1L18.1 20.8L12 17.4L5.9 20.8L7.4 14.1L2.4 9.6L9.1 8.9Z"),
                 // Cash: a coin with a rim and a bar
                 Map.entry("status.cash", "F O12 12 9.8 ; X O12 12 7.6 ; X " + DOLLAR),
+                // Health: a bar part full
+                Map.entry(HEALTH, "S M3.6 7.4H20.4V16.6H3.6Z ; F M6.2 10H14.4V14H6.2Z"),
                 // What sells back in full: the coin's dollar, bare
                 Map.entry("mark.cash", "S " + DOLLAR)));
         // A bare skull; a helmet; horns and a glare; a crown and a glare; horns, a jewelled crown and a glare

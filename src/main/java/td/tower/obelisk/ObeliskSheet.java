@@ -4,7 +4,6 @@ import td.damage.DamageType;
 import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
-import td.term.TermText;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -23,8 +22,9 @@ final class ObeliskSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of("Slows and weakens every enemy close to it, hidden "
             + "ones too. Build it where your other towers aim.", "all in range")
-            .withToBuy(TermText.of(TowerTerm.SHADOW), TermText.of(EffectKind.DAZED), TermText.of(EffectKind.AGES),
-                    TermText.of("Knell"), TermText.of("Moon Shadow"), TermText.of("Yesterday"));
+            .withToBuy(TowerTerm.SHADOW, EffectKind.DAZED, EffectKind.AGES, TowerTerm.KNELL, TowerTerm.MOON_SHADOW,
+                    TowerTerm.YESTERDAY)
+            .withSpells(TowerTerm.MENHIR);
 
     @Override
     public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {

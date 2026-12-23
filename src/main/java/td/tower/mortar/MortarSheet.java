@@ -4,7 +4,6 @@ import td.damage.DamageType;
 import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
-import td.term.TermText;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -74,7 +73,8 @@ final class MortarSheet implements TowerSheetContent {
     public SheetHeading heading() {
         return SheetHeading.of("Drops heavy shells on groups from far away. Build it back from the path, against slow "
                 + "crowds.", this.published.upgrades().targeting().map(TargetPriority::label).orElse("first"))
-                .withToBuy(TermText.of(EffectKind.BURN), TermText.of(EffectKind.POISON), TermText.of(TowerTerm.CRYO_SHELL),
-                        TermText.of(TowerTerm.FLARE), TermText.of("Aftershock"), TermText.of(EffectKind.IRRADIATED));
+                .withToBuy(EffectKind.BURN, EffectKind.POISON, TowerTerm.CRYO_SHELL, TowerTerm.FLARE, TowerTerm.AFTERSHOCK,
+                        EffectKind.IRRADIATED)
+                .withSpells(TowerTerm.AIR_STRIKE);
     }
 }

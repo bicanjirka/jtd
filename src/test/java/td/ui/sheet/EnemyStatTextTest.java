@@ -182,7 +182,7 @@ class EnemyStatTextTest {
     void abilitiesOfOneNameShareAnIconThatSaysWhatEachDoes() {
         EnemyDefinition definition = EnemyFixtures.simpleDefinition("twice").withAbilities(List.of(guardAfter(10), guardAfter(50)));
 
-        List<SheetIcon> icons = icons(EnemyStatText.preview(EnemyFixtures.liveMob(this.world, definition).inspect(), WORDING), "Traits");
+        List<SheetIcon> icons = icons(EnemyStatText.live(EnemyFixtures.liveMob(this.world, definition).inspect(), WORDING), "Traits");
 
         assertThat(icons).hasSize(1);
         assertThat(icons.getFirst().tooltip().lines()).filteredOn(SheetLine.Sentence.class::isInstance).hasSize(2);
@@ -332,7 +332,9 @@ class EnemyStatTextTest {
     void aLevelEndingEnemyCostsAllLives() {
         InfoSheet sheet = this.hoverSheet(EnemyFixtures.simpleDefinition("final").withLeakCost(LeakCost.LEVEL));
 
-        assertThat(healthBar(sheet).tallies()).extracting(SheetLine.Tally::value).last().isEqualTo("all");
+        assertThat(sheet.lines()).filteredOn(SheetLine.KeyFigures.class::isInstance).singleElement()
+                .satisfies(line -> assertThat(((SheetLine.KeyFigures) line).figures()).extracting(SheetLine.KeyFigure::value)
+                        .last().isEqualTo("all"));
     }
 
     /** Each line's kind, and a row's label: what the player finds where. */

@@ -2,7 +2,7 @@ package td.ui.sheet;
 
 import td.ui.control.PaintedIcon;
 import td.ui.paint.Hud;
-import td.ui.sheet.InfoSheetDocument.Block;
+import td.ui.sheet.SheetBlocks.Block;
 import td.util.ThreadConfined;
 
 import javax.swing.text.AttributeSet;
@@ -34,14 +34,20 @@ final class SheetDocumentWriter {
     private static final int THIN_FONT_SIZE = 4;
     private static final int RULE_HEIGHT = 7;
     static final int COLUMN_GAP = 24;
+    /** Between a value and its gloss where each has a column. */
+    static final int GLOSS_GAP = 4;
 
     private final StyledDocument doc;
     private final int from;
     private final int width;
     private final FontMetrics metrics;
-    private final List<int[]> pairedParagraphs = new ArrayList<>();
+    private final List<StoppedParagraph> stopped = new ArrayList<>();
     private Optional<HoverRun> hover = Optional.empty();
     private int at;
+
+    /** A paragraph with tab stops of its own. */
+    private record StoppedParagraph(int start, int length, SimpleAttributeSet tabs) {
+    }
 
     /**
      * @param doc     what it writes into, from {@code from} on, where a paragraph starts
@@ -139,7 +145,13 @@ final class SheetDocumentWriter {
     /** Ends a line written from {@code start} whose two halves, a tab between them, stand in two columns. */
     void endColumnsLine(int start) {
         this.text("\n");
-        this.pairedParagraphs.add(new int[]{start, this.at - start});
+        this.stopped.add(new StoppedParagraph(start, this.at - start, this.columnTabs()));
+    }
+
+    /** Ends a stat row written from {@code start} whose gloss, at most {@code gloss} px wide in its run, has its own column. */
+    void endGlossedLine(int start, int gloss) {
+        this.endLine();
+        this.stopped.add(new StoppedParagraph(start, this.at - start, this.glossTabs(gloss)));
     }
 
     /** Ends the document with what was written: drops the last line's newline, then {@link #finish}es. */
@@ -160,9 +172,9 @@ final class SheetDocumentWriter {
         if (this.at > this.from) {
             this.doc.setParagraphAttributes(this.from, this.at - this.from, this.valueTabs(), false);
         }
-        SimpleAttributeSet paired = this.columnTabs();
-        for (int[] range : this.pairedParagraphs) {
-            this.doc.setParagraphAttributes(range[0], Math.max(0, Math.min(range[1], this.at - range[0])), paired, false);
+        for (StoppedParagraph line : this.stopped) {
+            this.doc.setParagraphAttributes(line.start(), Math.max(0, Math.min(line.length(), this.at - line.start())),
+                    line.tabs(), false);
         }
     }
 
@@ -171,7 +183,11 @@ final class SheetDocumentWriter {
      * back: a paragraph a removal joined to it may have left it with its own.
      */
     void mendTabsAt(int offset, Block block) {
-        SimpleAttributeSet tabs = block.paired() ? this.columnTabs() : this.valueTabs();
+        SimpleAttributeSet tabs = switch (block) {
+            case Block.Line _ -> this.valueTabs();
+            case Block.Glossed glossed -> this.glossTabs(glossed.gloss());
+            case Block.Columns _ -> this.columnTabs();
+        };
         Object now = this.doc.getParagraphElement(offset).getAttributes().getAttribute(StyleConstants.TabSet);
         if (!StyleConstants.getTabSet(tabs).equals(now)) {
             this.doc.setParagraphAttributes(offset, 0, tabs, false);
@@ -182,6 +198,16 @@ final class SheetDocumentWriter {
     private SimpleAttributeSet valueTabs() {
         SimpleAttributeSet tabs = new SimpleAttributeSet();
         StyleConstants.setTabSet(tabs, new TabSet(new TabStop[]{new TabStop(this.width, TabStop.ALIGN_RIGHT, TabStop.LEAD_NONE)}));
+        return tabs;
+    }
+
+    /** The stops of a value and of its gloss after it, which takes {@code gloss} px up to the edge. */
+    private SimpleAttributeSet glossTabs(int gloss) {
+        SimpleAttributeSet tabs = new SimpleAttributeSet();
+        float left = this.width - gloss;
+        StyleConstants.setTabSet(tabs, new TabSet(new TabStop[]{
+                new TabStop(left - GLOSS_GAP, TabStop.ALIGN_RIGHT, TabStop.LEAD_NONE),
+                new TabStop(left, TabStop.ALIGN_LEFT, TabStop.LEAD_NONE)}));
         return tabs;
     }
 

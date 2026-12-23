@@ -75,8 +75,7 @@ final class TowerInspector {
                 .withTargeting(heading.targeting())
                 .withApplies(cached.applies())
                 .withWords(cached.words())
-                .withFree(cached.free())
-                .withToBuy(heading.toBuy());
+                .withShop(new ShopTerms(cached.free(), heading.toBuy(), heading.spells()));
     }
 
     /**

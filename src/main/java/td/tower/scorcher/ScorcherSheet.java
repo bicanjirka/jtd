@@ -4,7 +4,6 @@ import td.damage.DamageUnits;
 import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
-import td.term.TermText;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
 import td.tower.SheetHeading;
@@ -24,8 +23,8 @@ final class ScorcherSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of(
             "Sets everything in front of it on fire until its oil runs out. Build it at a bend, against plated enemies.", "nearest")
-            .withToBuy(TermText.of(EffectKind.SOULFIRE), TermText.of(EffectKind.CHILL), TermText.of(EffectKind.DAZED),
-                    TermText.of(EffectKind.FREEZE), TermText.of("Scorched Earth"), TermText.of(TowerTerm.UNCHAINED));
+            .withToBuy(EffectKind.SOULFIRE, EffectKind.CHILL, EffectKind.DAZED, EffectKind.FREEZE, TowerTerm.SCORCHED_EARTH)
+            .withSpells(TowerTerm.SOUL_HUNT, TowerTerm.DRAGON_FLIGHT, TowerTerm.WHITEOUT);
 
     /** Flame, then what one stream gives an enemy; its tank has rows of its own. */
     @Override

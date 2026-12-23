@@ -20,6 +20,13 @@ public final class SpellLooks {
     private record Row(Color color, Shape mark) {
     }
 
+    /** The marks the terms of these spells are drawn with too, in {@link TowerTermPictograms}. */
+    static final String SOUL_HUNT = "M5 21V10A7 7.4 0 0 1 18.4 7L12.4 10.8L13.4 12.6L19 9.2V11.8L14.4 14.6L15.4 16.4L19 "
+            + "14.2V21L15.6 17L12 21L8.4 17Z";
+    static final String DRAGON_FLIGHT = "M12 11L20.6 5L19.4 15.4L16.8 13L15.2 16.6L12 14L8.8 16.6L7.2 13L4.6 15.4L3.4 5Z M10.8 "
+            + "6.4H13.2L13.6 20.4H10.4Z O12 5.6 2";
+    static final String WHITEOUT = "M12.2 10C15.8 10 17 12.8 16.6 16C16.2 19 14.4 21.4 12 21.4C9.6 21.4 7.8 19.2 7.6 16C7.4 "
+            + "12.8 8.8 10 12.2 10Z O5.6 9.6 1.9 O8.8 5.6 2 O13.4 4.3 2.1 O17.8 6.8 2";
     private static final String DOOM_SKULL = "M12 4C16.8 4 19.4 7 19.4 10.8C19.4 13.4 18 15 16 15.8V19.6H8V15.8C6 15 4.6 13.4 "
             + "4.6 10.8C4.6 7 7.2 4 12 4Z M9 9.4A2 2 0 0 0 9 13.4A2 2 0 0 0 9 9.4Z M15 9.4A2 2 0 0 0 15 13.4A2 2 0 0 0 15 9.4Z";
 
@@ -80,15 +87,9 @@ public final class SpellLooks {
                 "M8.4 4.5C9.6 10 8.4 15 4.4 19C5.2 14 5.4 9.4 8.4 4.5Z M14 3.5C15.4 10 14 16 9.4 20.5C10.6 15 10.8 9 14 3.5Z "
                         + "M19.4 4.5C20.6 10 19.4 15 15.4 19C16.2 14 16.4 9.4 19.4 4.5Z"));
         // The captives as the bar shows them: a daemon's clawed shade, a dragon's ribbed wings, a yeti's footprint.
-        rows.put(SpellLook.SOUL_HUNT, row(new Color(0xff7a4a),
-                "M5 21V10A7 7.4 0 0 1 18.4 7L12.4 10.8L13.4 12.6L19 9.2V11.8L14.4 14.6L15.4 16.4L19 "
-                        + "14.2V21L15.6 17L12 21L8.4 17Z"));
-        rows.put(SpellLook.DRAGON_FLIGHT, row(new Color(0xffb45c),
-                "M12 11L20.6 5L19.4 15.4L16.8 13L15.2 16.6L12 14L8.8 16.6L7.2 13L4.6 15.4L3.4 5Z M10.8 "
-                        + "6.4H13.2L13.6 20.4H10.4Z O12 5.6 2"));
-        rows.put(SpellLook.WHITEOUT, row(new Color(0xd6f0ff),
-                "M12.2 10C15.8 10 17 12.8 16.6 16C16.2 19 14.4 21.4 12 21.4C9.6 21.4 7.8 19.2 7.6 16C7.4 "
-                        + "12.8 8.8 10 12.2 10Z O5.6 9.6 1.9 O8.8 5.6 2 O13.4 4.3 2.1 O17.8 6.8 2"));
+        rows.put(SpellLook.SOUL_HUNT, row(new Color(0xff7a4a), SOUL_HUNT));
+        rows.put(SpellLook.DRAGON_FLIGHT, row(new Color(0xffb45c), DRAGON_FLIGHT));
+        rows.put(SpellLook.WHITEOUT, row(new Color(0xd6f0ff), WHITEOUT));
         // An eagle's hooked head; shards of ice bursting out round a hollow.
         rows.put(SpellLook.EAGLES, row(new Color(0xf6f0e2), "M5.4 20.4C5.4 13.6 7 7.4 12.5 5.3C15.5 4.1 18.2 4.8 19.6 6.8"
                 + "L16.1 8C14.8 8.3 14.3 9.2 14.3 10.4C14.3 13.6 15.8 15.8 18.4 20.4Z M19.6 6.8C21 8.3 21.1 10.7 19.7 12.4"

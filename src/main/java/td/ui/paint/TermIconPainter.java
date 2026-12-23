@@ -26,6 +26,8 @@ public final class TermIconPainter {
 
     /** The size of a face on a sheet row. */
     public static final int ROW = 24;
+    /** The size of a face with its title beside it, in a group of terms. */
+    public static final int GROUP = 18;
     /** The size of a face on a button. */
     public static final int BUTTON = 16;
     /** The size of a face inside a line of text. */

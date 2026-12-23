@@ -16,7 +16,7 @@ final class PerkPictograms {
             // Heavy Rounds
             Map.entry("sniper.heavy_rounds", "F M5.4 21.6V11.8C5.4 6.8 8.2 3.2 12 1.6C15.8 3.2 18.6 6.8 18.6 11.8V21.6Z ; X M5.4 15H18.6 M5.4 18.2H18.6"),
             // Executioner
-            Map.entry("sniper.executioner", "S M3.6 20.6L14 8.2 ; F M10.8 2.8C15.6 3 19.8 6.6 20.8 11.4L13.8 12.6L10.6 9.6Z"),
+            Map.entry("sniper.executioner", "=tower.executioner"),
             // Keen Eye
             Map.entry("sniper.keen_eye", "S M2.4 12C6 6.2 18 6.2 21.6 12C18 17.8 6 17.8 2.4 12Z ; S O12 12 3.4 ; T M12 6.4V17.6 M6.4 12H17.6"),
             // Exposing Crits
@@ -26,7 +26,7 @@ final class PerkPictograms {
             // Killing Spree
             Map.entry("sniper.killing_spree", "F O15.4 12 5.4 ; T M1.8 8.6H8 M3.4 12H8.6 M1.8 15.4H8 ; K M13.4 9.4A3 3 0 0 1 17.8 9.6"),
             // Ricochet: Always, one hop off every shot
-            Map.entry("sniper.ricochet_always", "T M2.6 20.6H21.4 ; S M3.4 4.6L10.4 18.4L16.6 8.2 ; F M19.2 4.2L14.6 6.6L18.6 10.2Z ; F O10.4 18.4 1.6"),
+            Map.entry("sniper.ricochet_always", "=tower.ricochet"),
             // Ricochet: On Crit, a crit's chain of hops
             Map.entry("sniper.ricochet_on_crit", "S M1.8 4.4L6.2 17.6L11 8.4L15.4 17.6L19.6 10.6 ; F O6.2 17.6 1.5 O11 8.4 1.5 O15.4 17.6 1.5 ; F M20.6 3.4L21.4 6.2L24 7L21.4 7.8L20.6 10.6L19.8 7.8L17.2 7L19.8 6.2Z"),
             // Headhunter
@@ -148,7 +148,7 @@ final class PerkPictograms {
             Map.entry("mortar.big_bore", "F M8 20.4H16L18 7H6Z ; F M4.4 7A7.6 2.8 0 0 1 19.6 7A7.6 2.8 0 0 1 4.4 7Z ; K M7.4 7A4.6 1.4 0 0 1 16.6 7A4.6 1.4 0 0 1 7.4 7Z ; F M5.6 20.4H18.4V22.6H5.6Z"),
             Map.entry("mortar.heavy_rack", "F M3.6 19.4V11C3.6 8.8 4.6 6.8 5.4 5.4C6.2 6.8 7.2 8.8 7.2 11V19.4Z M10.2 19.4V11C10.2 8.8 11.2 6.8 12 5.4C12.8 6.8 13.8 8.8 13.8 11V19.4Z M16.8 19.4V11C16.8 8.8 17.8 6.8 18.6 5.4C19.4 6.8 20.4 8.8 20.4 11V19.4Z ; F M2.4 19.8H21.6V22H2.4Z"),
             // Aftershock
-            Map.entry("mortar.aftershock", "F O12 17.4 2.4 ; S M5.6 17.4A6.4 6.4 0 0 1 18.4 17.4 ; T M2 17.4A10 10 0 0 1 22 17.4 ; S M1.6 21.4H22.4"),
+            Map.entry("mortar.aftershock", "=tower.aftershock"),
             // Predictive Fire
             Map.entry("mortar.predictive_fire", "S M3.2 19.6C5.4 7 14.6 5 19.4 14.8 ; S O19.4 16.4 3 ; T M19.4 11.4V13 M19.4 19.8V21.4 M14.4 16.4H16 M22.8 16.4H24"),
             // Concussion
@@ -212,7 +212,7 @@ final class PerkPictograms {
             // Possession: a soul flame passing on to the next
             Map.entry("scorcher.possession", "S M7.4 3C7.4 3 12.4 7.2 12.4 11.6A5 5 0 0 1 2.4 11.6C2.4 9.2 3.8 7.8 4.8 6.8C5.2 8.4 6 9.4 6.8 9.6C6.4 7.4 6.6 5 7.4 3Z ; F O7.4 12.6 1.8 ; T M11.6 17.4H19.6 M16.8 14.6L19.6 17.4L16.8 20.2 ; F O21 17.4 1.4"),
             // Scorched Earth: a line of ground burning on
-            Map.entry("scorcher.scorched_earth", "T M1.6 20.6H22.4 ; F M6 19.6C4.4 18.6 4 16.4 6 13.6C8 16.4 7.6 18.6 6 19.6Z M12 19.6C10 18.4 9.6 15.6 12 12C14.4 15.6 14 18.4 12 19.6Z M18 19.6C16.4 18.6 16 16.4 18 13.6C20 16.4 19.6 18.6 18 19.6Z"),
+            Map.entry("scorcher.scorched_earth", "=tower.scorched_earth"),
             // Shatter
             Map.entry("scorcher.shatter", "=tower.shatter"),
             // Unchained
@@ -242,15 +242,15 @@ final class PerkPictograms {
             // Rune of Shadow
             Map.entry("obelisk.rune_of_shadow", "S O12 12 8.6 ; F O14.6 10.4 6.4"),
             // Knell
-            Map.entry("obelisk.knell", "F M12 3.2C8.4 3.2 6.2 6.2 6.2 9.6V14L4 16.8V17.6H20V16.8L17.8 14V9.6C17.8 6.2 15.6 3.2 12 3.2Z ; F O12 19.6 2.2 ; S M12 3.2V1.8 ; S M2 6.4C2.8 4.6 3.8 3.4 5.2 2.6 M22 6.4C21.2 4.6 20.2 3.4 18.8 2.6"),
+            Map.entry("obelisk.knell", "=tower.knell"),
             // Moon Shadow
-            Map.entry("obelisk.moon_shadow", "F M14.2 2.6A9.6 9.6 0 1 0 21.4 14.6A7.6 7.6 0 1 1 14.2 2.6Z ; T M3 21.4L8.4 16"),
+            Map.entry("obelisk.moon_shadow", "=tower.moon_shadow"),
             // Yesterday
-            Map.entry("obelisk.yesterday", "S M5.2 8.2A8 8 0 1 1 4 12.6 ; F M2 4.6L7.8 4.2L6.6 9.6Z ; F O12 12 2.4"),
+            Map.entry("obelisk.yesterday", "=tower.yesterday"),
             // Deep Toll
             Map.entry("obelisk.deep_toll", "F M12 1.5C9.4 1.5 7.9 3.7 7.9 6.1V9.3L6.3 11.3V11.9H17.8V11.3L16.2 9.3V6.1C16.2 3.7 14.6 1.5 12 1.5Z ; F O12 13.3 1.6 ; F M5 17.4H19V19H5Z M3 20.4H21V22H3Z"),
             // Afterglow
-            Map.entry("beacon.afterglow", "F M12 20.4L2.8 9.4A13 13 0 0 1 21.2 9.4Z ; X M7.2 14.6A7 7 0 0 1 16.8 14.6 M4.6 11.6A10.6 10.6 0 0 1 19.4 11.6"),
+            Map.entry("beacon.afterglow", "=tower.afterglow"),
             // Searchlight
             Map.entry("beacon.searchlight", "=effect.priority"),
             // Last Light
@@ -266,7 +266,7 @@ final class PerkPictograms {
             // Glare
             Map.entry("beacon.glare", "=effect.exposed"),
             // Sanctuary
-            Map.entry("beacon.sanctuary", "S M3.4 20.4A8.6 8.6 0 0 1 20.6 20.4 ; S M2 20.4H22 ; F M12 9.6C14.2 12 14.4 14.6 12 16.8C9.6 14.6 9.8 12 12 9.6Z ; T M12 2.6V5.4 M5.2 5.4L7 7.2 M18.8 5.4L17 7.2"),
+            Map.entry("beacon.sanctuary", "=tower.sanctuary"),
             // Prism
             Map.entry("beacon.prism", "=tower.prism"),
             // Watchman

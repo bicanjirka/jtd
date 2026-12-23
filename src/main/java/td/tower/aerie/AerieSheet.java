@@ -35,8 +35,8 @@ final class AerieSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of("Catches whoever would escape first. Build it as your "
             + "safety net, against fast enemies.", "soonest out")
-            .withToBuy(TermText.of(TowerTerm.RELEASE), TermText.of(TowerTerm.RUBY), TermText.of(TowerTerm.SHADE),
-                    TermText.of(TowerTerm.SHATTER), TermText.of(TowerTerm.EAGLES), TermText.of(TowerTerm.ICE_SHOCKWAVE));
+            .withToBuy(TowerTerm.RELEASE, TowerTerm.RUBY, TowerTerm.SHADE, TowerTerm.SHATTER)
+            .withSpells(TowerTerm.EAGLES, TowerTerm.ICE_SHOCKWAVE);
     private static final Set<TowerStat> MISSILE_ROWS = Set.of(TowerStat.PROJECTILE_SPEED, TowerStat.PROJECTILE_SIZE,
             TowerStat.HUNT_RADIUS);
 

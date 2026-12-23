@@ -13,9 +13,11 @@ import td.fixtures.EventDispatchThreadExtension;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
 import td.stat.StatWording;
+import td.term.TermNumbers;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Row;
+import td.ui.render.TitledIcon;
 import td.ui.sheet.EnemyInfoText;
 import td.ui.sheet.TooltipSpot;
 import td.world.GameWorld;
@@ -91,14 +93,9 @@ class PanelEnemyTest {
         InfoSheet sheet = this.hoverSheet("knight", Rank.SOLDIER);
 
         assertThat(definition.baseHealth()).isPositive();
-        assertThat(sheet.lines()).filteredOn(SheetLine.HealthBar.class::isInstance).singleElement()
-                .satisfies(line -> {
-                    SheetLine.HealthBar bar = (SheetLine.HealthBar) line;
-                    assertThat(bar.health()).isEqualTo(definition.baseHealth());
-                    assertThat(bar.maxHealth()).isEqualTo(definition.baseHealth());
-                    assertThat(bar.tallies()).first().extracting(SheetLine.Tally::value)
-                            .isEqualTo(Integer.toString(definition.price()));
-                });
+        assertThat(sheet.lines()).filteredOn(SheetLine.KeyFigures.class::isInstance).singleElement()
+                .satisfies(line -> assertThat(((SheetLine.KeyFigures) line).figures()).extracting(SheetLine.KeyFigure::value)
+                        .startsWith(TermNumbers.whole(definition.baseHealth()), Integer.toString(definition.price())));
     }
 
     @Test
@@ -109,8 +106,8 @@ class PanelEnemyTest {
         assertThat(sheet.lines().stream().filter(Row.class::isInstance).map(Row.class::cast)
                 .filter(row -> row.label().equals(EnemyStat.MOVE_SPEED.shortName())).map(Row::value))
                 .singleElement().asString().doesNotContain("NaN");
-        assertThat(sheet.lines()).anySatisfy(line -> assertThat(line).isInstanceOfSatisfying(SheetLine.IconRow.class,
-                row -> assertThat(row.icons()).anySatisfy(icon -> {
+        assertThat(sheet.lines()).anySatisfy(line -> assertThat(line).isInstanceOfSatisfying(SheetLine.TermGroup.class,
+                group -> assertThat(group.terms()).extracting(TitledIcon::icon).anySatisfy(icon -> {
                     assertThat(icon.face().pictogram()).isEqualTo(TraitTerm.ADRENALINE.key());
                     assertThat(icon.tooltip().lines().getLast()).isInstanceOfSatisfying(SheetLine.Sentence.class,
                             sentence -> assertThat(sentence.text().plain()).contains("1.8"));

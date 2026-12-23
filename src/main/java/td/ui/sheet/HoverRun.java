@@ -15,6 +15,14 @@ sealed interface HoverRun {
     record IconRowRun(SheetLine.IconRow row, IconRowLayout layout) implements HoverRun {
     }
 
+    /** One embedded icon holding a row of key figures. */
+    record KeyFiguresRun(SheetLine.KeyFigures figures, KeyFigureLayout layout) implements HoverRun {
+    }
+
+    /** One embedded icon holding a caption and a group of terms under it. */
+    record TermGroupRun(SheetLine.TermGroup group, TermGroupLayout layout) implements HoverRun {
+    }
+
     /**
      * One embedded icon holding a magazine's face and name, which open its tooltip, and from {@code left} its slots,
      * {@code top} down, each opening its own.

@@ -39,6 +39,9 @@ public enum TowerTerm implements Term {
             + "share. A {}, or the enemy dying or hiding, breaks the aim and keeps the cost", EffectKind.FREEZE),
     PURSUIT("Pursuit", Side.BUFF, "a target that walks out of range alive and in sight is shot at a few more times, at "
             + "the normal reload, before any other target; it ends when the enemy dies or hides or the tower is stopped"),
+    RICOCHET("Ricochet", Side.BUFF, "a hit, or only a crit, hops on to another enemy close by as a weaker shot of its own"),
+    EXECUTIONER("Executioner", Side.BUFF, "a crit that leaves an enemy nearly dead kills it outright, but a Champion or a "
+            + "Boss"),
     SPLASH("Splash", Side.BUFF, "where a shot lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it"),
     HEAVY_SHELL("Heavy", Side.BUFF, "a shell that hits harder than a Normal one and flies slower"),
     NUKE_SHELL("Nuke", Side.BUFF, "two {} shells fused: a harder hit in a wider {} that leaves fallout applying {} and {}, and a flash that gives every enemy on the board {}", HEAVY_SHELL, SPLASH, EffectKind.DEAD_ZONE, EffectKind.SICKENED, EffectKind.IRRADIATED),
@@ -47,6 +50,8 @@ public enum TowerTerm implements Term {
     TAR_SHELL("Tar Shell", Side.BUFF, "a {} that leaves tar applying {} and {}, and holding {} on whatever stands in it", PAYLOAD, EffectKind.TARRED, EffectKind.POISON, EffectKind.WITHERED),
     CRYO_SHELL("Cryo", Side.BUFF, "a {} that leaves frost dealing magic damage, more to an enemy under {}, and applying {}, and {} to an enemy once it has taken enough pulses of frost", PAYLOAD, EffectKind.FREEZE, EffectKind.CHILL, EffectKind.FREEZE),
     FLARE("Flare", Side.BUFF, "a Normal shell that also leaves a flare lasting until the wave ends; every enemy that enters it gains {}", EffectKind.REVEALED),
+    AFTERSHOCK("Aftershock", Side.BUFF, "where a Normal or a {} shell lands, the ground bursts again a moment later in "
+            + "the same {}", FLARE, SPLASH),
     MAGAZINE("Magazine", Side.BUFF, "the shells it holds, front first: each firing loads the front ones, and new ones "
             + "drawn by lot join behind; a kind's share is how many of the shots it is over a long run"),
     BARRAGE("Barrage", Side.BUFF, "the front shells loaded together and fired one after another at one target"),
@@ -89,6 +94,8 @@ public enum TowerTerm implements Term {
     RADIANCE("Radiance", Side.BUFF, "the Beacon's currency: every " + LightfallMechanic.HITS_PER_UNIT + " hits that "
             + "land from the towers in its own light earn one, damage that ticks none; a tower lit only by the light it "
             + "threw earns it nothing"),
+    AFTERGLOW("Afterglow", Side.BUFF, "an enemy that leaves the {} keeps its {} longer", LIGHT, EffectKind.REVEALED),
+    SANCTUARY("Sanctuary", Side.BUFF, "no {} tower takes any of the jam or the blinding enemies put on it", LIT),
     SPOTLIGHT("Spotlight", Side.BUFF, "the lantern's beam holds one enemy in the light until it dies or leaves, then "
             + "picks again; the held enemy has {}, so every tower that picks one target turns to it",
             EffectKind.PRIORITY),
@@ -102,6 +109,8 @@ public enum TowerTerm implements Term {
     DRAGONS_BREATH("Dragon's Breath", Side.BUFF, "a captive dragon's fire for a fuel: a weak stream that almost never stops"),
     YETIS_BREATH("Yeti's Breath", Side.BUFF, "a captive yeti's breath for a fuel: it feeds no pool, but pulses cold, "
             + "magic damage and {}; feeding no fire, its stream gives no hidden enemy away", EffectKind.CHILL),
+    SCORCHED_EARTH("Scorched Earth", Side.BUFF, "the ground a breath lay on stays alight for a while and feeds {}",
+            EffectKind.BURN),
     TORMENT("Torment", Side.BUFF, "each second of the stream, an enemy whose {} holds enough fuel gets {}",
             EffectKind.SOULFIRE, EffectKind.DAZED),
     TERROR("Terror", Side.BUFF, "each second of the stream, an enemy whose {} holds enough fuel gets {}; its armor and "
@@ -126,6 +135,11 @@ public enum TowerTerm implements Term {
     SUNDIAL("Sundial", Side.BUFF, "the stone's shadow, turning around it all the time, past the field; every enemy it "
             + "passes, hidden ones too, takes a hit it cannot dodge, and one stack of {} a turn from every stone together",
             EffectKind.TOLL),
+    MOON_SHADOW("Moon Shadow", Side.BUFF, "a second shadow turns opposite the {} and hits as it does, with far more {} "
+            + "for an enemy under {}", SUNDIAL, EffectKind.TOLL, EffectKind.REVEALED),
+    KNELL("Knell", Side.BUFF, "every few seconds the stone rings, and its rune strikes every enemy in the field"),
+    YESTERDAY("Yesterday", Side.BUFF, "every few turns the {} runs backward: each enemy its shadow passes, but a Boss, is "
+            + "put back along its lane, farther the more {} it carries", SUNDIAL, EffectKind.TOLL),
     MENHIR("Menhir", Side.BUFF, "an Obelisk's spell: a stone dropped on a path cell that no enemy walks into while it "
             + "stands; the crowd waiting behind it gains {}, and a Boss waiting there soon breaks it", EffectKind.TOLL),
     TITHE("Tithe", Side.BUFF, "the Obelisk's currency: every " + MenhirMechanic.TOLLS_PER_UNIT + " {} the enemies in its "
