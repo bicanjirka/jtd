@@ -293,7 +293,7 @@ final class BurstEffectFrameBuilder {
     }
 
     /**
-     * A spark or soul flying home: from over the enemy that set it free, rising onto the crown of its tower, its short tail
+     * A spark or soul flying home: from over where it was set free, rising onto the crown of its tower, its short tail
      * behind it.
      */
     private void wisp(Tower tower, BurstTower burst, int tier, Wisp wisp) {

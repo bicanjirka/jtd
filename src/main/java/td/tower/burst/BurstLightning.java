@@ -8,7 +8,6 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
 import td.path.Vec2;
-import td.tower.AbilityBars;
 import td.tower.Arrivals;
 import td.tower.MomentMemory;
 import td.tower.ShotArming;
@@ -53,18 +52,16 @@ final class BurstLightning {
     private final EnemyRegistry enemies;
     private final ShotArming arming;
     private final TowerHits hits;
-    private final AbilityBars abilityBars;
     private final BurstPassive passive;
     private Strikes strikes = new Strikes();
 
     BurstLightning(TowerSite site, TurnClock clock, EnemyRegistry enemies, ShotArming arming, TowerHits hits,
-                   AbilityBars abilityBars, BurstPassive passive) {
+                   BurstPassive passive) {
         this.site = site;
         this.clock = clock;
         this.enemies = enemies;
         this.arming = arming;
         this.hits = hits;
-        this.abilityBars = abilityBars;
         this.passive = passive;
     }
 
@@ -116,7 +113,7 @@ final class BurstLightning {
 
     /**
      * One jump of an Arc lands as magic, unable to crit unless the Arc can, and leaves the passive's stack, which goes
-     * off at once on an enemy badly hurt; then the Arc jumps on.
+     * off at once on an enemy badly hurt, and a crit that charges flies home as a spirit; then the Arc jumps on.
      */
     private void landHop(PendingHop pending, BurstSpec spec) {
         Hop hop = pending.hop();
@@ -136,8 +133,8 @@ final class BurstLightning {
         run.spend(target);
         if (!hit.dodged()) {
             this.arming.report(target, HitKind.ARC, target.isDead());
-            if (hit.critical()) {
-                this.abilityBars.earn(arc.critRefund());
+            if (hit.critical() && arc.critsSendHome()) {
+                this.passive.sendHome(at, spec, hit.credited());
             }
             this.passive.tag(target, hit, spec);
             this.passive.struck(List.of(target), at, spec);

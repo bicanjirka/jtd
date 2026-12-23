@@ -34,6 +34,7 @@ public final class SoulbrandMechanic implements BurstMechanic {
     public TermText describe() {
         return TermText.of("passive ").plus(TowerTerm.SOULBRAND).plus(": every enemy its stones damage carries a stack; "
                 + "when it dies it bursts for " + TermNumbers.whole(this.burstPoints) + " magic damage per stack within "
-                + TermNumbers.cells(BURST_CELLS) + "; ").plus(ChargeRate.describe("soul", TowerTerm.SOUL));
+                + TermNumbers.cells(BURST_CELLS) + "; ").plus(ChargeRate.describe("bursts", TowerTerm.SOUL))
+                .plus("; the enemy that died counts as one more enemy its burst hit, at full damage");
     }
 }

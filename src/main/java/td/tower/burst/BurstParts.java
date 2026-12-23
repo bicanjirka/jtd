@@ -23,7 +23,7 @@ record BurstParts(BurstPassive passive, BurstLightning lightning, BurstBlasts bl
         TowerStatuses statuses = parts.statuses();
         AbilityBars bars = parts.abilityBars();
         BurstPassive passive = new BurstPassive(parts.site(), parts.clock(), enemies, parts.published(), hits, bars);
-        BurstLightning lightning = new BurstLightning(parts.site(), parts.clock(), enemies, arming, hits, bars, passive);
+        BurstLightning lightning = new BurstLightning(parts.site(), parts.clock(), enemies, arming, hits, passive);
         BurstBlasts blasts = new BurstBlasts(parts.site(), parts.clock(), enemies, arming, statuses, hits, passive,
                 lightning);
         BurstHexes hexes = new BurstHexes(parts.site(), parts.clock(), enemies, parts.published(), hits, spec);

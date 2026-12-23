@@ -145,10 +145,10 @@ public enum TowerTerm implements Term {
     SHATTER("Shatter", Side.BUFF, "as a {} the tower landed ends, the ice bursts on the enemies around it",
             EffectKind.FREEZE),
     ARC("Arc", Side.BUFF, "lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic"),
-    SPARK("Spark", Side.BUFF, "the Stormcaller's currency, earned by the damage its stones and their discharges deal; all of it "
-            + "goes into each of its abilities at once"),
-    SOUL("Soul", Side.BUFF, "the Hexer's currency, earned by the damage its stones and their bursts deal; all of it goes into "
-            + "each of its abilities at once"),
+    SPARK("Spark", Side.BUFF, "the Stormcaller's currency, earned by the damage its sparks carry home from its stones and their "
+            + "discharges; all of it goes into each of its abilities at once"),
+    SOUL("Soul", Side.BUFF, "the Hexer's currency, earned by the damage its souls carry home from its stones and their "
+            + "bursts; all of it goes into each of its abilities at once"),
     HEX("Hex", Side.BUFF, "a curse a Hexer casts with its {}; each kind does its own thing", SOUL),
     STATIC("Static", Side.BUFF, "a stack on every enemy its stones or their lightning damage, one per Stormcaller; badly hurt, "
             + "the enemy discharges into itself for each stack, then at every hit of that Stormcaller's; the "

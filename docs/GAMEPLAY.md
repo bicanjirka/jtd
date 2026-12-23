@@ -194,8 +194,9 @@ once (the Sniper's hits as Patience, the Burst's damage as Sparks or Souls, the 
 freezes and its Alarm); a spell casts once its bar holds its cost and it has a target, beside the tower's own attack,
 which only a spell that takes aim holds silent meanwhile. A bar starts every wave with one unit (a Burst's full, with
 Full Bars), but the Aerie's: that one is kept from wave to wave and in a save, and a switch of its stone empties it. A
-spell's own hits charge no bar, but for two of the Burst's: a crit of an Arc gives charge back, and the Static a Storm
-Cloud's bolts leave earns Sparks when it discharges. A spell already cast goes on while its tower is frozen.
+spell's own hits charge no bar, but for two of the Burst's: with Feedback a crit of an Arc earns Sparks, and the Static
+an Arc's jumps and a Storm Cloud's bolts leave earns Sparks when it discharges. A spell already cast goes on while its
+tower is frozen.
 A spell the player casts (Long Shot, Storm Cloud, Effigy, Soul Hunt, Dragon's Flight, Whiteout, Eagles, Ice Shockwave,
 Lightfall, Air Strike, Menhir) holds one charge: its bar fills no further than its cost, kept or not, and the tower never casts it by itself. A
 Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has
@@ -553,8 +554,8 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Radiance | Buff | The Beacon's currency: every 20 hits that land from the towers in its own light earn one, damage that ticks none; a tower lit only by the light it threw earns it nothing. |
 | Shatter | Buff | As a Freeze the tower landed ends, the ice bursts on the enemies around it. |
 | Arc | Buff | Lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic. |
-| Spark | Buff | The Stormcaller's currency: its stones earn it by the damage they deal, its passive by the damage its discharges deal, as their spark lands at the tower; all of it goes into each of its abilities at once. |
-| Soul | Buff | The Hexer's currency: its stones earn it by the damage they deal, its passive by the damage its bursts deal, as their soul lands at the tower; all of it goes into each of its abilities at once. |
+| Spark | Buff | The Stormcaller's currency: a spark flies home with the damage each stone dealt, another with what the discharges dealt and, with Feedback, one with each crit of an Arc; it is earned as the spark lands at the tower, and all of it goes into each of its abilities at once. |
+| Soul | Buff | The Hexer's currency: a soul flies home with the damage each stone dealt, and another with what each burst dealt, the dead enemy counted as one more it hit; it is earned as the soul lands at the tower, and all of it goes into each of its abilities at once. |
 | Hex | Buff | A curse a Hexer casts with its Soul; each kind does its own thing. |
 | Static | Buff | Every enemy its stones or their lightning damage carries a stack, one per Stormcaller unless a node lets each hit add more; badly hurt, the enemy discharges into itself for each stack, and every hit after that discharges at once; what it deals flies home to each Stormcaller that tagged it as Spark. |
 | Soulbrand | Buff | Every enemy its stones damage carries a stack, one per Hexer unless a node lets each hit add more; when it dies it bursts for each stack, and what the burst deals flies home to each Hexer that tagged it as Soul. |

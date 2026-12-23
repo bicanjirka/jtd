@@ -31,6 +31,7 @@ import td.tower.burst.BlightCloudMechanic;
 import td.tower.burst.BlightHex;
 import td.tower.burst.BurstMechanic;
 import td.tower.burst.BurstTower;
+import td.tower.burst.ChargeRate;
 import td.tower.burst.ChargedStonesMechanic;
 import td.tower.burst.ChokingHexesMechanic;
 import td.tower.burst.ContagionMechanic;
@@ -39,6 +40,7 @@ import td.tower.burst.DoomBite;
 import td.tower.burst.DoomHex;
 import td.tower.burst.EffigyHold;
 import td.tower.burst.EffigyMechanic;
+import td.tower.burst.FeedbackMechanic;
 import td.tower.burst.FullBarsMechanic;
 import td.tower.burst.HexMechanic;
 import td.tower.burst.HexSpec;
@@ -97,6 +99,7 @@ class BurstTowerTest {
     private static final UpgradeNode STORMCALLER = UpgradeNode.of("test.stormcaller", "Stormcaller", 1).inTier(1);
     private static final UpgradeNode HEXER = UpgradeNode.of("test.hexer", "Hexer", 1).inTier(1);
     private static final UpgradeNode ARC = UpgradeNode.of("test.arc", "Arc", 1).after(STORMCALLER).inTier(1);
+    private static final UpgradeNode FEEDBACK = UpgradeNode.of("test.feedback", "Feedback", 1).after(ARC).inTier(3);
     private static final UpgradeNode HEX_OF_DOOM = UpgradeNode.of("test.hex_of_doom", "Hex of Doom", 1).after(HEXER)
             .inTier(1);
     private static final UpgradeNode HEX_OF_BLIGHT = UpgradeNode.of("test.hex_of_blight", "Hex of Blight", 1)
@@ -142,13 +145,14 @@ class BurstTowerTest {
     private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open(), UpgradeTier.gated(60).withMechanics(),
             UpgradeTier.gated(120), UpgradeTier.gated(200), UpgradeTier.gated(500));
     /** Every node a test may name, each with the nodes before it. */
-    private static final UpgradeTree NODES = UpgradeTree.of(TIERS, List.of(STORMCALLER, HEXER, ARC, HEX_OF_DOOM,
+    private static final UpgradeTree NODES = UpgradeTree.of(TIERS, List.of(STORMCALLER, HEXER, ARC, FEEDBACK, HEX_OF_DOOM,
             HEX_OF_BLIGHT, RECKONING, SOUL_HARVEST, BLIGHT_CLOUD, CONTAGION, WILD_ARC, HEX_OF_BACKLASH, CHOKING_HEXES, TWIN_HEX, SHOCKWAVE,
             THUNDERSTRIKE, FULL_BARS, CHARGED_STONES, STORM_CLOUD, EFFIGY), List.of());
     private static final MechanicCatalogue<BurstMechanic> MECHANICS = MechanicCatalogue.of(
             entry(STORMCALLER.id(), () -> new StaticMechanic(DISCHARGE_POINTS)),
             entry(HEXER.id(), () -> new SoulbrandMechanic(BURST_POINTS)),
             entry(ARC.id(), ArcMechanic::new),
+            entry(FEEDBACK.id(), FeedbackMechanic::new),
             entry(HEX_OF_DOOM.id(), () -> new HexMechanic(new DoomHex(), 2)),
             entry(HEX_OF_BLIGHT.id(), () -> new HexMechanic(new BlightHex(), 2)),
             entry(RECKONING.id(), () -> new ReckoningMechanic(DOOM_SHARE)),
@@ -297,6 +301,13 @@ class BurstTowerTest {
         return tower.abilities().getFirst().bar().fill().inUnits();
     }
 
+    /** The points the tower was credited for {@code enemy}'s hits, each at {@code share} of what was dealt. */
+    private static float credited(FakeEnemyMob enemy, float share) {
+        return (float) enemy.hits().stream()
+                .mapToDouble(hit -> DamageUnits.inPoints(Math.round(hit.amount() * share)))
+                .sum();
+    }
+
     private static List<Damage> magicHits(FakeEnemyMob enemy) {
         return enemy.hits().stream().filter(hit -> hit.type() == DamageType.MAGIC).toList();
     }
@@ -416,6 +427,7 @@ class BurstTowerTest {
                 .takingShareOfEveryHit(share);
         this.enemies(hurt);
 
+        float before = barFill(tower);
         this.landFirstStone(tower);
         int dischargesDealt = magicHits(hurt).size();
         float whenDealt = barFill(tower);
@@ -423,8 +435,8 @@ class BurstTowerTest {
         float whenHome = barFill(tower);
 
         assertThat(dischargesDealt).isEqualTo(1);
-        assertThat(whenHome - whenDealt)
-                .isCloseTo(DISCHARGE_POINTS * share / DAMAGE_PER_UNIT, within(1e-4f));
+        assertThat(whenDealt).isEqualTo(before);
+        assertThat(whenHome - before).isCloseTo(credited(hurt, share) / DAMAGE_PER_UNIT, within(1e-4f));
     }
 
     @Test
@@ -436,6 +448,7 @@ class BurstTowerTest {
         FakeEnemyMob close = ghostBeside(victim, SoulbrandMechanic.BURST_CELLS / 2).takingShareOfEveryHit(share);
         this.enemies(victim, close);
 
+        float before = barFill(tower);
         this.landFirstStone(tower);
         this.run(tower, 1);
         int burstsDealt = magicHits(close).size();
@@ -444,8 +457,25 @@ class BurstTowerTest {
         float whenHome = barFill(tower);
 
         assertThat(burstsDealt).isEqualTo(1);
-        assertThat(whenHome - whenDealt)
-                .isCloseTo(BURST_POINTS * share / DAMAGE_PER_UNIT, within(1e-4f));
+        assertThat(whenDealt).isEqualTo(before);
+        // The victim counts twice: the stone that killed it, and its own place in the burst, which no share cuts.
+        float carried = credited(victim, 1f) + credited(close, share) + BURST_POINTS;
+        assertThat(whenHome - before).isCloseTo(carried / DAMAGE_PER_UNIT, within(1e-4f));
+    }
+
+    @Test
+    void aSoulbrandedEnemyThatDiesAloneStillSendsItsSoulHome() {
+        ComposedTower<BurstTower> tower = this.tower("Hex of Doom", "Soul Harvest");
+        FakeEnemyMob victim = near(tower, 1, 0);
+        victim.dieOnAnyHit();
+        this.enemies(victim);
+
+        float before = barFill(tower);
+        this.landFirstStone(tower);
+        this.runUntil(tower, () -> tower.kind().scene().wispsInFlight().isEmpty());
+
+        float carried = credited(victim, 1f) + BURST_POINTS;
+        assertThat(barFill(tower) - before).isCloseTo(carried / DAMAGE_PER_UNIT, within(1e-4f));
     }
 
     @Test
@@ -461,6 +491,43 @@ class BurstTowerTest {
 
         assertThat(magicHits(target)).hasSize(1).isEqualTo(magicHits(next));
         assertThat(tooFar.hits()).isEmpty();
+    }
+
+    @Test
+    void withFeedbackOnlyACriticalArcJumpSendsWhatItDealtHome() {
+        ComposedTower<BurstTower> tower = this.tower("Feedback");
+        FakeEnemyMob target = near(tower, 1, 0);
+        FakeEnemyMob next = ghostBeside(target, (BurstTower.EDGE_CELLS + ArcSpec.REACH_CELLS) / 2);
+        next.landEveryHitCritical();
+        this.enemies(target, next);
+
+        this.run(tower, 1);
+        float before = barFill(tower);
+        this.runUntil(tower, () -> !magicHits(next).isEmpty());
+        this.enemies();
+        this.runUntil(tower, () -> tower.kind().scene().wispsInFlight().isEmpty());
+
+        float stone = DamageUnits.inPoints(target.hits().getFirst().amount());
+        assertThat(barFill(tower) - before)
+                .isCloseTo((stone + credited(next, 1f)) / ChargeRate.DAMAGE_PER_UNIT, within(1e-4f));
+    }
+
+    @Test
+    void withoutFeedbackACriticalArcJumpChargesNothing() {
+        ComposedTower<BurstTower> tower = this.tower("Arc");
+        FakeEnemyMob target = near(tower, 1, 0);
+        FakeEnemyMob next = ghostBeside(target, (BurstTower.EDGE_CELLS + ArcSpec.REACH_CELLS) / 2);
+        next.landEveryHitCritical();
+        this.enemies(target, next);
+
+        this.run(tower, 1);
+        float before = barFill(tower);
+        this.runUntil(tower, () -> !magicHits(next).isEmpty());
+        this.enemies();
+        this.runUntil(tower, () -> tower.kind().scene().wispsInFlight().isEmpty());
+
+        float stone = DamageUnits.inPoints(target.hits().getFirst().amount());
+        assertThat(barFill(tower) - before).isCloseTo(stone / ChargeRate.DAMAGE_PER_UNIT, within(1e-4f));
     }
 
     @Test
@@ -1027,7 +1094,7 @@ class BurstTowerTest {
         FakeEnemyMob next = FakeEnemyMob.at(x + (CLOUD_RADIUS_CELLS + ArcSpec.REACH_CELLS) / 2 * S, followed.getY());
         this.enemies(followed, next);
 
-        this.run(tower, Math.round(CLOUD_PACE_SECONDS * TickRate.TICKS_PER_SECOND));
+        this.runUntil(tower, () -> !magicHits(next).isEmpty());
 
         assertThat(magicHits(followed).subList(before, magicHits(followed).size()))
                 .containsSequence(CLOUD_BOLT, DISCHARGE);

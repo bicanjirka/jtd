@@ -25,8 +25,8 @@ import java.util.List;
 
 /**
  * A Burst's stones, thrown and landed: a hit on everyone within its edge, the core in full, whose damage tags for the
- * passive, sets off the stacks it reaches under Static's line and earns the currency; a charged stone's Arc starts
- * there, and the blast is drawn a moment. The stones in flight and the blasts drawn are fight state, which
+ * passive, sets off the stacks it reaches under Static's line and flies home to charge the bars; a charged stone's Arc
+ * starts there, and the blast is drawn a moment. The stones in flight and the blasts drawn are fight state, which
  * {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -86,7 +86,7 @@ final class BurstBlasts {
     /**
      * {@code stone} lands with the stats it was thrown with: everything within its edge takes a hit, the core at full
      * damage; what it damaged carries the passive's stack, what it struck badly hurt discharges at once, and what it dealt
-     * earns the currency. A charged stone starts its Arc from there.
+     * flies home as a spirit. A charged stone starts its Arc from there.
      */
     private void land(Stone stone, BurstSpec spec) {
         TowerStats stats = stone.stats();
@@ -115,7 +115,7 @@ final class BurstBlasts {
             struck.add(enemy);
         }
         this.hits.noteBlast(credited, hurt);
-        this.passive.earnFor(credited, spec);
+        this.passive.sendHome(at, spec, credited);
         this.passive.struck(struck, at, spec);
         this.blasts.add(new Blast(at, core, edge, this.clock.now()));
         if (stone.charged()) {

@@ -1,8 +1,10 @@
 # `td.tower.burst`
 
 - A stone, an Arc jump and a Storm Cloud's bolt tag for the passive; what any other cast deals tags nothing.
-- The currency is earned only through `abilityBars.earn`, from the stones' credited damage and what the passive dealt,
-  as the spark or soul that carries it lands, and with Full Bars a whole bar as a wave ends. A cast goes through `CastActions`, never a tower method a mechanic calls itself.
+- Damage earns currency only as the spark or soul carrying it lands (`BurstPassive.sendHome`): the stones' credited
+  damage, what the passive dealt and, with Feedback, an Arc's crit. A Soulbrand soul also carries the dead enemy's share,
+  never dealt, so it charges and is credited nowhere. With Full Bars a wave's end gives a whole bar.
+- A cast goes through `CastActions`, never a tower method a mechanic calls itself.
 - A spell is an ability whose currency is Sparks or Souls (`SpellMarkMechanic.isSpell`), never a list of names. A stone is never
   a spell.
 - A spell's damage (an Arc's jump, a cast's bolt, a hex's poison) is a flat number of points its mechanic holds, never
