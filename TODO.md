@@ -645,6 +645,29 @@ Sound was built whole first, by the owner's word, and nothing of it was tuned. T
   Then measure what a scene costs in time and bytes on a full board, a block's time under load, the delay of the
   buffer, the decoding and the memory; set limits from what is measured, and tune only what breaks one.
 
+### The audio line stays open while nothing sounds
+
+From the first level on the sound thread mixes a block and writes it to the line until the program ends: in the menu,
+muted, and with another window in front, where it writes silence. The work is small. Not known: whether an open,
+playing line keeps Windows from putting an idle machine to sleep, as a running audio stream usually does.
+
+- **Where:** `SoundThread.run`, `RetryingOutput` (`td.sound.play`).
+- **Approach:** first look: leave the game muted in the menu and read `powercfg /requests` from an administrator's
+  shell. If the line is listed: once nothing has been heard for a while, close the line and write to the output
+  that is there for a machine without one; open it again as sound is wanted. The desk and the music's clock run on.
+  Opening takes a part of a second, so the first sound after a long silence would come late: weigh that.
+
+### Decoded sound is never released
+
+Every sound a run has asked for stays decoded in memory, the menu included: all that ships today comes to 91 MB, 67 MB
+of it one level's music and weather. Each further level with its own music adds about as much, so the third passes
+the 200 MB at which the plan asks the question again.
+
+- **Where:** `SampleLoader`, `SoundBank`, `SampleSource` (`td.sound.play`, `td.sound.mix`).
+- **Approach:** watch "MB in all" in the loader's log as levels get their sound. Past the mark: the source drops the
+  music and weather of the place that is left as another loads, and forgets that they were asked for, so they load
+  again on return.
+
 ### A Static discharge and a Soulbrand burst are not heard as such
 
 Heard is only the stone, jump or bolt before them: a spirit flies home from every stone, so nothing the game keeps
