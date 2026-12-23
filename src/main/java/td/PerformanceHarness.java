@@ -43,7 +43,7 @@ import java.util.stream.Collectors;
  * the event dispatch thread, as the live board would, to time the paint. Each measured pass plays the same seeded game,
  * so its passes differ only by what else the machine does: a figure is judged by the median of the passes' p99, printed
  * with their spread. A tool run on demand, not a test. A frame build is timed as the whole {@link RenderPulse} it is part
- * of, the sound scene with it.
+ * of, the sound scene with it; of a frame in play the scene is then built once more, for rows of its own.
  * <p>
  * Every few ticks, about as often as the live game's render pulse comes at super-fast speed, it times a pulse of the side
  * panels on the event dispatch thread and the paint of them ({@link PanelPulseTimer}), with a tower of each type and
@@ -102,9 +102,13 @@ public final class PerformanceHarness {
     private static final int PULSE_EVERY = 6;
     // Each selection stays for several painted frames, and a play comes to every tower type and the enemy.
     private static final int TICKS_PER_SELECTION = 10 * PAINT_EVERY;
+    private static final List<OptionalDouble> NO_LIMITS = List.of(OptionalDouble.empty(), OptionalDouble.empty());
     private static final double SECONDS_PER_HELD_FRAME = 1.0 / 60;
     // Every held frame is painted, for a turn shows each thing once; but a turn as long as a play is no turn.
     private static final int HELD_FRAMES_PER_PASS = HarnessSpan.TICKS_PER_PLAY / PAINT_EVERY;
+    // What a pulse is told of the game it shows.
+    private static final int GAME = 0;
+    private static final double NORMAL_SPEED = 1;
     private static final int EXIT_OVER_BUDGET = 1;
     private static final int EXIT_MACHINE_SLOW = 2;
 
@@ -201,6 +205,7 @@ public final class PerformanceHarness {
             measured.ticks.add(System.nanoTime() - start);
             standstill.advance(clock);
             RenderFrame frame = this.build(pulse, time, clock, measured.played);
+            this.buildSceneAgain(pulse, frame, time, measured);
             if (another) {
                 this.panels.select(selected, frame);
             }
@@ -238,10 +243,19 @@ public final class PerformanceHarness {
     private RenderFrame build(RenderPulse<RenderFrame> pulse, int time, double clock, FrameSamples into) {
         long bytesBefore = this.threads.getCurrentThreadAllocatedBytes();
         long start = System.nanoTime();
-        RenderFrame frame = pulse.run(0, time, 0.5, clock, 1).frame();
+        RenderFrame frame = pulse.run(GAME, time, 0.5, clock, NORMAL_SPEED).frame();
         into.builds.add(System.nanoTime() - start);
         into.bytes.add(this.threads.getCurrentThreadAllocatedBytes() - bytesBefore);
         return frame;
+    }
+
+    /** Times the sound scene of {@code frame} apart from the pulse that built both, which it leaves as it was. */
+    private void buildSceneAgain(RenderPulse<RenderFrame> pulse, RenderFrame frame, int time, Measured into) {
+        long bytesBefore = this.threads.getCurrentThreadAllocatedBytes();
+        long start = System.nanoTime();
+        pulse.sceneOf(frame, GAME, time, NORMAL_SPEED);
+        into.scenes.add(System.nanoTime() - start);
+        into.sceneBytes.add(this.threads.getCurrentThreadAllocatedBytes() - bytesBefore);
     }
 
     /** Paints {@code frame}, built at {@code tick} of a play that follows {@code playsBefore} others. */
@@ -297,6 +311,8 @@ public final class PerformanceHarness {
         this.row("Tick", HarnessFigure.Kind.CODE, this.measured.ticks, List.of(OptionalDouble.empty(), OptionalDouble.of(TICK_P99_BUDGET_MILLIS)),
                 base).ifPresent(figures::addAll);
         figures.addAll(this.rows(List.of("Frame build", "Frame alloc", "Paint (1x)", "Paint (2x)"), this.measured.played, base));
+        this.row("Sound scene", HarnessFigure.Kind.CODE, this.measured.scenes, NO_LIMITS, base).ifPresent(figures::addAll);
+        this.row("Scene alloc", HarnessFigure.Kind.MEMORY, this.measured.sceneBytes, NO_LIMITS, base).ifPresent(figures::addAll);
         figures.addAll(this.rows(List.of("Held build", "Held alloc", "Held (1x)", "Held (2x)"), this.measured.held, base));
         this.row("Panel pulse", HarnessFigure.Kind.CODE, this.measured.panelRefreshes,
                 List.of(OptionalDouble.empty(), OptionalDouble.of(PANEL_REFRESH_P99_BUDGET_MILLIS)), base).ifPresent(figures::addAll);
@@ -374,7 +390,8 @@ public final class PerformanceHarness {
         List<String> notes = new ArrayList<>();
         figure.limit().ifPresent(limit -> notes.add(String.format(Locale.ROOT, "%.0f %% of %.0f", PERCENT * figure.ofLimit(), limit)));
         base.ifPresent(earlier -> earlier.timesOf(figure)
-                .ifPresent(times -> notes.add(String.format(Locale.ROOT, "%+.0f %% on the base", PERCENT * (times - 1)))));
+                .ifPresentOrElse(times -> notes.add(String.format(Locale.ROOT, "%+.0f %% on the base", PERCENT * (times - 1))),
+                        () -> notes.add("the base has no such figure")));
         return notes.isEmpty() ? "" : " (" + String.join(", ", notes) + ")";
     }
 
@@ -473,6 +490,9 @@ public final class PerformanceHarness {
 
         private final PassSamples ticks = PassSamples.byPass();
         private final FrameSamples played = new FrameSamples();
+        /** The sound scenes of the played frames, each built once more. */
+        private final PassSamples scenes = PassSamples.byPass();
+        private final PassSamples sceneBytes = PassSamples.byPass();
         /** The frames of the game held still by a boss's turn. */
         private final FrameSamples held = new FrameSamples();
         // A pass holds too few of their slowest pulses for its own p99 to stand still from run to run.
@@ -505,6 +525,8 @@ public final class PerformanceHarness {
 
         private void endPass() {
             this.ticks.endPass();
+            this.scenes.endPass();
+            this.sceneBytes.endPass();
             this.panelRefreshes.endPass();
             this.panelPaints.endPass();
             this.played.endPass();

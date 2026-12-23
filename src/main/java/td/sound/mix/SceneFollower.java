@@ -81,7 +81,7 @@ final class SceneFollower {
         for (int i = 0; i < scene.soundings().size(); i++) {
             Sounding sounding = scene.soundings().get(i);
             if (sounding.cue().kind() == CueKind.ONCE
-                    && (this.gameHeard ? this.isNew(sounding) : this.rules.ruleOf(sounding.cue()).neverRestored())) {
+                    && (this.gameHeard ? this.isNew(sounding, i) : this.rules.ruleOf(sounding.cue()).neverRestored())) {
                 starts.add(sounding);
             }
         }
@@ -107,10 +107,14 @@ final class SceneFollower {
         }
     }
 
-    /** Whether the last scene lacks it, or has it with a lower number. */
-    private boolean isNew(Sounding sounding) {
-        for (int i = 0; i < this.last.soundings().size(); i++) {
-            Sounding held = this.last.soundings().get(i);
+    /**
+     * Whether the last scene lacks it, or has it with a lower number. Scenes keep their order, so it is looked for from
+     * {@code place} on, where the new scene has it, and round to there again.
+     */
+    private boolean isNew(Sounding sounding, int place) {
+        List<Sounding> before = this.last.soundings();
+        for (int i = 0; i < before.size(); i++) {
+            Sounding held = before.get((place + i) % before.size());
             if (held.cue() == sounding.cue() && held.source().equals(sounding.source())) {
                 return isHigher(sounding.number(), held.number());
             }

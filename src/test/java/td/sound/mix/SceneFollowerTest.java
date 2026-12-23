@@ -59,6 +59,16 @@ class SceneFollowerTest {
     }
 
     @Test
+    void whatIsListedAlreadyIsKnownInWhateverPlaceItIsListedNow() {
+        Sounding third = happened(new SoundSource.Enemy(3), 1);
+        this.startsOf(scene(1));
+        this.startsOf(scene(1, happened(3), happened(ANOTHER, 1), stands(ONCE)));
+
+        assertThat(this.startsOf(scene(1, third, stands(ONCE), happened(3), happened(ANOTHER, 1)))).containsExactly(third);
+        assertThat(this.startsOf(scene(1, happened(ANOTHER, 2), happened(3)))).containsExactly(happened(ANOTHER, 2));
+    }
+
+    @Test
     void whatWasGoneStartsWhateverItsNumber() {
         this.startsOf(scene(1));
         this.startsOf(scene(1, happened(4)));

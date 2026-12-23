@@ -100,13 +100,21 @@ public final class SoundThread {
         } else {
             LOG.error("The output takes no more blocks, so sound is over for this run");
         }
+        this.logLateBlocks();
         this.output.close();
     }
 
     /** The thread's last act after anything thrown, an {@code Error} too. The log first, since the close may hang. */
     private void fail(Throwable failure) {
         LOG.error("The sound thread failed, so sound is over for this run", failure);
+        this.logLateBlocks();
         this.output.close();
+    }
+
+    private void logLateBlocks() {
+        if (this.log.lateBlocks() > 0) {
+            LOG.info("Blocks of sound that came too late in this run, each a gap one could hear: {}", this.log.lateBlocks());
+        }
     }
 
     private void makeBlock() {
@@ -139,10 +147,18 @@ public final class SoundThread {
         long playedNanos = TimeUnit.SECONDS.toNanos(played.getAsLong()) / Sample.FRAMES_PER_SECOND;
         boolean late = this.heard && before - playedNanos > this.behind + GAP_NANOS;
         if (late) {
-            this.log.tellLate();
+            this.tellLate();
         }
         this.behind = this.heard && !late ? Math.min(this.behind + DRIFT_NANOS, after - playedNanos) : after - playedNanos;
         this.heard = true;
+    }
+
+    /** Only the first is logged as it comes: a line for each would hold up the thread that is late already. */
+    private void tellLate() {
+        if (this.log.lateBlocks() == 0) {
+            LOG.warn("A block of sound came too late, a gap one could hear; how many did is logged as the sound ends");
+        }
+        this.log.tellLate();
     }
 
     /** Lowers the last blocks to nothing, and has them played out before the output is closed. */

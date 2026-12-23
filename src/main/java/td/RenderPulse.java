@@ -68,10 +68,11 @@ final class RenderPulse<F> {
     }
 
     /**
-     * Silent for the rest of a game whose scene failed: it would fail at every pulse, and the frame must not go with it.
+     * What is heard of the moment {@code frame} shows; it reads only, so whoever times it may ask again. Silent for the
+     * rest of a game whose scene failed: it would fail at every pulse, and the frame must not go with it.
      * Another game is another board, so it is tried again.
      */
-    private SoundScene sceneOf(F frame, int game, int time, double speed) {
+    SoundScene sceneOf(F frame, int game, int time, double speed) {
         if (this.failedGame.isPresent() && this.failedGame.getAsInt() == game) {
             return SoundScene.silent(game);
         }
