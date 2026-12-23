@@ -353,7 +353,8 @@ kept for what must read as hard (horns, metal, plates, glass). The bosses and th
 older hand. A rank is growth of the creature's own part, one part a rank, told without colour, with gold in one place at
 Champion only; the badge tells the rank exactly. A flier hangs just over the ground on a faint flat shadow. Of its
 affixes a body shows at most one, drawn by `AffixLooks` and seen after the creature: Iron's helm before Armored's steel
-plate before Exalted's jade; the pips tell the rest. **A crimson crest means Iron and nothing else.** The owner's pick
+plate before Exalted's jade; the pips tell the rest. **A crimson crest means Iron and nothing else**, save on two bosses, far larger than
+any Iron enemy: Talos's crest and the Citadel's plume. The owner's pick
 with its numbers and must-fix faults is `docs/features/shipped/enemy-look-polish/pick.md`; the `jtd-visual-polish-of-enemy`
 skill is how a new enemy gets there.
 

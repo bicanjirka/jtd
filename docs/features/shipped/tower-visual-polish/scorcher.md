@@ -82,8 +82,9 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
   blue face and two fangs, squatting on its fists, belted, a strap over its shoulder to the gun on its back; at Tier III a
   shaggy mane.
 - Drawn by three hands: the owner chose the style of an agent's second set, then had a third agent redraw the Dragon, the
-  Yeti and the drum in it after the first hand's designs (C9, C10). The sets set aside are the branches `scorcher-alt`
-  and `scorcher-unify`.
+  Yeti and the drum in it after the first hand's designs (C9, C10). The sets set aside, the former branches
+  `scorcher-alt` and `scorcher-unify`, are in the bundle `jtd-scorcher-drafts-2026-12-23.bundle` of the owner's
+  `jtd-backups` folder, with a picture of them beside the shipped set.
 - The drum and the captives stood still in this part; `cues` and `abilities` took the rest.
 - The Power picks' crown, slag and canister and their cues are gone; so are the dragon's head of a nozzle and the balls.
 - Speed: today's build and this one timed in turn, three pairs and one with a Tier III Dragon placed: tick, frame build

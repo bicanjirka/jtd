@@ -336,16 +336,6 @@ affix on its body.
   eyes in the hood's dark that read at 1x, no halo, the ranks told by sleeves and rag as now; seats for a helm and a
   plate. The Haunting's own body stays faceted. By `jtd-visual-polish-of-enemy`, with its review rounds.
 
-### A crimson crest on two bosses
-
-A crimson crest means Iron on every enemy. Talos wears a helm with an upright red crest and the Citadel a red plume;
-both shipped before that rule and are far larger than any Iron enemy.
-
-- **Where:** `td/ui/enemy/TalosBeing.java`, `CitadelBeing.java`; the rule in
-  `docs/features/shipped/enemy-look-polish/pick.md`.
-- **Approach:** the owner decides: the bosses are the rule's exception, written into the pick, or Talos's crest goes
-  dark bronze and the Citadel's plume its amber.
-
 ### An affix is told by its pip alone on the smallest bodies
 
 At 1x the part an affix lays on a body is not read on these, and the pip over the enemy tells it:

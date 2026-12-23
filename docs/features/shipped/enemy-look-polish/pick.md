@@ -69,6 +69,7 @@ the affix second. On the Golem:
 - **Iron:** a helm that reads as one: a dome wider than the head with a brim forward over the eyes and **a crimson
   crest**, a colour no metal has (a grey bar over a round dome read as a screw's slot). **A crimson crest means Iron and
   nothing else** (owner, 2026-12-22): no creature wears one as its rank's part or its own mark.
+  Talos's crest and the Citadel's plume are the exception (owner, 2026-12-23): both are far larger than any Iron enemy.
 - **Armored:** a steel plate with the body seen all round it, grey rather than ice blue, about 0.4 by 0.55, with its own
   dark edge, a bright and a dark tone: steel in one grey on stone or cloth is taken for the body. It lies where the
   rank's grown part does not cover it.
