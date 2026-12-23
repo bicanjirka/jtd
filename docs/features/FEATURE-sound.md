@@ -6,9 +6,11 @@
 
 ## Where we are
 
-- ❔ **Listen first:** (TO FILL: the catalogue's link). Round 1 takes (TO FILL: the number of sittings) sittings of about
-  fifteen minutes, on headphones and on the laptop's speakers. The page leads through them, starting with a busy wave under each
-  choice of music, and keeps each verdict: keep, change or drop, with a few words.
+- ❔ **Listen first:** the catalogue, a private page: <https://claude.ai/artifact/HynTrHwA1pJZKQqzZYSERy>. Round 1 takes
+  three sittings of about 14, 10 and 10 minutes, on headphones and on the laptop's speakers. The page leads through them,
+  starting with a busy wave under each choice of music, and keeps each verdict: keep, change or drop, with a few words.
+  **After the first verdict, look at the bar at the top of the page:** it says whether the answer was saved. The page's own
+  saving has only been tried against a stand-in; the store itself was tried from outside and works.
 - ❔ **Then the questions.** They are asked in the session as popups, one at a time, and this file records the answers.
   Nothing needs to be written here.
 - **Building can start before any answer.** The plan's first four phases (the game describes what can be heard, a tool

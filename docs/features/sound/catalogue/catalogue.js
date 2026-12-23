@@ -12,7 +12,7 @@ const MINUTES = {scene: 3, set: 2.5, silent: 0.5, fight: 4, idea: 1, sound: 0.5}
 const SITTING = 15;
 const MADE = {code: 'written as code', found: 'cut from a recording', score: 'written as notes and played by a program'};
 const TOO_LOUD = 'The mix went over full volume, which can crackle: ';
-const TRIES = ['boss-health', 'pause', 'time-back'].map(name => ({id: 'mech.' + name, way: 'tryout', round: 1}));
+const TRIES = ['boss-health', 'pause-dulled', 'pause-slowed', 'time-back'].map(name => ({id: 'mech.' + name, way: 'tryout', round: 1}));
 const SHORT = 2, OFF = -30;
 
 const $ = id => document.getElementById(id);
@@ -43,24 +43,90 @@ const tick = (text, checked, change) => h('label', {className: 'tick'},
   h('input', {type: 'checkbox', checked, onchange: event => change(event.target.checked)}), text);
 const say = (text, bad) => { $('said').textContent = text; $('said').className = bad ? 'bad' : 'soft'; };
 
-/* What was answered: one document per path, written to this browser at once and to the artifact's store as it allows. */
-const answers = {docs: {}, unsent: new Set(), db: null, ready: new Set(), writing: new Set(), timers: {}, watchers: new Map()};
+/*
+ * What was answered: one document per path, kept in this browser at once and in the artifact's store as it allows.
+ * Nothing is written to the store before it was read: `open` lets the owner answer, `ready` holds the collections that
+ * were read, and an answer given to an unread one waits in `unread` with the version it was built on. If the store turns
+ * out to hold another version, that one stands and the answer goes `aside` until the owner says which to keep.
+ */
 const COLLECTIONS = ['ratings', 'comparisons', 'notes'];
-function remember() {
-  try { localStorage.setItem(STORED, JSON.stringify({docs: answers.docs, unsent: [...answers.unsent]})); } catch { /* the store still has them */ }
-}
-function recall(kept) {
+const READ_SECONDS = 10, RETRY_SECONDS = 15, WRITE_SECONDS = 20;
+const answers = {
+  docs: {}, unsent: new Set(), unread: new Map(), aside: {}, db: null, open: false, ready: new Set(), writing: new Set(),
+  timers: {}, watchers: new Map(), faults: {read: new Map(), write: new Map()}
+};
+const collectionOf = path => path.split('/')[0];
+const canKeep = (() => {
   try {
-    const own = JSON.parse(localStorage.getItem(STORED)) || {docs: {}, unsent: []};
-    Object.assign(answers.docs, own.docs);
-    own.unsent.forEach(path => answers.unsent.add(path));
-  } catch { /* a first visit, or a browser that keeps nothing */ }
-  for (const path of kept?.unsent || []) {
-    answers.docs[path] = kept.docs[path];
-    answers.unsent.add(path);
+    localStorage.setItem(STORED + '-test', '1');
+    localStorage.removeItem(STORED + '-test');
+    return true;
+  } catch {
+    return false;
+  }
+})();
+function readKept() {
+  try {
+    return {docs: {}, unsent: [], unread: [], aside: {}, ...JSON.parse(localStorage.getItem(STORED))};
+  } catch {
+    return {docs: {}, unsent: [], unread: [], aside: {}};
   }
 }
+/** Takes over what is newer than what this page knows: from another tab, an earlier visit or the page before an update. */
+function takeOver(kept) {
+  const unread = new Map(kept.unread || []), taken = [];
+  for (const [path, doc] of Object.entries(kept.docs)) {
+    const mine = answers.docs[path];
+    if (mine && mine.saved_at >= doc.saved_at) continue;
+    if (unread.has(path) && answers.ready.has(collectionOf(path)) && unread.get(path) !== (mine?.saved_at || '')) {
+      if (!saysTheSame(mine, doc)) answers.aside[path] = doc;
+      continue;
+    }
+    answers.docs[path] = doc;
+    taken.push(path);
+    if (kept.unsent.includes(path)) answers.unsent.add(path);
+    else answers.unsent.delete(path);
+    if (unread.has(path)) answers.unread.set(path, unread.get(path));
+    else answers.unread.delete(path);
+  }
+  return taken;
+}
+let written = null;
+/** Only another tab's words are taken over: this page's own earlier ones may have just given way to the store's. */
+function takeOverTabs() {
+  if (canKeep && localStorage.getItem(STORED) !== written) tell(takeOver(readKept()));
+}
+function remember() {
+  if (!canKeep) return;
+  takeOverTabs();
+  try {
+    written = JSON.stringify({docs: answers.docs, unsent: [...answers.unsent], unread: [...answers.unread], aside: answers.aside});
+    localStorage.setItem(STORED, written);
+  } catch (fault) {
+    answers.faults.write.set('this browser', fault.message);
+  }
+}
+function watch(path, show) {
+  answers.watchers.set(path, [...(answers.watchers.get(path) || []), show]);
+}
+const tell = paths => {
+  paths.forEach(path => (answers.watchers.get(path) || []).forEach(show => show()));
+  if (paths.includes('notes/general')) showGeneral();
+};
+/** A control that answers: closed until the saved answers were read, or could not be. */
+function answering(element) {
+  element.classList.add('answering');
+  element.inert = !answers.open;
+  return element;
+}
+function openAnswers() {
+  answers.open = true;
+  document.querySelectorAll('.answering').forEach(element => { element.inert = false; });
+  showSaving();
+}
 function answer(path, change, wait = 0) {
+  if (!answers.open) return;
+  if (!answers.ready.has(collectionOf(path)) && !answers.unread.has(path)) answers.unread.set(path, answers.docs[path]?.saved_at || '');
   answers.docs[path] = {...answers.docs[path], ...change, listening_on: $('ears').value, saved_at: new Date().toISOString()};
   answers.unsent.add(path);
   remember();
@@ -69,66 +135,122 @@ function answer(path, change, wait = 0) {
   answers.timers[path] = setTimeout(() => send(path), wait);
   showSaving();
 }
+const within = (seconds, promise) => Promise.race([promise, new Promise((_, fail) =>
+  setTimeout(() => fail(new Error('no reply in ' + seconds + ' seconds')), seconds * 1000))]);
 async function send(path) {
-  if (!answers.ready.has(path.split('/')[0]) || answers.writing.has(path) || !answers.unsent.has(path)) return;
+  if (!answers.db || !answers.ready.has(collectionOf(path)) || answers.writing.has(path) || !answers.unsent.has(path)) return;
   answers.writing.add(path);
   const sent = answers.docs[path];
   try {
-    const write = () => answers.db.doc(path).set(sent);
-    await write().catch(async fault => {
-      if (fault.code !== 'unavailable') throw fault;
-      await new Promise(done => setTimeout(done, 800 + Math.random() * 800));
-      await write();
-    });
+    await within(WRITE_SECONDS, answers.db.doc(path).set(sent));
     if (answers.docs[path] === sent) answers.unsent.delete(path);
-    if (answers.fault) [...answers.unsent].forEach(other => setTimeout(() => send(other)));
-    answers.fault = null;
+    answers.faults.write.delete(path);
   } catch (fault) {
-    answers.fault = fault.message || fault.code;
+    answers.faults.write.set(path, fault.message || fault.code || 'unknown fault');
   }
   answers.writing.delete(path);
   remember();
   showSaving();
-  if (!answers.fault && answers.unsent.has(path)) send(path);
+  if (!answers.faults.write.has(path)) send(path);
 }
+const sendAll = () => [...answers.unsent].forEach(send);
 function showSaving() {
-  const waiting = answers.unsent.size, line = $('saving');
-  line.className = answers.fault || answers.db === false ? 'bad' : '';
-  if (answers.fault) line.textContent = waiting + ' answers are not saved (' + answers.fault + '). They stay in this browser: copy them as text and paste them to Claude.';
-  else if (answers.db === false) line.textContent = 'This view cannot save. Your answers stay in this browser: copy them as text and paste them to Claude.';
-  else if (!answers.db || !answers.ready.size) line.textContent = 'Looking for the place where answers are kept. Until then they stay in this browser.';
-  else line.textContent = waiting ? 'Saving.' : 'All answers are saved. Claude can read them.';
+  const {read, write} = answers.faults, count = answers.unsent.size, left = count === 1 ? '1 answer is' : count + ' answers are';
+  const where = (canKeep ? 'What you answer stays in this browser.' : 'This browser keeps nothing: what you answer is lost when this page closes.')
+    + ' To be safe, copy all answers as text at the end of the page and paste them to Claude.';
+  const unread = COLLECTIONS.some(collection => !answers.ready.has(collection));
+  const [text, bad] = write.size ? [left + ' not saved (' + [...write.values()][0] + '). The page tries again every ' + RETRY_SECONDS + ' seconds. ' + where, true]
+    : answers.db === false ? ['This view cannot save. ' + where, true]
+    : read.size ? ['Your saved answers cannot be read (' + [...read.values()][0] + '). The page tries again. Nothing saved is written over. ' + where, true]
+    : unread && answers.open ? ['Your saved answers could not be read yet, so some may be missing here. Nothing saved is written over. ' + where, true]
+    : unread ? ['Reading your saved answers. You can listen meanwhile; answering opens in a moment.', false]
+    : [count ? 'Saving.' : 'All answers are saved. Claude can read them.', false];
+  $('saving').textContent = text;
+  $('saving').className = bad ? 'bad' : '';
+  const aside = Object.keys(answers.aside).length;
+  $('trouble').hidden = !bad && !aside && answers.open;
+  $('trouble').className = bad || aside ? 'bad' : '';
+  $('trouble').replaceChildren(...[
+    (bad || !answers.open) && h('p', {}, text),
+    aside > 0 && h('div', {className: 'row'}, h('p', {}, aside + (aside === 1 ? ' answer' : ' answers')
+      + ' you gave before the saved ones could be read differ from what was saved. The saved ones stand unless you say otherwise.'),
+      button('Use my newer ones', () => settleAside(true)), button('Keep the saved ones', () => settleAside(false)))
+  ].filter(Boolean));
+}
+function settleAside(newer) {
+  const aside = answers.aside;
+  answers.aside = {};
+  if (newer) for (const [path, doc] of Object.entries(aside)) {
+    answers.docs[path] = {...doc, saved_at: new Date().toISOString()};
+    answers.unsent.add(path);
+  }
+  remember();
+  tell(Object.keys(aside));
+  showPlan();
+  showSaving();
+  sendAll();
 }
 function showGeneral() {
-  if (document.activeElement !== $('general')) $('general').value = answers.docs['notes/general']?.note || '';
+  const known = answers.docs['notes/general'] || {};
+  if (document.activeElement !== $('general')) $('general').value = known.note || '';
+  if (known.listening_on && document.activeElement !== $('ears')) $('ears').value = known.listening_on;
+}
+const saysTheSame = (a, b) => {
+  const plain = doc => JSON.stringify(Object.entries({...doc, saved_at: 0, listening_on: 0}).sort(([x], [y]) => x < y ? -1 : 1));
+  return plain(a) === plain(b);
+};
+function arrived(collection, snapshot) {
+  const fresh = !snapshot.metadata.fromCache, news = [];
+  takeOverTabs();
+  for (const found of snapshot.docs) {
+    const path = collection + '/' + found.id, theirs = found.data(), mine = answers.docs[path];
+    if (answers.unread.has(path)) {
+      if (!fresh || answers.unread.get(path) === theirs.saved_at) continue;
+      if (!saysTheSame(mine, theirs)) answers.aside[path] = mine;
+    } else if (mine && mine.saved_at >= theirs.saved_at) continue;
+    answers.docs[path] = theirs;
+    answers.unsent.delete(path);
+    answers.unread.delete(path);
+    news.push(path);
+  }
+  if (fresh) {
+    answers.ready.add(collection);
+    answers.faults.read.delete(collection);
+    [...answers.unread.keys()].filter(path => collectionOf(path) === collection).forEach(path => answers.unread.delete(path));
+  }
+  if (news.length) {
+    remember();
+    tell(news);
+    showPlan();
+    if (!stage && !single && !$('view').contains(document.activeElement)) render();
+  }
+  if (!answers.open && COLLECTIONS.every(each => answers.ready.has(each))) openAnswers();
+  showSaving();
+  if (fresh) sendAll();
+}
+function subscribe(collection) {
+  let leave = null;
+  leave = answers.db.collection(collection).onSnapshot(snapshot => arrived(collection, snapshot), fault => {
+    leave?.();
+    answers.faults.read.set(collection, fault.message || fault.code || 'unknown fault');
+    showSaving();
+    setTimeout(() => subscribe(collection), RETRY_SECONDS * 1000);
+  });
 }
 async function connect() {
-  answers.db = await window.claude?.use?.('db').catch(() => null) || false;
   showSaving();
-  if (!answers.db) return;
-  for (const collection of COLLECTIONS) {
-    answers.db.collection(collection).onSnapshot(snapshot => {
-      let news = false;
-      for (const found of snapshot.docs) {
-        const path = collection + '/' + found.id, theirs = found.data(), mine = answers.docs[path];
-        if (mine && mine.saved_at >= theirs.saved_at) continue;
-        answers.docs[path] = theirs;
-        answers.unsent.delete(path);
-        answers.watchers.get(path)?.();
-        news = true;
-      }
-      if (news) {
-        remember();
-        showGeneral();
-        showPlan();
-        if (!stage && !$('view').contains(document.activeElement)) render();
-      }
-      if (snapshot.metadata.fromCache) return;
-      answers.ready.add(collection);
-      [...answers.unsent].filter(path => path.startsWith(collection + '/')).forEach(send);
-      showSaving();
-    }, fault => { answers.fault = fault.message || fault.code; showSaving(); });
-  }
+  setTimeout(() => { if (!answers.open) openAnswers(); }, READ_SECONDS * 1000);
+  setInterval(sendAll, RETRY_SECONDS * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sendAll(); });
+  addEventListener('storage', event => {
+    if (event.key !== STORED) return;
+    takeOverTabs();
+    showPlan();
+    showSaving();
+  });
+  answers.db = await window.claude?.use?.('db').catch(() => null) || false;
+  if (answers.db) COLLECTIONS.forEach(subscribe);
+  else openAnswers();
 }
 
 /* The catalogue: takes (one sound made one way), music sets, and comparisons of takes that share an id. */
@@ -141,9 +263,19 @@ const group = (list, key) => {
   for (const item of list) groups.set(key(item), [...(groups.get(key(item)) || []), item]);
   return groups;
 };
-function shuffled(ways) {
-  const hash = text => [...text].reduce((sum, letter) => Math.imul(sum ^ letter.charCodeAt(0), 16777619), 2166136261) >>> 0;
-  return ways.toSorted((a, b) => hash(a.id + a.way + a.round) - hash(b.id + b.way + b.round));
+/** A fixed order of its own for every sound, so that one reveal says nothing of the next comparison. */
+function shuffled(ways, taken) {
+  const seed = [...ways[0].id].reduce((sum, letter) => Math.imul(sum ^ letter.charCodeAt(0), 16777619), 2166136261);
+  const random = Engine.seeded(seed), named = order => order.map(way => way.way).join('|');
+  let order = [];
+  // A few draws find an order no other sound shows; two sounds share one only where the orders run out.
+  for (let draw = 0; draw < 20 && (!order.length || taken.has(named(order))); draw++) {
+    const left = ways.toSorted((a, b) => a.way < b.way ? -1 : 1);
+    order = [];
+    while (left.length) order.push(...left.splice(Math.floor(random() * left.length), 1));
+  }
+  taken.add(named(order));
+  return order;
 }
 function arrange(records) {
   tunes = records.filter(record => record.category === 'sketch' || /\.sketch\.\d+$/.test(record.id))
@@ -167,8 +299,9 @@ function arrange(records) {
     set.stems.sort((a, b) => order.indexOf(a.stem) - order.indexOf(b.stem));
     set.others = sets.filter(other => other.id === set.id).length > 1;
   });
+  const taken = new Set();
   comparisons = [...group(takes, take => take.id).values()].filter(ways => ways.length > 1).map(ways => {
-    const hidden = shuffled(ways);
+    const hidden = shuffled(ways, taken);
     return {id: ways[0].id, say: ways[0].say, ways: hidden, path: 'comparisons/' + asId([ways[0].id, ...hidden.map(way => way.way + '-r' + way.round).sort()].join('_'))};
   });
   comparisons.forEach(comparison => comparison.ways.forEach(take => { take.comparison = comparison; }));
@@ -180,10 +313,10 @@ const madeBy = way => {
 };
 /** Whose recording it is and on what terms, word for word as its maker recorded them; null for what was made for this game. */
 function origin(record, what = 'A recording by ') {
-  const links = String(record.source || '').split('; ').filter(part => /^https?:\/\//.test(part));
+  const links = record.links || [];
   if (!links.length) return null;
   return h('p', {className: 'soft'}, what + (record.author || 'an author not named') + '. Licence: ' + (record.licence || 'not named') + '. From ',
-    links.map((link, i) => [i > 0 && ', ', h('a', {href: link}, new URL(link).hostname)]));
+    links.map((link, i) => [i > 0 && ', ', h('a', {href: link, target: '_blank', rel: 'noopener'}, new URL(link).hostname)]));
 }
 const stoodOut = (flags, of = '') => flags.length > 0 && h('details', {className: 'soft'},
   h('summary', {}, 'What stood out in the measurements' + of + ' (' + flags.length + ')'), flags.map(flag => h('p', {}, flag)));
@@ -273,10 +406,13 @@ function clearStage() {
   stage?.stop();
   stage = null;
 }
-async function perform(files, begin, owner) {
+/** `what` names the sound if it fails, never its file, which could tell a blind pair's sides apart; `over` runs if it never starts. */
+async function perform(files, begin, owner, {what = owner?.say || owner?.id || 'This', over} = {}) {
   clearStage();
   endSingle();
   const mine = turn;
+  // Loading counts as playing: whatever switches or stops what plays finds it here.
+  stage = {owner, level() {}, stop: () => over?.()};
   try {
     await Engine.open(takes[0]?.files[0].rate || sets[0]?.stems[0].files[0].rate || 44100);
     say('Loading.');
@@ -285,7 +421,9 @@ async function perform(files, begin, owner) {
     say('');
     stage = {owner, ...begin(loaded)};
   } catch (fault) {
-    if (mine === turn) say('That did not play: ' + fault.message, true);
+    if (mine !== turn) return;
+    clearStage();
+    say(what + ' did not play: ' + fault.message, true);
   }
 }
 function endSingle() {
@@ -293,7 +431,7 @@ function endSingle() {
   single?.over?.();
   single = null;
 }
-async function playOnce(file, gain, note = '', owner = null, over = null) {
+async function playOnce(file, gain, note = '', owner = null, over = null, what = owner?.say || owner?.id || 'This') {
   const mine = ++asked;
   say('Loading.');
   try {
@@ -305,7 +443,7 @@ async function playOnce(file, gain, note = '', owner = null, over = null) {
     say(note);
     return single;
   } catch (fault) {
-    say('That did not play: ' + fault.message, true);
+    if (mine === asked) say(what + ' did not play: ' + fault.message, true);
   }
 }
 let refreshTries = null;
@@ -335,22 +473,28 @@ function rateBlock(subject, gainChanged, circumstances = () => ({})) {
     show();
   }));
   const gain = gainChanged && slider('Louder or softer', {min: -18, max: 12, value: gainOf(subject), show: inDb, change: db => {
+    level = db;
     save({gain_db: db}, 600);
     gainChanged(Engine.amp(db));
   }});
   const note = h('textarea', {id: 'note-' + field, rows: 2, placeholder: 'What to change, in your own words', 'aria-label': 'Note on ' + subject.id});
   note.addEventListener('input', () => save({note: note.value}, 900));
   const withMusic = h('p', {className: 'soft'});
+  let level = gainOf(subject);
   function show() {
     const known = rating(subject);
+    if (gain && level !== gainOf(subject)) {
+      level = gainOf(subject);
+      gainChanged(Engine.amp(level));
+    }
     withMusic.textContent = known.verdict && known.music ? 'Judged with the music: ' + shortName(sets.find(set => set.id === known.music.id) || known.music) : '';
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', known.verdict === VERDICTS[i]));
     if (gain) gain.show(known.gain_db || 0);
     if (document.activeElement !== note) note.value = known.note || '';
   }
   show();
-  answers.watchers.set(path, show);
-  return h('div', {className: 'rate'}, gain, h('div', {className: 'row'}, buttons), withMusic, note);
+  watch(path, show);
+  return answering(h('div', {className: 'rate'}, gain, h('div', {className: 'row'}, buttons), withMusic, note));
 }
 function lastTime(subject, round) {
   const said = rating({...subject, round});
@@ -474,7 +618,7 @@ function musicPanel(set) {
   const about = set.table.about[set.id] || set.id, first = set.stems[0], path = pathOf(set);
   const now = h('p', {className: 'now'}, 'Stopped'), coming = h('p', {className: 'soft', role: 'status'});
   const choices = h('div', {className: 'row'});
-  let machine = null, old = false, ambience = set.table.ambience_on, drawn = null;
+  let machine = null, wanted = null, old = false, ambience = set.table.ambience_on, drawn = null;
   const heard = stem => rating(set).stems?.[stem] || {gain_db: 0, verdict: ''};
   const saveStem = (stem, change, wait) => answer(path, {
     id: set.id, way: set.way, round: set.round, verdict: '', gain_db: 0, note: '', ...answers.docs[path],
@@ -489,6 +633,7 @@ function musicPanel(set) {
     const starting = new Engine.Machine({table: tableOf(set), stems, ambience: world.ambience, bpm: first?.bpm, find});
     perform(starting.files(), loaded => {
       machine = starting;
+      wanted = null;
       machine.start(loaded, name, {music: Engine.amp(gainOf(set)), beds: ambience ? 1 : 0});
       set.stems.forEach(stem => machine.volume(stem.stem, loud(heard(stem.stem).gain_db)));
       const deck = new Engine.Deck({music: machine, numbers: world.mechanics});
@@ -502,11 +647,13 @@ function musicPanel(set) {
         },
         stop: () => { machine = null; Engine.silence(); show(); }
       };
-    });
+    }, null, {what: shortName(set), over: () => { wanted = null; show(); }});
+    wanted = name;
+    show();
   }
   function show() {
     const status = machine?.status(), state = status && machine.table.states[status.name];
-    now.textContent = state ? state.label + (stage?.deck?.paused ? ', paused' : '') : 'Stopped';
+    now.textContent = state ? state.label + (stage?.deck?.paused ? ', paused' : '') : wanted ? 'Loading' : 'Stopped';
     coming.textContent = !status ? '' : status.pending ? 'Next: ' + machine.table.states[status.pending].label + ', in ' + status.lands.toFixed(1) + ' s'
       : state.count ? Math.ceil(status.left) + ' seconds until the fallen twin returns' : '';
     const key = status ? status.name + '|' + status.pending : 'stopped';
@@ -530,30 +677,38 @@ function musicPanel(set) {
   const silentShots = [...Engine.shotIds(set.table), ...(first ? [] : world.ambience.loops)].filter(id => !takes.some(take => take.id === id));
   const element = h('article', {className: 'wide'},
     h('h3', {}, about),
-    h('p', {className: 'soft'}, [set.id, first && 'round ' + set.round, first?.key, first?.bpm && first.bpm + ' beats a minute', set.others && madeBy(set.way), first && 'licence: ' + [...new Set(set.stems.map(stem => stem.licence))].join('; ')].filter(Boolean).join(' · ')),
+    h('p', {className: 'soft'}, [set.id, first && 'round ' + set.round, first?.key, first?.bpm && first.bpm + ' beats a minute', set.others && madeBy(set.way), first && ['by', 'licence:'].map((word, i) => word + ' ' + [...new Set(set.stems.map(stem => i ? stem.licence : stem.author))].join('; ')).join(', ')].filter(Boolean).join(' · ')),
     set.changed && lastTime(set, set.round - 1),
     h('div', {className: 'row'}, button('Start', () => begin(set.table.start), 'go'), button('Stop', silenceAll),
       tick('Rain and wind under it', ambience, on => { ambience = on; if (machine) Engine.glide(machine.beds, on ? 1 : 0); }),
-      set.changed && tick('Play the earlier round', false, on => { old = on; if (machine) begin(set.table.start); })),
+      set.changed && tick('Play the earlier round', false, on => { old = on; if (machine || wanted) begin(set.table.start); })),
     now, coming, choices,
     set.table.free && first && h('p', {className: 'soft'}, 'A change lands on the next bar line and takes one bar to fade.'),
     silentShots.length > 0 && h('p', {className: 'soft'}, 'Not made yet, so silent here: ' + silentShots.join(', ') + '.'),
     set.stems.map(stem => {
       const mark = h('select', {id: 'stem-' + asId(set.id + '-' + set.way + '-' + stem.stem), 'aria-label': 'Remark on the layer ' + stem.stem},
         ['', 'change', 'drop'].map(value => h('option', {value}, value || 'no remark')));
-      mark.value = heard(stem.stem).verdict;
       mark.addEventListener('change', () => saveStem(stem.stem, {verdict: mark.value}));
+      const gain = slider(stem.stem, {min: OFF, max: 6, value: heard(stem.stem).gain_db, show: inDb, change: db => {
+        machine?.volume(stem.stem, loud(db));
+        saveStem(stem.stem, {gain_db: db}, 600);
+      }});
+      const known = () => {
+        const {gain_db: db, verdict} = heard(stem.stem);
+        gain.show(db);
+        mark.value = verdict;
+        machine?.volume(stem.stem, loud(db));
+      };
+      known();
+      watch(path, known);
       return h('div', {className: 'stem'},
         h('p', {className: 'soft'}, [stem.say, stem.listen_for && 'Listen for: ' + stem.listen_for].filter(Boolean).join('. ')),
-        slider(stem.stem, {min: OFF, max: 6, value: heard(stem.stem).gain_db, show: inDb, change: db => {
-          machine?.volume(stem.stem, loud(db));
-          saveStem(stem.stem, {gain_db: db}, 600);
-        }}), mark);
+        answering(gain), answering(mark));
     }),
     stoodOut(set.stems.flatMap(stem => stem.flags.map(flag => stem.stem + ': ' + flag))),
     unmadeStems(set.id),
     rateBlock(set, first && (value => machine && Engine.glide(machine.music, value))));
-  return {element, begin, set, state: () => machine?.status().name};
+  return {element, begin, set, state: () => machine?.status().name || wanted};
 }
 function unmadeStems(id) {
   const rows = unmade.filter(stem => stem.set === id).map(stem => h('li', {}, 'Layer ' + stem.stem + ', not made yet: ' + stem.say));
@@ -621,7 +776,7 @@ function triesPanel(view, starters) {
   };
   refreshTries();
   return h('section', {id: view + '-tries'}, h('h2', {}, 'Mechanics to try'),
-    h('p', {}, 'Three ideas for how the sound could follow the game. Start something ' + (starters.length ? 'above' : 'in this view') + ', then try them on it. The verdict is on the idea, not on the sounds.'),
+    h('p', {}, 'Three ideas for how the sound could follow the game, one of them in two forms. Start something ' + (starters.length ? 'above' : 'in this view') + ', then try them on it. The verdict is on the idea, not on the sounds.'),
     h('div', {className: 'tries'},
       h('article', {}, h('h3', {}, 'A boss\'s health drives the music'),
         h('p', {}, 'As the health falls, layers join, each over one bar. Move it down, then up again as if the boss healed, with the switch on and off.'),
@@ -630,7 +785,8 @@ function triesPanel(view, starters) {
         layers, leave, rateBlock(name('boss-health'), null, () => ({layers_stay: stays}))),
       h('article', {}, h('h3', {}, 'Pause calms the sound'),
         h('p', {}, 'Dulled: everything loses its brightness in a third of a second and gets quieter, and the effects stop. Slowed: everything sinks to a stop in ' + slowed.seconds + ' seconds, and climbs back as you play on.'),
-        h('div', {className: 'row'}, forms, pause), rateBlock(name('pause'), null, () => ({form}))),
+        h('div', {className: 'row'}, forms, pause),
+        h('h4', {}, 'The dulled pause'), rateBlock(name('pause-dulled')), h('h4', {}, 'The slowed pause'), rateBlock(name('pause-slowed'))),
       h('article', {}, h('h3', {}, 'Time turned back'),
         h('p', {}, 'The last ' + back.seconds + ' seconds you heard run backwards in ' + back.plays + ' seconds. Then all goes on from where it was ' + back.seconds + ' seconds before.'),
         h('div', {className: 'row'}, turn), standing, rateBlock(name('time-back')))));
@@ -682,7 +838,7 @@ function tunesPanel() {
     return h('article', {}, h('h3', {}, tuneName(i)), id,
       tune.listen_for && h('p', {}, 'Listen for: ' + tune.listen_for),
       stoodOut(tune.flags),
-      h('div', {className: 'row'}, 'Your choice:', marks),
+      answering(h('div', {className: 'row'}, 'Your choice:', marks)),
       rateBlock(tune, value => { if (single?.owner === tune) Engine.glide(single.level, value); }));
   });
   players.push(...tunes.map((tune, i) => button(tuneName(i), () => play(tune, i))));
@@ -696,11 +852,11 @@ function tunesPanel() {
         + composerOrder.map(id => tuneName(tunes.findIndex(tune => tune.id === id))).join(', ') + '. The twins\' fight below is built on the first of these.' : '');
   });
   shows.forEach(show => show());
-  answers.watchers.set(rankingPath(), () => shows.forEach(show => show()));
+  watch(rankingPath(), () => shows.forEach(show => show()));
   return h('section', {id: 'music-tunes'}, h('h2', {}, 'Which tune for the twins?'),
     h('p', {}, 'Short sketches on plain instruments, in no order of merit: judge the tune, not the sound. Name your first choice, and a second and third if you have them. A verdict on each is welcome, not needed.'),
     h('div', {className: 'row'}, players), h('div', {className: 'row'}, button('Play all, one after another', playAll)),
-    h('div', {className: 'cards'}, cards), h('div', {className: 'row'}, settle), verdict);
+    h('div', {className: 'cards'}, cards), answering(h('div', {className: 'row'}, settle)), verdict);
 }
 /** Music by people, to hold the game's own against. It is no candidate, so nothing here asks for a verdict. */
 function referencesPanel() {
@@ -728,7 +884,7 @@ function musicView() {
 function waveView() {
   const mixPath = 'notes/scene-mix', mix = {all: 0, music: 0, ambience: 0, effects: 0, ...answers.docs[mixPath]?.mix};
   const levels = sets.filter(set => scene.music.sets.includes(set.id));
-  let chosen = levels[0], heard = null, limited = true, running = null, over = 0;
+  let chosen = levels[0], heard = null, limited = true, running = null, loading = false, over = 0;
   const now = h('p', {className: 'now'}, 'Stopped'), counts = h('p', {className: 'soft'});
   const needs = [...new Set([...world.ambience.loops, ...world.ambience.sometimes.map(rule => rule.id), ...scene.effects.flatMap(rule => [rule.id, ...(rule.then || []).map(next => next.id)])])];
   const made = id => takes.some(take => take.id === id), missing = needs.filter(id => !made(id));
@@ -737,18 +893,20 @@ function waveView() {
   const unsettled = comparisons.filter(comparison => needs.includes(comparison.id) && !best(comparison));
 
   function begin() {
-    const stems = Object.fromEntries((chosen?.stems || []).map(stem => [stem.stem, {file: stem.files[0], seconds: stem.files[0].seconds}]));
-    const state = chosen?.table.states[scene.music.state] || {stems: []};
-    const machine = new Engine.Machine({table: chosen ? tableOf(chosen, {[scene.music.state]: state}) : {states: {[scene.music.state]: state}}, stems, ambience: world.ambience, bpm: chosen?.stems[0]?.bpm, find});
+    const set = chosen;
+    const stems = Object.fromEntries((set?.stems || []).map(stem => [stem.stem, {file: stem.files[0], seconds: stem.files[0].seconds}]));
+    const state = set?.table.states[scene.music.state] || {stems: []};
+    const machine = new Engine.Machine({table: set ? tableOf(set, {[scene.music.state]: state}) : {states: {[scene.music.state]: state}}, stems, ambience: world.ambience, bpm: set?.stems[0]?.bpm, find});
     const effects = new Engine.Effects({scene, limits: world.limits, find});
     perform([...machine.files(), ...effects.files()], loaded => {
       const all = Engine.bus(loud(mix.all)), music = Engine.bus(loud(mix.music), all), ambience = Engine.bus(loud(mix.ambience), all);
       effects.limited = limited;
-      machine.start(loaded, scene.music.state, {music: chosen ? Engine.amp(gainOf(chosen)) : 1, to: music, bedsTo: ambience});
-      chosen?.stems.forEach(stem => machine.volume(stem.stem, loud(rating(chosen).stems?.[stem.stem]?.gain_db || 0)));
+      machine.start(loaded, scene.music.state, {music: set ? Engine.amp(gainOf(set)) : 1, to: music, bedsTo: ambience});
+      set?.stems.forEach(stem => machine.volume(stem.stem, loud(rating(set).stems?.[stem.stem]?.gain_db || 0)));
       effects.start(loaded, {volume: loud(mix.effects), to: all});
       over = 0;
-      heard = chosen && {id: chosen.id, way: chosen.way, round: chosen.round};
+      heard = set && {id: set.id, way: set.way, round: set.round};
+      loading = false;
       running = {all, music, ambience, effects: effects.out, script: effects};
       const deck = new Engine.Deck({music: machine, effects, numbers: world.mechanics});
       let second = 0;
@@ -764,27 +922,37 @@ function waveView() {
         },
         stop() { running = null; Engine.silence(); now.textContent = 'Stopped'; }
       };
-    });
+    }, null, {what: scene.name, over: () => { loading = false; now.textContent = 'Stopped'; }});
+    loading = true;
+    now.textContent = 'Loading';
   }
-  const mixer = {all: 'All', music: 'Music', ambience: 'Rain, wind, thunder', effects: 'Effects'};
+  const names = {all: 'All', music: 'Music', ambience: 'Rain, wind, thunder', effects: 'Effects'};
+  const mixer = Object.entries(names).map(([part, name]) => [part, slider(name, {min: OFF, max: 6, value: mix[part], show: inDb, change: db => {
+    mix[part] = db;
+    if (running) Engine.glide(running[part], loud(db));
+    answer(mixPath, {mix: {...mix}}, 600);
+  }})]);
+  watch(mixPath, () => {
+    Object.assign(mix, answers.docs[mixPath]?.mix);
+    for (const [part, gain] of mixer) {
+      gain.show(mix[part]);
+      if (running) Engine.glide(running[part], loud(mix[part]));
+    }
+  });
   return [h('h2', {}, scene.name + ', with everything at once'),
     h('p', {}, 'Set your computer\'s volume once so that this is comfortable, and leave it there for the whole sitting. The wave lasts ' + scene.seconds + ' seconds and starts again with the same effects; only the far thunder comes at random.'),
     h('p', {className: 'soft'}, 'Every sound on this page plays ' + -Engine.HEADROOM_DB + ' dB under its file\'s level, all by the same amount, so that nothing distorts when everything sounds at once.'),
     levels.length > 1 && h('p', {}, 'Hear it once with each choice of music. The verdict here is on the whole mix; each choice of music has its own verdict under Music.'),
     h('article', {className: 'wide'},
       h('div', {className: 'row'}, button('Play the wave', begin, 'go'), button('Stop', silenceAll),
-        levels.length > 1 && h('select', {id: 'wave-music', 'aria-label': 'Which music', onchange: event => { chosen = levels[event.target.value]; if (running) begin(); }},
+        levels.length > 1 && h('select', {id: 'wave-music', 'aria-label': 'Which music', onchange: event => { chosen = levels[event.target.value]; if (running || loading) begin(); }},
           levels.map((set, i) => h('option', {value: i}, 'Music: ' + shortName(set))))),
       now, counts,
       tick('Limits as in a game: at most ' + world.limits.voices + ' of one sound at once, ' + world.limits.gap_ms + ' thousandths of a second between two starts, softer the more of it plays', limited, on => {
         limited = on;
         if (running) running.script.limited = on;
       }),
-      Object.entries(mixer).map(([part, name]) => slider(name, {min: OFF, max: 6, value: mix[part], show: inDb, change: db => {
-        mix[part] = db;
-        if (running) Engine.glide(running[part], loud(db));
-        answer(mixPath, {mix: {...mix}}, 600);
-      }})),
+      mixer.map(([, gain]) => answering(gain)),
       unsettled.length > 0 && h('p', {className: 'soft'}, unsettled.length + ' of its sounds are made in several ways. The wave plays one of them until you choose under Compare, then the one you chose.'),
       missing.length > 0 && h('details', {}, h('summary', {}, missing.length + ' sounds that a later round will add to this wave'),
         stoodFor.length > 0 && h('p', {}, 'Until then the sound of ' + [...new Set(stoodFor.map(rule => rule.stand_in))].join(', ') + ' plays in place of ' + stoodFor.map(rule => rule.id).join(', ') + '. The others are silent.'),
@@ -797,6 +965,7 @@ function comparePanel(comparison) {
   const letters = comparison.ways.map((_, i) => String.fromCharCode(65 + i)), matched = file => Engine.amp(file.match_db || 0);
   const last = comparison.ways.map(() => -1), names = h('div', {});
   const mark = i => players.forEach((b, at) => b.classList.toggle('on', at === i));
+  const named = i => (comparison.say || comparison.id) + ', ' + letters[i] + ',';
   const play = async i => {
     const way = comparison.ways[i];
     if (way.kind === 'loop') {
@@ -805,11 +974,11 @@ function comparePanel(comparison) {
         say(letters[i] + ' is looping.');
         mark(i);
         return {stop: () => { held.stop(); mark(-1); }};
-      });
+      }, null, {what: named(i)});
     }
     clearStage();
     last[i] = Engine.pick(way.files.length, last[i]);
-    const played = await playOnce(way.files[last[i]], matched(way.files[last[i]]), letters[i] + ' is playing.', way, () => mark(-1));
+    const played = await playOnce(way.files[last[i]], matched(way.files[last[i]]), letters[i] + ' is playing.', way, () => mark(-1), named(i));
     if (played) mark(i);
   };
   const players = letters.map((letter, i) => button('Play ' + letter, () => play(i), 'go'));
@@ -821,25 +990,30 @@ function comparePanel(comparison) {
     id: comparison.id, ways: comparison.ways.map(({way, round}, i) => ({shown_as: letters[i], way, round})), best: '', note: '', ...answers.docs[comparison.path], ...change
   }, wait);
   const options = [...comparison.ways.map(({way}, i) => [letters[i] + ' is best', way]), ['No difference that matters', 'no difference'], ['None of them', 'none']];
-  const buttons = options.map(([text, value]) => button(text, () => { save({best: value}); show(); }));
+  const buttons = options.map(([text, value]) => button(text, () => {
+    const known = answers.docs[comparison.path] || {};
+    save({best: value, blind_best: known.blind_best || known.best || value});
+    show();
+  }));
   const note = h('textarea', {id: 'note-' + asId(comparison.path), rows: 2, placeholder: 'Why, in your own words', 'aria-label': 'Note on this comparison'});
   note.addEventListener('input', () => save({note: note.value}, 900));
   function show() {
     const known = answers.docs[comparison.path] || {};
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', known.best === options[i][1]));
     if (document.activeElement !== note) note.value = known.note || '';
-    names.replaceChildren(...(known.best ? [...comparison.ways.map((way, i) => h('div', {}, h('p', {}, h('strong', {}, letters[i] + ' was ' + madeBy(way.way) + '. '), way.listen_for || ''), origin(way), h('p', {className: 'soft'}, turnedDown(way)))),
+    names.replaceChildren(...(known.best ? [h('p', {}, 'You have seen how each was made. Your blind choice stays on record: '
+      + options.find(([, value]) => value === (known.blind_best || known.best))?.[0] + '.'), ...comparison.ways.map((way, i) => h('div', {}, h('p', {}, h('strong', {}, letters[i] + ' was ' + madeBy(way.way) + '. '), way.listen_for || ''), origin(way), h('p', {className: 'soft'}, turnedDown(way)))),
       comparison.ways.some(({way}) => way === known.best) && h('a', {href: '#sounds'}, 'Rate the one you chose under Sounds')].filter(Boolean) : []));
   }
   show();
-  answers.watchers.set(comparison.path, show);
+  watch(comparison.path, show);
   return h('article', {}, h('h3', {}, comparison.say || comparison.id), h('p', {className: 'soft'}, comparison.id),
     h('div', {className: 'row'}, players),
     comparison.ways.some(way => way.files.length > 1) && h('p', {className: 'soft'}, 'Each has several variants: press again to hear another.'),
-    h('div', {className: 'rate'}, h('div', {className: 'row'}, buttons), note, names));
+    answering(h('div', {className: 'rate'}, h('div', {className: 'row'}, buttons), note)), names);
 }
 const compareView = () => [h('h2', {}, 'The same sound, made in different ways'),
-  h('p', {}, 'You do not see which is which: how each was made appears after you choose. They play at matched loudness, measured and brought down to the quietest one, so that none wins by being louder. Under Sounds each keeps the level its maker gave it against the others.'),
+  h('p', {}, 'You do not see which is which: how each was made appears after you choose. They play at matched loudness, brought down to the quietest one, so that none wins by being louder: rain and wind by their loudness over the whole loop, a sound that is played once by its loudest 0.4 seconds. Under Sounds each keeps the level its maker gave it against the others.'),
   comparisons.length ? h('div', {className: 'cards'}, comparisons.map(comparePanel)) : h('p', {}, 'Nothing has been made in more than one way yet.')];
 
 const VIEWS = {wave: waveView, music: musicView, sounds: soundsView, compare: compareView};
@@ -864,15 +1038,26 @@ function route(event) {
 }
 
 async function boot(kept) {
-  recall(kept?.answers);
+  if (canKeep) {
+    const own = readKept();
+    written = localStorage.getItem(STORED);
+    takeOver(own);
+    answers.aside = own.aside;
+  }
+  if (kept?.answers) {
+    takeOver(kept.answers);
+    Object.assign(answers.aside, kept.answers.aside);
+  }
   if (kept?.filter) filter = kept.filter;
   showGeneral();
-  $('ears').value = kept?.ears || answers.docs['notes/general']?.listening_on || '';
+  if (kept?.ears) $('ears').value = kept.ears;
+  [$('general'), $('ears')].forEach(answering);
   $('general').addEventListener('input', () => answer('notes/general', {note: $('general').value}, 900));
   $('ears').addEventListener('change', () => answer('notes/general', {note: $('general').value}));
   $('stop').addEventListener('click', silenceAll);
   $('copy').addEventListener('click', async () => {
-    const text = '[\n' + Object.entries(answers.docs).map(([path, doc]) => JSON.stringify({path, ...doc})).join(',\n') + '\n]';
+    const text = '[\n' + Object.entries(answers.docs).map(([path, doc]) => JSON.stringify({path, ...doc})).concat(
+      Object.entries(answers.aside).map(([path, doc]) => JSON.stringify({path, set_aside: true, ...doc}))).join(',\n') + '\n]';
     $('copied').value = text;
     $('copied').hidden = false;
     try {
@@ -907,7 +1092,7 @@ async function boot(kept) {
 }
 const hot = window.claude?.hot;
 hot?.snapshot(() => ({
-  answers: {docs: answers.docs, unsent: [...answers.unsent]}, filter, ears: $('ears').value
+  answers: {docs: answers.docs, unsent: [...answers.unsent], unread: [...answers.unread], aside: answers.aside}, filter, ears: $('ears').value
 }));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);
 }

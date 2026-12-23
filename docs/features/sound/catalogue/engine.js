@@ -60,7 +60,7 @@ const Engine = (() => {
       return known;
     }
     const reply = await fetch(file.src);
-    if (!reply.ok) throw new Error(file.src + ' did not load (' + reply.status + ')');
+    if (!reply.ok) throw new Error('its file did not load (' + reply.status + ')');
     const buffer = await ctx.decodeAudioData(await reply.arrayBuffer());
     buffers.set(file.src, buffer);
     const bytes = b => b.length * b.numberOfChannels * 4;
@@ -367,11 +367,15 @@ const Engine = (() => {
       const going = this.steps.at(-1).name === 'health';
       this.reached = stays && going ? Math.max(this.reached, reached) : reached;
       state.stems = steps.slice(0, this.reached).flatMap(step => step.stems);
-      if (!going) this.enter('health', Math.max(now() + 0.03, this.origin));
+      if (going) return;
+      if (this.steps.at(-1).when > now() + 0.03) this.steps.pop();
+      this.enter('health', Math.max(now() + 0.03, this.origin));
     }
     layHealth() {
-      const {name, stems} = {name: this.status().name, ...this.table.states.health};
-      if (name !== 'health') return;
+      // Once another state is chosen its fades are laid, though health is heard until they land.
+      const {name, when} = this.steps.at(-1);
+      if (name !== 'health' || when > now()) return;
+      const {stems} = this.table.states.health;
       for (const {stem, fader} of this.gates) {
         const wanted = stems.includes(stem) ? 1 : 0;
         if (fader && fader.aim() !== wanted) fader.move(wanted, now(), this.bar);
@@ -623,5 +627,5 @@ const Engine = (() => {
     }
   }
 
-  return {HEADROOM_DB, open, now, amp, bus, glide, peak, load, loadAll, voice, silence, hold, pick, shotIds, Fader, Machine, writeOut, Limits, Effects, Deck, heard};
+  return {HEADROOM_DB, open, now, amp, bus, glide, peak, load, loadAll, voice, silence, hold, pick, seeded, shotIds, Fader, Machine, writeOut, Limits, Effects, Deck, heard};
 })();

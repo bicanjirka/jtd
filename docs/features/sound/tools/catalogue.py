@@ -1,6 +1,7 @@
 """Builds the sound catalogue's site from the makers' manifests: python docs/features/sound/tools/catalogue.py
 
-Needs ffmpeg on the path and the libraries of requirements.txt, which measure the loudness of rival takes. Exit code 1 means that something listed was left out.
+Needs ffmpeg on the path and the libraries of requirements.txt, which measure the loudness of rival takes. Exit code 1 means
+that something listed was left out or that the site is too large for one publish.
 """
 import argparse
 import json
@@ -21,7 +22,7 @@ SOURCE = SOUND / "catalogue"
 SITE = AUDITION / "catalogue" / "site"
 FIXTURE = "fixture"
 LONGEST_WAV_SECONDS = 2.0
-INTEGRATED_FROM_SECONDS = 3.0
+LOUDEST_STRETCH_SECONDS = 0.4
 MIB = 1024 * 1024
 MOST_FILES, MOST_BYTES, MOST_FILE_BYTES = 256, 64 * MIB, 32 * MIB
 NEEDED = ("id", "package", "round", "category", "heard", "kind", "way", "files")
@@ -36,7 +37,6 @@ PREFIXES = {"amb": "ambience", "sig": "signal", "boss": "boss", "tw": "tower", "
 
 def main():
     options = argparse.ArgumentParser(description=__doc__)
-    options.add_argument("--wav", action="store_true", help="keep loops, stems and long sounds as WAV too")
     options.add_argument("--fixture", action="store_true", help="show the test tones instead of the makers' sounds")
     options = options.parse_args()
 
@@ -46,7 +46,7 @@ def main():
     for old in SITE.iterdir() if SITE.exists() else ():
         shutil.rmtree(old) if old.is_dir() else old.unlink()
     shutil.copytree(SOURCE, SITE, dirs_exist_ok=True)
-    audio = Audio(options.wav, problems)
+    audio = Audio(problems)
     plan = read_plan(problems)
     entries = [entry for entry in (page_entry(new, old, plan, audio) for new, old in records) if entry]
     ways = Counter(entry["id"] for entry in entries)
@@ -58,10 +58,10 @@ def main():
     write_lines("unmade.json", waiting)
 
     print(f"{len(entries)} records and {len(waiting)} not made yet in {SITE}")
-    print_limits()
     for problem in problems:
         print("LEFT OUT:", problem)
-    return 1 if problems else 0
+    publishable = within_limits()
+    return 0 if publishable and not problems else 1
 
 
 def write_lines(name, records):
@@ -152,27 +152,35 @@ def unmade(plan, entries):
 
 
 def match_loudness(entries, masters):
-    """Gives every file of a sound made in several ways the gain that brings it to the quietest file's loudness."""
+    """Gives every file of a sound made in several ways the gain that brings it to the quietest file's loudness.
+
+    A loop is matched by its integrated loudness, what is played once by its loudest stretch: a long quiet tail lowers
+    the integrated figure of a clap, and matching that would leave its strike the louder one.
+    """
     rivals = {}
     for entry in entries:
         rivals.setdefault(entry["id"], []).append(entry)
     for name, ways in rivals.items():
         if len(ways) < 2:
             continue
-        files = [(way, file) for way in ways for file in way["files"] if "part" not in file]
-        integrated = min(file["seconds"] for _, file in files) >= INTEGRATED_FROM_SECONDS
-        measured = [loudness_of(masters[file["src"]], way["kind"] == "loop", integrated) for way, file in files]
-        quietest = min(measured)
-        for (_, file), level in zip(files, measured):
-            file["match_db"] = round(quietest - level, 1) + 0.0  # never "-0.0"
-        print(f"{name}, matched at {quietest:.1f} LUFS ({'integrated' if integrated else 'loudest 200 ms'}):",
-              "; ".join(f"{way['way']} {[file.get('match_db') for file in way['files']]} dB" for way in ways))
+        by_loop = all(way["kind"] == "loop" for way in ways)
+        measured = [(way, file, *both_loudnesses(masters[file["src"]], way["kind"] == "loop"))
+                    for way in ways for file in way["files"] if "part" not in file]
+        rule = [integrated if by_loop and integrated is not None else stretch for _, _, stretch, integrated in measured]
+        print(f"{name}, matched by {'integrated loudness' if by_loop else 'the loudest 400 ms'} at {min(rule):.1f} LUFS")
+        print("  gain dB | after it: loudest 400 ms | integrated | file")
+        for (way, file, stretch, integrated), level in zip(measured, rule):
+            file["match_db"] = gain = round(min(rule) - level, 1) + 0.0  # never "-0.0"
+            whole = "     -" if integrated is None else f"{integrated + gain:6.1f}"
+            print(f"  {gain:7.1f} | {stretch + gain:24.1f} | {whole:>10} | {file['src']} ({way['way']})")
 
 
-def loudness_of(master, looped, integrated):
+def both_loudnesses(master, looped):
     samples, rate = sounds.load(str(master))
-    loudest, whole = sounds.loudness(samples, rate, looped)
-    return whole if integrated and whole is not None else loudest
+    window = round(LOUDEST_STRETCH_SECONDS * rate)
+    heard = sounds.k_weighted(sounds.around(samples, window, window, looped), rate)
+    stretch = float(sounds.lufs(sounds.window_power(heard, window, max(1, rate // 200)).max()))
+    return stretch, sounds.loudness(samples, rate, looped)[1]
 
 
 def page_entry(record, before, plan, audio):
@@ -184,6 +192,7 @@ def page_entry(record, before, plan, audio):
     entry["flags"] = [flag if isinstance(flag, str) else json.dumps(flag, ensure_ascii=False)
                       for flag in record.get("flags", [])]
     entry["files"] = files
+    entry["links"] = re.findall(r"https://[^\s;]+", record.get("source", ""))
     earlier = audio.serve(before) if before else []
     if earlier:
         entry["before"] = {"round": before["round"], "level": before.get("level"), "files": earlier}
@@ -191,8 +200,8 @@ def page_entry(record, before, plan, audio):
 
 
 class Audio:
-    def __init__(self, keep_wav, problems):
-        self.keep_wav, self.problems = keep_wav, problems
+    def __init__(self, problems):
+        self.problems = problems
         self.served, self.masters = {}, {}
 
     def serve(self, record):
@@ -207,7 +216,7 @@ class Audio:
         except (OSError, EOFError, wave.Error) as fault:
             self.problems.append(f"{record['id']}: {master} ({fault})")
             return None
-        packed = not self.keep_wav and (record["kind"] == "loop" or "stem" in record or seconds > LONGEST_WAV_SECONDS)
+        packed = record["kind"] == "loop" or "stem" in record or seconds > LONGEST_WAV_SECONDS
         inside = master.relative_to(SET if master.is_relative_to(SET) else AUDITION)
         served = Path("audio") / (inside.with_suffix(".ogg") if packed else inside)
         if served not in self.served:
@@ -232,18 +241,22 @@ class Audio:
         return run.returncode == 0
 
 
-def print_limits():
+def within_limits():
+    """Prints the site's size, and says whether one publish can hold it."""
     sizes = {path: path.stat().st_size for path in SITE.rglob("*") if path.is_file()}
     largest = max(sizes, key=sizes.get)
     print(f"{len(sizes)} files of {MOST_FILES}, {sum(sizes.values()) / MIB:.2f} MiB of {MOST_BYTES // MIB}, "
           f"largest {largest.relative_to(SITE).as_posix()} with {sizes[largest] / MIB:.2f} MiB of "
           f"{MOST_FILE_BYTES // MIB}")
+    within = True
     for what, used, most in (("file count", len(sizes), MOST_FILES), ("total size", sum(sizes.values()), MOST_BYTES),
                              ("largest file", sizes[largest], MOST_FILE_BYTES)):
         if used > most:
-            print(f"WARNING: the {what} is over the limit of one publish")
+            print(f"TOO LARGE: the {what} is over the limit of one publish, so this site cannot be published")
+            within = False
         elif used > 0.85 * most:
             print(f"WARNING: the {what} is near the limit of one publish")
+    return within
 
 
 if __name__ == "__main__":
