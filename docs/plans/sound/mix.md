@@ -1,0 +1,149 @@
+# Sound plan: cues, music, mixer, files
+
+Part of [`../sound.md`](../sound.md). *start* marks a first value to tune by ear. Sources: **density** is
+`research_notes/Game sound design for jTD/tower_defense_density.md`, **craft** is `craft_principles.md` beside it, **trial** is
+`study/java_spike.md`, **set** is `first-set.md`, all under `docs/features/sound/`.
+
+## The tiers
+
+| Tier (`CueTier`) | Voices a cue | Least gap, real time | At the cap | At super fast |
+|---|---|---|---|---|
+| `ALWAYS` | 1; `sig.life.lost` 2 | 250 ms *start*; `boss.bond.count` 150 ms *start* | cuts its own oldest, never refused | the same |
+| `OWN_ACT` | 2 *start* | 40 ms *start* | cuts its own oldest, never refused | the same |
+| `ANNOUNCE` | 1 (craft: rare, 1; now and then, 1 to 2) | 250 ms *start* | refused | the same |
+| `CROWD_FEW`, "every few seconds" | 2 (craft: 1 to 3) | 120 ms *start* | below | gap 400 ms *start* |
+| `CROWD_MANY`, "many a second" | 3 (craft: 2 to 4; density: 3 to 7 in shipped games) | 70 ms (density: 50 to 100 ms, an inference there) | below | not played (Q5 ⭐) |
+| `LOOP` | 1 (density: one loop a kind, all sources summed) | - | - | the same |
+
+- **Super fast** is any speed above 8 times normal *start*, since the dev panel can set any. Fast is 3.33.
+- **Inside the gap** a crowd cue starts nothing: the voice that plays grows louder by its share, up to 25 % (density: Arc).
+- **At a crowd cue's cap** the oldest voice makes room once it has played 0.25 s or half its length, whichever is less; until
+  then the new one is refused (density: Mindustry).
+- **All crowd cues together:** 12 voices *start*. **All voices:** 48, a fixed array; the trial had 72 for 3 to 4 % of a core.
+  Always-heard cues and own acts take the oldest crowd voice's place when all are taken. A voice taken away fades in 5 ms *start*.
+- **Loops:** the sources' count sets the gain: one source 0 dB, each doubling +1.5 dB, at most +4 dB *start*. The place is the mean of theirs.
+- **Pitch and gain of a crowd voice** vary by ±1 semitone and ±1 dB (craft: ±1 to 2, ±1 to 3), from the hash.
+- **Which take:** a hash of cue, source and number picks among all but the last one played.
+- **Weather thunder** (`SCATTERED`): real time is cut into slots of 40 s *start*. A hash of the game's number and the slot says when in it a
+  thunder falls, and in one of three slots that none does.
+- **Order:** when `sig.victory` and `boss.end` start together, the first waits for the second's end, 4 s at most (set, the twins' table).
+
+## The buses
+
+```mermaid
+flowchart LR
+    music[Music] --> duck[ducked]
+    ambience[Ambience] --> duck
+    effects[Effects] --> pause[Low-pass, pause]
+    duck --> pause
+    always[Always heard] --> master[Master, -6 dB, limiter]
+    interface[Interface: own acts] --> master
+    pause --> master
+    master --> out[SoundOutput]
+```
+
+| What | Value | Source |
+|---|---|---|
+| Player's volume 0 to 100 | gain is its square: 50 is -12 dB | *start* |
+| Which volume moves which | music; ambience; effects moves effects, always-heard and interface | Q4 |
+| Pan | equal power, at most ±0.5 of full; places right and left of the middle | craft: ±0.3 to 0.6 |
+| Ducking under an always-heard cue | music, ambience and effects -8 dB, down in 20 ms, back in 500 ms | craft: -6 to -12 dB, 10 to 50, 300 to 800 ms. One duck at a time, never summed |
+| Pause | low-pass at 500 Hz and -6 dB, moved over 0.4 s | density: Mindustry; the -6 dB is *start* |
+| Standstill | music to its `Hold` state, else -24 dB; the fight's loops out; in 0.15 s | *start* |
+| Loops fading | in 0.3 s, out 0.15 s; the rain 3 s, but 0.15 s in a standstill | *start* |
+| Mute, or the window not in front | the master to zero in 0.1 s; everything runs on underneath | *start* |
+| Master | -6 dB, then a limiter with its ceiling at -1 dB | the trial's busy wave peaked at -0.2 dBFS with six sounds missing; at -6 dB it measured -22.2 LUFS, inside craft's -24 to -18 |
+
+**Which wins**, first that holds: an outcome, a standstill, a pause, the speed. An outcome lifts the pause's filter.
+
+A file is mastered to its class (set, section 4). The table's gain for a cue starts at 0 dB, and the owner's sliders in the catalogue
+become its values.
+
+## The level's music
+
+`MusicSets` maps a `GroundMotif` to a set. `mus.ridge`: 90 BPM, a bar is 2.67 s, 117,600 frames.
+
+| State | `bed` | `pulse` | `danger` | The change comes |
+|---|---|---|---|---|
+| `BUILDING` | on | off | off | next bar line; fade over one bar |
+| `RUNNING` | on | on | off | next bar line; fade over half a bar |
+| `DANGER` | on | on | on | next bar line; fade over one bar |
+| over | off | off | off | at once, over 1 s |
+| the twins' round | off | off | off | next bar line, as the twins' set starts |
+
+**Danger**, while a wave is out: it is one of the last three rounds (`round > waveCount - 3`), or at most half the lives the
+level began with are left (`LoadedLevel.startingLives`, rounded down). *start*: the set says only "late rounds, lives being lost".
+It has no memory, and none is needed: neither turns back within a wave.
+
+## The twins' music
+
+120 BPM, a bar is 2 s, 88,200 frames. `TwinsFight(Stage stage, boolean thunder, boolean lightning)`: which twins stand.
+
+| Stage | Read from | Heard | Change |
+|---|---|---|---|
+| none | no twin listed | the level's set | |
+| `STAND`, first 4 bars | a twin listed, none dead, none with a `caller()` | `intro`, once | next bar line of the level's set |
+| `STAND` | the same | `base`, and the voice of each twin that has entered | on the bar |
+| `FELL`, held | one dead, the other's `rising()` present, `standstill` | `hold` | at once, 0.15 s |
+| `FELL`, counting | the same, no standstill | `hold`, and the standing twin's voice at -12 dB *start* | at once, 0.5 s |
+| `REBORN` | a twin with a `caller()` is listed, one alive | `base`, `fury`, and the voice of each twin that stands | at once, 0.05 s |
+| `OVER` | two or more twins listed, all dead | `end`, once, from its start; the rest out | at once, 0.05 s |
+
+- `intro` and `end` play once and have their own start. The others run in step from the end of the intro.
+- A second twin that falls in the same tick as the first goes from `STAND` to `OVER`.
+- Killed before the intro is over, the first twin cuts it. The loops' clock then starts there.
+- Nothing before `OVER` or `REBORN` tells which will come, as the set demands: both come from `FELL`.
+
+## The device
+
+| | Value | Source |
+|---|---|---|
+| Format | 44.1 kHz, 16 bit, stereo, little-endian | set, section 4; the trial's line opened with it. The rate is one constant |
+| Block | 441 frames, 10 ms | the line drains in steps of about 440 (trial) |
+| Buffer | 1,764 frames, 40 ms, filled before `start()` | granted exactly, no gap in 3 s runs with 20 threads burning (trial) |
+| Reserve for a late block | about 20 ms | trial |
+| Mixing | `float`, rounded once at the end | matched a reference to 1 unit of 32768 (trial) |
+| Delay from the state to the line | 10 to 27 ms, plus the buffer's 40 | reckoned: pulse up to 16.7, block 10. What follows the line is unknown |
+| Counting gaps | the line's frame position against `System.nanoTime` | `available()` missed 5 of 12 (trial) |
+
+**Time, chance and the device are inputs.** The mixer knows only the count of samples; what comes out goes to a `SoundOutput`. So the
+preview runs it as fast as it computes, 735 frames a pulse, and gets the same bytes each time.
+
+**Measuring the delay to the ear:** a phone records the mouse's click and the speaker in one take, and the distance between
+the two is read from the recording. It needs the owner's hand once.
+
+## The files
+
+| | Short sounds | Music, ambience, loops |
+|---|---|---|
+| Format | WAV, 16 bit, mono | Ogg Vorbis, quality 5; stereo, a tower's loop mono |
+| Read by | the JDK | J-Ogg, `com.github.stephengold:j-ogg-vorbis:1.0.6`, 74 kB |
+| Name | `<id>.<take>.wav`, such as `tw.sniper.shot.1.wav` | `<set>.<stem>.ogg`, `<id>.ogg`; a loop's `<id>.start` and `.end` are WAV |
+| Folder | `src/main/resources/sound/` | the same |
+| Loaded | at start, all | with its level (D6) |
+
+- **No list of files.** `CueRules` holds how many takes a cue has, so every name is known. A jar cannot be listed.
+- **The Vorbis cut:** read the position in the last Ogg page, drop what the decoder gives beyond it. The start is exact.
+- J-Ogg registers itself with `AudioSystem`. We call it directly, so the WAV reader is not affected.
+- `sound-loader` is a daemon thread at low priority. A load that a newer level overtakes drops itself, as
+  `LevelLifecycle.levelGeneration` does.
+- The files' folder is copied without filtering (`pom.xml`), so Maven does not damage binary files.
+
+| Size, pilot | Files | WAV | Vorbis |
+|---|---|---|---|
+| 13 effects and signals | 46 | 1.8 MiB, the short ones uncompressed | - |
+| Level's music, three stems of 85 s | 3 | 43 MiB | 4.1 MiB (B), 4.4 MiB (C) |
+| The twins, seven stems | 7 | not counted | 2.7 MiB |
+
+**Notices**, in `sound/NOTICES.txt`: J-Ogg's sentence, word for word, since the jar has no licence file; the MIT notice of the sampled
+instruments, for each piece that uses them; a line for each recording. What is computed by our own recipes is Apache-2.0, as the code.
+
+## What the player can set
+
+| Key in `settings.properties` | Values | First start |
+|---|---|---|
+| `sound` | `on`, `off` | `on` (Q17) |
+| `musicVolume`, `ambienceVolume`, `effectsVolume` | 0 to 100 | 70 *start* |
+
+An unreadable value counts as the first start's. `jtd.sound=off`, a system property for tools, beats the setting and opens no line.
+Where the controls stand is phase 0's question.

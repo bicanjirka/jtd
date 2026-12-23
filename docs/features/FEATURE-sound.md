@@ -262,7 +262,18 @@ At least a way to silence the game, kept between runs. How much more is Q4.
 **Playback in Java** (from `reports/`; sources there)
 - The JDK reads WAV, AIFF and AU only. Compressed music needs a decoder, which has a licence. MP3 leaves gaps in loops.
 - Left at its defaults the JDK holds back half a second of sound or more. **The delay to the ear is unmeasured.**
-- Whether a decoder gives back a loop exactly, and what mixing costs, is what the Java trial is measuring.
+- **A trial in plain Java, Dec 23** (`study/java_spike.md`; nothing but zeros was sent to the machine's line):
+  - A decoder in pure Java gave every loop back exactly, once its output was cut to the length the file states: left
+    alone it returned 162 to 993 frames too many at the end. It reads Ogg Vorbis only, and its jar carries no licence
+    file.
+  - Mixing a busy wave took about 0.3 % of one processor core and allocated nothing while it ran. The Java mix matched
+    a reference to one unit of 32,768.
+  - The machine's line played buffers of 10 to 100 ms without gaps; 5 ms did not play. Under heavy load one block of
+    the mix came 51 ms late.
+  - Ogg Vorbis put a step at the start of short effects; kept lossless they are exact.
+  - One effect's recipe was written again in Java, in 437 lines, and its measures matched the Python render's. All of
+    them would be an estimated 900 to 1,200 lines, and rendering all 156 planned sounds about 9 minutes of one core,
+    possibly several times off.
 - **Only Windows was tried**, for the browser page and for the tools. macOS and Linux are untested.
 
 **Licences**
@@ -279,8 +290,10 @@ At least a way to silence the game, kept between runs. How much more is Q4.
 - **The epic boss theme is the hardest of these**, and round 1 is its first test.
 - **The owner's listening time is the scarce resource**: 3 to 9 hours for the whole game, by the report's estimate.
 - An agent can prove a sound faulty, never good. The agents' judging of round 1 has the same limit.
-- A brief can be wrong about the game. The first set's says that the board darkens as the twins enter and that Ghosts
-  walk The Storm Ridge; the code does neither. The first matters for the sound of their arrival.
+- A brief can be wrong about the game. The first set's said that the board darkens as the twins enter, that Ghosts
+  walk The Storm Ridge, that the fight ends in a standstill and that a twin can be called back twice. The study of the
+  code found each wrong; the brief is corrected, and the sounds made before that were briefed with the errors (the
+  arrival's sound above all).
 
 ## Decisions made
 
@@ -337,7 +350,12 @@ listening can, so there is no ⭐.
 - A: finished audio files are committed beside the text they were rendered from.
 - B: the game computes its effects itself from recipes, and only the music is files.
 - C: everything is rendered by the build, and no audio file is committed.
-- *Pick follows the Java trial's figures.*
+- The trial's facts (above): B is possible, at the price of about a thousand lines of signal code kept in step with
+  recipes that still change with every round of listening, minutes of rendering at a first start, and takes that
+  differ from the ones the owner approved, since Java draws other random numbers. C would make every build need
+  Python, the renderer and the instruments.
+- ⭐ A for now, with only sounds kept by ear committed, short ones lossless and long ones compressed, and a size at
+  which to think again (the plan proposes 100 MiB). B stays open for the effects once the recipes stand still.
 - *It changes* how close sound comes to the vector idea, what a build needs, and how the repository grows.
 
 **Q4 ❔ What can the player change?** Whatever it is, the choice is kept between runs.
