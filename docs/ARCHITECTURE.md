@@ -222,7 +222,7 @@ A builder and the painter of what it describes sit in one package and meet only 
 - Records: [0003](adr/0003-frames-are-described-then-painted.md),
   [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0027](adr/0027-the-presentation-times-its-moments.md),
   [0029](adr/0029-the-board-paints-by-height-then-depth.md),
-  [0033](adr/0033-beings-are-painted-by-one-hand.md) (one painter and kept pictures for every being),
+  [0033](adr/0033-beings-are-painted-by-one-hand.md) (one package paints every being, in one of two hands, from kept pictures),
   [0040](adr/0040-damage-numbers-are-kept-by-the-frame-build.md),
   [0038](adr/0038-kept-pictures-belong-to-their-painter.md) (kept pictures are the painter's).
 

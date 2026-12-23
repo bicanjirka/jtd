@@ -23,17 +23,19 @@ one frame.
 - `BeingPictures` is the kept pictures as an instance: each owner holds one with its own pixel budget. Pictures are
   keyed by everything their drawing reads (art, size, zoom, facing, coat, light), cropped to what was painted, and
   dropped one at a time, least recently shown first. Outlines are kept as polygons.
-- A `Coat` says what a picture shows of its being (`Skin`, `Halo`, `Rimmed`, `Heat`, `Lit`), painted once into the
-  picture, never clipped or stroked per frame.
+- A `Coat` says what a picture shows of its being, painted once into the picture, never clipped or stroked per frame:
+  the being itself (`Skin`), the being changed (`Heat`), or one thing laid over or round its own picture (`Halo`,
+  `Rimmed`, `Edged`, `Lit`, `Flat`).
 - A paint the board's loop opens (`beginPaint`) may spend a short allowance on pictures not kept yet. Past it a miss
-  is answered by the nearest kept facing of the same picture; a coat over a being waits a frame; a being nothing
+  is answered by the likest picture that is kept, a neighbouring pose or facing of it; a coat over a being waits a
+  frame; a being nothing
   answers for is painted anyway. A still render opens no paint and so paints every picture.
 - The layer map gains the package's block; `enemy` and `tower` may import it.
 
 ## Consequences
 - Towers and effects get the beings' masses and painter through a public seam, with no edge from `tower` to `enemy`.
 - Two budgets: a wave of new enemies cannot evict tower pictures.
-- The first frame of a crowd shows a few bodies one facing step off for a frame or two instead of a hitch.
+- The first frame of a crowd shows a few bodies one facing or pose step off for a frame or two instead of a hitch.
 - Lab code in package `td.ui.enemy` imports `td.ui.being` to keep compiling.
 - Amended with the coats spike: every kept picture first seen in a paint draws from one allowance
   (`td.ui.paint.FirstSightAllowance`), stamps included. A picture expected to pass what is left (its area times what
@@ -42,7 +44,7 @@ one frame.
   over a being waits a frame. Coated pictures are kept on a shelf of their own, so a crowd in coats never evicts
   bodies, and `Stamps` is bounded by pixels as well as by count: more memory at worst, no hitch from either.
 - Amended with the enemies' picked look: there are two hands. A being names its own (`Being.Style`): gouache for
-  towers, effects and the enemies not yet redrawn, smooth for the round enemies of the pick. `BeingPainter` only picks
+  towers, effects, the bosses and the few enemies kept painted, smooth for the round enemies of the pick. `BeingPainter` only picks
   the hand; `GouachePainter` and `SmoothPainter` do not know each other and share `FlatMasses`. Both paint into the
   same kept pictures under the same keys, so nothing above the painter tells them apart. The one decision the package
   hides is unchanged: how a set of masses is painted and kept.

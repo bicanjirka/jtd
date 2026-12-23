@@ -135,7 +135,7 @@ pane write them. Lifted, it leaves one button at the top of the board's room.
 | Base slot | `#E1E1E6` | 14.8:1 | Upgrades in the Base slot. Deliberately close to text: the foundation |
 | Head slot | `#FFC83C` | 12.5:1 | Upgrades in the Head slot |
 | Special slot | `#C864FF` | 6.2:1 | Upgrades in the Special slot. A border and shape colour, not for small text |
-| Affixed | `#00C391` | 8.5:1 | An enemy's affixes: its pips on the board and their icons. One colour for all of them; the pictogram says which. Nearest is the Mender, 10.2 |
+| Affixed | `#00C391` | 8.5:1 | An enemy's affixes: its pips on the board and their icons. (The one affix a body wears keeps its own matter: §8.) One colour for all of them; the pictogram says which. Nearest is the Mender, 10.2 |
 | Disruption | `#EB5AC8` | 6.3:1 | Something hostile working on a tower: a jammed or blinded tower's band round its body (wider the stronger, never a corner mark) and what holds it at its foot, a jamming enemy's aura and a hex cast. 4.4:1 on the lightest floor stop |
 | Hidden | `#C4CCE0` | 12.0:1 | An invisible enemy's ghost, whatever made it invisible: one pale tone for every body, so the shape says what it is and the tone says towers can't see it. 8.4:1 on the lightest floor stop |
 
@@ -206,7 +206,7 @@ hard to tell from its neighbours, and "open" means it has room.
 
 | Hue | Reads as | Already means | Room |
 |---|---|---|---|
-| 0–30 | Red, rose | **Problem**, lives, Burst, mines, bleeding, backlash, the Ruby missile, the Sniper's aim | Crowded, and reserved: red says something is wrong |
+| 0–30 | Red, rose | **Problem**, lives, Burst, mines, bleeding, backlash, the Ruby missile, the Sniper's aim, the Iron affix's crest | Crowded, and reserved: red says something is wrong |
 | 30–60 | Orange | Scorcher, burn, ash, damage over time | Busy |
 | 60–90 | Amber, gold, brown | Obelisk, Mortar, **Head slot**, **physical damage**, score, ranks, many enemies | **The most crowded** |
 | 90–120 | Yellow | Daze, shields | Busy |
@@ -346,6 +346,16 @@ panes of mirror blind, one of each where both do. Sold, it goes as it stood: a b
 away from the viewer while an eight-sided opening shows under the footing, then it is let down whole, dark once it is under the
 ground's edge, and the ground closes over it from the edge in; built over at once, it is gone. A tower placed is solid from its first frame, its dust on the ground behind it. A
 crit is three gold spikes that leap off the body, or the shell or ice round it, up and to its right, never a star.
+
+**An enemy is round and smooth.** Against the towers' cut planes an enemy is a small faced creature in two or three clear
+tones with a crisp edge: one light crescent, one shade (`Being.Style.SMOOTH`); stone is a rounded boulder, and planes are
+kept for what must read as hard (horns, metal, plates, glass). The bosses and the few enemies kept painted are the
+older hand. A rank is growth of the creature's own part, one part a rank, told without colour, with gold in one place at
+Champion only; the badge tells the rank exactly. A flier hangs just over the ground on a faint flat shadow. Of its
+affixes a body shows at most one, drawn by `AffixLooks` and seen after the creature: Iron's helm before Armored's steel
+plate before Exalted's jade; the pips tell the rest. **A crimson crest means Iron and nothing else.** The owner's pick
+with its numbers and must-fix faults is `docs/features/shipped/enemy-look-polish/pick.md`; the `jtd-visual-polish-of-enemy`
+skill is how a new enemy gets there.
 
 **One vocabulary for effects.** What is drawn flat is filled through `BlastPen` from `BlastShapes`, `FlatPuff`,
 `FlatPieces` and `Beat`; a mass one of them has is not drawn again. What is not yet redrawn uses the older, painted set,
