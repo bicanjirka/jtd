@@ -146,6 +146,31 @@ The licences were compared with `found.md`, not with the web pages. Two F1 files
 The code review's findings were not repeated here. This check agrees with it on overwriting and hand-typed flags in `score.py`, on the meter and on renders that repeat. Its
 silent hole at the wrap does not contradict the SEAM HOLE row: the holes planted here were made in beds that have no silence elsewhere.
 
+## After the fix pass
+
+Done on Dec 23, after the checks above and in 37 minutes, by another `claude-opus-5-6`, which wrote the cures and ran the checks itself; the orchestrator
+checked the hashes and the records. Nobody has listened to anything for it either.
+
+| Defect | Outcome |
+|---|---|
+| 1 RINGS | Cured: a strong ring is caught in 5 of 5 (it was 1 of 5) |
+| 2 PRESSED | Better, not cured: strong pressing 4 of 6 (1 of 6). It still misses the recorded blast and says nothing where CLIPPED fires |
+| 3, 4 LONE BAND | Starts at 45 Hz with a limit of 3.7 dB: a weak lone band 5 of 6 (2 of 6), mains hum 4 of 4 (0 of 4). **Both figures were tuned on this planted set, so for them it is no longer blind**; a clean rain reads 3.4 dB, close under the limit |
+| 5 A score has no draft | Cured: a score refuses to write over a round, has a draft folder and `--again`, and its flags are measured |
+| 6 Stale flag text | Cured: `sounds.py refresh <manifest.json>...` measures a manifest's files again, keeps a maker's reason for a flag that still stands and lists what came and went. Every record is written by one routine, `tools/records.py` |
+| 7 `--wav` exits with 0 | Cured earlier, with the page |
+| 8 PULSE between two bands | Cured: bands overlap; a 6 dB tick read 0.9 and reads 5.0; a weak pulse 8 of 8 (7 of 8) |
+| 9 The loudest 200 ms, 0.19 dB low | **Left as it is**, and said in the help: finer steps would move the levels every recipe is set to |
+| From the code review | New flags CUT SHORT (a sound cut by its own length), SEAM HOLE (silence at a bed's wrap) and CLICK after a wrap; a kind for what is heard every few seconds and one for music played once |
+
+- **The planted set again:** weak faults 137 of 141 (131), strong 140 of 142 (131); together 277 of 283 (262). No new false alarm on the 80 controls.
+- **Round 1 did not change:** all 107 files have the hashes taken before the pass, and 37 of 37 drafts render byte for byte as before.
+- **Round 1 measured again:** one new flag, LONG on all twelve Mortar blasts (0.83 to 0.89 s against half a second for what is heard every few
+  seconds). The brief gives this blast up to 0.9 s, so the flag stands with that reason and with the question for the ear whether two together
+  turn to mud. Gone are flags typed by hand on the twins' tunes and ending, which the kind "music played once" does not raise.
+- **On 15 recordings the script had not seen,** one new flag: a 50 Hz band in a rain recording that no sound of round 1 is cut from.
+- `sounds.py` grew from 984 to 1,038 lines.
+
 ## What could not be checked
 
 - How anything sounds, and whether a planted fault or a false alarm can be heard.

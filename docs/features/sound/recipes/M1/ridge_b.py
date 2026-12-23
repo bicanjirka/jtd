@@ -31,7 +31,7 @@ from recipes.music import instruments as made
 from recipes.music.clock import Clock
 from recipes.music.notation import held, line, patterns, pitch, pools, swell
 from recipes.music.review import motif, report
-from recipes.music.score import Part, Score, publish
+from recipes.music.score import Part, Score, asked, publish
 
 CHORDS = """D F A | G B D | D F A C | C E G | F A C | C E G | A C E | G B D |
             D F A | G B D | F A C | C E G | D F A C | E G B D | A C E | A C E |
@@ -210,13 +210,12 @@ LISTEN_FOR = {
     'danger': 'Over both: does the glass and the drum press, and is bar 25 (at 64 s) the moment it all leads to?',
 }
 
-FLAGS = {'danger': ['FAINT -28.4 LUFS: never played alone, and the whole set is at -22 as asked']}
+STANDING = {'danger': {'FAINT': 'never played alone, and the whole set is at -22 as asked'}}
 
 if __name__ == '__main__':
-    import sys
-
+    take = asked('M1')
     report(SCORE)
-    if len(sys.argv) > 1:
-        records = {s: {'source': 'recipes/M1/ridge_b.py', 'licence': 'Apache-2.0', 'listen_for': LISTEN_FOR[s], 'flags': FLAGS.get(s, [])}
+    if take:
+        records = {s: {'source': 'recipes/M1/ridge_b.py', 'licence': 'Apache-2.0', 'listen_for': LISTEN_FOR[s], 'standing': STANDING.get(s)}
                    for s in SCORE.stems}
-        publish(SCORE, 'M1', int(sys.argv[1]), records)
+        publish(SCORE, take, records)

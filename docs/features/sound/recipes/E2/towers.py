@@ -43,7 +43,8 @@ MORTAR_BLAST = sound(
     layer("debris", grains([(0, 20), (0.12, 110), (0.35, 60), (0.75, 15)], hz=(350, 2400), fall=(0.012, 0.06), spread=18), at=0.08,
           fall=2.0, gain=-9),
     heard="f", level=("L200", -20), seconds=0.89, variants=4, air=-14, drive=4, vary=dict(pitch=80, gain=2, time=12, colour=18),
-    listen_for="Is it a blast, or a drum? Do the falling stones belong to it? What is left of it on the laptop?")
+    listen_for="Is it a blast, or a drum? Do the falling stones belong to it? What is left of it on the laptop?",
+    standing={"LONG": "its brief gives the towers' heaviest sound up to 0.9 s; whether two together turn to mud is asked of the ear"})
 
 MORTAR_BLAST_HEAVIER = version(
     MORTAR_BLAST, "heavier", low=dict(gain=1, fall=0.8), cloud=dict(gain=-5), debris=dict(below=1300),

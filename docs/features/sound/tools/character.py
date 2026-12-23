@@ -15,12 +15,16 @@ def fft_size(least):
 # ---- Beds
 
 PULSE_WINDOW, PULSE_ROUNDS, PULSE_FASTEST = 0.02, 8, 16.0
-PULSE_BANDS = ((60, 16000), (60, 300), (300, 1000), (1000, 2500), (2500, 5000), (5000, 12000))
+# They overlap, or a beat that lies across two of them would be thinned in both.
+PULSE_BANDS = ((60, 16000), (60, 300), (130, 550), (300, 1000), (550, 1600), (1000, 2500), (1600, 3500), (2500, 5000), (3500, 8000), (5000, 12000))
+TICK_CERTAIN = 6.0  # times the error of a middle
+TICK_FASTEST = 4.0  # Hz: of a faster one the cycle shows enough
 
 
 def pulse(x, rate, apart):
     """The strongest regular cycle in the level: its Hz and the dB from its top to its bottom, (0, 0) if none stands `apart`
-    times over the cycles near it. Slower than eight rounds in the sound a cycle cannot be told from chance."""
+    times over the cycles near it and no tick marks its rounds. Slower than eight rounds in the sound a cycle cannot be told
+    from chance."""
     size = round(PULSE_WINDOW * rate)
     count = len(x) // size
     if count < 4 * PULSE_ROUNDS:
@@ -41,9 +45,20 @@ def pulse(x, rate, apart):
         alone = swing > apart * np.maximum(median_filter(swing, 41, mode="nearest"), 0.01)
         swing = np.where(asked & alone, swing, 0)
         at = int(swing.argmax())
-        if swing[at] > strongest[1]:
-            strongest = float(cycles[at]), float(swing[at])
+        ticks = [(float(cycles[k]), ticking(level, k)) for k in np.flatnonzero(asked & (cycles <= TICK_FASTEST))]
+        strongest = max([strongest, (float(cycles[at]), float(swing[at]))] + ticks, key=lambda found: found[1])
     return strongest
+
+
+def ticking(level, rounds):
+    """The dB by which one moment of every round stands out of the round, at least: a short tick swings a whole cycle little."""
+    count = len(level)
+    laid = level[(np.arange(rounds)[:, None] * count / rounds + np.arange(max(2, count // rounds))).astype(int) % count]
+    laid = laid - np.median(laid, axis=1, keepdims=True)
+    # The middle over the rounds, not their mean: two loud drops are no tick.
+    shape = np.median(laid, axis=0)
+    error = 1.25 * 1.48 * np.median(np.abs(laid - shape)) / np.sqrt(rounds)
+    return float(np.abs(shape).max() - TICK_CERTAIN * error)
 
 
 REPEAT_NEAREST, REPEAT_BLOCK, REPEAT_BLOCKS, REPEAT_TRIES = 0.25, 0.05, 20, 12
@@ -76,7 +91,7 @@ def repeat(x, rate):
     return most
 
 
-BAND_LOWEST, BAND_HIGHEST, BANDS_AN_OCTAVE = 150, 16000, 48
+BAND_LOWEST, BAND_HIGHEST, BANDS_AN_OCTAVE = 45, 16000, 48
 BAND_SIDE, BAND_GAP, BAND_PARTS = 8, 3, 5
 
 
@@ -150,13 +165,14 @@ def breadth(x, rate, without=()):
 
 def pressed(x):
     """The share of samples within 1 dB of the peak, and how wide those crests are near the top against half way down: a
-    sine 0.43, a sine pushed 3 dB into a soft ceiling 0.56, 6 dB 0.65."""
+    sine 0.43, a sine pushed 3 dB into a soft ceiling 0.56, 6 dB 0.65. The highest 0.5% do not make the peak: heavy drive
+    leaves a few overshoots over the ceiling."""
     wave = x[:, np.abs(x).max(axis=0).argmax()]
-    near = 0.89 * np.abs(wave).max()
+    near = 0.89 * np.percentile(np.abs(wave), 99.5)
     shapes = []
     for side in (wave, -wave):
         crests, _ = signal.find_peaks(side, height=near)
-        for crest in crests[:400]:
+        for crest in crests[::max(1, len(crests) // 400)]:
             width = []
             for part in (0.9, 0.5):
                 before = np.flatnonzero(side[max(0, crest - 4000):crest][::-1] < part * side[crest])

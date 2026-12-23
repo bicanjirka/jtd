@@ -9,8 +9,9 @@
 - ❔ **Listen first:** the catalogue, a private page: <https://claude.ai/artifact/HynTrHwA1pJZKQqzZYSERy>. Round 1 takes
   three sittings of about 14, 10 and 10 minutes, on headphones and on the laptop's speakers. The page leads through them,
   starting with a busy wave under each choice of music, and keeps each verdict: keep, change or drop, with a few words.
-  **After the first verdict, look at the bar at the top of the page:** it says whether the answer was saved. The page's own
-  saving has only been tried against a stand-in; the store itself was tried from outside and works.
+  **After the first verdict, scroll to the end of the page:** its last line should read "All answers are saved. Claude can read
+  them." If saving fails, a red note appears under the menu instead and says what to do. The page's own saving has only been
+  tried against a stand-in; the store itself was tried from outside and works.
 - ❔ **Then the questions.** They are asked in the session as popups, one at a time, and this file records the answers.
   Nothing needs to be written here.
 - **Building can start before any answer.** The plan's first four phases (the game describes what can be heard, a tool
@@ -97,7 +98,7 @@ The facts of the code, with file and line, are in the notes under `study/`. Thes
 | **The measuring and rendering scripts, reviewed** by an agent that did not write them | No file made so far is wrong because of a defect. Faults were shown that the scripts would let through, among them a sound cut short by its own length and a loop with silence at its wrap. |
 | **The catalogue page, reviewed** the same way | Defects that would have saved a verdict under the wrong name, or matched a blind pair unfairly. They are repaired before the link is given. |
 | **What a judge that cannot hear catches**: 19 planted faults | The script alone found 10, among them all 8 technical ones. An agent with the script and its own measurements found all 19, in a trial that was not fully blind. |
-| **The tools, checked from outside** (`tool-validation.md`) | The meter agrees with ffmpeg within 0.02 dB of loudness and 0.06 dB of true peak. Renders repeat byte for byte (37 of 37 effects, the three stems of the level's music C; the ambience, the boss sounds and music B were not rendered again). On a second set planted blind, **283 faults and 80 clean controls, the script alone caught 262 and raised 2 false alarms**; it is weakest on loud ringing, heavy pressing and a lone low band. The page's data held no fault. Nine defects were ranked, and the scripts are in one fix pass for them and for the review's. |
+| **The tools, checked from outside** (`tool-validation.md`) | The meter agrees with ffmpeg within 0.02 dB of loudness and 0.06 dB of true peak. Renders repeat byte for byte (37 of 37 effects, the three stems of the level's music C; the ambience, the boss sounds and music B were not rendered again). On a second set planted blind, **283 faults and 80 clean controls, the script alone caught 262 and raised 2 false alarms**; it is weakest on loud ringing, heavy pressing and a lone low band. The page's data held no fault. Nine defects were ranked. **A fix pass cured seven of them and the review's**: on the same planted set the script now catches 277 of 283 with no new false alarm, though two of its limits were tuned on that very set. One is better but not cured (heavy pressing, 4 of 6), one is left and said in the help. Round 1's files did not change by a byte. Measured again, they got one new flag: the Mortar blast runs 0.83 to 0.89 s against half a second for sounds of its class; its brief allows 0.9 s, and whether two together turn to mud is a question for the ear. |
 
 No check says whether a sound pleases, fits or tires. The owner's ear decides that.
 

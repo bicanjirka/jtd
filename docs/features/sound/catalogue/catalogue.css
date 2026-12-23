@@ -33,6 +33,9 @@ nav a[aria-current=page] { border-color: var(--road); font-weight: 500; }
 /* Over the page and not in it, or the page would jump as it comes and goes. */
 #trouble { position: absolute; inset: 100% 0 auto; background: var(--panel); border-bottom: 1px solid var(--line); padding: 6px max(4vw, 16px); }
 #trouble p { max-width: 110ch; margin: 2px 0; }
+/* A fault stays, so its note takes room of its own and covers nothing; a jump to a heading lands under it. */
+#trouble.bad { position: static; }
+html:has(#trouble.bad:not([hidden])) { scroll-padding-top: 150px; }
 [inert] { opacity: .45; }
 main { padding-block: 16px 40px; }
 h2 { font-size: 26px; line-height: 1.15; margin: 32px 0 6px; }

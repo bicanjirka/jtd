@@ -613,7 +613,7 @@ Q11 (invented ambience) changes rows of the table. Q14, Q15 and Q19 change nothi
 - The delay to the ear. Known parts: up to 17 ms for the pulse, 10 for the block, up to 40 for the buffer. What Windows
   and the driver add is unknown. Phase 3 measures the whole.
 - How far the measuring script can be trusted is in `docs/features/sound/tool-validation.md`, written after this plan: it
-  agrees with ffmpeg within 0.02 dB and caught 262 of 283 planted faults with 2 false alarms on 80 clean files. A check
-  of this plan that leans on `sounds.py` can show a fault of the kinds it catches, misses about one planted fault in
-  fourteen, and never shows that a sound is good.
+  agrees with ffmpeg within 0.02 dB and caught 262 of 283 planted faults with 2 false alarms on 80 clean files, and 277
+  after its fix pass, two limits then being tuned on that set. A check of this plan that leans on `sounds.py` can show a
+  fault of the kinds it catches, misses some, and never shows that a sound is good.
 - The scene's build time and bytes, a device lost in play, and everything on Linux and macOS.

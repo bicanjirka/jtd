@@ -54,7 +54,7 @@ from recipes.music.clock import Clock
 from recipes.music.notation import held, line, patterns, pitch, pools, swell
 from recipes.music.review import motif, report
 from recipes.music.sampler import Sampled
-from recipes.music.score import SET, Once, Part, Score, publish, write
+from recipes.music.score import Once, Part, Score, asked, pcm, publish
 from recipes.M2.sketches import chords
 
 SPACE = {'seconds': 2.4, 'dark_hz': 1350}
@@ -427,11 +427,10 @@ LISTEN_FOR = {
     'fury': 'With all the others: does the fight grow larger or only louder and fuller? Is the bar 28 seconds in the moment it all leads to?',
     'end': "Does it close the fight, and do you hear the level's own tune come back bright?",
 }
-FLAGS = {
-    'hold': ['FAINT -38 LUFS: near silence is what it is for, and the standing twin, 12 dB down, must stay over it',
-             'SQUASHED: a steady tone has no peaks to lose; the limit is for whole mixes'],
-    'intro': ['CUT TAIL: it ends on the bar line where the base begins, whose first bar already holds the ring of the same chord'],
-    'end': ['IDLE: the last chord dies away inside its fourth bar, and the victory signal waits for the bar line'],
+STANDING = {
+    'hold': {'FAINT': 'near silence is what it is for, and the standing twin, 12 dB down, must stay over it',
+             'SQUASHED': 'a steady tone has no peaks to lose; the limit is for whole mixes'},
+    'intro': {'CUT TAIL': 'it ends on the bar line where the base begins, whose first bar already holds the ring of the same chord'},
 }
 
 
@@ -445,18 +444,17 @@ def fight_through(sounds, clock):
 
 
 if __name__ == '__main__':
-    import sys
-
+    take = asked('M2')
     for score in (INTRO, FIGHT, HOLD, END):
         report(score)
-    if len(sys.argv) > 1:
+    if take:
         source = {'source': 'recipes/M2/twins.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)'}
         sounds = {}
         for score in (INTRO, FIGHT, HOLD, END):
-            records = {s: source | {'listen_for': LISTEN_FOR[s], 'flags': FLAGS.get(s, [])} for s in score.stems}
-            sounds |= publish(score, 'M2', int(sys.argv[1]), records, MIXES if score is FIGHT else ())[0]
-        rate, preview = FIGHT.clock.rate, SET / f'M2/r{sys.argv[1]}/preview'
+            records = {s: source | {'listen_for': LISTEN_FOR[s], 'standing': STANDING.get(s)} for s in score.stems}
+            sounds |= publish(score, take, records, MIXES if score is FIGHT else ())[0]
+        previews = {'preview/mus.twins.fight-through.wav': pcm(fight_through(sounds, FIGHT.clock), 2)}
         for voice in ('thunder', 'lightning'):
             quiet = np.concatenate([sounds['hold']] * 2) + QUIETLY * sounds[voice]
-            write(preview / f'mus.twins.count-hold+{voice}.wav', quiet, rate, 1)
-        write(preview / 'mus.twins.fight-through.wav', fight_through(sounds, FIGHT.clock), rate, 2)
+            previews[f'preview/mus.twins.count-hold+{voice}.wav'] = pcm(quiet, 1)
+        take.save(previews, FIGHT.clock.rate)

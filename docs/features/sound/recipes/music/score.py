@@ -1,21 +1,19 @@
 """A score and its rendering: parts of notes, each in one stem, become stems of one length that add up to the mix."""
 
-import json
+import argparse
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from pathlib import Path
 
 import numpy as np
-import soundfile
 
-from tools import sounds
+from tools import sounds  # puts tools/ on the path
+from records import Take
 
 from . import circle
 from .clock import BEATS_PER_BAR, Clock
 from .sampler import LEAD_IN, Sampled
 
-SET = Path(__file__).resolve().parents[2] / 'audition/set1'
 HEADROOM = 0.8
 STILL = 0.001
 
@@ -120,43 +118,46 @@ def render(score):
     return {name: sound * gain for name, sound in stems.items()}, {n: s * gain for n, s in alone.items()}
 
 
-def write(path, sound, rate, seed):
-    path.parent.mkdir(parents=True, exist_ok=True)
+def pcm(sound, seed):
+    """16 bits with dither; a sample past full scale would come back with the other sign."""
     rng = np.random.default_rng(seed)
     dither = rng.random(sound.shape) - rng.random(sound.shape)
-    soundfile.write(path, np.round(sound * 32767 + dither).astype(np.int16), rate, subtype='PCM_16')
+    dithered = np.round(sound * 32767 + dither)
+    if np.abs(dithered).max() >= 32767:
+        raise RuntimeError(f'a sample reaches full scale: {np.abs(sound).max():.3f}')
+    return dithered.astype(np.int16)
 
 
-def publish(score, package, number, records, mixes=None):
+def asked(package):
+    """The take that a score's command line asks for, None for its questions alone."""
+    options = argparse.ArgumentParser()
+    options.add_argument('take', nargs='?', help="draft, or a round's number; without it nothing is rendered")
+    options.add_argument('--again', action='store_true', help='replace a round that the owner has not been given')
+    options = options.parse_args()
+    return options.take and Take(package, None if options.take == 'draft' else int(options.take), options.again)
+
+
+def publish(score, take, records, mixes=None):
     """Writes the stems and the `mixes` of them the game can play, by default each stem over those before it; `records`
-    adds what the manifest says of each stem."""
-    folder = SET / package
+    adds what the manifest says of each stem, with the reasons for its flags as `standing`."""
     stems, alone = render(score)
     if score.once:
         stems = {name: cut(sound, score) for name, sound in stems.items()}
-    rate = score.clock.rate
-    bars = score.once.beats / BEATS_PER_BAR if score.once else score.clock.bars
-    entries = []
-    for i, (stem, sound) in enumerate(stems.items()):
-        file = f'r{number}/{score.id}.{stem}.wav'
-        write(folder / file, sound, rate, [score.seed, i])
-        entry = {'id': f'{score.id}.{stem}', 'package': package, 'round': number, 'category': 'music'}
-        entry |= {'heard': 'r' if score.once else 'always', 'kind': 'one-shot' if score.once else 'loop', 'way': 'score', 'files': [file]}
-        entry |= {'seconds': round(len(sound) / rate, 3)}
-        entry |= {'level': round(float(integrated(sound, rate)), 1)}
-        entry |= {'set': score.id, 'stem': stem, 'bars': bars, 'bpm': score.clock.bpm, 'key': score.key}
-        entries.append(entry | {'author': 'jTD'} | records[stem])
+    files = {f'{score.id}.{stem}.wav': pcm(sound, [score.seed, i]) for i, (stem, sound) in enumerate(stems.items())}
     names = list(stems)
     for count, mix in enumerate([names[:n] for n in range(1, len(names) + 1)] if mixes is None else mixes, 1):
-        file = folder / f'r{number}/preview/{score.id}.{count}-{"+".join(mix)}.wav'
-        write(file, sum(stems[n] for n in mix), rate, [score.seed, 9])
-    record(folder / 'manifest.json', entries)
+        files[f'preview/{score.id}.{count}-{"+".join(mix)}.wav'] = pcm(sum(stems[n] for n in mix), [score.seed, 9])
+    take.save(files, score.clock.rate)
+    bars = score.once.beats / BEATS_PER_BAR if score.once else score.clock.bars
+    for stem in stems:
+        told = {'category': 'music', 'set': score.id, 'stem': stem, 'bars': bars, 'bpm': score.clock.bpm, 'key': score.key}
+        enter(take, score, f'{score.id}.{stem}', told | records[stem])
     return stems, alone
 
 
-def record(path, entries):
-    kept = json.loads(path.read_text(encoding='utf-8')) if path.exists() else []
-    ours = {(e['id'], e['round']) for e in entries}
-    kept = [e for e in kept if (e['id'], e['round']) not in ours] + entries
-    rows = ',\n '.join(json.dumps(e, ensure_ascii=False) for e in sorted(kept, key=lambda e: (e['round'], e['id'])))
-    path.write_text(f'[{rows}]\n', encoding='utf-8')
+def enter(take, score, name, told):
+    """The record of one written file."""
+    heard, kind = ('r', 'one-shot') if score.once else ('always', 'loop')
+    entry = {'id': name, 'heard': heard, 'kind': kind, 'way': 'score', 'files': [f'{name}.wav'], 'author': 'jTD'} | told
+    standing = entry.pop('standing', None)
+    take.record(entry, standing)

@@ -27,7 +27,7 @@ from recipes.music.clock import Clock
 from recipes.music.notation import line, name, pitch
 from recipes.music.review import motif, report
 from recipes.music.sampler import Sampled
-from recipes.music.score import SET, Once, Part, Score, cut, integrated, record, render, write
+from recipes.music.score import Once, Part, Score, asked, cut, enter, pcm, render
 
 TUNES = {
     'dark': (
@@ -102,9 +102,6 @@ LISTEN_FOR = {
     'zigzag': 'Leaps between a falling upper line and a lower one that stands still, on an uneven beat. Does it stay in the ear?',
 }
 
-LOUD = ('dark', 'fall', 'split', 'call', 'arch')
-REASON = 'limits for an effect; this is eight bars of music at the level of the fight, whose last piano note dies away'
-
 
 def chords(text):
     """`D F A; 2 G Bb D`: the bar's chord, and from beat 2 another."""
@@ -157,21 +154,10 @@ def sketch(number, key):
 SCORES = {key: sketch(number, key) for number, key in enumerate(TUNES, 1)}
 
 if __name__ == '__main__':
-    import sys
-
-    entries = []
+    take = asked('M2')
     for key, score in SCORES.items():
         report(score)
-        if len(sys.argv) > 1:
-            sound = cut(render(score)[0]['tune'], score)
-            file = f'r{sys.argv[1]}/{score.id}.wav'
-            write(SET / 'M2' / file, sound, score.clock.rate, score.seed)
-            entries.append({
-                'id': score.id, 'package': 'M2', 'round': int(sys.argv[1]), 'category': 'sketch', 'heard': 'r', 'kind': 'one-shot',
-                'way': 'score', 'files': [file], 'seconds': round(len(sound) / score.clock.rate, 3),
-                'level': round(float(integrated(sound, score.clock.rate)), 1), 'source': 'recipes/M2/sketches.py',
-                'licence': 'Apache-2.0; its piano MIT (MuseScore_General)', 'author': 'jTD', 'listen_for': LISTEN_FOR[key],
-                'flags': [f'IDLE, LONG, RINGS{", LOUD" if key in LOUD else ""}: {REASON}'],
-            })
-    if entries:
-        record(SET / 'M2/manifest.json', entries)
+        if take:
+            take.save({f'{score.id}.wav': pcm(cut(render(score)[0]['tune'], score), score.seed)}, score.clock.rate)
+            enter(take, score, score.id, {'category': 'sketch', 'source': 'recipes/M2/sketches.py',
+                                          'licence': 'Apache-2.0; its piano MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[key]})

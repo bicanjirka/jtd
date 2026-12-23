@@ -428,12 +428,23 @@ def closed(x, fade):
     return x
 
 
+def cut_short(x, fade):
+    """How far under its loudest 10 ms, in dB, a sound that still runs in its last 10 lies where its closing fade begins; None
+    for one that has died before. The fade hides the cut from whoever measures the file."""
+    size, end = round(0.01 * RATE), len(x) - round(fade * RATE)
+    if np.abs(x[-size:]).max() <= SILENCE * np.abs(x).max():
+        return None
+    return float(20 * np.log10(np.sqrt(np.mean(x[end - size:end] ** 2)) / loudest(x) + 1e-9))
+
+
 def rendered(spec, variant):
-    """{part: samples} before levelling: "" for the sound itself, "start" and "end" for the edges of a loop."""
+    """{part: samples} before levelling: "" for the sound itself, "start" and "end" for the edges of a loop; and what
+    cut_short says of a one-shot."""
     layers = spec["steps"][variant % len(spec["steps"])]
     if spec["loop"] is None:
         n = round(spec["seconds"] * RATE)
-        return {"": closed(mixed(spec, layers, variant, n, False), min(0.05, spec["seconds"] * 0.12))}
+        whole, fade = mixed(spec, layers, variant, n, False), min(0.05, spec["seconds"] * 0.12)
+        return {"": closed(whole, fade)}, cut_short(whole, fade)
     loop = mixed(spec, layers, variant, round(spec["loop"] * RATE), True)
     parts = {"": loop}
     for edge in ("start", "end"):
@@ -451,7 +462,7 @@ def rendered(spec, variant):
         extra = mixed(spec, extras, variant, n, False) if extras else np.zeros_like(bed)
         extra[-441:] *= np.linspace(1, 0, 441)[:, None]
         parts[edge] = bed + extra
-    return parts
+    return parts, None
 
 
 def level_of(x, measure, looped):
@@ -468,13 +479,18 @@ def aim(spec, variant=0):
 
 
 def family(spec):
-    """Every variant at its level, and by how many dB the true-peak ceiling held the whole family under its target."""
-    takes, looped = [rendered(spec, variant) for variant in range(spec["variants"])], spec["loop"] is not None
-    over = 0.0
+    """Every variant at its level; and the flags that no file shows: how far the true-peak ceiling held the whole family under
+    its target, and which variants `seconds` cut short."""
+    takes, ends = zip(*(rendered(spec, variant) for variant in range(spec["variants"])))
+    looped, over, most = spec["loop"] is not None, 0.0, sounds.limit("cut tail", "any")
+    said = [f"CUT SHORT variant {variant} lies {end:.0f} dB from its loudest where `seconds` fades it out (max {most:g})"
+            for variant, end in enumerate(ends, 1) if end is not None and end > most]
     for variant, take in enumerate(takes):
         measure, target = aim(spec, variant)
         gain = amplitude(target - level_of(take[""], measure, looped))
         for part in take:
             take[part] = take[part] * gain
             over = max(over, 20 * np.log10(sounds.true_peak(take[part], looped and not part)) - CEILING)
-    return [{part: x * amplitude(-over) for part, x in take.items()} for take in takes], over
+    if over > 0.05:
+        said.append(f"HELD {over:.1f} dB under its target by the true-peak ceiling")
+    return [{part: x * amplitude(-over) for part, x in take.items()} for take in takes], said

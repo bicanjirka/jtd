@@ -8,7 +8,9 @@ $PY docs/features/sound/recipes/render.py ui.build            # a draft: a packa
 $PY docs/features/sound/recipes/render.py E2 --round 1        # a round: files, manifest.json, a ledger line
 ```
 
-A round never replaces a file by a different one; `--again` does, only for a round the owner has not been given.
+A round never replaces a file by a different one; `--again` does, only for a round the owner has not been given. A score goes the
+same way, from `docs/features/sound`: `python -m recipes.M1.ridge_b` asks its questions, `... draft` and `... 1` render it.
+After a change of the limits, `tools/sounds.py refresh <manifest.json>` brings the records' figures and flags in step.
 
 ## Writing one
 
@@ -26,7 +28,8 @@ Any of these that moves takes points `[(seconds, value), ...]` or `wander(low, h
 - Two wanderers with the same name and hold move together: a gust's `level` and its `below`.
 - `version(SOUND, "heavier", low=dict(gain=0))` is the second take to offer; `sequence(id, [layers, layers...])` is played in order.
 - A loop's `start` and `end` are `(seconds, [layers])`; the bed fades in and out by itself.
-- A flag stays only with its reason in `standing`. A sound HELD by the ceiling is too spiky: a longer body, or some `drive`.
+- A flag stays only with its reason in `standing`, by its whole name. A sound HELD by the ceiling is too spiky: a longer body, or
+  some `drive`. One CUT SHORT still sounds where `seconds` ends: give it more of them, or its longest layer a shorter `fall`.
 
 ## Correcting one
 

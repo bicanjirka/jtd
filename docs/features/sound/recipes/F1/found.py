@@ -15,12 +15,12 @@ sys.dont_write_bytecode = True
 SOUND = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SOUND / "recipes"))
 import kernel  # noqa: E402
+import records  # noqa: E402
 import render  # noqa: E402
 import sounds  # noqa: E402
 from E2.towers import MORTAR_BLAST  # noqa: E402
 
 FOUND = SOUND / "audition" / "found"
-PACKAGE = SOUND / "audition" / "set1" / "F1"
 ROUND = 1
 
 # file, page, licence as stated there, author
@@ -95,13 +95,14 @@ CUES = [
          listen_for="A finished piece by a person, beside the boss music being written: not a rival and not for the game. How "
                     "large and how finished each is."),
 ]
-# The reason for a flag left standing, by the start of the flag.
+# The reason for a flag left standing, by its name.
 STANDING = {
     ("amb.thunder.far", "LATE"): "a roll that swells out of silence has no moment to be late for",
     ("amb.thunder.far", "LONG"): "its brief asks for 14 to 20 s",
     ("amb.thunder.far", "FAINT"): "thunder is levelled by its peak, not by loudness",
     ("amb.thunder.far", "SOFTER"): "levelled by its peak, and one crest of it stands higher over the roll",
     ("amb.wind", "PULSE"): "the gusts' own: cut a second or two shorter or longer, the loop shows another rate, 0.27 to 0.36 Hz",
+    ("tw.mortar.blast", "LONG"): "its brief gives the towers' heaviest sound up to 0.9 s; whether two together turn to mud is asked of the ear",
     ("amb.rain", "SHORT"): "the sketch length of the coded one; the source is long enough for the final bed",
     ("mus.ref.boss", "CLIPPED"): "flat tops of the author's own file, kept as published",
 }
@@ -112,55 +113,42 @@ def main():
     options.add_argument("wanted", nargs="*", default=[""])
     options.add_argument("--again", action="store_true")
     options = options.parse_args()
-    (PACKAGE / f"r{ROUND}").mkdir(parents=True, exist_ok=True)
     for cue in CUES:
         if any(cue["id"].startswith(word) for word in options.wanted):
-            make(cue, options.again)
+            make(cue, records.Take("F1", ROUND, options.again))
 
 
-def make(cue, again):
+def make(cue, take):
     looped = cue["kind"] == "loop"
     measure, target = kernel.LEVELS[cue["level"]] if isinstance(cue["level"], str) else cue["level"]
-    takes, over = [], 0.0
+    pieces, over = [], 0.0
     for piece in cue["cuts"]:
         x = looped_cut(cue, piece) if looped else faded_cut(cue, piece)
-        x = with_debris(x, cue["debris"], len(takes)) if "debris" in cue else x
+        x = with_debris(x, cue["debris"], len(pieces)) if "debris" in cue else x
         x = x * kernel.amplitude(target - kernel.level_of(x, measure, looped))
         over = max(over, 20 * np.log10(sounds.true_peak(x, looped)) - kernel.CEILING)
-        takes.append(x)
-    names = []
-    for number, x in enumerate(takes, 1):
-        ending = f".{number}.wav" if len(takes) > 1 else ".wav"
-        names.append(PACKAGE / f"r{ROUND}" / (cue["id"] + ending))
-        render.save(names[-1], x * kernel.amplitude(-over), not again)
+        pieces.append(x)
+    files = {cue["id"] + (f".{number}.wav" if len(pieces) > 1 else ".wav"): x * kernel.amplitude(-over)
+             for number, x in enumerate(pieces, 1)}
+    take.save(files, kernel.RATE, cue["id"])
 
-    kind = "music" if cue["id"].startswith("mus.") else "ambience" if looped else "rare"
-    measured = [sounds.measure(str(name), kind, kernel.RATE) for name in names]
-    sounds.flag_siblings(measured)
-    levels = [kernel.level_of(m["x"], measure, looped) for m in measured]
-    for m in measured:
-        print(sounds.line(m))
-    print(f"    {cue['id']}: {measure} {min(levels):.2f} to {max(levels):.2f}, target {target:g}")
-    flags = [f"{m['name']}: {explained(flag, cue)}" for m in measured for flag in m["flags"]]
-    if over > 0.05:
-        flags.append(explained(f"HELD {over:.1f} dB under its target by the true-peak ceiling", cue))
-    flags += cue.get("notes", [])
+    standing = {name: why for (id, name), why in STANDING.items() if id == cue["id"]}
+    notes = [records.explained(f"HELD {over:.1f} dB under its target by the true-peak ceiling", standing)] if over > 0.05 else []
+    notes += cue.get("notes", [])
     sources = [piece["source"] for piece in cue["cuts"]]
     if not all(source[2].startswith("CC0") for source in sources):
-        flags.append(UNSHIPPED)
+        notes.append(UNSHIPPED)
     if "debris" in cue:
         sources = [(source[0], f"{source[1]} (slowed); its debris is coded: recipes/E2/towers.py",
                     f"{source[2]}; the debris Apache-2.0", f"{source[3]}; the debris jTD") for source in sources]
     joined = lambda field: "; ".join(dict.fromkeys(source[field] for source in sources))
-    render.record(PACKAGE, {
-        "id": cue["id"], "package": "F1", "round": ROUND,
-        "category": cue.get("category") or render.CATEGORIES[cue["id"].split(".")[0]], "heard": cue["heard"],
-        "kind": cue["kind"], "way": "found", "files": [name.relative_to(PACKAGE).as_posix() for name in names],
-        "seconds": round(max(m["seconds"] for m in measured), 3), "level": round(sum(levels) / len(levels), 1),
-        "measure": measure, "true_peak": round(max(m["true_peak"] for m in measured), 1),
-        "source": joined(1), "licence": joined(2), "author": joined(3), "listen_for": cue["listen_for"], "flags": flags})
-    for name, source in zip(names, sources):
-        enter(name, source)
+    take.record({
+        "id": cue["id"], "category": cue.get("category") or render.CATEGORIES[cue["id"].split(".")[0]], "heard": cue["heard"],
+        "kind": cue["kind"], "way": "found", "files": list(files), "measure": measure,
+        "source": joined(1), "licence": joined(2), "author": joined(3), "listen_for": cue["listen_for"]}, standing, notes)
+    print(f"    {cue['id']}: target {target:g} {measure}")
+    for name, source in zip(files, sources):
+        enter(take.folder / name, source)
 
 
 def decoded(source, channels, start, seconds, speed=1.0):
@@ -232,13 +220,6 @@ def looped_cut(cue, piece):
     out = whole[:size].copy()
     out[:cross] = out[:cross] * np.sin(way) + whole[size:] * np.cos(way)
     return toned(out, cue["tone"], True) if "tone" in cue else out
-
-
-def explained(flag, cue):
-    reason = next((why for (id, word), why in STANDING.items() if id == cue["id"] and flag.startswith(word)), None)
-    if not reason:
-        print(f"    !! NO REASON GIVEN in STANDING for: {flag}")
-    return f"{flag}: {reason or 'no reason given'}"
 
 
 def enter(name, source):
