@@ -1,0 +1,104 @@
+The sound of jTD: whose it is, and on what terms
+================================================
+
+Written by docs/features/sound/tools/ship.py. Do not edit it by hand.
+
+Every audio file in this folder is under the Apache License 2.0, as the code is, except for what the two parts below name.
+
+
+1. Made by a local model, wholly or in part
+-------------------------------------------
+
+amb.thunder.far
+boss.end
+boss.thunder.clap
+boss.thunder.rumble
+en.death.big
+en.raincloud.burst
+en.raindrop.death
+sig.victory
+sp.thunderstrike
+tw.aerie.hit
+tw.aerie.launch
+tw.scorcher.flame
+ui.upgrade
+
+Made with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx). Their term:
+
+Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b).
+
+What code added to them is under the Apache License 2.0. No part of the model is distributed here.
+
+
+2. Music played by sampled instruments
+--------------------------------------
+
+mus.ridge.bed
+mus.twins.base
+mus.twins.end
+mus.twins.fury
+mus.twins.hold
+mus.twins.intro
+mus.twins.lightning
+mus.twins.thunder
+
+The scores are under the Apache License 2.0. The instruments are those of the soundfont MuseScore_General 0.2, under the MIT
+license. Its acknowledgements and notices:
+
+FluidR3 (original version) by Frank Wen Copyright (c) 2000-02
+Mono conversion (FluidR3Mono) by Michael Cowgill Copyright (c) 2014-17
+Adaptation for MuseScore_General.sf2 by S. Christian Collins Copyright (c) 2018-19
+Temple Blocks instrument provided by Ethan Winer Copyright (c) 2002
+Drumline Cymbals provided by Michael Schorsch Copyright (c) 2016
+
+Mono version:  Copyright (c) 2014-16 Michael Cowgill
+Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+
+The sources of the Ogg files
+----------------------------
+
+The SHA-256 of the WAV each was encoded from. An encode gives other bytes each time, so ship.py leaves a file alone while
+its source is the one named here.
+
+amb.rain.1.ogg  d4b26fd6fbe7e69e0254e90a0cf3c611f923946aebb31c63b4f2d7df5d3e4912
+amb.thunder.far.1.ogg  da21af7dd3d2b4783781e74a4c2a980b038410537463ee32014fec117f0ae71a
+amb.thunder.far.2.ogg  926929a798adbc2a24c44eee6fdcf18acd84c69ef209acf50ca73e1cd0f90bbc
+amb.thunder.far.3.ogg  ebb9f5747edb8e2ed68fb03b59dfa36a3c7ec274cdb99d1a33e830a8714c3e50
+amb.wind.1.ogg  f795fcf669255fe25ab47590e0affac902075dd81250b63f6cec652f2ff76e18
+boss.thunder.rumble.1.ogg  87ac6516a5f59c46bc981ac3688c6b3a117cbec8e56fca37ede9103345f1659e
+boss.thunder.rumble.2.ogg  64df466da4af85c1891e235a5deaeebafb25001d2cd6fac00f277960f632f053
+boss.thunder.rumble.3.ogg  72e8f21fdfbb50e27c97af2bd05221b1e3d5dd909100441f6be62e79a2b51e55
+mus.ridge.bed.1.ogg  133469e0160ac0520731c355b030c6c19036ddc2e621536db133fa5bdc9d8b8f
+mus.twins.base.1.ogg  dcef2d524a9869b36e5661aff6622086366199fbb1eebd075fee973ade38b69d
+mus.twins.end.1.ogg  3c63c10855d8430394696d47cee9515d9c42c178a8e38a1af4e7261e0d6a3b38
+mus.twins.fury.1.ogg  68e2cf99573ca1bba2b98b11bafc5aa72544dbda560a5912dd7db0516261878d
+mus.twins.hold.1.ogg  a5f9fd74a7cb8ffb32b8a795415e7e345f08b70312f06f60875f2e20ba39414d
+mus.twins.intro.1.ogg  d8deeb6ec081a2e7fc8348f5848d1776cccef8ffd9341e17c01ddb653142ffc6
+mus.twins.lightning.1.ogg  e445ade42407d395caaf5076bd51fe394fff4f7709c71462b4fd542dde687fcc
+mus.twins.thunder.1.ogg  eb5aea512bd029a08d506a0b9d979cba2ee69dee50b8aa520b0beed5c4595789
+tw.obelisk.field.1.ogg  3d4fe934644efd7be6b6fbc31d8f464c57d02f927b933ab3f66753dcf1e3aeb1
+tw.scorcher.flame.1.ogg  f150be17870a257aab91d2d73c14a209d444b89a23aea11f25fba0dc8e90f4f9
+tw.scorcher.flame.2.ogg  d471ba0bed257198c94dcd87cd3b822b74100c386168bfe8b03d77e847b0336f
+tw.scorcher.flame.3.ogg  7a325ca021f1cb2dc287bc2aee4b8fdffa90cd79f879bd4ab3c33c9521a4d267

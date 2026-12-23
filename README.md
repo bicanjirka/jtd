@@ -78,6 +78,12 @@ I learn agentic coding: [Claude Code](https://claude.com/claude-code) writes the
 change. I steer it and review its design decisions,
 aiming for clean code and a clean architecture. The `CLAUDE.md` files hold the constraints it works under.
 
+Claude wrote the sound files too, as [recipes in code and scores](docs/features/sound/recipes/README.md), and I judged each by
+ear. Two sources come from outside. The music is played by the sampled instruments of the soundfont MuseScore_General. A local
+model, Stable Audio 3 Small SFX, made thirteen of the sounds, wholly or in part: the far thunder, the Thunder's clap and rumble,
+the end of the twins' fight, the Thunderstrike, the Aerie's launch and hit, the Scorcher's flame, the big enemies' death, the
+raincloud's burst, the raindrop's death, the upgrade and the victory.
+
 ## Documentation
 
 | Doc | What it holds |
@@ -97,4 +103,5 @@ aiming for clean code and a clean architecture. The `CLAUDE.md` files hold the c
 
 ## Licence
 
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE), except for part of the audio: the sounds a local model made and the music's sampled instruments
+have terms of their own, listed in [`NOTICES.txt`](src/main/resources/sound/NOTICES.txt) beside the files.

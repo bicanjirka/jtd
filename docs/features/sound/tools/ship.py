@@ -1,0 +1,269 @@
+"""The only way from a kept take into the game: puts the files of every sound the owner kept into src/main/resources/sound,
+with NOTICES.txt beside them. It needs audition/, where the takes lie, and ffmpeg with libvorbis on the path.
+
+    python docs/features/sound/tools/ship.py
+
+What sounds once goes in as its WAV, byte for byte; loops, stems and what STREAMED names are encoded as Ogg Vorbis. A file whose
+source has not changed is never written again. It writes nothing at all while anything is refused."""
+import hashlib
+import re
+import subprocess
+import sys
+from collections import Counter
+from dataclasses import dataclass
+from fnmatch import fnmatchcase
+from pathlib import Path
+
+import soundfile
+
+import records
+import sounds
+
+SHIPPED = records.SOUND.parents[2] / "src" / "main" / "resources" / "sound"
+NOTICES = SHIPPED / "NOTICES.txt"
+RATE = 44100
+QUALITY = "5"
+STREAMED = ("amb.thunder.far",)  # sounds once, but long and in stereo
+
+
+@dataclass(frozen=True)
+class Row:
+    """A pick the ratings alone do not give. Without a way, nothing ships; `drops` is the part of the file's name that told
+    the versions apart."""
+    ids: str
+    source: str
+    way: str | None = None
+    round: int = 0
+    drops: str = ""
+
+
+# The first row that fits an id counts.
+EXCEPTIONS = (
+    Row("amb.rain", "no rating; the owner's answer to Q2, 'Rain is from code'; blind, no difference", "code", 1),
+    Row("ui.spell.ready.stormcloud", "kept in a question after the round: the export's notes, popup-2026-12-23", "code", 3),
+    Row("ui.spell.ready", "kept, then replaced by one sound for each spell"),
+    Row("mus.ridge.C.bed", "the owner's choice; B was kept too", "score", 2, ".C"),
+    Row("mus.ridge.*", "the set not chosen, and the layers the owner's answer to Q2 leaves out"),
+    Row("mus.twins.sketch.*", "sketches, made to choose a direction"),
+    Row("mus.twins.fury", "kept as a fight: mus.twins, round 2", "score", 2),
+    Row("mus.twins.*", "kept as a fight: mus.twins, round 1", "score", 1),
+    Row("tw.mortar.blast", "kept in its heavier take", "code, heavier", 1, ".heavier"),
+    Row("mus.ref.*", "a finished piece by a person, to compare with"),
+)
+
+CODE, MODEL, SAMPLED = "code", "model", "sampled"
+MODEL_TERM = ("Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids "
+              "using them to create or improve a foundational generative AI model (4.b)")
+# What a record may say of its licence, and the notice that covers it.
+LICENCES = {
+    "Apache-2.0": CODE,
+    MODEL_TERM: MODEL,
+    f"{MODEL_TERM}; its coded layer Apache-2.0": MODEL,
+    "Apache-2.0; its sampled instruments MIT (MuseScore_General)": SAMPLED,
+}
+
+NOTICE_TEXT = """\
+The sound of jTD: whose it is, and on what terms
+================================================
+
+Written by docs/features/sound/tools/ship.py. Do not edit it by hand.
+
+Every audio file in this folder is under the Apache License 2.0, as the code is, except for what the two parts below name.
+
+
+1. Made by a local model, wholly or in part
+-------------------------------------------
+
+{model}
+
+Made with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx). Their term:
+
+{term}.
+
+What code added to them is under the Apache License 2.0. No part of the model is distributed here.
+
+
+2. Music played by sampled instruments
+--------------------------------------
+
+{sampled}
+
+The scores are under the Apache License 2.0. The instruments are those of the soundfont MuseScore_General 0.2, under the MIT
+license. Its acknowledgements and notices:
+
+FluidR3 (original version) by Frank Wen Copyright (c) 2000-02
+Mono conversion (FluidR3Mono) by Michael Cowgill Copyright (c) 2014-17
+Adaptation for MuseScore_General.sf2 by S. Christian Collins Copyright (c) 2018-19
+Temple Blocks instrument provided by Ethan Winer Copyright (c) 2002
+Drumline Cymbals provided by Michael Schorsch Copyright (c) 2016
+
+Mono version:  Copyright (c) 2014-16 Michael Cowgill
+Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+
+The sources of the Ogg files
+----------------------------
+
+The SHA-256 of the WAV each was encoded from. An encode gives other bytes each time, so ship.py leaves a file alone while
+its source is the one named here.
+
+{sources}
+"""
+
+
+@dataclass(frozen=True)
+class Shipment:
+    """One file of the game and the take it is made from."""
+    sound: str
+    name: str
+    source: Path
+    once: bool
+    notice: str
+
+    @property
+    def path(self):
+        return SHIPPED / self.name
+
+    @property
+    def digest(self):
+        return hashlib.sha256(self.source.read_bytes()).hexdigest()
+
+
+def picks(takes, ratings, refused):
+    """For each id its record of the picked round and way, and what its files' names drop."""
+    for id in sorted({take["id"] for take in takes}):
+        row = next((row for row in EXCEPTIONS if fnmatchcase(id, row.ids)), None)
+        rated = [rating for rating in ratings if rating["id"] == id]
+        kept = [rating for rating in rated if rating.get("verdict") == "keep"]
+        if row and not row.way:
+            print(f"left out: {id} ({row.source})")
+            continue
+        if not row and not kept:
+            if rated:
+                print(f"left out: {id} (heard, not kept)")
+            else:
+                refused.append(f"{id}: no pick: neither a rating nor a row in EXCEPTIONS")
+            continue
+        last = None if row else max(kept, key=lambda rating: rating["round"])
+        way, number = (row.way, row.round) if row else (last["way"], last["round"])
+        found = [take for take in takes if (take["id"], take["way"], take["round"]) == (id, way, number)]
+        if len(found) == 1:
+            yield found[0], row.drops if row else ""
+        else:
+            refused.append(f"{id}: {len(found)} records of {way}, round {number}")
+
+
+def shipments(take, drops, refused):
+    """The files of one picked take under the names the game finds them by."""
+    if take["licence"] not in LICENCES:
+        refused.append(f"{take['id']}: no notice for its licence: {take['licence']}")
+        return
+    sound = take["id"].replace(drops, "")
+    lasts = take["kind"] == "loop" or sound.startswith("mus.") or sound in STREAMED
+    for file in take["files"]:
+        source = records.SET / take["package"] / file
+        base, number = re.fullmatch(r"(.+?)(?:\.(\d+))?\.wav", source.name).groups()
+        once = not lasts or (take["kind"] == "loop" and sounds.is_edge(source.name))
+        name = f"{base.replace(drops, '')}.{number or 1}.{'wav' if once else 'ogg'}"
+        about = soundfile.info(source)
+        if about.samplerate != RATE or about.subtype != "PCM_16":
+            refused.append(f"{name}: its source is {about.samplerate} Hz, {about.subtype}")
+        if once and about.channels != 1:
+            refused.append(f"{name}: sounds once and has {about.channels} channels")
+        yield Shipment(sound, name, source, once, LICENCES[take["licence"]])
+
+
+def numbering(files):
+    """What is wrong with the takes' numbers: the game counts from 1 to the first number that is missing."""
+    takes = {}
+    for file in files:
+        name, number, _ = file.name.rsplit(".", 2)
+        takes.setdefault(name, []).append(int(number))
+    return [f"{name}: takes {sorted(numbers)}" for name, numbers in takes.items() if sorted(numbers) != list(range(1, len(numbers) + 1))]
+
+
+def write(file, encoded):
+    """Whether the file was written; `encoded` holds the source's checksum of each Ogg that lies there."""
+    if file.once:
+        if file.path.exists() and file.path.read_bytes() == file.source.read_bytes():
+            return False
+        file.path.write_bytes(file.source.read_bytes())
+    else:
+        if file.path.exists() and encoded.get(file.name) == file.digest:
+            return False
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", file.source, "-c:a", "libvorbis", "-q:a", QUALITY, file.path], check=True)
+    return True
+
+
+def misread(file):
+    """What the written file does not share with its source, read back."""
+    samples, rate = sounds.load(str(file.path))
+    source = soundfile.info(file.source)
+    if (len(samples), samples.shape[1], rate) != (source.frames, source.channels, source.samplerate):
+        return [f"{file.name}: {len(samples)} frames, {samples.shape[1]} channels, {rate} Hz; its source {source.frames}, "
+                f"{source.channels}, {source.samplerate}"]
+    return []
+
+
+def notices(files):
+    def names(notice):
+        return "\n".join(sorted({file.sound for file in files if file.notice == notice}))
+
+    sources = "\n".join(f"{file.name}  {file.digest}" for file in files if not file.once)
+    return NOTICE_TEXT.format(model=names(MODEL), term=MODEL_TERM, sampled=names(SAMPLED), sources=sources)
+
+
+def main():
+    if len(sys.argv) > 1:
+        sys.exit(__doc__)
+    takes = [take for path in sorted(records.SET.glob("*/manifest.json")) if path.parent.name != "fixture" for take in records.read(path)]
+    ratings = [rating["data"] for path in sorted((records.SOUND / "verdicts").glob("*.json")) for rating in records.read(path)["ratings"]]
+    if not takes:
+        sys.exit(f"no takes under {records.SET}: only the worktree they were made in has them")
+    refused = []
+    files = sorted((file for take, drops in picks(takes, ratings, refused) for file in shipments(take, drops, refused)), key=lambda file: file.name)
+    refused += numbering(files)
+    refused += [f"{name}: made from {count} sources" for name, count in Counter(file.name for file in files).items() if count > 1]
+    SHIPPED.mkdir(parents=True, exist_ok=True)
+    if not refused:
+        strays = {path.name for path in SHIPPED.iterdir()} - {file.name for file in files} - {NOTICES.name}
+        refused = [f"{name}: no pick makes it; if its take was replaced, delete it and run again" for name in sorted(strays)]
+    if refused:
+        sys.exit("REFUSED, nothing written:\n    " + "\n    ".join(refused))
+
+    before = NOTICES.read_text(encoding="utf-8") if NOTICES.exists() else ""
+    encoded = dict(re.findall(r"^(\S+\.ogg)  ([0-9a-f]{64})$", before, re.MULTILINE))
+    written = [file.name for file in files if write(file, encoded)]
+    if wrong := [text for file in files for text in misread(file)]:
+        sys.exit("WRONG, read back:\n    " + "\n    ".join(wrong))
+    if (text := notices(files)) != before:
+        NOTICES.write_text(text, encoding="utf-8")
+        written.append(NOTICES.name)
+    size = sum(file.path.stat().st_size for file in files)
+    print(f"{len({file.sound for file in files})} sounds and stems, {len(files)} files, {size:,} bytes; written now: {len(written)}",
+          *written, sep="\n    ")
+
+
+if __name__ == "__main__":
+    main()
