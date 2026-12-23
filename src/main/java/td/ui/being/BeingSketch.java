@@ -26,8 +26,8 @@ import java.util.stream.Stream;
  * <p>A being is painted by one hand, chosen as it is begun: {@code new BeingSketch()} in gouache, {@link #smooth} round
  * in flat tones. The masses are the same: a design says what each is made of, never how it takes the light. What a smooth
  * being is made of besides: {@link #horn} is a hard point whose tip may be of another tone, {@link #bend} soft matter that
- * bends, {@link #slab} a flat piece laid on a mass, {@link #band} and {@link #stripe} go round one. {@link #seated} holds
- * what sits on a body to it however the being turns.
+ * bends, {@link #band} and {@link #stripe} go round one. {@link #seated} holds what sits on a body to it however the being
+ * turns.
  *
  * <p>A tower's work adds the masses of stone and craft: {@link #stoneLimb}, {@link #drum} and {@link #block} are solid;
  * {@link #glass} is a see-through ball that holds what is inside it;
@@ -67,11 +67,6 @@ public final class BeingSketch {
     /** Too small to be seen, yet there: every pose of a stride then has as many pieces, and each keeps its own paint. */
     private static final double SHED_SPECK = 0.01;
 
-    /** A slab's edge: how dark against its face, how wide a share of it, and how far the face stands over it. */
-    private static final double SLAB_EDGE = 0.45;
-    private static final double SLAB_FACE = 0.78;
-    private static final double SLAB_RISE = 0.05;
-    private static final int SLAB_CORNERS = 8;
     private static final int BEND_STEPS = 8;
     /** How far back a wing leans for how far it reaches out. */
     private static final double WING_SWEEP = 0.5;
@@ -389,30 +384,6 @@ public final class BeingSketch {
                     new double[] {width, side * WING_SWEEP * width, 0}, color, alpha);
         }
         return this;
-    }
-
-    /**
-     * A flat piece laid on a mass round {@code middle}, its face turned {@code lean} radians back from straight up,
-     * reaching {@code along} the being and {@code across} it, with a dark edge: a plate, a patch.
-     */
-    public BeingSketch slab(double[] middle, double lean, double along, double across, Color color) {
-        double[] ahead = {Math.cos(lean), Math.sin(lean)};
-        double[] up = {-Math.sin(lean), Math.cos(lean)};
-        List<double[]> edge = new ArrayList<>(SLAB_CORNERS);
-        List<double[]> face = new ArrayList<>(SLAB_CORNERS);
-        for (int i = 0; i < SLAB_CORNERS; i++) {
-            double a = 2 * Math.PI * (i + 0.5) / SLAB_CORNERS;
-            double c = along * Math.cos(a);
-            double y = middle[1] + across * Math.sin(a);
-            double cf = c * SLAB_FACE;
-            edge.add(new double[] {middle[0] + ahead[0] * c, y, middle[2] + ahead[1] * c});
-            face.add(new double[] {middle[0] + ahead[0] * cf + up[0] * SLAB_RISE, middle[1] + (y - middle[1]) * SLAB_FACE,
-                middle[2] + ahead[1] * cf + up[1] * SLAB_RISE});
-        }
-        BeingPoint under = new BeingPoint(middle[0] - up[0], middle[1], middle[2] - up[1]);
-        return this.whole(new BeingPoint(middle[0], middle[1], middle[2]), slab -> slab
-                .facet(BeingPainter.mix(color, Color.BLACK, SLAB_EDGE), true, under.x(), under.y(), under.z(), edge)
-                .flatFacet(color, under, face));
     }
 
     /** A stripe round a mass between two rings, {@code r0} wide round {@code from} and {@code r1} wide round {@code to}. */

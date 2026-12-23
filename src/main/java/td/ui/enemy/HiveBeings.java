@@ -253,7 +253,7 @@ final class HiveBeings {
             }
             on.flow(hx + 0.2, 0, hz, 0.14, hx + HORN_ROOT, 0, hz + 0.04, 0.13, CHITIN)
                     .head(hx, 0, hz, 0.4, face, Face.bare(Face.Eyes.dark(0.16, 0.66, 0.5, EYE).narrowed(pose.atLeast(RankLook.VETERAN))));
-            AffixLooks.onHead(on, pose, hx - 0.03, 0, hz + 0.05, 0.37);
+            AffixLooks.onHead(on, pose, hx - 0.12, 0, hz + 0.12, 0.37);
         });
         return b.shadow(0.95).sinking(pose.death());
     }

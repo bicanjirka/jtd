@@ -128,7 +128,7 @@ final class SandsBeings {
             crest(on, pose, sway, bob, low);
             on.head(0.08, sway * 0.4, (0.68 + bob) * low, 0.6 * wide, SAND, sandsFace(pose, 0.17, 0.46, 1));
             AffixLooks.onBack(on, pose, new double[] {-0.46, sway, (1.2 + bob) * low}, 0.5, 0.3, 0.32);
-            AffixLooks.onHead(on, pose, 0.12, sway * 0.4, (0.78 + bob) * low, 0.42);
+            AffixLooks.onHead(on, pose, -0.2, sway * 0.4, (0.94 + bob) * low, 0.46);
         });
         if (gone == 0) {
             // Short of its bar, which hangs close behind one that walks up the screen.
@@ -385,7 +385,7 @@ final class SandsBeings {
             double hz = (0.7 + z) * low;
             horn(on, pose, hx, hz);
             on.head(hx, 0, hz, 0.44, HIDE_LIT, sandsFace(pose, 0.19, 0.72, 0.8));
-            AffixLooks.onHead(on, pose, hx - 0.04, 0, hz + 0.06, 0.4);
+            AffixLooks.onHead(on, pose, hx - 0.14, 0, hz + 0.14, 0.4);
         });
         if (gone == 0) {
             grain(b, pose.gait(), -1.1, swish, 0.8, -0.2, 0.1, HIDE_LIT);

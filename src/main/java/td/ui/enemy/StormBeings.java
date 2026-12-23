@@ -204,7 +204,7 @@ final class StormBeings {
             on.head(0.2, 0, z + 0.12, 0.48 * (1 - 0.3 * gone), face,
                     Face.bare(Face.Eyes.dark(0.14, 0.5, 0.42, new Color(20, 66, 70)).narrowed(pose.atLeast(RankLook.VETERAN))));
             lock(on, pose, z, wind);
-            AffixLooks.onShoulders(on, pose, new double[] {0, 0, z + 0.2}, 0.62, 0.26, 0.22);
+            AffixLooks.onShoulders(on, pose, new double[] {-0.06, 0, z + 0.24}, 0.5, 0.26, 0.2);
             AffixLooks.onHead(on, pose, 0.18, 0, z + 0.18, 0.43);
         });
         if (cast > 0) {
