@@ -1,0 +1,1432 @@
+{
+ "read": "2026-12-23, after round 3, from the catalogue artifact's store",
+ "ratings": [
+  {
+   "id": "amb.thunder.far_model_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.thunder.far",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:10:30.295Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.wind_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.wind",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:10:14.678Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.arrive_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.arrive",
+    "listening_on": "headphones",
+    "note": "high pitch zigg sound in it is unpleasant",
+    "round": 2,
+    "saved_at": "2026-12-23T11:40:45.096Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.arrive_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:26:15.218Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.bond.count_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.bond.count",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:04:37.164Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.end_model_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.end",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:40:55.225Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.lightning.sprint_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.lightning.sprint",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:40:22.199Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.reborn_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.reborn",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:04:04.110Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.thunder.clap_model_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.thunder.clap",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:05:00.844Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.thunder.rumble_model_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.thunder.rumble",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:05:16.249Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.twin.falls_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.twin.falls",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:04:13.195Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "en.death.big_model_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "en.death.big",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:08:51.912Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "en.death.small_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "en.death.small",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:08:44.522Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "en.gale.gust_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "en.gale.gust",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:46:45.784Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "en.raincloud.burst_model_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "en.raincloud.burst",
+    "listening_on": "headphones",
+    "note": "in czech: vysový mokrý zvuk je dobrý, ale ta část co zní jako kamínek dopadající na prázdnou konzervu se tam nehodí, nevím proč tam je",
+    "round": 2,
+    "saved_at": "2026-12-23T11:47:54.084Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "en.raincloud.burst_model_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "en.raincloud.burst",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:27:50.137Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "en.raindrop.death_model_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "en.raindrop.death",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:48:01.686Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "mech.boss-health_tryout_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "mech.boss-health",
+    "layers_stay": true,
+    "listening_on": "",
+    "note": "almost cannot be heard, but if it is not too much work, it gives the game very nice touch",
+    "round": 1,
+    "saved_at": "2026-12-23T09:40:43.613Z",
+    "verdict": "keep",
+    "way": "tryout"
+   }
+  },
+  {
+   "id": "mech.calm-quiet_tryout_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "mech.calm-quiet",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:35:14.879Z",
+    "settings": {
+     "anew": false,
+     "back_db": -18,
+     "calm_for_s": 3,
+     "leaves_s": 1,
+     "measure": "wave",
+     "music_db": 0,
+     "returns_s": 4,
+     "way": "quiet"
+    },
+    "verdict": "keep",
+    "way": "tryout"
+   }
+  },
+  {
+   "id": "mech.pause-dulled_tryout_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "mech.pause-dulled",
+    "listening_on": "",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T09:41:32.175Z",
+    "verdict": "keep",
+    "way": "tryout"
+   }
+  },
+  {
+   "id": "mech.pause-slowed_tryout_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "mech.pause-slowed",
+    "listening_on": "",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T09:41:33.642Z",
+    "verdict": "drop",
+    "way": "tryout"
+   }
+  },
+  {
+   "id": "mech.time-back_tryout_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "mech.time-back",
+    "listening_on": "",
+    "note": "ambient rain sounds awesome, music is too high sounds because of the 3s->1.5s compression, if it can stay without the pitch (drop every other) it may be good, game sound effect are terrible idea, never turn them back - so ambient always, music only if it can sound natural, natural sound rpreferable for ambient as well, game effects never.",
+    "round": 1,
+    "saved_at": "2026-12-23T09:44:40.351Z",
+    "verdict": "change",
+    "way": "tryout"
+   }
+  },
+  {
+   "id": "mus.ridge.B_score_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "mus.ridge.B",
+    "listening_on": "laptop speakers",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T09:47:18.869Z",
+    "verdict": "keep",
+    "way": "score"
+   }
+  },
+  {
+   "id": "mus.ridge.C_score_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "mus.ridge.C",
+    "listening_on": "laptop speakers",
+    "note": "good",
+    "round": 1,
+    "saved_at": "2026-12-23T09:57:20.675Z",
+    "stems": {
+     "bed": {
+      "gain_db": 0,
+      "verdict": "change"
+     },
+     "danger": {
+      "gain_db": 0,
+      "verdict": ""
+     },
+     "pulse": {
+      "gain_db": 0,
+      "verdict": ""
+     }
+    },
+    "verdict": "keep",
+    "way": "score"
+   }
+  },
+  {
+   "id": "mus.ridge.C_score_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "mus.ridge.C",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:37:10.838Z",
+    "stems": {
+     "bed": {
+      "gain_db": 0,
+      "verdict": ""
+     }
+    },
+    "verdict": "keep",
+    "way": "score"
+   }
+  },
+  {
+   "id": "mus.twins.sketch_ranking_r1",
+   "data": {
+    "favourites": [
+     "mus.twins.sketch.1",
+     "mus.twins.sketch.2",
+     "mus.twins.sketch.4"
+    ],
+    "id": "mus.twins.sketch",
+    "listening_on": "laptop speakers",
+    "round": 1,
+    "saved_at": "2026-12-23T09:49:45.792Z",
+    "saved_choice": [
+     "mus.twins.sketch.1",
+     "mus.twins.sketch.2",
+     "mus.twins.sketch.4"
+    ],
+    "way": "ranking"
+   }
+  },
+  {
+   "id": "mus.twins_score_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "mus.twins",
+    "listening_on": "laptop speakers",
+    "note": "some sound layer is too fast, other feels amazing",
+    "round": 1,
+    "saved_at": "2026-12-23T09:52:59.439Z",
+    "verdict": "keep",
+    "way": "score"
+   }
+  },
+  {
+   "id": "mus.twins_score_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "mus.twins",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:38:52.935Z",
+    "verdict": "keep",
+    "way": "score"
+   }
+  },
+  {
+   "id": "scene.busy-wave_scene_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "scene.busy-wave",
+    "listening_on": "",
+    "music": {
+     "id": "mus.ridge.A",
+     "round": 1,
+     "way": "none"
+    },
+    "note": "music is too disturbing during the level play, rain is ok, so preferably when enemies are approaching, have ambient sound (rain) and game effects only. Bossfight may need music though. Music none feels best. Music C is second best.",
+    "round": 1,
+    "saved_at": "2026-12-23T09:38:54.087Z",
+    "verdict": "keep",
+    "way": "scene"
+   }
+  },
+  {
+   "id": "scene.busy-wave_scene_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "scene.busy-wave",
+    "listening_on": "headphones",
+    "music": {
+     "id": "mus.ridge.C",
+     "round": 1,
+     "way": "score"
+    },
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:32:01.452Z",
+    "verdict": "keep",
+    "way": "scene"
+   }
+  },
+  {
+   "id": "scene.busy-wave_scene_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "scene.busy-wave",
+    "listening_on": "headphones",
+    "music": {
+     "id": "mus.ridge.C",
+     "round": 1,
+     "way": "score"
+    },
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:25:03.808Z",
+    "verdict": "keep",
+    "way": "scene"
+   }
+  },
+  {
+   "id": "sig.bonus_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "sig.bonus",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:48:19.897Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sig.defeat_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "sig.defeat",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:48:40.488Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sig.life.last_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "sig.life.last",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:48:33.260Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sig.life.lost_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "sig.life.lost",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:09:46.273Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sig.victory_model_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "sig.victory",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:09:58.518Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "sig.wave.clear_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "sig.wave.clear",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:48:22.388Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sig.wave.start_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "sig.wave.start",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:09:36.225Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sp.lightfall_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.lightfall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:46:22.757Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sp.thunderstrike_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.thunderstrike",
+    "listening_on": "headphones",
+    "note": "does not sound like electricity spark at all",
+    "round": 1,
+    "saved_at": "2026-12-23T10:08:23.532Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sp.thunderstrike_model_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.thunderstrike",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:46:31.301Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "tw.aerie.hit_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.aerie.hit",
+    "listening_on": "headphones",
+    "note": "should sound more freezing and magical, arcane, mysterious - find the sound description of WoW mage's frostbolt",
+    "round": 2,
+    "saved_at": "2026-12-23T11:44:34.441Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.aerie.hit_model_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.aerie.hit",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:27:43.499Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "tw.aerie.launch_model_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.aerie.launch",
+    "listening_on": "headphones",
+    "note": "softer, quieter",
+    "round": 1,
+    "saved_at": "2026-12-23T10:07:54.207Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "tw.aerie.launch_model_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.aerie.launch",
+    "listening_on": "headphones",
+    "note": "should play only on release, not on every missile leaving",
+    "round": 2,
+    "saved_at": "2026-12-23T11:46:07.328Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "tw.burst.arc_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.burst.arc",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:27:22.279Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.burst.soul_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.burst.soul",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:27:30.158Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.burst.splash_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.burst.splash",
+    "listening_on": "headphones",
+    "note": "deeper sound, or make it quieter",
+    "round": 1,
+    "saved_at": "2026-12-23T10:06:11.379Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.burst.splash_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.burst.splash",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:41:13.314Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.burst.throw.hexer_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.burst.throw.hexer",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:27:03.511Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.burst.throw.stormcaller_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.burst.throw.stormcaller",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:26:59.898Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.burst.throw_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.burst.throw",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:06:22.586Z",
+    "verdict": "drop",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.burst.throw_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.burst.throw",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:26:29.098Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.mortar.blast_code--heavier_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.mortar.blast",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:07:01.818Z",
+    "verdict": "keep",
+    "way": "code, heavier"
+   }
+  },
+  {
+   "id": "tw.mortar.launch_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.mortar.launch",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:42:24.061Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.mortar.nuke_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.mortar.nuke",
+    "listening_on": "headphones",
+    "note": "nice touch to the nuke blast - 0.2s of complete silence before it blasts, the moment of peace before armageddon and total anihilation, and add stronger beginning inspired by real nuke blast",
+    "round": 2,
+    "saved_at": "2026-12-23T11:43:46.656Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.mortar.nuke_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.mortar.nuke",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:26:53.215Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.obelisk.field_code_r2",
+   "data": {
+    "gain_db": -16,
+    "id": "tw.obelisk.field",
+    "listening_on": "headphones",
+    "note": "only if an enemy is inside",
+    "round": 2,
+    "saved_at": "2026-12-23T11:45:01.017Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.scorcher.flame_model_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.scorcher.flame",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:07:22.853Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "tw.scorcher.flame_model_r2",
+   "data": {
+    "gain_db": -2,
+    "id": "tw.scorcher.flame",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:45:30.505Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "tw.sniper.hit_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.sniper.hit",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:27:35.990Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.sniper.shot_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.sniper.shot",
+    "listening_on": "headphones",
+    "note": "deeper sound",
+    "round": 1,
+    "saved_at": "2026-12-23T10:06:53.587Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.sniper.shot_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.sniper.shot",
+    "listening_on": "headphones",
+    "note": "this is good sound of non-crit hit on armored or plated enemy, it sounds like the hit was absorbed, very good sound but it does not evoke hit",
+    "round": 2,
+    "saved_at": "2026-12-23T11:42:15.569Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.sniper.shot_code_r3",
+   "data": {
+    "gain_db": -4,
+    "id": "tw.sniper.shot",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:26:41.673Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.build_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.build",
+    "listening_on": "headphones",
+    "note": "make sound like a shovel digging into the ground",
+    "round": 1,
+    "saved_at": "2026-12-23T10:11:02.996Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.build_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.build",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:48:53.456Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.refuse_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.refuse",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 2,
+    "saved_at": "2026-12-23T11:49:53.170Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.sell_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.sell",
+    "listening_on": "headphones",
+    "note": "deeper sound, cash back sound, coins in the sack",
+    "round": 2,
+    "saved_at": "2026-12-23T11:49:43.944Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.sell_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.sell",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:28:05.152Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready.airstrike_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.airstrike",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:28:36.930Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready.dragonflight_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.dragonflight",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:28:43.211Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready.eagles_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.eagles",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:28:49.386Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready.effigy_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.effigy",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:28:33.165Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready.iceshockwave_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.iceshockwave",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:28:52.392Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready.lightfall_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.lightfall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:28:54.853Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready.longshot_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.longshot",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:28:12.789Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready.menhir_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.menhir",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:28:58.478Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready.soulhunt_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.soulhunt",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:28:40.497Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready.whiteout_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.whiteout",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:28:46.770Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready",
+    "listening_on": "headphones",
+    "note": "different sound per spell, based on the spell lore",
+    "round": 2,
+    "saved_at": "2026-12-23T11:50:19.173Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.tier_code_r2",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.tier",
+    "listening_on": "headphones",
+    "note": "just two tones, shorter",
+    "round": 2,
+    "saved_at": "2026-12-23T11:49:12.778Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.tier_code_r3",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.tier",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 3,
+    "saved_at": "2026-12-23T12:27:57.555Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.upgrade_model_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.upgrade",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-23T10:11:19.402Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "id": "amb.rain_code-r1_found-r1_model-r1",
+   "data": {
+    "best": "no difference",
+    "blind_best": "no difference",
+    "id": "amb.rain",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-23T10:00:34.879Z",
+    "ways": [
+     {
+      "round": 1,
+      "shown_as": "A",
+      "way": "found"
+     },
+     {
+      "round": 1,
+      "shown_as": "B",
+      "way": "model"
+     },
+     {
+      "round": 1,
+      "shown_as": "C",
+      "way": "code"
+     }
+    ]
+   }
+  },
+  {
+   "id": "amb.thunder.far_code--heavier-r1_code-r1_found-r1_model-r1",
+   "data": {
+    "best": "model",
+    "blind_best": "model",
+    "id": "amb.thunder.far",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-23T10:00:02.975Z",
+    "ways": [
+     {
+      "round": 1,
+      "shown_as": "A",
+      "way": "found"
+     },
+     {
+      "round": 1,
+      "shown_as": "B",
+      "way": "model"
+     },
+     {
+      "round": 1,
+      "shown_as": "C",
+      "way": "code"
+     },
+     {
+      "round": 1,
+      "shown_as": "D",
+      "way": "code, heavier"
+     }
+    ]
+   }
+  },
+  {
+   "id": "amb.wind_code-r1_found-r1_model-r1",
+   "data": {
+    "best": "code",
+    "blind_best": "code",
+    "id": "amb.wind",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-23T10:01:24.343Z",
+    "ways": [
+     {
+      "round": 1,
+      "shown_as": "A",
+      "way": "code"
+     },
+     {
+      "round": 1,
+      "shown_as": "B",
+      "way": "model"
+     },
+     {
+      "round": 1,
+      "shown_as": "C",
+      "way": "found"
+     }
+    ]
+   }
+  },
+  {
+   "id": "boss.thunder.clap_code--heavier-r1_code-r1_found-r1_model-r1",
+   "data": {
+    "best": "model",
+    "blind_best": "model",
+    "id": "boss.thunder.clap",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-23T10:02:19.997Z",
+    "ways": [
+     {
+      "round": 1,
+      "shown_as": "A",
+      "way": "code, heavier"
+     },
+     {
+      "round": 1,
+      "shown_as": "B",
+      "way": "model"
+     },
+     {
+      "round": 1,
+      "shown_as": "C",
+      "way": "code"
+     },
+     {
+      "round": 1,
+      "shown_as": "D",
+      "way": "found"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sp.thunderstrike_code-r2_model-r2",
+   "data": {
+    "best": "model",
+    "blind_best": "model",
+    "id": "sp.thunderstrike",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-23T11:39:28.267Z",
+    "ways": [
+     {
+      "round": 2,
+      "shown_as": "A",
+      "way": "code"
+     },
+     {
+      "round": 2,
+      "shown_as": "B",
+      "way": "model"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tw.aerie.hit_code-r3_model-r3",
+   "data": {
+    "best": "model",
+    "blind_best": "code",
+    "id": "tw.aerie.hit",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-23T12:25:46.489Z",
+    "ways": [
+     {
+      "round": 3,
+      "shown_as": "A",
+      "way": "model"
+     },
+     {
+      "round": 3,
+      "shown_as": "B",
+      "way": "code"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tw.mortar.blast_code--heavier-r1_code-r1_found-r1_model-r1",
+   "data": {
+    "best": "code, heavier",
+    "blind_best": "code, heavier",
+    "id": "tw.mortar.blast",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-23T10:02:52.858Z",
+    "ways": [
+     {
+      "round": 1,
+      "shown_as": "A",
+      "way": "model"
+     },
+     {
+      "round": 1,
+      "shown_as": "B",
+      "way": "found"
+     },
+     {
+      "round": 1,
+      "shown_as": "C",
+      "way": "code, heavier"
+     },
+     {
+      "round": 1,
+      "shown_as": "D",
+      "way": "code"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ui.build_code-r2_model-r2",
+   "data": {
+    "best": "code",
+    "blind_best": "code",
+    "id": "ui.build",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-23T11:39:51.208Z",
+    "ways": [
+     {
+      "round": 2,
+      "shown_as": "A",
+      "way": "model"
+     },
+     {
+      "round": 2,
+      "shown_as": "B",
+      "way": "code"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ui.sell_code-r3_model-r3",
+   "data": {
+    "best": "code",
+    "blind_best": "code",
+    "id": "ui.sell",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-23T12:25:49.235Z",
+    "ways": [
+     {
+      "round": 3,
+      "shown_as": "A",
+      "way": "code"
+     },
+     {
+      "round": 3,
+      "shown_as": "B",
+      "way": "model"
+     }
+    ]
+   }
+  }
+ ],
+ "notes": [
+  {
+   "id": "calm-moments",
+   "data": {
+    "chosen": {
+     "anew": false,
+     "back_db": -18,
+     "calm_for_s": 3,
+     "leaves_s": 1,
+     "measure": "wave",
+     "music_db": 0,
+     "returns_s": 4,
+     "way": "quiet"
+    },
+    "listening_on": "headphones",
+    "saved_at": "2026-12-23T11:36:04.240Z"
+   }
+  },
+  {
+   "id": "general",
+   "data": {
+    "listening_on": "headphones",
+    "note": "i love violoncello.",
+    "saved_at": "2026-12-23T09:58:00.621Z"
+   }
+  },
+  {
+   "id": "scene-mix",
+   "data": {
+    "listening_on": "headphones",
+    "mix": {
+     "all": 0,
+     "ambience": -30,
+     "effects": -30,
+     "music": 0
+    },
+    "saved_at": "2026-12-23T11:31:43.529Z"
+   }
+  },
+  {
+   "id": "popup-2026-12-23",
+   "data": {
+    "note": "ui.spell.ready.stormcloud, code, round 3: keep (answered in a popup of the session, not on the page)"
+   }
+  }
+ ]
+}
