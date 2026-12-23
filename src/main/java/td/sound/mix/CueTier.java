@@ -21,6 +21,8 @@ enum CueTier {
 
     /** From above this many times the normal speed on, the crowd is thinned. */
     private static final double TOO_FAST_FOR_THE_CROWD = 8;
+    /** What a voice of the crowd is heard for at least, or half its length if that is less. */
+    private static final int CROWD_HEARD_FRAMES = Sample.framesIn(0.25);
 
     private final int voices;
     private final int gap;
@@ -50,5 +52,29 @@ enum CueTier {
     /** Whether it is one of many that sound alike, which may be left out and are varied a little. */
     boolean isCrowd() {
         return this == CROWD_FEW || this == CROWD_MANY;
+    }
+
+    /** Whether each start of a cue of it is answered: by a voice of its own, or by the one it falls together with. */
+    boolean isNeverDropped() {
+        return this == ALWAYS || this == OWN_ACT;
+    }
+
+    /** Whether a start inside the gap begins once the gap is over. */
+    boolean waitsOutItsGap() {
+        return this == ALWAYS;
+    }
+
+    /** Whether music and ambience give way to it. */
+    boolean isCalling() {
+        return this == ALWAYS || this == ANNOUNCE;
+    }
+
+    /** Whether a voice of it that has played {@code played} of its {@code length} frames makes room for a newer one of its cue. */
+    boolean givesWayAfter(long played, int length) {
+        return switch (this) {
+            case ALWAYS, OWN_ACT, LOOP -> true;
+            case CROWD_FEW, CROWD_MANY -> played >= Math.min(CROWD_HEARD_FRAMES, length / 2);
+            case ANNOUNCE -> false;
+        };
     }
 }

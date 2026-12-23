@@ -50,6 +50,15 @@ final class LoopPlayer {
             this.rule = rule;
             this.sounding = Sounding.stands(cue, SoundSource.game());
         }
+
+        float gainIn(BusLevels.Stand stand) {
+            return this.rule.gain() * stand.loopGain(this.rule.bus());
+        }
+
+        /** Has it be as loud as {@code stand} leaves it; asked at every block it goes on as it does. */
+        void setLevel(BusLevels.Stand stand) {
+            this.voice.moveTo(this.gainIn(stand), stand.loopFrames(this.rule.bus()));
+        }
     }
 
     /** Has all but the ambience loaded, which is long and is wanted once it is listed. */
@@ -61,29 +70,33 @@ final class LoopPlayer {
         }
     }
 
-    /** Begins, brings back and fades the loops as the follower's scene lists them, in the block that begins at {@code frame}. */
-    void follow(SoundBank bank, long frame) {
+    /**
+     * Begins, brings back and fades the loops as the follower's scene lists them, in the block that begins at {@code frame}.
+     * One that is silent as the game stands runs on, so it is neither ended nor begun again by that.
+     */
+    void follow(SoundBank bank, BusLevels.Stand stand, long frame) {
         for (Loop loop : this.loops) {
             List<Sample> loaded = bank.takes(loop.cue.id());
             switch (this.follower.stepOf(loop.cue, !loaded.isEmpty(), loop.voice.state())) {
                 case NONE -> loop.waits = false;
                 case WANT -> this.want(loop);
-                case BEGIN -> this.begin(loop, loaded, bank, frame);
+                case BEGIN -> this.begin(loop, loaded, bank, stand, frame);
                 case RETURN -> {
-                    loop.voice.moveTo(loop.rule.gain(), loop.rule.bus().fadeIn());
+                    loop.setLevel(stand);
                     this.tell(loop, loop.cue.id(), SoundLog.Outcome.PLAYED, frame);
                 }
                 case FADE -> {
-                    loop.voice.letGo(loop.rule.bus().fadeOut());
+                    loop.voice.letGo(stand.course().fadeOut(loop.rule.bus()));
                     this.tell(loop, loop.cue.id(), SoundLog.Outcome.ENDED, frame);
                     if (this.follower.isHeardToEnd()) {
-                        this.playEdge(loop, loop.cue.endId(), bank, frame);
+                        this.playEdge(loop, loop.cue.endId(), bank, stand, frame);
                     }
                 }
             }
             if (loop.voice.state() == Voice.State.SOUNDS) {
                 loop.across = this.follower.acrossOf(loop.cue);
                 loop.voice.placeAt(loop.across);
+                loop.setLevel(stand);
             }
         }
     }
@@ -96,12 +109,12 @@ final class LoopPlayer {
     }
 
     /** Where no voice is free it is asked again at the next block. */
-    private void begin(Loop loop, List<Sample> loaded, SoundBank bank, long frame) {
+    private void begin(Loop loop, List<Sample> loaded, SoundBank bank, BusLevels.Stand stand, long frame) {
         Sounding first = this.follower.firstOf(loop.cue);
         int take = this.takes.takeOf(first, loaded.size());
         double across = this.follower.acrossOf(loop.cue);
         SoundBus bus = loop.rule.bus();
-        if (!this.mixer.loop(loop.voice, loaded.get(take), bus, loop.rule.gain(), across, 0, bus.fadeIn())) {
+        if (!this.mixer.loop(loop.voice, loaded.get(take), bus, loop.gainIn(stand), across, 0, bus.fadeIn())) {
             this.leaveWaiting(loop, first, frame);
             return;
         }
@@ -112,7 +125,7 @@ final class LoopPlayer {
         loop.across = across;
         this.tell(loop, loop.cue.id(), SoundLog.Outcome.PLAYED, frame);
         if (this.follower.isHeardToBegin(loop.cue)) {
-            this.playEdge(loop, loop.cue.startId(), bank, frame);
+            this.playEdge(loop, loop.cue.startId(), bank, stand, frame);
         }
     }
 
@@ -123,14 +136,22 @@ final class LoopPlayer {
         }
     }
 
-    /** The start or the end, called {@code name}, that belongs to the take {@code loop} plays, where it has one. */
-    private void playEdge(Loop loop, String name, SoundBank bank, long frame) {
+    /** The start or the end, called {@code name}, that belongs to the take {@code loop} plays, where it has one: as loud as the loop. */
+    private void playEdge(Loop loop, String name, SoundBank bank, BusLevels.Stand stand, long frame) {
         List<Sample> edges = bank.takes(name);
         if (edges.isEmpty()) {
             return;
         }
+        if (loop.gainIn(stand) == 0) {
+            this.tell(loop, name, SoundLog.Outcome.LOOP_SILENT, frame);
+            return;
+        }
+        if (stand.hushed()) {
+            this.tell(loop, name, SoundLog.Outcome.HUSHED, frame);
+            return;
+        }
         Sample edge = edges.get(Math.min(loop.take, edges.size() - 1));
-        boolean played = this.mixer.playOnce(edge, loop.rule.bus(), loop.rule.gain(), loop.across, 1);
+        boolean played = this.mixer.playOnce(edge, loop.rule.bus(), loop.gainIn(stand), loop.across, 1);
         this.tell(loop, name, played ? SoundLog.Outcome.PLAYED : SoundLog.Outcome.NO_VOICE, frame);
     }
 

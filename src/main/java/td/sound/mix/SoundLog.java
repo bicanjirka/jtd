@@ -22,8 +22,28 @@ public final class SoundLog {
         PLAYED("played"),
         NOT_LOADED("not loaded"),
         NO_VOICE("no voice free"),
-        /** A loop is listed no more and fades. */
-        ENDED("ended");
+        /** Its cue is listed no more, and what sounds of it fades. */
+        ENDED("ended"),
+        /** The start or the end of a loop that is itself silent for now. */
+        LOOP_SILENT("its loop is silent now"),
+        /** One of it began a moment ago. */
+        TOO_SOON("too soon after its last"),
+        /** One of it began a moment ago, and is the answer to this one too. */
+        ANSWERED("answered by the one before"),
+        /** As many of it as may wait do so already. */
+        JOINED("joined the last that waits"),
+        /** It waited, and a newer one waits in its place. */
+        REPLACED("replaced by a newer one"),
+        /** It waited until its cue was listed no more. */
+        LEFT("listed no more"),
+        /** It waited until its game was left. */
+        OTHER_GAME("another game began"),
+        AT_CAP("its cue has all its voices"),
+        CROWD_FULL("the crowd has all its voices"),
+        /** The game runs too fast for it. */
+        TOO_FAST("not at this speed"),
+        /** It fell into the silence before another sound. */
+        HUSHED("fell into a hush");
 
         private final String words;
 

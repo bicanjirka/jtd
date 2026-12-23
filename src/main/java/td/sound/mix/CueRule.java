@@ -2,6 +2,7 @@ package td.sound.mix;
 
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
+import td.util.SeedScrambler;
 
 import java.util.OptionalInt;
 
@@ -66,12 +67,12 @@ record CueRule(CueTier tier, SoundBus bus, float gain, int voices, int hush, Opt
 
     /** The gain {@code sounding} plays at. */
     float gainOf(Sounding sounding) {
-        return this.tier.isCrowd() ? (float) (this.gain * varied(DECIBEL, scrambled(seedOf(sounding) + 1))) : this.gain;
+        return this.tier.isCrowd() ? (float) (this.gain * varied(DECIBEL, SeedScrambler.scrambled(seedOf(sounding) + 1))) : this.gain;
     }
 
     /** How many times faster than it was made {@code sounding} plays, and so how much higher. */
     double rateOf(Sounding sounding) {
-        return this.tier.isCrowd() ? varied(SEMITONE, scrambled(seedOf(sounding) + 2)) : 1;
+        return this.tier.isCrowd() ? varied(SEMITONE, SeedScrambler.scrambled(seedOf(sounding) + 2)) : 1;
     }
 
     /** From one {@code most}th to {@code most}, by {@code hash}. */
@@ -101,21 +102,13 @@ record CueRule(CueTier tier, SoundBus bus, float gain, int voices, int hush, Opt
 
     /** The same for the same cue, source and number in every run of the program, which the hash of an enum is not. */
     private static long seedOf(Sounding sounding) {
-        long seed = scrambled(sounding.cue().id().hashCode());
-        seed = scrambled(seed ^ switch (sounding.source()) {
+        long seed = SeedScrambler.scrambled(sounding.cue().id().hashCode());
+        seed = SeedScrambler.scrambled(seed ^ switch (sounding.source()) {
             case SoundSource.Enemy enemy -> enemy.id();
             case SoundSource.TowerCell(int x, int y) -> (long) x << Integer.SIZE | y;
             case SoundSource.Slot slot -> slot.key().hashCode();
             case SoundSource.Game _ -> 0;
         });
-        return scrambled(seed ^ sounding.number().orElse(0));
-    }
-
-    /** Spreads what lies close together over all values: SplitMix64's step and finalizer (Sebastiano Vigna, public domain). */
-    private static long scrambled(long seed) {
-        long z = seed + 0x9E3779B97F4A7C15L;
-        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
-        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
-        return z ^ (z >>> 31);
+        return SeedScrambler.scrambled(seed ^ sounding.number().orElse(0));
     }
 }

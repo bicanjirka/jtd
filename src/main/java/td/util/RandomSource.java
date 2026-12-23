@@ -26,15 +26,7 @@ public interface RandomSource {
      * offsets. The scramble is a bijection, so a fixed seed stays reproducible.
      */
     static RandomSource seeded(long seed) {
-        return new Seeded(new Random(scramble(seed)));
-    }
-
-    /** SplitMix64's finalizer (Sebastiano Vigna, public domain). */
-    private static long scramble(long seed) {
-        long z = seed + 0x9E3779B97F4A7C15L;
-        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
-        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
-        return z ^ (z >>> 31);
+        return new Seeded(new Random(SeedScrambler.scrambled(seed)));
     }
 
     /** The next value in {@code [0, 1)}. Must be safe to call from the game-loop thread. */

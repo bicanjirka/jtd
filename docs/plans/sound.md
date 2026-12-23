@@ -615,6 +615,7 @@ By ADR 0025: how a sound is chosen, mixed or timed is a look. Kept are the tests
 | `sound.mix.CueAdmissionTest` | an always-heard cue starts within a gap of its last whatever their number; at every cap it and an own act still start | 130 | 4 |
 | `ui.control.SliderTrackTest` | value from pixel, pixel from value, the ends | 50 | 8 |
 | `sound.mix.MusicDirectorTest` | the tables of the level's music and of the fight's, a row a case | 130 | 9, 10 |
+| `sound.mix.MusicPlayerTest` | when the music forgets the last wave: silent, it does; in a wave's course it does not | 100 | 9 |
 | `sound.listen.TwinsFightReaderTest` | on fixtures: nothing is heard of a body until it has broken out of the one before; both fall in one tick, a kill during the intro, a skipped standstill, a frozen count, a rebirth | 220 | 10 |
 
 **No test for "the same scenes give the same takes":** the harm would be a draw from the game's random, which the widened Checkstyle rule bans, and that a script renders to the same bytes twice is proved in phase 2.
@@ -666,7 +667,7 @@ flowchart LR
 | 10 | the twins' fight | 1 | 190 | 260 | nothing |
 | 11 | every upgrade, spell and enemy of the level | - | about 390 | - | **the owner's keep**: a cue enters the table only with its files |
 | 12 | the docs, the live pass | - | - | - | the owner's last listening |
-| | **Together** | **78** | **6,445, then 390** | **1,460** | |
+| | **Together** | **78** | **6,445, then 390** | **1,560** | |
 
 **Side by side, once phase 1 stands:** 2 → 3, 4, 9 in `mix` and `play`, and 6 → 7 in `listen`, share no file but `TowerDefense`, the import map and the docs `DESIGN` and `TOOLING`. Within
 the first, 4 and 9 both add their own steps to `SoundDesk`, each at its numbered place ([`sound/mix.md`](sound/mix.md), "One block"). The

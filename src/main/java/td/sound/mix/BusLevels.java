@@ -1,0 +1,152 @@
+package td.sound.mix;
+
+import td.sound.scene.Ending;
+import td.sound.scene.Situation;
+import td.util.ThreadConfined;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * How loud each part of the mix is, and how dull, by where the game stands, by what calls for attention and by what the
+ * player set. Each of these moves at its own pace, whatever the others do meanwhile, and a bus is at the product of its
+ * own.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.SOUND)
+final class BusLevels {
+
+    /** What the whole mix is lowered by, to leave a crowd some room. */
+    private static final float MASTER = CueRule.gain(-6);
+    /** What music and ambience are lowered to under what the player should not miss. */
+    private static final float DUCKED = CueRule.gain(-8);
+    private static final float LOWERED_IN_PAUSE = CueRule.gain(-6);
+    /** What music that does not belong to the fight is lowered to while the fight holds the game still. */
+    private static final float OTHER_MUSIC_HELD = CueRule.gain(-24);
+
+    private static final int LEVEL_FRAMES = Sample.framesIn(0.1);
+    private static final int DUCK_FRAMES = Sample.framesIn(0.02);
+    private static final int RETURN_FROM_DUCK_FRAMES = Sample.framesIn(0.5);
+    private static final int PAUSE_FRAMES = Sample.framesIn(0.4);
+    private static final int STANDSTILL_FRAMES = Sample.framesIn(0.15);
+    private static final int HUSH_FRAMES = Sample.framesIn(0.005);
+    private static final SoundBus[] BUSES = SoundBus.values();
+
+    /** What of the game's standing decides how loud it is: where more than one holds, the first that wins. */
+    enum Course {
+        /** It goes on; or it has ended, which lifts a standstill and a pause. */
+        RUNS,
+        /** A fight holds it still. */
+        HELD,
+        PAUSED;
+
+        static Course of(Situation situation) {
+            if (situation.ending() != Ending.NONE) {
+                return RUNS;
+            }
+            if (situation.standstill()) {
+                return HELD;
+            }
+            return situation.isPaused() ? PAUSED : RUNS;
+        }
+
+        /** How long a loop on {@code bus} that is listed no more takes to go, in frames. */
+        int fadeOut(SoundBus bus) {
+            return this == HELD ? STANDSTILL_FRAMES : bus.fadeOut();
+        }
+    }
+
+    /**
+     * What a block finds as it begins its loops: how the game stands, and whether all is silent before another sound. Each
+     * there can be is made beforehand, so that no block makes one.
+     */
+    record Stand(Course course, boolean hushed) {
+
+        private static final List<Stand> HEARD = inEachCourse(false);
+        private static final List<Stand> HUSHED = inEachCourse(true);
+
+        static Stand of(Situation situation, boolean hushed) {
+            return (hushed ? HUSHED : HEARD).get(Course.of(situation).ordinal());
+        }
+
+        private static List<Stand> inEachCourse(boolean hushed) {
+            return Arrays.stream(Course.values()).map(course -> new Stand(course, hushed)).toList();
+        }
+
+        /**
+         * What the loops on {@code bus} are at beside their own gain. It is not the bus's, on which what sounds once
+         * rings on.
+         */
+        float loopGain(SoundBus bus) {
+            return bus == SoundBus.EFFECTS && this.course != Course.RUNS ? 0 : 1;
+        }
+
+        /** How long a loop on {@code bus} takes to be at {@link #loopGain}, in frames. */
+        int loopFrames(SoundBus bus) {
+            return this.loopGain(bus) == 0 ? this.course.fadeOut(bus) : bus.fadeIn();
+        }
+    }
+
+    private final SoundMixer mixer;
+    /** The player's volume of each bus, by its ordinal. */
+    private final float[] volumes = new float[BUSES.length];
+    private float duck;
+    private float otherMusic;
+    /** How far the pause is there: 0 not at all, 1 wholly. */
+    private float pause;
+    private boolean hushed;
+    private boolean begun;
+
+    BusLevels(SoundMixer mixer) {
+        this.mixer = mixer;
+    }
+
+    /**
+     * Sets the mixer's gains for the next block: at once for the first of all, else gently.
+     *
+     * @param called whether something sounds that music and ambience give way to
+     * @param hush   whether all is silent for this block. What was silent is back at once
+     */
+    void follow(Situation situation, SoundLevels levels, boolean called, boolean hush) {
+        Course course = Course.of(situation);
+        boolean lowersMusic = course == Course.HELD && situation.fight().isEmpty();
+        this.duck = this.moved(this.duck, called ? DUCKED : 1, 1 - DUCKED, called ? DUCK_FRAMES : RETURN_FROM_DUCK_FRAMES);
+        this.otherMusic = this.moved(this.otherMusic, lowersMusic ? OTHER_MUSIC_HELD : 1, 1 - OTHER_MUSIC_HELD, STANDSTILL_FRAMES);
+        this.pause = this.moved(this.pause, course == Course.PAUSED ? 1 : 0, 1, PAUSE_FRAMES);
+        int frames = this.begun ? SoundDesk.BLOCK_FRAMES : 0;
+        for (SoundBus bus : BUSES) {
+            int at = bus.ordinal();
+            this.volumes[at] = this.moved(this.volumes[at], levels.gainOf(bus), 1, LEVEL_FRAMES);
+            this.mixer.setBus(bus, this.volumes[at] * this.shareOf(bus), frames);
+        }
+        this.mixer.setDullness(this.pause, frames);
+        this.setMaster(levels.silent(), hush);
+        this.begun = true;
+    }
+
+    /** What {@code bus} is at beside the player's volume. */
+    private float shareOf(SoundBus bus) {
+        float inPause = 1 - (1 - LOWERED_IN_PAUSE) * this.pause;
+        return switch (bus) {
+            case MUSIC -> this.duck * this.otherMusic * inPause;
+            case AMBIENCE -> this.duck * inPause;
+            case EFFECTS -> inPause;
+            case OWN -> 1;
+        };
+    }
+
+    /** The hush is the master's, so that it is whole on every bus, and behind the filter, which rings on. */
+    private void setMaster(boolean silent, boolean hush) {
+        if (hush) {
+            this.mixer.setMaster(0, HUSH_FRAMES);
+        } else {
+            this.mixer.setMaster(silent ? 0 : MASTER, this.hushed || !this.begun ? 0 : LEVEL_FRAMES);
+        }
+        this.hushed = hush;
+    }
+
+    /** Where {@code now} is a block later on its way to {@code target}, at the pace that takes it over {@code way} in {@code frames}. */
+    private float moved(float now, float target, float way, int frames) {
+        float step = way * SoundDesk.BLOCK_FRAMES / frames;
+        return this.begun ? Math.clamp(target, now - step, now + step) : target;
+    }
+}

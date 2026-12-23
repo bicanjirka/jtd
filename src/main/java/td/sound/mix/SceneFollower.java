@@ -39,10 +39,10 @@ final class SceneFollower {
     }
 
     private final CueRules rules;
-    /** Which loops came up while their game was heard, so that they begin with their start sound. */
+    /** Which of what stands came up while its game was heard, so that a loop among it begins with its start sound. */
     private final Set<Cue> cameUp = EnumSet.noneOf(Cue.class);
-    /** The loops the last scene lists, each as its first source has it. */
-    private Map<Cue, Sounding> loops = new EnumMap<>(Cue.class);
+    /** What the last scene lists that stands and does not just sound once, each as its first source has it. */
+    private Map<Cue, Sounding> standing = new EnumMap<>(Cue.class);
     /** The map of the scene before, for the next one to fill, so that none is made. */
     private Map<Cue, Sounding> spare = new EnumMap<>(Cue.class);
     private SoundScene last = SoundScene.silent(0);
@@ -72,7 +72,7 @@ final class SceneFollower {
         this.anotherGame = scene.game() != this.last.game();
         this.gameHeard &= !this.anotherGame;
         this.addStarts(scene, starts);
-        this.takeLoops(scene);
+        this.takeStanding(scene);
         this.last = scene;
         // A game's silent scene stands for a moment before its first real one, and nobody is sure to read it.
         this.gameHeard |= !isSilent(scene);
@@ -88,19 +88,19 @@ final class SceneFollower {
         }
     }
 
-    private void takeLoops(SoundScene scene) {
-        Map<Cue, Sounding> before = this.loops;
-        this.loops = this.spare;
+    private void takeStanding(SoundScene scene) {
+        Map<Cue, Sounding> before = this.standing;
+        this.standing = this.spare;
         this.spare = before;
-        this.loops.clear();
+        this.standing.clear();
         for (int i = 0; i < scene.soundings().size(); i++) {
             Sounding sounding = scene.soundings().get(i);
-            if (sounding.cue().kind() == CueKind.LOOP) {
-                this.loops.putIfAbsent(sounding.cue(), sounding);
+            if (sounding.cue().kind() != CueKind.ONCE) {
+                this.standing.putIfAbsent(sounding.cue(), sounding);
             }
         }
         for (Cue cue : CUES) {
-            if (!this.gameHeard || !this.loops.containsKey(cue)) {
+            if (!this.gameHeard || !this.standing.containsKey(cue)) {
                 this.cameUp.remove(cue);
             } else if (!before.containsKey(cue)) {
                 this.cameUp.add(cue);
@@ -134,7 +134,7 @@ final class SceneFollower {
 
     /** What to do about {@code loop}, whose sample is {@code loaded} or not and whose voice does {@code voice}. */
     LoopStep stepOf(Cue loop, boolean loaded, Voice.State voice) {
-        boolean wanted = this.loops.containsKey(loop) && !this.isStale();
+        boolean wanted = this.standing.containsKey(loop) && !this.isStale();
         return switch (voice) {
             case OVER -> {
                 if (!wanted) {
@@ -157,9 +157,19 @@ final class SceneFollower {
         return !this.anotherGame && !this.isStale();
     }
 
-    /** The first source that has {@code loop}, which is listed. */
-    Sounding firstOf(Cue loop) {
-        return this.loops.get(loop);
+    /** Whether the scene that holds now lists {@code cue}, of any kind and from any source. */
+    boolean isListed(Cue cue) {
+        for (int i = 0; i < this.last.soundings().size(); i++) {
+            if (this.last.soundings().get(i).cue() == cue) {
+                return !this.isStale();
+            }
+        }
+        return false;
+    }
+
+    /** The first source that has {@code cue}, which is listed and does not just sound once. */
+    Sounding firstOf(Cue cue) {
+        return this.standing.get(cue);
     }
 
     /** How far across the board {@code loop} is: the mean of its sources that have a place, or the middle. */

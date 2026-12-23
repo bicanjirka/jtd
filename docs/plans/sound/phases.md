@@ -252,11 +252,11 @@ needs, so it can never reach the thread or the mixer. `td.ui.hud` gets none eith
 ## Phase 9: the level's music
 
 - **After it:** `mus.ridge`, near in calm moments, 18 dB back in a wave.
-- **Makes** (5 types, 500 lines): in `td/sound/mix` `MusicSet`, `MusicSets`, `MusicState`, `MusicDirector`, `MusicPlayer`; `MusicDirectorTest` (90); two scene scripts.
+- **Makes** (5 types, 500 lines): in `td/sound/mix` `MusicSet`, `MusicSets`, `MusicState`, `MusicDirector`, `MusicPlayer`; `MusicDirectorTest` (90), `MusicPlayerTest` (100); three scene scripts.
 - **Edits:** `SoundDesk` (step 5), `SoundFiles` and its test (stems; no file without an owner). `SampleLoader` stays as it is: the desk asks for the level's set before its boss's, and what is asked for first is loaded first.
 - **Needs:** 2. Whether it is under the ducking and the pause as `mix.md` says is checked once 4 is in, and the Nuke's script of phase 4 is then run again with music in it: its zeros hold on every bus.
 - **Proved by:** the test. A script of two waves: the list names each change with its frame; each giving way begins within a block of the wave's start and is over 1 s later; each return begins
-  132,300 frames after the wave's end and is over 4 s later; between them `mus.ridge` lies 18 dB under its calm level, and its frames follow on without a jump. A stem whose sample comes 5 s late joins in step.
+  132,300 frames after the wave's end and is over 4 s later; between them `mus.ridge` lies 18 dB under its calm level, and its frames follow on without a jump. A stem whose sample comes 5 s late joins in step. A third script, of a `Fight` off and on a bar line: the level's music goes at the line and not before, and stays where the fight is gone before its line.
 
 ## Phase 10: the twins
 
