@@ -1,6 +1,5 @@
 package td.ui.sheet;
 
-import td.damage.DamageType;
 import td.effect.EffectKind;
 import td.enemy.EnemyInspection;
 import td.enemy.StatRows;
@@ -66,24 +65,18 @@ public final class EnemyStatText {
     }
 
     /**
-     * The live inspector: health and fate, every stat with its breakdown, the dodges, its casts, the three icon rows and
+     * The live inspector: health and fate, every stat with its breakdown, the dodges, what it is worth, its casts, the three icon rows and
      * the role sentence. Its lines are the same whatever acts on the enemy, a stat that does nothing dimmed and an empty row kept,
      * so nothing moves while the player reads it.
      */
     static InfoSheet live(EnemyInspection inspection, StatWording wording) {
-        SheetLine health = new SheetLine.HealthBar(inspection.health(), inspection.maxHealth(), EnemyFigureText.tallies(inspection),
-                switch (inspection.fate()) {
-                    case ALIVE -> Optional.empty();
-                    case KILLED -> Optional.of("Killed");
-                    case LEAKED -> Optional.of("Leaked");
-                    case HATCHED -> Optional.of("Hatched");
-                }).withShields(shieldsOf(inspection));
         List<SheetLine> stats = new ArrayList<>(StatRowText.live(breakdowns(inspection, StatRows::listed),
                 idleStats(inspection)::contains, wording));
         Row dodged = Row.plain(Glyph.DOT, "Dodged", TermNumbers.number(inspection.dodges()))
                 .withGloss(inspection.dodges() == 1 ? "hit" : "hits", "");
         stats.add(inspection.dodges() > 0 ? dodged : dodged.withTrend(SheetLine.Trend.IDLE));
-        return LivePaneText.of(Map.of(Part.HEADING, List.of(header(inspection)), Part.STANDING, List.of(health),
+        stats.addAll(EnemyFigureText.worth(inspection));
+        return LivePaneText.of(Map.of(Part.HEADING, List.of(header(inspection)), Part.STANDING, List.of(HealthGaugeText.gauge(inspection)),
                 Part.STATS, stats, Part.GAUGES, CastGaugeText.gauges(inspection),
                 Part.OWN, List.of(new SheetLine.IconRow("Traits", EnemyTraitText.icons(inspection))),
                 Part.HOLDING, List.of(new SheetLine.IconRow("Buffs", effectIcons(inspection, Side.BUFF)),
@@ -224,28 +217,6 @@ public final class EnemyStatText {
         return share.remainingTicks().isPresent()
                 ? TermNumbers.number(share.remainingTicks().getAsInt() / TickRate.TICKS_PER_SECOND) + " s"
                 : "until broken";
-    }
-
-    /** What the enemy's shields hold, by the damage they take, for the strip under its health. */
-    private static SheetLine.Shields shieldsOf(EnemyInspection inspection) {
-        float any = 0f;
-        float physical = 0f;
-        float magic = 0f;
-        for (EnemyInspection.EffectState effect : inspection.effects()) {
-            if (effect.kind() != EffectKind.SHIELD || effect.faded()) {
-                continue;
-            }
-            for (EnemyInspection.ShareState share : effect.shares()) {
-                if (share.restrictedTo().isEmpty()) {
-                    any += share.amount();
-                } else if (share.restrictedTo().get() == DamageType.PHYSICAL) {
-                    physical += share.amount();
-                } else {
-                    magic += share.amount();
-                }
-            }
-        }
-        return new SheetLine.Shields(any, physical, magic);
     }
 
     private static List<SheetIcon> debuffIcons(EnemyInspection inspection) {

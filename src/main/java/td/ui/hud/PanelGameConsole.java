@@ -77,8 +77,9 @@ public class PanelGameConsole extends JPanel {
         this.panelWaveInfo.setVisible(true);
     }
 
-    /** The loaded level's colour on the panel titles. */
+    /** The loaded level's colour on the panel titles and in the Info pane. */
     public void setVoice(Color voice) {
+        this.panelTowerInfo.setVoice(voice);
         HudControls.setPanelTitleColor(this.panelTowerInfo, voice);
         HudControls.setPanelTitleColor(this.panelWaveInfo, voice);
         HudControls.setPanelTitleColor(this.panelUpgradeTree, voice);

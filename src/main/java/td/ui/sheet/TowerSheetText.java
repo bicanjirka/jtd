@@ -13,6 +13,7 @@ import td.tower.TowerInspection;
 import td.tower.beacon.BeaconTower;
 import td.tower.mortar.MortarTower;
 import td.tower.scorcher.ScorcherTower;
+import td.tower.upgrade.UpgradeTier;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
@@ -55,7 +56,7 @@ public final class TowerSheetText {
 
     private static InfoSheet shop(TowerInspection tower, Optional<SheetLine> closing) {
         List<SheetLine> lines = new ArrayList<>();
-        lines.add(title(tower, TermNumbers.cash(tower.price())));
+        lines.add(title(tower, TermNumbers.cash(tower.price()), ""));
         lines.add(new SheetLine.Gap());
         lines.addAll(TowerStatText.catalog(tower));
         lines.addAll(TowerStatText.gives(tower));
@@ -88,7 +89,7 @@ public final class TowerSheetText {
     }
 
     /**
-     * A placed tower: current stats, whom it targets, its perks and its gauges (what it holds in places, its abilities
+     * A placed tower: its tier and XP, current stats, whom it targets, its perks and its gauges (what it holds in places, its abilities
      * with their bars, its tank, its magazine), what it applies, buffs and debuffs, then its record.
      */
     public static InfoSheet status(TowerInspection tower) {
@@ -110,10 +111,10 @@ public final class TowerSheetText {
         iconRow("Applies", cache.applies().of(tower.applies(), TowerSheetText::appliesIcons)).ifPresent(gives::add);
         iconRow("Carries", tower.carries().stream().map(TowerSheetText::carriedIcon).toList()).ifPresent(gives::add);
         List<SheetLine> record = new ArrayList<>();
-        record.add(Row.plain(Glyph.FILLED_DIAMOND, "XP", TermNumbers.number(tower.xp())));
         record.add(Row.plain(Glyph.SKULL, "Kills", TermNumbers.number(tower.kills()) + " · "
                 + TermNumbers.number(DamageUnits.inPoints(tower.damageDealt()))).withGloss("dmg", ""));
-        return LivePaneText.of(Map.of(Part.HEADING, List.of(title(tower, "")), Part.STATS, stats, Part.GAUGES, loaded,
+        return LivePaneText.of(Map.of(Part.HEADING, List.of(title(tower, "", UpgradeTier.nameOf(tower.tiers().tier()))),
+                Part.STANDING, List.of(TierGaugeText.gauge(tower.tiers())), Part.STATS, stats, Part.GAUGES, loaded,
                 Part.OWN, gives, Part.HOLDING, held, Part.RECORD, record));
     }
 
@@ -128,9 +129,9 @@ public final class TowerSheetText {
         lines.addAll(group);
     }
 
-    private static SheetLine.TowerHeader title(TowerInspection tower, String value) {
+    private static SheetLine.TowerHeader title(TowerInspection tower, String price, String tier) {
         return new SheetLine.TowerHeader(TowerBodyLooks.lookFor(tower.type()),
-                tower.name() + " tower", value);
+                tower.name() + " tower", price, tier);
     }
 
     private static Optional<SheetLine> targets(TowerInspection tower) {

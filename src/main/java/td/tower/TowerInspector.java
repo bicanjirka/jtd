@@ -3,6 +3,7 @@ package td.tower;
 import td.stat.StatModifiers;
 import td.term.Term;
 import td.term.TermText;
+import td.tower.upgrade.TierStanding;
 import td.tower.upgrade.UpgradeDecision;
 import td.tower.upgrade.UpgradeLine;
 import td.tower.upgrade.UpgradeNode;
@@ -67,7 +68,7 @@ final class TowerInspector {
                 .withName(name)
                 .withDescription(heading.description())
                 .withRecord(account.kills(), account.damageDealt())
-                .withXp(this.experience.xp())
+                .withTiers(TierStanding.of(this.upgrades.upgradeTree(), this.experience.xp()))
                 .withUpgrades(this.upgrades.upgrades())
                 .withDisruption(now.disruption())
                 .withAuras(auras)

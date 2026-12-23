@@ -6,9 +6,11 @@ import td.term.TermNumbers;
 import td.term.TermText;
 import td.ui.paint.StatusPictograms;
 import td.ui.render.IconFace;
+import td.ui.render.InfoSheet;
 import td.ui.render.Palette;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
+import td.ui.render.SheetLine.Row;
 import td.ui.render.TooltipKey;
 
 import java.util.List;
@@ -16,7 +18,7 @@ import java.util.List;
 /** What an enemy comes down to: the health it has, the bounty a kill pays and the lives a leak costs. Pure. */
 final class EnemyFigureText {
 
-    private static final IconFace HEALTH = IconFace.of(StatusPictograms.HEALTH, "HP", Palette.TRAIT_ICON_REGENERATION,
+    static final IconFace HEALTH = IconFace.of(StatusPictograms.HEALTH, "HP", Palette.TRAIT_ICON_REGENERATION,
             Palette.TERM_FRAME_STATUS);
 
     private EnemyFigureText() {
@@ -30,15 +32,25 @@ final class EnemyFigureText {
                 figure(TermLooks.faceOf(StatusTerm.LIVES), "Lives", "what it costs if it reaches the end", lives(inspection), "")));
     }
 
-    /** Its bounty and lives, small, each with its status-bar face, beside a live enemy's health bar. */
-    static List<SheetLine.Tally> tallies(EnemyInspection inspection) {
-        return List.of(new SheetLine.Tally(TermLooks.faceOf(StatusTerm.CASH), bounty(inspection)),
-                new SheetLine.Tally(TermLooks.faceOf(StatusTerm.LIVES), lives(inspection)));
+    /** What a live enemy is worth, a stat row each. */
+    static List<SheetLine> worth(EnemyInspection inspection) {
+        String unit = !inspection.takesAllLives() && inspection.leakCost().lives() == 1 ? "life" : "lives";
+        return List.of(
+                Row.faced(TermLooks.faceOf(StatusTerm.CASH), "Bounty", TermNumbers.cash(inspection.bounty()))
+                        .withTooltip(TooltipKey.of("figure", "Bounty"), figureSheet(TermLooks.faceOf(StatusTerm.CASH),
+                                "Bounty", "what killing it pays")),
+                Row.faced(TermLooks.faceOf(StatusTerm.LIVES), "Leak costs", lives(inspection)).withGloss(unit, "")
+                        .withTooltip(TooltipKey.of("figure", "Lives"), figureSheet(TermLooks.faceOf(StatusTerm.LIVES),
+                                "Lives", "what it costs if it reaches the end")));
     }
 
     private static SheetLine.KeyFigure figure(IconFace face, String name, String meaning, String value, String unit) {
         return new SheetLine.KeyFigure(new SheetIcon(face, TooltipKey.of("figure", name),
-                TermSheets.headed(face, name, TermText.of(meaning), List.of())), value, unit);
+                figureSheet(face, name, meaning)), value, unit);
+    }
+
+    private static InfoSheet figureSheet(IconFace face, String name, String meaning) {
+        return TermSheets.headed(face, name, TermText.of(meaning), List.of());
     }
 
     private static String bounty(EnemyInspection inspection) {

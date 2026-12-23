@@ -18,6 +18,7 @@ import td.ui.render.RankBadge;
 import td.ui.render.SheetLine;
 import td.ui.render.TowerLook;
 import td.ui.tower.TowerSprites;
+import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -35,6 +36,7 @@ import java.util.Optional;
  * shell, a row's mark. What of the board's art it keeps from one paint to the next is its own, so a panel shows the
  * board's art through one of these.
  */
+@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class GlyphPainter {
 
     /** An info-panel glyph for a stat nothing on the board marks. */
@@ -48,6 +50,17 @@ public final class GlyphPainter {
     private static final double FACE_MARGIN = 2.0;
 
     private final KeptPictures pictures = new KeptPictures();
+
+    private Color voice = Hud.TEXT_PROSE;
+
+    /** The loaded level's colour, for what speaks for the level among the words. */
+    public void setVoice(Color voice) {
+        this.voice = voice;
+    }
+
+    Color voice() {
+        return this.voice;
+    }
 
     /** A path's chevron centred on the origin, pointing the way its markers run. */
     public void paintPathGlyph(Graphics2D g2, Color color, float size) {

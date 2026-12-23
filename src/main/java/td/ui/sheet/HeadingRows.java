@@ -18,12 +18,12 @@ final class HeadingRows {
 
     private static final int BODY_BOX = 13;
     private static final float BODY_SIZE = 5f;
-    private static final int SUBJECT_WIDTH = 21;
-    private static final int SUBJECT_HEIGHT = 18;
-    private static final float TOWER_SIZE = 8.6f;
-    private static final float ENEMY_SIZE = 8f;
+    private static final int SUBJECT_WIDTH = 26;
+    private static final int SUBJECT_HEIGHT = 22;
+    private static final float TOWER_SIZE = 11.5f;
+    private static final float ENEMY_SIZE = 10.5f;
     /** A title's icon stands on its baseline; the mark hangs below, into the descent, to line up with the name. */
-    private static final double SUBJECT_DROP = 3;
+    private static final double SUBJECT_DROP = 2;
     private static final Font FIGURE_FONT = Hud.font(Font.BOLD, Hud.TITLE);
     /** Between a figure's face and its number. */
     private static final int FIGURE_GAP = 5;
@@ -73,7 +73,11 @@ final class HeadingRows {
             this.renderer.paintTowerGlyph(g2, header.body(), TOWER_SIZE);
         }));
         this.writer.title(" " + header.name());
-        this.value(header.value());
+        this.value(header.price());
+        if (!header.tier().isEmpty()) {
+            this.writer.text("\t");
+            this.writer.small(header.tier(), Hud.TEXT_PROSE);
+        }
     }
 
     private void title(SheetLine.Title title) {

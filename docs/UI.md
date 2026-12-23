@@ -215,7 +215,7 @@ needs no colour of its own. A sprinter trails straight slivers of wind, a hasten
 **Levels.** Each level has one card colour, from its own lanes (`withCardColor`, the first lane's by default), and its floor.
 Text on the card uses the text tint, which `TextTint` computes: the lane colour lightened only as far as 7:1.
 In play the tint is the level's voice, in four places and no others: the game title, the panel titles, the selected
-speed button and the XP bar. Every panel stays Graphite.
+speed button and the XP bar of a selected tower. Every panel stays Graphite.
 
 | Level | Card lane | Lane colour | Text tint | Floor |
 |---|---|---|---|---|

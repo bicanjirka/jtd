@@ -20,16 +20,20 @@ public sealed interface GaugeReadout {
     /**
      * A bar filled as far as {@code fill}, with words at its end.
      *
-     * @param tone  the fill's colour
+     * @param tone  the fill's colour; empty for the level's voice, which no table holds
      * @param fill  how full it is, 0 to 1
      * @param next  how full it will be a second from now; {@code fill} when it stands
      * @param units the whole units it is counted in, if it is
      * @param says  the number or the state it stands at, never empty: an empty bar still says why
      */
-    record Meter(ColorRole tone, float fill, float next, Optional<Units> units, String says) implements GaugeReadout {
+    record Meter(Optional<ColorRole> tone, float fill, float next, Optional<Units> units, String says) implements GaugeReadout {
 
         public static Meter of(ColorRole tone, float fill, String says) {
-            return new Meter(tone, fill, fill, Optional.empty(), says);
+            return new Meter(Optional.of(tone), fill, fill, Optional.empty(), says);
+        }
+
+        public static Meter inTheLevelsVoice(float fill, String says) {
+            return new Meter(Optional.empty(), fill, fill, Optional.empty(), says);
         }
 
         public Meter withNext(float next) {
@@ -50,6 +54,29 @@ public sealed interface GaugeReadout {
      * @param ready whether that many are in
      */
     record Units(IconFace face, int count, int cost, boolean ready) {
+    }
+
+    /**
+     * What an enemy has left before it dies, its shields along the foot of its health.
+     *
+     * @param health what it has of {@code most}, in points
+     * @param fate   killed, leaked or hatched, in place of the numbers; the bar dims
+     */
+    record Health(int health, int most, Shields shields, Optional<String> fate) implements GaugeReadout {
+    }
+
+    /**
+     * What an enemy's shields hold, in points, by the damage they take.
+     *
+     * @param any          what the shields that take every type hold
+     * @param physicalOnly what the shields that take only physical damage hold
+     * @param magicOnly    what the shields that take only magic damage hold
+     */
+    record Shields(float any, float physicalOnly, float magicOnly) {
+
+        public float total() {
+            return this.any + this.physicalOnly + this.magicOnly;
+        }
     }
 
     /**

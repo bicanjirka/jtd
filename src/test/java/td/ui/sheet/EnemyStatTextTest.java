@@ -37,6 +37,7 @@ import td.world.GameWorld;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -80,8 +81,7 @@ class EnemyStatTextTest {
     }
 
     private static int healthOn(InfoSheet sheet) {
-        return sheet.lines().stream().filter(SheetLine.HealthBar.class::isInstance).map(SheetLine.HealthBar.class::cast)
-                .findFirst().orElseThrow().health();
+        return healthBar(sheet).health();
     }
 
     @Test
@@ -221,7 +221,8 @@ class EnemyStatTextTest {
 
         assertThat(healthBar(alive).health()).isEqualTo(60);
         assertThat(healthBar(alive).fate()).isEmpty();
-        assertThat(healthBar(alive).tallies()).extracting(SheetLine.Tally::value).containsExactly("5", "1");
+        assertThat(row(alive, "Bounty").orElseThrow().value()).isEqualTo("$5");
+        assertThat(row(alive, "Leak costs").orElseThrow().value()).isEqualTo("1");
         assertThat(healthBar(killed).health()).isZero();
         assertThat(healthBar(killed).fate()).contains("Killed");
     }
@@ -234,7 +235,7 @@ class EnemyStatTextTest {
 
         InfoSheet sheet = EnemyStatText.live(mob.inspect(), WORDING);
 
-        assertThat(healthBar(sheet).shields()).isEqualTo(new SheetLine.Shields(5f, 3f, 0f));
+        assertThat(healthBar(sheet).shields()).isEqualTo(new GaugeReadout.Shields(5f, 3f, 0f));
     }
 
     @Test
@@ -314,8 +315,8 @@ class EnemyStatTextTest {
     }
 
     private static GaugeReadout.Meter castMeter(InfoSheet sheet) {
-        return sheet.lines().stream().filter(SheetLine.Gauge.class::isInstance).map(SheetLine.Gauge.class::cast)
-                .map(gauge -> (GaugeReadout.Meter) gauge.readout()).findFirst().orElseThrow();
+        return gauges(sheet).map(SheetLine.Gauge::readout).filter(GaugeReadout.Meter.class::isInstance)
+                .map(GaugeReadout.Meter.class::cast).findFirst().orElseThrow();
     }
 
     @Test
@@ -345,8 +346,12 @@ class EnemyStatTextTest {
                 : line.getClass().getSimpleName()).toList();
     }
 
-    private static SheetLine.HealthBar healthBar(InfoSheet sheet) {
-        return sheet.lines().stream().filter(SheetLine.HealthBar.class::isInstance).map(SheetLine.HealthBar.class::cast)
-                .findFirst().orElseThrow();
+    private static GaugeReadout.Health healthBar(InfoSheet sheet) {
+        return gauges(sheet).map(SheetLine.Gauge::readout).filter(GaugeReadout.Health.class::isInstance)
+                .map(GaugeReadout.Health.class::cast).findFirst().orElseThrow();
+    }
+
+    private static Stream<SheetLine.Gauge> gauges(InfoSheet sheet) {
+        return sheet.lines().stream().filter(SheetLine.Gauge.class::isInstance).map(SheetLine.Gauge.class::cast);
     }
 }

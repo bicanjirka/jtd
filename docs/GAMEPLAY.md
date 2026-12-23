@@ -161,7 +161,7 @@ prices are multiples of the tower's price. A tower stands taller on a wider, ric
 and Tier IV, no taller, thicker (an Obelisk's stone taller once more), with a lit ring in its footing; when a tier opens, the tower dips squat, rises past
 its height and settles, raising dust. A green arrow in a tower's top-left corner says it can buy an upgrade now. The Upgrades panel shows the tower's XP on
 its title line, each tier as a band with its numeral, and under a locked tier's band a line filling with the XP
-toward its gate. The Info pane shows a tier's free stats apart from the tower's base, as it shows an upgrade's.
+toward its gate. The Info pane shows the tier it has reached and, first of its bars, its XP toward the next. It shows a tier's free stats apart from the tower's base, as it shows an upgrade's.
 A tower that picks one target takes, in order: an enemy with Priority, one about to leak (most of the way along its
 path), one that taunts, then its own choice.
 A round node changes a number, a square one adds an ability and a rhombus is a tier's free node; where a tree holds two builds, one leans left and
@@ -282,10 +282,11 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
   value, `1 - t / 100` at a negative one; it cuts a pool's damage with its time). An immunity is a trait of its own: that effect never takes hold.
   A wave preview's hover lists the ones off their default, each with its unit and, where the number alone says
   little, what it does (`Armor 30 -23% dmg`). A selected enemy's info pane lists every one in the same place
-  whatever acts on it, a stat at its default dimmed, with the Dodged count and the Traits, Buffs and Debuffs rows,
-  empty or not; hovering a row explains it, says what its value does and what made it. Nothing is drawn on the board
-  for them. Under a selected enemy's health bar a strip shows what its shields hold, tinted where a shield takes only
-  physical or only magic damage; hovering the Shield or Heal icon lists each source's share and how long it has.
+  whatever acts on it, a stat at its default dimmed, with the Dodged count, its bounty and what its leak costs last, and
+  the Traits, Buffs and Debuffs rows, empty or not; hovering a row explains it, says what its value does and what made it. Nothing is drawn on the board
+  for them. Along the foot of a selected enemy's health bar a strip shows what its shields hold, a colour each for those that
+  take any damage, only physical and only magic, and the bar's words add their sum (`800 / 1000 +120`); hovering the bar
+  gives each kind's, and hovering the Shield or Heal icon lists each source's share and how long it has.
 - **Traits** are what an enemy has that most don't, always on: a resistance or immunity to an effect,
   regeneration, a stat that follows its state (faster or harder to hit when hurt) or adapts to how the
   level is played.

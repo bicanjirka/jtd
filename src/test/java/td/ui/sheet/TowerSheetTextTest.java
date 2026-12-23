@@ -118,8 +118,15 @@ class TowerSheetTextTest {
                 .filter(row -> row.label().equals(label)).findFirst().orElseThrow();
     }
 
+    private static GaugeReadout.Meter xp(InfoSheet sheet) {
+        return sheet.lines().stream().filter(SheetLine.Gauge.class::isInstance).map(SheetLine.Gauge.class::cast)
+                .filter(gauge -> gauge.name().equals("XP")).map(gauge -> (GaugeReadout.Meter) gauge.readout()).findFirst()
+                .orElseThrow();
+    }
+
     private static SheetLine.Gauge gauge(List<SheetLine> lines) {
-        return lines.stream().filter(SheetLine.Gauge.class::isInstance).map(SheetLine.Gauge.class::cast).findFirst()
+        return lines.stream().filter(SheetLine.Gauge.class::isInstance).map(SheetLine.Gauge.class::cast)
+                .filter(gauge -> !gauge.name().equals("XP")).findFirst()
                 .orElseThrow();
     }
 
@@ -184,7 +191,7 @@ class TowerSheetTextTest {
 
         int nextCopy = this.world.towers().priceOf(TowerFactory.Type.BURST);
         assertThat(nextCopy).isGreaterThan(TowerFactory.Type.BURST.price);
-        assertThat(((SheetLine.TowerHeader) sheet.lines().getFirst()).value()).isEqualTo("$" + nextCopy);
+        assertThat(((SheetLine.TowerHeader) sheet.lines().getFirst()).price()).isEqualTo("$" + nextCopy);
     }
 
     @Test
@@ -267,13 +274,18 @@ class TowerSheetTextTest {
     }
 
     @Test
-    void theStatusShowsTheTowersXp() {
-        ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none());
-        tower.earnXp(160);
+    void theStatusShowsTheTowersTierAndItsXpTowardTheNextUntilNoneIsLeft() {
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none()
+                .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(10), UpgradeTier.gated(40))));
+        tower.earnXp(20);
+        InfoSheet climbing = TowerSheetText.status(tower.inspect());
+        tower.earnXp(20);
+        InfoSheet top = TowerSheetText.status(tower.inspect());
 
-        InfoSheet sheet = TowerSheetText.status(tower.inspect());
-
-        assertThat(row(sheet, "XP")).isEqualTo(Row.plain(Glyph.FILLED_DIAMOND, "XP", "160"));
+        assertThat(((SheetLine.TowerHeader) climbing.lines().getFirst()).tier()).isEqualTo("Tier I");
+        assertThat(xp(climbing)).isEqualTo(GaugeReadout.Meter.inTheLevelsVoice(0.5f, "20 / 40 to Tier II"));
+        assertThat(((SheetLine.TowerHeader) top.lines().getFirst()).tier()).isEqualTo("Tier II");
+        assertThat(xp(top).fill()).isEqualTo(1f);
     }
 
     @Test

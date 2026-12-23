@@ -33,6 +33,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.text.DefaultStyledDocument;
 import javax.swing.text.Document;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -78,6 +79,12 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
 
     public PanelTowerInfo() {
         this.layOut();
+    }
+
+    /** The loaded level's colour, in which a tower's XP fills. */
+    void setVoice(Color voice) {
+        this.glyphRenderer.setVoice(voice);
+        this.sheetPane.repaint();
     }
 
     /** The layer whose tooltips this pane's mentions and icons open. */

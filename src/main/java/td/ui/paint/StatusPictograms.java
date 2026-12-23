@@ -17,6 +17,8 @@ public final class StatusPictograms {
     public static final String SKULL_BOSS = "round.skull.boss";
     /** An enemy's health, before its number. */
     public static final String HEALTH = "mark.health";
+    /** A tower's XP. */
+    public static final String XP = "mark.xp";
     /** Appended to a skull's key: the same skull with a crack down its crown. */
     public static final String CRACKED = ".cracked";
 
@@ -56,6 +58,8 @@ public final class StatusPictograms {
                 Map.entry("status.cash", "F O12 12 9.8 ; X O12 12 7.6 ; X " + DOLLAR),
                 // Health: a bar part full
                 Map.entry(HEALTH, "S M3.6 7.4H20.4V16.6H3.6Z ; F M6.2 10H14.4V14H6.2Z"),
+                // XP: two chevrons climbing
+                Map.entry(XP, "F M12 3.6L20.4 12V16L12 7.8L3.6 16V12Z ; F M12 11.4L20.4 19.8V23L12 15.2L3.6 23V19.8Z"),
                 // A level's spells: their own marks
                 Map.entry("spell.morale", "F " + SpellLooks.MORALE),
                 Map.entry("spell.breach", "F " + SpellLooks.BREACH),

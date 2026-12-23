@@ -12,12 +12,11 @@ final class AlignedValueLines {
     static boolean alignsAValue(SheetLine line) {
         return switch (line) {
             case SheetLine.EnemyHeader header -> true;
-            case SheetLine.TowerHeader header -> !header.value().isEmpty();
+            case SheetLine.TowerHeader header -> !header.price().isEmpty() || !header.tier().isEmpty();
             case SheetLine.Title title -> !title.value().isEmpty();
             case SheetLine.IconTitle title -> !title.value().isEmpty();
             case SheetLine.Row row -> !row.value().isEmpty();
             case SheetLine.KeyFigures figures -> false;
-            case SheetLine.HealthBar bar -> false;
             case SheetLine.StatTitle title -> false;
             case SheetLine.Prose prose -> false;
             case SheetLine.IconRow row -> false;

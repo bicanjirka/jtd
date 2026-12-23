@@ -1,16 +1,20 @@
 package td.ui.sheet;
 
+import td.term.TermNumbers;
 import td.ui.control.PaintedIcon;
 import td.ui.paint.Easing;
 import td.ui.paint.Hud;
+import td.ui.paint.MarkerLooks;
 import td.ui.paint.RoleColors;
 import td.ui.paint.TermIconPainter;
-import td.ui.render.ColorRole;
 import td.ui.render.GaugeReadout;
 import td.ui.render.GaugeReadout.Cells;
+import td.ui.render.GaugeReadout.Health;
 import td.ui.render.GaugeReadout.Meter;
 import td.ui.render.GaugeReadout.Shells;
 import td.ui.render.IconFace;
+import td.ui.render.MarkerLook;
+import td.ui.render.Palette;
 import td.ui.render.SheetLine;
 
 import java.awt.AlphaComposite;
@@ -50,6 +54,12 @@ final class GaugeRows {
     /** Over a fill, the part of it still to come, and the part about to go. */
     private static final Color COMING = new Color(28, 28, 29, 170);
     private static final Color GOING = new Color(255, 255, 255, 50);
+    /** The shields along the foot of a health bar: any, physical only, magic only. */
+    private static final int SHIELD_HEIGHT = 4;
+    private static final Color SHIELD_ANY = MarkerLooks.color(MarkerLook.SHIELD);
+    private static final Color SHIELD_PHYSICAL = RoleColors.colorFor(Palette.DAMAGE_PHYSICAL);
+    private static final Color SHIELD_MAGIC = RoleColors.colorFor(Palette.DAMAGE_MAGIC);
+    private static final int GONE_ALPHA = 60;
     /** A held cell's fill, the filling one's, and what the unit that goes next keeps of both at the end of its wait. */
     private static final int HELD_ALPHA = 150;
     private static final int COMING_ALPHA = 80;
@@ -88,8 +98,10 @@ final class GaugeRows {
     void gauge(SheetLine.Gauge gauge) {
         int width = Math.max(1, this.writer.width() - LEFT);
         switch (gauge.readout()) {
-            case Meter meter -> this.bar(gauge, g2 -> paintMeter(g2, meter, width));
-            case Cells cells -> this.bar(gauge, g2 -> paintCells(g2, cells, gauge.face().tone(), width));
+            case Meter meter -> this.bar(gauge, g2 -> paintMeter(g2, meter,
+                    meter.tone().map(TermIconPainter::ink).orElseGet(this.renderer::voice), width));
+            case Health health -> this.bar(gauge, g2 -> paintHealth(g2, health, TermIconPainter.ink(gauge.face().tone()), width));
+            case Cells cells -> this.bar(gauge, g2 -> paintCells(g2, cells, TermIconPainter.ink(gauge.face().tone()), width));
             case Shells shells -> this.magazine(gauge, shells, width);
         }
     }
@@ -127,9 +139,9 @@ final class GaugeRows {
     }
 
     /** A bar with its top left at the origin: its fill, the next second's share of it, its units and its words. */
-    private static void paintMeter(Graphics2D g2, Meter meter, int width) {
+    private static void paintMeter(Graphics2D g2, Meter meter, Color ink, int width) {
         paintGround(g2, width);
-        paintFill(g2, meter.tone(), 0f, width * Math.clamp(Math.max(meter.fill(), meter.next()), 0f, 1f), FILL_ALPHA);
+        paintFill(g2, ink, 0f, width * Math.clamp(Math.max(meter.fill(), meter.next()), 0f, 1f), FILL_ALPHA);
         float from = Math.min(meter.fill(), meter.next());
         g2.setColor(meter.next() > meter.fill() ? COMING : GOING);
         g2.fill(new Rectangle2D.Float(width * from, 0, width * (Math.max(meter.fill(), meter.next()) - from), BAR_HEIGHT));
@@ -144,17 +156,43 @@ final class GaugeRows {
         paintWords(g2, meter.says(), width);
     }
 
+    /** Health and, against the same scale unless they hold more than all of it, its shields; dimmed once the enemy is gone. */
+    private static void paintHealth(Graphics2D g2, Health bar, Color ink, int width) {
+        paintGround(g2, width);
+        boolean gone = bar.fate().isPresent();
+        paintFill(g2, ink, 0f, width * Math.clamp((float) bar.health() / Math.max(1, bar.most()), 0f, 1f),
+                gone ? GONE_ALPHA : FILL_ALPHA);
+        GaugeReadout.Shields shields = bar.shields();
+        String says = TermNumbers.whole(bar.health()) + " / " + TermNumbers.whole(bar.most());
+        if (!gone && shields.total() > 0f) {
+            float scale = width / Math.max(bar.most(), shields.total());
+            float physical = shields.any() * scale;
+            float magic = physical + shields.physicalOnly() * scale;
+            paintShield(g2, SHIELD_ANY, 0f, physical);
+            paintShield(g2, SHIELD_PHYSICAL, physical, magic);
+            paintShield(g2, SHIELD_MAGIC, magic, shields.total() * scale);
+            says += "  +" + TermNumbers.whole(Math.round(shields.total()));
+        }
+        paintBorder(g2, width, false);
+        paintWords(g2, bar.fate().orElse(says), width);
+    }
+
+    private static void paintShield(Graphics2D g2, Color ink, float from, float to) {
+        g2.setColor(ink);
+        g2.fill(new Rectangle2D.Float(from, BAR_HEIGHT - SHIELD_HEIGHT, to - from, SHIELD_HEIGHT));
+    }
+
     /**
      * Cells with their top left at the origin, each held one filled in its unit's colour with the unit's picture; the unit
      * that goes next dims through its wait, and the next to come fills the first free cell in {@code own}.
      */
-    private static void paintCells(Graphics2D g2, Cells cells, ColorRole own, int width) {
+    private static void paintCells(Graphics2D g2, Cells cells, Color own, int width) {
         paintGround(g2, width);
         float cell = (float) width / Math.max(1, cells.places());
         int held = cells.units().size();
         for (int i = 0; i < held; i++) {
             float strength = i == held - 1 ? 1f - cells.fading() * (1f - FADED) : 1f;
-            paintFill(g2, cells.units().get(i).tone(), i * cell, cell, Math.round(HELD_ALPHA * strength));
+            paintFill(g2, TermIconPainter.ink(cells.units().get(i).tone()), i * cell, cell, Math.round(HELD_ALPHA * strength));
             paintGlyph(g2, cells.units().get(i), i * cell, strength);
         }
         if (held < cells.places()) {
@@ -172,8 +210,7 @@ final class GaugeRows {
         g2.fill(new Rectangle2D.Float(0, 0, width, BAR_HEIGHT));
     }
 
-    private static void paintFill(Graphics2D g2, ColorRole role, float x, float width, int alpha) {
-        Color tone = TermIconPainter.ink(role);
+    private static void paintFill(Graphics2D g2, Color tone, float x, float width, int alpha) {
         g2.setColor(new Color(tone.getRed(), tone.getGreen(), tone.getBlue(), alpha));
         g2.fill(new Rectangle2D.Float(x, 0, width, BAR_HEIGHT));
     }

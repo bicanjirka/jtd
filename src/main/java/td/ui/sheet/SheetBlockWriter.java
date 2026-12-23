@@ -11,7 +11,6 @@ final class SheetBlockWriter {
     private final SheetDocumentWriter writer;
     private final HeadingRows headings;
     private final StatRows stats;
-    private final HealthRows health;
     private final TermRows terms;
     private final GaugeRows gauges;
 
@@ -20,7 +19,6 @@ final class SheetBlockWriter {
         this.writer = writer;
         this.headings = new HeadingRows(writer, marks, renderer);
         this.stats = new StatRows(writer, marks);
-        this.health = new HealthRows(writer, marks);
         this.terms = new TermRows(writer, marks, renderer);
         this.gauges = new GaugeRows(writer, renderer, shift);
     }
@@ -55,7 +53,6 @@ final class SheetBlockWriter {
     private void append(SheetLine line) {
         switch (line) {
             case SheetLine.Heading heading -> this.headings.heading(heading);
-            case SheetLine.HealthBar bar -> this.health.bar(bar);
             case SheetLine.Row row -> this.stats.row(row);
             case SheetLine.Prose prose -> this.terms.prose(prose);
             case SheetLine.Sentence sentence -> this.terms.sentence(sentence);
