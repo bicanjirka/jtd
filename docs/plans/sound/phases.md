@@ -125,7 +125,7 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 
 ## Phase 5: effects and signals
 
-- **Scope:** every cue of the first set that sounds once and is neither a twin's nor an own act; gaps, caps, waiting, ducking and
+- **Scope:** every cue of the first set that sounds once and is neither a twin's nor an own act, so every tower's shot and hit but the two loops; gaps, caps, waiting, ducking and
   the Nuke's silence.
 - **Files, new:** `listen/TowerSoundings`, `listen/EnemySoundings`, `mix/CueAdmission`, `tower/aerie/MissileHit`.
 - **Files, changed:** `CueRules`, `Cue`, `RoundSoundings`, `SoundLog` (the reasons); `BurstBlasts`, `BurstLightning`, `AerieImpact`, `AerieFactory`, `AerieTower`;
@@ -134,7 +134,9 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 - **Tests:** `CueAdmissionTest`; in `SoundSceneBuilderTest` what always stands, and the enemy that has not entered.
 - **Check:** the preview of a late wave at normal, fast and super fast. In the cue list no crowd cue is nearer to its last than its gap,
   none of the "many" plays at super fast, and after every leak a `sig.life.lost` starts within its gap at each speed. A Snap Shot
-  and a Long Shot give no `tw.sniper.shot`. A nest that launches one by one gives no cue, and a Release gives one `tw.aerie.release`. In a WAV with a Nuke the
+  and a Long Shot give no `tw.sniper.shot` and no `tw.sniper.hit`. Before the gaps and caps, each stone gives one throw and one splash; a Stormcaller's
+  gives its own throw, and `tw.burst.arc` with the splash, and a Hexer's `tw.burst.soul`. Each missile that leaves gives a `tw.aerie.launch`, and a whole
+  Release gives one. In a WAV with a Nuke the
   8,820 frames before its blast hold nothing but zeros after the 5 ms fade. `sounds.py` on the WAV: peak at most -1 dB. A `PreviewBoard` film of a wave's last
   blast, for the picture that changes. The harness with no flag.
 - **Waits for:** nothing. **Review after it:** the changes in the domain, the table, the rule for
@@ -187,14 +189,15 @@ In `checkstyle.xml` the filter `uiOnly`, which keeps the ban on `RandomSource` a
 
 ## Phase 10: the rest of the level
 
-- **Scope:** the 47 further sounds of `scene.md` (Q16), as the owner keeps them, and the five marks that must outlast a wave's end (Q21). More than one commit if their rounds end apart.
-- **Files:** `Cue`, `CueRules`, `TowerSoundings`, `EnemySoundings`; `ObeliskTower`, `RuneStriker`; for the five marks also `BurstHexes`, `ShatterBurst`, `AerieIce`,
+- **Scope:** the 46 further sounds of `scene.md` (Q16), as the owner keeps them, and the five marks that must outlast a wave's end (Q21). More than one commit if their rounds end apart.
+- **Files:** `Cue`, `CueRules`, `TowerSoundings`, `EnemySoundings`; `ObeliskTower`, `RuneStriker`, `AerieTower` (the Release's tick); for the five marks also `BurstHexes`, `ShatterBurst`, `AerieIce`,
   `ScorcherIce`, `ShadowCaster`; the three doubts settled in the code
   first. `TowerSoundings` is split by tower if it nears the size or the number of types a class may have.
 - **Tests:** none new.
-- **Check:** as phase 5, with a script that buys the upgrades in question. Every one of the 47 is in some preview's list at least once. A `PreviewBoard`
+- **Check:** as phase 5, with a script that buys the upgrades in question. Every one of the 46 is in some preview's list at least once. A `PreviewBoard`
   film of a wave's last moment for each of the five marks.
-- **Waits for:** nothing. **Review after it:** the whole feature, before the wrap-up.
+- **Waits for:** nothing. Whether the Arc's jumps and Soulbrand's burst sound too is the owner's choice (`../sound.md`, "Still open"); without one, the
+  recommended way is built. **Review after it:** the whole feature, before the wrap-up.
 
 ## Phase 11: wrap-up
 

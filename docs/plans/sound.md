@@ -5,7 +5,7 @@
 > build, test or game was run for it. No agent can hear, so nothing here says that any sound is good.
 
 **Progress:** none. The owner has heard rounds 1 and 2 and answered every question of the request. **No phase waits for an answer or for
-a sound.** Phase 6
+a sound**, round 3's included: it is made, and the owner has not heard it yet. Phase 6
 alone waits for something of the owner's: the pick between the layouts that phase 0 draws. Phase 3's check needs five minutes of the
 owner's, to hear the first sound and record its delay.
 
@@ -43,7 +43,8 @@ heard follows the game and never changes it.
   - a fade as the window closes: today's exit closes nothing, and the final check decides;
   - a crowd sound growing louder instead of being dropped, and a loop growing with the number of its sources;
   - a cue for a hit that armour absorbs, for which round 2's Sniper sound would fit (the owner's idea);
-- silent by the owner's verdict: a Burst's throw, and a single missile leaving its Aerie.
+  - what should differ from tower to tower in shots and hits, such as the Aerie's launch at a Release only. The first pilot treats all towers
+    alike (the owner's rule).
 
 ## The design in short
 
@@ -87,7 +88,7 @@ flowchart LR
 
 This section is the answer to "how big must the impact be". All line counts are estimates.
 
-| The impact, whole | The first set, 50 sounds | All that is built for The Storm Ridge, 97 sounds (Q16) |
+| The impact, whole | The first set, 56 sounds | All that is built for The Storm Ridge, 102 sounds (Q16) |
 |---|---|---|
 | Files changed | 28, about 210 lines | 29, about 220 lines; and up to 5 more, about 12 lines, for the marks a wave's end wipes (Q21) |
 | of them in the domain | 7 files, about 40 lines (six in `td.tower`, and `GameEngine`); the game's rules read none of it | 8 files, about 50 lines; and those 5 with their 12 |
@@ -98,12 +99,13 @@ This section is the answer to "how big must the impact be". All line counts are 
 | Threads | 2 more: `sound` for as long as the game runs, `sound-loader` while it loads | the same |
 | New dependency | one, a Vorbis decoder of 74 kB, from phase 7 | the same |
 
-**How the sounds are counted.** The Storm Ridge can play 90 (the map's 94 hold four that the level cannot show). Three of them are silent:
-the button's click, the Burst's throw and the single missile that leaves an Aerie. That leaves 87. The one sound of a ready spell becomes
-eleven, one for each spell, which is ten more: **97 are built**. The first set was 41 (the brief's 41 less the click, plus the Nuke). It loses the
-throw and gains the ten, and the Aerie's launch gives its place to its Release, which was among the others: **50**. **47 remain.**
-`study/cue_sources_rest.md` read the code for them (its 49 rows are these 47, the Release and the Nuke): 46 can be read as the code is,
-1 needs a kept mark (`tw.obelisk.rune`), about 8 lines in two files.
+**How the sounds are counted.** The Storm Ridge can play 90 (the map's 94 hold four that the level cannot show). The button's
+click is left out: 89. The one sound of a ready spell becomes eleven, one for each spell, which is ten more: 99. The Stormcaller and the Hexer get
+a throw of their own: 101. The Sniper gets a hit, which the map had kept silent: **102 are built**. The first set was 41 (the brief's 41 less
+the click, plus the Nuke). It gains the ten, the two throws, and three hits, the Sniper's, `tw.burst.arc` and `tw.burst.soul`: **56**. The last two
+come from the others, so **46 remain.** `study/cue_sources_rest.md` read the code for them (its 49 rows are these 46, the Nuke, `arc` and
+`soul`): 44 can be read as the code is, 2 need a kept mark, about 12 lines in three files (`tw.obelisk.rune` 8, `tw.aerie.release` 4).
+The five sounds more than before weigh about 0.4 MiB, so the sizes above stand.
 
 The table below is for **the first set**.
 
@@ -114,8 +116,8 @@ The table below is for **the first set**.
 | `GameEngine` (567 of 600) | `closeIfOver` keeps the tick that decided the level, `decidedTick()` hands it to `td` | after a lost level the enemies walk on, and those that walk out then must not sound as lost lives | +4 |
 | `PlayerSettings` | three key names | kept choices | +6 |
 | `util/ThreadConfined`, `util/Threads` | owner `SOUND`, the thread's name | Checkstyle asks every mutable class for an owner | +4 |
-| `tower/burst/BurstBlasts`, `BurstLightning` | `endFight` drops what is in flight and **keeps the marks that landed** | the blast or bolt that ends a wave is neither seen nor heard today; Q21 wants both | ±4 |
-| `tower/aerie/AerieImpact`, `AerieFactory`, `AerieTower` | a kept mark for each hit; the tick of the last Release, kept where `AerieTower.act` lets it go | neither leaves a trace today | +30 |
+| `tower/burst/BurstBlasts`, `BurstLightning` | `endFight` drops what is in flight and **keeps the marks that landed** | the blast or bolt that ends a wave is neither seen nor heard today; Q21 wants both. The Stormcaller's and the Hexer's hits read the same blasts | ±4 |
+| `tower/aerie/AerieImpact`, `AerieFactory`, `AerieTower` | a kept mark for each hit; the tick a missile last left, kept where `AerieTower.act` launches | neither leaves a trace today | +30 |
 | `tower/obelisk/ObeliskTower` | `holdsAnyone()` over `fight.inside` | the field's own answer, not a second copy of its reach | +4 |
 | `key/Key`, `ui/control/GameKey`, `KeyCommand`, `KeyInterpreter`, `KeyCommandRunner` | one key for the mute, on the way the two view switches' keys take | a mute from the first audible phase on | +13 |
 | `ui/hud/GameScreen` | `onWindowEntered`, beside `onWindowLeft` | Q7 | +10 |
@@ -151,7 +153,7 @@ owner wants it so (Q21).
 | **A number tuned by ear** (level, gap, voices at once, pitch) | the cue's row or its tier's in `CueRules` | yes |
 | **A new cue** for something that already leaves a stamp | a value in `Cue`, a row in `CueRules`, one read in the reader it belongs to (`listen`), the files | yes |
 | **A new cue** for something that leaves none | the same, and one mark kept by `MomentMemory` in the class that makes it happen | yes |
-| **A new tower** | its method in `TowerSoundings`: the compiler asks for it, since `TowerVisitor` does; its cues as above. Building, selling, upgrades and tiers sound without a change. A spell the player casts needs a ready cue of its own and its line in the table from spell to cue; without it, it is ready in silence | yes |
+| **A new tower** | its method in `TowerSoundings`: the compiler asks for it, since `TowerVisitor` does; its cues as above, a shot and a hit at least. Building, selling, upgrades and tiers sound without a change. A spell the player casts needs a ready cue of its own and its line in the table from spell to cue; without it, it is ready in silence | yes |
 | **A new enemy** | nothing: its death sounds by its rank. For a voice of its own, a cue read by its `BodyArchetype` in `EnemySoundings` | yes, for the voice |
 | **A new level** | a row for its `GroundMotif` in `MusicSets`; its ambience as cues read by that motif in `RoundSoundings`; the files. Without them it plays with the shared sounds only | yes |
 | **A new boss** | a reader beside `TwinsFightReader` that lists its cues and tells its `Fight`; a value in `FightSet`; its set in `MusicSets`; the files. The scene, the player and the mixer stay as they are | yes |
@@ -518,7 +520,7 @@ flowchart LR
 | 2 | an agent can render a wave to a file | 12 | 550, the largest | nothing |
 | 3 | **the first sound in the game**: the call that starts a wave. Off until the mute key turns it on | 4 | 280 | nothing |
 | 4 | sounds are tried without a build | 2 | 130 | nothing |
-| 5 | towers, enemies, spells, signals; the Nuke's silence | 4 | 420 | nothing |
+| 5 | every tower's shot and hit but the loops, enemies, spells, signals; the Nuke's silence | 4 | 440 | nothing |
 | 6 | mute and volumes; building, buying and selling heard, and which spell is ready. **From here sound is on at the first start** | 1 | 215 | **pick between phase 0's layouts** |
 | 7 | rain, wind, streams; the calmer pause | 2 | 220 | nothing |
 | 8 | the level's music, near in calm moments | 5 | 270 | nothing |
@@ -532,12 +534,12 @@ each asks is in `sound/phases.md`.
 
 ## The rounds of sounds
 
-The sounds are made in rounds beside the phases: round 3 follows the owner's verdicts on round 2. What a round is, what
-round 3 makes, who judges, and the owner's listening time stand in the request, "The rounds". For the plan it matters that:
+The sounds are made in rounds beside the phases: round 3 is made and waits for the owner's ear. What a round is, what
+round 3 holds, who judges, and the owner's listening time stand in the request, "The rounds". For the plan it matters that:
 
 - a sound is committed only after the owner's "keep"; until then it plays from the folder and no phase waits for it;
-- of the first set's 50 sounds 32 are kept, 7 are to change and 11, the ready spells, do not exist yet;
-- phase 5 takes the first set as it stands after round 3, and phase 10 the level's other 47 sounds as their rounds end;
+- of the first set's 56 sounds 32 are kept. The other 24 are round 3's, 7 changed and 17 new, and the owner has not heard them yet;
+- phase 5 takes the first set as it then stands, and phase 10 the level's other 46 sounds as their rounds end;
 - a new take changes a file and at most one number in `CueRules`;
 - effects are made by kind (Q2): the local model for natural sounds, code for game-like ones, the other way where the first fails. The
   game sees no difference: each is a file.
@@ -608,8 +610,9 @@ The answers in full, with the owner's words, are in the request. This is what th
 | **Q11** ambience | may be invented | the rows of wind and far thunder stand | 7 |
 | **Q12** licences | no recording that asks for credit; the local model's sounds with a notice | `NOTICES.txt` from the first such file on | 5 |
 | **Q15** the next level | The Last Hour | its boss brings the two wishes of Q18 | - |
-| **Q16** how full | all the level can play | 47 more rows | 10 |
-| Round 2, the Aerie | heard at its Release only | `tw.aerie.release` with the kept launch sound; no cue for one missile | 5 |
+| **Q16** how full | all the level can play | 46 more rows | 10 |
+| **The first pilot** | every tower has a shooting sound and a hitting sound, all alike; adjustments come later | the table in [`sound/scene.md`](sound/scene.md), "Every tower's shot and hit"; three throws of the Burst, a hit for the Sniper, the Stormcaller and the Hexer | 5, 7 |
+| The Aerie in the first pilot | heard at every missile that leaves, not at the Release only | `tw.aerie.launch`; the Release's own cue comes with the rest | 5, 10 |
 | Round 2, the Obelisk | its field only while an enemy is inside, 16 dB lower | `holdsAnyone()`, as planned; the gain in its row | 7 |
 | Round 2, a ready spell | a sound for each spell | eleven cues in place of one | 6 |
 | Round 2, the Nuke | complete silence for 0.2 s before the blast | the mixer's silence | 5 |
@@ -638,6 +641,10 @@ The answers in full, with the owner's words, are in the request. This is what th
 ## Still open
 
 What only the ear can settle is in the request, "What is still left to the ear". None of it holds up a phase.
+
+**One choice is left to the owner for phase 10:** ❔ whether the lightning's jumps and a branded enemy's burst sound as well. In the first pilot
+`tw.burst.arc` and `tw.burst.soul` play as a stone lands, and those moments are silent. **A ⭐** the same two cues also play there, as the sound map
+has it. **B** they get sounds of their own. **C** they stay silent.
 
 ### Technical gaps
 

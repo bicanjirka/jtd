@@ -1,6 +1,6 @@
 # Feature Request: Sound
 
-> **Status: researched; the owner has heard rounds 1 and 2 and answered every question. Round 3 of the sounds is being made, and building can start.**
+> **Status: researched; the owner has heard rounds 1 and 2 and answered every question. Round 3 of the sounds is made and not yet heard. Building can start.**
 > The game itself is unchanged. This request says what is wanted, what is true today and what is decided. How it
 > would be built is in the plan proposal, [`docs/plans/sound.md`](../plans/sound.md).
 
@@ -8,15 +8,18 @@
 
 - ✅ **Rounds 1 and 2 are heard.** The owner listened to all of both in the catalogue, a private page:
   <https://claude.ai/artifact/HynTrHwA1pJZKQqzZYSERy>. The page's saving works in every tab: the verdicts were read back from its store.
-  What was kept, what is to change and what was dropped stands below.
+  What was kept, changed and dropped stands below.
 - ✅ **Every question is answered.** The answers are under "The sixteen questions, answered". What is still left to the ear is listed after
   them.
-- **Of the first set's 50 sounds, 32 are kept, 7 are to change and 11 are to be made.** The music of the level and of the twins is kept.
-- **Building can start.** No phase of the plan waits for an answer to a question. One waits for a choice still to be drawn: the sixth,
-  the controls, needs the owner's pick between two layouts.
+- **Of the first set's 56 sounds, 32 are kept. The other 24 are round 3's: made, and not yet heard by the owner.** 7 of them are changed,
+  17 are new. The music of the level and of the twins is kept.
+- **In the first pilot every tower has a shooting sound and a hitting sound**, all treated alike, as the owner asks. The table is under
+  "What the player hears".
+- **Building can start.** No phase of the plan waits for an answer to a question, or for a verdict on round 3. One phase waits for a choice
+  still to be drawn: the sixth, the controls, needs the owner's pick between two layouts.
 - **What sound costs the codebase**, by the plan's estimate:
 
-  | | The first 50 sounds | All 97 that are built for The Storm Ridge |
+  | | The first 56 sounds | All 102 that are built for The Storm Ridge |
   |---|---|---|
   | Changed in today's code | 28 files, about 210 lines; 7 of the files and about 40 lines in the game's own rules code, which reads none of it | 29 files, about 220 lines, and about 12 lines in up to five more files for the marks a wave's end drops (Q21) |
   | New code | 46 types, about 2,300 lines, and 700 lines of tests | about 2,600 lines |
@@ -33,11 +36,11 @@ Mark: ✅ settled. A path that starts with `study/` or `reports/`, or a bare nam
 
 | What | What it opens |
 |---|---|
-| Listen to round 3 | the seven changed sounds and the eleven of the spells that are ready |
+| Listen to round 3 | the verdicts on its 24 sounds: seven changed, eleven for spells that are ready, six for the towers' shots and hits |
 | Pick one of two layouts for the sound controls, once they are drawn | the plan's sixth phase |
 | Record one click and its sound with a phone, once the game plays its first sound | the measured delay to the ear |
 
-The local model is set up: its licences are accepted, and it made part of rounds 1 and 2. A Freesound key exists too, though no recording from
+The local model is set up: its licences are accepted, and it made part of all three rounds. A Freesound key exists too, though no recording from
 there is needed now (Q12).
 
 ### Rounds 1 and 2, as the owner judged them
@@ -52,20 +55,34 @@ won the Thunderstrike, code won the building sound.
 |---|---|---|---|
 | **Kept, the take of round 1** | rain (`amb.rain`, by Q2), wind (`amb.wind`), the Mortar's blast in its heavier take (`tw.mortar.blast`), a small death (`en.death.small`), a life lost (`sig.life.lost`), a wave's start (`sig.wave.start`), a twin's fall (`boss.twin.falls`), the count (`boss.bond.count`), the rebirth (`boss.reborn`) | far thunder (`amb.thunder.far`), the clap (`boss.thunder.clap`), the Thunder's rumble (`boss.thunder.rumble`), a big death (`en.death.big`), victory (`sig.victory`), an upgrade (`ui.upgrade`) | the twins' fight, all layers but `fury`; their tunes 1, 2 and 4 (the fight is built on 2); the level's music B ("good"), which is not the choice; the dulled pause; music that grows as health falls ("almost cannot be heard, but ... very nice touch") |
 | **Kept, the take of round 2** | the Lightning's sprint (`boss.lightning.sprint`), a Gale's gust (`en.gale.gust`), the bonus (`sig.bonus`), a wave cleared (`sig.wave.clear`), the last life (`sig.life.last`), defeat (`sig.defeat`), Lightfall (`sp.lightfall`), the Burst's splash (`tw.burst.splash`), the Mortar's launch (`tw.mortar.launch`), building (`ui.build`), a refusal (`ui.refuse`) | the Thunderstrike (`sp.thunderstrike`), the twins' end (`boss.end`, with rain from code under it), a Raindrop's death (`en.raindrop.death`), the flame with its start and end (`tw.scorcher.flame`, set 2 dB lower) | the level's music C, its new `bed`; the twins' `fury`, its fast figure at half speed ("it is fine now"); the level's music in calm moments, in its quiet form |
-| **Kept, with a rule for the game** (round 2) | the Obelisk's field (`tw.obelisk.field`, set 16 dB lower): "only if an enemy is inside" | the Aerie's launch (`tw.aerie.launch`): "should play only on release, not on every missile leaving" | - |
-| **To change** (round 3) | the next table | the next table | time turned back (Q18), with The Last Hour |
-| **Dropped** | the Burst's throw (`tw.burst.throw`): it is silent | - | the slowed pause |
+| **Kept, with a note on when it plays** (round 2) | the Obelisk's field (`tw.obelisk.field`, set 16 dB lower): "only if an enemy is inside" | the Aerie's launch (`tw.aerie.launch`): "should play only on release, not on every missile leaving". For the first pilot the owner has since asked for it on every missile (below) | - |
+| **Changed in round 3, not yet heard** | the next table | the next table | time turned back (Q18), with The Last Hour |
+| **Dropped** | round 1's throw of the Burst (`tw.burst.throw`). A new one is in round 3 | - | the slowed pause |
 
-| To change | The owner's words on round 2 |
+**What waits for the owner's ear: round 3.** Nothing is claimed about how any of it sounds. "What was made" is what the recipes hold.
+
+| Changed | The owner's words on round 2 | What was made |
+|---|---|---|
+| `boss.arrive` | "high pitch zigg sound in it is unpleasant" | the snaps and the noise that ran upward are gone; the quick twin is a few low flashes. From code |
+| `en.raincloud.burst` | said in Czech; in English: the high wet sound is good, the part that sounds like a pebble falling on an empty tin can does not belong | new takes from the local model, with a soft swell from code |
+| `tw.aerie.hit` | "should sound more freezing and magical, arcane, mysterious - find the sound description of WoW mage's frostbolt" | packed snow, a muffled thump and a glimmer. Two versions to compare blind |
+| `tw.mortar.nuke` | "0.2s of complete silence before it blasts, the moment of peace before armageddon ... and add stronger beginning inspired by real nuke blast" | 0.2 seconds of silence at the head of the file, then a new beginning. From code |
+| `tw.sniper.shot` | "good sound of non-crit hit on armored or plated enemy ... but it does not evoke hit" | a new shot: a crack, then a deep weight. From code |
+| `ui.sell` | "deeper sound, cash back sound, coins in the sack" | coins that drop into a sack. Two versions to compare blind |
+| `ui.tier` | "just two tones, shorter" | two tones, 0.42 seconds instead of 0.8. From code |
+
+| New, all from code | Why |
 |---|---|
-| `boss.arrive`, from code | "high pitch zigg sound in it is unpleasant" |
-| `en.raincloud.burst`, from the local model | said in Czech; in English: the high wet sound is good, the part that sounds like a pebble falling on an empty tin can does not belong |
-| `tw.aerie.hit`, from code | "should sound more freezing and magical, arcane, mysterious - find the sound description of WoW mage's frostbolt" |
-| `tw.mortar.nuke`, from code | "0.2s of complete silence before it blasts, the moment of peace before armageddon ... and add stronger beginning inspired by real nuke blast" |
-| `tw.sniper.shot`, from code | "good sound of non-crit hit on armored or plated enemy ... but it does not evoke hit". It gets a new shot |
-| `ui.sell`, from code | "deeper sound, cash back sound, coins in the sack" |
-| `ui.tier`, from code | "just two tones, shorter" |
-| `ui.spell.ready`, from code | "different sound per spell, based on the spell lore". The one sound for all gives way to one for each spell |
+| eleven ready sounds, `ui.spell.ready.<spell>`: one chime for all, each with an echo of its own spell | "different sound per spell, based on the spell lore" |
+| the Burst's throw, soft and 6 dB under its class (`tw.burst.throw`), and the Stormcaller's and the Hexer's variants of it | the first pilot's rule, below |
+| the Stormcaller's hit (`tw.burst.arc`), the Hexer's hit (`tw.burst.soul`) and the Sniper's hit (`tw.sniper.hit`) | the same |
+
+- **The two blind pairs are not purely one way against the other:** the local model's versions of the Aerie's hit and of the sale carry a layer
+  from code.
+
+**The owner's rule for the first pilot:** "so for testing and first round, add the aerie sound on every release, this adjustments can be done
+later - the first pilot will be same for all towers, shooting sound, hitting sound (than means add back burst, hexer and stormcaller hit)".
+And then: "every release means every missile leaving the tower, not the ability".
 
 - **On music in a busy wave** (round 1): "music is too disturbing during the level play, rain is ok ... Music none feels best. Music C is second best."
 - **On everything:** "i love violoncello."
@@ -80,11 +97,12 @@ won the Thunderstrike, code won the building sound.
 | 3 | a judge that made none of them and cannot hear | screens the new takes by measurement, and faults go back |
 | 4 | the owner | listens again |
 
-**Round 3 makes:**
-- the seven changes above: `boss.arrive`, `en.raincloud.burst`, `tw.aerie.hit`, `tw.mortar.nuke`, `tw.sniper.shot`, `ui.sell`, `ui.tier`;
-- eleven sounds for a spell that is ready, one for each spell that can be cast on The Storm Ridge (Q16 names them).
+**Round 3 made** 24 sounds, two of them in two versions. The owner has heard none of them yet:
+- the seven changes;
+- eleven sounds for a spell that is ready, one for each spell that can be cast on The Storm Ridge (Q16 names them);
+- six for the towers' shots and hits: three throws of the Burst, and the hits of the Stormcaller, the Hexer and the Sniper.
 
-**Still to make after it:** the level's other 47 sounds; and the ambience at full length, since the rain is a loop of 20 seconds and the
+**Still to make after it:** the level's other 46 sounds; and the ambience at full length, since the rain is a loop of 20 seconds and the
 wind one of 30, where the brief asks for 45 to 90. The brief also asks for boss loops of a minute and more, and the twins' are 32 seconds.
 The level's music has its full length, 128 seconds.
 
@@ -120,13 +138,14 @@ The facts of the code, with file and line, are in the notes under `study/`. Thes
 
 - **The sound map** (`sound-map.md`): every happening, with a sound or a reason for silence. It counts **156 distinct sounds** for
   the whole game, variants and music apart, and 94 for The Storm Ridge. The code shows that this level can play **90** of them. The map is older than round 2,
-  whose rules change what is built: 97 sounds (Q16).
-- **The brief of the first set** (`first-set.md`): 41 sounds, the level's music in two directions, the twins' music in layers.
+  and than the owner's rule for the first pilot, which change what is built: 102 sounds (Q16).
+- **The brief of the first set** (`first-set.md`): 41 sounds at first, with round 3's added since; the level's music in two directions, the twins' music in layers.
 - **Round 1, the pilot:** 22 sounds. 16 are from code in 61 files, five of them also from free recordings. The local model made 11 in 33
   files: the same five again, and six that are new.
 - **Round 1's music:** the level's in two directions, eight tunes for the twins, and one full fight in seven layers.
 - **Round 2:** 24 sounds, five of them made anew and 19 new; the flame's start and end; the level's music C round a solo cello; the twins'
   `fury`; and a try-out of music in calm moments.
+- **Round 3:** 24 sounds, seven of them made anew and 17 new. It has no new music.
 - **The tools:** the scripts that make and measure sounds, and the catalogue, a private page.
 
 ### What was checked, and what came out
@@ -140,6 +159,7 @@ The facts of the code, with file and line, are in the notes under `study/`. Thes
 | **What a judge that cannot hear catches**: 19 planted faults | The script alone found 10, among them all 8 technical ones. An agent with the script and its own measurements found all 19, in a trial that was not fully blind. |
 | **The tools, checked from outside** (`tool-validation.md`) | The meter agrees with ffmpeg within 0.02 dB of loudness and 0.06 dB of true peak. Renders repeat byte for byte (37 of 37 effects, the three stems of the level's music C; the ambience, the boss sounds and music B were not rendered again). On a second set planted blind, **283 faults and 80 clean controls, the script alone caught 262 and raised 2 false alarms**; it is weakest on loud ringing, heavy pressing and a lone low band. The page's data held no fault. Nine defects were ranked. **A fix pass cured seven of them and the review's**: on the same planted set the script now catches 277 of 283 with no new false alarm, though two of its limits were tuned on that very set. One is better but not cured (heavy pressing, 4 of 6), one is left and said in the help. Round 1's files did not change by a byte. Measured again, they got one new flag: the Mortar blast runs 0.83 to 0.89 s against half a second for sounds of its class; its brief allows 0.9 s. The owner kept its heavier take. |
 | **Round 2's sounds, measured** | only by their maker's own run of the scripts: no flag was left without a reason. No second agent judged them before the owner listened. |
+| **Round 3's sounds, measured** | only by their maker's own run of the scripts. Two flags stand, each with its reason: the Nuke's silence at its head, which the owner asked for, and the Raincloud's burst of 0.54 to 0.57 s, where its class allows 0.5 and its brief 0.6. No second agent judged them. |
 | **The local model's files, made again** | 12 of its 33 files of round 1 were rendered a second time and came out sample for sample. The other 21 were not tried. |
 
 No check says whether a sound pleases, fits or tires. The owner's ear decides that.
@@ -155,9 +175,9 @@ Every happening is in one of these groups. The full list is `sound-map.md`.
 | **Always heard** | a life lost, a boss's arrival and phases, victory, defeat | loudest; the rest may step back |
 | **The player's own acts** | building, buying, selling, a spell, a refusal | at once, never held back by the crowd; two of one kind in the same instant are heard as one |
 | **Announcements** | a wave starts or ends, a spell is ready, a tower is stopped | once an occurrence |
-| **The crowd** | shots, blasts, small deaths, splits | short, quiet, several variants; many at once are heard as few |
+| **The crowd** | every tower's shots and hits, small deaths, splits | short, quiet, several variants; many at once are heard as few |
 | **Continuous** | rain, a flame stream, burning ground, a jamming rumble | one sound a kind, however many sources |
-| **Silent on purpose** | damage over time, steps, a kill's money; a Burst's throw and a single missile leaving its Aerie (the owner's verdicts) | the eye has them; see "Defaults taken" |
+| **Silent on purpose** | damage over time, steps, a kill's money | the eye has them; see "Defaults taken" |
 
 - **Nothing repeats exactly.** A frequent sound has three to six variants that differ by more than pitch.
 - **A full wave stays readable.** However many towers fire, the crowd never covers what must be heard.
@@ -166,11 +186,26 @@ Every happening is in one of these groups. The full list is `sound-map.md`.
 - **Each level has a place in sound:** its own ambience, and music that belongs to its lore. One motif ties all six.
 - **A wave belongs to ambience and effects.** On The Storm Ridge that is rain, wind and what the towers and enemies do. The level's music
   goes on far behind them, 18 dB back, and comes near again when it is calm (Q2).
-- **Three sounds follow the board more closely**, by the owner's notes on round 2:
-  - an **Aerie** is heard launching only at a Release, when its whole nest leaves at once. One missile leaving is silent, so an Aerie
-    without that upgrade is heard by its hits alone;
-  - an **Obelisk's field** hums only while an enemy stands in it;
-  - **each spell has a ready sound of its own**, made from its lore, so the ear can tell which one is ready.
+- **Every tower is heard as it shoots and as it hits**, all by one rule in the first pilot. What should differ from tower to tower is adjusted
+  later, by ear:
+
+  | Tower | Its shot | Its hit |
+  |---|---|---|
+  | Sniper | `tw.sniper.shot` | `tw.sniper.hit` |
+  | Burst | `tw.burst.throw` | `tw.burst.splash` |
+  | Stormcaller (a Burst) | `tw.burst.throw.stormcaller` | `tw.burst.splash`, with `tw.burst.arc` over it |
+  | Hexer (a Burst) | `tw.burst.throw.hexer` | `tw.burst.splash`, with `tw.burst.soul` over it |
+  | Mortar | `tw.mortar.launch` | `tw.mortar.blast`, or `tw.mortar.nuke` |
+  | Scorcher | `tw.scorcher.flame`, one loop for both | the same |
+  | Aerie | `tw.aerie.launch`, for every missile that leaves | `tw.aerie.hit` |
+  | Obelisk | `tw.obelisk.field`, one loop for both | the same |
+  | Beacon | none: it never attacks | none |
+
+  - **An Aerie** is heard at every missile that leaves it. Several that leave in the same instant, as at a Release, are heard as one. Playing the
+    launch at a Release only, as the owner first asked, is an adjustment for later.
+  - **The Stormcaller's and the Hexer's hits** sound as each of their stones lands. A later choice is listed under "What is still left to the ear".
+  - **An Obelisk's field** hums only while an enemy stands in it, as the owner asked in round 2.
+- **Each spell has a ready sound of its own**, made from its lore, so the ear can tell which one is ready.
 - **Boss music follows the fight, never a clock of its own.** The fight's own phases drive it, or shares of the boss's
   health where it has none (Q8). In the twins' fight each twin has a layer that falls away as it falls; near silence holds while the count runs; the music returns with more force after a rebirth,
   and it ends with the fight. It may not give away which way the count will end.
@@ -188,7 +223,7 @@ owner's verdicts, the research and the map, which says how each can fail (`sound
 | **A pause calms the sound** | everything but the player's own acts is dulled (Q6) | try-out, kept | yes |
 | **Time turned back plays backwards** | the ambience runs backwards, the music only if it sounds natural, effects never (Q18) | try-out, to change | no: it comes with The Last Hour |
 | **The level's music gives way to the fight** (the owner's answer to Q2) | music in calm moments; it goes quiet as a wave is sent, and returns when the wave is over | try-out, kept: the quiet form | yes |
-| **A breath of silence before the Nuke** (owner) | 0.2 seconds in which nothing at all is heard, then the blast | no: round 3 makes the sound, and the silence of everything else is heard only in the game | yes |
+| **A breath of silence before the Nuke** (owner) | 0.2 seconds in which nothing at all is heard, then the blast | the sound itself, in round 3, not yet heard. The silence of everything else is heard only in the game | yes |
 | A standstill is near silence | the music drops away and returns with the fight | in the twins' fight | yes |
 | Raised speed thins the crowd | the music keeps its tempo; the most frequent sounds fall silent at super fast (Q5) | no | yes |
 | A sound comes from its place on the board | a little to the left or right | no | yes |
@@ -309,7 +344,7 @@ Each holds unless the owner says otherwise; its number or name is enough.
 | **Q13** | Sound is never the only signal: whatever is heard and matters can also be seen | a sound may carry a fact alone |
 | **Q17** | Sound is on at the first start, at a moderate volume. While it is being built it stays off until its controls exist | off until the player turns it on |
 | **The click** | No general button click in the first version. Building, buying, selling, spells, refusals and a wave's start have sounds of their own. Choosing a tower to place, taking a spell in hand, changing the speed and switching a view stay silent | one small click for all of these; keys would need it too, since they bypass the buttons |
-| **The silences** | The map keeps these silent on purpose: damage over time; a status put on or worn off, a Freeze included; heals, and shields going up; steps, and enemies entering; a Sniper's hit, since its shot is heard; the Beacon's light; a kill's money; hover and selection; the results sheet; the enemies walking on after a lost level | name any that should sound |
+| **The silences** | The map keeps these silent on purpose: damage over time; a status put on or worn off, a Freeze included; heals, and shields going up; steps, and enemies entering; the Beacon's light; a kill's money; hover and selection; the results sheet; the enemies walking on after a lost level | name any that should sound |
 
 ## The sixteen questions, answered
 
@@ -363,20 +398,21 @@ What to take from each was not said.
 **Q15 ✅ In what order do the other levels follow?** The Last Hour next. Then the menu's order: The Amber Hive, The Labyrinth, The Rift, Iron
 Crossing.
 
-**Q16 ✅ How full is the first set?** All that the level can play. That was 89 sounds as the owner answered. Round 2's verdicts make it
-**97, eight more**:
+**Q16 ✅ How full is the first set?** All that the level can play. That was 89 sounds as the owner answered. The verdicts on round 2 and the
+rule for the first pilot make it **102, thirteen more**:
 
 | Step | Sounds |
 |---|---|
 | The Storm Ridge can play, by the code | 90 |
 | less the button's click, left out | 89 |
-| less the Burst's throw, which is silent | 88 |
-| less the single missile that leaves an Aerie: the kept launch sound plays at the Release, which was counted already | 87 |
-| plus ten: a ready sound for each of eleven spells, in place of one for all | **97** |
+| plus ten: a ready sound for each of eleven spells, in place of one for all | 99 |
+| plus two: the Stormcaller's and the Hexer's own throw. The Burst's throw is among the 90 | 101 |
+| plus one: the Sniper's hit, which the map had kept silent | **102** |
 
-- **The first set is 50 of them**, 41 before: less the throw, plus those ten; the launch's place goes to the Release, which was among the
-  others. **47 more** follow, mostly upgrades, spells and common enemies. One of the 47 needs a small change to the game, about 8 lines, and
-  46 need none (`study/cue_sources_rest.md`).
+- The Aerie's launch, its Release, and the sounds `tw.burst.arc` and `tw.burst.soul` are among the 90 too.
+- **The first set is 56 of them:** the brief's first 41, less the click and plus the Nuke; ten more for the ready spells; two throws; the hits of
+  the Sniper, the Stormcaller and the Hexer. **46 more** follow, mostly upgrades, spells and common enemies. Two of the 46 need a small
+  change to the game, about 12 lines together: the Aerie's Release and the Obelisk's rune. 44 need none (`study/cue_sources_rest.md`).
 - **The eleven spells** are those the player casts from a tower: Long Shot (Sniper), Storm Cloud and Effigy (Burst), Air Strike (Mortar), Soul
   Hunt, Dragon's Flight and Whiteout (Scorcher), Eagles and Ice Shockwave (Aerie), Menhir (Obelisk), Lightfall (Beacon). The Storm Ridge
   gives no spell of its own. Only The Rift does, the Tether and the Breach; their ready sounds come with that level.
@@ -402,7 +438,9 @@ None of these holds up building.
 
 | Open | What is known |
 |---|---|
-| **The seven changed sounds and the eleven new ones** | round 3 makes them, and nobody has heard them yet |
+| **Round 3's 24 sounds** | made and measured; the owner has not heard them yet |
+| **When the Stormcaller's and the Hexer's hits sound** | in the first pilot as each of their stones lands, since the owner asked for a hitting sound for every tower. The map had meant the same two sounds for other moments: lightning that jumps, strikes from a Storm Cloud or discharges, and a branded enemy that bursts as it dies. Those stay silent in the pilot. By default they get the same sounds when the rest of the level is made; the other ways are a sound of their own, or none |
+| **How full the crowd gets with a shot and a hit for every tower** | a stone of a Stormcaller or a Hexer is now three sounds: its throw, its splash and its hit. The limits on the crowd hold all the same, and the ear decides in the game |
 | **The calm-moment settings** | chosen in a try-out of 92 seconds; whether they hold over a whole level is heard in the game |
 | **The Nuke's silence** | the simple way starts it as the shell lands, so the blast is heard 0.2 seconds after it is seen. The other way starts the silence before the landing, so that both come together. The first is planned, and the ear decides |
 | **The Rift's two ready sounds** | whether round 2's single sound serves for them until they have their own was not said. The plan keeps them silent |

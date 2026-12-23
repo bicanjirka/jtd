@@ -44,11 +44,11 @@ After a loss only the rows marked ● are built, and the place's loops. **Once a
 most `decidedAt`.** Enemies walk on after a loss, and `MobLife.leaked` still marks one that walks out, though it costs no life (ADR
 0052). The leak that decided the level carries that very tick, since `settleDeaths` stamps it before `closeIfOver` runs.
 
-## The first set: 50 sounds
+## The first set: 56 sounds
 
-The brief's 41, with these changes: `ui.click` is left out and `tw.burst.throw` is silent; `tw.mortar.nuke` is in; `tw.aerie.release` stands in for
-`tw.aerie.launch`; and `ui.spell.ready` is eleven sounds, one for each spell.
-"As is": the game needs no change. 44 are; the other 6 name their change.
+The brief's first 41, with these changes: `ui.click` is left out; `tw.mortar.nuke` is in; `ui.spell.ready` is eleven sounds, one for each spell; and
+for the first pilot's rule there are two more throws of the Burst and the hits `tw.sniper.hit`, `tw.burst.arc` and `tw.burst.soul`.
+"As is": the game needs no change. 48 are; the other 8 name their change, and three of those share one.
 
 ### Ambience and signals
 
@@ -88,27 +88,60 @@ The brief's 41, with these changes: `ui.click` is left out and `tw.burst.throw` 
 - At super fast the ten pulses are 60 ms apart, below their least gap: about four are heard, each the newest, and none after
   the count (`mix.md`, the one exception).
 
+### Every tower's shot and hit
+
+The owner's rule: "the first pilot will be same for all towers, shooting sound, hitting sound". What should differ is adjusted later.
+
+| Tower | Shot | Hit | Phase |
+|---|---|---|---|
+| Sniper | `tw.sniper.shot` | `tw.sniper.hit` | 5 |
+| Burst | `tw.burst.throw` | `tw.burst.splash` | 5 |
+| Stormcaller, a Burst's fork | `tw.burst.throw.stormcaller` | `tw.burst.splash` and `tw.burst.arc` | 5 |
+| Hexer, a Burst's fork | `tw.burst.throw.hexer` | `tw.burst.splash` and `tw.burst.soul` | 5 |
+| Mortar | `tw.mortar.launch` | `tw.mortar.blast`, `tw.mortar.nuke` | 5 |
+| Scorcher | `tw.scorcher.flame`, one loop for both | the same | 7 |
+| Aerie | `tw.aerie.launch` | `tw.aerie.hit` | 5 |
+| Obelisk | `tw.obelisk.field`, one loop for both | the same | 7 |
+| Beacon | none: it never attacks | none | - |
+
 ### Towers and spells
 
 | Id | Reads, through `TowerVisitor` | Number | Listed | Tier | Change |
 |---|---|---|---|---|---|
 | `tw.sniper.shot` | the newest `firedAt()` in `bulletsInFlight()`, and in `recentShots()` those with an empty `hop()`; both without shots whose `shot().cast()` is true, which are a Snap or a Long Shot and sound as such | that tick | 20 ticks | crowd, few | as is |
+| `tw.sniper.hit` | the newest of `recentShots()` with an empty `hop()`, `struck()` true and `shot().cast()` false | its `landedAt()` | 20 ticks | crowd, few | as is |
+| `tw.burst.throw`, `.stormcaller`, `.hexer`: three cues | the last of `scene().stonesInFlight()`; `fork()` picks the cue | its `flight().firedAt()` | while the stone flies, 20 ticks at most | crowd, many | as is |
 | `tw.burst.splash` | the last of `scene().recentBlasts()` | its `tick()` | 20 ticks | crowd, many | `BurstBlasts.endFight` keeps the blasts |
+| `tw.burst.arc` | the same blast, while `fork()` is `STORMCALLER` | its `tick()` | 20 ticks | crowd, many | the splash's |
+| `tw.burst.soul` | the same blast, while `fork()` is `HEXER` | its `tick()` | 20 ticks | crowd, many | the splash's |
 | `tw.mortar.launch` | `scene().ticksSinceFired(T, 20)` | the shot's tick | 20 ticks | crowd, few | as is |
 | `tw.mortar.nuke` | the last of `scene().getBlastMarks()` whose `look()` is `NUKE` | `startedAtTick()` | while the mark is kept, 60 ticks | announcement: rare, and heard at super fast. The map has it as crowd. It silences the rest for 0.2 s (`mix.md`) | as is |
 | `tw.mortar.blast` | the last of the same marks with another look | `startedAtTick()` | 20 ticks | crowd, few | as is |
 | `tw.scorcher.flame` | `isStreaming()` | 0 | while | loop | as is: the loop's end sound plays when the entry is gone, so a wave's end needs no stamp |
-| `tw.aerie.release` | a new `ticksSinceReleased(T, 20)`, as the Mortar's `ticksSinceFired` | the Release's tick | 20 ticks | crowd, few | `AerieTower.act` keeps the tick where it calls `release`, about 5 lines |
+| `tw.aerie.launch` | a new `ticksSinceLaunched(T, 20)`, as the Mortar's `ticksSinceFired` | the tick the last missile left | 20 ticks | crowd, many | `AerieTower.act` keeps the tick where it launches and where it calls `release`, about 6 lines |
 | `tw.aerie.hit` | the last of a new `recentHits()` | its tick | 20 ticks | crowd, many | `AerieImpact.land` keeps a mark of place and tick |
 | `tw.obelisk.field` | a new `holdsAnyone()` | 0 | while | loop | an accessor over `fight.inside` |
 | `sp.thunderstrike` | the last of `scene().recentBolts()` with kind `THUNDERSTRIKE` | its `tick()` | while the bolt is kept, 60 ticks | announcement | `BurstLightning.endFight` keeps the bolts |
 | `sp.lightfall` | `lightfall().thrown()`, once `T` has reached its `landedAt()` | `landedAt()` | while it stands | announcement | as is |
 
 - The source of every row is the tower's cell. The place is the tower's own, and the mark's for a blast, a hit or a bolt.
-- **The Aerie's launch is heard at a Release only.** The owner kept the sound made as `tw.aerie.launch` and wants it "only on release, not on
-  every missile leaving". So the game has one cue, `tw.aerie.release`, and that sound is its file; `tw.aerie.launch` is no cue. A Release lets the whole
-  nest go in one tick and is one sound. It comes with an upgrade, at every 14th freeze, and waits for an enemy in reach: an Aerie
-  without it is heard by its hits alone. The tick needs a mark of its own, since `ticksSinceStirred` also counts spells and the Alarm.
+- **The Aerie's launch is heard for every missile that leaves.** The owner: "every release means every missile leaving the tower, not the ability".
+  A nest lets one go every 4 ticks at most, and a Release the whole nest in one tick, which is one entry and so one sound. The Release's own cue,
+  `tw.aerie.release`, is among the rest of the level (phase 10). **The later adjustment**, the launch at a Release only as the owner first
+  asked, is this one tick kept in one place instead of two. A missile in flight could tell its age by its tail, with no change to the game, but
+  only for its first 6 ticks, and only while the tail is drawn that long. So the tick is kept.
+- **`tw.burst.arc` and `tw.burst.soul` play each time a stone of a Stormcaller or a Hexer lands, with the splash.** The owner asks for a hitting sound for
+  every tower and names these two forks. The sound map had tied the two sounds to other moments: `arc` to the lightning's jumps, a Storm Cloud's bolts and
+  a discharge, `soul` to a branded enemy's burst as it dies. Those would leave most hits without a sound of their own: only a charged stone starts an
+  Arc, and a brand bursts only at a death. In the first pilot those moments have no sound. Whether they get one in phase 10 is the owner's choice
+  (`../sound.md`, "Still open").
+- **The splash and the hit over it start in the same pulse, as two cues.** Each has its own gap and cap, so where a second Burst has just
+  landed, the hit can be heard without its splash. A forked Burst makes three sounds a stone, all of them within the crowd's 12 voices.
+- **A Burst's throw flies for at least 2 ticks**, so at normal and fast speed no throw falls between two pulses. At super fast it is silent by its tier.
+  A fork bought while a stone flies or has just landed can give one sound too many. Accepted.
+- **The Sniper's hit follows its shot by 2 ticks or a little more**, about 0.1 s at normal and 0.03 s at fast; at super fast the two begin
+  together. A shot that was dodged, or whose target was gone, has no hit. A ricochet's landing is `tw.sniper.ricochet`, and a Snap or a Long Shot has
+  a cue of its own: both are in phase 10. The landed shots outlast a wave's end, so the hit that ends it is heard.
 - **The Obelisk's field is heard only while an enemy is inside**, as the owner asks. `fight.inside` holds whom the field touched at the last tick,
   hidden enemies too. It is empty when nobody is in reach, when the stone is frozen and when the wave ends, so `holdsAnyone()` needs no rule of
   its own.
@@ -163,7 +196,7 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
   count only as they become ready. A charge that a wave starts with has no tick, and is silent.
 - Building and selling a tower on one cell within one pulse would be missed. No hand does that.
 
-## The rest The Storm Ridge can play: 47 more
+## The rest The Storm Ridge can play: 46 more
 
 Q16. What each reads, how long it stands and what tells one from the next is in
 [`cue_sources_rest.md`](../../features/sound/study/cue_sources_rest.md), with file and line; this table adds the tier.
@@ -172,10 +205,13 @@ Q16. What each reads, how long it stands and what tells one from the next is in
 |---|---|
 | Own act (the player's spells) | `sp.longshot.shot`, `sp.stormcloud`, `sp.effigy`, `sp.airstrike`, `sp.soulhunt`, `sp.dragonflight`, `sp.whiteout`, `sp.eagles`, `sp.iceshockwave`, `sp.menhir` |
 | Announcement | `tw.stopped`, one entry a tower while it is jammed, blinded or frozen |
-| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.burst.arc`, `tw.burst.soul`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.shadow`, `tw.obelisk.rune`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.shield.break`, `en.cast` |
+| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.aerie.release`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.shadow`, `tw.obelisk.rune`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.shield.break`, `en.cast` |
 | Loop | `sp.longshot.aim`, `loop.stormcloud`, `loop.scorcher.frost`, `loop.sundial`, `loop.zone.fire`, `loop.zone.tar`, `loop.zone.frost`, `loop.zone.fallout`, `loop.zone.flare`, `loop.jam`, `loop.enemy.aura`, `loop.blind`, `loop.zone.heal`, `loop.zone.haste` |
 
-- **One needs a change**, about 8 lines: `tw.obelisk.rune` a kept tick in `ObeliskTower`, told by `RuneStriker`.
+- **Two need a change**, about 12 lines: `tw.obelisk.rune` a kept tick in `ObeliskTower`, told by `RuneStriker`, 8 lines; `tw.aerie.release` a tick of its own,
+  kept in `AerieTower.act` where it calls `release`, 4 lines. `ticksSinceStirred` does not serve, since it also counts spells and the Alarm.
+- **Two cues of the first set may get more moments**, if the owner wants them: `tw.burst.arc` also reads `recentBolts()` of the kinds `ARC` and `CLOUD` and the
+  sparks of a discharge, `tw.burst.soul` the souls in `wispsInFlight()`. The number is then the newest tick of them all. No further change to the game.
 - **Rows of the first set change with them:** `tw.scorcher.flame` skips the fuel `YETIS_BREATH`, which is
   `loop.scorcher.frost`; `boss.thunder.rumble` and `loop.jam` divide the jammers by archetype.
 - **Five more marks are kept past a wave's end** (Q21), about 12 lines more: those of `tw.burst.doombite`, `tw.burst.backlash`,
@@ -186,7 +222,7 @@ Q16. What each reads, how long it stands and what tells one from the next is in
 | Doubt, from the study | What is not known |
 |---|---|
 | `tw.obelisk.yesterday` | the state says that the day runs backward, not that anyone was set back. The second needs one more mark, about 4 lines |
-| `tw.burst.soul` | a burst that hurts nobody leaves nothing to read; whether it is drawn was not checked |
+| `tw.burst.soul`, if it is to sound at a brand's burst | a burst that hurts nobody leaves nothing to read; whether it is drawn was not checked |
 | `loop.sundial` | whether the drawn shadow turns between waves, and so whether it should sound then |
 
 Each is settled in phase 10, before its cue gets a row. **A cue with no stamp anywhere** gets one more kept mark by
