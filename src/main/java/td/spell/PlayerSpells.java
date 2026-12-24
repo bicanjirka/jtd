@@ -234,6 +234,12 @@ public final class PlayerSpells {
         this.breach.roundsDone(this.roundsDone, this.levelSpells.get().advancedAfterWave());
     }
 
+    /** The board is cleared: what the level's spells hold lets go. */
+    public void letGo() {
+        this.morale.letGo();
+        this.breach.letGo();
+    }
+
     /** Round {@code round}, counted from 0, is sent: the Breach opens once enough rounds are won, and renews. */
     public void roundSent(int round) {
         this.roundsDone = round;

@@ -122,6 +122,11 @@ public final class BreachSpell implements SpellCaster {
     void roundSent(int round, int openAfter) {
         this.open = round >= openAfter;
         this.castThisRound = false;
+        this.letGo();
+    }
+
+    /** Every breach closes. */
+    void letGo() {
         this.opened.clear();
         this.marks = List.of();
     }
@@ -140,8 +145,7 @@ public final class BreachSpell implements SpellCaster {
     void clear() {
         this.open = false;
         this.castThisRound = false;
-        this.opened.clear();
-        this.marks = List.of();
+        this.letGo();
     }
 
     private float radius() {

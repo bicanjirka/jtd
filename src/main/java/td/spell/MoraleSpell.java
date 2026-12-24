@@ -142,6 +142,11 @@ public final class MoraleSpell implements SpellCaster {
     /** A round won: one more cast in stock, up to the cap; every hold is let go. */
     void roundWon() {
         this.stock = Math.min(MOST_STOCK, this.stock + 1);
+        this.letGo();
+    }
+
+    /** Every hold is let go. */
+    void letGo() {
         this.held.clear();
         this.marks = List.of();
     }
@@ -154,8 +159,7 @@ public final class MoraleSpell implements SpellCaster {
     /** Puts back {@code saved} casts in stock, at most the cap; nothing is held. */
     void restore(int saved) {
         this.stock = Math.max(0, Math.min(MOST_STOCK, saved));
-        this.held.clear();
-        this.marks = List.of();
+        this.letGo();
     }
 
     /** The tower standing on the cell of {@code at}, if one does. */

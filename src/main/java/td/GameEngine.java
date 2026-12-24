@@ -563,14 +563,15 @@ public class GameEngine {
     }
 
     /**
-     * Leaves the board as a wave starts from: no shot in flight, no zone, no boss's standstill, no daylight of a tick
-     * that a loaded game never ran, and every tower thawed and ready. The towers' state is the game loop's, so this
+     * Leaves the board as a wave starts from: no shot in flight, no zone, no boss's standstill, nothing held by a spell
+     * of the level's, no daylight of a tick that a loaded game never ran, and every tower thawed and ready. The towers' state is the game loop's, so this
      * runs on it, or while no loop runs.
      */
     private void clearBoard() {
         this.gameWorld.projectiles().clear();
         this.gameWorld.zones().clear();
         this.gameWorld.phaseTurn().end();
+        this.gameWorld.spells().letGo();
         this.gameWorld.daylight().clear();
         this.gameWorld.towerFreezes().clear();
         this.gameWorld.towers().readyForWave();
