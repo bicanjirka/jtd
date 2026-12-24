@@ -23,11 +23,12 @@ class WalkSettlementTest {
     }
 
     @Test
-    void aLeakTakesNoMoreLivesThanAreLeft() {
+    void leaksTakeNoMoreLivesThanAreLeftHoweverManyComeInOneTick() {
         this.economy.startEconomy(0, 3);
 
         this.settlement.walkEnded(FakeEnemyWalk.leaked(20, 5));
+        this.settlement.walkEnded(FakeEnemyWalk.leaked(20, 1));
 
-        assertThat(this.economy.state()).isEqualTo(new EconomyState(0, -20, 0));
+        assertThat(this.economy.state()).isEqualTo(new EconomyState(0, -40, 0));
     }
 }

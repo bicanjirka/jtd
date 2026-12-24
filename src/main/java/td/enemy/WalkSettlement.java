@@ -33,6 +33,6 @@ public final class WalkSettlement implements WalkEndListener {
         if (this.rules.livesUnlimited()) {
             return 0;
         }
-        return Math.min(walk.livesOnLeak(), Math.max(1, this.economy.getLives()));
+        return Math.min(walk.livesOnLeak(), Math.max(0, this.economy.getLives()));
     }
 }
