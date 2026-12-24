@@ -83,7 +83,8 @@ final class HuntPlay {
     private int movedInside;
     private int stillFor;
     private boolean leakSeen;
-    private int quietFor;
+    /** The ticks run since anyone last acted: none runs while the game is held. */
+    private int quietTicks;
     private long killsBefore;
     private final HuntBodies bodies = new HuntBodies();
     private boolean wasRunning;
@@ -240,7 +241,9 @@ final class HuntPlay {
         try {
             this.waveStartedAt = -1;
             this.movedInside = 0;
-            this.quietFor = commands.isEmpty() && this.inside.isEmpty() ? this.quietFor + 1 : 0;
+            if (!commands.isEmpty() || !this.inside.isEmpty()) {
+                this.quietTicks = 0;
+            }
             for (String command : commands) {
                 if (command.startsWith("in ")) {
                     String[] parts = command.split(" ", 3);
@@ -334,7 +337,7 @@ final class HuntPlay {
 
     private void tick() {
         GameEngine on = this.engine;
-        Optional<String> quiet = this.quietFor > 2 && this.step % 5 == 0 ? on.save().map(GameSaveText::write) : Optional.empty();
+        Optional<String> quiet = this.quietTicks > 2 && this.step % 5 == 0 ? on.save().map(GameSaveText::write) : Optional.empty();
         EconomyState before = on.getGameWorld().economy().state();
         boolean wasOver = on.outcome().isOver();
         int bonusBefore = on.round().bonusesPaid().values().stream().mapToInt(Integer::intValue).sum();
@@ -357,6 +360,7 @@ final class HuntPlay {
         int bonus = on.round().bonusesPaid().values().stream().mapToInt(Integer::intValue).sum() - bonusBefore;
         this.check(before, wasOver, bonus);
         this.checkQuiet(quiet);
+        this.quietTicks++;
     }
 
     private static void require(boolean holds, String kind, Supplier<String> message) {
@@ -487,9 +491,11 @@ final class HuntPlay {
 
     private static String difference(List<Object> was, List<Object> is) {
         StringBuilder text = new StringBuilder();
-        for (int i = 0; i < Math.min(was.size(), is.size()); i++) {
-            if (!was.get(i).equals(is.get(i))) {
-                text.append(was.get(i)).append(" -> ").append(is.get(i)).append("; ");
+        for (int i = 0; i < Math.max(was.size(), is.size()); i++) {
+            Object before = i < was.size() ? was.get(i) : "nothing";
+            Object after = i < is.size() ? is.get(i) : "nothing";
+            if (!before.equals(after)) {
+                text.append(before).append(" -> ").append(after).append("; ");
             }
         }
         return text.toString();
