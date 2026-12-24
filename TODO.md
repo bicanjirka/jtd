@@ -645,6 +645,17 @@ it needs, about ten seconds of one core at the lowest priority, which nobody has
   with sound on, then the log: the line of late blocks, and the collector's longest pause against the line's
   reserve. If a pause passes it, load what every level needs as the window opens.
 
+### The header in a narrow window, and a tooltip over the sound panel
+
+The window has a least height and no least width. Since the Sound button the header's right part is wider, so a
+window made narrower loses its credits sooner than it did; at the width it opens with everything fits. And with
+the sound panel open, the tooltip of the button left of Sound lies over the panel's left edge.
+
+- **Where:** `PanelHeader`, `GameScreen` (`td.ui.hud`); `SoundSwitches`, `TooltipLayer`.
+- **Approach:** a least width for the window, taken from what the header needs for the level with the most to
+  show; or the header gives up its captions before its figures. The tooltip: open it on the side away from an open
+  panel, or not at all while a panel that covers its place is open.
+
 ### The audio line stays open while nothing sounds
 
 From the first level on the sound thread mixes a block and writes it to the line until the program ends: in the menu,
