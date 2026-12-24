@@ -27,6 +27,8 @@ public final class FlareMechanic implements MortarMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("adds ").plus(TowerTerm.FLARE).plus(" shells to what it fires; each bursts in a Normal shell's ").plus(TowerTerm.SPLASH).plus(" and ").plus(ShellKind.FLARE.groundText()).plus(", and only its newest " + FLARES_KEPT + " stay");
+        return TermText.of("some of its shells are ").plus(TowerTerm.FLARE)
+                .plus("s: a Normal shell in damage, blast and loading that also ").plus(ShellKind.FLARE.groundText())
+                .plus("; only its newest " + FLARES_KEPT + " stay");
     }
 }
