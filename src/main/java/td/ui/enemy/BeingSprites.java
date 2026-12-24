@@ -1,6 +1,7 @@
 package td.ui.enemy;
 
 import td.ui.being.Being;
+import td.ui.being.BeingArt;
 import td.ui.being.BeingPictures;
 import td.ui.being.Coat;
 import td.ui.being.Flat;
@@ -23,7 +24,6 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -42,6 +42,8 @@ final class BeingSprites {
     private static final int CAST_STEPS = 3;
     /** A death shows in this many steps before it is gone. */
     private static final int DEATH_STEPS = 4;
+    /** Past this many poses the one drawn least lately is forgotten: far more than a frame shows, which would build them anew. */
+    private static final int POSE_BUDGET = 4096;
     /** Past this many kept skeletons the one used least lately is dropped. */
     private static final int SKELETON_BUDGET = 4096;
     private static final long PIXEL_BUDGET = 16_000_000L;
@@ -54,22 +56,25 @@ final class BeingSprites {
     }
 
     /**
-     * What a painter keeps of beings: their pictures, the art of each pose (poses come in a set a look's ranks and steps
-     * bound), and the skeletons, the one used least lately first.
+     * What a painter keeps of beings: their pictures, the art of each pose and the skeletons, both the one used least
+     * lately first.
      */
     @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
     private static final class Kept {
 
         private final BeingPictures pictures;
-        private final Map<Pose, Integer> arts = new HashMap<>();
+        private final Map<Pose, BeingArt> arts = new LinkedHashMap<>(256, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<Pose, BeingArt> eldest) {
+                return this.size() > POSE_BUDGET;
+            }
+        };
         private final Map<Bones, Shape> skeletons = new LinkedHashMap<>(256, 0.75f, true) {
             @Override
             protected boolean removeEldestEntry(Map.Entry<Bones, Shape> eldest) {
                 return this.size() > SKELETON_BUDGET;
             }
         };
-        /** The pictures' forgotten ids when {@link #arts} was started: once they move, every id in it is stale. */
-        private int idsForgotten;
 
         private Kept(BeingPictures pictures) {
             this.pictures = pictures;
@@ -83,12 +88,7 @@ final class BeingSprites {
             return this.pictures;
         }
 
-        /** The art of each pose, none of them stale. */
-        Map<Pose, Integer> arts() {
-            if (this.idsForgotten != this.pictures.idsForgotten()) {
-                this.idsForgotten = this.pictures.idsForgotten();
-                this.arts.clear();
-            }
+        Map<Pose, BeingArt> arts() {
             return this.arts;
         }
 
@@ -137,7 +137,7 @@ final class BeingSprites {
     /** {@code body} {@code gone} of the way through dying (0 to 1), fading as it goes. */
     static void paintDeath(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, SceneLight light, float gone) {
         int step = Math.clamp((int) (gone * DEATH_STEPS) + 1, 1, DEATH_STEPS);
-        int art = art(design, body, Gait.STEPS * (CAST_STEPS + 1) * step);
+        BeingArt art = art(design, body, Gait.STEPS * (CAST_STEPS + 1) * step);
         pictures().paint(g2, art, placement(body), Skin.SOLID, light, 1f - gone * gone);
     }
 
@@ -169,7 +169,7 @@ final class BeingSprites {
 
     /** {@code body}'s silhouette round the point it stands on: one shape for as long as it is kept, so it names itself. */
     static Shape outline(EnemyBodyDraw body, WalkingDesign design) {
-        int art = art(design, body);
+        BeingArt art = art(design, body);
         return pictures().outline(art, BeingPictures.scaleSteps(body.scale()), facing(body.headingRadians()), FACINGS);
     }
 
@@ -180,20 +180,20 @@ final class BeingSprites {
 
     /** A number for the picture {@code body} is drawn from now, the same for every body drawn from that picture. */
     static long pictureId(EnemyBodyDraw body, WalkingDesign design) {
-        long art = art(design, body);
+        long art = art(design, body).number();
         return art << 32 | (long) BeingPictures.scaleSteps(body.scale()) << 8 | facing(body.headingRadians());
     }
 
     /** {@code body}'s bones as an x-ray shows them, in board pixels, facing as its picture does. */
     static Shape skeleton(EnemyBodyDraw body, WalkingDesign design) {
-        int art = art(design, body);
+        BeingArt art = art(design, body);
         int scaleSteps = BeingPictures.scaleSteps(body.scale());
         int facing = facing(body.headingRadians());
-        Bones key = new Bones(art, scaleSteps, facing);
+        Bones key = new Bones(art.number(), scaleSteps, facing);
         Kept kept = KeptPictures.current().part(KEPT);
         Shape bones = kept.skeletons().get(key);
         if (bones == null) {
-            bones = BeingSkeleton.of(kept.pictures().being(art), facing * 2 * Math.PI / FACINGS,
+            bones = BeingSkeleton.of(art.being(), facing * 2 * Math.PI / FACINGS,
                     BeingPictures.keptScale(scaleSteps));
             kept.skeletons().put(key, bones);
         }
@@ -216,7 +216,7 @@ final class BeingSprites {
     /** {@code body} as it is drawn now, shifted {@code dx, dy}: a picture of it left behind as it moves. */
     static void paintEcho(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, float dx, float dy, SceneLight light,
             float alpha) {
-        int art = art(design, body);
+        BeingArt art = art(design, body);
         pictures().paint(g2, art, placement(body).slid(dx, dy), Skin.SOLID, light, alpha);
     }
 
@@ -227,19 +227,19 @@ final class BeingSprites {
     private static void placed(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, Placement at, Coat coat,
             SceneLight light, float alpha) {
         BeingPictures pictures = pictures();
-        int art = art(design, body);
+        BeingArt art = art(design, body);
         if (!pictures.paintKept(g2, art, at, coat, light, alpha)) {
             pictures.paint(g2, art, at, coat, light, alpha, neighbours(design, body));
         }
     }
 
     /** The arts of the poses {@code body} goes through just before and after this one, those named so far, the nearest first. */
-    private static int[] neighbours(WalkingDesign design, EnemyBodyDraw body) {
-        Map<Pose, Integer> arts = KeptPictures.current().part(KEPT).arts();
+    private static BeingArt[] neighbours(WalkingDesign design, EnemyBodyDraw body) {
+        Map<Pose, BeingArt> arts = KeptPictures.current().part(KEPT).arts();
         int cast = Gait.STEPS * castStep(body);
         return design.gait().stepsLike(gaitStep(design, body))
                 .mapToObj(step -> arts.get(Pose.of(body, step + cast)))
-                .filter(Objects::nonNull).mapToInt(Integer::intValue).toArray();
+                .filter(Objects::nonNull).toArray(BeingArt[]::new);
     }
 
     private static Placement placement(EnemyBodyDraw body) {
@@ -264,15 +264,15 @@ final class BeingSprites {
     }
 
     /** The art of {@code body} as it is drawn now, alive. */
-    private static int art(WalkingDesign design, EnemyBodyDraw body) {
+    private static BeingArt art(WalkingDesign design, EnemyBodyDraw body) {
         return art(design, body, gaitStep(design, body) + Gait.STEPS * castStep(body));
     }
 
     /**
-     * The one id of the art {@code design} draws in this pose, shared by every pose it draws alike; painted from the
+     * The one art {@code design} draws in this pose, shared by every pose it draws alike; painted from the
      * look's own seed.
      */
-    private static int art(WalkingDesign design, EnemyBodyDraw body, int steps) {
+    private static BeingArt art(WalkingDesign design, EnemyBodyDraw body, int steps) {
         Kept kept = KeptPictures.current().part(KEPT);
         return kept.arts().computeIfAbsent(Pose.of(body, steps), pose -> {
             int gait = pose.steps() % Gait.STEPS;

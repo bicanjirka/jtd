@@ -703,13 +703,6 @@ what is left in it is wiring; it stands a few statements under what a file may h
 - **Approach:** a feature that wires anything more makes the cut first: the header's wiring is the block that can
   leave as a class of its own.
 
-### Three tower painters each keep a being's art id their own way
-
-**Where:** `WorkSprites.Kept`, `MenhirArt.Kept`, `CaptiveArt.Kept` in `td.ui.tower`: each maps a `Being` to its art id
-by identity and empties the map when `BeingPictures.idsForgotten()` moves, in lines copied from one another.
-**Approach:** `BeingPictures` answers a being's art id by identity itself and forgets them with its own, so the three
-drop their maps; `BeingSprites.Kept`, which keys by pose, stays.
-
 ### `FakeEnemyMob` is one fake for every role
 
 **Where:** `td.fixtures.FakeEnemyMob` (462 lines) implements all of `EnemyMob`. The seven tower tests, `ZoneRosterTest`
@@ -824,17 +817,6 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
   (`td.balance.ScriptedPlayer`), since they have one thread; a person's session cannot be recorded
   the same way while the EDT mutates the world directly. If recorded human sessions become a goal,
   this stops being indirection and starts being the feature - do it then, and not before.
-
-### The kept drawings of beings are limited by their number, not their size
-
-A long and varied session fills the memory with the beings behind the kept pictures. Random clicks in the real window held
-11,556 of them after 38 minutes and 14,171 after 67, about 21 KB each, in a heap of 935 MB; no engine, tower or enemy piled
-up. Every one is dropped at 32,768, which is near 690 MB and one frame that finds no picture. A look that never repeats
-its beings was what the limit was made for; many looks, ranks, affixes and poses reach it honestly.
-
-- **Where:** `BeingPictures.ARTS_EXPECTED`, `arts` and `artIds`; `BeingSprites.Kept.arts`; `TowerWorks.KEPT`.
-- **Approach:** drop a being once no picture and no outline of it is kept, so the pictures' own budget limits both. Ids are
-  never given twice, so a hole in `arts` is safe; the callers' `idsForgotten` then goes.
 
 ### A save made by hand right after a purchase holds a Mortar's old shells
 

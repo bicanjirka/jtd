@@ -1,6 +1,7 @@
 package td.ui.enemy;
 
 import td.ui.being.Being;
+import td.ui.being.BeingArt;
 import td.ui.being.BeingPictures;
 import td.ui.being.Halo;
 import td.ui.being.Heat;
@@ -72,7 +73,7 @@ public final class PictureCost {
                     float radius = rank == RankLook.GRUNT ? GRUNT_RADIUS : CHAMPION_RADIUS;
                     for (int pose = 0; pose < POSES; pose++) {
                         Being being = design.drawn(design.pose(rank).withGait((double) pose / POSES));
-                        int art = pictures.art(being, look.ordinal());
+                        BeingArt art = pictures.art(being, look.ordinal());
                         for (int turn = 0; turn < FACINGS_PAINTED; turn++) {
                             Placement at = Placement.at(120f, 120f, radius, turn * BeingSprites.FACINGS / FACINGS_PAINTED, BeingSprites.FACINGS);
                             int before = pictures.tally().plain().pictures();

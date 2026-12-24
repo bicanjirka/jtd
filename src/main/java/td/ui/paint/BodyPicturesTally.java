@@ -5,7 +5,7 @@ import java.util.Locale;
 /**
  * What a painter keeps of bodies, for a report: its plain pictures and its coated ones, each against its own budget, and
  * how many times a picture not kept yet was answered by a stand-in (another facing or pose of it, or the plain body under a
- * coat) since the painter was made; how many different bodies it has named and how many outlines of them it keeps.
+ * coat) since the painter was made; how many different bodies and how many outlines of them it keeps.
  */
 public record BodyPicturesTally(PictureShelf.Tally plain, PictureShelf.Tally coated, long standIns, int arts, int outlines) {
 
@@ -14,7 +14,7 @@ public record BodyPicturesTally(PictureShelf.Tally plain, PictureShelf.Tally coa
     /** One line of it. */
     public String describe() {
         return "plain " + shelf(this.plain) + "; coated " + shelf(this.coated) + "; " + this.standIns
-                + " places answered by a stand-in; " + this.arts + " poses named, " + this.outlines + " outlines";
+                + " places answered by a stand-in; " + this.arts + " poses kept, " + this.outlines + " outlines";
     }
 
     private static String shelf(PictureShelf.Tally shelf) {

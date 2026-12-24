@@ -32,7 +32,7 @@ class BeingPicturesTest {
      * The pixels of {@code art} turned to {@code facing} in {@code coat}, as {@code pictures} paints it on an empty board;
      * while it waits {@code likest} may stand in for it, the likest first.
      */
-    private static int[] paintedAt(BeingPictures pictures, int art, int facing, Coat coat, int... likest) {
+    private static int[] paintedAt(BeingPictures pictures, BeingArt art, int facing, Coat coat, BeingArt... likest) {
         BufferedImage board = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = board.createGraphics();
         pictures.paint(g2, art, Placement.at(SIZE / 2f, SIZE / 2f, 12f, facing, FACINGS), coat, SceneLight.none(), 1f,
@@ -41,7 +41,7 @@ class BeingPicturesTest {
         return board.getRGB(0, 0, SIZE, SIZE, null, 0, SIZE);
     }
 
-    private static int[] paintedAt(BeingPictures pictures, int art, int facing) {
+    private static int[] paintedAt(BeingPictures pictures, BeingArt art, int facing) {
         return paintedAt(pictures, art, facing, Skin.SOLID);
     }
 
@@ -49,7 +49,7 @@ class BeingPicturesTest {
     void aMissPastTheAllowanceIsAnsweredByTheNearestKeptFacing() {
         FirstSightAllowance allowance = new FirstSightAllowance();
         BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
-        int art = pictures.art(LOPSIDED, 1L);
+        BeingArt art = pictures.art(LOPSIDED, 1L);
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
         paintedAt(pictures, art, 12);
@@ -64,7 +64,7 @@ class BeingPicturesTest {
     void aPictureThatWouldPassTheAllowanceWaits() {
         FirstSightAllowance allowance = new FirstSightAllowance();
         BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
-        int art = pictures.art(LOPSIDED, 1L);
+        BeingArt art = pictures.art(LOPSIDED, 1L);
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
         allowance.open(2L);
@@ -79,7 +79,7 @@ class BeingPicturesTest {
     void aCoatedPictureMissedPastTheAllowanceFallsBackToTheSolidPicture() {
         FirstSightAllowance allowance = new FirstSightAllowance();
         BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
-        int art = pictures.art(LOPSIDED, 1L);
+        BeingArt art = pictures.art(LOPSIDED, 1L);
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
         allowance.open(0L);
@@ -93,7 +93,7 @@ class BeingPicturesTest {
     void coatedPicturesNeverEvictAnUncoatedOne() {
         FirstSightAllowance allowance = new FirstSightAllowance();
         BeingPictures pictures = new BeingPictures(1L, 1L, allowance);
-        int art = pictures.art(LOPSIDED, 1L);
+        BeingArt art = pictures.art(LOPSIDED, 1L);
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
         for (int facing = 0; facing < FACINGS; facing++) {
@@ -112,9 +112,9 @@ class BeingPicturesTest {
     void aMissPastTheAllowanceIsAnsweredByTheLikestPoseKeptAtTheSameFacing(Coat coat) {
         FirstSightAllowance allowance = new FirstSightAllowance();
         BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
-        int art = pictures.art(LOPSIDED, 1L);
-        int neverShown = pictures.art(STEPPED, 1L);
-        int shown = pictures.art(STEPPED_TWICE, 1L);
+        BeingArt art = pictures.art(LOPSIDED, 1L);
+        BeingArt neverShown = pictures.art(STEPPED, 1L);
+        BeingArt shown = pictures.art(STEPPED_TWICE, 1L);
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 4, coat);
         paintedAt(pictures, shown, 5, coat);
@@ -130,8 +130,8 @@ class BeingPicturesTest {
     void itsOwnPoseTurnedAnotherWayStandsInBeforeAnotherPoseTurnedAnotherWay(Coat coat) {
         FirstSightAllowance allowance = new FirstSightAllowance();
         BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
-        int art = pictures.art(LOPSIDED, 1L);
-        int like = pictures.art(STEPPED, 1L);
+        BeingArt art = pictures.art(LOPSIDED, 1L);
+        BeingArt like = pictures.art(STEPPED, 1L);
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 9, coat);
         paintedAt(pictures, like, 4, coat);
@@ -147,8 +147,8 @@ class BeingPicturesTest {
     void anotherPoseTurnedAnotherWayStandsInForOneNeverShown(Coat coat) {
         FirstSightAllowance allowance = new FirstSightAllowance();
         BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
-        int art = pictures.art(LOPSIDED, 1L);
-        int like = pictures.art(STEPPED, 1L);
+        BeingArt art = pictures.art(LOPSIDED, 1L);
+        BeingArt like = pictures.art(STEPPED, 1L);
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, like, 4, coat);
         allowance.open(0L);

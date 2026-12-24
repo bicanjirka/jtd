@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.ui.being.Being;
+import td.ui.being.BeingArt;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingPictures;
 import td.ui.being.Coat;
@@ -69,30 +70,24 @@ final class WorkSprites {
 
         private final BeingPictures pictures;
         private final KeptPictures in;
-        private final Map<Being, Integer> arts = new IdentityHashMap<>();
+        private final Map<Being, BeingArt> arts = new IdentityHashMap<>();
         private final Rectangle2D[][] shadowBoxes = new Rectangle2D[FootingLight.values().length][ShadowLook.STEPS * 2];
         private int shadowBoxScale;
-        /** The pictures' forgotten ids when {@link #arts} was started: once they move, every id in it is stale. */
-        private int idsForgotten;
 
         Kept(KeptPictures in) {
             this.in = in;
             this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET, COAT_PIXEL_BUDGET);
         }
 
-        int artOf(Being being) {
-            if (this.idsForgotten != this.pictures.idsForgotten()) {
-                this.idsForgotten = this.pictures.idsForgotten();
-                this.arts.clear();
-            }
-            Integer known = this.arts.get(being);
+        BeingArt artOf(Being being) {
+            BeingArt known = this.arts.get(being);
             if (known != null) {
                 return known;
             }
             if (this.arts.size() > KNOWN_BEINGS) {
                 this.arts.clear();
             }
-            int art = this.pictures.art(being, SEED);
+            BeingArt art = this.pictures.art(being, SEED);
             this.arts.put(being, art);
             return art;
         }
@@ -331,7 +326,7 @@ final class WorkSprites {
     private static void want(Kept kept, TowerSpriteDraw tower, WorkDesign design, WorkPose pose, Work work,
                              Placement head, SceneLight light) {
         work.head().ifPresent(turning -> {
-            int art = kept.artOf(turning);
+            BeingArt art = kept.artOf(turning);
             kept.pictures.want(art, turned(head, 1), Skin.SOLID, light);
             kept.pictures.want(art, turned(head, -1), Skin.SOLID, light);
         });

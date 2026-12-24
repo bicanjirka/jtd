@@ -6,10 +6,10 @@ import td.ui.paint.SceneLight;
  * Everything a kept picture's drawing reads: its art, the body's size and the zoom (each in steps), which of
  * {@code facings} turns it shows, its coat and the light.
  */
-record PictureKey(int art, int scaleSteps, int deviceSteps, int facing, int facings, Coat coat, SceneLight light) {
+record PictureKey(BeingArt art, int scaleSteps, int deviceSteps, int facing, int facings, Coat coat, SceneLight light) {
 
     /** The picture of {@code art} placed {@code at}, in {@code coat} under {@code light}, at a zoom of {@code deviceSteps}. */
-    static PictureKey of(int art, Placement at, Coat coat, SceneLight light, int deviceSteps) {
+    static PictureKey of(BeingArt art, Placement at, Coat coat, SceneLight light, int deviceSteps) {
         return new PictureKey(art, BeingPictures.scaleSteps(at.scale()), deviceSteps, Math.floorMod(at.facing(), at.facings()),
                 at.facings(), coat, light);
     }
@@ -19,7 +19,7 @@ record PictureKey(int art, int scaleSteps, int deviceSteps, int facing, int faci
                 this.coat, this.light);
     }
 
-    PictureKey showing(int other) {
+    PictureKey showing(BeingArt other) {
         return new PictureKey(other, this.scaleSteps, this.deviceSteps, this.facing, this.facings, this.coat, this.light);
     }
 

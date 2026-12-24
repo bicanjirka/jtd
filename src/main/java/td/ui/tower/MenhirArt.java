@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.ui.being.Being;
+import td.ui.being.BeingArt;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingPictures;
 import td.ui.being.BeingPoint;
@@ -139,25 +140,14 @@ final class MenhirArt {
     private static final class Kept {
 
         private final BeingPictures pictures;
-        private final Map<Being, Integer> arts = new IdentityHashMap<>();
-        private int idsForgotten;
+        private final Map<Being, BeingArt> arts = new IdentityHashMap<>();
 
         Kept(KeptPictures in) {
             this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET, COAT_PIXEL_BUDGET);
         }
 
-        int artOf(Being being) {
-            if (this.idsForgotten != this.pictures.idsForgotten()) {
-                this.idsForgotten = this.pictures.idsForgotten();
-                this.arts.clear();
-            }
-            Integer known = this.arts.get(being);
-            if (known != null) {
-                return known;
-            }
-            int art = this.pictures.art(being, SEED);
-            this.arts.put(being, art);
-            return art;
+        BeingArt artOf(Being being) {
+            return this.arts.computeIfAbsent(being, each -> this.pictures.art(each, SEED));
         }
 
         void paint(Graphics2D g2, Being being, Placement at, SceneLight light, float alpha) {

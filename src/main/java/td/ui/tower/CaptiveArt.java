@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.ui.being.Being;
+import td.ui.being.BeingArt;
 import td.ui.being.BeingPictures;
 import td.ui.being.Coat;
 import td.ui.being.Placement;
@@ -76,19 +77,14 @@ final class CaptiveArt {
     private static final class Kept {
 
         private final BeingPictures pictures;
-        private final Map<Being, Integer> arts = new IdentityHashMap<>();
-        private int idsForgotten;
+        private final Map<Being, BeingArt> arts = new IdentityHashMap<>();
 
         Kept(KeptPictures in) {
             // A captive wears no coat.
             this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET, 0L);
         }
 
-        private int artOf(Being being) {
-            if (this.idsForgotten != this.pictures.idsForgotten()) {
-                this.idsForgotten = this.pictures.idsForgotten();
-                this.arts.clear();
-            }
+        private BeingArt artOf(Being being) {
             return this.arts.computeIfAbsent(being, each -> this.pictures.art(each, SEED));
         }
 
