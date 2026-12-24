@@ -785,6 +785,17 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
   the same way while the EDT mutates the world directly. If recorded human sessions become a goal,
   this stops being indirection and starts being the feature - do it then, and not before.
 
+### A save made by hand right after a purchase holds a Mortar's old shells
+
+Dev panel only, and read from the code, not yet seen. A node that changes what a Mortar loads is bought on the EDT, and
+the magazine follows on the Mortar's next tick. A save pressed in between, as in a paused game, holds the new node beside
+the old shells; the loaded game then draws the missing ones from its own luck, so it plays on with other shells than the
+game saved (ADR 0021). A wave's own checkpoint is right: the towers are made ready before it is taken.
+
+- **Where:** `DevSession.save`, which calls `GameEngine.save` on the EDT; `MortarMagazine.load`.
+- **Approach:** the save by hand as a request the next tick or paused frame answers, with the towers made ready first and
+  the text handed back to the EDT for writing. Never a draw on the EDT (ADR 0024).
+
 ### The sheet of all families lacks a boss's turn, entrance and shield break
 
 - **Where:** `.claude/skills/jtd-run/families.py` (`ROWS`), `PreviewBoard` (`record`).
