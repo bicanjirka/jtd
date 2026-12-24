@@ -6,7 +6,6 @@ import td.enemy.EnemyRegistry;
 import td.enemy.EnemySelection;
 import td.tower.Tower;
 import td.tower.TowerRoster;
-import td.tower.spell.AimPreview;
 import td.tower.spell.SpellCaster;
 import td.tower.spell.SpellOffer;
 import td.util.ThreadConfined;
@@ -122,18 +121,14 @@ public final class PlayerSpells {
 
     /**
      * Frame build: what a cast of {@code aiming} would do now, without casting. Whether it would land is kept for
-     * {@link #lastAimLands}.
+     * {@link #lastAimLands}, and whether it is blocked for {@link #aimBlocked}.
      */
     public AimSight sight(CastRequest aiming, CellHighlight selection) {
-        this.aimBlocked = false;
-        AimSight sight = this.resolver.resolve(aiming, selection).map(resolved -> {
-            AimPreview preview = resolved.caster().preview(resolved.aim());
-            // Nobody near is nothing wrong yet: only a unit that is refused, or ground, blocks an aim.
-            this.aimBlocked = !preview.valid() && (preview.refusal().isPresent() || !resolved.offer().shape().takesOneUnit());
-            return AimSight.of(resolved.offer().spell(), preview).withCaster(resolved.tower())
-                    .withPointer(aiming.aim().pointer());
-        }).orElse(AimSight.none());
+        AimSight sight = this.resolver.resolve(aiming, selection).map(resolved ->
+                AimSight.of(resolved.offer(), resolved.caster().preview(resolved.aim())).withCaster(resolved.tower())
+                        .withPointer(aiming.aim().pointer())).orElse(AimSight.none());
         this.lastAimLands = sight.valid();
+        this.aimBlocked = sight.blocked();
         return sight;
     }
 

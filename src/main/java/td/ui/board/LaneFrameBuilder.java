@@ -20,6 +20,9 @@ import java.util.function.IntPredicate;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class LaneFrameBuilder {
 
+    /** No lane's end is lit while no Alarm sounds. */
+    static final IntPredicate NO_LANE = _ -> false;
+
     private LaneSketch sketch = LaneSketch.of(LoadedLevel.none());
 
     /** What a frame shows of the lanes, and whether they run {@code turned} over. */

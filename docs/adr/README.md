@@ -117,6 +117,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0053](0053-a-players-cast-is-a-request-the-engine-resolves.md) | A player's cast is a request of board points, and the engine alone resolves it |
 | [0054](0054-sound-ships-as-finished-files.md) | Sound ships as finished files beside their recipes; the build renders none |
 | [0055](0055-a-sound-scene-is-described-then-played.md) | A sound scene is described each pulse, then played; there are no sound events, and a lost line is silence tried again |
+| [0056](0056-the-aims-lock-closes-on-the-wall-clock.md) | The aim's lock closes on the wall clock, kept by the frame build |
 
 Superseded and retired (history; these statuses never change again):
 

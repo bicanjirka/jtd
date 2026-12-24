@@ -3,6 +3,8 @@ package td.tower.spell;
 import td.enemy.EnemyMob;
 import td.path.Vec2;
 
+import java.util.List;
+
 /** One thing an aim shows on the board, in board pixels: what the spell would reach, touch or take. */
 public sealed interface AimMark {
 
@@ -10,11 +12,11 @@ public sealed interface AimMark {
     default boolean isUnit() {
         return switch (this) {
             case Unit _, Ally _ -> true;
-            case Ring _, Around _, Course _, Lane _, Lit _, Shot _, Stone _, Stretch _ -> false;
+            case Ring _, Around _, Strike _, Lane _, Lit _, Shot _, Stone _, Stretch _ -> false;
         };
     }
 
-    /** A circle: what the spell reaches, how far it looks, where a shell lands. */
+    /** A circle: what the spell reaches, how far it looks. */
     record Ring(Vec2 at, float radius, Role role) implements AimMark {
     }
 
@@ -22,8 +24,24 @@ public sealed interface AimMark {
     record Around(EnemyMob enemy, float radius, Role role) implements AimMark {
     }
 
-    /** The way a plane flies over what it drops, from where it comes onto the board to where it leaves. */
-    record Course(Vec2 from, Vec2 to) implements AimMark {
+    /** A plane's way from where it comes onto the board to where it leaves, and what it drops on it, the first first. */
+    record Strike(Vec2 from, Vec2 to, List<Landing> landings) implements AimMark {
+
+        public Strike {
+            landings = List.copyOf(landings);
+        }
+    }
+
+    /** Where a shell would land, blasting {@code radius} round, and what is special about it. */
+    record Landing(Vec2 at, float radius, Shell shell) {
+    }
+
+    /** What a landing shell is, as far as an aim tells them apart. */
+    enum Shell {
+        PLAIN,
+        /** It calls more fire onto itself. */
+        CALLING,
+        NUKE
     }
 
     /** The way of a shot from {@code from} to {@code to}, hurting what it passes within {@code width} of its line. */
@@ -57,10 +75,7 @@ public sealed interface AimMark {
     /** What a ring stands for. */
     enum Role {
         REACH,
-        SNAP,
-        LANDING,
-        CALLED,
-        NUKE
+        SNAP
     }
 
     /** What a stretch of a path stands for. */

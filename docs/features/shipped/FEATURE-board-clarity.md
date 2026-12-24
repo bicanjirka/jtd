@@ -35,7 +35,7 @@ Each family shipped by the `jtd-visual-polish` skill or a skill built on it.
 | The Burst's shots: the stone in flight, the Arc's forked tail and its jumps (the Shockwave's and the Storm Cloud's bolts with them), the Hexer's orb, sparks and souls flying home | Shipped 2026-12-21 |
 | The Burst's spells: the Thunderstrike's and the Storm Cloud's storm, the Shockwave's ring, the Effigy's doll, the Doom's bite | Shipped 2026-12-21 |
 | The ice on a frozen enemy, in all three ices, and its breaking: the colour pass | Shipped 2026-12-21 |
-| The player's spells in hand: every aim, its marks and the casting tower, the spells' tiles, a spell's pip on every tower that casts one | Shipped 2026-12-22 |
+| The player's spells in hand: every aim, its marks and the casting tower, the spells' tiles, a spell's pip on every tower that casts one | Shipped 2026-12-22, aims redrawn 2026-12-24 |
 | The towers' new spells: the Air Strike's plane and the shells it drops, Lightfall's thrown light, the Menhir's stone | Shipped 2026-12-22; the Menhir's fall, crater and thump 2026-12-24 |
 | The Rift's spells: Morale's discs, up a tower and down an enemy (redrawn 2026-12-23 from the Tether's cord and loop), the Breach's shattered floor and regrowing crust, the holes it gives back through | Built 2026-12-22, reviewed and fixed; the Breach redrawn the same day |
 | The Bloodstone Aerie's Ice Shockwave: a swell of ruby ice that swallows what it passes | Shipped 2026-12-22 |
@@ -155,13 +155,13 @@ body radius, every state and mark, its light and its colours; the masses are fla
 
 ### 9. The player's spells in hand
 
-Shipped 2026-12-22. Every aim is the player's hand in one pale ink, hairlines over a halo, red and broken where it fails
-(`docs/UI.md` §4, "Aiming a spell"); each spell's tile is a mark of its own; every tower that casts a player's spell
-counts it on its gauge. The marks at a landing's heart and every X stand over the bodies; the rings stay on the ground.
+Shipped 2026-12-22, redrawn 2026-12-24. Every aim wears its spell's own colour inside a white exact edge, red and broken where
+it fails, and the mouse pointer is its crosshair (`docs/UI.md` §4, "Aiming a spell"); each spell's tile is a mark of its own; every tower that casts a player's spell
+counts it on its gauge. The locks and every X stand over the bodies; the reaches and the marks at a landing's heart lie on the
+ground, so no enemy or health bar is lost under them.
 
-- **An aim on a unit with no enemy under it** shows only the casting tower's ring: nothing marks the pointer.
-- **A stretch of lane** sits on the path's own dashes and chevrons; only its field and the X at its near end part it
-  from the lane when it fails.
+- **An aim on a unit with nobody near** shows only the crosshair and the casting tower's arcs.
+- **A Menhir pressed where no free ground is near** shows only the pointer's X: no stone stands anywhere to be marked.
 - **The Charge gauge** holds the spell's pip after the other gauges, so a Mortar's row grows by one beside its shells.
 
 ### 10. The Rift's spells

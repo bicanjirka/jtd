@@ -80,7 +80,7 @@ final class MortarSpellCaster implements SpellCaster {
     }
 
     /**
-     * A ring per shell where it lands, at its blast: the kinds a plain strike will draw are not known yet, so its rings
+     * Each shell where it lands, at its blast: the kinds a plain strike will draw are not known yet, so its landings
      * are a Normal's. A Flare that will call the magazine onto itself is marked as called, and a Nuke as a Nuke.
      */
     @Override
@@ -89,15 +89,14 @@ final class MortarSpellCaster implements SpellCaster {
         List<HeldShell> load = AirStrike.fixedLoad(spec).orElseGet(() -> plainLoad(spec));
         AirStrike.Run run = this.runOf(aim, load.size());
         boolean calls = spec.landing().calledShells() > 0;
-        List<AimMark> marks = new ArrayList<>();
-        marks.add(new AimMark.Course(run.entry(), run.exit()));
+        List<AimMark.Landing> landings = new ArrayList<>();
         for (int i = 0; i < load.size(); i++) {
             FiredShell shell = FiredShell.struck(load.get(i), this.published.stats());
-            AimMark.Role role = shell.kind() == ShellKind.NUKE ? AimMark.Role.NUKE
-                    : calls && shell.kind().callsFire() ? AimMark.Role.CALLED : AimMark.Role.LANDING;
-            marks.add(new AimMark.Ring(run.landings().get(i), this.shells.blastOf(shell).edge(), role));
+            AimMark.Shell kind = shell.kind() == ShellKind.NUKE ? AimMark.Shell.NUKE
+                    : calls && shell.kind().callsFire() ? AimMark.Shell.CALLING : AimMark.Shell.PLAIN;
+            landings.add(new AimMark.Landing(run.landings().get(i), this.shells.blastOf(shell).edge(), kind));
         }
-        return AimPreview.of(this.ready(), marks);
+        return AimPreview.of(this.ready(), List.of(new AimMark.Strike(run.entry(), run.exit(), landings)));
     }
 
     private AirStrike.Run runOf(SpellAim aim, int shells) {

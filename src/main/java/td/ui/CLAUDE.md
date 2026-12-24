@@ -17,8 +17,8 @@
 - A new visual joins its family's sealed record (`EnemyOverlayDraw`, `TowerEffectDraw`), never a new `RenderFrame`
   list. What belongs to a tower is added at its foot, right after it; what belongs to an enemy at its body's
   `row()`, so the larger of two on one row is the nearer whole; what has a place of its own, there.
-- Draw records carry progress, never stored animation state. The frame build keeps three things from frame to frame,
-  `BoardLightClock` (its Javadoc says why), `DamageNumbers` (ADR 0040) and `BoardDarkClock` (ADR 0042); nothing else
+- Draw records carry progress, never stored animation state. The frame build keeps four things from frame to frame,
+  `BoardLightClock` (its Javadoc says why), `DamageNumbers` (ADR 0040), `BoardDarkClock` (ADR 0042) and `AimLockClock` (ADR 0056); nothing else
   joins them without an ADR. What only the installed level decides (its lanes' courses, its walls, its ground's sign round by round) is no such thing: it is
   made once per `LoadedLevel` in `LaneSketch`, never again per frame. How long a moment is drawn is a `MomentLength` step here, never a constant in the domain (ADR 0027). A query the frame build
   makes for every kind of every enemy takes its window, so it builds no answer outside it.

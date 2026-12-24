@@ -137,7 +137,8 @@ flowchart LR
   the game loop publishes ([0053](adr/0053-a-players-cast-is-a-request-the-engine-resolves.md)). The spell in hand
   crosses the other way as one `Optional<CastRequest>` behind one `volatile` (`SpellInput.shown()`), which the frame
   build resolves through `PlayerSpells.sight` exactly as a cast would; whether that last aim would land comes back as an
-  independent scalar, so a click on a red aim casts nothing. A view setting the frame
+  independent scalar, so a click on a red aim casts nothing, and whether it is blocked as another, which turns the mouse pointer into
+  its X. A view setting the frame
   build reads (the cell grid, the damage numbers' mode, the board readouts) is an independent scalar the EDT sets.
 - The sound thread reads the newest scene and levels for each block it makes and never hands the game anything. What the player
   sets (the mute, two volumes) and the window left and entered reach it as one `SoundLevels`; a refused payment and what the
@@ -214,7 +215,7 @@ A builder and the painter of what it describes sit in one package and meet only 
 | `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones, each through its kind's `*EffectFrameBuilder`; the gauge at a tower's foot (`TowerGaugeFrameBuilder`) | `TowerVisitor` |
 | `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
 | `PathMarkerFrameBuilder` | the path trail and moving chevrons, run back while a boss winds time up | geometry, and each enemy's `MobCasting` |
-| `AimFrameBuilder` | the spell in hand: its marks on the ground, the units it would take, the tower that would cast | one `AimSight` |
+| `HeldAim` | the spell in hand: its marks on the ground, the units it would take, the tower that would cast, how far its lock has closed | one `AimSight`, and the one clock of ADR 0056 |
 
 - All art is vector, keyed by a role, each role a table of rows: `EnemyLook` for enemy bodies (a being per look,
   `EnemyBeings`, and `EnemyLooks` for what every look shares),

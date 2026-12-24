@@ -109,22 +109,29 @@ when do the hard rounds come? It holds the round's number, since the panel is co
 is as tall as its level's fullest round needs and never changes height between rounds; a round of fewer kinds draws them
 larger.
 
-**Aiming a spell.** While a spell is in hand the board shows what it would do where the pointer is. The aim is the
-player's hand, not the spell: hairlines over a faint halo in the foreground's white, flat and facing the viewer, never a
-field in the spell's colour. Where the cast would not land, the same marks turn the problem red and break into dashes,
-and an X stands over each place it was aimed (a reach's middle, a strike's first landing, a flight's middle, the near
-end of a stretch where an enemy must be, a cell, a unit), its arms running well past what it crosses; the casting
-tower's ring stays white, since the tower is not what fails. Each shape says one thing, and no shape says two:
-a ring with four ticks pointing in is the reach of a spell cast at a spot, a dotted ring how far it looks for what it
-takes;
-a headed line is the way something flies, through a strike's landings (each a ring on the ground with a dark-edged
-mark at its heart over the bodies: a dot, a Nuke's double ring and larger dot, a called Flare's four-pointed star) and down the middle of a flight's band;
-four corners frame the unit a spell would take, its name without its affixes on a dark pill above it; a rounded square is a cell;
-two edges along a lane are a stretch of it, lit where an enemy must be and faint where a crowd would wait, ending in a
-bar across the lane where it is held; a crisp ring with a faint echo is the tower that would cast. The aim steps with
-the pointer and nothing in it moves on its own. A spell that takes no aim casts as its key goes down and shows nothing.
+**Aiming a spell.** While a spell is in hand the board shows what it would do where the pointer is. What it does wears the
+spell's own colour, raised until a pale one reads (`AimInk`); what the hand holds is the foreground's white: the crosshair,
+the lock and the exact edge of a reach, a white hairline on a heavy rim in the spell's colour whose glow fades inwards and
+leaves the enemies in it clear. The mouse pointer itself is the crosshair, so it never trails the hand; over what the spell
+may not be cast on it is a red X. Near nobody is not a mistake: a spell on a unit then shows only its crosshair and the
+tower that would cast. Where a cast would land nothing the reach turns red and breaks into dashes, the casting tower's arcs keep
+the spell's colour, since the tower is not what fails, and a unit that may not be taken wears a red X and its reason in red beside
+its name. Each shape says one thing, and no shape says two:
+a rim with four darts pointing in, the spell's mark faint in its middle, is all a spell cast at a spot reaches; a dotted ring is
+how far it looks for what it takes;
+one outline round all of a strike's blasts is where it hurts, with a mark at the heart of each landing (a ringed dot, a larger one
+for a Nuke, a four-pointed star for a Flare that calls), a thin line the plane's way from edge to edge, and the spell's mark, the
+plane, where it comes in;
+two rims across the board are a flight's band, a round-ended strip from the tower is a shot's way and how near it others are hurt;
+four arcs with a dart in each gap lock the unit a spell would take, its name without its affixes on a dark plate after the
+spell's mark, on the side the hand does not come from, and a line of dots runs to it from a pointer that is off it; the same arcs in the
+spell's colour, without darts, are each of the others it would take;
+the spell's mark standing see-through on a round is the stone that would stand there, and two edges along a lane are a stretch of
+it: lit where an enemy must be, stronger toward the stone where a crowd would wait.
+Two things move, both on the wall clock: the lock closes on each unit it takes (ADR 0056), and small chevrons
+flow the way whatever is sent goes. A spell that takes no aim casts as its key goes down and shows nothing.
 
-**A tower in the player's hand and under it.** A tower about to be placed is marked in the lines a spell is aimed with
+**A tower in the player's hand and under it.** A tower about to be placed is marked in the hand's white lines
 (`HandPen`): the eight-sided foot it would stand on, and one plain ring, without a sight's ticks, at its true reach. Where
 nothing builds both are red and broken under the aim's X; where only the credits fall short both are amber and broken. A
 selected tower keeps its colour and wears a thin band of the hand's white round its outline, outside the enemies' band and

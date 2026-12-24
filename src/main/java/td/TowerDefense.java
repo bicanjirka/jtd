@@ -245,6 +245,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.console().refreshSelected();
         this.updateInfo();
         this.screen.header().pulse();
+        this.screen.pointer().showAim(this.pointer.spells().aiming(), this.gameWorld.spells().aimBlocked());
         this.screen.toolbar().spells().show(this.gameWorld.spells().bar());
         this.driver.frame().flatMap(RenderFrame::towerSheet).ifPresent(this.screen.console().getTowerInfo()::showTowerSheet);
         this.showEnemyInspection();

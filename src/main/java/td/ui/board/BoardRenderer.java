@@ -35,13 +35,11 @@ import td.ui.tower.TowerSpriteFrameBuilder;
 import td.ui.tower.ZoneFrameBuilder;
 import td.world.GameWorld;
 import td.world.LoadedLevel;
-import td.world.PathRuntime;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
-import java.util.function.IntPredicate;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
@@ -54,12 +52,9 @@ import java.util.function.Supplier;
  */
 public final class BoardRenderer {
 
-    /** No lane's end is lit while no Alarm sounds. */
-    private static final IntPredicate NO_LANE = _ -> false;
-
     private final GameWorld world;
     private final Supplier<CellHighlight> highlight;
-    private final Supplier<Optional<CastRequest>> aiming;
+    private final HeldAim aim;
     private final Supplier<List<HexHold>> towerlessHexes;
     private final IntSupplier roundsSent;
     private final EnemyStatText.LiveCache enemySheetCache = new EnemyStatText.LiveCache();
@@ -81,7 +76,7 @@ public final class BoardRenderer {
             Supplier<List<HexHold>> towerlessHexes, IntSupplier roundsSent) {
         this.world = world;
         this.highlight = highlight;
-        this.aiming = aiming;
+        this.aim = new HeldAim(world.spells(), aiming);
         this.towerlessHexes = towerlessHexes;
         this.roundsSent = roundsSent;
         this.damageNumbers = new DamageNumbers(world.hitFeed());
@@ -157,7 +152,7 @@ public final class BoardRenderer {
 
         BoardGeometry board = level.board();
         LaneFrameBuilder.Lanes lanes = this.lanes.build(level, enemies, this.roundsSent.getAsInt(),
-                effectFrameBuilder.alarmSounds() ? this.world.watches().exits()::lastHeld : NO_LANE, gameTime,
+                effectFrameBuilder.alarmSounds() ? this.world.watches().exits()::lastHeld : LaneFrameBuilder.NO_LANE, gameTime,
                 interpolationAlpha, animationSeconds);
 
         Optional<InfoSheet> enemySheet = inspection
@@ -169,10 +164,7 @@ public final class BoardRenderer {
 
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
-        Optional<CastRequest> aiming = this.aiming.get();
-        List<PlacedDraw> aim = aiming.isPresent() ? AimFrameBuilder.build(this.world.spells().sight(aiming.get(),
-                highlight), level.paths().stream().map(PathRuntime::lane).toList(), board.scale(), interpolationAlpha,
-                board.maxY()) : List.of();
+        List<PlacedDraw> aim = this.aim.build(highlight, level, interpolationAlpha, animationSeconds);
         aim = withLevelSpells(aim, LevelSpellFrameBuilder.morale(this.world.spells().moraleMarks(), board, gameTime,
                 interpolationAlpha));
         aim = withLevelSpells(aim, LevelSpellFrameBuilder.breaches(this.world.spells().breaches(), board, gameTime,

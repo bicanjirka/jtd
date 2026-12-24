@@ -223,6 +223,9 @@ ROWS = [
     ]),
     ("The player's spells in hand, and the Rift's", [
         shot("aim: Air Strike", "mortar", 4, ["Air Strike"], 2, many=3, at=3.5, aim="3 2.5 6.5 2.5"),
+        shot("aim: Long Shot", "sniper", 4, ["Long Shot"], 2, many=3, at=4.5, aim="6 2.5"),
+        shot("aim: Dragon's Flight", "scorcher", 4, ["Dragon's Breath", "Unchained"], 2, many=3, at=3.5, aim="6 4"),
+        shot("aim: Effigy", "burst", 4, ["Hexer", "Effigy"], 2, many=3, at=4.5, aim="5 2.5"),
         shot("aim: Lightfall", "beacon", 4, ["Lightfall"], 2, many=3, at=5, aim="5 2.5"),
         shot("aim: Menhir", "obelisk", 4, ["Menhir"], 2, many=2, at=5, aim="5 2.5"),
         level_spell("aim: Breach", "breach", None, "put golem elite at=4", "put walker at=5"),

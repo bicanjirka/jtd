@@ -93,9 +93,9 @@ public final class GroundMarkPainter {
 
     private static Color inkOf(Placing placing) {
         return switch (placing) {
-            case BUILD -> AimPainter.INK;
+            case BUILD -> AimInk.WHITE;
             case SHORT -> CELL_SHORT;
-            case BLOCKED -> AimPainter.BLOCKED;
+            case BLOCKED -> AimInk.BLOCKED;
         };
     }
 

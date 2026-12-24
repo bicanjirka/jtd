@@ -9,6 +9,7 @@ import td.ui.render.AimSignDraw;
 import td.ui.render.CellDraw;
 import td.ui.render.CellGridDraw;
 import td.ui.render.PlacedDraw;
+import td.ui.render.SpellLook;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,8 +44,8 @@ final class CellFrameBuilder {
         }
         float x = cell.x() + scale / 2f;
         float y = cell.y() + scale / 2f;
-        AimSignDraw cross = new AimSignDraw(false, List.of(), List.of(), List.of(new AimDraw.Circle(x, y, scale * CROSS_CELLS)),
-                Optional.empty(), Optional.empty());
+        AimSignDraw cross = new AimSignDraw(SpellLook.UNMARKED,
+                List.of(new AimDraw.Cross(new AimDraw.Circle(x, y, scale * CROSS_CELLS))));
         return List.of(PlacedDraw.of(cross, y));
     }
 
