@@ -4,8 +4,8 @@ import td.tower.upgrade.UpgradeCeiling;
 import td.tower.upgrade.UpgradeTree;
 
 /**
- * The parts of a tower its kind's behaviour may be handed. Whoever builds a kind picks from here the ones that kind
- * uses; a kind never takes this whole.
+ * The parts of a tower its kind's behaviour may be handed. A kind's factory picks from here what each part of the kind
+ * uses; nothing else of a kind takes this.
  */
 public final class TowerParts {
 

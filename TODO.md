@@ -674,18 +674,6 @@ the limit of known types.
   as a read-only view, as `GameWorld` hands out its collaborators (§3, "Fan-out and forwarding"): the forwards go,
   and so do those lines of the whole. What uses one view then takes that view.
 
-### Two tower kinds are put together by a factory, five by their own `of`
-
-The Aerie and the Obelisk each got a factory when the tower class reached the limit of known types; the other
-kinds put themselves together in `of`, as "Adding a tower" says, and most of them stand at that limit or just
-under it. Where a kind is assembled now depends on which kind ran out of room first.
-
-- **Where:** `AerieFactory`, `ObeliskFactory`; `of` in `BeaconTower`, `BurstTower`, `MortarTower`,
-  `ScorcherTower`, `SniperTower`; `td/tower/CLAUDE.md` ("Adding a tower").
-- **Approach:** one answer for all seven, before the next kind trips the count: either assembling a kind from its
-  parts is a job of its own and every kind has its factory, or it is the kind's and the two factories go back.
-  The checklist then says which.
-
 ### `PathMotion` keeps a carry as four fields of its own
 
 A carry back along the course is a small state of its own (waiting to be taken up, carried, held or let go) kept

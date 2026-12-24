@@ -60,6 +60,11 @@
         <property name="id" value="fanOut"/>
         <property name="files" value="[\\/]src[\\/]test[\\/]"/>
     </module>
+    <!-- The rule is for the packages of the tower kinds, their factories apart. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="kindParts"/>
+        <property name="files" value="^(?!.*[\\/]src[\\/]main[\\/]java[\\/]td[\\/]tower[\\/][a-z]+[\\/](?![A-Za-z]+Factory\.java$))"/>
+    </module>
     <!-- Wide by its shape: the window's composition root knows everything it wires. -->
     <module name="SuppressionSingleFilter">
         <property name="id" value="fanOut"/>
@@ -184,6 +189,12 @@
             <property name="format" value="\.(stream|forEach|ifPresent|ifPresentOrElse)\s*\(|^(?!.*\bcase\b).*\.(map|flatMap|filter)\s*\("/>
             <property name="ignoreComments" value="true"/>
             <property name="message" value="No lambda, stream or Optional.map in the frame build: read the Optional with isPresent()/get() and the list in a loop (td.ui CLAUDE.md, Frames)."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="kindParts"/>
+            <property name="format" value="\bTowerParts\b"/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="Only a tower kind's factory names TowerParts: it hands each part of the kind what that part uses (ADR 0058)."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="id" value="hudFont"/>

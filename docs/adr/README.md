@@ -119,6 +119,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0055](0055-a-sound-scene-is-described-then-played.md) | A sound scene is described each pulse, then played; there are no sound events, and a lost line is silence tried again |
 | [0056](0056-the-aims-lock-closes-on-the-wall-clock.md) | The aim's lock closes on the wall clock, kept by the frame build |
 | [0057](0057-a-count-rule-asks-for-an-answer.md) | A count rule asks for an answer, not for a split |
+| [0058](0058-a-tower-kind-is-put-together-by-its-factory.md) | A tower kind is put together by its factory |
 
 Superseded and retired (history; these statuses never change again):
 
