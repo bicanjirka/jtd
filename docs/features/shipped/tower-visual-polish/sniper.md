@@ -59,7 +59,7 @@ The rifle is `RifleCut`, its marks `SniperWorks`. A rifle asleep hangs, as befor
 - **Each round has a head, a streak's edge and a hit of its own** (`SniperShotArt`, `SniperHitArt`); a hop flies as the round
   that made it and leaves the body it struck.
 - **A Snap Shot turns the rifle** to the caster before it leaves, then back. Both spells have muzzle fire and a case, as any shot.
-- **A Long Shot shows the ground it struck along** at its true width. **Each of several executions at once** has its own cut.
+- **A Long Shot shows whom it strikes along its way** at its true width. **Each of several executions at once** has its own cut.
 - **Scenes that show the rare ones:** a Snap Shot needs champions that cast (`script 6 champion mender`); an execution a crit
   that leaves an enemy alive, as on elites at 14 % of their health (`hurt 14`).
 
@@ -80,7 +80,8 @@ By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's
 
 After a review of the whole tower:
 
-- **A Long Shot's ground** was a pale see-through slab that read as a beam. It is a dark field under a rim now.
+- **A Long Shot's ground** was a pale see-through slab that read as a beam, then a dark field under a rim. Since 2026-12-24 it
+  is a shock wake in the air instead (`ShockWakeArt`): the field opened after the damage, beside the shot, and closed in.
 - **A ribbon turns red over four ticks** and whips at its resting length, so three of them are no red mass. It goes pale at once, with
   the shot that ends the Frenzy.
 - **The scope is red only with the red line:** a Long Shot's aim and a pursuit take both.

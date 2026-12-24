@@ -10,7 +10,6 @@ import td.tower.sniper.Execution;
 import td.tower.sniper.Hop;
 import td.tower.sniper.ShotTrace;
 import td.tower.sniper.SniperTower;
-import td.tower.sniper.StruckLine;
 import td.ui.paint.MomentLength;
 import td.ui.render.BulletDraw;
 import td.ui.render.BulletHitDraw;
@@ -19,7 +18,7 @@ import td.ui.render.CasingDraw;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.LaserDraw;
 import td.ui.render.MuzzleFlameDraw;
-import td.ui.render.ShotLaneDraw;
+import td.ui.render.ShockWakeDraw;
 import td.ui.render.TowerPose;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
@@ -38,9 +37,7 @@ final class SniperEffectFrameBuilder {
     private static final float HOP_BOW = 0.25f;
     private static final float EXECUTION_TICKS = MomentLength.SHORT.ticks();
     private static final float HIT_TICKS = MomentLength.QUICK.ticks();
-    private static final float LANE_TICKS = MomentLength.BEAT.ticks();
-    /** How far out the widest footing reaches, with a little air. */
-    private static final double FOOTING_CELLS = 0.66;
+    private static final float WAKE_TICKS = MomentLength.BEAT.ticks();
     private static final float MUZZLE_TICKS = MomentLength.FLICKER.ticks();
     /** The front of its scope, in cells along its aim, and how high against the rifle's top. */
     private static final double LENS_ALONG_CELLS = 0.2;
@@ -73,21 +70,20 @@ final class SniperEffectFrameBuilder {
         TowerPose pose = SniperPoses.poseOf(sniper, this.gameTime);
         Rifle rifle = new Rifle(anchors, SniperPoses.braked(tier), pose.recoil() * SniperPoses.kickOf(pose) * anchors.recoil(),
                 SniperPoses.headingOf(tower, sniper, this.gameTime, this.interpolationAlpha));
-        for (StruckLine line : sniper.recentLines()) {
-            float progress = this.since(line.tick()) / LANE_TICKS;
-            if (progress < 1f) {
-                Vec2 from = this.clearOfFooting(line);
-                this.frame.add(new ShotLaneDraw((float) from.x(), (float) from.y(), (float) line.to().x(),
-                        (float) line.to().y(), (float) line.width(), progress, this.scale));
-            }
-        }
         for (Bullet bullet : sniper.bulletsInFlight()) {
+            if (isLongShot(bullet)) {
+                this.wake(tower, sniper, rifle, bullet, this.middleOf(bullet.target()), false);
+            }
             this.shot(tower, rifle, bullet, this.middleOf(bullet.target()), false);
         }
         for (Hop hop : sniper.hopsInFlight()) {
             this.hop(hop, this.middleOf(hop.bullet().target()), false);
         }
         for (ShotTrace trace : sniper.recentShots()) {
+            if (isLongShot(trace.bullet())) {
+                this.wake(tower, sniper, rifle, trace.bullet(), middleOf(trace.bullet().target(), trace.to().x(), trace.to().y()),
+                        trace.struck());
+            }
             this.landed(tower, rifle, trace);
         }
         for (Execution execution : sniper.recentExecutions()) {
@@ -101,14 +97,6 @@ final class SniperEffectFrameBuilder {
      * cells, and where it points.
      */
     private record Rifle(TowerAnchors anchors, boolean braked, double back, double heading) {
-    }
-
-    /** Where {@code line}'s ground comes out from under the tower it starts in. */
-    private Vec2 clearOfFooting(StruckLine line) {
-        double dx = line.to().x() - line.from().x();
-        double dy = line.to().y() - line.from().y();
-        double share = Math.min(1, FOOTING_CELLS * this.scale / Math.max(1, Math.hypot(dx, dy)));
-        return new Vec2(line.from().x() + dx * share, line.from().y() + dy * share);
     }
 
     /** How many ticks ago {@code tick} was, between the last two ticks. */
@@ -157,6 +145,24 @@ final class SniperEffectFrameBuilder {
             return BulletRound.SILVER_ROUND;
         }
         return rounds.contains(TowerTerm.FOURTH_SHOT) ? BulletRound.FOURTH_SHOT : BulletRound.PLAIN;
+    }
+
+    private static boolean isLongShot(Bullet bullet) {
+        return bullet.shot().rounds().contains(TowerTerm.LONG_SHOT);
+    }
+
+    /** What a Long Shot drags behind it to {@code to}, as wide as it strikes; it {@code struck} once it has landed on its target. */
+    private void wake(Tower tower, SniperTower sniper, Rifle rifle, Bullet bullet, Vec2 to, boolean struck) {
+        float age = this.since(bullet.firedAt());
+        float flight = bullet.landsAt() - bullet.firedAt();
+        float after = Math.max(0f, (age - flight) / WAKE_TICKS);
+        float wide = sniper.longShotReachCells() * this.scale;
+        if (after < 1f && wide > 0f) {
+            Vec2 from = rifle.anchors().muzzleAt(tower.getX(), tower.getY(), this.scale,
+                    Math.atan2(to.y() - tower.getY(), to.x() - tower.getX()));
+            this.frame.add(new ShockWakeDraw((float) from.x(), (float) from.y(), (float) to.x(), (float) to.y(), wide,
+                    Math.min(1f, age / flight), after, struck, this.scale));
+        }
     }
 
     /** A bullet on its way from the rifle to {@code to} or just landed there, with its shot's fire and case; tells where it left. */

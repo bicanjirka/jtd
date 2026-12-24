@@ -55,7 +55,6 @@ public final class SniperFlights {
     private InFlight inFlight = new InFlight();
     // The shots that just landed, the newest last, kept past a wave's end for the look.
     private final List<ShotTrace> landed = new ArrayList<>();
-    private final List<StruckLine> lines = new ArrayList<>();
     private final List<Execution> executions = new ArrayList<>();
 
     SniperFlights(TowerSite site, TurnClock clock, EnemyRegistry enemies, RandomSource random, ShotArming arming,
@@ -88,7 +87,6 @@ public final class SniperFlights {
     /** Lands every hop and every bullet whose flight ends now. */
     void landArrived() {
         this.landed.removeIf(trace -> MomentMemory.forgets(trace.landedAt(), this.clock.now()));
-        this.lines.removeIf(line -> MomentMemory.forgets(line.tick(), this.clock.now()));
         this.executions.removeIf(execution -> MomentMemory.forgets(execution.tick(), this.clock.now()));
         Arrivals.takeDue(this.inFlight.hops, hopping -> hopping.hop().bullet().landsAt(), this.clock.now())
                 .forEach(hopping -> this.landed.add(this.land(hopping.hop().bullet(), hopping.chain()).withHop(hopping.hop())));
@@ -153,11 +151,6 @@ public final class SniperFlights {
     /** The shots and hops that arrived in the last moments, for drawing their traces, the newest last. */
     List<ShotTrace> recentShots() {
         return List.copyOf(this.landed);
-    }
-
-    /** The lines a shot struck along in the last moments, for drawing. */
-    List<StruckLine> recentLines() {
-        return List.copyOf(this.lines);
     }
 
     /** The enemies executed in the last moments, for drawing, the newest last. */
@@ -251,7 +244,6 @@ public final class SniperFlights {
             TowerSite site = SniperFlights.this.site;
             LineReach line = new LineReach(new Vec2(site.centerX(), site.centerY()), target.position(),
                     widthCells * site.cellPixels());
-            SniperFlights.this.lines.add(new StruckLine(line.from(), line.to(), line.width(), SniperFlights.this.clock.now()));
             List<SniperMechanic> owned = SniperFlights.this.mechanics.all();
             for (EnemyMob other : line.matching(SniperFlights.this.enemies)) {
                 if (other != target && !SniperFlights.this.hits.land(other, damage, attack).dodged()) {

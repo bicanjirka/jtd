@@ -37,6 +37,11 @@ final class SniperSpellCaster implements SpellCaster {
         return this.charge().isPresent();
     }
 
+    /** How near its line the Long Shot it owns strikes, in cells; 0 while it owns none. */
+    float reachCells() {
+        return this.longShot().map(owned -> owned.shot().widthCells()).orElse(0f);
+    }
+
     @Override
     public boolean ready() {
         return this.charge().filter(AbilityCharge::isReady).isPresent() && !this.spells.aiming();

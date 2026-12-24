@@ -12,8 +12,8 @@ public enum BulletRound {
     SILVER_ROUND(3.6),
     /** Snap Shot: two cyan arrowheads. */
     SNAP_SHOT(3),
-    /** Long Shot: a long pale blue spear that leaves rings in the air. */
-    LONG_SHOT(9);
+    /** Long Shot: a long pale blue spear at the tip of its shock wake. */
+    LONG_SHOT(5.4);
 
     private final double streakTicks;
 

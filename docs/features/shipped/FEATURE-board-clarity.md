@@ -25,7 +25,7 @@ Each family shipped by the `jtd-visual-polish` skill or a skill built on it.
 | The board: the floor, its motif and haze, the path marks, a boss's light, dark things on dark ground | Shipped 2026-12-20 |
 | The signs on enemies, and fallout ground | Shipped 2026-12-20 |
 | What enemies do: the grounds they leave, their casts, shields and arrivals, the wind behind one shoved, sprinting or hastened | Shipped 2026-12-20 |
-| The Sniper's shots, hits and muzzle fire | Shipped 2026-12-20 |
+| The Sniper's shots, hits and muzzle fire | Shipped 2026-12-20; the Long Shot's rings and ground redrawn as a shock wake 2026-12-24 |
 | Each boss's light and the moments of its fight, cut from its own matter: entrance, turn, shield break, fall | Shipped 2026-12-20 |
 | The Beacon's light on the enemies in it, its Spotlight's beams and the spot it holds an enemy in, its Watchman's band | Shipped 2026-12-21 |
 | The Scorcher's shots: Possession's leap, the Shatter's shards (the Aerie's too), the steam off a nozzle, a calmer glow at it | Shipped 2026-12-21 |

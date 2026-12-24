@@ -6,17 +6,14 @@ import td.ui.paint.FlatShapes;
 import td.ui.render.BulletDraw;
 import td.ui.render.BulletRound;
 import td.ui.render.LaserDraw;
-import td.ui.render.ShotLaneDraw;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
-import java.awt.geom.RoundRectangle2D;
 import java.util.function.DoubleUnaryOperator;
 
 /**
@@ -46,22 +43,6 @@ final class SniperShotArt {
     private static final double TORN_WIDE = 3;
     private static final double TORN_IN = 0.35;
 
-    /** A Long Shot's rings: how far apart, how far they keep from the body it strikes, their radius at first and what it gains, how thick, all in cells; how flat. */
-    private static final double RING_GAP = 1.4;
-    private static final double RING_CLEAR = 0.9;
-    private static final double RING_AT_FIRST = 0.12;
-    private static final double RING_OPENS = 0.26;
-    private static final double RING_THICK = 0.085;
-    private static final double RING_SQUASH = 0.36;
-
-    /** The ground a Long Shot struck along: its rim and its field, and how strong, how thick the rim is, in cells, and which share of its time it is open by and closes from. */
-    private static final Color LANE = new Color(0x7288f0);
-    private static final Color LANE_FIELD = new Color(0x141a3c);
-    private static final double LANE_STRENGTH = 0.6;
-    private static final double LANE_RIM = 0.03;
-    private static final double LANE_OPEN = 0.3;
-    private static final double LANE_CLOSES = 0.5;
-
     private static final double LASER_CELLS = 0.010;
     private static final double LASER_ALPHA = 0.75;
     private static final double LASER_SHIMMER_HZ = 7;
@@ -82,7 +63,7 @@ final class SniperShotArt {
         HOLLOW_POINT(new Color(0xff8a3a), new Color(0xffd9a0), 0.055, 0.3),
         SILVER_ROUND(new Color(0xc8d0dc), Color.WHITE, 0.036, 0.42),
         SNAP_SHOT(new Color(0x4fdcf5), new Color(0xe8fcff), 0.045, 0.3),
-        LONG_SHOT(new Color(0xb9c8ff), Color.WHITE, 0.1, 0.7);
+        LONG_SHOT(new Color(0xb9c8ff), Color.WHITE, 0.07, 0.7);
 
         private final Color color;
         private final Color light;
@@ -133,14 +114,10 @@ final class SniperShotArt {
             boolean crit = bullet.critical() && look == Look.PLAIN;
             switch (look) {
                 case PLAIN -> pen.fill(way.streak(life, crit ? look.wide * CRIT_WIDE : look.wide), crit ? CRIT : look.color, 1);
-                case SILVER_ROUND, SNAP_SHOT, FOURTH_SHOT ->
+                case SILVER_ROUND, SNAP_SHOT, FOURTH_SHOT, LONG_SHOT ->
                         pen.fill(way.streak(life, look.wide), look.color, 1);
                 case HOLLOW_POINT -> {
                     pen.fill(way.torn(life, look.wide * TORN_WIDE), shadeOf(look), 1);
-                    pen.fill(way.streak(life, look.wide), look.color, 1);
-                }
-                case LONG_SHOT -> {
-                    rings(pen, way, look, life);
                     pen.fill(way.streak(life, look.wide), look.color, 1);
                 }
             }
@@ -187,27 +164,6 @@ final class SniperShotArt {
             on[i] = new double[] {corners[i][0], corners[i][1] * s};
         }
         return FlatShapes.polygon(on);
-    }
-
-    /** The rings of air a Long Shot leaves across its way, each widening and thinning from when it passed. */
-    private static void rings(BlastPen pen, Way way, Look look, double life) {
-        for (double far = RING_GAP * 0.7; far < Math.min(way.head * way.length, way.length - RING_CLEAR); far += RING_GAP) {
-            double s = far / way.length;
-            double gone = way.age(s) / life;
-            if (gone >= 1) {
-                continue;
-            }
-            double r = RING_AT_FIRST + RING_OPENS * Easing.out(gone);
-            double thick = RING_THICK * Math.pow(1 - gone, 0.8);
-            double[] at = way.at(s);
-            double[] ahead = way.heading(s);
-            Path2D.Double ring = new Path2D.Double(Path2D.WIND_EVEN_ODD);
-            double in = r - thick;
-            ring.append(new Ellipse2D.Double(-r * RING_SQUASH, -r, r * RING_SQUASH * 2, r * 2), false);
-            ring.append(new Ellipse2D.Double(-in * RING_SQUASH, -in, in * RING_SQUASH * 2, in * 2), false);
-            AffineTransform place = new AffineTransform(ahead[0], ahead[1], -ahead[1], ahead[0], at[0], at[1]);
-            pen.fill(place.createTransformedShape(ring), look.color, 1);
-        }
     }
 
     /** The way a bullet takes, in cells round where it was fired from; a share of it runs 0 to 1. */
@@ -322,29 +278,6 @@ final class SniperShotArt {
             double[] ahead = this.heading(s);
             p.lineTo(at[0] - ahead[1] * off, at[1] + ahead[0] * off);
         }
-    }
-
-    /**
-     * The ground a shot struck along: a dark field at its true width under a rim, which opens along the line as the shot
-     * flew and closes on it from both sides.
-     */
-    static void lane(Graphics2D g2, ShotLaneDraw lane) {
-        double half = lane.wide() * (1 - Easing.inOut(LANE_CLOSES, 1, lane.progress()));
-        double along = Math.atan2(lane.toY() - lane.fromY(), lane.toX() - lane.fromX());
-        double length = Math.hypot(lane.toX() - lane.fromX(), lane.toY() - lane.fromY()) * Easing.out(lane.progress() / LANE_OPEN);
-        if (half <= 0 || length <= 0) {
-            return;
-        }
-        BlastPen.round(g2, lane.fromX(), lane.fromY(), 1, pen -> {
-            double rim = Math.max(1 / pen.g().getTransform().getScaleX(), LANE_RIM * lane.cellPixels());
-            pen.g().rotate(along);
-            double in = Math.max(0, half - rim / 2);
-            Shape field = new RoundRectangle2D.Double(0, -in, length + in, 2 * in, 2 * in, 2 * in);
-            pen.fill(field, LANE_FIELD, LANE_STRENGTH);
-            pen.g().setColor(LANE);
-            pen.g().setStroke(new BasicStroke((float) rim));
-            pen.g().draw(field);
-        });
     }
 
     private static BasicStroke round(double width) {

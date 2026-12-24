@@ -230,9 +230,9 @@ public final class SniperTower implements TowerKind {
         return this.flights.recentShots();
     }
 
-    /** The lines a shot struck along in the last moments, for drawing. */
-    public List<StruckLine> recentLines() {
-        return this.flights.recentLines();
+    /** How near its line a Long Shot strikes, in cells; 0 while it owns none. */
+    public float longShotReachCells() {
+        return this.caster.reachCells();
     }
 
     /** The enemies executed in the last moments, for drawing, the newest last. */

@@ -420,9 +420,10 @@ neither (`CasterBoltArt`): a few long strides hooked back in the disruption colo
 thickens toward the tower and runs into it. A dodge is two crisp lines slipping
 round the body, never over it.
 A Sniper's round is told by its head and by the edge of its streak: a needle, a broad slug, a torn one, a star, two
-arrowheads, a spear with rings. Each place of a streak thins from when the bullet passed it, so the streak closes from the
-muzzle on and never fades. What a round throws out of the body it strikes flies on the way the round flew. The
-ground a Long Shot struck along is ground: a dark field under a rim at its true width, which opens the way the shot flew. An
+arrowheads, a spear in its shock wake. Each place of a streak thins from when the bullet passed it, so the streak closes from the
+muzzle on and never fades. What a round throws out of the body it strikes flies on the way the round flew. A
+Long Shot's wake says whom it strikes: a cone from its tip to its true width, which stands along the way, claps white on
+the tick it hurts everyone in it and thins without closing in; one that misses does not clap. An
 enemy in a Beacon's light stands in a pool of lamplight that leans toward that Beacon; a Spotlight's beam is a flat
 see-through cone shaped as its lamp, and the enemy it holds stands in a soft spot of the pick's colour.
 A Mortar's shell and an Aerie's missile trail one tail each, a `TrailShape` along the way they came that closes to a
