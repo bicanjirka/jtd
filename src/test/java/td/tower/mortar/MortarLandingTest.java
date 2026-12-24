@@ -50,12 +50,13 @@ class MortarLandingTest {
     private static final UpgradeNode FIRE_FOR_EFFECT = UpgradeNode.of("test.fire_for_effect", "Fire for Effect", 1)
             .inTier(1);
     private static final UpgradeNode AFTERSHOCK = UpgradeNode.of("test.aftershock", "Aftershock", 1).inTier(1);
+    private static final UpgradeNode HEAVY_SHOCK = UpgradeNode.of("test.heavy_shock", "Heavy Shock", 1).inTier(1);
     private static final UpgradeNode DEEP_CRACK = UpgradeNode.of("test.deep_crack", "Deep Crack", 1).inTier(1);
     private static final UpgradeNode DOUBLE_CRACK = UpgradeNode.of("test.double_crack", "Double Crack", 1).inTier(1);
     private static final UpgradeNode BARRAGE = UpgradeNode.of("test.barrage", "Barrage", 1).inTier(1);
     private static final int CALLED_SHELLS = 2;
     private static final float AFTERSHOCK_SHARE = 0.4f;
-    private static final int AFTERSHOCK_TICKS = 18;
+    private static final int AFTERSHOCK_TICKS = AftershockMechanic.DELAY_TICKS;
     private static final int DEEP_CRACK_STACKS = 3;
     private static final int CRACK_TIMES = 2;
     private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open(), UpgradeTier.gated(60));
@@ -63,7 +64,8 @@ class MortarLandingTest {
             entry(FLARE.id(), FlareMechanic::new),
             entry(NAPALM.id(), () -> new PayloadMechanic(ShellKind.NAPALM)),
             entry(FIRE_FOR_EFFECT.id(), () -> new FireForEffectMechanic(CALLED_SHELLS)),
-            entry(AFTERSHOCK.id(), () -> new AftershockMechanic(AFTERSHOCK_SHARE, AFTERSHOCK_TICKS)),
+            entry(AFTERSHOCK.id(), () -> AftershockMechanic.ofLightShells(AFTERSHOCK_SHARE)),
+            entry(HEAVY_SHOCK.id(), () -> AftershockMechanic.ofHeavies(AFTERSHOCK_SHARE)),
             entry(DEEP_CRACK.id(), () -> new DeepCrackMechanic(DEEP_CRACK_STACKS, CRACK_TIMES)),
             entry(DOUBLE_CRACK.id(), () -> new DoubleCrackMechanic(CRACK_TIMES, DEEP_CRACK_STACKS)),
             entry(BARRAGE.id(), BarrageMechanic::new));
@@ -310,6 +312,35 @@ class MortarLandingTest {
     @EnumSource(value = ShellKind.class, names = {"HEAVY", "NAPALM"})
     void aHeavyOrPayloadShellHasNoAftershock(ShellKind kind) {
         ComposedTower<MortarTower> tower = this.loaded(List.of(kind), NAPALM, AFTERSHOCK);
+        FakeEnemyMob target = this.enemyBeside(tower);
+        while (target.hits().isEmpty() && this.tick < 200) {
+            this.play(tower, 1);
+        }
+
+        this.play(tower, 2 * AFTERSHOCK_TICKS);
+
+        assertThat(target.hits()).hasSize(1);
+    }
+
+    @Test
+    void anAftershockOfHeaviesFollowsAHeavyForItsShare() {
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY), HEAVY_SHOCK);
+        FakeEnemyMob target = this.enemyBeside(tower);
+        while (target.hits().isEmpty() && this.tick < 200) {
+            this.play(tower, 1);
+        }
+
+        this.play(tower, AFTERSHOCK_TICKS);
+
+        assertThat(target.hits()).hasSize(2);
+        assertThat(target.hits().get(1).amount())
+                .isEqualTo(Math.round(target.hits().getFirst().amount() * AFTERSHOCK_SHARE));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ShellKind.class, names = {"NORMAL", "NAPALM"})
+    void anAftershockOfHeaviesFollowsNoOtherShell(ShellKind kind) {
+        ComposedTower<MortarTower> tower = this.loaded(List.of(kind), NAPALM, HEAVY_SHOCK);
         FakeEnemyMob target = this.enemyBeside(tower);
         while (target.hits().isEmpty() && this.tick < 200) {
             this.play(tower, 1);

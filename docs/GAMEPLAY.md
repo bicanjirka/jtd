@@ -590,7 +590,7 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 |----------------|----------------------------|--------------------------------|
 | Burning ground | Mortar's Napalm; a Scorcher's Scorched Earth, wherever its flame has lain and is gone from, less and less as each spot cools | Burns them |
 | Tar            | Mortar's Tar Shell         | Poisons them, leaves them Tarred (slowed 40%) and holds Wither on them while they stand in it |
-| Frost ground   | Mortar's Cryo              | Chills them and deals magic damage, three times as much to a frozen one; each pulse an unfrozen one takes counts toward its Freeze, with every other frost it takes, and the 4th freezes it |
+| Frost ground   | Mortar's Cryo              | Chills them and deals magic damage, twice as much to a frozen one, as a Yeti's cold does; each pulse an unfrozen one takes counts toward its Freeze, with every other frost it takes, and the 4th freezes it |
 | Fallout        | Mortar's Nuke              | Drains their spirit and leaves them in a Dead Zone |
 | Flare          | Mortar's Flare             | Reveals them for 3 s; it lasts until the wave is over, and a Mortar keeps only its newest three |
 | Healing ground | Magma, from Veteran; an Elite Raincloud; the Molten Core | Heals them; it lasts 4 to 6 s |

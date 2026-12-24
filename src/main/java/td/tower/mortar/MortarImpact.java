@@ -94,9 +94,10 @@ final class MortarImpact {
                 .withRider(kind == ShellKind.HEAVY ? spec.heavy() : HeavyRider.NONE);
         this.leaveGround(x, y, shell, blast, spec);
         LandingSpec landing = spec.landing();
-        if (kind.shakesTheGround() && landing.shakesAfter()) {
-            BlastMark.Tremor tremor = new BlastMark.Tremor(gameTime, gameTime + landing.aftershockTicks());
-            this.aftershocks.add(new Aftershock(at, shell, landing.aftershockShare(), tremor));
+        float shock = landing.shockOf(kind);
+        if (shock > 0f) {
+            BlastMark.Tremor tremor = new BlastMark.Tremor(gameTime, gameTime + AftershockMechanic.DELAY_TICKS);
+            this.aftershocks.add(new Aftershock(at, shell, shock, tremor));
             mark = mark.inTremor(tremor);
         }
         this.blastMarks.add(mark);

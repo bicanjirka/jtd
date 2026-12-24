@@ -10,6 +10,7 @@ import td.tower.TowerStat;
 import td.tower.TowerStats;
 import td.tower.TowerTerm;
 import td.util.TickRate;
+import td.zone.Frost;
 import td.zone.Zone;
 import td.zone.ZoneKind;
 import td.zone.ZonePulse;
@@ -51,8 +52,7 @@ public enum ShellKind {
             Set.of(EffectKind.TARRED, EffectKind.POISON, EffectKind.WITHERED), false),
     CRYO(ShellLook.CRYO, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.CRYO_SHELL), DamageType.MAGIC,
             Optional.empty(), 1f, Blast.NORMAL, 1.25f,
-            Optional.of(Ground.fixed(ZoneKind.FROST_GROUND, "frost", 1.6f, 100, 6f).withSlow(0.4f, 2f)
-                    .withFreeze(4, 1.5f).withFrozenTimes(3f)),
+            Optional.of(Ground.frost(1.6f, 100, 6f)),
             Set.of(EffectKind.CHILL, EffectKind.FREEZE), false),
     /** A Normal shell in all but the flare it leaves, which burns until the wave is over. */
     FLARE(ShellLook.FLARE, TowerStat.NORMAL_LOAD, Optional.of(TowerTerm.FLARE), DamageType.PHYSICAL,
@@ -129,11 +129,6 @@ public enum ShellKind {
     /** Whether it flashes as it lands, giving every enemy on the board Radiation: a Nuke. */
     public boolean irradiatesTheBoard() {
         return this == NUKE;
-    }
-
-    /** Whether the ground bursts again after it lands, with Aftershock: a light shell, a Normal or a Flare. */
-    public boolean shakesTheGround() {
-        return this.isLight();
     }
 
     /** Whether, landing, it calls shells onto the mark it leaves with Fire for Effect. */
@@ -296,6 +291,12 @@ public enum ShellKind {
             return new Ground(kind, noun, radiusCells, 0f, lifetimeTicks, ZonePulse.of(DamageUnits.ofPoints(pulsePoints)));
         }
 
+        /** Frost {@code radiusCells} wide whose pulses deal {@code pulsePoints} and add up to a Freeze. */
+        static Ground frost(float radiusCells, int lifetimeTicks, float pulsePoints) {
+            return Ground.fixed(ZoneKind.FROST_GROUND, "frost", radiusCells, lifetimeTicks, 0f)
+                    .withPulse(Frost.pulse(DamageUnits.ofPoints(pulsePoints)).withFreeze(Frost.FREEZE));
+        }
+
         /** Ground over {@code blastShare} of the blast whose pulses deal {@code pulsePoints}; 0 for none. */
         static Ground ofBlast(ZoneKind kind, String noun, float blastShare, int lifetimeTicks, float pulsePoints) {
             return new Ground(kind, noun, 0f, blastShare, lifetimeTicks, ZonePulse.of(DamageUnits.ofPoints(pulsePoints)));
@@ -305,17 +306,6 @@ public enum ShellKind {
         Ground withSlow(float strength, float seconds) {
             return this.withPulse(this.pulse.withSlow(
                     new ZonePulse.Slow(strength, Math.round(seconds * TickRate.TICKS_PER_SECOND))));
-        }
-
-        /** The same ground, every {@code pulses}th of its pulses an enemy counts freezing it for {@code seconds}. */
-        Ground withFreeze(int pulses, float seconds) {
-            return this.withPulse(this.pulse.withFreeze(
-                    new ZonePulse.Freeze(pulses, Math.round(seconds * TickRate.TICKS_PER_SECOND))));
-        }
-
-        /** The same ground, its pulses {@code times} as strong on a frozen enemy. */
-        Ground withFrozenTimes(float times) {
-            return this.withPulse(this.pulse.withFrozenTimes(times));
         }
 
         private Ground withPulse(ZonePulse changed) {

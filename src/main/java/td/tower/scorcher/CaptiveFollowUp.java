@@ -7,6 +7,7 @@ import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
 import td.util.TickRate;
+import td.zone.Frost;
 import td.zone.ZonePulse;
 
 import java.util.Set;
@@ -29,8 +30,6 @@ public record CaptiveFollowUp(float hotPoolPoints, float meltPer, float meltMost
     private static final float HOT_POOL_POINTS = 80f;
     private static final float MELT_PER_POINT = 0.006f;
     private static final float MELT_MOST = 2f;
-    private static final int SNAP_EVERY = 4;
-    private static final float SNAP_FREEZE_SECONDS = 1f;
 
     private static final CaptiveFollowUp NONE = new CaptiveFollowUp(0f, 0f, 0f, ZonePulse.Freeze.none());
 
@@ -51,8 +50,7 @@ public record CaptiveFollowUp(float hotPoolPoints, float meltPer, float meltMost
 
     /** Cold Snap: every so many counted cold pulses freeze. */
     public static CaptiveFollowUp coldSnap() {
-        return new CaptiveFollowUp(0f, 0f, 0f,
-                new ZonePulse.Freeze(SNAP_EVERY, Math.round(SNAP_FREEZE_SECONDS * TickRate.TICKS_PER_SECOND)));
+        return new CaptiveFollowUp(0f, 0f, 0f, Frost.FREEZE);
     }
 
     /** Whether it Dazes an enemy whose pool holds enough. */

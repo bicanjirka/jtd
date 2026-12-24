@@ -17,6 +17,7 @@ import td.tower.TowerStats;
 import td.tower.targeting.InRangeTargetQuery;
 import td.util.ThreadConfined;
 import td.util.TickRate;
+import td.zone.Frost;
 import td.zone.ZoneEffects;
 import td.zone.ZoneKind;
 import td.zone.ZonePulse;
@@ -34,8 +35,6 @@ import java.util.function.Function;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class FlameTouch {
 
-    private static final ZonePulse.Slow COLD_CHILL = new ZonePulse.Slow(ScorcherFuel.CHILL,
-            Math.round(ScorcherFuel.CHILL_SECONDS * TickRate.TICKS_PER_SECOND));
     private static final int SECOND_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
 
     private final TowerHits hits;
@@ -98,14 +97,14 @@ final class FlameTouch {
      */
     void pulse(EnemyMob enemy, float fuel, ScorcherSpec spec, TowerStats stats) {
         Optional<IceKind> iceBefore = this.iceBefore(enemy, spec);
-        ZonePulse pulse = ZonePulse.of(Math.round(fuel)).withSlow(COLD_CHILL).withFreeze(spec.followUp().snap());
+        ZonePulse pulse = Frost.pulse(Math.round(fuel)).withFreeze(spec.followUp().snap());
         ZoneEffects.touch(ZoneKind.FROST_GROUND, pulse, this.hits.zoneOwner(), enemy);
         this.watch(enemy, iceBefore, spec, stats);
     }
 
     /** A gust of a storm on {@code enemy}: a cold pulse of {@code fuel} damage units that counts toward no Freeze. */
     void gust(EnemyMob enemy, float fuel) {
-        ZonePulse pulse = ZonePulse.of(Math.round(fuel)).withSlow(COLD_CHILL);
+        ZonePulse pulse = Frost.pulse(Math.round(fuel));
         ZoneEffects.touch(ZoneKind.FROST_GROUND, pulse, this.hits.zoneOwner(), enemy);
     }
 

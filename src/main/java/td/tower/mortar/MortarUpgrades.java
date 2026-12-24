@@ -8,7 +8,6 @@ import td.tower.upgrade.UpgradeCondition;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
-import td.util.TickRate;
 
 import java.util.List;
 
@@ -114,7 +113,8 @@ public final class MortarUpgrades {
             entry(BARRAGE.id(), BarrageMechanic::new),
             entry(CARPET_BOMBING.id(), CarpetBombingMechanic::new),
             entry(HEAVY_RACK.id(), () -> new BigBoreMechanic(2)),
-            entry(AFTERSHOCK.id(), () -> new AftershockMechanic(0.75f, Math.round(TickRate.TICKS_PER_SECOND))),
+            entry(HEAVY_RACK.id(), () -> AftershockMechanic.ofHeavies(0.3f)),
+            entry(AFTERSHOCK.id(), () -> AftershockMechanic.ofLightShells(0.75f)),
             entry(COATED_SHELLS.id(), CoatedShellsMechanic::new),
             entry(FUSION.id(), FusionMechanic::new),
             entry(RICH_MIX.id(), RichMixMechanic::new),

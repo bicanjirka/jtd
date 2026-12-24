@@ -10,6 +10,7 @@ import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
 import td.util.TickRate;
+import td.zone.Frost;
 
 import java.util.Optional;
 import java.util.Set;
@@ -30,9 +31,6 @@ public enum ScorcherFuel {
     /** A cold stream gives its pulse this often, each what the stream poured since the last. */
     public static final float PULSE_SECONDS = 0.5f;
     public static final int PULSE_TICKS = Math.round(PULSE_SECONDS * TickRate.TICKS_PER_SECOND);
-    /** The Chill each cold pulse holds on. */
-    public static final float CHILL = 0.4f;
-    public static final float CHILL_SECONDS = 2f;
 
     private final TowerTerm term;
     private final Optional<Pool> pool;
@@ -100,8 +98,9 @@ public enum ScorcherFuel {
             case YETIS_BREATH -> TermText.of("its tank holds ").plus(TowerTerm.YETIS_BREATH).plus(": it feeds no ")
                     .plus(EffectKind.BURN).plus("; every " + TermNumbers.seconds(PULSE_SECONDS)
                             + " each enemy in the stream takes, as magic damage, the ").plus(TowerTerm.FLAME)
-                    .plus(" the stream poured in that time, and ").plus(EffectKind.CHILL)
-                    .plus(" of " + TermNumbers.percent(CHILL) + " for " + TermNumbers.seconds(CHILL_SECONDS)
+                    .plus(" the stream poured in that time, " + TermNumbers.number(Frost.FROZEN_TIMES)
+                            + " times as much under ").plus(EffectKind.FREEZE).plus(", and ").plus(EffectKind.CHILL)
+                    .plus(" of " + TermNumbers.percent(Frost.CHILL) + " for " + TermNumbers.seconds(Frost.CHILL_SECONDS)
                             + ": a pulse of frost. Feeding no fire, its stream gives no hidden enemy away");
         };
     }
