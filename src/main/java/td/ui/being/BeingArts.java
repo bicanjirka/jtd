@@ -26,8 +26,10 @@ final class BeingArts {
             return known;
         }
         BeingArt art = new BeingArt(name, this.nextNumber++);
-        // Never put over the entry of an art already gone: the map would keep that one's name as its key, which nobody holds.
-        this.arts.remove(name);
+        if (named != null) {
+            // Never put over the entry of an art already gone: the map would keep that one's name as its key, which nobody holds.
+            this.arts.remove(name);
+        }
         this.arts.put(name, new WeakReference<>(art));
         return art;
     }
