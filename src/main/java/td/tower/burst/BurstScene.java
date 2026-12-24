@@ -27,17 +27,18 @@ public final class BurstScene {
     private final BurstEffigies effigies;
     private final Supplier<BurstSpec> spec;
 
-    BurstScene(TowerSite site, TowerStatPublisher published, EnemyRegistry enemies, BurstParts parts,
-               Supplier<BurstSpec> spec) {
+    BurstScene(TowerSite site, TowerStatPublisher published, EnemyRegistry enemies, BurstBlasts blasts,
+               BurstLightning lightning, BurstPassive passive, BurstHexes hexes, BurstClouds clouds,
+               BurstEffigies effigies, Supplier<BurstSpec> spec) {
         this.site = site;
         this.published = published;
         this.enemies = enemies;
-        this.blasts = parts.blasts();
-        this.lightning = parts.lightning();
-        this.passive = parts.passive();
-        this.hexes = parts.hexes();
-        this.clouds = parts.clouds();
-        this.effigies = parts.effigies();
+        this.blasts = blasts;
+        this.lightning = lightning;
+        this.passive = passive;
+        this.hexes = hexes;
+        this.clouds = clouds;
+        this.effigies = effigies;
         this.spec = spec;
     }
 

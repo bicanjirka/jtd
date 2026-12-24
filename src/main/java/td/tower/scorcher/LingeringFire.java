@@ -3,8 +3,10 @@ package td.tower.scorcher;
 import td.board.BoardGeometry;
 import td.enemy.EnemyRegistry;
 import td.tower.ShatterMark;
-import td.tower.TowerParts;
+import td.tower.TowerHits;
 import td.tower.TowerSite;
+import td.tower.TowerStatPublisher;
+import td.tower.TurnClock;
 import td.util.ThreadConfined;
 import td.zone.ZoneRoster;
 
@@ -28,17 +30,18 @@ public final class LingeringFire {
     private final LooseCaptives loose;
 
     /**
-     * The fire of the tower made of {@code parts}: it pours into {@code enemies}, lays its ground among {@code zones} and
+     * The fire of the tower at {@code site}: it pours into {@code enemies}, lays its ground among {@code zones} and
      * lets its captive fly across {@code board}.
      */
-    public LingeringFire(TowerParts parts, EnemyRegistry enemies, ZoneRoster zones, Supplier<BoardGeometry> board) {
-        this.site = parts.site();
-        this.ice = new ScorcherIce(this.site, parts.clock(), enemies, parts.hits());
-        this.leaps = new PossessionLeaps(parts.clock());
-        this.touch = new FlameTouch(parts.hits(), parts.published(), enemies, this.site.cellPixels(), this.ice,
+    LingeringFire(TowerSite site, TurnClock clock, TowerHits hits, TowerStatPublisher published, EnemyRegistry enemies,
+                  ZoneRoster zones, Supplier<BoardGeometry> board) {
+        this.site = site;
+        this.ice = new ScorcherIce(this.site, clock, enemies, hits);
+        this.leaps = new PossessionLeaps(clock);
+        this.touch = new FlameTouch(hits, published, enemies, this.site.cellPixels(), this.ice,
                 this.leaps);
-        this.ground = new LaidGround(zones, parts.hits().zoneOwner(), this.site);
-        this.loose = new LooseCaptives(this.site, parts.clock(), this.touch, enemies, this.ground, board);
+        this.ground = new LaidGround(zones, hits.zoneOwner(), this.site);
+        this.loose = new LooseCaptives(this.site, clock, this.touch, enemies, this.ground, board);
     }
 
     /** How its fire lands on an enemy, the stream's and every loose captive's. */

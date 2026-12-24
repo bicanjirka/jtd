@@ -10,18 +10,13 @@ import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
 import td.tower.TowerKind;
-import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
-import td.tower.TowerSite;
 import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerVisitor;
 import td.tower.spell.SpellCaster;
-import td.tower.targeting.PreferringSelector;
-import td.tower.targeting.RandomSelector;
 import td.tower.targeting.TargetSelector;
 import td.tower.upgrade.OwnedMechanics;
-import td.util.RandomSource;
 import td.util.ThreadConfined;
 
 import java.util.List;
@@ -53,12 +48,18 @@ public final class BurstTower implements TowerKind {
             .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
             .with(TowerStat.ARMOR_PENETRATION_FLAT, 0f);
 
-    private final TowerSite site;
     private final EnemyRegistry enemies;
     private final TowerStatPublisher published;
     private final OwnedMechanics<BurstMechanic> mechanics;
     private final TargetSelector randomAim;
-    private final BurstParts parts;
+    private final BurstSpecs specs;
+    private final BurstBlasts blasts;
+    private final BurstLightning lightning;
+    private final BurstPassive passive;
+    private final BurstHexes hexes;
+    private final BurstClouds clouds;
+    private final BurstEffigies effigies;
+    private final BurstCasts casts;
     private final BurstScene scene;
     private final BurstSpellCaster caster;
     private final BurstSheet sheet = new BurstSheet();
@@ -67,25 +68,24 @@ public final class BurstTower implements TowerKind {
     private volatile ForkedBy forked = new ForkedBy(List.of(), Fork.NONE);
     private BurstFight fight = BurstFight.ready();
 
-    private BurstTower(TowerParts parts, OwnedMechanics<BurstMechanic> mechanics, EnemyRegistry enemies,
-                       RandomSource random) {
+    BurstTower(OwnedMechanics<BurstMechanic> mechanics, TowerStatPublisher published, EnemyRegistry enemies,
+               TargetSelector randomAim, BurstSpecs specs, BurstBlasts blasts, BurstLightning lightning,
+               BurstPassive passive, BurstHexes hexes, BurstClouds clouds, BurstEffigies effigies, BurstCasts casts,
+               BurstScene scene, BurstSpellCaster caster) {
         this.mechanics = mechanics;
-        this.site = parts.site();
-        this.published = parts.published();
+        this.published = published;
         this.enemies = enemies;
-        this.randomAim = PreferringSelector.priority(new RandomSelector(random));
-        this.parts = BurstParts.of(parts, enemies, () -> this.spec(this.mechanics.all()));
-        this.scene = new BurstScene(this.site, this.published, enemies, this.parts, () -> this.spec(this.mechanics.all()));
-        this.caster = new BurstSpellCaster(mechanics, () -> this.spec(this.mechanics.all()), enemies,
-                parts.abilityBars(), this.parts);
-    }
-
-    /**
-     * Its behaviour from {@code parts}, holding {@code mechanics}: it blasts {@code enemies} and rolls on {@code random}.
-     */
-    public static BurstTower of(TowerParts parts, OwnedMechanics<BurstMechanic> mechanics, EnemyRegistry enemies,
-                                RandomSource random) {
-        return new BurstTower(parts, mechanics, enemies, random);
+        this.randomAim = randomAim;
+        this.specs = specs;
+        this.blasts = blasts;
+        this.lightning = lightning;
+        this.passive = passive;
+        this.hexes = hexes;
+        this.clouds = clouds;
+        this.effigies = effigies;
+        this.casts = casts;
+        this.scene = scene;
+        this.caster = caster;
     }
 
     @Override
@@ -123,27 +123,18 @@ public final class BurstTower implements TowerKind {
         return this.caster.now();
     }
 
-    /** What its fork, Arc and hexes are like, as the mechanics in {@code owned} make them. */
-    private BurstSpec spec(List<BurstMechanic> owned) {
-        BurstSpec spec = BurstSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
-        for (BurstMechanic mechanic : owned) {
-            spec = mechanic.refineSpec(spec);
-        }
-        return spec;
-    }
-
     @Override
     public void settle(int gameTime) {
-        BurstSpec spec = this.spec(this.mechanics.all());
-        this.parts.blasts().forgetOld();
-        this.parts.lightning().forgetOldBolts();
-        this.parts.casts().forgetOld();
-        this.parts.passive().settle(spec);
-        this.parts.hexes().keep(spec.hexes());
-        this.parts.hexes().forkClouds(spec.hexes());
+        BurstSpec spec = this.specs.now();
+        this.blasts.forgetOld();
+        this.lightning.forgetOldBolts();
+        this.casts.forgetOld();
+        this.passive.settle(spec);
+        this.hexes.keep(spec.hexes());
+        this.hexes.forkClouds(spec.hexes());
         this.landArrived(spec);
-        this.parts.clouds().drift(spec);
-        this.parts.effigies().pass();
+        this.clouds.drift(spec);
+        this.effigies.pass();
     }
 
     @Override
@@ -152,13 +143,13 @@ public final class BurstTower implements TowerKind {
         boolean ready = this.fight.clock.isReady();
         boolean casting = BurstCasts.anyReady(owned);
         if (ready || casting) {
-            BurstSpec spec = this.spec(owned);
+            BurstSpec spec = this.specs.of(owned);
             List<EnemyMob> inReach = spec.reach().matching(this.enemies);
             if (!inReach.isEmpty()) {
-                this.parts.casts().castReady(owned, spec, inReach);
+                this.casts.castReady(owned, spec, inReach);
                 if (ready) {
                     this.randomAim.selectFrom(inReach).ifPresent(target -> {
-                        this.parts.blasts().throwAt(target);
+                        this.blasts.throwAt(target);
                         this.fight.clock.spend();
                     });
                 }
@@ -176,21 +167,21 @@ public final class BurstTower implements TowerKind {
     @Override
     public void endFight() {
         this.fight = BurstFight.ready();
-        this.parts.blasts().endFight();
-        this.parts.lightning().endFight();
-        this.parts.passive().endFight();
-        this.parts.hexes().endFight();
-        this.parts.clouds().endFight();
-        this.parts.effigies().endFight();
-        this.parts.casts().endFight(this.spec(this.mechanics.all()).barsStartFull());
+        this.blasts.endFight();
+        this.lightning.endFight();
+        this.passive.endFight();
+        this.hexes.endFight();
+        this.clouds.endFight();
+        this.effigies.endFight();
+        this.casts.endFight(this.specs.now().barsStartFull());
     }
 
     /** Lands every stone, jump, curse and soul or spark whose flight ends now. */
     private void landArrived(BurstSpec spec) {
-        this.parts.blasts().landArrived(spec);
-        this.parts.lightning().landArrived(spec);
-        this.parts.hexes().landArrived(spec.hexes());
-        this.parts.passive().landArrived(spec);
+        this.blasts.landArrived(spec);
+        this.lightning.landArrived(spec);
+        this.hexes.landArrived(spec.hexes());
+        this.passive.landArrived(spec);
     }
 
     /** What the fork has made it: the Stormcaller on Static, the Hexer on Soulbrand. */
@@ -200,7 +191,7 @@ public final class BurstTower implements TowerKind {
         if (last.mechanics() == owned) {
             return last.fork();
         }
-        Fork fork = switch (this.spec(owned).passive()) {
+        Fork fork = switch (this.specs.of(owned).passive()) {
             case NONE -> Fork.NONE;
             case STATIC -> Fork.STORMCALLER;
             case SOULBRAND -> Fork.HEXER;
@@ -229,7 +220,7 @@ public final class BurstTower implements TowerKind {
 
     /** Whether every hex it casts also Silences. */
     public boolean chokes() {
-        return this.spec(this.mechanics.all()).hexes().choking();
+        return this.specs.now().hexes().choking();
     }
 
     /** Whether it owns an ability that is {@code ability}: a hex, a Shockwave, a Thunderstrike. */
@@ -244,12 +235,12 @@ public final class BurstTower implements TowerKind {
 
     /** The ticks since its last cast, if it was no more than {@code window} ticks before {@code gameTime}. */
     public OptionalInt ticksSinceCast(int gameTime, int window) {
-        return this.parts.casts().ticksSinceCast(gameTime, window);
+        return this.casts.ticksSinceCast(gameTime, window);
     }
 
     /** The ability it cast last, its own or the player's, while the cast is kept. */
     public Optional<Term> lastCast() {
-        return this.parts.casts().lastCast();
+        return this.casts.lastCast();
     }
 
     @Override

@@ -6,6 +6,7 @@ import td.tower.aerie.AerieUpgrades;
 import td.tower.beacon.BeaconFactory;
 import td.tower.beacon.BeaconTower;
 import td.tower.beacon.BeaconUpgrades;
+import td.tower.burst.BurstFactory;
 import td.tower.burst.BurstTower;
 import td.tower.burst.BurstUpgrades;
 import td.tower.mortar.MortarFactory;
@@ -14,7 +15,7 @@ import td.tower.mortar.MortarUpgrades;
 import td.tower.obelisk.ObeliskFactory;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.obelisk.ObeliskUpgrades;
-import td.tower.scorcher.LingeringFire;
+import td.tower.scorcher.ScorcherFactory;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.ScorcherUpgrades;
 import td.tower.sniper.SniperFactory;
@@ -74,7 +75,7 @@ public class TowerFactory {
 
     public static ComposedTower<BurstTower> burst(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.BURST, BurstUpgrades.TREE, BurstTower.BASE,
-                parts -> BurstTower.of(parts, new OwnedMechanics<>(BurstUpgrades.MECHANICS), c.enemies(),
+                parts -> BurstFactory.of(parts, new OwnedMechanics<>(BurstUpgrades.MECHANICS), c.enemies(),
                         c.random())), c, x, y, paid);
     }
 
@@ -87,8 +88,8 @@ public class TowerFactory {
 
     public static ComposedTower<ScorcherTower> scorcher(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.SCORCHER, ScorcherUpgrades.TREE, ScorcherTower.BASE,
-                parts -> ScorcherTower.of(parts, new OwnedMechanics<>(ScorcherUpgrades.MECHANICS),
-                        c.enemies(), new LingeringFire(parts, c.enemies(), c.zones(), c::getBoard))), c, x, y, paid);
+                parts -> ScorcherFactory.of(parts, new OwnedMechanics<>(ScorcherUpgrades.MECHANICS),
+                        c.enemies(), c.zones(), c::getBoard)), c, x, y, paid);
     }
 
     /** The buildable towers, each with its placement key and name; its price is its tower class's. */

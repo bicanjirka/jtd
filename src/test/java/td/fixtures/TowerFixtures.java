@@ -17,6 +17,7 @@ import td.tower.aerie.AerieTower;
 import td.tower.beacon.BeaconFactory;
 import td.tower.beacon.BeaconMechanic;
 import td.tower.beacon.BeaconTower;
+import td.tower.burst.BurstFactory;
 import td.tower.burst.BurstMechanic;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarFactory;
@@ -25,7 +26,7 @@ import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskFactory;
 import td.tower.obelisk.ObeliskMechanic;
 import td.tower.obelisk.ObeliskTower;
-import td.tower.scorcher.LingeringFire;
+import td.tower.scorcher.ScorcherFactory;
 import td.tower.scorcher.ScorcherMechanic;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperFactory;
@@ -132,7 +133,7 @@ public final class TowerFixtures {
     public static ComposedTower<BurstTower> burstOwning(GameWorld world, int x, int y, UpgradeTree tree,
                                                         MechanicCatalogue<BurstMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BURST, tree, BurstTower.BASE,
-                parts -> BurstTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(),
+                parts -> BurstFactory.of(parts, new OwnedMechanics<>(mechanics), world.enemies(),
                         world.random())));
     }
 
@@ -162,8 +163,8 @@ public final class TowerFixtures {
     public static ComposedTower<ScorcherTower> scorcherOwning(GameWorld world, int x, int y, UpgradeTree tree,
                                                               MechanicCatalogue<ScorcherMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SCORCHER, tree,
-                ScorcherTower.BASE, parts -> ScorcherTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(),
-                new LingeringFire(parts, world.enemies(), world.zones(), world::getBoard))));
+                ScorcherTower.BASE, parts -> ScorcherFactory.of(parts, new OwnedMechanics<>(mechanics), world.enemies(),
+                world.zones(), world::getBoard)));
     }
 
     /**

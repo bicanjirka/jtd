@@ -31,18 +31,22 @@ final class BurstSpellCaster {
     private final Supplier<BurstSpec> spec;
     private final EnemyRegistry enemies;
     private final AbilityBars bars;
-    private final BurstParts parts;
+    private final BurstClouds clouds;
+    private final BurstEffigies effigies;
+    private final BurstCasts casts;
     private final Function<List<BurstMechanic>, Optional<SpellCaster>> make = this::casterOf;
     // Asked for every tick: made again only once the mechanics change.
     private final KeptAnswer<List<BurstMechanic>, Optional<SpellCaster>> made = KeptAnswer.byIdentity();
 
     BurstSpellCaster(OwnedMechanics<BurstMechanic> mechanics, Supplier<BurstSpec> spec, EnemyRegistry enemies,
-                     AbilityBars bars, BurstParts parts) {
+                     AbilityBars bars, BurstClouds clouds, BurstEffigies effigies, BurstCasts casts) {
         this.mechanics = mechanics;
         this.spec = spec;
         this.enemies = enemies;
         this.bars = bars;
-        this.parts = parts;
+        this.clouds = clouds;
+        this.effigies = effigies;
+        this.casts = casts;
     }
 
     /**
@@ -81,7 +85,7 @@ final class BurstSpellCaster {
 
         @Override
         public AimPreview preview(SpellAim aim) {
-            float cell = BurstSpellCaster.this.parts.clouds().cellPixels();
+            float cell = BurstSpellCaster.this.clouds.cellPixels();
             return switch (this.spell) {
                 case BurstSpell.Cloud cloud -> {
                     float reach = cloud.radiusCells() * cell;
@@ -102,15 +106,14 @@ final class BurstSpellCaster {
             }
             BurstSpec spec = BurstSpellCaster.this.spec.get();
             boolean marks = spec.spellsMark() && SpellMarkMechanic.isSpell(this.charge.ability());
-            BurstParts parts = BurstSpellCaster.this.parts;
             Optional<Vec2> shown = switch (this.spell) {
-                case BurstSpell.Cloud cloud -> parts.clouds().formAt(aim.at(), cloudTakes(aim), cloud, marks);
-                case BurstSpell.Effigy effigy -> aim.enemy().flatMap(enemy -> parts.effigies().bind(enemy, effigy, marks)
+                case BurstSpell.Cloud cloud -> BurstSpellCaster.this.clouds.formAt(aim.at(), cloudTakes(aim), cloud, marks);
+                case BurstSpell.Effigy effigy -> aim.enemy().flatMap(enemy -> BurstSpellCaster.this.effigies.bind(enemy, effigy, marks)
                         ? Optional.of(enemy.position()) : Optional.empty());
             };
             shown.ifPresent(at -> {
                 BurstSpellCaster.this.bars.payForPlayerCast(this.charge, at);
-                parts.casts().notePlayerCast(this.charge.ability().term());
+                BurstSpellCaster.this.casts.notePlayerCast(this.charge.ability().term());
             });
             return shown.isPresent();
         }
@@ -121,10 +124,9 @@ final class BurstSpellCaster {
                 return Optional.empty();
             }
             List<EnemyMob> inReach = BurstSpellCaster.this.spec.get().reach().matching(BurstSpellCaster.this.enemies);
-            BurstParts parts = BurstSpellCaster.this.parts;
             return switch (this.spell) {
-                case BurstSpell.Cloud cloud -> parts.clouds().thickest(inReach, cloud.radiusCells()).map(SpellAim::on);
-                case BurstSpell.Effigy effigy -> parts.effigies().pick(inReach, effigy.radiusCells()).map(SpellAim::on);
+                case BurstSpell.Cloud cloud -> BurstSpellCaster.this.clouds.thickest(inReach, cloud.radiusCells()).map(SpellAim::on);
+                case BurstSpell.Effigy effigy -> BurstSpellCaster.this.effigies.pick(inReach, effigy.radiusCells()).map(SpellAim::on);
             };
         }
 
@@ -132,7 +134,7 @@ final class BurstSpellCaster {
         @Override
         public boolean ready() {
             boolean atWork = switch (this.spell) {
-                case BurstSpell.Cloud _ -> BurstSpellCaster.this.parts.clouds().standing();
+                case BurstSpell.Cloud _ -> BurstSpellCaster.this.clouds.standing();
                 case BurstSpell.Effigy _ -> false;
             };
             return this.charge.isReady() && !atWork;
@@ -146,6 +148,6 @@ final class BurstSpellCaster {
 
     /** The enemy a cloud cast at {@code aim} takes: the one aimed at, else the visible one nearest within its snap. */
     private Optional<EnemyMob> cloudTakes(SpellAim aim) {
-        return aim.enemy().or(() -> this.parts.clouds().takenAt(aim.at(), StormCloudMechanic.SNAP_CELLS));
+        return aim.enemy().or(() -> this.clouds.takenAt(aim.at(), StormCloudMechanic.SNAP_CELLS));
     }
 }

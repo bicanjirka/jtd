@@ -11,7 +11,6 @@ import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
 import td.tower.TowerKind;
-import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
@@ -55,7 +54,7 @@ public final class ScorcherTower implements TowerKind {
 
     private static final float CONE_DEGREES = 60f;
     /** The tank is the tower's; its flow and refill are the starting fuel's, which a captive's node changes. */
-    private static final float TANK = 60f;
+    static final float TANK = 60f;
     private static final float FLOW_PER_SECOND = 40f;
     private static final float REFILL_PER_SECOND = 40f;
     private static final double MAX_TURN_RADIANS_PER_TICK = 2.0 / TickRate.TICKS_PER_SECOND;
@@ -69,6 +68,7 @@ public final class ScorcherTower implements TowerKind {
     private final ShotArming arming;
     private final LingeringFire lingering;
     private final ScorcherSpellCaster caster;
+    private final ScorcherSpecCache specs;
     private final EnemyRegistry enemies;
     private final TurretAim turretAim;
     private final OwnedMechanics<ScorcherMechanic> mechanics;
@@ -77,10 +77,6 @@ public final class ScorcherTower implements TowerKind {
     /** The most its tank can hold with every upgrade. */
     private final float mostTank;
     private ScorcherFight fight = ScorcherFight.ready();
-    /** The spec its nodes made last, with the mechanics and the range it was made from. */
-    private ScorcherSpec built;
-    private List<ScorcherMechanic> builtFrom = List.of();
-    private float builtOn = Float.NaN;
     /** What its nodes make it this turn, read once as the turn starts. */
     private ScorcherSpec turn;
     /** Whether it owns a captive that breaks loose, read with {@link #turn}. */
@@ -89,27 +85,22 @@ public final class ScorcherTower implements TowerKind {
     private TowerStats streamStats;
     private OptionalInt streamEndedAt = OptionalInt.empty();
 
-    ScorcherTower(TowerParts parts, LingeringFire lingering, EnemyRegistry enemies, float mostTank,
+    ScorcherTower(TowerSite site, TowerStatPublisher published, ShotArming arming, LingeringFire lingering,
+                  ScorcherSpellCaster caster, ScorcherSpecCache specs, EnemyRegistry enemies, float mostTank,
                   OwnedMechanics<ScorcherMechanic> mechanics) {
         this.mechanics = mechanics;
-        this.site = parts.site();
-        this.published = parts.published();
-        this.arming = parts.arming();
+        this.site = site;
+        this.published = published;
+        this.arming = arming;
         this.lingering = lingering;
         this.enemies = enemies;
         this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.site.restHeading());
-        this.caster = new ScorcherSpellCaster(mechanics, () -> this.spec(this.mechanics.all()), this.published,
-                parts.abilityBars(), this.site, lingering.captives());
+        this.caster = caster;
+        this.specs = specs;
         this.nearest = PreferringSelector.priority(new NearestSelector(this.site.centerX(), this.site.centerY()));
         this.streamStats = this.published.stats();
         this.mostTank = mostTank;
-        this.turn = this.spec(mechanics.all());
-    }
-
-    /** Its behaviour from {@code parts}, holding {@code mechanics}: it pours into {@code enemies}, its fire lingering. */
-    public static ScorcherTower of(TowerParts parts, OwnedMechanics<ScorcherMechanic> mechanics,
-                                   EnemyRegistry enemies, LingeringFire lingering) {
-        return new ScorcherTower(parts, lingering, enemies, TANK + parts.mostUpgrades(TowerStat.TANK), mechanics);
+        this.turn = specs.now();
     }
 
     @Override
@@ -170,33 +161,14 @@ public final class ScorcherTower implements TowerKind {
 
     /** What its captive's follow-up adds to its stream, or none. */
     public CaptiveFollowUp followUp() {
-        return this.spec(this.mechanics.all()).followUp();
-    }
-
-    /**
-     * Whom it aims at and what it pours, as the mechanics in {@code owned} make it: built again only once they or its
-     * range change, since a spec is only its nodes' data on its range.
-     */
-    private ScorcherSpec spec(List<ScorcherMechanic> owned) {
-        float range = this.published.stats().rangeReal();
-        if (owned == this.builtFrom && range == this.builtOn) {
-            return this.built;
-        }
-        ScorcherSpec spec = ScorcherSpec.from(this.site.viewpoint(range));
-        for (ScorcherMechanic mechanic : owned) {
-            spec = mechanic.refineSpec(spec);
-        }
-        this.builtFrom = owned;
-        this.builtOn = range;
-        this.built = spec;
-        return spec;
+        return this.specs.now().followUp();
     }
 
     /** Its stream lands as it pours; what its fire left and its loose captives go on, frozen or not. */
     @Override
     public void settle(int gameTime) {
         List<ScorcherMechanic> owned = this.mechanics.all();
-        this.turn = this.spec(owned);
+        this.turn = this.specs.of(owned);
         boolean breaksLoose = false;
         for (ScorcherMechanic mechanic : owned) {
             mechanic.serve(this.turn.fuel());
@@ -396,7 +368,7 @@ public final class ScorcherTower implements TowerKind {
             perSecond = this.refillPerSecond(stats);
         }
         return TankLevel.of(this.fight.tank.held(capacity), capacity, Math.max(capacity, this.mostTank), perSecond)
-                .withFuel(this.spec(this.mechanics.all()).fuel().term());
+                .withFuel(this.specs.now().fuel().term());
     }
 
     private float refillPerSecond(TowerStats stats) {
@@ -421,7 +393,7 @@ public final class ScorcherTower implements TowerKind {
 
     /** What its stream looks like now, as its nodes shape it. */
     public StreamLook streamLook() {
-        ScorcherSpec spec = this.spec(this.mechanics.all());
+        ScorcherSpec spec = this.specs.now();
         return new StreamLook(spec.fuel(), spec.core(), spec.middle());
     }
 
