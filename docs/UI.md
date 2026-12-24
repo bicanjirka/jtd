@@ -453,6 +453,11 @@ round a tower it lifts, crimson and downward on an enemy it breaks, closing on i
 passes behind the body and the near half before it. The cast sends three at once; then one follows another, faint and
 slow, over a ring at the foot whose marks go out one by one with the time left. Over an enemy no ray stands up from a
 disc: that is a crown.
+Ground a flame has left is crust: dark, uneven plates over a glow that shows only in the cracks between them, some of
+which are closed so that no plate looks like the next. Each cools on its own from when the flame left it, the cracks
+narrowing and dimming, so the ground tells where the flame came from; it glows for exactly as long as it burns, then
+lies black a moment. A few small flames stand on the hottest of it, never at a tower. Nothing of it shows under the
+flame. A loose dragon's way has straight sides, a breath's ends in whole plates.
 The Breach is an opening, never a blast: the floor shatters at once over all of the true radius, like a shell under a
 weight, whoever stands on it: cracks from the middle out, broken across at uneven depths, full of the rift's light, with
 tongues of it rising out of them. The shards drop from the middle out into a pit whose far wall is lit from below, and the

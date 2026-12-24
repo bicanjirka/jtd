@@ -22,12 +22,12 @@ import td.spell.AutoCaster;
 import td.stat.TowerFreeze;
 import td.tower.scorcher.Aftermath;
 import td.tower.scorcher.AftermathMechanic;
-import td.tower.scorcher.BurningLine;
 import td.tower.scorcher.CaptiveFollowUp;
 import td.tower.scorcher.CoreMechanic;
 import td.tower.scorcher.FollowUpMechanic;
 import td.tower.scorcher.FuelMechanic;
 import td.tower.scorcher.PreyHold;
+import td.tower.scorcher.ScorchedGround;
 import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherMechanic;
 import td.tower.scorcher.ScorcherTower;
@@ -72,7 +72,7 @@ class ScorcherCaptiveTest {
     private static final float PASS_REACH_CELLS = 2f;
     private static final float PASS_REACH = PASS_REACH_CELLS * BoardFixtures.SCALE;
     /** Ground that outlasts every breath of a test. */
-    private static final BurningLine LASTING_LINE = new BurningLine(DamageUnits.ofPoints(1f), 100_000, 0.5f, 1f);
+    private static final ScorchedGround LASTING = new ScorchedGround(DamageUnits.ofPoints(1f), 100_000);
     private static final float SHATTER_REACH_CELLS = 1f;
     private static final float FUEL_PER_UNIT = 100f;
     private static final int SECOND = Math.round(TickRate.TICKS_PER_SECOND);
@@ -89,10 +89,10 @@ class ScorcherCaptiveTest {
             entry(YETI.id(), () -> new FuelMechanic(ScorcherFuel.YETIS_BREATH, PreyHold.none())),
             entry(SNAP.id(), () -> new FollowUpMechanic(new CaptiveFollowUp(0f, 0f, 0f, EVERY_PULSE),
                     EffectKind.CHILL)),
-            entry(PASS_ON.id(), () -> new AftermathMechanic(new Aftermath(PASS_REACH_CELLS, BurningLine.none(), 0f),
+            entry(PASS_ON.id(), () -> new AftermathMechanic(new Aftermath(PASS_REACH_CELLS, ScorchedGround.none(), 0f),
                     EffectKind.SOULFIRE)),
-            entry(BURN_ON.id(), () -> new AftermathMechanic(new Aftermath(0f, LASTING_LINE, 0f), EffectKind.BURN)),
-            entry(BURST.id(), () -> new AftermathMechanic(new Aftermath(0f, BurningLine.none(), SHATTER_REACH_CELLS),
+            entry(BURN_ON.id(), () -> new AftermathMechanic(new Aftermath(0f, LASTING, 0f), EffectKind.BURN)),
+            entry(BURST.id(), () -> new AftermathMechanic(new Aftermath(0f, ScorchedGround.none(), SHATTER_REACH_CELLS),
                     EffectKind.CHILL)),
             entry(LOOSE.id(), () -> new UnchainedMechanic(FUEL_PER_UNIT)),
             entry(BAND.id(), CoreMechanic::new));
@@ -155,8 +155,7 @@ class ScorcherCaptiveTest {
     }
 
     private List<Zone> burningGround() {
-        return this.board.zones().zones().stream().filter(zone -> zone.kind() == ZoneKind.BURNING_GROUND)
-                .filter(Zone::isBurning).toList();
+        return this.board.zones().zones().stream().filter(zone -> zone.kind() == ZoneKind.BURNING_GROUND).toList();
     }
 
     @Test
@@ -241,22 +240,43 @@ class ScorcherCaptiveTest {
     }
 
     @Test
-    void aBreathOverItsOwnStillBurningGroundLaysNoneAndOneOverGroundGoneOutLaysItAgain() {
+    void aBreathLeavesGroundBurningAllOverItsWidthAndNoneItLiesOnStill() {
         ComposedTower<ScorcherTower> tower = this.tower(DRAGON, BURN_ON);
         EnemyFixtures.spawn(this.board, FakeEnemyMob.at(150, 112));
-        int t = tickUntil(tower, 1, () -> !this.burningGround().isEmpty());
-        int firstLine = this.burningGround().size();
+        int t = tickUntil(tower, 1, tower.kind()::isStreaming);
+        this.ageGround(t + 1);
+        tickThrough(tower, t + 1, t + 1);
+        boolean underTheBreath = this.burnsAt(150, 112);
 
-        t = tickUntil(tower, t, tower.kind()::isStreaming);
-        t = tickUntil(tower, t, () -> !tower.kind().isStreaming());
-        int afterSecond = this.burningGround().size();
-        this.burningGround().forEach(Zone::putOut);
-        t = tickUntil(tower, t, tower.kind()::isStreaming);
-        tickUntil(tower, t, () -> !tower.kind().isStreaming());
+        t = tickUntil(tower, t + 2, () -> !tower.kind().isStreaming());
+        this.ageGround(t);
 
-        assertThat(firstLine).isPositive();
-        assertThat(afterSecond).isEqualTo(firstLine);
-        assertThat(this.burningGround()).hasSize(firstLine);
+        assertThat(underTheBreath).isFalse();
+        assertThat(this.burnsAt(150, 112)).isTrue();
+        assertThat(this.burnsAt(150, 122)).isTrue();
+        assertThat(this.burnsAt(74, 112)).as("behind the tower").isFalse();
+    }
+
+    @Test
+    void breathAfterBreathOverWarmGroundBurnsInOneZone() {
+        ComposedTower<ScorcherTower> tower = this.tower(DRAGON, BURN_ON);
+        EnemyFixtures.spawn(this.board, FakeEnemyMob.at(150, 112));
+        int t = 1;
+        for (int breath = 0; breath < 3; breath++) {
+            t = tickUntil(tower, t, tower.kind()::isStreaming);
+            t = tickUntil(tower, t, () -> !tower.kind().isStreaming());
+        }
+
+        assertThat(this.burningGround()).hasSize(1);
+    }
+
+    /** The zones' own tick, which comes before the towers'. */
+    private void ageGround(int gameTime) {
+        this.board.zones().doTick(gameTime);
+    }
+
+    private boolean burnsAt(double x, double y) {
+        return this.burningGround().stream().anyMatch(zone -> zone.covers(x, y));
     }
 
     @Test
@@ -466,9 +486,9 @@ class ScorcherCaptiveTest {
         tickUntil(tower, 3, () -> tower.kind().lingering().looseCaptives().isEmpty());
 
         assertThat(cast).isTrue();
-        assertThat(this.burningGround()).isNotEmpty()
-                .allSatisfy(zone -> assertThat(zone.x()).isCloseTo(tower.getX(), within(1d)));
-        assertThat(this.burningGround()).anySatisfy(zone -> assertThat(zone.y()).isGreaterThan(tower.getY() + 2 * reach));
+        this.ageGround(3);
+        assertThat(this.burnsAt(tower.getX(), tower.getY() + 2 * reach)).isTrue();
+        assertThat(this.burnsAt(tower.getX() + 2 * reach, tower.getY())).isFalse();
     }
 
     @Test
@@ -517,14 +537,18 @@ class ScorcherCaptiveTest {
     }
 
     @Test
-    void aFlyingCaptiveLaysItsTowersBurningLineAlongItsFlightFarPastItsReach() {
+    void aFlyingCaptiveLeavesItsWholeWayBurningAsWideAsItFliesFarPastItsReach() {
         ComposedTower<ScorcherTower> tower = this.tower(DRAGON, BURN_ON, LOOSE);
         float reach = tower.parts().published().stats().rangeReal();
 
         pouredByItsCaptive(this.board, tower);
 
-        assertThat(this.burningGround()).isNotEmpty().allSatisfy(zone -> assertThat(zone.y()).isEqualTo(112d));
-        assertThat(this.burningGround()).anySatisfy(zone -> assertThat(zone.x()).isGreaterThan(112 + 2 * reach));
+        this.ageGround(3);
+        for (double x = 112; x < 112 + 2 * reach; x += 1) {
+            assertThat(this.burnsAt(x, 112 - BoardFixtures.SCALE)).as("one side at %s", x).isTrue();
+            assertThat(this.burnsAt(x, 112 + BoardFixtures.SCALE)).as("the other side at %s", x).isTrue();
+            assertThat(this.burnsAt(x, 112 + 2 * BoardFixtures.SCALE)).as("past its wing at %s", x).isFalse();
+        }
     }
 
     /** Breaks the captive of {@code tower} loose as tick 2 starts; its first turn loose is tick 2. */

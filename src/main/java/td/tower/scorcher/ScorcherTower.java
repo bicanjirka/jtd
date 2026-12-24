@@ -42,7 +42,7 @@ import java.util.OptionalInt;
  * stream while it lives and stays in range, pouring on as it turns to the next. It never deals a hit: its burns credit it as periodic damage, and nothing it pours crits.
  * <p>
  * What each owned node does lives in its data or in a {@link ScorcherMechanic}: the tower reads one spec from them every
- * tick. What its fire leaves once it is over (a pool that passes on, a burning line, ice that bursts) and the captives
+ * tick. What its fire leaves once it is over (a pool that passes on, burning ground, ice that bursts) and the captives
  * Unchained breaks loose go on while it is frozen.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -210,7 +210,7 @@ public final class ScorcherTower implements TowerKind {
     public void standDown(int gameTime) {
         this.fight.caught.clear();
         if (this.fight.streaming) {
-            this.endStream(gameTime, this.turn);
+            this.endStream(gameTime);
         }
     }
 
@@ -223,7 +223,7 @@ public final class ScorcherTower implements TowerKind {
                 && this.fight.stretch.follow(spec.hold(), this.fight.target, spec.reach(), inRange,
                         this.enemies);
         if (this.fight.streaming && inRange.isEmpty() && !holding) {
-            this.endStream(gameTime, spec);
+            this.endStream(gameTime);
         }
         if (this.fight.streaming && !holding && this.fight.target.filter(inRange::contains).isEmpty()) {
             this.fight.target = this.nearest.selectFrom(inRange);
@@ -242,6 +242,8 @@ public final class ScorcherTower implements TowerKind {
             double wanted = this.streamStats.value(TowerStat.FLOW) / TickRate.TICKS_PER_SECOND;
             float share = this.fight.tank.draw(wanted, capacity);
             this.pour(spec, share);
+            this.lingering.breathes(spec, this.turretAim.currentRadians(), this.halfWidthRadians(), this.streamReach(),
+                    stats.rangeReal());
             if (this.unchained) {
                 this.burned((float) (share * wanted), gameTime);
             }
@@ -250,7 +252,7 @@ public final class ScorcherTower implements TowerKind {
                 this.pulse(spec);
             }
             if (this.fight.tank.isEmpty()) {
-                this.endStream(gameTime, spec);
+                this.endStream(gameTime);
             }
         } else {
             this.fight.tank.refill(this.refillPerSecond(stats) / TickRate.TICKS_PER_SECOND, capacity);
@@ -264,9 +266,7 @@ public final class ScorcherTower implements TowerKind {
         }
     }
 
-    /** Its stream ends: with a burning line, the line it lay on, out to its reach now, burns on. */
-    private void endStream(int gameTime, ScorcherSpec spec) {
-        this.lingering.breathEnded(spec, this.turretAim.currentRadians(), this.streamReach());
+    private void endStream(int gameTime) {
         this.fight.streaming = false;
         this.fight.target = Optional.empty();
         this.fight.stretch.snapBack();

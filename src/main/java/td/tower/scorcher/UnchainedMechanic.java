@@ -96,7 +96,7 @@ public final class UnchainedMechanic implements ScorcherMechanic {
                         + TermNumbers.cells(DragonFlight.WIDTH_CELLS) + " of its line takes "
                         + TermNumbers.seconds(DragonFlight.POUR_SECONDS) + " of the tower's ").plus(TowerTerm.FLAME)
                 .plus(" at once and ").plus(EffectKind.DAZED).plus(" for " + TermNumbers.seconds(DragonFlight.DAZE_SECONDS)
-                        + "; with ").plus(TowerTerm.SCORCHED_EARTH).plus(" it lays that along its way");
+                        + "; with ").plus(TowerTerm.SCORCHED_EARTH).plus(" its whole way stays alight behind it");
     }
 
     private static TermText whiteout() {

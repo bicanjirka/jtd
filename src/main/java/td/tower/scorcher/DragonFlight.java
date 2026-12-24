@@ -11,15 +11,17 @@ import td.tower.spell.AimMark;
 import td.tower.targeting.InRangeTargetQuery;
 import td.util.ThreadConfined;
 import td.util.TickRate;
+import td.zone.HeatGrid;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.Optional;
 import java.util.Set;
 
 /**
  * The Dragon's flight: from the board's edge behind the tower, through the tower and the crowd, to the far edge. Each
- * enemy near its line takes its pour at once and is Dazed, the first time only; with a burning line, the tower's ground
- * is laid along its way.
+ * enemy near its line takes its pour at once and is Dazed, the first time only; with scorched ground, the whole
+ * width of its way burns on behind it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class DragonFlight implements LooseCaptive {
@@ -36,18 +38,17 @@ final class DragonFlight implements LooseCaptive {
     private final TowerSite site;
     private final FlameTouch touch;
     private final EnemyRegistry enemies;
-    private final LaidGround ground;
     private final BoardGeometry board;
     private final ScorcherSpec spec;
     private final TowerStats stats;
     private final double heading;
+    /** The plates its way burns in; empty without scorched ground. */
+    private final Optional<HeatGrid> way;
     /** Whom it has burned: each enemy once. Membership only. */
     private final Set<EnemyMob> burned = Collections.newSetFromMap(new IdentityHashMap<>());
     private Vec2 from;
     private Vec2 at;
     private int ticks;
-    /** How far it has come since it last laid a patch, in pixels. */
-    private float sincePatch;
     /** Whether it has come onto the board. */
     private boolean entered;
 
@@ -57,7 +58,6 @@ final class DragonFlight implements LooseCaptive {
         this.site = site;
         this.touch = touch;
         this.enemies = enemies;
-        this.ground = ground;
         this.board = board;
         this.spec = spec;
         this.stats = stats;
@@ -69,6 +69,9 @@ final class DragonFlight implements LooseCaptive {
         double back = Math.min(backTo(x, cos, board.maxX()), backTo(y, sin, board.maxY()));
         this.at = new Vec2(x - cos * back, y - sin * back);
         this.from = this.at;
+        ScorchedGround scorched = spec.aftermath().ground();
+        AimMark.Lane lane = lane(site, board, over);
+        this.way = scorched.burns() ? Optional.of(ground.along(lane.from(), lane.to(), this.width(), scorched)) : Optional.empty();
     }
 
     /**
@@ -103,7 +106,7 @@ final class DragonFlight implements LooseCaptive {
         this.at = new Vec2(this.at.x() + Math.cos(this.heading) * step, this.at.y() + Math.sin(this.heading) * step);
         boolean inside = this.board.containsPoint(this.at.x(), this.at.y());
         this.entered |= inside;
-        this.layGround(step, inside);
+        this.way.ifPresent(this::burn);
         float fuel = POUR_SECONDS * this.stats.damage();
         for (EnemyMob enemy : InRangeTargetQuery.everyone(this.at, this.width()).matching(this.enemies)) {
             if (this.burned.add(enemy)) {
@@ -116,14 +119,12 @@ final class DragonFlight implements LooseCaptive {
                 || this.ticks * step > this.board.pixelWidth() + this.board.pixelHeight();
     }
 
-    /** {@code step} pixels on: the tower's burning line, if it has one, a patch a step while over the board. */
-    private void layGround(float step, boolean inside) {
-        BurningLine line = this.spec.aftermath().line();
-        this.sincePatch += step;
-        if (line.burns() && inside && this.sincePatch >= line.stepCells() * this.site.cellPixels()) {
-            this.sincePatch = 0f;
-            this.ground.lay(this.at.x(), this.at.y(), line);
-        }
+    /** Its fire on the plates it is over now. */
+    private void burn(HeatGrid plates) {
+        double cos = Math.cos(this.heading);
+        double sin = Math.sin(this.heading);
+        float half = plates.platePixels() / 2;
+        plates.light((x, y) -> Math.abs((x - this.at.x()) * cos + (y - this.at.y()) * sin) <= half);
     }
 
     private float width() {

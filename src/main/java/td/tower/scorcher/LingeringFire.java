@@ -37,7 +37,7 @@ public final class LingeringFire {
         this.leaps = new PossessionLeaps(parts.clock());
         this.touch = new FlameTouch(parts.hits(), parts.published(), enemies, this.site.cellPixels(), this.ice,
                 this.leaps);
-        this.ground = new LaidGround(zones, parts.hits().zoneOwner(), this.site.cellPixels());
+        this.ground = new LaidGround(zones, parts.hits().zoneOwner(), this.site);
         this.loose = new LooseCaptives(this.site, this.touch, enemies, this.ground, board);
     }
 
@@ -60,11 +60,14 @@ public final class LingeringFire {
         return this.loose;
     }
 
-    /** A breath along {@code heading} out to {@code reach} ended: with a burning line in {@code spec}, the line burns on. */
-    void breathEnded(ScorcherSpec spec, double heading, float reach) {
-        BurningLine line = spec.aftermath().line();
-        if (line.burns()) {
-            this.ground.layLine(this.site.centerX(), this.site.centerY(), heading, reach, line);
+    /**
+     * A breath of {@code spec} lies along {@code heading} this tick, {@code halfWidth} radians either side and out to
+     * {@code reach}, {@code range} before it stretches: with scorched ground in {@code spec}, what it leaves burns on.
+     */
+    void breathes(ScorcherSpec spec, double heading, double halfWidth, float reach, float range) {
+        ScorchedGround scorched = spec.aftermath().ground();
+        if (scorched.burns()) {
+            this.ground.breathe(heading, halfWidth, reach, range * spec.hold().reachTimes(), scorched);
         }
     }
 

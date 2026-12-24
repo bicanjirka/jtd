@@ -99,7 +99,7 @@ public enum TowerTerm implements Term {
     DRAGONS_BREATH("Dragon's Breath", Side.BUFF, "a captive dragon's fire for a fuel: a weak stream that almost never stops"),
     YETIS_BREATH("Yeti's Breath", Side.BUFF, "a captive yeti's breath for a fuel: it feeds no {}, but pulses cold, magic damage and {}, and "
             + "gives no hidden enemy away", EffectKind.BURN, EffectKind.CHILL),
-    SCORCHED_EARTH("Scorched Earth", Side.BUFF, "the ground a breath lay on stays alight for a while and feeds {}",
+    SCORCHED_EARTH("Scorched Earth", Side.BUFF, "the ground stays alight where the flame has left it and, less and less as it cools, feeds {}",
             EffectKind.BURN),
     TORMENT("Torment", Side.BUFF, "each second of the stream, an enemy whose {} holds enough fuel gets {}",
             EffectKind.SOULFIRE, EffectKind.DAZED),

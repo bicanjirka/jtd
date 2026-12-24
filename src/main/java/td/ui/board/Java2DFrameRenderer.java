@@ -15,6 +15,7 @@ import td.ui.render.CritSparkDraw;
 import td.ui.render.DamageNumberDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyOverlayDraw;
+import td.ui.render.OnZoneDraw;
 import td.ui.render.PlayerSpellDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
@@ -23,7 +24,6 @@ import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerSpriteDraw;
 import td.ui.render.UpgradeArrowDraw;
 import td.ui.render.ZonePatchDraw;
-import td.ui.render.ZoneStandingDraw;
 import td.ui.tower.BlastArt;
 import td.ui.tower.ProjectilePainter;
 import td.ui.tower.TowerEffectPainter;
@@ -147,7 +147,7 @@ public final class Java2DFrameRenderer {
         switch (draw) {
             case TowerGroundDraw ground -> this.towerGround.paintTowerGround(g2, ground, scale, this.light);
             case BlastGroundDraw ground -> BlastArt.ground(g2, ground);
-            case ZoneStandingDraw standing -> this.zones.paintStanding(g2, standing, scale, this.light);
+            case OnZoneDraw zone -> this.zones.paint(g2, zone, scale, this.light);
             case EnemyDraw enemy -> this.enemies.paintEnemy(g2, enemy, this.light);
             case EnemyOverlayDraw overlay -> this.enemies.paintOverlay(g2, overlay, scale, this.light);
             case CritSparkDraw spark -> this.enemies.paintCritSpark(g2, spark);

@@ -36,7 +36,7 @@ import java.util.Set;
  * likewise per stone: a field is a tower's range, not a zone, but it lies on the ground as one. Zones of one kind never
  * stack in play, so a patch has one even fill and one outline, and a change to one disc redraws only its own cluster's
  * kept picture. What stands on a disc (a rune stone, a flare, flames, shards) is a scene draw of its own at its foot,
- * so it stands among what stands there.
+ * so it stands among what stands there. Ground that burns in plates is {@link ScorchFrameBuilder}'s.
  */
 public final class ZoneFrameBuilder {
 
@@ -92,7 +92,7 @@ public final class ZoneFrameBuilder {
         ZoneStir stir = new ZoneStir(world.enemies().getEnemies(), world.towers().all(), gameTime, interpolationAlpha);
         Map<ZoneLook, List<ZoneDraw>> discsByLook = new EnumMap<>(ZoneLook.class);
         for (Zone zone : world.zones().zones()) {
-            if (hiddenByItsBlast(zone)) {
+            if (zone.heat().isPresent() || hiddenByItsBlast(zone)) {
                 continue;
             }
             discsByLook.computeIfAbsent(lookFor(zone), _ -> new ArrayList<>()).add(discOf(zone, stir, interpolationAlpha, animationSeconds));
@@ -146,7 +146,7 @@ public final class ZoneFrameBuilder {
     /** Whether {@code x, y} lies on burning ground, from the tick it is laid. */
     static boolean burningAt(ZoneRoster roster, double x, double y) {
         for (Zone zone : roster.zones()) {
-            if (zone.kind() == ZoneKind.BURNING_GROUND && Math.hypot(x - zone.x(), y - zone.y()) <= zone.radius()) {
+            if (zone.kind() == ZoneKind.BURNING_GROUND && zone.covers(x, y)) {
                 return true;
             }
         }

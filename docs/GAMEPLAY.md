@@ -529,7 +529,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Daemon's Blood | Buff | A captive daemon's blood for a fuel: a hot stream of Soulfire that is slow to refill. |
 | Dragon's Breath | Buff | A captive dragon's fire for a fuel: a weak stream that almost never stops. |
 | Yeti's Breath | Buff | A captive yeti's breath for a fuel: it feeds no pool, but pulses cold, magic damage and Chill. |
-| Scorched Earth | Buff | The ground a breath lay on stays alight for a while and feeds Burn. |
+| Scorched Earth | Buff | The ground stays alight where the flame has left it and, less and less as it cools, feeds Burn. |
 | Torment | Buff | Each second of the stream, an enemy whose Soulfire holds enough fuel gets Daze. |
 | Terror | Buff | Each second of the stream, an enemy whose Burn holds enough fuel gets Daze; its armor and plating add to the Burn it takes. |
 | Cold Snap | Buff | The cold pulses count toward a Freeze, with every other frost the enemy takes. |
@@ -575,14 +575,14 @@ health bar, and its signs show faint. You can still click it to inspect it.
 A tower can leave a patch of ground that keeps working after the shot that made it. A zone pulses
 twice a second on every enemy inside (hidden ones too), credited to the tower that made it, and the
 pulse never crits. Two zones of one kind never stack: an enemy standing in both takes one pulse.
-A zone works on its whole disc until it ends, and its ground is drawn whole until then; what stands on
+A zone works on its whole disc until it ends (scorched earth only on the plates that still glow), and its ground is drawn whole until then; what stands on
 it dies down over its last quarter, as the hazard tape round a fallout does.
 Zones combine only through what they leave on the enemy: only the strongest slow counts, and a burn keeps
 burning through a freeze. Selling a tower fades out every zone it left, as a wave's clear does.
 
 | Zone           | Made by                    | What it does to enemies inside |
 |----------------|----------------------------|--------------------------------|
-| Burning ground | Mortar's Napalm; a Scorcher's Scorched Earth, along the line its breath lay on | Burns them |
+| Burning ground | Mortar's Napalm; a Scorcher's Scorched Earth, wherever its flame has lain and is gone from, less and less as each spot cools | Burns them |
 | Tar            | Mortar's Tar Shell         | Poisons them, leaves them Tarred (slowed 40%) and holds Wither on them while they stand in it |
 | Frost ground   | Mortar's Cryo              | Chills them and deals magic damage, three times as much to a frozen one; each pulse an unfrozen one takes counts toward its Freeze, with every other frost it takes, and the 4th freezes it |
 | Fallout        | Mortar's Nuke              | Drains their spirit and leaves them in a Dead Zone |

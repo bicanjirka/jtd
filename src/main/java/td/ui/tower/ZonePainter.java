@@ -6,6 +6,8 @@ import td.ui.paint.KeptPatches;
 import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
 import td.ui.render.FlatPiece;
+import td.ui.render.OnZoneDraw;
+import td.ui.render.ScorchDraw;
 import td.ui.render.StandingMotif;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneLook;
@@ -73,6 +75,14 @@ public final class ZonePainter {
         return Math.min(1f, up / FIELD_UP_BY);
     }
 
+    /** What of a zone lies or stands in the scene. */
+    public void paint(Graphics2D g2, OnZoneDraw draw, int scale, SceneLight light) {
+        switch (draw) {
+            case ZoneStandingDraw standing -> this.paintStanding(g2, standing, scale, light);
+            case ScorchDraw scorch -> ScorchArt.paint(g2, scorch);
+        }
+    }
+
     /** Keeps the picture of a patch another frame though it isn't painted: one laid in a picture of the board at {@code zoom}. */
     public void keepPatch(ZonePatchDraw patch, int scale, double zoom) {
         this.keptPatches.keep(patch, scale, zoom);
@@ -84,7 +94,7 @@ public final class ZonePainter {
     }
 
     /** One piece standing on a zone. */
-    public void paintStanding(Graphics2D g2, ZoneStandingDraw standing, int scale, SceneLight light) {
+    private void paintStanding(Graphics2D g2, ZoneStandingDraw standing, int scale, SceneLight light) {
         switch (standing.piece()) {
             case FlatPiece flat -> BlastPen.round(g2, standing.x(), standing.y(), scale, pen -> paintFlat(pen, flat, standing));
             case StandingMotif motif -> paintStamp(g2, motif, standing, scale, light);
