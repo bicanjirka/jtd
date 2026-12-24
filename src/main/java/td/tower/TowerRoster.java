@@ -196,12 +196,12 @@ public class TowerRoster {
         this.recalculateAllStats();
     }
 
-    /** Game loop, when the wave's last enemy is gone: {@link TowerLifecycle#endWave} for every tower. */
+    /** Game loop, when the wave's last enemy is gone: {@link Tower#endWave} for every tower. */
     public void endWave() {
         this.settle(Tower::endWave);
     }
 
-    /** Game loop, as a wave starts: {@link TowerLifecycle#readyForWave} for every tower. */
+    /** Game loop, as a wave starts: {@link Tower#readyForWave} for every tower. */
     public void readyForWave() {
         this.settle(Tower::readyForWave);
     }

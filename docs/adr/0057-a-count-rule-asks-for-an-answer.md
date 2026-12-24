@@ -26,8 +26,8 @@ through was whatever moved the number:
   The change that adds a debt or an exemption names it in its report, where the owner confirms or overrules it.
   Only a count rule's debt may be added; every other rule keeps "fix the code".
 - **Code moved only to pass is never an answer**, and each rule's message says which moves those are.
-- **A part of an interface is a split only when something takes it alone.** A part that reads as a role of its own
-  may wait for its consumer; a remainder is folded back.
+- **A part of an interface is a split only when something takes it alone.** The consumers that use only that part
+  are changed to take it; a part that still has no taker is folded back into what extended it.
 - **A file is measured in statements**, so comments, blank lines and line breaks cost nothing.
 - **The frame's draw records are not counted as known types**: they are one sealed family, and a class that
   switches over it knows one thing.
@@ -39,12 +39,15 @@ through was whatever moved the number:
   and none is added unseen.
 - A frame builder is no longer charged for the kinds of draw it emits; its statements and its collaborators still
   count.
-- The parts of `Tower` and `EnemyMob` that nothing takes alone yet stay as they are, with a `TODO.md` entry.
+- `Tower` and `EnemyMob` are as wide as the actor and say so. Of the twenty-two parts nothing took, seven had
+  consumers that used nothing else and now take them; fifteen went back into the whole, which is exempt by name.
+  That both are held whole, and that their classes forward, has a `TODO.md` entry.
 
 ## Rejected
 - *Keeping the hard stop with one answer*: it produced the above.
 - *A warning in place of the error*: it passes the build as a line in the middle of the log, among every standing
   one. The stop is what makes a change look; what made it split badly was having one exit.
 - *Raising the limits*: the same stop a little later.
-- *Folding every unused part back*: most were cut along the callers of each method and read as one role; only
-  the remainders went.
+- *Keeping a part because it reads as one role*: nothing can check a reading. A taker can be checked.
+- *Folding every part nothing took, unlooked at*: seven had consumers that used nothing else of the actor and
+  only had to say so.

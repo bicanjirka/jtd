@@ -680,24 +680,19 @@ tells a discharge or a brand's burst from a stone that landed.
 - **Approach:** keep a mark for each by `MomentMemory` (place, tick, which passive), hand it out through `BurstScene`,
   and list it as `tw.burst.arc` or `tw.burst.soul`; draw it too, or it is heard and not seen.
 
-### A tower and an enemy are held whole, and answer for their parts
+### A tower and an enemy are held whole, and their classes forward
 
-`Tower` and `EnemyMob` are cut into parts along the callers of each method, but most of the parts are taken by
-nothing: what uses one holds the whole tower or mob. `ComposedTower` and `DefinedEnemyMob` mostly forward to the
-parts they are made of, a method for each query, so every new question to a tower or a mob is a line in its
-interface, a forward in its class and a method in its fake. Both classes stand at the limit of known types.
+Most of what calls a tower or an enemy needs several of its jobs at once, so it holds the whole: `Tower` and
+`EnemyMob` are as wide as the actor, and exempt from the five-method limit by name. `ComposedTower` and
+`DefinedEnemyMob` mostly forward to the parts they are made of, a method for each query, so every new question to
+a tower or a mob is a line in its interface, a forward in its class and a method in its fake. Both classes stand at
+the limit of known types.
 
-- **Where:** the parts nothing takes alone: of `Tower`, `TowerIdentity`, `TowerReach`, `UpgradeBuyer`,
-  `TowerRefunds`, `SheetSource`, `TowerHindrance`, `TowerMoments`, `TowerTurn`, `TowerLifecycle`, `BuffReceiver`,
-  `XpEarner`, `TowerRecordKeeper`, `DamageReadout`, `SpellHolder`; of `EnemyMob`, `PathProgress`,
-  `TargetEligibility`, `HitTaker`, `HealthReadout`, `SelfSupport`, `GroundContact`, `TallyKeeper`, `CarryTaker`.
-  `ComposedTower`, `DefinedEnemyMob`, `FakeEnemyMob`.
+- **Where:** `Tower`, `EnemyMob`; `ComposedTower`, `DefinedEnemyMob`, `FakeEnemyMob`.
 - **Approach:** a design job of its own, judged by what the next question to a tower or a mob touches
-  (`docs/DESIGN.md` §1). Part by part: where its callers use only it, they take it (the awarder an `XpEarner`, the
-  roster a `TowerLifecycle`, the engine a `TowerTurn`, the save a `TowerRecordKeeper`); where callers need many
-  queries of one part the actor is made of, it hands that part out as a read-only view, as `GameWorld` hands out
-  its collaborators (§3, "Fan-out and forwarding"), and the forwards go; a part still taken by nothing after that
-  is folded back.
+  (`docs/DESIGN.md` §1). Where callers need many queries of one part the actor is made of, it hands that part out
+  as a read-only view, as `GameWorld` hands out its collaborators (§3, "Fan-out and forwarding"): the forwards go,
+  and so do those lines of the whole. What uses one view then takes that view.
 
 ### Two tower kinds are put together by a factory, five by their own `of`
 

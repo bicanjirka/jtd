@@ -166,7 +166,7 @@ Coupling has rungs, from worst to best. Climb whenever a change touches a connec
 | **Content** (worst) | Reaching into another unit's internals | Never expose an internal array or live collection; offer queries or a fresh copy |
 | **Common** | Shared mutable state | No static mutable fields; shared state lives in one owner that publishes snapshots |
 | **Control** | A flag or mode argument that tells the callee which branch to take; a code returned that tells the caller what to do next | Split the callee into one method or type per mode; one behaviour per component |
-| **Stamp** | A whole structure passed where a part would do | Take the narrowest type (`EnemyRegistry`, `EnemyTarget`, `HitTaker`); `GameWorld` only when most of it is used |
+| **Stamp** | A whole structure passed where a part would do | Take the narrowest type (`EnemyRegistry`, `EnemyTarget`, `EffectTaker`); `GameWorld` only when most of it is used |
 | **Data** (best) | Only the values the callee needs | Pass the value |
 
 A `boolean` parameter is fine when it is a fact (`critical`, `killed`); it is control coupling when
@@ -255,11 +255,12 @@ implementation would have to carry arguments it never uses for the sake of one o
 
 The five-method limit is for an interface a consumer depends on: that many methods keep it to one use.
 A part split off a wide interface is a split only when something takes it alone: a consumer's parameter, a
-field, a fake. A part that reads as one role of its own may wait for that consumer; a part that only holds
-what did not fit beside its neighbour is folded back.
+field, a fake. The consumers that use only that part are changed to take it; a part that still has no taker
+is folded back into what extended it, under a line that says its job. Reading as one role is not enough:
+nothing can check a reading.
 A contract one family of implementers fills in whole (`TowerKind`, `TowerVisitor`, `UpgradeCondition`,
 `Hex`, `BossBody`) is as wide as the family's job: splitting it only moves its methods into super-interfaces nobody
-takes alone. So is the whole of an actor, for what holds whole actors (`EnemyMob`). Such an interface is exempted
+takes alone. So is the whole of an actor, for what holds whole actors (`Tower`, `EnemyMob`). Such an interface is exempted
 by name beside the rule in `checkstyle.xml`, with its reason;
 a wide interface that consumers take is a debt in `checkstyle-debts.xml`, not an exemption. A sealed
 interface over enums (`Affix`) is a row type, not a consumer port: nothing outside can implement or fake
