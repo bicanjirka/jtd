@@ -114,7 +114,8 @@ public final class TowerReport {
         ReportPage.say(tables.get(0));
         ReportPage.say(tables.get(1));
         ReportPage.say(findings);
-        tables.stream().filter(table -> table.title().contains("Rounds") || table.title().contains("gates"))
+        tables.stream().filter(table -> table.title().contains("Rounds") || table.title().contains("gates")
+                || table.title().equals("Bare growth"))
                 .forEach(ReportPage::say);
         tables.stream().filter(table -> table.header().getLast().equals("verdict"))
                 .forEach(table -> ReportPage.say(String.format(Locale.ROOT, "%-34s %s", table.title(), tally(table))));

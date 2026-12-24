@@ -407,7 +407,9 @@ nothing of a wave it lets one enemy through. The **going rate** is the power a c
 mean over the judged towers. A build's **worth** is its power at that rate, in credits, and its **value** is worth
 over cost: 1 is as good a buy as the average bare tower.
 
-**Tower prices.** A tower's fair price is its bare worth. A price within a fifth of that is right.
+**Tower prices.** A tower's fair price is its bare worth. A price within a fifth of that is right. A tower never
+upgraded still gains each tier's free node as its XP climbs: the Bare growth table gives what the bare tower is worth at
+each tier's XP and no verdict, for whoever sets the price to weigh.
 
 **Node prices.** What a node does is the given; its price follows. Nodes multiply each other, so what a build
 loses without a node grows with the build, and those losses add up to more than the tree. A node's **worth** is

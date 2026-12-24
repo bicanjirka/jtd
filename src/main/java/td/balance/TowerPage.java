@@ -13,6 +13,7 @@ import td.balance.TowerSheet.Held;
 import td.tower.upgrade.UpgradeTier;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.OptionalDouble;
@@ -50,7 +51,8 @@ final class TowerPage {
     /** Every table of the page, in the order it shows them: the tower prices first, then the stages. */
     List<ReportPage.Table> tables() {
         return List.of(this.towers(), this.stages(), this.roles(), this.profiles(), this.tiers(), this.nodes(),
-                this.clusterPicks(), this.strategies(), this.synergies(), this.climbs(), this.teams(), this.teamShares(), this.teamStrategies());
+                this.clusterPicks(), this.strategies(), this.synergies(), this.climbs(), this.teams(), this.teamShares(), this.teamStrategies(),
+                this.bareGrowth());
     }
 
     /** Every tower's price against its bare worth, and what its whole tree comes to. */
@@ -74,6 +76,35 @@ final class TowerPage {
                 worth, and value, worth over cost: under 1 the tree costs more than the same power bought as bare
                 towers. top suggested and value then: the same build at
                 the suggested tower and node prices.""").heating("top value", "value then");
+    }
+
+    /** What every bare tower is worth as its free tier nodes open: the figures a tower's price is set against. */
+    ReportPage.Table bareGrowth() {
+        List<List<String>> rows = new ArrayList<>();
+        for (String tower : this.sheet.towers()) {
+            Held bare = this.sheet.bare(tower);
+            List<Held> grown = new ArrayList<>(List.of(bare));
+            this.sheet.raised(bare).stream().sorted(Comparator.comparingInt(Held::raisedTo)).forEach(grown::add);
+            List<String> row = new ArrayList<>(List.of(tower, bare.name(), String.valueOf(bare.cost())));
+            for (int tier = 0; tier <= this.sheet.topStage(); tier++) {
+                row.add(tier < grown.size() ? ReportPage.number(this.sheet.worth(grown.get(tier))) : "");
+            }
+            for (int tier = 0; tier <= this.sheet.topStage(); tier++) {
+                row.add(tier < grown.size() ? ReportPage.number(this.judge.value(grown.get(tier))) : "");
+            }
+            rows.add(row);
+        }
+        List<String> header = new ArrayList<>(List.of("tower", "name", "price"));
+        List<String> values = new ArrayList<>();
+        for (int tier = 0; tier <= this.sheet.topStage(); tier++) {
+            header.add("fair at " + stageName(tier));
+            values.add("value at " + stageName(tier));
+        }
+        header.addAll(values);
+        return ReportPage.Table.of("Bare growth", header, rows).noted("""
+                A tower nothing was bought for, at the XP that opens each tier, so holding that tier's free nodes and
+                those below. fair at: what it is worth then, in credits at the going rate. value at: that over its
+                price.""").heating(values.toArray(String[]::new));
     }
 
     /** Every tower at every stage it is bought to, by its best build: what a credit buys there, against its rivals. */
