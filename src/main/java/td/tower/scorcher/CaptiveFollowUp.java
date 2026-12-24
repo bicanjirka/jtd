@@ -24,7 +24,7 @@ import java.util.Set;
  */
 public record CaptiveFollowUp(float hotPoolPoints, float meltPer, float meltMost, ZonePulse.Freeze snap) {
 
-    public static final float HOT_DAZE_SECONDS = 0.35f;
+    public static final float HOT_DAZE_SECONDS = 0.25f;
     public static final int HOT_DAZE_TICKS = Math.round(HOT_DAZE_SECONDS * TickRate.TICKS_PER_SECOND);
 
     private static final float HOT_POOL_POINTS = 80f;

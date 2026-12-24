@@ -13,7 +13,7 @@ import td.util.TickRate;
  */
 public record ScorchedGround(int pulseUnits, int coolsForTicks) {
 
-    private static final float EARTH_POINTS = 8f;
+    private static final float EARTH_POINTS = 16f;
     private static final float EARTH_SECONDS = 4f;
 
     private static final ScorchedGround NONE = new ScorchedGround(0, 0);

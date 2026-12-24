@@ -15,7 +15,7 @@ import java.util.Set;
 public final class IceWakeMechanic implements AerieMechanic {
 
     public static final float RADIUS_CELLS = 1.0f;
-    public static final float CHILL = 0.5f;
+    public static final float CHILL = 0.4f;
     /** How long the Chill holds once an enemy walks out of the wake. */
     public static final int CHILL_TICKS = 10;
 

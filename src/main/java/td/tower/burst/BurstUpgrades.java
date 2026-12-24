@@ -28,10 +28,10 @@ public final class BurstUpgrades {
     private static final UpgradeNode ARC = UpgradeNode.of("burst.arc", "Arc", 5)
             .after(STORMCALLER)
             .inTier(1);
-    private static final UpgradeNode HEX_OF_DOOM = UpgradeNode.of("burst.hex_of_doom", "Hex of Doom", 5)
+    private static final UpgradeNode HEX_OF_DOOM = UpgradeNode.of("burst.hex_of_doom", "Hex of Doom", 10)
             .after(HEXER)
             .inTier(1);
-    private static final UpgradeNode HEX_OF_BLIGHT = UpgradeNode.of("burst.hex_of_blight", "Hex of Blight", 5)
+    private static final UpgradeNode HEX_OF_BLIGHT = UpgradeNode.of("burst.hex_of_blight", "Hex of Blight", 10)
             .after(HEXER)
             .inTier(1);
     private static final UpgradeNode HEX_OF_BACKLASH = UpgradeNode.of("burst.hex_of_backlash", "Hex of Backlash", 25)
@@ -42,11 +42,11 @@ public final class BurstUpgrades {
             .or(UpgradeCondition.owns(HEX_OF_BLIGHT.id()))
             .or(UpgradeCondition.owns(HEX_OF_BACKLASH.id()));
 
-    private static final UpgradeNode RECKONING = UpgradeNode.of("burst.reckoning", "Reckoning", 15)
+    private static final UpgradeNode RECKONING = UpgradeNode.of("burst.reckoning", "Reckoning", 10)
             .after(HEX_OF_DOOM)
             .withOwnArt()
             .inTier(2);
-    private static final UpgradeNode BLIGHT_CLOUD = UpgradeNode.of("burst.blight_cloud", "Blight Cloud", 15)
+    private static final UpgradeNode BLIGHT_CLOUD = UpgradeNode.of("burst.blight_cloud", "Blight Cloud", 10)
             .after(HEX_OF_BLIGHT)
             .withOwnArt()
             .inTier(2);
@@ -54,24 +54,24 @@ public final class BurstUpgrades {
             .after(HEXER)
             .withOwnArt()
             .inTier(2);
-    private static final UpgradeNode CHAIN_LIGHTNING = UpgradeNode.of("burst.chain_lightning", "Chain Lightning", 15)
+    private static final UpgradeNode CHAIN_LIGHTNING = UpgradeNode.of("burst.chain_lightning", "Chain Lightning", 10)
             .after(ARC)
             .inTier(2);
-    private static final UpgradeNode WILD_ARC = UpgradeNode.of("burst.wild_arc", "Wild Arc", 15)
+    private static final UpgradeNode WILD_ARC = UpgradeNode.of("burst.wild_arc", "Wild Arc", 10)
             .after(ARC)
             .inTier(2);
     private static final UpgradeNode CONDUCTOR = UpgradeNode.of("burst.conductor", "Conductor", 5)
             .after(ARC)
             .withOwnArt()
             .inTier(2);
-    private static final UpgradeNode HARD_STONES = UpgradeNode.of("burst.hard_stones", "Hard Stones", 25)
+    private static final UpgradeNode HARD_STONES = UpgradeNode.of("burst.hard_stones", "Hard Stones", 10)
             .withModifiers(TowerModifiers.damage(3f))
             .inTier(3);
     private static final UpgradeNode LONG_THROW_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Long Throw II", 15)
             .withModifiers(TowerModifiers.range(1.2f))
             .inTier(2);
 
-    private static final UpgradeNode SOUL_HARVEST = UpgradeNode.of("burst.soul_harvest", "Soul Harvest", 25)
+    private static final UpgradeNode SOUL_HARVEST = UpgradeNode.of("burst.soul_harvest", "Soul Harvest", 10)
             .after(HEXER)
             .withOwnArt()
             .inTier(3);
@@ -79,28 +79,28 @@ public final class BurstUpgrades {
             .after(HEXER)
             .withOwnArt()
             .inTier(3);
-    private static final UpgradeNode TWIN_HEX = UpgradeNode.of("burst.twin_hex", "Twin Hex", 15)
+    private static final UpgradeNode TWIN_HEX = UpgradeNode.of("burst.twin_hex", "Twin Hex", 10)
             .withRequires(A_HEX)
             .withOwnArt()
             .inTier(3);
-    private static final UpgradeNode SHOCKWAVE = UpgradeNode.of("burst.shockwave", "Shockwave", 40)
+    private static final UpgradeNode SHOCKWAVE = UpgradeNode.of("burst.shockwave", "Shockwave", 30)
             .after(STORMCALLER)
             .inTier(3);
-    private static final UpgradeNode THUNDERSTRIKE = UpgradeNode.of("burst.thunderstrike", "Thunderstrike", 40)
+    private static final UpgradeNode THUNDERSTRIKE = UpgradeNode.of("burst.thunderstrike", "Thunderstrike", 30)
             .after(STORMCALLER)
             .inTier(3);
     private static final UpgradeNode HIGH_VOLTAGE = UpgradeNode.of("burst.high_voltage", "High Voltage", 5)
             .after(ARC)
             .withOwnArt()
             .inTier(3);
-    private static final UpgradeNode FEEDBACK = UpgradeNode.of("burst.feedback", "Feedback", 20)
+    private static final UpgradeNode FEEDBACK = UpgradeNode.of("burst.feedback", "Feedback", 10)
             .after(CONDUCTOR)
             .withOwnArt()
             .inTier(3);
 
     /** The most stacks of its passive one enemy carries with Charged Stones. */
     private static final int MOST_CHARGED_STACKS = 10;
-    private static final UpgradeNode CHARGED_STONES = UpgradeNode.of("burst.charged_stones", "Charged Stones", 15)
+    private static final UpgradeNode CHARGED_STONES = UpgradeNode.of("burst.charged_stones", "Charged Stones", 30)
             .inTier(4);
     private static final float CLOUD_BOLT_POINTS = 20f;
     private static final float CLOUD_SECONDS = 6f;
@@ -124,7 +124,7 @@ public final class BurstUpgrades {
                     UpgradeTier.gated(60).withMechanics(),
                     UpgradeTier.gated(120).withBonus(TowerModifiers.areaRadius(0.3f).plus(TowerModifiers.blastEdge(0.6f))),
                     UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.25f)),
-                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP).withMechanics()),
+                    UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP).withBonus(TowerModifiers.damage(8f)).withMechanics()),
             List.of(LONG_THROW, FLINT_STONES,
                     STORMCALLER, HEXER, ARC, HEX_OF_DOOM, HEX_OF_BLIGHT,
                     RECKONING, BLIGHT_CLOUD, CONTAGION, CHAIN_LIGHTNING, WILD_ARC, CONDUCTOR,
@@ -141,7 +141,7 @@ public final class BurstUpgrades {
     public static final MechanicCatalogue<BurstMechanic> MECHANICS = MechanicCatalogue.of(
             entry(UpgradeTree.tierNodeId(0), SplashMechanic::new),
             entry(STORMCALLER.id(), () -> new StaticMechanic(15f)),
-            entry(HEXER.id(), () -> new SoulbrandMechanic(6f)),
+            entry(HEXER.id(), () -> new SoulbrandMechanic(12f)),
             entry(ARC.id(), ArcMechanic::new),
             entry(HEX_OF_DOOM.id(), () -> new HexMechanic(HexRoster.DOOM, 2)),
             entry(HEX_OF_BLIGHT.id(), () -> new HexMechanic(HexRoster.BLIGHT, 2)),

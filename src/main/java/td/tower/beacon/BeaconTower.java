@@ -46,7 +46,7 @@ import java.util.Set;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class BeaconTower implements TowerKind, BuffEmitter {
 
-    public static final int PRICE = 30;
+    public static final int PRICE = 25;
     public static final float DAMAGE_POINTS = 0f;
     /** The light's radius; no node changes it. */
     public static final float RANGE = 2.5f;

@@ -6,7 +6,7 @@ import td.tower.TowerTerm;
 /** Chain Lightning: the Arc jumps more times. */
 final class ChainLightningMechanic implements BurstMechanic {
 
-    private static final int MORE_JUMPS = 8;
+    private static final int MORE_JUMPS = 6;
 
     @Override
     public BurstSpec refineSpec(BurstSpec spec) {

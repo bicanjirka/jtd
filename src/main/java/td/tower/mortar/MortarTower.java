@@ -31,7 +31,7 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MortarTower implements TowerKind {
 
-    public static final int PRICE = 30;
+    public static final int PRICE = 20;
     public static final float DAMAGE_POINTS = 13f;
     public static final float RANGE = 4.5f;
     public static final float CORE_CELLS = 1f;

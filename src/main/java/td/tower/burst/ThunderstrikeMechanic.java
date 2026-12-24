@@ -13,7 +13,7 @@ import java.util.Optional;
 public final class ThunderstrikeMechanic implements BurstMechanic {
 
     private static final int COST = 5;
-    private static final float POINTS = 145f;
+    private static final float POINTS = 200f;
     private static final float DAZE_SECONDS = 1.5f;
 
     private final AbilityCharge charge = new AbilityCharge(Ability.of(TowerTerm.THUNDERSTRIKE, TowerTerm.SPARK, COST));

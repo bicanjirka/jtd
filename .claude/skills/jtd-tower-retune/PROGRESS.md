@@ -10,7 +10,7 @@ Tick a step in the commit that ends it. A date and a few words beside a tick are
 - [x] Every tower's whole builds listed (2026-12-24), on both seed sets
 
 ## Towers
-The candidate numbers for all of them are in `PROPOSAL.md`, held until clusters and prices are done; delete that file once they are decided and in the game.
+Numbers and prices of all but the Beacon are in the game; their reasons and the refused values are in `docs/TUNING.md`.
 Raw results: `target/balance-run/night-2026-12-24/`.
 
 | Tower | listed and taken apart | the owner's answers | tuned and closed |
@@ -24,15 +24,18 @@ Raw results: `target/balance-run/night-2026-12-24/`.
 | Beacon | 2026-12-24 | | |
 
 ## Then, for all towers (order agreed by the owner 2026-12-24)
-- [ ] 1 Clusters: every pick against its siblings with everything else the same, at the tier it opens and at Tier IV, alone and in the team; the weakest holds 85%
+- [x] 1 Clusters: every pick against its siblings with everything else the same, at the tier it opens and at Tier IV, alone and in the team; the weakest holds 85%
   - [x] first Cryo: every 4th pulse with a freeze of 1 s, read on several wave shapes against today's (2026-12-24)
   - [x] Terror's and Torment's Daze at 0.25 s (2026-12-24)
   - [x] all clusters measured, candidates in `docs/TUNING.md` (2026-12-24)
-  - [ ] the owner's answer on the clusters no number mends (listed there)
-- [ ] 2 Every whole build of the changed towers under the final numbers, and Tiers I to III, on both seed sets
-- [ ] 3 Prices, once: a finished tower about 225 credits
-- [ ] 4 Each tower walked purchase by purchase
-- [ ] 5 Numbers and prices into the game, then pairs and teams, `WavePowerReport --full`, `PlayCheck --replay`
-- [ ] The Beacon at Tier I lowers the team: a defect or a blind spot of the bench
+  - [x] the owner's answer on the clusters no number mends (2026-12-24)
+- [x] 2 Every whole build of the changed towers under the final numbers, and Tiers I to III, on both seed sets
+- [x] 3 Prices, once: a finished tower about 225 credits (2026-12-24)
+- [x] 4 Each node's worth against its price (2026-12-24)
+- [x] 5 Numbers and prices into the game, then teams and `WavePowerReport --full` (2026-12-24)
+  - [ ] `PlayCheck --replay`: no play is stored to replay, so it waits for the level plays
+- [ ] The Beacon's Spotlight lowers the team through the Aerie's aim: the owner picks the rule (`docs/TUNING.md`)
 - [ ] Player spells
+  - [x] each weighed in the anchor team: Menhir and Effigy stand out (2026-12-24, `docs/TUNING.md`)
+  - [ ] the owner says how much a spell should add
 - [ ] The level plays and bosses

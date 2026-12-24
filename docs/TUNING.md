@@ -26,7 +26,7 @@ and their sources are in [`plans/shipped/tier-four/values.md`](plans/shipped/tie
 | A finished tower costs about 225 credits, today's mean (175 to 275), shared among its nodes by worth | The report's own rate would take all nodes but the Beacon's from about 2,100 to 4,900 credits and with it the income of every level | 2026-12-24 |
 | 80 Walkers alone and 3,000 for the team at Tier IV, within 15%, without player spells; the team ranks first | A tower is weighed by itself, a spell by its player | 2026-12-23 |
 | Heavy Rack serves the Heavy and the Nuke, Aftershock the many Normals and the Heavy with Rich Mix | Each pick needs a home build | 2026-12-23 |
-| A frost pulse is one rule for the player: every 4th freezes, whichever tower gave it | Cryo ground and the Yeti's Cold Snap share one count on the enemy; two different counts skip freezes for no reason a player can see | 2026-12-18 (R15), again 2026-12-24 |
+| Frost is one rule for the player, whichever tower gave it: Chill 40% for 2 s, twice the damage to a frozen enemy, every 4th pulse freezes for 1 s where a node lets it freeze. Damage and area may differ | Cryo ground and the Yeti share one count on the enemy, and simple rules without exceptions come first (`td.zone.Frost`). The owner allows them to part where it can't be tuned; it could | 2026-12-18 (R15), 2026-12-24 |
 | A Flare is a Normal shell that also leaves a flare | Same damage, load, blast and Aftershock. Only Coated Shells and Rich Mix tell them apart; whether Coated Shells should is open | 2026-12-24 |
 
 ## Numbers in the game
@@ -44,43 +44,61 @@ which is seeds 1-5 only. Every refused value is (1).
 
 | Number | Today | Candidate | Why | Refused |
 | --- | --- | --- | --- | --- |
-| Cryo's freeze, every 4th pulse | 1.5 s | 1 s | today's Cryo with a Flare is an outlier on all three wave shapes read: 161, 194 and 117 alone against Tar's 98, 102 and 75 (1) | every 6th pulse: breaks the shared count, and is no better (87, 114, 81) |
+| Cryo's freeze, every 4th pulse | 1.5 s | 1 s, frost's one rule | today's Cryo with a Flare is an outlier on all three wave shapes read: 161, 194 and 117 alone against Tar's 98, 102 and 75 (1) | every 6th pulse: breaks the shared count, and is no better (87, 114, 81) |
 | Cryo's damage on the frozen | x3 | x2 | with 1 s: 106, 122 and 90 (1) | x3 with 1 s: 114, 132 and 95 |
 | Cryo's radius, cells | 1.6 | 1.4 | 96, 110 and 78 (1), and Cryo still leads the team at Tier I (128, Tar 122, Napalm 117) | 1.3: 92, 97 and 76, no lead left alone at Tier II |
-| Daemon's Blood, damage and refill | 13, -11 | 22, 0 | Captive T2 56/83 before, 93/97 after; each captive now adds 9 to 11 Walkers | damage 30 with today's refill: still 71% |
-| Dragon's Breath, damage | x0.8 | x0.95 | the same cluster | x1.2: past the Yeti |
-| Yeti's Breath, slow | 40% | 30% | the same cluster; it added 16 Walkers for the price of 6 | 25%: last of the three |
+| Daemon's Blood, damage and refill | 13, -11 | 26, 0 | Captive T2 56/83 before, 96/89 after | damage 30 with today's refill: still 71% |
+| Dragon's Breath, damage | x0.8 | no factor | the same cluster; a rule less | x1.2: past the Yeti |
+| Yeti's Breath | 40%, x1 on the frozen, damage 0 | 40%, x2, damage -5 | x2 gives it a job beside the Aerie, whose ice it needs: Captive T3 69/90, T4 79/88 | slow 30%: parts it from Cryo; x2 without the -5: T2 82% in the team, 89 alone at T4 |
 | Terror's and Torment's Daze | 0.35 s | 0.25 s | Terror gave the team +650 for 15 credits | 0.5 s: Dragon's team 3,390 against 2,779 |
-| Possession, Scorched Earth, Shatter of the Scorcher, damage | 0, 0, 8 | 14, 8, 16 | Captive's Legacy T4 88 alone | 22 and 20 with 8: T4 77 alone |
-| Wild Arc, damage a jump | 12 | 16 | Arc's path T2 84/96, T4 94/95 | 20: too far ahead at Tier IV (82%); 18 and 24 were read at Tier II only (92 and 96%) |
-| Reckoning, share returned | 100% | 125% | Hex's End T4 84/88 | 150%: Blight falls to 83% in the team; 300%: no better alone |
+| Scorched Earth's ground, a pulse while hottest | 8 | 16 | the plate ground of `d0da277c6` was worth 5 alone and nothing in the team, 13 and about even with this, beside Possession's 10 (1) | |
+| Possession, Scorched Earth, Shatter of the Scorcher, extra damage | 0, 0, 8 | as today | a node has one rule; the pairs hold without it | 14, 8 and 16; 22, 20 and 8 |
+| Chain Lightning, more jumps | 8 | 6 | Arc's path T2 84/95, T4 91/93. Wild Arc itself stays worth nothing to the team (+16, -48): open | Wild Arc at 16 damage a jump: a second effect on its node; every Arc at 16 instead of 12: Wild Arc still -7 and -62 |
+| Reckoning, share returned | 100% | as today | against one Champion it gives the team 86 of 496 and Blight Cloud nothing, so more would bring back the boss killer it once was (the owner) (1) | 125%: Hex's End T4 84/88 in the usual fights, but 297 instead of 183 against Champions one by one; 150%: Blight falls to 83% in the team |
 | Aerie's Shatter, damage | 8 | 12 | Around the ice T3 92/87, T4 93/87 | 16 and 24, or a wider burst: the lone figure grows, the team hardly |
-| Ice Wake, slow | 50% | 42% | the slow is what the team feels | 35%: the team loses 200 at Tier III; a shorter wake changes little |
-| Aftershock's share | 75% | 100% | with Heavy Rack's burst below, T2 80/95 | 120%: Tar over 100 alone |
+| Ice Wake, slow | 50% | 40%, as frost, tar and the Yeti | Around the ice T3 90/87, T4 88/90 | 35%: the team loses 200 at Tier III |
+| Aftershock's share | 75% | as today | in a Normal and Flare build it adds a third alone (34 to 45) and 143 to the team; not three quarters, since it bursts a second later where the enemies have walked on (1) | 100%: no need; 120%: Tar over 100 alone |
 | Heavy Rack: a Heavy's ground bursts again (new rule, the owner's idea) | none | 30% of its damage | Heavy 40 to 51 | 50%: well ahead of Aftershock; 20 and 25%: 86 and 83% at Tier II, the Heavy weaker |
 | Carpet Bombing, reload | x1.9 | x1.9 | Loading T3 91/92, T4 93/95 | x1.8: a lean Cryo build 151 alone; x1.6: 197 |
 | Fire for Effect, shells | 3 | 2 | levels the Flare builds | 1: the Normal build's team 3,184 against 3,445 |
 | Wide Crater, a Heavy's wider blast | 0.6 | 0.6 | Shell charge T0 84/97, one Walker apart | 1.0: +0.1 Walkers |
 | Silver Round, damage; Keen Eye, crit chance | 37, 3% | 42, 5% | Ammo and Aim 94 to 100% everywhere | |
-| Other new damage (`PROPOSAL.md`) | | on Tier III and IV | leaves Tiers I and II as they are | on Tier I and II: the team 20% stronger at Tier II |
+| Ricochet's share | 75% | as today | +23 of 80 alone, +183 of 2,600 in the team: a hop needs a second enemy near (1) | 50%: +15 and +55, the weakest pick a Sniper buys |
+| Soulbrand; Thunderstrike; Sharp Sting II, damage | 6; 145; 12 | 12; 200; 17 | Fork T1 95, Storm and Apex level | |
+| Burst and Aerie, free damage at Tier IV | 0 | +8 each | the team 2,570 to 2,860, lone Burst 34-46 to 48-63, Aerie 45-52 to 57-63, and no rule node carries a second stat | +8 on Charged Stones, Moonstone and Bloodstone instead: the same strength, two effects on a node |
+| Cryo's and Tar's ground, a pulse | 6, 22 | 4.5, 18 | Flare teams 3,560 to 3,380-3,520; a Mortar of nothing but payloads 108-125 alone to 100-108; Payload T1 90/98, T2 93/93 | Carpet Bombing at x2 for the same end: only Carpet falls (Loading T3 79%) |
 
-**Clusters under 85% that no number mends.** Each needs the owner's yes; until then it is a finding, not a decision.
+**Clusters under 85% that no number mends.** The owner accepted them on 2026-12-24, but for the Spotlight, which is a fault to find.
 
 | Cluster | Reads | Why |
 | --- | --- | --- |
-| Captive with its follow-ups | T4 88/81 | the Yeti (2,800) freezes beside an Aerie that freezes already; without an Aerie it was level with the Dragon |
-| Captive's Power | T3 74/86 | Cold Snap leads alone (58 against 42 and 46) and trails in the team, so a change either way opens the other gap |
-| Hex's End | T2 68/92 | Reckoning works for other towers' damage; alone it has none to return |
+| Captive with its follow-ups | T3 69/90, T4 79/88 | the owner accepts it: the Yeti leads alone, by Cold Snap, and is level in the team since frost strikes the frozen twice |
+| Captive's Power | T3 69/90 | the same |
+| Hex's End | T2 67/91, T4 74/90 | Reckoning works for other towers' damage; alone it has none to return |
 | Runestone | T4 71/84 | Stillness holds enemies for Knell; Ages is made for Deep Toll |
 | Payoff | T4 84/99 | the same pair, seen from Knell |
 | Payload | T4 71/97 | in each payload's best build the team reads level: Cryo 3,898, Tar 3,997, Napalm 3,942 |
 | Heavy or Normal | T2 80/95, T4 73/94 | measured in Heavy Rack's home build; in Aftershock's, the Normals, it is level or ahead |
 | Ricochet, Shell charge | T0 82/99, 84/97 | about one Walker apart |
 | Hex's Grip | no reading in the usual fights | fought for alone (1): Choking Hexes +218 for the team against shields, Backlash +132 against healers and +781 against regeneration |
-| Beacon's Spotlight | (1) | every pick lowers the team, by 16 to 33 at Tier I and about 480 at Tier IV; not explained, so no number is set |
+| Beacon's Spotlight | T4: every pick -263 to -305 for the team (1) | the Aerie aims at the marked enemy even while it is frozen, so its ice stays on one. Aerie ignoring marks: +87 to +129; leaving a mark that is frozen: -26 to -102. The owner's rule to choose. A leak before the mark, or the Burst ignoring it: no change |
 
-**Open for the whole builds:** with every pick at these values the anchor team reads about 3,200 to 3,500 at Tier IV and 3,900 to 4,050 with a Flare Mortar,
-over the band of 2,550 to 3,450. The raising went further than the aim, so the shared strength comes down next, not single picks.
+**Whole builds** (both seed sets): Sniper 66 to 84 alone and 2,647 to 3,140 in the team, Burst 48 to 63 and 2,647 to 3,021, Aerie 57 to 63 and 2,400 to 2,921, Obelisk 68 to 96
+and 2,446 to 2,925, Scorcher 64 to 82 and 2,576 to 2,960, Mortar 48 to 108 and 2,710 to 3,520. Under 2,550: Aerie's Shatter with Sharp Sting II, Obelisk's Shadow with
+Knell. The team by tier: 117, 452, 1,831, 2,861.
+
+**Prices.** A tower's budget (190 to 260 credits finished, mean about 226) shared by each node's worth in `TowerReport`, a cluster by its strongest member; what no fight shows keeps
+its price. By hand: Flare 15, since with Fire for Effect it gives the team nearly a fifth and reads nothing alone; Executioner by its sibling. Bare towers by their worth: Burst
+20 (reads 22), Mortar 20 (21), the Sniper kept at 25 (29); the Beacon 25 is the owner's leaning.
+
+**Player spells, measured, nothing changed yet** (one tower's spell at a time in the Tier IV anchor team of 2,760, cast by the house caster, seeds 1 to 5, a scratch lane):
+Menhir 6,361 and the Hexer's Effigy 4,645 stand out; Storm Cloud +15%, Sniper +11%, Scorcher +7 to 11%, Air Strike +5%, Eagles +3%. All of them together 10,177.
+Bloodstone's Ice Shockwave reads 0, but the bench starts its bar empty. Menhir by the Toll a unit takes: 10 (today) 6,361, 30 3,770, 60 3,195; standing 4 s
+instead of 8 s 6,032; no Toll as it ends 5,435. So how often it falls is what matters. Effigy by its share: 25% (today) 4,645, 10% 3,588, 5% 3,197. How much a spell
+should add is the owner's to set.
+
+**Waves.** Every round has about 3% more room but the last ones: The Amber Hive 16, The Rift 11 and 12 ask for more than the credits hold (0.70 to 0.75). The old sheet's
+Tier IV team was measured with player spells, so those rounds lean on spells: judge them after the spells.
 
 ## Traps
 
@@ -90,5 +108,4 @@ over the band of 2,550 to 3,450. The raising went further than the aim, so the s
   Headhunter adds 171 to the team and Executioner nothing, against Elites 145 and 186 (seeds 1-5).
 - **The Yeti and the Aerie do one job.** The Yeti is level with the Dragon only in a team with no Aerie (1,260 and 1,280).
 - **Ruby and Shade read alike** because they are: the same damage, apart from shields, regeneration and enemies immune to freezing.
-- **The Beacon at Tier I lowers the team** in these fights (384 to 268 at Tier II). Its Priority may pull fire off the leading enemy; not explained yet, so
-  no Beacon number is set from them.
+- **The Beacon's Spotlight lowers the team** by way of the Aerie (above), so no Beacon number is set from these fights yet.

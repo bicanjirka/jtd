@@ -35,7 +35,7 @@ import java.util.OptionalInt;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class BurstTower implements TowerKind {
 
-    public static final int PRICE = 15;
+    public static final int PRICE = 20;
     public static final float DAMAGE_POINTS = 7f;
     public static final float RANGE = 2.5f;
     public static final float CORE_CELLS = 0.75f;

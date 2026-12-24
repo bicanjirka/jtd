@@ -18,43 +18,42 @@ import static td.tower.upgrade.MechanicCatalogue.entry;
 /** The Scorcher's upgrade tree and the mechanics its nodes bring: content the tower reads. */
 public final class ScorcherUpgrades {
 
-    private static final UpgradeNode HOT_FLAME = UpgradeNode.of("scorcher.hot_flame", "Hot Flame", 10)
+    private static final UpgradeNode HOT_FLAME = UpgradeNode.of("scorcher.hot_flame", "Hot Flame", 5)
             .withModifiers(TowerModifiers.damage(7f).plus(TowerModifiers.flow(4f)));
     private static final UpgradeNode LONG_STREAM = UpgradeNode.of("scorcher.long_stream", "Long Stream", 5)
             .withModifiers(TowerModifiers.tank(20f).plus(TowerModifiers.refill(10f)));
     private static final UpgradeNode WIDE_NOZZLE = UpgradeNode.of("scorcher.wide_nozzle", "Wide Nozzle", 5)
             .withModifiers(TowerModifiers.coneWidth(60f).plus(TowerModifiers.flow(3f)))
             .inTier(1);
-    private static final UpgradeNode LONG_NOZZLE = UpgradeNode.of(RangeNodes.RANGE_ID, "Long Nozzle", 5)
+    private static final UpgradeNode LONG_NOZZLE = UpgradeNode.of(RangeNodes.RANGE_ID, "Long Nozzle", 10)
             .withModifiers(TowerModifiers.range(1f).plus(TowerModifiers.flow(3f)))
             .inTier(1);
 
     private static final UpgradeNode CORE = UpgradeNode.of("scorcher.core", "Core", 10)
             .inTier(1);
 
-    private static final UpgradeNode DAEMONS_BLOOD = UpgradeNode.of("scorcher.daemons_blood", "Daemon's Blood", 15)
-            .withModifiers(TowerModifiers.damage(13f).plus(TowerModifiers.flow(3f)).plus(TowerModifiers.refill(-11f)))
+    private static final UpgradeNode DAEMONS_BLOOD = UpgradeNode.of("scorcher.daemons_blood", "Daemon's Blood", 25)
+            .withModifiers(TowerModifiers.damage(26f).plus(TowerModifiers.flow(3f)))
             .inTier(2);
-    private static final UpgradeNode DRAGONS_BREATH = UpgradeNode.of("scorcher.dragons_breath", "Dragon's Breath", 15)
-            .withModifiers(TowerModifiers.damageTimes(0.8f).plus(TowerModifiers.flow(-28f))
-                    .plus(TowerModifiers.refill(140f)))
+    private static final UpgradeNode DRAGONS_BREATH = UpgradeNode.of("scorcher.dragons_breath", "Dragon's Breath", 25)
+            .withModifiers(TowerModifiers.flow(-28f).plus(TowerModifiers.refill(140f)))
             .inTier(2);
-    private static final UpgradeNode YETIS_BREATH = UpgradeNode.of("scorcher.yetis_breath", "Yeti's Breath", 15)
-            .withModifiers(TowerModifiers.damage(0f).plus(TowerModifiers.flow(0f)).plus(TowerModifiers.refill(0f)))
+    private static final UpgradeNode YETIS_BREATH = UpgradeNode.of("scorcher.yetis_breath", "Yeti's Breath", 25)
+            .withModifiers(TowerModifiers.damage(-5f))
             .inTier(2);
     private static final UpgradeNode GOLDEN_FLAME = UpgradeNode.of("scorcher.blue_flame", "Golden Flame", 20)
             .inTier(3);
-    private static final UpgradeNode BLUE_FLAME = UpgradeNode.of("scorcher.blue_flame_2", "Blue Flame", 20)
+    private static final UpgradeNode BLUE_FLAME = UpgradeNode.of("scorcher.blue_flame_2", "Blue Flame", 15)
             .after(GOLDEN_FLAME)
             .inTier(4);
 
-    private static final UpgradeNode TORMENT = UpgradeNode.of("scorcher.torment", "Torment", 15)
+    private static final UpgradeNode TORMENT = UpgradeNode.of("scorcher.torment", "Torment", 25)
             .after(DAEMONS_BLOOD)
             .inTier(3);
-    private static final UpgradeNode TERROR = UpgradeNode.of("scorcher.terror", "Terror", 15)
+    private static final UpgradeNode TERROR = UpgradeNode.of("scorcher.terror", "Terror", 25)
             .after(DRAGONS_BREATH)
             .inTier(3);
-    private static final UpgradeNode COLD_SNAP = UpgradeNode.of("scorcher.cold_snap", "Cold Snap", 15)
+    private static final UpgradeNode COLD_SNAP = UpgradeNode.of("scorcher.cold_snap", "Cold Snap", 25)
             .after(YETIS_BREATH)
             .inTier(3);
     private static final UpgradeNode POSSESSION = UpgradeNode.of("scorcher.possession", "Possession", 15)

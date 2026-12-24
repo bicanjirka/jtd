@@ -23,7 +23,7 @@ public final class MortarUpgrades {
             .withModifiers(TowerModifiers.normalDamage(8f));
     private static final UpgradeNode WIDE_CRATER = UpgradeNode.of("mortar.wide_crater", "Wide Crater", 5)
             .withModifiers(TowerModifiers.heavyBlast(0.6f));
-    private static final UpgradeNode BIG_BORE = UpgradeNode.of("mortar.big_bore", "Big Bore", 5)
+    private static final UpgradeNode BIG_BORE = UpgradeNode.of("mortar.big_bore", "Big Bore", 10)
             .withModifiers(TowerModifiers.heavyDamage(14f));
     private static final UpgradeNode PREDICTIVE_FIRE = UpgradeNode.of("mortar.predictive_fire", "Predictive Fire", 5)
             .withTargeting(TargetPriority.BIGGEST_GROUP_AHEAD);
@@ -38,16 +38,16 @@ public final class MortarUpgrades {
             .inTier(1);
     private static final UpgradeNode CRYO = UpgradeNode.of("mortar.cryo", "Cryo", 10)
             .inTier(1);
-    private static final UpgradeNode FLARE = UpgradeNode.of("mortar.flare", "Flare", 5)
+    private static final UpgradeNode FLARE = UpgradeNode.of("mortar.flare", "Flare", 15)
             .inTier(1);
     private static final UpgradeCondition A_PAYLOAD = UpgradeCondition.owns(NAPALM.id())
             .or(UpgradeCondition.owns(TAR_SHELL.id())).or(UpgradeCondition.owns(CRYO.id()));
 
-    private static final UpgradeNode BARRAGE = UpgradeNode.of("mortar.barrage", "Barrage", 50)
+    private static final UpgradeNode BARRAGE = UpgradeNode.of("mortar.barrage", "Barrage", 35)
             .inTier(3);
-    private static final UpgradeNode CARPET_BOMBING = UpgradeNode.of("mortar.carpet_bombing", "Carpet Bombing", 50)
+    private static final UpgradeNode CARPET_BOMBING = UpgradeNode.of("mortar.carpet_bombing", "Carpet Bombing", 35)
             .inTier(3);
-    private static final UpgradeNode QUICK_LOAD = UpgradeNode.of("mortar.quick_load", "Quick Load", 50)
+    private static final UpgradeNode QUICK_LOAD = UpgradeNode.of("mortar.quick_load", "Quick Load", 35)
             .withModifiers(TowerModifiers.normalLoad(-0.5f))
             .inTier(3);
     private static final UpgradeNode OVERCHARGE = UpgradeNode.of("mortar.overcharge", "Overcharge", 20)
@@ -57,13 +57,13 @@ public final class MortarUpgrades {
             .inTier(2);
     private static final UpgradeNode HEAVY_RACK = UpgradeNode.of("mortar.heavy_rack", "Heavy Rack", 15)
             .inTier(2);
-    private static final UpgradeNode COATED_SHELLS = UpgradeNode.of("mortar.coated_shells", "Coated Shells", 10)
+    private static final UpgradeNode COATED_SHELLS = UpgradeNode.of("mortar.coated_shells", "Coated Shells", 5)
             .withRequires(A_PAYLOAD)
             .inTier(2);
 
-    private static final UpgradeNode FUSION = UpgradeNode.of("mortar.fusion", "Fusion", 40)
+    private static final UpgradeNode FUSION = UpgradeNode.of("mortar.fusion", "Fusion", 35)
             .inTier(4);
-    private static final UpgradeNode RICH_MIX = UpgradeNode.of("mortar.rich_mix", "Rich Mix", 40)
+    private static final UpgradeNode RICH_MIX = UpgradeNode.of("mortar.rich_mix", "Rich Mix", 35)
             .inTier(4);
     private static final UpgradeNode FIRE_FOR_EFFECT = UpgradeNode.of("mortar.fire_for_effect", "Fire for Effect", 20)
             .after(FLARE)
@@ -121,7 +121,7 @@ public final class MortarUpgrades {
             entry(LASTING_MIX.id(), LastingMixMechanic::new),
             entry(DEEP_CRACK.id(), () -> new DeepCrackMechanic(DEEP_CRACK_STACKS, DOUBLE_CRACK_TIMES)),
             entry(UpgradeTree.tierNodeId(4), () -> new DoubleCrackMechanic(DOUBLE_CRACK_TIMES, DEEP_CRACK_STACKS)),
-            entry(FIRE_FOR_EFFECT.id(), () -> new FireForEffectMechanic(3)),
+            entry(FIRE_FOR_EFFECT.id(), () -> new FireForEffectMechanic(2)),
             entry(AIR_STRIKE.id(), AirStrikeMechanic::new));
 
     private MortarUpgrades() {

@@ -19,7 +19,7 @@ public final class ObeliskUpgrades {
 
     private static final float HUM_POINTS = 5f;
 
-    private static final UpgradeNode WIDE_FIELD = UpgradeNode.of(RangeNodes.RANGE_ID, "Wide Field", 20)
+    private static final UpgradeNode WIDE_FIELD = UpgradeNode.of(RangeNodes.RANGE_ID, "Wide Field", 25)
             .withModifiers(TowerModifiers.range(0.5f));
     private static final UpgradeNode HUM = UpgradeNode.of("obelisk.hum", "Hum", 10)
             .withModifiers(TowerModifiers.damage(HUM_POINTS));
@@ -31,33 +31,33 @@ public final class ObeliskUpgrades {
     private static final UpgradeNode QUICK_TOLL = UpgradeNode.of("obelisk.quick_toll", "Quick Toll", 5)
             .withModifiers(TowerModifiers.tollPace(-Math.round(0.5f * TickRate.TICKS_PER_SECOND)))
             .inTier(1);
-    private static final UpgradeNode DEEP_PULL = UpgradeNode.of("obelisk.deep_pull", "Deep Pull", 20)
+    private static final UpgradeNode DEEP_PULL = UpgradeNode.of("obelisk.deep_pull", "Deep Pull", 10)
             .withModifiers(TowerModifiers.dragPerToll(0.02f))
             .inTier(1);
 
-    private static final UpgradeNode RUNE_OF_STILLNESS = UpgradeNode.of("obelisk.rune_of_stillness", "Rune of Stillness", 25)
+    private static final UpgradeNode RUNE_OF_STILLNESS = UpgradeNode.of("obelisk.rune_of_stillness", "Rune of Stillness", 15)
             .inTier(2);
-    private static final UpgradeNode RUNE_OF_AGES = UpgradeNode.of("obelisk.rune_of_ages", "Rune of Ages", 25)
+    private static final UpgradeNode RUNE_OF_AGES = UpgradeNode.of("obelisk.rune_of_ages", "Rune of Ages", 15)
             .inTier(2);
-    private static final UpgradeNode RUNE_OF_SHADOW = UpgradeNode.of("obelisk.rune_of_shadow", "Rune of Shadow", 25)
+    private static final UpgradeNode RUNE_OF_SHADOW = UpgradeNode.of("obelisk.rune_of_shadow", "Rune of Shadow", 15)
             .inTier(2);
     private static final UpgradeCondition A_RUNE = UpgradeCondition.owns(RUNE_OF_STILLNESS.id())
             .or(UpgradeCondition.owns(RUNE_OF_AGES.id()))
             .or(UpgradeCondition.owns(RUNE_OF_SHADOW.id()));
-    private static final UpgradeNode MOON_SHADOW = UpgradeNode.of("obelisk.moon_shadow", "Moon Shadow", 20)
+    private static final UpgradeNode MOON_SHADOW = UpgradeNode.of("obelisk.moon_shadow", "Moon Shadow", 30)
             .withRequires(UpgradeCondition.owns(SUNDIAL.id()))
             .inTier(3);
-    private static final UpgradeNode WIDE_FIELD_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Wide Field II", 30)
+    private static final UpgradeNode WIDE_FIELD_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Wide Field II", 40)
             .withModifiers(TowerModifiers.range(0.3f))
             .inTier(3);
 
-    private static final UpgradeNode KNELL = UpgradeNode.of("obelisk.knell", "Knell", 35)
+    private static final UpgradeNode KNELL = UpgradeNode.of("obelisk.knell", "Knell", 30)
             .withRequires(A_RUNE)
             .inTier(4);
-    private static final UpgradeNode DEEP_TOLL = UpgradeNode.of("obelisk.deep_toll", "Deep Toll", 35)
+    private static final UpgradeNode DEEP_TOLL = UpgradeNode.of("obelisk.deep_toll", "Deep Toll", 30)
             .withRequires(A_RUNE)
             .inTier(4);
-    private static final UpgradeNode YESTERDAY = UpgradeNode.of("obelisk.yesterday", "Yesterday", 30)
+    private static final UpgradeNode YESTERDAY = UpgradeNode.of("obelisk.yesterday", "Yesterday", 15)
             .withRequires(UpgradeCondition.owns(SUNDIAL.id()))
             .inTier(4);
 

@@ -48,11 +48,11 @@ public enum ShellKind {
             Optional.of(Ground.fixed(ZoneKind.BURNING_GROUND, "flames", 1f, 60, 26f)), Set.of(EffectKind.BURN), false),
     TAR(ShellLook.TAR, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.TAR_SHELL), DamageType.MAGIC,
             Optional.empty(), 1f, Blast.NORMAL, 1.25f,
-            Optional.of(Ground.fixed(ZoneKind.TAR, "tar", 1.2f, 60, 22f).withSlow(0.4f, 1f)),
+            Optional.of(Ground.fixed(ZoneKind.TAR, "tar", 1.2f, 60, 18f).withSlow(0.4f, 1f)),
             Set.of(EffectKind.TARRED, EffectKind.POISON, EffectKind.WITHERED), false),
     CRYO(ShellLook.CRYO, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.CRYO_SHELL), DamageType.MAGIC,
             Optional.empty(), 1f, Blast.NORMAL, 1.25f,
-            Optional.of(Ground.frost(1.6f, 100, 6f)),
+            Optional.of(Ground.frost(1.4f, 100, 4.5f)),
             Set.of(EffectKind.CHILL, EffectKind.FREEZE), false),
     /** A Normal shell in all but the flare it leaves, which burns until the wave is over. */
     FLARE(ShellLook.FLARE, TowerStat.NORMAL_LOAD, Optional.of(TowerTerm.FLARE), DamageType.PHYSICAL,

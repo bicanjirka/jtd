@@ -68,23 +68,23 @@ public final class SniperUpgrades {
             .withProc(everyFourthShotIs(TowerStatus.nextShots(TowerTerm.FOURTH_SHOT, 1, StatModifiers.none())
                     .withCapability(TowerCapability.GUARANTEED_CRIT)))
             .inTier(1);
-    private static final UpgradeNode DEEP_BREATH = UpgradeNode.of("sniper.deep_breath", "Deep Breath", 10)
+    private static final UpgradeNode DEEP_BREATH = UpgradeNode.of("sniper.deep_breath", "Deep Breath", 15)
             .withModifiers(TowerModifiers.aimStacks(5))
             .inTier(1);
-    private static final UpgradeNode KEEN_EYE = UpgradeNode.of("sniper.keen_eye", "Keen Eye", 10)
-            .withHitBonus(perSteadyAimStack(HitAdjustment.critChance(0.03f).plus(HitAdjustment.range(0.1f))))
+    private static final UpgradeNode KEEN_EYE = UpgradeNode.of("sniper.keen_eye", "Keen Eye", 15)
+            .withHitBonus(perSteadyAimStack(HitAdjustment.critChance(0.05f).plus(HitAdjustment.range(0.1f))))
             .inTier(1);
-    private static final UpgradeNode DEADEYE = UpgradeNode.of("sniper.deadeye", "Deadeye", 10)
+    private static final UpgradeNode DEADEYE = UpgradeNode.of("sniper.deadeye", "Deadeye", 15)
             .withModifiers(TowerModifiers.critMultiplier(1.0f))
             .inTier(1);
 
-    private static final UpgradeNode RICOCHET_ALWAYS = UpgradeNode.of("sniper.ricochet_always", "Ricochet: Always", 10);
-    private static final UpgradeNode RICOCHET_ON_CRIT = UpgradeNode.of("sniper.ricochet_on_crit", "Ricochet: On Crit", 10);
+    private static final UpgradeNode RICOCHET_ALWAYS = UpgradeNode.of("sniper.ricochet_always", "Ricochet: Always", 15);
+    private static final UpgradeNode RICOCHET_ON_CRIT = UpgradeNode.of("sniper.ricochet_on_crit", "Ricochet: On Crit", 15);
     private static final UpgradeNode EXPOSING_CRITS = UpgradeNode.of("sniper.exposing_crits", "Exposing Crits", 5)
             .inTier(2);
     private static final UpgradeNode SILVER_ROUND = UpgradeNode.of("sniper.silver_round", "Silver Round", 25)
             .withProc(everyFourthShotIs(TowerStatus.nextShots(TowerTerm.SILVER_ROUND, 1,
-                    TowerModifiers.damage(37f).plus(TowerModifiers.magicPenetration(1f))).withCapability(TowerCapability.MAGIC_DAMAGE)))
+                    TowerModifiers.damage(42f).plus(TowerModifiers.magicPenetration(1f))).withCapability(TowerCapability.MAGIC_DAMAGE)))
             .after(FOURTH_SHOT)
             .inTier(2);
     private static final UpgradeNode HOLLOW_POINT = UpgradeNode.of("sniper.hollow_point", "Hollow Point", 25)
@@ -96,10 +96,10 @@ public final class SniperUpgrades {
             .withModifiers(TowerModifiers.damage(12f))
             .inTier(2);
 
-    private static final UpgradeNode HEAVY_ROUNDS = UpgradeNode.of("sniper.heavy_rounds", "Heavy Rounds", 40)
+    private static final UpgradeNode HEAVY_ROUNDS = UpgradeNode.of("sniper.heavy_rounds", "Heavy Rounds", 35)
             .withModifiers(TowerModifiers.damage(14f))
             .inTier(3);
-    private static final UpgradeNode KILLING_SPREE = UpgradeNode.of("sniper.killing_spree", "Killing Spree", 40)
+    private static final UpgradeNode KILLING_SPREE = UpgradeNode.of("sniper.killing_spree", "Killing Spree", 35)
             .withProc(Proc.onKill(GRANTS_FRENZY))
             .inTier(3);
     private static final UpgradeNode SNAP_SHOT = UpgradeNode.of("sniper.snap_shot", "Snap Shot", 15)
