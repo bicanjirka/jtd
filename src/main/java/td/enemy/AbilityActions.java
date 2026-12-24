@@ -3,7 +3,7 @@ package td.enemy;
 import td.effect.EffectTemplate;
 
 /** What a fired ability does through one caster on one tick, one method per kind of action. */
-public interface AbilityActions extends TowerActions, BirthActions {
+public interface AbilityActions {
 
     void applyEffect(EffectTemplate template, EffectTarget target);
 
@@ -18,4 +18,13 @@ public interface AbilityActions extends TowerActions, BirthActions {
 
     /** Sets {@code mechanic} of this mob's off. */
     void setOff(CastMechanic mechanic);
+
+    /** Freezes the towers {@code freezing} describes. */
+    void freezeNear(FreezeNearAction freezing);
+
+    /** Brings onto the board what {@code birth} names. */
+    void bringForth(BirthAction birth);
+
+    /** Fells every mob this one called that still lives. */
+    void fellCalled();
 }

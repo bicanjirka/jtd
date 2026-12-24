@@ -308,12 +308,14 @@
           Hex (what a hex kind decides; every caller sits in its tower's package),
           BossBody (what one boss shows that no other does; only BossFrameBuilder calls it),
           Affix (sealed over the family enums, a closed catalogue of content rows: nothing outside can implement or fake
-          it, so its width costs no implementer anything; it is the enum's surface under another keyword).
+          it, so its width costs no implementer anything; it is the enum's surface under another keyword),
+          EnemyMob (the whole enemy, for what holds whole enemies; what one consumer uses of it is a part it extends),
+          AbilityActions (one method per kind of action, as a visitor has one per kind; only AbilityExecutor calls it).
         -->
         <module name="MatchXpath">
             <property name="id" value="wideInterface"/>
             <property name="query"
-                      value="//INTERFACE_DEF[count(./OBJBLOCK/METHOD_DEF[not(./MODIFIERS/LITERAL_STATIC)]) > 5][not(./IDENT[@text='TowerKind' or @text='TowerVisitor' or @text='UpgradeCondition' or @text='Hex' or @text='BossBody' or @text='Affix'])]"/>
+                      value="//INTERFACE_DEF[count(./OBJBLOCK/METHOD_DEF[not(./MODIFIERS/LITERAL_STATIC)]) > 5][not(./IDENT[@text='TowerKind' or @text='TowerVisitor' or @text='UpgradeCondition' or @text='Hex' or @text='BossBody' or @text='Affix' or @text='EnemyMob' or @text='AbilityActions'])]"/>
             <message key="matchxpath.match"
                      value="An interface a consumer depends on has one to five methods: split it along what its consumers use."/>
         </module>

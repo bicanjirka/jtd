@@ -35,7 +35,7 @@ td/tower/mortar/ShellKind.extraPoints
 td/tower/TowerUse.allUnused
 td/balance/PlayRecord$Result.won
 td/tower/ComposedTower.isDisrupted
-td/tower/TowerAppearance.isDisrupted
+td/tower/TowerHindrance.isDisrupted
 td/ui/board/BoardLightClock.falloff
 
 # Catalogue checks: a test walks every entry through them.

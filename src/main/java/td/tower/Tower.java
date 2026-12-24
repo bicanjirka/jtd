@@ -5,6 +5,11 @@ package td.tower;
  * that part's interface. What one kind of tower holds is reached only through {@link TowerVisitor}.
  */
 public interface Tower extends TowerPosition, TowerIdentity, TowerReach, UpgradeHolder, UpgradeOffers, UpgradeBuyer,
-        TowerRefunds, SheetSource, TowerAppearance, TowerHindrance, TowerMoments, TowerTurn, TowerLifecycle, BuffEmitter, BuffReceiver,
+        TowerRefunds, SheetSource, TowerHindrance, TowerMoments, TowerTurn, TowerLifecycle, BuffEmitter, BuffReceiver,
         XpEarner, TowerRecordKeeper, DamageReadout, SpellHolder {
+
+    <R> R accept(TowerVisitor<R> visitor);
+
+    /** Whether an enemy froze it, so that it neither turns nor acts now. */
+    boolean isFrozen();
 }
