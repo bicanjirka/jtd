@@ -213,9 +213,16 @@ public class GameEngine {
     }
 
     /**
+     * Sends the waiting wave between two ticks: the tick after this is its first, as it is for one {@link #doTick} sends.
+     *
      * @return whether a wave actually started
      */
     public boolean nextWave() {
+        return this.sendWave(this.tickTime + 1);
+    }
+
+    /** Sends the waiting wave, whose first tick is {@code firstTick}; whether there was one. */
+    private boolean sendWave(int firstTick) {
         LoadedLevel installed = this.gameWorld.level();
         RoundState state = this.round;
         if (state.canBegin(installed.waveCount())) {
@@ -224,7 +231,7 @@ public class GameEngine {
             this.checkpoint = this.save();
             // A fight that turned the lanes over and ended other than by its boss's fall, a round cleared by hand, left them so.
             this.gameWorld.changeEveryLane(Lane::forward);
-            this.gameWorld.zones().startWave(this.tickTime);
+            this.gameWorld.zones().startWave(firstTick);
             this.gameWorld.reseed(waveSeed(this.gameSeed, state.wave()));
             List<Wave> starting = installed.wavesAt(state.wave());
             List<EnemyMob> spawned = new ArrayList<>();
@@ -236,7 +243,7 @@ public class GameEngine {
             this.round = state.begun(this.gameWorld.enemies().leaks());
             this.gameWorld.spells().roundSent(state.wave());
             this.gameWorld.enemies().setEnemies(spawned.toArray(new EnemyMob[0]));
-            this.gameWorld.startWave(starting, this.tickTime);
+            this.gameWorld.startWave(starting, firstTick);
             LOG.info("Round {}/{} started, {} paths, {} enemies", state.wave() + 1, installed.waveCount(),
                     starting.size(), totalEnemies);
             return true;
@@ -265,7 +272,7 @@ public class GameEngine {
         boolean waveStarted = false;
         if (this.startWave) {
             // Dropped once answered, sent or not: one pressed as the last wave went out would send the next by itself.
-            waveStarted = this.nextWave();
+            waveStarted = this.sendWave(time);
             this.startWave = false;
         }
         this.gameWorld.disruptions().clear();

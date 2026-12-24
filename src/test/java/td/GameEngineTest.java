@@ -1636,7 +1636,7 @@ class GameEngineTest {
     }
 
     @Test
-    void aWaveSentBetweenTicksCountsFromTheTickBeforeItInALoadedGameToo() {
+    void aWaveSentBetweenTicksInALoadedGameStartsItsClockOnItsFirstTickAsItsRestartDoes() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000));
         GameSave save = engine.save().orElseThrow();
@@ -1646,8 +1646,13 @@ class GameEngineTest {
         engine.requestSkipWave();
         engine.applyRequests();
         engine.doTick(5001);
+        int skippedTo = engine.getGameWorld().waves().tickOfWave(5001);
+        engine.restartWave();
+        engine.requestNextWave();
+        engine.doTick(5002);
+        int restarted = engine.getGameWorld().waves().tickOfWave(5002);
 
-        assertThat(engine.getGameWorld().waves().tickOfWave(5001)).isEqualTo(1);
+        assertThat(List.of(skippedTo, restarted)).containsOnly(0);
     }
 
     @Test
