@@ -195,7 +195,8 @@ final class BenchLane {
     }
 
     private static GameEngine engine(LevelDefinition level, long seed) {
-        GameEngine engine = GameEngine.housePlayed(GameHost.noOp(), RandomSource.seeded(seed));
+        // No player and no house caster: a spell cast at its own aim is too far from a player's to weigh a tower by.
+        GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(seed));
         engine.loadLevel(level);
         engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
         engine.getGameWorld().economy().apply(EconomyDelta.credits(GRANTED_CREDITS));

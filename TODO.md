@@ -1056,6 +1056,16 @@ playtest rule, and a spell's bar no longer banks past its cost.
   says for a spell's number; the Rift's two through `PlayCheck` on the Rift. Weigh what the bench cannot: the player's
   aim, against the house caster's.
 
+### The bench starts the Aerie's bar empty
+
+A game keeps the Aerie's charge from wave to wave; every bench fight is one wave of a fresh tower, so the stones'
+spells are cast less often there than in a level, and a stone's spell and what charges it read low.
+
+- **Where:** `td.balance.BenchLane.defended`; the Mortar's magazine is drawn there as a later wave finds it
+  (`MortarTower.drawMagazineAfresh`), and nothing does the same for a kept bar.
+- **Approach:** in the Aerie's retune, start its kept bar as a later wave would find it and re-measure that tower alone
+  (`TowerBench --towers aerie`); no other tower's rows move.
+
 ### The Daemon's and the Yeti's Unchained add little to a team
 
 Their casts' numbers are first guesses, for the Scorcher's retune. Measured on the full Tier IV build (2026-12-20), Unchained
