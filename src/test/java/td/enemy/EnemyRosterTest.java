@@ -53,8 +53,9 @@ class EnemyRosterTest {
 
     @Test
     void reportingAnEndedWalkDecrementsTheAliveCount() {
-        this.roster.setCount(3);
         EnemyMob killed = this.anEnemy();
+        this.roster.setEnemies(new EnemyMob[]{killed});
+        this.roster.setCount(3);
         killed.doDamage(Damage.physical(1_000_000));
 
         this.roster.reportEnded(killed);

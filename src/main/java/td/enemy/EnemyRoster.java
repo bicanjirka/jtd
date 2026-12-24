@@ -206,9 +206,12 @@ public class EnemyRoster implements EnemyRegistry {
 
     /**
      * The mob stays listed for its death fade. Its walk is over, killed or leaked, as its fate says; every
-     * {@link WalkEndListener} hears of it.
+     * {@link WalkEndListener} hears of it. One taken off the board before a shot in flight killed it ended then.
      */
     public void reportEnded(EnemyWalk walk) {
+        if (!this.enemies.contains(walk)) {
+            return;
+        }
         if (walk.fate() == EnemyInspection.Fate.LEAKED) {
             this.leaks.incrementAndGet();
         }
