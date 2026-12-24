@@ -1620,6 +1620,22 @@ class GameEngineTest {
     }
 
     @Test
+    void aWaveAskedForWhileOneIsOutIsNotSentOnceThatOneEnds() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000).withStartingLives(1_000));
+        engine.requestNextWave();
+        engine.doTick(1);
+
+        engine.requestNextWave();
+        tickUntilWaveCleared(engine);
+        engine.doTick(5000);
+        engine.doTick(5001);
+
+        assertThat(engine.isWaveReady()).isTrue();
+        assertThat(engine.getCurrentWaveIndex()).isEqualTo(1);
+    }
+
+    @Test
     void aMortarBoughtForOnTheTickAWaveIsSentHoldsTheSameShellsInTheWaveAndInItsCheckpoint() {
         int nodes = TowerFixtures.mortar(WorldFixtures.newWorld(), 0, 0).upgradeTree().nodes().size();
         for (int i = 0; i < nodes; i++) {

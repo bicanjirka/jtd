@@ -218,7 +218,6 @@ public class GameEngine {
         LoadedLevel installed = this.gameWorld.level();
         RoundState state = this.round;
         if (state.canBegin(installed.waveCount())) {
-            this.startWave = false;
             // Saved once every tower is ready, so what a purchase since the last tick still owed it is in the save.
             this.clearBoard();
             this.checkpoint = this.save();
@@ -264,7 +263,9 @@ public class GameEngine {
         this.gameWorld.enemyObservation().beginTick(time);
         boolean waveStarted = false;
         if (this.startWave) {
+            // Dropped once answered, sent or not: one pressed as the last wave went out would send the next by itself.
             waveStarted = this.nextWave();
+            this.startWave = false;
         }
         this.gameWorld.disruptions().clear();
         for (EnemyMob enemy : this.gameWorld.enemies().getEnemies()) {
