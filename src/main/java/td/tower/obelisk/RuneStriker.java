@@ -29,11 +29,14 @@ final class RuneStriker {
         this.sky = sky;
     }
 
-    /** The strikes due on {@code enemy} that the sky lets this stone's rune answer, each one landing in turn. */
-    void strikeDue(EnemyMob enemy, ObeliskSpec spec) {
+    /** The strikes due on {@code enemy} that the sky lets this stone's rune answer, each one landing in turn; whether any did. */
+    boolean strikeDue(EnemyMob enemy, ObeliskSpec spec) {
+        boolean struck = false;
         for (int owed = this.sky.strikesFor(enemy, spec.rune()); owed > 0 && !enemy.isDead(); owed--) {
             this.strike(enemy, spec.strike());
+            struck = true;
         }
+        return struck;
     }
 
     /** One strike of the rune on {@code enemy}: what it puts on, then its Shadow damage. It takes no Toll away. */

@@ -43,6 +43,7 @@ public enum Cue {
     TW_MORTAR_NUKE("tw.mortar.nuke", CueKind.ONCE),
     TW_OBELISK_FIELD("tw.obelisk.field", CueKind.LOOP),
     TW_OBELISK_KNELL("tw.obelisk.knell", CueKind.ONCE),
+    TW_OBELISK_RUNE("tw.obelisk.rune", CueKind.ONCE),
     TW_OBELISK_SHADOW("tw.obelisk.shadow", CueKind.ONCE),
     TW_OBELISK_YESTERDAY("tw.obelisk.yesterday", CueKind.ONCE),
     TW_SCORCHER_FLAME("tw.scorcher.flame", CueKind.LOOP),
@@ -56,6 +57,8 @@ public enum Cue {
     TW_STOPPED("tw.stopped", CueKind.ONCE),
 
     LOOP_BLIND("loop.blind", CueKind.LOOP),
+    LOOP_ENEMY_AURA("loop.enemy.aura", CueKind.LOOP),
+    LOOP_JAM("loop.jam", CueKind.LOOP),
     LOOP_SCORCHER_FROST("loop.scorcher.frost", CueKind.LOOP),
     LOOP_STORMCLOUD("loop.stormcloud", CueKind.LOOP),
     LOOP_SUNDIAL("loop.sundial", CueKind.LOOP),
@@ -65,6 +68,7 @@ public enum Cue {
     LOOP_ZONE_FROST("loop.zone.frost", CueKind.LOOP),
     LOOP_ZONE_HASTE("loop.zone.haste", CueKind.LOOP),
     LOOP_ZONE_HEAL("loop.zone.heal", CueKind.LOOP),
+    LOOP_ZONE_TAR("loop.zone.tar", CueKind.LOOP),
 
     SP_AIRSTRIKE("sp.airstrike", CueKind.ONCE),
     SP_DRAGONFLIGHT("sp.dragonflight", CueKind.ONCE),
@@ -92,6 +96,7 @@ public enum Cue {
     EN_GALE_GUST("en.gale.gust", CueKind.ONCE),
     EN_RAINCLOUD_BURST("en.raincloud.burst", CueKind.ONCE),
     EN_RAINDROP_DEATH("en.raindrop.death", CueKind.ONCE),
+    EN_SHIELD_BREAK("en.shield.break", CueKind.ONCE),
     EN_SPLIT("en.split", CueKind.ONCE),
 
     UI_BUILD("ui.build", CueKind.ONCE),

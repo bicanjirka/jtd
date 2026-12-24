@@ -10,7 +10,7 @@ import java.util.Optional;
 
 import static java.util.Map.entry;
 
-/** How each kind of body sounds as it dies and as it casts. One without a row dies by its rank and casts as most do. */
+/** How each kind of body sounds as it dies, as it casts and as it jams. One without a row dies by its rank and casts as most do. */
 final class EnemyVoices {
 
     private static final Rank BIG_FROM = Rank.ELITE;
@@ -27,7 +27,7 @@ final class EnemyVoices {
                 entry(BodyArchetype.RAINCLOUD, Voice.dyingAs(Cue.EN_RAINCLOUD_BURST).casting(CastVoice.common().silentInDeath())),
                 entry(BodyArchetype.RAINDROP, Voice.dyingAs(Cue.EN_RAINDROP_DEATH)),
                 entry(BodyArchetype.GALE, Voice.byRank().casting(CastVoice.only(Map.of(CastFamily.SHOVE, Cue.EN_GALE_GUST)))),
-                entry(BodyArchetype.THUNDER, Voice.dyingElsewhere()),
+                entry(BodyArchetype.THUNDER, Voice.dyingElsewhere().jammingElsewhere()),
                 entry(BodyArchetype.LIGHTNING, Voice.dyingElsewhere())));
     }
 
@@ -52,30 +52,40 @@ final class EnemyVoices {
         return this.voiceOf(body).casts().windUp();
     }
 
+    /** Whether a {@code body} that jams towers is heard as any jammer is; not one whose fight has a sound for it. */
+    boolean jamsAloud(BodyArchetype body) {
+        return this.voiceOf(body).jams();
+    }
+
     private Voice voiceOf(BodyArchetype body) {
         return this.rows.getOrDefault(body, PLAIN);
     }
 
-    private record Voice(Optional<Cue> smallDeath, Optional<Cue> bigDeath, CastVoice casts) {
+    private record Voice(Optional<Cue> smallDeath, Optional<Cue> bigDeath, CastVoice casts, boolean jams) {
 
         /** Dies by its rank and casts as most do. */
         static Voice byRank() {
-            return new Voice(Optional.of(Cue.EN_DEATH_SMALL), Optional.of(Cue.EN_DEATH_BIG), CastVoice.common());
+            return new Voice(Optional.of(Cue.EN_DEATH_SMALL), Optional.of(Cue.EN_DEATH_BIG), CastVoice.common(), true);
         }
 
         /** Its own death, whatever its rank; casts as most do. */
         static Voice dyingAs(Cue death) {
-            return new Voice(Optional.of(death), Optional.of(death), CastVoice.common());
+            return new Voice(Optional.of(death), Optional.of(death), CastVoice.common(), true);
         }
 
         /** Its death and its casts are told with its fight. */
         static Voice dyingElsewhere() {
-            return new Voice(Optional.empty(), Optional.empty(), CastVoice.silent());
+            return new Voice(Optional.empty(), Optional.empty(), CastVoice.silent(), true);
         }
 
         /** This voice casting as {@code casts}. */
         Voice casting(CastVoice casts) {
-            return new Voice(this.smallDeath, this.bigDeath, casts);
+            return new Voice(this.smallDeath, this.bigDeath, casts, this.jams);
+        }
+
+        /** This voice with its jamming told with its fight. */
+        Voice jammingElsewhere() {
+            return new Voice(this.smallDeath, this.bigDeath, this.casts, false);
         }
     }
 

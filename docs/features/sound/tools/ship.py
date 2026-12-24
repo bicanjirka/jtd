@@ -49,6 +49,7 @@ EXCEPTIONS = (
     Row("mus.twins.*", "kept as a fight: mus.twins, round 1", "score", 1),
     Row("tw.mortar.blast", "kept in its heavier take", "code, heavier", 1, ".heavier"),
     Row("loop.blind", "kept in its hollow take", "code, hollow", 5, ".hollow"),
+    Row("loop.jam", "kept in its growling take", "code, growl", 6, ".growl"),
     Row("sp.iceshockwave", "kept in its bare take", "code, bare", 4, ".bare"),
     Row("tw.obelisk.yesterday", "kept in its take with the wheel", "code, wheel", 4, ".wheel"),
     Row("mus.ref.*", "a finished piece by a person, to compare with"),

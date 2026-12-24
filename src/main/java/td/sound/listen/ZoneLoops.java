@@ -22,7 +22,9 @@ final class ZoneLoops {
                 new Row(ZoneKind.HEALING_GROUND, Cue.LOOP_ZONE_HEAL),
                 new Row(ZoneKind.FLARE, Cue.LOOP_ZONE_FLARE),
                 new Row(ZoneKind.HASTE_GROUND, Cue.LOOP_ZONE_HASTE),
-                new Row(ZoneKind.BLINDING_FIELD, Cue.LOOP_BLIND)));
+                new Row(ZoneKind.TAR, Cue.LOOP_ZONE_TAR),
+                new Row(ZoneKind.BLINDING_FIELD, Cue.LOOP_BLIND),
+                new Row(ZoneKind.JAMMING_FIELD, Cue.LOOP_JAM)));
     }
 
     /** Every kind that is heard, in the order they are listed. */

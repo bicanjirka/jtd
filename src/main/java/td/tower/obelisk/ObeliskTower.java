@@ -74,6 +74,8 @@ public final class ObeliskTower implements TowerKind {
     private final ObeliskSheet sheet = new ObeliskSheet();
     /** Outlives the fight, so that the stone's light dies down after a wave's last enemy. */
     private final FullTollTicks fullToll = new FullTollTicks();
+    /** The tick its rune last answered a strike that Toll made due; it outlasts a wave's end. */
+    private OptionalInt lastRuneStrike = OptionalInt.empty();
     /** The tick it last rang its knell; it outlasts a wave's end. */
     private OptionalInt lastKnell = OptionalInt.empty();
     private ObeliskFight fight = ObeliskFight.ready();
@@ -225,14 +227,18 @@ public final class ObeliskTower implements TowerKind {
      */
     private void strikeRunes(ObeliskSpec spec, List<EnemyMob> inside, List<EnemyMob> under, int tick, int gameTime) {
         if (this.sky.anyStrikeDue()) {
+            boolean struck = false;
             for (EnemyMob enemy : inside) {
-                this.striker.strikeDue(enemy, spec);
+                struck |= this.striker.strikeDue(enemy, spec);
             }
             for (EnemyMob enemy : under) {
-                this.striker.strikeDue(enemy, spec);
+                struck |= this.striker.strikeDue(enemy, spec);
             }
             for (EnemyMob enemy : this.menhir.reached()) {
-                this.striker.strikeDue(enemy, spec);
+                struck |= this.striker.strikeDue(enemy, spec);
+            }
+            if (struck) {
+                this.lastRuneStrike = OptionalInt.of(gameTime);
             }
         }
         if (spec.knells() && SunClock.isNoon(tick) && !inside.isEmpty()) {
@@ -263,6 +269,11 @@ public final class ObeliskTower implements TowerKind {
     /** Where the shadow struck a moment ago. */
     public ShadowStrikes shadowStrikes() {
         return this.shadow.strikes();
+    }
+
+    /** The ticks since its rune last answered a strike that Toll made due, while it is kept; a knell's are not counted. */
+    public OptionalInt ticksSinceRuneStruck(int gameTime) {
+        return MomentMemory.ticksSince(this.lastRuneStrike, gameTime, MomentMemory.TICKS);
     }
 
     /** The ticks since the stone last rang its knell, while it is kept. */

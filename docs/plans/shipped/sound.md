@@ -6,7 +6,7 @@
 > the code as each phase was built: where a figure or a name was planned and came out otherwise, both stand. No agent can hear, so nothing here says that any sound is good.
 
 **Progress:** phases 1 to 12 are built. The owner kept all 56 sounds of the first set and the 46 that follow, and picked
-placement A for the sliders ("The header's seam"). Five of the 46 were kept after the build and are not in the game (`TODO.md`, "Feature ideas").
+placement A for the sliders ("The header's seam"). Five of the 46 were kept and built in after phase 12 (`sound/scene.md`, "The rest").
 Still the owner's: the last listening, checks 2 to 6 of "Final verification".
 
 Marks: ✅ settled, ❔ open, ⭐ the recommended option. "Q3" is a question of the request. **Every type name here is new
@@ -185,7 +185,7 @@ All immutable, made on the game loop, read by the sound thread.
 | `SoundScene` | record | `int game`, `Situation situation`, `List<Sounding> soundings`, `boolean silent`. Factories `of(game, situation, soundings)`, what a game was found to be like, and `silent(int game)`: nothing sounds, the menu's scene too, and only what it makes says `silent`: a game's scene is never taken for it by what it holds (Fable review 1) | 35 | 1 |
 | `Sounding` | record | `Cue cue`, `SoundSource source`, `OptionalLong number`, `OptionalDouble across`. Factories `happened(cue, source, number)` and `stands(cue, source)`; `at(double across)` places it | 60 | 1 |
 | `SoundSource` | sealed interface | whose sound it is: `Enemy(long id)`, `TowerCell(int x, int y)`, `Slot(String key)`, and `game()` for what has no owner | 40 | 1 |
-| `Cue` | enum | each sound's id and its `CueKind`: the first set's 56 values at once, 41 more in phase 11 as their sounds were kept (97 as built, 144 lines) | 110 | 1 |
+| `Cue` | enum | each sound's id and its `CueKind`: the first set's 56 values at once, 41 more in phase 11 as their sounds were kept (97 as built, 144 lines; 102 since round 6) | 110 | 1 |
 | `CueKind` | enum | `ONCE`, `LOOP`, `SCATTERED` | 15 | 1 |
 | `Situation` | record | `GroundMotif place`, `WaveStage wave`, `Optional<Fight> fight`, `boolean standstill`, `double speed`, `Ending ending`. Factory `at(place)` and `withX` copies; `menu()` is the place `GroundMotif.NONE`. **`isPaused()`** is true at the speed 0, as `TickSpeed` has it: the menu and a lost game are paused too, and an ending wins over it | 75 | 1 |
 | `WaveStage` | enum | `BUILDING`, `RUNNING` | 10 | 1 |
@@ -372,7 +372,7 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
   - **The five marks of Q21:** `tower/ShatterBurst`, `aerie/AerieIce`, `scorcher/ScorcherIce` (shatters); `burst/BurstHexes` (bites and
     strikes; Javadoc in `BurstScene`, `BurstBlasts`, `BurstLightning`); `obelisk/ShadowCaster`; `obelisk/ObeliskTower` (the knell, whose
     `ticksSinceKnell` answers an `OptionalInt`: `ui/tower/ObeliskEffectFrameBuilder` and `ObeliskPoses` read it so). `scorcher/LingeringFire`: words.
-  - **One kept tick:** `aerie/AerieTower` (the release). `RuneStriker` is unchanged, since `tw.obelisk.rune` is not kept.
+  - **One kept tick:** `aerie/AerieTower` (the release). `RuneStriker` followed after phase 12, with `tw.obelisk.rune`.
   - **One place for a figure two readers worked out:** `obelisk/SunClock.ticksIntoDay` (the day's start; `ShadowCaster` uses it too) and
     `wave/WaveClock.tickOfWave` (`WaveAnnouncer` passes it on).
   - **A player's cast kept once** (`sound/scene.md`, "The rest"): `tower/AbilityBars.payForPlayerCast`, which spends the charge and keeps a

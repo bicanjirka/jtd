@@ -82,6 +82,7 @@ final class CueRules {
                 row(Cue.TW_MORTAR_NUKE, announced().withHush(Sample.framesIn(0.2))),
                 row(Cue.TW_OBELISK_FIELD, loop().withDecibels(-16)),
                 row(Cue.TW_OBELISK_KNELL, few().withDecibels(-4)),
+                row(Cue.TW_OBELISK_RUNE, few()),
                 row(Cue.TW_OBELISK_SHADOW, few()),
                 row(Cue.TW_OBELISK_YESTERDAY, few()),
                 row(Cue.TW_SCORCHER_FLAME, loop().withDecibels(-2)),
@@ -95,6 +96,8 @@ final class CueRules {
                 row(Cue.TW_STOPPED, announced()),
 
                 row(Cue.LOOP_BLIND, loop().withDecibels(-10)),
+                row(Cue.LOOP_ENEMY_AURA, loop().withDecibels(-10)),
+                row(Cue.LOOP_JAM, loop().withDecibels(-10)),
                 row(Cue.LOOP_SCORCHER_FROST, loop().withDecibels(-2)),
                 row(Cue.LOOP_STORMCLOUD, loop().withDecibels(-7)),
                 row(Cue.LOOP_SUNDIAL, loop().withDecibels(-13)),
@@ -104,6 +107,7 @@ final class CueRules {
                 row(Cue.LOOP_ZONE_FROST, loop().withDecibels(-10)),
                 row(Cue.LOOP_ZONE_HASTE, loop().withDecibels(-10)),
                 row(Cue.LOOP_ZONE_HEAL, loop().withDecibels(-10)),
+                row(Cue.LOOP_ZONE_TAR, loop().withDecibels(-10)),
 
                 row(Cue.SP_AIRSTRIKE, ownAct()),
                 row(Cue.SP_DRAGONFLIGHT, ownAct()),
@@ -131,6 +135,7 @@ final class CueRules {
                 row(Cue.EN_GALE_GUST, few()),
                 row(Cue.EN_RAINCLOUD_BURST, few()),
                 row(Cue.EN_RAINDROP_DEATH, many()),
+                row(Cue.EN_SHIELD_BREAK, few()),
                 row(Cue.EN_SPLIT, few()),
 
                 row(Cue.UI_BUILD, ownAct()),

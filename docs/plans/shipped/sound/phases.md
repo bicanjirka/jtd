@@ -225,14 +225,14 @@ Built in wave 5, as three packages (the Sniper, the Burst, the Scorcher and the 
 stopped tower; a player's cast kept once). What each sound reads is in [`scene.md`](scene.md), "The rest The Storm Ridge can play".
 
 - **After it:** 41 of the 46 further sounds of `scene.md`, each kept by the owner and shipped; the five marks that outlast a wave's end (Q21);
-  a spell cast on its wave's last tick is heard. Five sounds wait for the owner's keep and have no value, row or read.
+  a spell cast on its wave's last tick is heard. Five sounds were kept later, and came in after phase 12.
 - **Made:** 41 values in `Cue`, 41 rows in `CueRules`, the reads; in `td/sound/listen` `ZoneSoundings` and `ShatterSoundings`;
   `td/tower/CastMark.java`. `BeaconSoundings` went. In the preview eight scene scripts (`UpgradesAtWork`, `EaglesAtTheExit`,
   `EaglesAtSuperFast`, `SpellsOfTheStones`, `StoppedTowers`, `StoppedAtSuperFast`, `SpellsAsTheWaveEnds`, `SpellsAsTheWaveEndsAtSuperFast`)
   and the towers they play (`PlayedUpgrades`, `PlayedTowers`, `PlayedStops`).
 - **Edited:** the readers, `SoundingList`, `SpellCues`, `EnemyVoices`, `SoundSceneBuilder`; the preview's `PlayScripts`; 36 files of the game,
   listed in [`../sound.md`](../sound.md), "Every existing file that changes"; `docs/ARCHITECTURE.md` (how a bar is spent); `TODO.md`.
-  `td/tower/obelisk/RuneStriker.java` is unchanged: its sound is not kept.
+  `td/tower/obelisk/RuneStriker.java` is unchanged: its sound was kept later.
 - **Needed:** 5, 7, 8, 10, and the owner's keep for each sound: a value entered `Cue` only with its files, through `ship.py`.
 - **Proved by:** every one of the 41 is in some preview's list at least once (checked at the join over `UpgradesAtWork`, `EaglesAtTheExit`,
   `SpellsOfTheStones`, `StoppedTowers`, `SpellsAsTheWaveEnds` and a play of rounds 10 and 11). All eleven spells cast on a wave's last tick

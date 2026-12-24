@@ -14,7 +14,7 @@ import td.sound.scene.SoundSource;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/** What the enemies let be heard, in one look at each: its end, its casts and the hit it dodged. */
+/** What the enemies let be heard, in one look at each: its end, its casts, the hit it dodged, the shield it lost and the auras it carries. */
 final class EnemySoundings {
 
     private final EnemyRegistry enemies;
@@ -50,6 +50,8 @@ final class EnemySoundings {
             this.listCast(mob);
             this.listWindUp(mob);
             this.listDodge(mob);
+            this.listShieldBreak(mob);
+            this.listAuras(mob);
         }
     }
 
@@ -114,6 +116,26 @@ final class EnemySoundings {
         OptionalInt since = mob.moments().ticksSince(MobMoments.Moment.DODGE, this.heard.time());
         if (since.isPresent()) {
             this.heard.addRecent(Cue.EN_DODGE, sourceOf(mob), this.heard.tickOf(since.getAsInt()), mob.getX());
+        }
+    }
+
+    private void listShieldBreak(DefinedEnemyMob mob) {
+        OptionalInt since = mob.moments().ticksSince(MobMoments.Moment.SHIELD_BROKEN, this.heard.time());
+        if (since.isPresent()) {
+            this.heard.addRecent(Cue.EN_SHIELD_BREAK, sourceOf(mob), this.heard.tickOf(since.getAsInt()), mob.getX());
+        }
+    }
+
+    /** What it does to those near it only by standing there: daylight takes both auras from it. */
+    private void listAuras(DefinedEnemyMob mob) {
+        if (!mob.leadsAllies() || !mob.validTarget() || mob.inDaylight()) {
+            return;
+        }
+        if (mob.definition().supportAura().isPresent()) {
+            this.heard.addStanding(Cue.LOOP_ENEMY_AURA, sourceOf(mob), mob.getX());
+        }
+        if (mob.definition().disruption().isPresent() && this.voices.jamsAloud(bodyOf(mob))) {
+            this.heard.addStanding(Cue.LOOP_JAM, sourceOf(mob), mob.getX());
         }
     }
 

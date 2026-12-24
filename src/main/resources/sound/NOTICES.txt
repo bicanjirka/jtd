@@ -19,6 +19,7 @@ en.raindrop.death
 loop.stormcloud
 loop.zone.fire
 loop.zone.flare
+loop.zone.tar
 sig.victory
 sp.airstrike
 sp.dragonflight
@@ -110,6 +111,8 @@ boss.thunder.rumble.1.ogg  87ac6516a5f59c46bc981ac3688c6b3a117cbec8e56fca37ede91
 boss.thunder.rumble.2.ogg  64df466da4af85c1891e235a5deaeebafb25001d2cd6fac00f277960f632f053
 boss.thunder.rumble.3.ogg  72e8f21fdfbb50e27c97af2bd05221b1e3d5dd909100441f6be62e79a2b51e55
 loop.blind.1.ogg  70d9f20cdbccb9d1d2e5130e022dc7795bb7917ffc107cfe2c02e003fa47d2cb
+loop.enemy.aura.1.ogg  a18e0e84586992c7b46adb18aceb0fdbcea16728209a1e1e1c568877a5bc1e9f
+loop.jam.1.ogg  44b21edaf0df47a755fbc9d9bbcb8ae49ba123c5591722cc96bce63a240e7d1f
 loop.scorcher.frost.1.ogg  8e69818ab4c73a596b7b69353afedfb1a96b568f14663c390ff6497fe2e87b0c
 loop.stormcloud.1.ogg  4fdf8b558ce1e8f10b5b93291aa234836431d2932a8ada53c98d0feebf524955
 loop.sundial.1.ogg  97baf98503606a6f29591c5e3cf7d28b9d8122fc0f5ddcc7c61afbdbbb44802e
@@ -119,6 +122,7 @@ loop.zone.flare.1.ogg  b32152ea11b8b9cc2e1a1afb19f4ca0a1414eedc6726916000688f5e0
 loop.zone.frost.1.ogg  245d09c54a52b37fc29454d53c20eff348e47dec2cbd66966c6fa0e4e6bda3ea
 loop.zone.haste.1.ogg  1fed641802bd61cfce9b7fe460128305bced1b5c2954acea63bf942df8b22fd6
 loop.zone.heal.1.ogg  901c799a3394675d11a40f51fcf8c31aa02132baa92c62f64a48fa2199936d06
+loop.zone.tar.1.ogg  2c9ff98e14dbc7e5dff75afd17c2db34d46a696f29ff4f841e62d04992563bc9
 mus.ridge.bed.1.ogg  133469e0160ac0520731c355b030c6c19036ddc2e621536db133fa5bdc9d8b8f
 mus.twins.base.1.ogg  dcef2d524a9869b36e5661aff6622086366199fbb1eebd075fee973ade38b69d
 mus.twins.end.1.ogg  3c63c10855d8430394696d47cee9515d9c42c178a8e38a1af4e7261e0d6a3b38

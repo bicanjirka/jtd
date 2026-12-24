@@ -12,7 +12,7 @@ import td.wave.WaveClock;
 
 import java.util.OptionalInt;
 
-/** An Obelisk's field while anyone stands in it, its shadow and its hours, and the end of each Menhir. */
+/** An Obelisk's field while anyone stands in it, its rune, its shadow and its hours, and the end of each Menhir. */
 final class ObeliskSoundings {
 
     private final WaveClock waves;
@@ -29,6 +29,10 @@ final class ObeliskSoundings {
             this.heard.addStanding(Cue.TW_OBELISK_FIELD, source, at.getX());
         }
         this.listShadow(obelisk, source, at.getX());
+        OptionalInt sinceRune = obelisk.ticksSinceRuneStruck(this.heard.time());
+        if (sinceRune.isPresent()) {
+            this.heard.addRecent(Cue.TW_OBELISK_RUNE, source, this.heard.tickOf(sinceRune.getAsInt()), at.getX());
+        }
         OptionalInt sinceKnell = obelisk.ticksSinceKnell(this.heard.time());
         if (sinceKnell.isPresent()) {
             this.heard.addRecent(Cue.TW_OBELISK_KNELL, source, this.heard.tickOf(sinceKnell.getAsInt()), at.getX());

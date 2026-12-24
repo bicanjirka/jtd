@@ -243,16 +243,16 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 
 ## The rest The Storm Ridge can play: 46 more
 
-Q16. **41 of them are kept, shipped and listed** (phase 11). Five, made again in round 6, were kept after the build, and have no value, row or
-read yet: `tw.obelisk.rune`, `en.shield.break`, `loop.jam`, `loop.enemy.aura`, `loop.zone.tar`. What each was to read is in
-`cue_sources_rest.md` (a study note in the same archive), written before the code; where the code reads otherwise, this section holds.
+Q16. **All are kept, shipped and listed:** 41 with phase 11, and five, made again in round 6, after phase 12: `tw.obelisk.rune`,
+`en.shield.break`, `loop.jam`, `loop.enemy.aura`, `loop.zone.tar`. What each was to read is in `cue_sources_rest.md` (a study note in the
+same archive), written before the code; where the code reads otherwise, this section holds.
 
 | Tier | Ids |
 |---|---|
 | Own act (the player's spells) | `sp.longshot.shot`, `sp.stormcloud`, `sp.effigy`, `sp.airstrike`, `sp.soulhunt`, `sp.dragonflight`, `sp.whiteout`, `sp.eagles`, `sp.iceshockwave`, `sp.menhir` |
 | Announcement | `tw.stopped` |
-| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.aerie.release`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.shadow`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.cast`; not kept yet: `tw.obelisk.rune`, `en.shield.break` |
-| Loop | `sp.longshot.aim`, `loop.stormcloud`, `loop.scorcher.frost`, `loop.sundial`, `loop.zone.fire`, `loop.zone.frost`, `loop.zone.fallout`, `loop.zone.flare`, `loop.blind`, `loop.zone.heal`, `loop.zone.haste`; not kept yet: `loop.zone.tar`, `loop.jam`, `loop.enemy.aura` |
+| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.aerie.release`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.shadow`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.cast`, `tw.obelisk.rune`, `en.shield.break` |
+| Loop | `sp.longshot.aim`, `loop.stormcloud`, `loop.scorcher.frost`, `loop.sundial`, `loop.zone.fire`, `loop.zone.frost`, `loop.zone.fallout`, `loop.zone.flare`, `loop.blind`, `loop.zone.heal`, `loop.zone.haste`, `loop.zone.tar`, `loop.jam`, `loop.enemy.aura` |
 
 - **A player's cast is kept once, and heard from there.** `AbilityBars.payForPlayerCast` is the one place a player's spell is paid for (the Checkstyle rule `castPayment` keeps the charge's own
   payment, `AbilityCharge.payCast`, to that class): it spends the charge and keeps a `CastMark` (the spell's `Term`, where the board first shows the cast, the tick) by `MomentMemory`. `Tower`
@@ -264,8 +264,13 @@ read yet: `tw.obelisk.rune`, `en.shield.break`, `loop.jam`, `loop.enemy.aura`, `
   `sp.menhir.end`. `sp.hex` and `sp.shockwave` are casts the tower makes in its own turn, read from the Burst's own last cast and its bolts; that last cast
   is a kept mark too (`BurstCasts`), so a Hex thrown on a wave's last tick is heard and its pose plays out.
 - **One kept tick more in the game:** `tw.aerie.release`, kept in `AerieTower.act` where it calls `release` (`ticksSinceReleased`).
-  `ticksSinceStirred` does not serve, since it also counts spells and the Alarm. `tw.obelisk.rune` would need a tick told by `RuneStriker`,
-  about 8 lines: not built while the sound is not kept.
+  `ticksSinceStirred` does not serve, since it also counts spells and the Alarm. A second is `tw.obelisk.rune`'s:
+  `RuneStriker.strikeDue` says whether the rune struck and `ObeliskTower` keeps the tick. A knell's strikes are not counted, since the
+  knell has its own sound. It sounds from the stone, though the rune may go off under a shadow or at a Menhir.
+- **`loop.jam`** stands for each enemy that jams towers and for the jamming field on the ground; Thunder's jamming is `boss.thunder.rumble`
+  (`EnemyVoices.jamsAloud`). **`loop.enemy.aura`** stands for each enemy that works on its allies near it, whichever aura the board rings.
+  Daylight silences both, as it takes the aura.
+- **`en.shield.break`** is a shield broken by a hit, never one whose time ran out.
 - **Five more marks are kept past a wave's end** (Q21): those of `tw.burst.doombite` and `tw.burst.backlash` (`BurstHexes`), `tw.shatter`
   (`ShatterBurst`, with `AerieIce` and `ScorcherIce`), `tw.obelisk.shadow` (`ShadowCaster`) and `tw.obelisk.knell` (`ObeliskTower`, whose
   `ticksSinceKnell` answers an `OptionalInt`). Each is forgotten by `MomentMemory`'s time; the board draws each by a shorter length of its own.
