@@ -169,8 +169,8 @@ public record EnemyDefinition(
      */
     public Optional<SupportAura> supportAura() {
         SupportAura largest = null;
-        for (Ability ability : this.abilities()) {
-            Optional<SupportAura> candidate = SupportAura.of(ability.action());
+        for (IdentifiedAbility slot : this.abilitySlots) {
+            Optional<SupportAura> candidate = SupportAura.of(slot.ability().action());
             if (candidate.isPresent() && (largest == null || candidate.get().radiusCells() > largest.radiusCells())) {
                 largest = candidate.get();
             }
