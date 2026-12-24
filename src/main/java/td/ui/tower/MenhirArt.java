@@ -28,8 +28,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A Menhir: the Obelisk's own stone of Tier 0 set straight on the lane, its rune lit, painted as kept pictures. It drops
- * from the sky onto the veil it casts and lands with a jolt and a kick of dust. Its wear is cut into its broad face as
+ * A Menhir: the Obelisk's own stone of Tier 0 set straight on the lane, its rune lit, painted as kept pictures. It falls
+ * from beside the viewer's eye, so it is large at the board's far edge and shrinks to its own size as it strikes, and
+ * throws up dust and clods. Its wear is cut into its broad face as
  * cracks, a step at a time, while its rune's light sinks. Worn through, it splits along its cracks and its halves fall
  * apart; at its time it sinks into the ground.
  */
@@ -85,17 +86,25 @@ final class MenhirArt {
     /** It stands this much larger than on its Obelisk's footing, so that its crown and rune clear an enemy it holds. */
     private static final float STONE_SCALE = 2f;
 
-    /** How high it falls from, in cells; how far into its fall it is seen whole. */
-    private static final double FALLS = 2.4;
-    private static final double SEEN_FROM = 0.35;
+    /** How much larger it looks as its fall begins, high up and near the eye. */
+    private static final double NEAR = 3.2;
+    /** How late its fall gathers speed: it hangs for a blink, then slams. */
+    private static final double SLAMS = 4;
+    /** Falling, it is placed from a picture this much larger than it stands, or it would blur. */
+    private static final float FALLING_PICTURE = 2f;
     /** Landing, it squashes this much and springs back. */
     private static final double LANDING_WIDE = 0.12;
     private static final double LANDING_LOW = 0.16;
-    /** The veil under it as it falls: how wide against its foot, and how small from high up. */
-    private static final double VEIL_WIDE = 1.6;
-    private static final double VEIL_HIGH_SHARE = 0.5;
-    /** Once it is down, its veil is gone this many times faster than it settles. */
-    private static final double VEIL_GOES = 3;
+    /** The puffs of dust its strike drives out: which way, in radians, how far, how large, in cells, and how soon. */
+    private static final double[][] PUFFS = {{0.1, 1.3, 0.3, 0}, {0.42, 1.0, 0.17, 0.05}, {1.0, 0.75, 0.12, 0.08}, {2.45, 0.95, 0.15, 0.06},
+            {2.95, 1.35, 0.32, 0}, {3.4, 1.05, 0.2, 0.04}, {4.2, 0.85, 0.24, 0.03}, {5.2, 0.9, 0.27, 0.01}, {5.85, 1.1, 0.16, 0.06}};
+    private static final double PUFFS_LAST = 0.8;
+    /** The clods its strike throws up: which way across, how far, how high, how far down the board, in cells, and how large. */
+    private static final double[][] CLODS = {{-1.35, 0.95, 0.1, 0.15}, {-0.9, 1.35, -0.25, 0.1}, {-0.7, 0.6, 0.5, 0.12},
+            {0.75, 0.7, 0.46, 0.14}, {0.95, 1.2, -0.2, 0.11}, {1.45, 0.85, 0.2, 0.14}, {0.3, 1.5, -0.45, 0.09}};
+    private static final double CLODS_LAST = 0.75;
+    /** The share of its way a clod has already gone as the stone strikes: they break out from round its foot, not from its middle. */
+    private static final double CLODS_BEGIN = 0.28;
     /** The dust it kicks up, either side of its foot, in cells: how far out, how wide, how high. */
     private static final double DUST_OUT = 0.14;
     private static final double DUST_SPREAD = 0.16;
@@ -169,29 +178,88 @@ final class MenhirArt {
             }
             return;
         }
-        double fall = stone.fall();
-        double lift = FALLS * cell * (1 - fall * fall);
+        if (stone.fall() < 1f) {
+            falling(g2, kept, stone, face, step, light);
+            return;
+        }
         double settle = stone.settle();
-        float alpha = (float) Math.clamp(fall / SEEN_FROM, 0, 1);
-        if (settle < 1) {
-            double near = VEIL_HIGH_SHARE + (1 - VEIL_HIGH_SHARE) * fall;
-            LobShadow.paint(g2, stone.x(), stone.y(), CUT.wide() * STONE_SCALE * VEIL_WIDE * cell * near,
-                    fall * Math.pow(1 - Math.min(1, settle * VEIL_GOES), 2));
-        }
-        double jolt = fall < 1 ? 0 : Math.pow(1 - settle, 2) * Math.cos(settle * Math.PI * 1.5);
-        Placement at = Placement.at(stone.x(), (float) (stone.y() - lift), cell * STONE_SCALE, 0, 1)
+        double jolt = Math.pow(1 - settle, 4) * Math.cos(settle * Math.PI * 3);
+        Placement at = Placement.at(stone.x(), stone.y(), cell * STONE_SCALE, 0, 1)
                 .squashed((float) (1 + LANDING_WIDE * jolt), (float) (1 - LANDING_LOW * jolt));
-        boolean kicking = fall >= 1 && settle < 1;
-        if (kicking) {
-            dust(g2, stone.x(), stone.y(), cell, settle, 1, false);
-        }
-        placeStone(g2, kept, face, step, at, light, alpha);
+        puffs(g2, stone, settle, false);
+        clods(g2, stone, settle, false);
+        placeStone(g2, kept, face, step, at, light, 1f);
+        runeGlow(g2, stone, 0, 1, step);
+        puffs(g2, stone, settle, true);
+        clods(g2, stone, settle, true);
+    }
+
+    /** On its way down: how large it looks goes by how near the eye it still is, and so does how far up the board. */
+    private static void falling(Graphics2D g2, Kept kept, MenhirDraw stone, Being face, int step, SceneLight light) {
+        double high = 1 - Math.pow(stone.fall(), SLAMS);
+        double larger = 1 / (1 - (1 - 1 / NEAR) * high);
+        double lift = stone.rise() * high * larger / NEAR;
+        float shown = (float) (larger / FALLING_PICTURE);
+        Placement at = Placement.at(stone.x(), (float) (stone.y() - lift), stone.cell() * STONE_SCALE * FALLING_PICTURE, 0, 1)
+                .squashed(shown, shown);
+        placeStone(g2, kept, face, step, at, light, 1f);
+        runeGlow(g2, stone, lift, larger, step);
+    }
+
+    /** The light of its rune, {@code lift} pixels up the board and {@code larger} than as it stands. */
+    private static void runeGlow(Graphics2D g2, MenhirDraw stone, double lift, double larger, int step) {
         BeingPoint rune = CUT.rune();
-        float size = cell * STONE_SCALE;
+        double size = stone.cell() * STONE_SCALE * larger;
         Glows.paint(g2, stone.x() + rune.x() * size, stone.y() - lift + (rune.y() - TowerAnchors.LIFT * rune.z()) * size,
-                GLOW_REACH * size, ObeliskWorks.GLOW, GLOW_STRENGTH * LIGHT_LEFT[step] * alpha);
-        if (kicking) {
-            dust(g2, stone.x(), stone.y(), cell, settle, 1, true);
+                GLOW_REACH * size, ObeliskWorks.GLOW, GLOW_STRENGTH * LIGHT_LEFT[step]);
+    }
+
+    /** Dust its strike drives out along the ground, rolling up and thinning out; the puffs {@code front} of it, or those behind. */
+    private static void puffs(Graphics2D g2, MenhirDraw stone, double settle, boolean front) {
+        for (int i = 0; i < PUFFS.length; i++) {
+            double[] puff = PUFFS[i];
+            double age = (settle / PUFFS_LAST - puff[3]) / (1 - puff[3]);
+            if (Math.sin(puff[0]) >= 0 != front || age < 0 || age >= 1) {
+                continue;
+            }
+            double run = Easing.out(Easing.out(age));
+            double out = 0.3 + (puff[1] - 0.3) * run;
+            double size = puff[2] * (0.55 + 0.75 * run) * (1 - 0.6 * age * age);
+            double shown = 0.7 * (1 - Easing.inOut(0.2, 1, age));
+            int kind = i;
+            double x = stone.x() + Math.cos(puff[0]) * out * stone.cell();
+            double y = stone.y() + (Math.sin(puff[0]) * out * 0.7 - 0.12 * run) * stone.cell();
+            BlastPen.round(g2, x, y, stone.cell(), pen -> {
+                pen.fill(BlastShapes.heap(size, size * 0.42, 0.62, 5, age * 3, kind), EffectLook.CONCUSSION_DUST, shown * 0.75);
+                pen.g().translate(-size * 0.1, -size * 0.16);
+                pen.fill(BlastShapes.heap(size * 0.7, size * 0.34, 0.6, 5, age * 3, kind), EffectLook.TOWER_DUST, shown);
+            });
+        }
+    }
+
+    /** Clods of the ground its strike throws up, that fall round it and sink where they lie; those {@code front} of it, or those behind. */
+    private static void clods(Graphics2D g2, MenhirDraw stone, double settle, boolean front) {
+        double age = settle / CLODS_LAST;
+        if (age >= 1) {
+            return;
+        }
+        float cell = stone.cell();
+        for (int i = 0; i < CLODS.length; i++) {
+            double[] clod = CLODS[i];
+            if (clod[2] >= 0 != front) {
+                continue;
+            }
+            double flown = CLODS_BEGIN + (1 - CLODS_BEGIN) * Math.min(1, age / 0.8);
+            double x = stone.x() + clod[0] * cell * flown;
+            double y = stone.y() + clod[2] * cell * flown - clod[1] * cell * 4 * flown * (1 - flown);
+            double r = clod[3] * cell * Math.min(1, 5 * (1 - age));
+            Shape clump = chip(r, clod[0] * 5 * flown, i);
+            BlastPen.round(g2, x, y, 1, pen -> {
+                pen.fill(clump, EffectLook.CONCUSSION_PIT, 1);
+                pen.g().translate(-r * 0.16, -r * 0.2);
+                pen.g().scale(0.72, 0.72);
+                pen.fill(clump, EffectLook.CONCUSSION_BACK, 1);
+            });
         }
     }
 

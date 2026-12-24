@@ -241,6 +241,9 @@ A builder and the painter of what it describes sit in one package and meet only 
   drawing in a paint of the board takes from its one allowance.
 - **Light.** Each level has its own light (`SceneLight`); one of the three values the frame build keeps from frame to
   frame is `BoardLightClock`, a Nuke's brightening on the wall clock, at most one beginning a second.
+- **Thump.** A Menhir's strike throws the whole board a few pixels: `RenderFrame.thump`, worked out from the ticks since it
+  landed and kept nowhere, moves everything the painter paints by whole device pixels. The panels round the board and the
+  pointer's cells stay where they are.
 - **Dark.** Another is `BoardDarkClock`, the dark a boss's fight sweeps over the ground, on the wall clock (ADR 0042).
 - **Damage numbers.** The third is `DamageNumbers`: the numbers in the air and the counters of damage over time, on
   the wall clock, fed by the world's `HitFeed` while their mode is not Off. A number is a draw of its own at the top

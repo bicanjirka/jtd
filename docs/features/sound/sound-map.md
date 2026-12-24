@@ -177,7 +177,7 @@ Which levels offer which towers is not said; all seven are counted for every lev
 | Rune strike (Stillness, Ages, Shadow) | The rune strikes at every 5th Toll | every few seconds | crowd | `tw.obelisk.rune` | CONTENT, Towers |
 | Knell | The stone rings at noon and strikes everyone in the field | every 5 s (inferred: each turn) | crowd | `tw.obelisk.knell` | CONTENT, Towers |
 | Yesterday | A passive upgrade: every 7th sun day (35 s of game time) the stone's shadow runs backward and sets back each enemy it passes; no standstill | every 35 s a stone | crowd | `tw.obelisk.yesterday` | CONTENT, Towers |
-| Menhir cast: the stone drops | A stone lands on the path and shoves enemies | rare | own act | `sp.menhir` | GAMEPLAY, Spells |
+| Menhir cast: the stone lands, 0.5 s after the cast | A stone lands on the path and shoves enemies | rare | own act | `sp.menhir` | GAMEPLAY, Spells |
 | Menhir worn through or ending | The stone goes; those near gain Toll | rare; 8 s at most | crowd | `sp.menhir.end` | GAMEPLAY, Spells |
 
 ### Beacon

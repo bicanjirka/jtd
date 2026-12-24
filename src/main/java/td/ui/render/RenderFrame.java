@@ -12,6 +12,7 @@ import java.util.Optional;
  * dev panel's grid is on. Over the ground, the path marks, the cell highlight and the zone patches, {@code scene} holds
  * everything else already in paint order. {@code shadows} are the settled towers' shadows, which lie in the ground's kept
  * picture. {@code boardFlash} is present while a Nuke's light lies over the board, over everything else.
+ * {@code thump} is how many pixels down the board the whole of it is thrown, by a stone that just struck it; up when negative.
  * {@code dark} is what a boss's fight has made of the ground, {@code plan} what a maze's lanes run between and what the level's sign lays in its ground.
  */
 public record RenderFrame(int scale, int maxX, int maxY,
@@ -25,6 +26,7 @@ public record RenderFrame(int scale, int maxX, int maxY,
                           BoardGround ground,
                           List<TowerShadowDraw> shadows,
                           Optional<BoardLightDraw> boardFlash,
+                          float thump,
                           BoardDark dark,
                           GroundPlanDraw plan) {
 

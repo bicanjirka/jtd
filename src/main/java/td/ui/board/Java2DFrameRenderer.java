@@ -71,7 +71,7 @@ public final class Java2DFrameRenderer {
 
     /** Paints {@code frame} once, as a still render does: every picture it shows is painted, whatever it takes. */
     public void paint(Graphics2D g2, RenderFrame frame) {
-        this.pictures.paint(() -> this.paintFrame(g2, frame));
+        this.pictures.paint(() -> BoardThump.paint(g2, frame, () -> this.paintFrame(g2, frame)));
     }
 
     /**
@@ -79,7 +79,7 @@ public final class Java2DFrameRenderer {
      * allowance, and what time it leaves goes to pictures wanted soon.
      */
     public void paintBoard(Graphics2D g2, RenderFrame frame) {
-        this.pictures.paintBoard(() -> this.paintFrame(g2, frame));
+        this.pictures.paintBoard(() -> BoardThump.paint(g2, frame, () -> this.paintFrame(g2, frame)));
     }
 
     /** What the last {@link #paintBoard} spent on pictures it had not kept yet. */

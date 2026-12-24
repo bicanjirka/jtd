@@ -14,6 +14,7 @@ import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.EffectLook;
 import td.ui.render.MenhirDraw;
+import td.ui.render.MenhirGroundDraw;
 import td.ui.render.RingDraw;
 import td.ui.render.RuneMark;
 import td.ui.render.ShadowDraw;
@@ -51,13 +52,16 @@ final class ObeliskEffectFrameBuilder {
     private static final float STRIKE_CELLS = 0.42f;
     private static final float STRIKE_OPENS_FROM = 0.35f;
     /**
-     * A Menhir drops in over this long and settles over this long once down; once it ended it sinks, or splits when it was
+     * A Menhir settles over this long once down, its strike throwing the board about for the first of it; once it ended it sinks, or splits when it was
      * worn through, over this long, and its burst rings out to its reach.
      */
-    private static final int MENHIR_FALL_TICKS = MomentLength.BLINK.ticks();
-    private static final int MENHIR_SETTLE_TICKS = MomentLength.BEAT.ticks();
+    private static final int MENHIR_SETTLE_TICKS = MomentLength.LONG.ticks();
+    private static final int THUMP_TICKS = MomentLength.QUICK.ticks();
     private static final int MENHIR_END_TICKS = MomentLength.LONG.ticks();
     private static final int MENHIR_BURST_TICKS = MomentLength.BEAT.ticks();
+    /** How far a Menhir's strike throws the board, in cells, and how many times it swings through its place as it stills. */
+    private static final float THUMP_CELLS = 0.09f;
+    private static final int THUMP_SWINGS = 3;
 
     private final SharedEffectFrameBuilder frame;
     private final TowerCalm calm;
@@ -67,6 +71,7 @@ final class ObeliskEffectFrameBuilder {
     private final List<ZoneDraw> wards = new ArrayList<>();
     /** Whom the runes of this frame's stones reach, as each stone says; one that two reach is here twice. */
     private final List<EnemyMob> runeReached = new ArrayList<>();
+    private float thump;
 
     ObeliskEffectFrameBuilder(SharedEffectFrameBuilder frame, TowerCalm calm) {
         this.frame = frame;
@@ -108,8 +113,8 @@ final class ObeliskEffectFrameBuilder {
     }
 
     /**
-     * Each Menhir standing or just fallen: dropping in and settling as it falls, sinking or splitting once it ended, its
-     * burst ringing out to everyone it reaches.
+     * Each Menhir falling, standing or just ended: it drops from the board's far edge, strikes and settles, and sinks or
+     * splits once it ended, its burst ringing out to everyone it reaches.
      */
     private void menhirs(List<MenhirMark> marks, TowerLook look) {
         float now = this.gameTime + (float) this.interpolationAlpha;
@@ -117,19 +122,39 @@ final class ObeliskEffectFrameBuilder {
             MenhirMark mark = marks.get(i);
             float x = (float) mark.at().x();
             float y = (float) mark.at().y();
-            float since = now - mark.fellAt();
-            float fall = Math.clamp(since / MENHIR_FALL_TICKS, 0f, 1f);
-            float settle = Math.clamp((since - MENHIR_FALL_TICKS) / MENHIR_SETTLE_TICKS, 0f, 1f);
+            float since = now - mark.landsAt();
+            float fall = Math.clamp(1f + since / MenhirMechanic.FALL_TICKS, 0f, 1f);
+            float settle = Math.clamp(since / MENHIR_SETTLE_TICKS, 0f, 1f);
+            this.throwBoard(since);
             float ended = mark.ended().isPresent() ? now - mark.ended().getAsInt() : -1f;
             if (ended >= 0f && ended < MENHIR_BURST_TICKS) {
                 this.knell(x, y, MenhirMechanic.SPREAD_CELLS * this.scale, ended / MENHIR_BURST_TICKS);
             }
             float gone = ended >= 0f ? Math.clamp(ended / MENHIR_END_TICKS, 0f, 1f) : 0f;
             if (gone < 1f) {
-                this.frame.addAt(new MenhirDraw(x, y, this.scale, mark.worn(), fall, settle, gone, mark.worn() >= 1f, look),
+                this.frame.addAt(new MenhirGroundDraw(x, y, this.scale, fall, settle, 1f - (float) Easing.inOut(gone),
+                        mark.landsAt()), y);
+                this.frame.addAt(new MenhirDraw(x, y, this.scale, mark.worn(), y, fall, settle, gone, mark.worn() >= 1f, look),
                         y);
             }
         }
+    }
+
+    /** The strike {@code since} ticks ago throws the board down, and it swings back and stills; the strongest throw counts. */
+    private void throwBoard(float since) {
+        if (since < 0f || since >= THUMP_TICKS) {
+            return;
+        }
+        double age = since / THUMP_TICKS;
+        float thrown = (float) (THUMP_CELLS * this.scale * (1 - age) * (1 - age) * Math.cos(age * THUMP_SWINGS * Math.PI));
+        if (Math.abs(thrown) > Math.abs(this.thump)) {
+            this.thump = thrown;
+        }
+    }
+
+    /** How many pixels down the board this frame's Menhirs throw it. */
+    float thump() {
+        return this.thump;
     }
 
     private static TowerLook lookOf(StoneLook rune) {

@@ -4,6 +4,7 @@ import td.ui.paint.SceneLight;
 import td.ui.render.EagleFlightDraw;
 import td.ui.render.FlockDraw;
 import td.ui.render.MenhirDraw;
+import td.ui.render.MenhirGroundDraw;
 import td.ui.render.ThrownLightDraw;
 import td.ui.render.TowerBandDraw;
 import td.ui.render.TowerCutDraw;
@@ -34,6 +35,7 @@ final class TowerLifePainter {
             case TowerBandDraw band -> TowerHoldArt.bands(g2, band.sprite(), scale);
             case TowerSnagDraw snag -> TowerHoldArt.snag(g2, snag.sprite(), scale);
             case MenhirDraw menhir -> MenhirArt.paint(g2, menhir, light);
+            case MenhirGroundDraw ground -> MenhirGroundArt.paint(g2, ground);
             case ThrownLightDraw thrown -> LightfallArt.paint(g2, thrown, scale);
         }
     }

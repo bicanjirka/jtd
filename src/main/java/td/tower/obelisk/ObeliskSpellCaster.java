@@ -62,14 +62,14 @@ final class ObeliskSpellCaster implements SpellCaster {
         return this.menhir.drop(aim.at());
     }
 
-    /** One cell ahead of the visible enemy in its field furthest along, so the crowd behind it waits in the field. */
+    /** One cell ahead of where the visible enemy in its field furthest along will be as the stone lands, so the crowd behind it waits in the field. */
     @Override
     public Optional<SpellAim> ownAim() {
         List<EnemyMob> inside = this.menhir.field().reach().matching(this.enemies).stream()
                 .filter(EnemyMob::canBeTargeted).toList();
         return new FurthestAlongPathSelector().selectFrom(inside).map(enemy -> {
-            Vec2 at = enemy.position();
-            Vec2 ahead = enemy.positionAfter(Math.round(TickRate.TICKS_PER_SECOND));
+            Vec2 at = enemy.positionAfter(MenhirMechanic.FALL_TICKS);
+            Vec2 ahead = enemy.positionAfter(MenhirMechanic.FALL_TICKS + Math.round(TickRate.TICKS_PER_SECOND));
             double length = Math.hypot(ahead.x() - at.x(), ahead.y() - at.y());
             double scale = length > 0 ? this.site.cellPixels() / length : 0;
             return SpellAim.at(new Vec2(at.x() + (ahead.x() - at.x()) * scale, at.y() + (ahead.y() - at.y()) * scale));

@@ -45,6 +45,8 @@ class MenhirTest {
     /** Long enough for a walker from the lane's start to reach its place behind the stone. */
     private static final int REACH_TICKS = (int) Math.ceil(ENTRY / SPEED) + 10;
     private static final int TOLL_CAP = 5;
+    /** From the cast to a stone's end by its time. */
+    private static final int LASTS = MenhirMechanic.FALL_TICKS + MenhirMechanic.TICKS;
 
     private final GameWorld world = laneWorld();
     private int tick = 1;
@@ -166,13 +168,43 @@ class MenhirTest {
         ComposedTower<ObeliskTower> tower = this.farObelisk();
         DefinedEnemyMob under = this.walker(Rank.GRUNT);
         DefinedEnemyMob boss = this.walker(Rank.BOSS);
-        this.play(tower, (int) Math.round((STONE_CELL + 0.5) * SCALE / SPEED));
+        this.play(tower, (int) Math.round((STONE_CELL + 0.5) * SCALE / SPEED) - MenhirMechanic.FALL_TICKS);
 
         drop(tower, STONE_CELL);
+        this.play(tower, MenhirMechanic.FALL_TICKS);
 
         assertThat(along(under)).isLessThan(ENTRY);
         assertThat(under.hasEffect(EffectKind.DAZED)).isTrue();
         assertThat(boss.hasEffect(EffectKind.DAZED)).isFalse();
+    }
+
+    @Test
+    void untilItLandsItStopsNobodyAndItsCellIsRefusedToAnotherObelisksStone() {
+        ComposedTower<ObeliskTower> tower = this.farObelisk();
+        ComposedTower<ObeliskTower> other = this.obelisk(30, 15, spec -> spec);
+        DefinedEnemyMob passing = this.walker(Rank.GRUNT);
+        this.play(tower, (int) Math.round((STONE_CELL + 0.5) * SCALE / SPEED));
+        double before = along(passing);
+        drop(tower, STONE_CELL);
+
+        boolean onTheSameCell = drop(other, STONE_CELL);
+        this.play(tower, MenhirMechanic.FALL_TICKS - 1);
+
+        assertThat(onTheSameCell).isFalse();
+        assertThat(along(passing)).isGreaterThan(before);
+        assertThat(passing.hasEffect(EffectKind.DAZED)).isFalse();
+    }
+
+    @Test
+    void theWaveOverAStoneStillFallingNeverLands() {
+        ComposedTower<ObeliskTower> tower = this.farObelisk();
+        drop(tower, STONE_CELL);
+
+        tower.endWave();
+        this.play(tower, MenhirMechanic.FALL_TICKS + 1);
+
+        assertThat(this.world.enemies().laneBlocks().isEmpty()).isTrue();
+        assertThat(drop(tower, STONE_CELL)).isTrue();
     }
 
     @Test
@@ -195,8 +227,9 @@ class MenhirTest {
         ComposedTower<ObeliskTower> tower = run.farObelisk();
         run.walker(rank);
         drop(tower, STONE_CELL);
-        int fell = run.tick;
-        while (!run.world.enemies().laneBlocks().isEmpty() && run.tick < fell + 2 * MenhirMechanic.TICKS) {
+        run.play(tower, MenhirMechanic.FALL_TICKS);
+        int fell = run.tick - 1;
+        while (!run.world.enemies().laneBlocks().isEmpty() && run.tick < fell + 2 * LASTS) {
             run.play(tower, 1);
         }
         return run.tick - fell;
@@ -219,7 +252,7 @@ class MenhirTest {
         int full = EffectKind.TOLL.maxStacks();
         waiting.applyEffect(Effect.toll(full));
         drop(tower, STONE_CELL);
-        int endsAt = this.tick - 1 + MenhirMechanic.TICKS;
+        int endsAt = this.tick - 1 + LASTS;
         this.play(tower, endsAt - this.tick);
         int stacks = waiting.effectStacks(EffectKind.TOLL);
         int tally = waiting.tally(EffectKind.TOLL);
@@ -241,8 +274,8 @@ class MenhirTest {
         drop(tower, STONE_CELL);
 
         this.world.towerFreezes().freeze(tower.origin(),
-                TowerFreeze.onPicked(0, 0, this.tick, this.tick + 2 * MenhirMechanic.TICKS));
-        this.play(tower, MenhirMechanic.TICKS + 1);
+                TowerFreeze.onPicked(0, 0, this.tick, this.tick + 2 * LASTS));
+        this.play(tower, LASTS + 1);
 
         assertThat(this.world.enemies().laneBlocks().isEmpty()).isTrue();
     }
@@ -254,7 +287,7 @@ class MenhirTest {
         ComposedTower<ObeliskTower> tower = this.obelisk(STONE_CELL - 2, LANE_ROW + 1, spec -> spec);
         DefinedEnemyMob waiting = this.walker(Rank.GRUNT);
         drop(tower, STONE_CELL);
-        int endsAt = this.tick - 1 + MenhirMechanic.TICKS;
+        int endsAt = this.tick - 1 + LASTS;
         this.play(List.of(looksFirst, tower), endsAt - this.tick);
         float before = bar(tower);
         float otherBefore = bar(looksFirst);

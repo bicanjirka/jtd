@@ -31,7 +31,8 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * An Obelisk's Menhir: the bar the Toll in its field fills, and the stones it dropped. A stone blocks the lanes through
+ * An Obelisk's Menhir: the bar the Toll in its field fills, and the stones it dropped. A stone falls a
+ * moment before it lands; from then on it blocks the lanes through
  * {@link LaneBlocks}; it holds the Toll of the crowd waiting behind it as the field holds it, wears by their ranks, and
  * ends by its time or its wear with a burst of Toll on everyone near. A sold Obelisk's stones fall with no burst, and a
  * wave's end takes them all.
@@ -51,7 +52,7 @@ public final class Menhir {
     private final ObeliskSpellCaster caster;
     // Asked for every tick: one kept, so asking builds nothing.
     private final Optional<SpellCaster> offered;
-    /** The stones standing, then the fallen ones a frame still shows, in the order they fell. */
+    /** The stones falling and standing, and the ended ones a frame still shows, in the order they were dropped. */
     private List<Stone> stones = new ArrayList<>();
     /**
      * Whom its stones reach this tick: those waiting behind them, and those a stone's burst reached this tick or the
@@ -173,26 +174,32 @@ public final class Menhir {
     }
 
     /**
-     * Drops a stone pressed at {@code at} and spends the charge, if one is ready and it may stand there: whom it falls on
-     * is shoved behind it and Dazed. Whether it fell.
+     * Drops a stone pressed at {@code at} and spends the charge, if one is ready and it may stand there. Whether it is
+     * on its way.
      */
     boolean drop(Vec2 at) {
         return this.charge().filter(AbilityCharge::isReady)
                 .flatMap(charge -> this.placeFor(at).map(place -> {
-                    this.standAt(place);
+                    this.dropAt(place);
                     this.bars.payForPlayerCast(charge, place);
                     return true;
                 })).orElse(false);
     }
 
-    private void standAt(Vec2 place) {
+    private void dropAt(Vec2 place) {
         LaneBlock block = new LaneBlock(place, LaneBlock.RADIUS_CELLS * this.cell(), this.spread(),
                 () -> !this.hits.zoneOwner().isGone());
-        for (EnemyMob shoved : this.blocks.stand(block, this.enemies)) {
+        this.blocks.claim(block);
+        int landsAt = this.clock.now() + MenhirMechanic.FALL_TICKS;
+        this.stones.add(new Stone(block, landsAt, landsAt + MenhirMechanic.TICKS));
+    }
+
+    /** {@code stone} is down: whom it falls on is shoved behind it and Dazed. */
+    private void land(Stone stone) {
+        stone.landed = true;
+        for (EnemyMob shoved : this.blocks.stand(stone.block, this.enemies)) {
             this.hits.apply(shoved, sink -> Effect.dazed(MenhirMechanic.DAZE_TICKS, sink));
         }
-        int now = this.clock.now();
-        this.stones.add(new Stone(block, now, now + MenhirMechanic.TICKS));
     }
 
     /**
@@ -220,7 +227,7 @@ public final class Menhir {
     }
 
     /**
-     * Its stones' time, frozen or not: each holds the Toll of the crowd waiting at it as {@code spec}'s field does, at
+     * Its stones' time, frozen or not: one whose fall is over lands; each that stands holds the Toll of the crowd waiting at it as {@code spec}'s field does, at
      * {@code pace}, and wears by their ranks; one whose time is over or whose wear reached its strength ends, with its
      * burst. A frame forgets a fallen one after a moment.
      */
@@ -243,6 +250,12 @@ public final class Menhir {
                     this.stones.remove(stone);
                 }
                 continue;
+            }
+            if (gameTime < stone.landsAt) {
+                continue;
+            }
+            if (!stone.landed) {
+                this.land(stone);
             }
             int from = this.reached.size();
             stone.block.addWaiting(this.reached);
@@ -279,13 +292,13 @@ public final class Menhir {
         stone.endsAt = gameTime;
     }
 
-    /** Its stones as a frame draws them, standing or just fallen. */
+    /** Its stones as a frame draws them, falling, standing or just ended. */
     public List<MenhirMark> marks() {
         if (this.stones.isEmpty()) {
             return List.of();
         }
         return this.stones.stream().map(stone -> new MenhirMark(stone.block.centre(),
-                Math.min(1f, stone.wear / MenhirMechanic.STRENGTH), stone.fellAt,
+                Math.min(1f, stone.wear / MenhirMechanic.STRENGTH), stone.landsAt,
                 stone.standing ? OptionalInt.empty() : OptionalInt.of(stone.endsAt))).toList();
     }
 
@@ -313,14 +326,16 @@ public final class Menhir {
     @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
     private static final class Stone {
         private final LaneBlock block;
-        private final int fellAt;
+        private final int landsAt;
         private int endsAt;
         private float wear;
+        private boolean landed;
+        /** Not ended yet, though it may still be falling. */
         private boolean standing = true;
 
-        Stone(LaneBlock block, int fellAt, int endsAt) {
+        Stone(LaneBlock block, int landsAt, int endsAt) {
             this.block = block;
-            this.fellAt = fellAt;
+            this.landsAt = landsAt;
             this.endsAt = endsAt;
         }
     }

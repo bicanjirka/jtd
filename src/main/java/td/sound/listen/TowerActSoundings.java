@@ -83,7 +83,7 @@ final class TowerActSoundings {
 
     private void listCast(CastMark cast, SoundSource source) {
         Optional<SpellCues.Row> row = this.spells.of(cast.spell());
-        if (row.isPresent()) {
+        if (row.isPresent() && cast.tick() + row.get().castAfter() <= this.heard.time()) {
             this.heard.addKept(row.get().cast(), source, cast.tick(), cast.at().x());
         }
     }

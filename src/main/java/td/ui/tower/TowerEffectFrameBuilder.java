@@ -164,6 +164,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return this.mortar.nukeFlashes();
     }
 
+    /** How many pixels down the board a stone that just struck it throws it, up when negative. */
+    public float thump() {
+        return this.obelisk.thump();
+    }
+
     /** Whether any Aerie's Alarm sounds in this frame, known once every tower is added. */
     public boolean alarmSounds() {
         return this.aerie.alarmSounds();

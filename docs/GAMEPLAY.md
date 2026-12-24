@@ -226,13 +226,14 @@ frozen, and the wave's end calls it off.
 The Obelisk's Menhir is charged by Tithe: every 10 Toll the enemies in its field gain, whatever gave it but a stone, earn one;
 the Toll gained by an enemy waiting at one of its own stones earns none. Cast on a path cell, it drops a stone like the
 Obelisk's onto the lane there, half a cell round, standing on every lane through that cell. It may not fall so near a
-lane's start that the 2 cells behind it would reach past it, nor on a cell any stone holds; two stones on one lane are fine. Every enemy it
-falls on that others may move is shoved back to just outside it and Dazed for 1 s; a Boss is neither, and walks out.
+lane's start that the 2 cells behind it would reach past it, nor on a cell any stone holds or is falling onto; two stones on one lane are fine. It
+is down 0.5 s after the cast, and until then everyone walks on under it. Every enemy it
+lands on that others may move is shoved back to just outside it and Dazed for 1 s; a Boss is neither, and walks out.
 While it stands no enemy walks into it, from either side: the crowd waits behind it, each at its own place within 2
 cells, in the order they came. Only a walk is stopped: an enemy that flies, is carried, Airborne, shoved, thrown or
 born past it goes where it goes. The crowd gains Toll as the Obelisk's field would give it, and the Obelisk's rune
 strikes them as it strikes those in its field, but they take none of the field's damage or drag. They wear the stone:
-an enemy below a Champion barely, a Champion hard, a Boss in a second. It stands 8 s, or until it is worn through, and
+an enemy below a Champion barely, a Champion hard, a Boss in a second. It stands 8 s from its landing, or until it is worn through, and
 as it ends everyone within 2 cells of it gains 5 Toll, past full Toll too. A second charge may drop a second stone. The
 stones fall at once, with no Toll, when their Obelisk is sold, and the wave's end takes them all; their time runs on
 while the Obelisk is frozen.

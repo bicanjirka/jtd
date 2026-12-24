@@ -4,6 +4,7 @@ import td.effect.EffectKind;
 import td.sound.scene.Cue;
 import td.term.Term;
 import td.tower.TowerTerm;
+import td.tower.obelisk.MenhirMechanic;
 
 import java.util.Map;
 import java.util.Optional;
@@ -30,7 +31,7 @@ final class SpellCues {
                 entry(TowerTerm.WHITEOUT, new Row(Cue.UI_SPELL_READY_WHITEOUT, Cue.SP_WHITEOUT)),
                 entry(TowerTerm.EAGLES, new Row(Cue.UI_SPELL_READY_EAGLES, Cue.SP_EAGLES)),
                 entry(TowerTerm.ICE_SHOCKWAVE, new Row(Cue.UI_SPELL_READY_ICESHOCKWAVE, Cue.SP_ICESHOCKWAVE)),
-                entry(TowerTerm.MENHIR, new Row(Cue.UI_SPELL_READY_MENHIR, Cue.SP_MENHIR)),
+                entry(TowerTerm.MENHIR, new Row(Cue.UI_SPELL_READY_MENHIR, Cue.SP_MENHIR, MenhirMechanic.FALL_TICKS)),
                 entry(TowerTerm.LIGHTFALL, new Row(Cue.UI_SPELL_READY_LIGHTFALL, Cue.SP_LIGHTFALL))));
     }
 
@@ -39,7 +40,11 @@ final class SpellCues {
         return Optional.ofNullable(this.rows.get(spell));
     }
 
-    /** What is heard as a spell becomes ready, and as it is cast. */
-    record Row(Cue ready, Cue cast) {
+    /** What is heard as a spell becomes ready, and as it is cast, {@code castAfter} ticks later: one that falls first is heard as it lands. */
+    record Row(Cue ready, Cue cast, int castAfter) {
+
+        Row(Cue ready, Cue cast) {
+            this(ready, cast, 0);
+        }
     }
 }

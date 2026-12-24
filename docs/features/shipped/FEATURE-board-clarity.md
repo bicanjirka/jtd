@@ -36,7 +36,7 @@ Each family shipped by the `jtd-visual-polish` skill or a skill built on it.
 | The Burst's spells: the Thunderstrike's and the Storm Cloud's storm, the Shockwave's ring, the Effigy's doll, the Doom's bite | Shipped 2026-12-21 |
 | The ice on a frozen enemy, in all three ices, and its breaking: the colour pass | Shipped 2026-12-21 |
 | The player's spells in hand: every aim, its marks and the casting tower, the spells' tiles, a spell's pip on every tower that casts one | Shipped 2026-12-22 |
-| The towers' new spells: the Air Strike's plane and the shells it drops, Lightfall's thrown light, the Menhir's stone | Shipped 2026-12-22 |
+| The towers' new spells: the Air Strike's plane and the shells it drops, Lightfall's thrown light, the Menhir's stone | Shipped 2026-12-22; the Menhir's fall, crater and thump 2026-12-24 |
 | The Rift's spells: Morale's discs, up a tower and down an enemy (redrawn 2026-12-23 from the Tether's cord and loop), the Breach's shattered floor and regrowing crust, the holes it gives back through | Built 2026-12-22, reviewed and fixed; the Breach redrawn the same day |
 | The Bloodstone Aerie's Ice Shockwave: a swell of ruby ice that swallows what it passes | Shipped 2026-12-22 |
 | The Aerie's nest and birds, and what is left over | Shipped: the nest's gauge, its hollow places and the missile from the spire's tip 2026-12-21, with the Aerie's polish; the Ruby's ember birds 2026-12-22 |

@@ -24,6 +24,9 @@ public final class MenhirMechanic implements ObeliskMechanic {
     public static final int TOLLS_PER_UNIT = 10;
     static final float SECONDS = 8f;
     static final int TICKS = Math.round(SECONDS * TickRate.TICKS_PER_SECOND);
+    static final float FALL_SECONDS = 0.5f;
+    /** From the cast to its landing: until then it stops nobody. */
+    public static final int FALL_TICKS = Math.round(FALL_SECONDS * TickRate.TICKS_PER_SECOND);
     /** How much wear it takes to break. */
     static final float STRENGTH = 100f;
     static final int DAZE_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
@@ -60,7 +63,7 @@ public final class MenhirMechanic implements ObeliskMechanic {
     public TermText describe() {
         return TermText.of("costs " + COST + " ").plus(TowerTerm.TITHE)
                 .plus(": a stone dropped on a path cell for " + TermNumbers.seconds(SECONDS)
-                        + "; no enemy walks into it, and the crowd behind it gains ").plus(EffectKind.TOLL)
+                        + ", down in " + TermNumbers.seconds(FALL_SECONDS) + "; no enemy walks into it, and the crowd behind it gains ").plus(EffectKind.TOLL)
                 .plus(" as in the field; as it ends everyone within " + TermNumbers.cells(SPREAD_CELLS) + " gains "
                         + BURST_STACKS + " more; a Boss soon breaks it");
     }
