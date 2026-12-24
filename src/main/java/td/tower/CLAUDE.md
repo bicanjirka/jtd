@@ -4,11 +4,10 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 
 ## Towers
 
-- A kind is put together by its `<Kind>Factory.of`, the one class of its package that names `TowerParts` (ADR 0058): it
-  builds every part that is handed a shared part or a collaborator of the world. The kind's constructor keeps what it is
-  handed and builds only its own state, from values. What a kind's nodes make of it now is a part its other parts read
-  (`AerieSpecCache`), never a lambda into the tower. A job every tower shares is a part, never a method added to
-  `ComposedTower` for a kind's sake.
+- A kind is put together by its `<Kind>Factory.of` (ADR 0058): it builds every part the kind holds and every part two of
+  them share; a part builds what it alone holds. The kind's constructor builds only its own state, from values. What a
+  kind's nodes make of it now is a part its other parts read (`AerieSpecCache`), never a lambda into the tower. A job
+  every tower shares is a part, never a method added to `ComposedTower` for a kind's sake.
 - A tower's class, package, `TowerFactory.Type` constant and node id prefix carry the name the game shows (`BurstTower`
   in `td.tower.burst`, `BURST`, `burst.hex_of_doom`): renaming a tower renames all four and raises
   `GameSaveText.FORMAT`. A fork that renames the tower says so in its kind's `displayName()`; the id and `Type` stay.
@@ -98,16 +97,17 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 
 1. A package `td.tower.<name>`: a `final` `TowerKind` with a `BASE` (`TowerBaseStats`), a package-private constructor
    that keeps the parts it is handed by name; a public `<Name>Factory` whose static `of(parts, mechanics, ...)` builds
-   those parts and calls it; its `*Upgrades` content class with one `UpgradeTree.of(...)` (`forked(...)` with a fork) and its `MechanicCatalogue`; its `*Sheet`
-   (`TowerSheetContent`). `TowerFactory` builds its `TowerBlueprint` from the tree and hands the kind's factory
-   an `OwnedMechanics` on the catalogue and the world's collaborators, never a part of the kind: the kind reads its mechanics only from what it is handed, never from `*Upgrades.MECHANICS`, so a
-   test hands it fixture nodes and mechanics.
+   those parts and calls it; its `*Upgrades` content class with one `UpgradeTree.of(...)` (`forked(...)` with a fork) and
+   its `MechanicCatalogue`; its `*Sheet` (`TowerSheetContent`). `TowerFactory` builds its `TowerBlueprint` from the tree
+   and hands the kind's factory an `OwnedMechanics` on the catalogue and the world's collaborators, never a part of the
+   kind: the kind reads its mechanics only from what it is handed, never from `*Upgrades.MECHANICS`, so a test hands it
+   fixture nodes and mechanics.
    Its signature is its Tier 0's own node, held from the start: a tier like the others, listed under
    `UpgradeTree.tierNodeId(0)`. Where the signature is the basic attack itself, that node's mechanic names and describes
    it, and the sheet says what the tower applies only through its nodes. Anything else the tower does is a node, never
    built into the bare tower.
-2. A `TowerFactory.Type` constant, its typed method (as `sniper`) and `createTower` case; its factory in `TowerFixtures`; the
-   package in the tower lists of `checkstyle.xml` and `checkstyle-imports.xml`.
+2. A `TowerFactory.Type` constant, its typed method (as `sniper`) and `createTower` case; its factory in
+   `TowerFixtures`; the package in the tower lists of `checkstyle.xml` and `checkstyle-imports.xml`.
 3. A `TowerVisitor` method; the compiler leads to every visitor.
 4. In `td.ui.tower` a `*Works` family with its designs, listed in `TowerWorks`, and a `*EffectFrameBuilder` that
    `TowerEffectFrameBuilder` hands it to; a `td.ui.render.TowerLook` constant and its row in

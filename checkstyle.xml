@@ -60,10 +60,10 @@
         <property name="id" value="fanOut"/>
         <property name="files" value="[\\/]src[\\/]test[\\/]"/>
     </module>
-    <!-- The rule is for the packages of the tower kinds, their factories apart. -->
+    <!-- The rule is for the packages under td.tower, but for the one factory named for its package. -->
     <module name="SuppressionSingleFilter">
         <property name="id" value="kindParts"/>
-        <property name="files" value="^(?!.*[\\/]src[\\/]main[\\/]java[\\/]td[\\/]tower[\\/][a-z]+[\\/](?![A-Za-z]+Factory\.java$))"/>
+        <property name="files" value="^(?!.*[\\/]src[\\/]main[\\/]java[\\/]td[\\/]tower[\\/]([a-z]+)[\\/](?!(?i:\1)Factory\.java$))"/>
     </module>
     <!-- Wide by its shape: the window's composition root knows everything it wires. -->
     <module name="SuppressionSingleFilter">
@@ -194,7 +194,7 @@
             <property name="id" value="kindParts"/>
             <property name="format" value="\bTowerParts\b"/>
             <property name="ignoreComments" value="true"/>
-            <property name="message" value="Only a tower kind's factory names TowerParts: it hands each part of the kind what that part uses (ADR 0058)."/>
+            <property name="message" value="Only a tower kind''s factory names TowerParts: it hands each part of the kind what that part uses (ADR 0058)."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="id" value="hudFont"/>
