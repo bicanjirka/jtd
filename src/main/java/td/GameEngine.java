@@ -164,6 +164,7 @@ public class GameEngine {
      */
     public void loadLevel(LevelDefinition level) {
         unloadCurrentLevel();
+        this.tickTime = 0;
         this.gameWorld.enemySelection().requestClear();
         LoadedLevel built = LevelBuilder.build(level, this.gameWorld);
 
@@ -195,7 +196,6 @@ public class GameEngine {
         this.gameWorld.phaseTurn().end();
         this.gameWorld.towerFreezes().clear();
         this.gameWorld.spells().clear();
-        this.tickTime = 0;
         this.startWave = false;
         this.requests.clear();
         this.round = RoundState.before(0);
