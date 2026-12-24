@@ -90,6 +90,12 @@ final class DragonFlight implements LooseCaptive {
                 2f * WIDTH_CELLS * site.cellPixels());
     }
 
+    /** The Dragon on its way in to where that flight comes onto {@code board}, as fast as it will fly. */
+    static LooseMark.Leaving comingIn(TowerSite site, BoardGeometry board, Vec2 over) {
+        return LooseMark.Leaving.along(Breakout.DRAGON, lane(site, board, over).from(), site.pixelsPerTick(CELLS_PER_SECOND),
+                Bearing.between(site.centerX(), site.centerY(), over.x(), over.y()), WIDTH_CELLS * site.cellPixels());
+    }
+
     /** How far back along a heading whose part on this axis is {@code part} the edge lies from {@code at}. */
     private static double backTo(double at, double part, double most) {
         if (part > 0d) {

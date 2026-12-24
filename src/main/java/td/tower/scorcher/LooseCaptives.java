@@ -7,6 +7,7 @@ import td.path.Vec2;
 import td.tower.MomentMemory;
 import td.tower.TowerSite;
 import td.tower.TowerStats;
+import td.tower.TurnClock;
 import td.tower.spell.SpellAim;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.LowestHealthSelector;
@@ -23,7 +24,8 @@ import java.util.function.Supplier;
  * The captives Unchained broke loose, each in its own way. Each pours the tower's own fire, with what the nodes the
  * tower owned as it broke loose put on an enemy but none of its stream's bands, at no cost to the tank. They go on while
  * the tower is frozen, and what they pour charges no bar; one whose captive the tower no longer holds is back in its
- * chains. What it keeps is fight state, which {@link #endFight()} replaces whole.
+ * chains. What it keeps is fight state, which {@link #endFight()} replaces whole, but for the captives whose time was over
+ * lately, which outlast a wave's end.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class LooseCaptives {
@@ -34,6 +36,7 @@ final class LooseCaptives {
     private static final TargetSelector WEAKEST = PreferringSelector.priority(new LowestHealthSelector());
 
     private final TowerSite site;
+    private final TurnClock clock;
     private final FlameTouch touch;
     private final EnemyRegistry enemies;
     private final LaidGround ground;
@@ -41,9 +44,10 @@ final class LooseCaptives {
     private List<Loose> loose = new ArrayList<>();
     private List<SpentCaptive> spent = new ArrayList<>();
 
-    LooseCaptives(TowerSite site, FlameTouch touch, EnemyRegistry enemies, LaidGround ground,
+    LooseCaptives(TowerSite site, TurnClock clock, FlameTouch touch, EnemyRegistry enemies, LaidGround ground,
                   Supplier<BoardGeometry> board) {
         this.site = site;
+        this.clock = clock;
         this.touch = touch;
         this.enemies = enemies;
         this.ground = ground;
@@ -56,14 +60,15 @@ final class LooseCaptives {
     }
 
     /**
-     * The captive of {@code spec}'s fuel breaks loose at {@code over}, pouring with {@code stats}: the Daemon
+     * The captive of {@code spec}'s fuel breaks loose toward {@code over}, pouring with {@code stats} once it is there: the Daemon
      * on {@code prey}, which it needs, the Dragon through the tower toward {@code over}, the Yeti's storm over it.
      * Whether it broke loose.
      */
     boolean breakLooseAt(ScorcherSpec spec, TowerStats stats, Vec2 over, Optional<EnemyMob> prey) {
         Optional<LooseCaptive> broken = spec.fuel().breakout()
                 .filter(breakout -> breakout != Breakout.DAEMON || prey.filter(EnemyMob::canBeTargeted).isPresent())
-                .map(breakout -> this.captive(breakout, spec, stats, over, prey));
+                .map(breakout -> new LeavingCaptive(this.leaving(breakout, over, prey),
+                        () -> this.captive(breakout, spec, stats, over, prey)));
         broken.ifPresent(captive -> this.loose.add(new Loose(spec.fuel(), captive)));
         return broken.isPresent();
     }
@@ -78,14 +83,26 @@ final class LooseCaptives {
                 : SpellAim.at(crowd.position()));
     }
 
-    private LooseCaptive captive(Breakout breakout, ScorcherSpec spec, TowerStats stats, Vec2 over,
-                                 Optional<EnemyMob> prey) {
+    /** How {@code breakout} shows on its way to where it is cast. */
+    private LooseMark.Leaving leaving(Breakout breakout, Vec2 over, Optional<EnemyMob> prey) {
         return switch (breakout) {
-            case DAEMON -> new SoulHunt(this.touch, this.enemies, spec, stats, this.site.cellPixels(),
-                    new Vec2(this.site.centerX(), this.site.centerY()), prey.orElseThrow());
-            case DRAGON -> new DragonFlight(this.site, this.touch, this.enemies, this.ground, this.board.get(), spec,
-                    stats, over);
-            case YETI -> new Whiteout(this.touch, this.enemies, spec, stats, this.site.cellPixels(), over);
+            case DAEMON -> LooseMark.Leaving.to(breakout, prey.orElseThrow().position());
+            case DRAGON -> DragonFlight.comingIn(this.site, this.board.get(), over);
+            case YETI -> LooseMark.Leaving.to(breakout, over);
+        };
+    }
+
+    /** What {@code breakout} does as it arrives; empty for a Daemon with nobody left to land on. */
+    private Optional<LooseCaptive> captive(Breakout breakout, ScorcherSpec spec, TowerStats stats, Vec2 over,
+                                           Optional<EnemyMob> prey) {
+        return switch (breakout) {
+            // It lands on another where its prey is gone by now, whose soul it did not eat.
+            case DAEMON -> prey.filter(enemy -> !enemy.isDead())
+                    .or(() -> SoulHunt.nearestTo(prey.orElseThrow().position(), this.enemies, this.site.cellPixels()))
+                    .map(first -> new SoulHunt(this.touch, this.enemies, spec, stats, this.site.cellPixels(), first));
+            case DRAGON -> Optional.of(new DragonFlight(this.site, this.touch, this.enemies, this.ground,
+                    this.board.get(), spec, stats, over));
+            case YETI -> Optional.of(new Whiteout(this.touch, this.enemies, spec, stats, this.site.cellPixels(), over));
         };
     }
 
@@ -136,7 +153,7 @@ final class LooseCaptives {
             }
             boolean over = cast.captive.act();
             if (over) {
-                this.spent.add(new SpentCaptive(cast.captive.mark(), gameTime));
+                this.spent.add(new SpentCaptive(cast.captive.mark(), gameTime, false));
             }
             return over;
         });
@@ -152,10 +169,11 @@ final class LooseCaptives {
         return this.spent.isEmpty() ? List.of() : List.copyOf(this.spent);
     }
 
-    /** A wave's end: every captive is back in its chains. */
+    /** A wave's end: the time of every captive is over. */
     void endFight() {
+        int now = this.clock.now();
+        this.loose.forEach(cast -> this.spent.add(new SpentCaptive(cast.captive.mark(), now, true)));
         this.loose = new ArrayList<>();
-        this.spent = new ArrayList<>();
     }
 
     /** One captive loose, and the fuel it is drained for. */

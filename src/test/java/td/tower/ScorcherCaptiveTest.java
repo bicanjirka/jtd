@@ -76,6 +76,8 @@ class ScorcherCaptiveTest {
     private static final float SHATTER_REACH_CELLS = 1f;
     private static final float FUEL_PER_UNIT = 100f;
     private static final int SECOND = Math.round(TickRate.TICKS_PER_SECOND);
+    /** The first tick a captive cast on tick 2 does anything: its way there is over. */
+    private static final int THERE = 2 + SECOND / 5;
     /** Every pulse it counts freezes, for a second. */
     private static final ZonePulse.Freeze EVERY_PULSE = new ZonePulse.Freeze(1, SECOND);
     private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open().withMechanics(),
@@ -551,12 +553,74 @@ class ScorcherCaptiveTest {
         }
     }
 
-    /** Breaks the captive of {@code tower} loose as tick 2 starts; its first turn loose is tick 2. */
+    /** Breaks the captive of {@code tower} loose, and ticks it through {@link #THERE}. */
     private static void breakLoose(ComposedTower<ScorcherTower> tower) {
+        setOut(tower);
+        tickThrough(tower, 3, THERE);
+        assertThat(tower.kind().lingering().looseCaptives()).hasSize(1);
+    }
+
+    /** Casts the captive of {@code tower} on tick 2, its first on its way. */
+    private static void setOut(ComposedTower<ScorcherTower> tower) {
         tickThrough(tower, 1, 1);
         tower.fillAbilityBars();
         tickThrough(tower, 2, 2);
-        assertThat(tower.kind().lingering().looseCaptives()).hasSize(1);
+    }
+
+    @ParameterizedTest
+    @MethodSource("captives")
+    void aCaptiveTouchesNobodyBeforeItIsThereAndNoOtherCanBeCastMeanwhile(UpgradeNode captive) {
+        FakeEnemyMob near = FakeEnemyMob.at(4, 112);
+        EnemyFixtures.spawn(this.board, near);
+        ComposedTower<ScorcherTower> tower = this.tower(captive, LOOSE);
+
+        setOut(tower);
+        int before = near.appliedEffects().size();
+        tower.fillAbilityBars();
+        boolean ready = tower.spellCaster().orElseThrow().ready();
+        tickThrough(tower, 3, THERE - 1);
+        int onItsWay = near.appliedEffects().size();
+        tickUntil(tower, THERE, () -> stopped(near));
+
+        assertThat(ready).isFalse();
+        assertThat(before).isZero();
+        assertThat(onItsWay).isZero();
+    }
+
+    @Test
+    void aHuntWhosePreyDiesBeforeItLandsTakesTheNearestInsteadAndCountsNoSoul() {
+        FakeEnemyMob[] row = this.row(3);
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
+        setOut(tower);
+        row[0].invalidate();
+        GameWorld other = WorldFixtures.newWorldOnBoard(() -> 0.5, BoardFixtures.SCALE, 20, 20);
+        FakeEnemyMob living = FakeEnemyMob.at(300, 112);
+        EnemyFixtures.spawn(other, living);
+        ComposedTower<ScorcherTower> undisturbed = tower(other, 3, 3, DAEMON, LOOSE);
+        setOut(undisturbed);
+
+        tickThrough(tower, 3, THERE);
+        tickThrough(undisturbed, 3, THERE);
+
+        assertThat(row[0].appliedEffects()).isEmpty();
+        assertThat(held(row[2], EffectKind.SOULFIRE)).isZero();
+        assertThat(held(row[1], EffectKind.SOULFIRE)).isPositive()
+                .isCloseTo(held(living, EffectKind.SOULFIRE), withinPercentage(1));
+    }
+
+    @Test
+    void aHuntWhosePreyDiesBeforeItLandsIsOverWhenNobodyIsNear() {
+        FakeEnemyMob prey = FakeEnemyMob.at(300, 112).withHealth(1);
+        FakeEnemyMob far = FakeEnemyMob.at(300 + 3.1 * BoardFixtures.SCALE, 112);
+        EnemyFixtures.spawn(this.board, prey, far);
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
+        setOut(tower);
+        prey.invalidate();
+
+        tickThrough(tower, 3, THERE);
+
+        assertThat(tower.kind().lingering().looseCaptives()).isEmpty();
+        assertThat(far.appliedEffects()).isEmpty();
     }
 
     /** A row of enemies out of every tower's reach, each a leap from the next but not two, the first the weakest. */
@@ -581,7 +645,7 @@ class ScorcherCaptiveTest {
         ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
 
         breakLoose(tower);
-        tickThrough(tower, 3, 3 + SECOND);
+        tickThrough(tower, THERE + 1, THERE + 1 + SECOND);
 
         assertThat(held(weak, EffectKind.SOULFIRE)).isPositive();
         assertThat(held(strong, EffectKind.SOULFIRE)).isZero();
@@ -596,7 +660,7 @@ class ScorcherCaptiveTest {
 
         for (int i = 0; i < row.length; i++) {
             if (i > 0) {
-                tickThrough(tower, 2 + i, 2 + i);
+                tickThrough(tower, THERE + i, THERE + i);
             }
             pours.add(fuelApplied(row[i].appliedEffects(), EffectKind.SOULFIRE));
             row[i].invalidate();
@@ -615,9 +679,9 @@ class ScorcherCaptiveTest {
         ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
         breakLoose(tower);
 
-        int next = tickUntil(tower, 3, () -> tower.kind().lingering().looseCaptives().isEmpty());
+        int next = tickUntil(tower, THERE + 1, () -> tower.kind().lingering().looseCaptives().isEmpty());
 
-        assertThat(next - 2).isEqualTo(4 * SECOND);
+        assertThat(next - THERE).isEqualTo(4 * SECOND);
     }
 
     @Test
@@ -628,7 +692,7 @@ class ScorcherCaptiveTest {
         breakLoose(tower);
         prey.invalidate();
 
-        tickThrough(tower, 3, 3);
+        tickThrough(tower, THERE + 1, THERE + 1);
 
         assertThat(tower.kind().lingering().looseCaptives()).isEmpty();
     }
@@ -639,16 +703,16 @@ class ScorcherCaptiveTest {
         ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
         breakLoose(tower);
 
-        int t = 3;
+        int t = THERE + 1;
         while (!tower.kind().lingering().looseCaptives().isEmpty()) {
             tickThrough(tower, t, t);
-            if ((t - 2) % (2 * SECOND) == 0) {
-                row[(t - 2) / (2 * SECOND) - 1].invalidate();
+            if ((t - THERE) % (2 * SECOND) == 0) {
+                row[(t - THERE) / (2 * SECOND) - 1].invalidate();
             }
             t++;
         }
 
-        assertThat(t - 2).isEqualTo(10 * SECOND);
+        assertThat(t - THERE).isEqualTo(10 * SECOND);
     }
 
     @Test
@@ -661,7 +725,7 @@ class ScorcherCaptiveTest {
         breakLoose(tower);
         first.invalidate();
 
-        tickThrough(tower, 3, 10);
+        tickThrough(tower, THERE + 1, THERE + 8);
 
         assertThat(held(second, EffectKind.SOULFIRE)).isPositive();
         assertThat(stops(second.appliedEffects(), EffectKind.DAZED)).hasSize(1);
@@ -674,7 +738,7 @@ class ScorcherCaptiveTest {
         FakeEnemyMob late = FakeEnemyMob.at(400 + 1.6 * BoardFixtures.SCALE, 112);
         EnemyFixtures.spawn(world, middle, late);
         breakLoose(tower);
-        tickUntil(tower, 3, () -> tower.kind().lingering().looseCaptives().isEmpty());
+        tickUntil(tower, THERE + 1, () -> tower.kind().lingering().looseCaptives().isEmpty());
         return List.of(stops(middle.appliedEffects(), EffectKind.FREEZE), stops(late.appliedEffects(), EffectKind.FREEZE));
     }
 

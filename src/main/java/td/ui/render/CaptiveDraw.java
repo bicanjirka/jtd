@@ -6,7 +6,7 @@ package td.ui.render;
  * is a cell and {@code alpha} (0..1) fades that ground, or a tongue of fire, in and out.
  */
 public record CaptiveDraw(Creature creature, float x, float y, float heading, float reach, float size, float unit,
-                          float alpha) implements TowerEffectDraw {
+                          float alpha) implements LooseCaptiveDraw {
 
     /** A captive rests only at sizes this far apart from 1 up, so that a picture is kept of each and never of a size it passes. */
     public static final float SIZE_STEP = 0.15f;

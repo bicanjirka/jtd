@@ -2,7 +2,6 @@ package td.ui.tower;
 
 import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherTower;
-import td.tower.scorcher.SpentCaptive;
 import td.tower.scorcher.StreamLook;
 import td.tower.scorcher.TankLevel;
 import td.ui.render.TowerCue;
@@ -31,31 +30,24 @@ final class ScorcherPoses {
      * The pose a Scorcher's nozzle is in, its stream looking as {@code look} and aimed at {@code heading}: the refill
      * it cools over, with no throw and no flash; its beat how far a nozzle aimed up the screen is turned aside; its
      * nozzle, fire and captive, whether that captive is about to break loose and whether it is away from its chains,
-     * loose or not yet back on them at {@code gameTime}.
+     * loose or not yet back on them at {@code gameTime} and {@code alpha} of a tick past it.
      */
-    static TowerPose poseOf(ScorcherTower tower, StreamLook look, double heading, int gameTime) {
+    static TowerPose poseOf(ScorcherTower tower, StreamLook look, double heading, int gameTime, double alpha) {
+        CaptivePasses.Stand stand = CaptivePasses.Stand.of(tower, gameTime, alpha);
         List<TowerCue> held = new ArrayList<>(SCORCHER_CUES);
         TowerPoses.hold(held, TowerCue.STREAMING, tower.isStreaming());
         TowerPoses.hold(held, TowerCue.CHARGED, tower.strainShare() >= STIRS);
         TowerPoses.hold(held, TowerCue.DRAGONS_BREATH, look.fuel() == ScorcherFuel.DRAGONS_BREATH);
         TowerPoses.hold(held, TowerCue.YETIS_BREATH, look.fuel() == ScorcherFuel.YETIS_BREATH);
-        TowerPoses.hold(held, TowerCue.CAPTIVE_LOOSE, !tower.lingering().looseCaptives().isEmpty() || homing(tower, gameTime));
+        TowerPoses.hold(held, TowerCue.CAPTIVE_LOOSE, stand.bare());
         TowerPoses.hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
         TowerPoses.hold(held, TowerCue.WIDE_NOZZLE, tower.wideNozzle());
         TowerPose pose = TowerPose.holding(held).withBeat(northStep(heading));
+        if (stand.pass().isPresent()) {
+            pose = pose.withPass(stand.pass().get());
+        }
         TankLevel tank = tower.tank();
         return tower.isStreaming() || tank.isFull() ? pose : pose.refilling(tank.share());
-    }
-
-    /** Whether a captive whose time is over is still on its way back to its chains at {@code gameTime}. */
-    private static boolean homing(ScorcherTower tower, int gameTime) {
-        List<SpentCaptive> spent = tower.lingering().spentCaptives();
-        for (int i = 0; i < spent.size(); i++) {
-            if (gameTime - spent.get(i).endedAtTick() < ScorcherEffectFrameBuilder.awayFor(spent.get(i).last())) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** The anchors of a Scorcher's nozzle aimed at {@code heading}, which move with its tier and reach. */

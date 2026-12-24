@@ -15,7 +15,7 @@ import java.util.function.Supplier;
  * What a Scorcher's fire does past its stream: the touch it pours with, the pools Possession passes on, the ground a
  * breath leaves burning, the ice its frost made that bursts, and the captives Unchained breaks loose with the Strain the stream earns. All of it goes on
  * while the tower is frozen; what it keeps is fight state, which {@link #endFight()} replaces whole, but for the bursts
- * of its ice, which outlast a wave's end.
+ * of its ice and the captives whose time was over lately, which outlast a wave's end.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class LingeringFire {
@@ -38,7 +38,7 @@ public final class LingeringFire {
         this.touch = new FlameTouch(parts.hits(), parts.published(), enemies, this.site.cellPixels(), this.ice,
                 this.leaps);
         this.ground = new LaidGround(zones, parts.hits().zoneOwner(), this.site);
-        this.loose = new LooseCaptives(this.site, this.touch, enemies, this.ground, board);
+        this.loose = new LooseCaptives(this.site, parts.clock(), this.touch, enemies, this.ground, board);
     }
 
     /** How its fire lands on an enemy, the stream's and every loose captive's. */
@@ -91,7 +91,7 @@ public final class LingeringFire {
         return this.loose.spent();
     }
 
-    /** A wave's end: no ground of its own is remembered, no ice watched, and every captive is back in its chains. */
+    /** A wave's end: no ground of its own is remembered, no ice watched, and the time of every captive is over. */
     void endFight() {
         this.ice.endFight();
         this.leaps.endFight();

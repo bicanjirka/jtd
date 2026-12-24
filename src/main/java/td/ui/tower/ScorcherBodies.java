@@ -62,13 +62,25 @@ final class ScorcherBodies {
             stand(b, c);
             return WorkFooting.finished(b);
         }
-        switch (kind) {
+        c.mount(b, body(b, kind, c));
+        return WorkFooting.finished(b);
+    }
+
+    /** What stands on the footing alone, with neither the footing nor the gun's mount. */
+    static Being alone(Kind kind, ScorcherCut c) {
+        BeingSketch b = new BeingSketch();
+        body(b, kind, c);
+        return WorkFooting.finished(b);
+    }
+
+    /** What stands on the footing; how high the gun's mount stands on it. */
+    private static double body(BeingSketch b, Kind kind, ScorcherCut c) {
+        return switch (kind) {
             case OIL -> drum(b, c);
             case DAEMON -> daemon(b, c);
             case DRAGON -> ScorcherCaptives.dragon(b, c, top(c));
             case YETI -> ScorcherCaptives.yeti(b, c, top(c));
-        }
-        return WorkFooting.finished(b);
+        };
     }
 
     /** Where its top is, under the mount. */
@@ -76,7 +88,7 @@ final class ScorcherBodies {
         return c.h() - c.wide(0.2);
     }
 
-    private static void drum(BeingSketch b, ScorcherCut c) {
+    private static double drum(BeingSketch b, ScorcherCut c) {
         double z = c.z();
         double top = top(c);
         CaptiveCut d = CaptiveCut.of(c, FACING, top);
@@ -94,7 +106,7 @@ final class ScorcherBodies {
             can(b, spare.x(), spare.y(), z, st, sr, new double[] {0.3, 0.7});
             d.chain(b, new BeingPoint(spare.x() + sr * 0.3, spare.y() + sr * 0.95, z + (st - z) * 0.5), d.at(0.22, 0.04, 0));
         }
-        c.mount(b, top);
+        return top;
     }
 
     /** An iron stand where the captive knelt, the gun on it, and the two chains it broke lying on the footing. */
@@ -120,7 +132,7 @@ final class ScorcherBodies {
         }
     }
 
-    private static void daemon(BeingSketch b, ScorcherCut c) {
+    private static double daemon(BeingSketch b, ScorcherCut c) {
         double top = top(c);
         CaptiveCut d = CaptiveCut.of(c, FACING, top);
         boolean big = c.big();
@@ -152,7 +164,7 @@ final class ScorcherBodies {
             eye(b, d, head, 30 * s, 8, 24 * s);
             CaptiveCut.eye(b, head, 26 * s, 30, d.r(0.034), d.r(0.007), 4, DAEMON_WING, 1, 32 * s);
         }
-        c.mount(b, d.at(0, 0, 0.42).z());
+        return d.at(0, 0, 0.42).z();
     }
 
     /** The Daemon's head, turned toward the viewer. */

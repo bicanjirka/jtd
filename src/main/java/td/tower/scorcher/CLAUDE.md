@@ -10,7 +10,9 @@
   A breath that holds its prey keeps only the enemy it streams at and how long it has stretched after it.
   A pool that passes on carries its heir in its own contribution (`FuelHeir`); the tower keeps no list of carriers.
 - What outlasts a stream (its own burning ground, the ice it made, the captives broken loose) is fight state, kept by
-  the class that owns it and replaced whole at `endFight`; it runs in `settle`, so a frozen tower's goes on.
+  the class that owns it and replaced whole at `endFight`, but for what the board still shows ending (the ice's bursts, the
+  captives whose time is over); it runs in `settle`, so a frozen tower's goes on.
+- A captive does nothing before `LeavingCaptive` lets it arrive; what it does is begun only then.
 - A loose captive pours through the same `FlameTouch` with the spec and stats it broke loose with; it earns no Strain.
 - A tower's Flame and flow for a stream are taken once, as it starts; its tank and refill are read every tick.
 - Its cadence is its `Tank`, never a `FireClock`: the attack rate works on the refill alone.

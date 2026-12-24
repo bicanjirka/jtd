@@ -8,8 +8,59 @@ public sealed interface LooseMark {
     /** Where it is now. */
     Vec2 at();
 
-    /** How many ticks ago it broke loose. */
+    /** Which captive it is. */
+    default Breakout breakout() {
+        return switch (this) {
+            case Leaving leaving -> leaving.breakout();
+            case Hunt _ -> Breakout.DAEMON;
+            case Flight _ -> Breakout.DRAGON;
+            case Storm _ -> Breakout.YETI;
+        };
+    }
+
+    /** How many ticks ago it went from its chains. */
+    default int ticksAway() {
+        return switch (this) {
+            case Leaving leaving -> leaving.ticks();
+            case Hunt _, Flight _, Storm _ -> LeavingCaptive.AWAY_TICKS + this.ticks();
+        };
+    }
+
+    /** How many ticks it has been at this: on its way there, or doing there what it was cast for. */
     int ticks();
+
+    /**
+     * A captive gone from its chains, on its way to where it was cast.
+     *
+     * @param breakout which captive
+     * @param at       where it will begin
+     * @param step     how far the way it comes in by takes it a tick, in pixels: none for one that is simply there
+     * @param heading  the way it comes in by
+     * @param reach    how near its line it will burn, for one that flies in
+     * @param ticks    how many ticks it has been on its way
+     */
+    record Leaving(Breakout breakout, Vec2 at, float step, double heading, float reach, int ticks) implements LooseMark {
+
+        /** The captive {@code breakout} just gone from its chains, which will be there at {@code at} all at once. */
+        static Leaving to(Breakout breakout, Vec2 at) {
+            return new Leaving(breakout, at, 0f, 0d, 0f, 0);
+        }
+
+        /** The captive {@code breakout} just gone from its chains, coming in along {@code heading}, {@code step} a tick. */
+        static Leaving along(Breakout breakout, Vec2 at, float step, double heading, float reach) {
+            return new Leaving(breakout, at, step, heading, reach, 0);
+        }
+
+        /** This captive {@code ticks} after it left its chains. */
+        Leaving after(int ticks) {
+            return new Leaving(this.breakout, this.at, this.step, this.heading, this.reach, ticks);
+        }
+
+        /** How many ticks of its way are left. */
+        public int ticksLeft() {
+            return LeavingCaptive.AWAY_TICKS - this.ticks;
+        }
+    }
 
     /**
      * The Daemon on its prey.
@@ -35,7 +86,7 @@ public sealed interface LooseMark {
     /**
      * The Daemon's landing on a prey.
      *
-     * @param leaptFrom   where it leapt from: its chains, for its first prey
+     * @param leaptFrom   where it leapt from; where it landed, for its first prey
      * @param ticks       how many ticks it has been on the prey since
      * @param terrorReach how far round it it Dazed
      */

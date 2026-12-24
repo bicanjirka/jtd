@@ -47,6 +47,7 @@ enum DrawHeight {
             case StormCloudDraw _ -> LOW_AIR;
             case FlockDraw _, EagleFlightDraw _, MissileDraw _, ThunderboltDraw _, PlaneDraw _ -> HIGH_AIR;
             case CaptiveDraw captive -> captive.flies() ? HIGH_AIR : LOW_AIR;
+            case CaptivePassDraw pass -> of(pass.captive());
             case ShatterDraw _ -> LOW_AIR;
             case TowerIceDraw _ -> LOW_AIR;
             case FrostTrailDraw _, LaneEndDraw _ -> GROUND;

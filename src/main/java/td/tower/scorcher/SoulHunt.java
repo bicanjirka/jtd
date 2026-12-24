@@ -54,18 +54,15 @@ final class SoulHunt implements LooseCaptive {
     private int ticks;
     private int souls;
 
-    /**
-     * The Daemon leaps from its {@code chains} onto {@code first}, pouring with {@code spec} and {@code stats} until the hunt
-     * is over.
-     */
-    SoulHunt(FlameTouch touch, EnemyRegistry enemies, ScorcherSpec spec, TowerStats stats, int cellPixels, Vec2 chains,
+    /** The Daemon lands on {@code first}, pouring with {@code spec} and {@code stats} until the hunt is over. */
+    SoulHunt(FlameTouch touch, EnemyRegistry enemies, ScorcherSpec spec, TowerStats stats, int cellPixels,
              EnemyMob first) {
         this.touch = touch;
         this.enemies = enemies;
         this.spec = spec;
         this.stats = stats;
         this.cellPixels = cellPixels;
-        this.at = chains;
+        this.at = first.position();
         this.landOn(first);
     }
 
@@ -107,11 +104,15 @@ final class SoulHunt implements LooseCaptive {
             return false;
         }
         this.souls = Math.min(MOST_SOULS, this.souls + 1);
-        Vec2 fell = this.prey.position();
-        Optional<EnemyMob> next = new NearestSelector(fell.x(), fell.y()).selectFrom(
-                InRangeTargetQuery.everyone(fell, LEAP_CELLS * this.cellPixels).matching(this.enemies));
+        Optional<EnemyMob> next = nearestTo(this.prey.position(), this.enemies, this.cellPixels);
         next.ifPresent(this::landOn);
         return next.isPresent();
+    }
+
+    /** The nearest of {@code enemies} a Daemon at {@code spot} is near enough to land on. */
+    static Optional<EnemyMob> nearestTo(Vec2 spot, EnemyRegistry enemies, int cellPixels) {
+        return new NearestSelector(spot.x(), spot.y()).selectFrom(
+                InRangeTargetQuery.everyone(spot, LEAP_CELLS * cellPixels).matching(enemies));
     }
 
     @Override

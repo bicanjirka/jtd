@@ -2,6 +2,7 @@ package td.ui.tower;
 
 import td.ui.being.Being;
 import td.ui.being.BeingPictures;
+import td.ui.being.Coat;
 import td.ui.being.Placement;
 import td.ui.being.Skin;
 import td.ui.paint.ColorAlpha;
@@ -25,7 +26,7 @@ import java.util.Map;
  * A captive broken loose, the creature it is under the gun ({@link LooseCut}), its eyes lit as they were before it broke
  * free: the Daemon standing over its prey, the Yeti roaring over the ground its storm reaches, the Dragon flying with
  * its wings spread over the swath it burns, as wide as it burns; or a tongue of Soulfire passing on.
- * Each creature is one kept picture, so it comes, grows and goes whole.
+ * Each creature is one kept picture, so it comes, grows and goes whole ({@link CaptivePassArt}).
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class CaptiveArt {
@@ -44,6 +45,8 @@ final class CaptiveArt {
     /** How far under the middle of its cut a creature's lowest point lies, and how far over its spot that is kept, however big it is: what it is on stays in sight. */
     private static final float FOOT_CELLS = 0.08f;
     private static final float CLEAR_CELLS = 0.05f;
+    /** How high a standing creature's middle is over its spot, in cells of its size. */
+    private static final float MIDDLE_CELLS = 0.42f;
     /** The Dragon turns in this many steps. */
     private static final int DRAGON_FACINGS = 64;
     /** The Dragon's back lies this far up the screen from where it is cut: what it burns lies under its middle. */
@@ -93,27 +96,64 @@ final class CaptiveArt {
          * Places {@code being}, its picture kept at the step of growth at or over its size and squashed to it, so that one
          * that shrinks shrinks smoothly from one picture.
          */
-        void place(Graphics2D g2, Being being, Placement at, float size, SceneLight light) {
+        void place(Graphics2D g2, Being being, Placement at, float size, Coat coat, SceneLight light, float alpha) {
             float kept = CaptiveDraw.stepOver(size);
             Placement whole = Placement.at(at.x(), at.y(), at.scale() * kept, at.facing(), at.facings());
             float share = size / kept;
-            this.pictures.paint(g2, this.artOf(being), share < 1f ? whole.squashed(share, share) : whole, Skin.SOLID,
-                    light, 1f);
+            this.pictures.paint(g2, this.artOf(being), whole.squashed(share * at.scaleX(), share * at.scaleY())
+                    .slid(at.slideX(), at.slideY()), coat, light, alpha);
         }
     }
 
     static void paint(Graphics2D g2, CaptiveDraw captive, SceneLight light) {
-        switch (captive.creature()) {
-            case DAEMON -> standing(g2, captive, DAEMON, DAEMON_SHARE, light);
-            case YETI -> {
-                if (captive.reach() > 0f) {
-                    storm(g2, captive, EffectLooks.color(EffectLook.COLD_BREATH));
-                }
-                standing(g2, captive, YETI, YETI_SHARE, light);
-            }
-            case DRAGON -> dragon(g2, captive, light);
-            case SOUL_FLAME -> soulFlame(g2, captive);
+        if (captive.creature() == CaptiveDraw.Creature.SOUL_FLAME) {
+            soulFlame(g2, captive);
+            return;
         }
+        ground(g2, captive);
+        body(g2, captive, 1f, 1f, Skin.SOLID, light, 1f);
+    }
+
+    /** What a creature reaches on the ground: a yeti's storm, the swath the Dragon burns. */
+    static void ground(Graphics2D g2, CaptiveDraw captive) {
+        if (captive.reach() <= 0f) {
+            return;
+        }
+        if (captive.creature() == CaptiveDraw.Creature.DRAGON) {
+            burning(g2, captive);
+        } else {
+            storm(g2, captive, EffectLooks.color(EffectLook.COLD_BREATH));
+        }
+    }
+
+    /**
+     * The creature itself in {@code coat}, {@code alpha} opaque: {@code wide} of its width and {@code high} of its height
+     * round its middle.
+     */
+    static void body(Graphics2D g2, CaptiveDraw captive, float wide, float high, Coat coat, SceneLight light, float alpha) {
+        if (captive.size() <= 0f || wide <= 0f || high <= 0f) {
+            return;
+        }
+        float unit = captive.unit();
+        float up = middle(captive);
+        Kept kept = KeptPictures.current().part(KEPT);
+        if (captive.creature() == CaptiveDraw.Creature.DRAGON) {
+            int facing = Math.floorMod(Math.round(captive.heading() * DRAGON_FACINGS / (float) (2 * Math.PI)), DRAGON_FACINGS);
+            float back = DRAGON_BACK_CELLS * DRAGON_SHARE * captive.size() * unit;
+            kept.place(g2, DRAGON, Placement.at(captive.x(), captive.y() + back, unit * DRAGON_SHARE, facing, DRAGON_FACINGS)
+                    .squashed(wide, high).slid(0, -back * (1 - high)), captive.size(), coat, light, alpha);
+            return;
+        }
+        boolean daemon = captive.creature() == CaptiveDraw.Creature.DAEMON;
+        float share = daemon ? DAEMON_SHARE : YETI_SHARE;
+        float y = captive.y() - (CLEAR_CELLS + FOOT_CELLS * share * captive.size()) * unit;
+        kept.place(g2, daemon ? DAEMON : YETI, Placement.at(captive.x(), y, unit * share, 0, 1)
+                .squashed(wide, high).slid(0, -up * (1 - high)), captive.size(), coat, light, alpha);
+    }
+
+    /** How far up the screen from its spot a creature's middle is, in pixels. */
+    static float middle(CaptiveDraw captive) {
+        return captive.creature() == CaptiveDraw.Creature.DRAGON ? 0f : MIDDLE_CELLS * captive.size() * captive.unit();
     }
 
     /** The ground its storm reaches. */
@@ -127,34 +167,14 @@ final class CaptiveArt {
         g2.draw(ground);
     }
 
-    /** A creature on what it is on, facing as it does under the gun. */
-    private static void standing(Graphics2D g2, CaptiveDraw captive, Being being, float share, SceneLight light) {
-        if (captive.size() <= 0f) {
-            return;
-        }
-        float unit = captive.unit();
-        float y = captive.y() - (CLEAR_CELLS + FOOT_CELLS * share * captive.size()) * unit;
-        KeptPictures.current().part(KEPT).place(g2, being, Placement.at(captive.x(), y, unit * share, 0, 1), captive.size(), light);
-    }
-
-    /** The Dragon along its heading over the swath it burns, as wide as it burns. */
-    private static void dragon(Graphics2D g2, CaptiveDraw captive, SceneLight light) {
-        float unit = captive.unit();
-        if (captive.reach() > 0f) {
-            AffineTransform before = g2.getTransform();
-            g2.translate(captive.x(), captive.y());
-            g2.rotate(captive.heading());
-            g2.setColor(faded(EffectLooks.color(EffectLook.DRAGON_FIRE), SWATH_ALPHA * captive.alpha()));
-            g2.fill(swath(SWATH_CELLS * unit, captive.reach()));
-            g2.setTransform(before);
-        }
-        if (captive.size() <= 0f) {
-            return;
-        }
-        int facing = Math.floorMod(Math.round(captive.heading() * DRAGON_FACINGS / (float) (2 * Math.PI)), DRAGON_FACINGS);
-        float y = captive.y() + DRAGON_BACK_CELLS * DRAGON_SHARE * captive.size() * unit;
-        KeptPictures.current().part(KEPT).place(g2, DRAGON,
-                Placement.at(captive.x(), y, unit * DRAGON_SHARE, facing, DRAGON_FACINGS), captive.size(), light);
+    /** The fire behind the Dragon along its heading, as wide as it burns. */
+    private static void burning(Graphics2D g2, CaptiveDraw captive) {
+        AffineTransform before = g2.getTransform();
+        g2.translate(captive.x(), captive.y());
+        g2.rotate(captive.heading());
+        g2.setColor(faded(EffectLooks.color(EffectLook.DRAGON_FIRE), SWATH_ALPHA * captive.alpha()));
+        g2.fill(swath(SWATH_CELLS * captive.unit(), captive.reach()));
+        g2.setTransform(before);
     }
 
     /**

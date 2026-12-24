@@ -71,7 +71,7 @@ public enum PaintFamily {
                 case FrostDraw _ -> SHOTS_IMPACTS_FIRE;
                 case RefundMarkDraw _, TowerGaugeDraw _ -> SIGNALS;
                 case BulletDraw _, BulletHitDraw _, ShockWakeDraw _, TracerDraw _, LaserDraw _, BeamDraw _, StoneDraw _, SpellDraw _, BlastDraw _,
-                     RingDraw _, IceFrontDraw _, ExecutionDraw _, FlameDraw _, CaptiveDraw _, ShatterDraw _ -> SHOTS_IMPACTS_FIRE;
+                     RingDraw _, IceFrontDraw _, ExecutionDraw _, FlameDraw _, LooseCaptiveDraw _, ShatterDraw _ -> SHOTS_IMPACTS_FIRE;
             };
         }
     }

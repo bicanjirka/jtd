@@ -9,6 +9,7 @@ import td.ui.render.TowerSpriteDraw;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -62,6 +63,13 @@ public record WorkPose(TowerLook look, int tier, Stance stance, Set<TowerCue> cu
     /** This pose in {@code other} stance. */
     WorkPose in(Stance other) {
         return new WorkPose(this.look, this.tier, other, this.cues, this.step, this.stock, this.panes);
+    }
+
+    /** This pose without {@code cue}. */
+    WorkPose without(TowerCue cue) {
+        Set<TowerCue> others = new HashSet<>(this.cues);
+        others.remove(cue);
+        return new WorkPose(this.look, this.tier, this.stance, others, this.step, this.stock, this.panes);
     }
 
     boolean has(TowerCue cue) {

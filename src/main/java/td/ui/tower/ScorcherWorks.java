@@ -3,12 +3,17 @@ package td.ui.tower;
 import td.ui.being.Being;
 import td.ui.being.BeingPoint;
 import td.ui.being.BeingSketch;
+import td.ui.being.Placement;
+import td.ui.paint.Easing;
+import td.ui.paint.SceneLight;
+import td.ui.render.CaptivePass;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
 
 import java.awt.Color;
+import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +43,9 @@ final class ScorcherWorks implements WorkDesign {
     /** Between waves a captive breathes: the gun on its back rises this far, in cells of height, at this pace. */
     private static final double BREATH_DEPTH = 0.25;
     private static final double BREATH_PACE = 1.5;
+    /** A captive that forms again takes the gun's weight from this share on, and gives this much under it, in cells of height. */
+    private static final double SETTLES_FROM = 0.72;
+    private static final double SETTLE_DEPTH = 0.16;
 
     private final boolean soul;
 
@@ -112,7 +120,25 @@ final class ScorcherWorks implements WorkDesign {
             ScorcherBodies.eyesOf(kind, cut).ifPresent(eyes -> lamps.add(Lamp.glow(eyes.x(), eyes.y(), eyes.z(),
                     EYES_REACH * cut.k(), Lamp.strength(EYES_LIT.get(kind), EYES_STRENGTH)).withFlame(Lamp.Flame.STEADY)));
         }
-        return WorkDress.of(List.of(), List.copyOf(lamps)).withSink(this.breath(pose, tower));
+        return WorkDress.of(List.of(), List.copyOf(lamps)).withSink(this.breath(pose, tower) + settling(live));
+    }
+
+    /** How far the gun is pressed down as its captive, there again, takes it on its back. */
+    private static double settling(TowerPose live) {
+        return live.pass().filter(pass -> pass.way() == CaptivePass.Way.FORMING)
+                .map(pass -> SETTLE_DEPTH * Math.sin(Math.PI * Easing.clamp01((pass.share() - SETTLES_FROM) / (1 - SETTLES_FROM))))
+                .orElse(0.0);
+    }
+
+    /** Its captive going from under the gun, or coming back under it. */
+    @Override
+    public void underHead(Graphics2D g2, WorkPose pose, TowerSpriteDraw tower, Placement body, SceneLight light) {
+        ScorcherBodies.Kind kind = this.kindOf(pose);
+        tower.pose().pass().ifPresent(pass -> CaptivePassArt.onStand(g2, kind, pass,
+                TowerWorks.of(pose.without(TowerCue.CAPTIVE_LOOSE)).body(), body, tower.boardX() * 31L + tower.boardY(), light));
+        if (tower.pose().has(TowerCue.CHARGED) && kind != ScorcherBodies.Kind.OIL) {
+            CaptivePassArt.want(kind, body, light);
+        }
     }
 
     /** How far the gun is lifted by its captive's breath now, below 0 raised: a slow rise that fades as the tower wakes. */

@@ -31,7 +31,8 @@ final class ScorcherCaptives {
     private ScorcherCaptives() {
     }
 
-    static void dragon(BeingSketch b, ScorcherCut c, double top) {
+    /** The Dragon; how high the gun's mount stands on it. */
+    static double dragon(BeingSketch b, ScorcherCut c, double top) {
         CaptiveCut d = CaptiveCut.of(c, FACING, top);
         boolean big = c.big();
         double turns = big ? 1.9 : 1.65;
@@ -94,7 +95,7 @@ final class ScorcherCaptives {
             ScorcherBodies.eye(b, d, skull, 30 * s, 22);
         }
         d.chain(b, collar, d.at(0.26, 0.1, 0));
-        c.mount(b, d.at(0, 0, 0.39).z());
+        return d.at(0, 0, 0.39).z();
     }
 
     /** A spike on the coil's back at {@code on}, {@code r} thick there, {@code size} of a full one, leaning toward {@code next}. */
@@ -120,7 +121,8 @@ final class ScorcherCaptives {
         return yetiHead(d).part(0.5, 0, -0.1, 0.55, 0.78, 0.7);
     }
 
-    static void yeti(BeingSketch b, ScorcherCut c, double top) {
+    /** The Yeti; how high the gun's mount stands on it. */
+    static double yeti(BeingSketch b, ScorcherCut c, double top) {
         CaptiveCut d = CaptiveCut.of(c, FACING, top);
         boolean big = c.big();
         CaptiveCut.lump(b, d.mass(-0.08, 0, 0.17, 0.12, 0.17, 0.15), LUMP_SIDES, FUR);
@@ -163,7 +165,7 @@ final class ScorcherCaptives {
             CaptiveCut.limb(b, face.point(0.9, 0.3 * s, -0.25), d.r(0.013), face.point(1.0, 0.32 * s, -0.95), d.r(0.002), 4,
                     ScorcherBodies.HORN);
         }
-        c.mount(b, d.at(0, 0, 0.48).z());
+        return d.at(0, 0, 0.48).z();
     }
 
     /** A belt round the front of {@code m}, {@code up} of its reach above its middle: its back is never seen. */

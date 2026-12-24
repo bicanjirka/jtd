@@ -164,7 +164,7 @@ its face covered by the gun.
 - the Daemon at 1x with few souls is violet on violet, and the flame of a burning prey lies over its feet;
 - the Yeti covers the crown of the frozen enemy it stands on.
 
-- **Where:** `ScorcherEffectFrameBuilder`, which sees only towers that stand; the domain's end of a loose captive;
+- **Where:** `LooseCaptiveFrameBuilder`, which sees only towers that stand; the domain's end of a loose captive;
   `LooseCut`, `CaptiveArt`.
 - **Approach:** a short end as a fact the frame reads, together with the Menhir's ("Weak spots of the player spells'
   looks"). The others only if the owner finds them in play.

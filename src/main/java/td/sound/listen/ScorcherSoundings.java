@@ -39,25 +39,38 @@ final class ScorcherSoundings {
         return fuel.pulsesCold() ? Cue.LOOP_SCORCHER_FROST : Cue.TW_SCORCHER_FLAME;
     }
 
-    /** Only a hunt is heard again as it goes on. */
+    /** A captive is heard as it begins, not as it goes from its chains, and only a hunt again as it goes on. */
     private void listLoose(SoundSource source, LooseMark captive) {
         switch (captive) {
             case LooseMark.Hunt hunt -> {
+                this.heard.addRecent(Cue.SP_SOULHUNT, source, this.beganAt(hunt), hunt.at().x());
                 if (hunt.souls() > 0) {
                     this.heard.addRecent(Cue.TW_SCORCHER_LEAP, source, this.heard.tickOf(hunt.landing().ticks()), hunt.at().x());
                 }
             }
-            case LooseMark.Flight _, LooseMark.Storm _ -> {
+            case LooseMark.Flight flight ->
+                    this.heard.addRecent(Cue.SP_DRAGONFLIGHT, source, this.beganAt(flight), flight.at().x());
+            case LooseMark.Storm storm ->
+                    this.heard.addRecent(Cue.SP_WHITEOUT, source, this.beganAt(storm), storm.at().x());
+            case LooseMark.Leaving _ -> {
             }
         }
     }
 
-    /** Only a storm ends in something of its own. */
+    /** The first tick of what {@code captive} does. */
+    private long beganAt(LooseMark captive) {
+        return this.heard.tickOf(captive.ticks() - 1);
+    }
+
+    /** Only a storm that blew itself out ends in something of its own. */
     private void listSpent(SoundSource source, SpentCaptive spent) {
         switch (spent.last()) {
-            case LooseMark.Storm storm ->
+            case LooseMark.Storm storm -> {
+                if (!spent.cutShort()) {
                     this.heard.addRecent(Cue.SP_WHITEOUT_ROAR, source, spent.endedAtTick(), storm.at().x());
-            case LooseMark.Hunt _, LooseMark.Flight _ -> {
+                }
+            }
+            case LooseMark.Hunt _, LooseMark.Flight _, LooseMark.Leaving _ -> {
             }
         }
     }

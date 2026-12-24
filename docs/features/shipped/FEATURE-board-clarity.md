@@ -44,7 +44,7 @@ Each family shipped by the `jtd-visual-polish` skill or a skill built on it.
 | An enemy caster's strike at the towers | Shipped 2026-12-22 |
 | The Stormcaller's coil under its dish, and the Hexer's picks, told by their claws | Shipped 2026-12-22 |
 | The Obelisk: its rune lit in steps, its stone against dark floors | Shipped 2026-12-22 |
-| The Scorcher's loose captives, as the creatures they are on its stand | Shipped 2026-12-22 |
+| The Scorcher's loose captives, as the creatures they are on its stand | Shipped 2026-12-22; how each goes from it and forms on it again 2026-12-24 |
 | A spell's pip under its tower, as the spell's own picture: its tile's or its node's | Shipped 2026-12-22 |
 | The Keeper's wind-up: the mark on its health bar, the dunes turned and the lanes' chevrons run backward | Shipped 2026-12-22 |
 | The bosses' fight effects: the Keeper, the Haunting, the Monolith, the Colossus, the Molten Core, Talos's shell, the Storm Twins, the Warden, the Untouchable, the Grandmaster, the Vigil, the Citadel, the Last Lap, the Long Winter, the Regrowth, the Pilgrimage, the Blackout, the Caldera, the Landslide | Shipped 2026-12-22 |

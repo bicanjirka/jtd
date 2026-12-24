@@ -3,6 +3,7 @@ package td.ui.tower;
 import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingPictures;
+import td.ui.being.Coat;
 import td.ui.being.Edged;
 import td.ui.being.Placement;
 import td.ui.being.Skin;
@@ -116,6 +117,7 @@ final class WorkSprites {
                 .squashed(squash.wide() * bodySwell, squash.high() * bodySwell);
         Kept kept = kept();
         kept.pictures.paint(g2, kept.artOf(work.body()), body, Skin.SOLID, light, FULL);
+        design.underHead(g2, pose, tower, body, light);
         Placement head = headPlacement(tower, work, dress, squash, scale);
         boolean facesViewer = Math.sin(tower.headingRadians()) > 0;
         paintMarks(g2, kept, dress.marks(), head, light, facesViewer, true);
@@ -128,6 +130,18 @@ final class WorkSprites {
         if ((kept.in.boardPaints() + tower.boardX() * 31L + tower.boardY()) % WANTING_EVERY == 0) {
             want(kept, tower, design, pose, work, head, light);
         }
+    }
+
+    /** Places {@code being}, a part of a work its design paints by itself, from the pictures kept of works. */
+    static void place(Graphics2D g2, Being being, Placement at, Coat coat, SceneLight light, float alpha) {
+        Kept kept = kept();
+        kept.pictures.paint(g2, kept.artOf(being), at, coat, light, alpha);
+    }
+
+    /** Asks for the picture {@link #place} would show, before it is shown. */
+    static void want(Being being, Placement at, Coat coat, SceneLight light) {
+        Kept kept = kept();
+        kept.pictures.want(kept.artOf(being), at, coat, light);
     }
 
     /**

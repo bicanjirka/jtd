@@ -283,7 +283,9 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<TowerSpriteDr
     public TowerSpriteDraw visitScorcherTower(Tower tower, ScorcherTower scorcher) {
         StreamLook look = scorcher.streamLook();
         double heading = scorcher.getTurretAim().radiansAt(this.turned(tower));
-        return this.sprite(tower, TowerBodyLooks.kindLookOf(look), ScorcherPoses.poseOf(scorcher, look, heading, this.gameTime),
+        return this.sprite(tower, TowerBodyLooks.kindLookOf(look),
+                // A captive goes on while its tower is frozen.
+                ScorcherPoses.poseOf(scorcher, look, heading, this.gameTime, this.lives.alpha()),
                 ScorcherPoses.drawnHeading(heading));
     }
 }

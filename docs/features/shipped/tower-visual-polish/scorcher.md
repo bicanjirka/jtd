@@ -118,9 +118,9 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
 ## Done with the abilities
 
 - **While its captive is loose** the gun stands on a bare iron post, the two chains it broke lying on the footing; its eyes
-  no longer light and it no longer breathes (C4). Its way out and back is in "The touch-up round".
+  no longer light and it no longer breathes (C4). Its way out and back is in "Going and coming back".
 - **Soul Hunt:** the Daemon's head as it is under the gun, faceted and horned, its eyes lit, riding its prey on a tongue
-  of Soulfire. Its first leap is from the tower; every leap is quick, since it pours from the moment it leaps, and a long
+  of Soulfire. Every leap is quick, since it pours from the moment it leaps, and a long
   one arcs higher.
 - **The Whiteout:** the Yeti's head, its fur in tufts, with its dark blue face, lit eyes and roaring mouth, over the
   ground its storm reaches; the gusts' rings as they shipped.
@@ -137,17 +137,28 @@ burst that read as a range ring; a storm that spread before its Yeti landed; a p
   the board's view from above shows their skin.
 - **Tiers 0 to II:** Tier I a finned copper collar at the nozzle, Tier II a broad steel pump under the gun. The hose is gone.
 - **Calmer:** the Wide Nozzle fan is flat dark steel, and the Yeti's fur a step darker.
-- **Break-out:** a band of rings in the fire's colour bursts off the stand. The Daemon's head leaps from the stand to its
-  prey, the Yeti leaps to its storm whole, squat and belted as on its stand, its body drawing up under its head as it
-  lands and the storm's ground spreading as it comes down, and the Dragon takes off from the stand and catches up with
-  its flight, whose fire shows as the Dragon comes to it.
-- **Return:** the head leaps home, the Yeti roars and leaps home, its body growing back out from under its head, and the Dragon flies back from where it left the board.
-  Each shrinks as it lands, on the frame before the captive is back on its chains. The stand stays bare until then.
+- **Break-out and return:** redrawn on 2026-12-24, see "Going and coming back".
 - **Shatter:** each shard flies anywhere within its own share of the round, so the burst is uneven but never one-sided.
 - **The Info pane's tank bar** fills in the fire's colour, as the board's bar does.
 - **The flame leaves the nozzle:** the cone stays on the ground, but the drawn flame starts at the raised nozzle and comes
   down to the cone at its reach. Aimed down the screen, its first stretch is painted over its own tower.
 - Speed: tick, frame build and paint level with the landed build, timed in turn, and within every limit with `--full`.
+
+## Going and coming back
+
+Redrawn on 2026-12-24 (C12): the leaps out and home crossed the board like thrown toys, the Dragon dashed backwards to where
+its flight began, an enemy was hurt before anything had come to it, and every captive swapped bodies as it landed.
+
+- **It vanishes on its stand,** without moving: it flashes in its fire's pale heart, falls in on itself, and a flame, a flurry of
+  snow or sparks burst off it.
+- **Its spell begins 0.2 s after the cast,** a delay of the game (`LeavingCaptive`): the Daemon bursts out of its fire on its
+  prey, the Yeti out of the snow in its storm, and the Dragon glides in from off the board. The spell's sound begins with it.
+- **At the end** the Daemon vanishes from its last prey, the Yeti roars first, and the Dragon flies on until it is out of sight.
+- **It forms again on its stand** over 0.8 s, under the gun and in the pose it keeps there: Soulfire or snow rises and the
+  body stands below it; an ember winds round the post and the Dragon's coils lie where it has been, its head last. The gun
+  gives once as the captive takes it on its back.
+- A wave's end cuts a captive short where it is, without the Yeti's roar, and it forms again as after any spell. A cast as
+  it forms is allowed: it vanishes again.
 
 ## Wrap-up
 
@@ -177,6 +188,8 @@ By the requester on 2026-12-20. A1 to A3 are every tower's, in the feature doc's
 - **C11** The approved body is reopened: a new Daemon, tiers told apart, no hose, a calmer fan and Yeti, a drawn break-out
   and return, Shatter's shards not like a dial, the Info pane's bar in the fire's colour, the flame leaving the nozzle. The
   gun keeps pouring its captive's fire while the captive is loose (2026-12-21).
+- **C12** A captive vanishes on its stand and forms again there, slowly; it no longer leaps out and home. Its spell begins
+  0.2 s after the cast (2026-12-24).
 
 ## Lore
 

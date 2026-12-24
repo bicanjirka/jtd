@@ -137,7 +137,7 @@ final class ScorcherSpellCaster {
             boolean cast = ScorcherSpellCaster.this.captives.breakLooseAt(now,
                     ScorcherSpellCaster.this.published.stats(), aim.at(), aim.enemy());
             if (cast) {
-                // Every captive is first shown as it leaves its chains.
+                // Every captive is first shown as it goes from its chains.
                 TowerSite site = ScorcherSpellCaster.this.site;
                 ScorcherSpellCaster.this.bars.payForPlayerCast(this.charge, spell(this.breakout),
                         new Vec2(site.centerX(), site.centerY()));
