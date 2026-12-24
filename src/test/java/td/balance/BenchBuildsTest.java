@@ -8,9 +8,11 @@ import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,6 +32,9 @@ class BenchBuildsTest {
     /** The roots, and behind each a chain of two follow-ups whose steps form a cluster with the other chain's. */
     private static final UpgradeTree FOLLOWED = UpgradeTree.of(A1, B1, A_NEXT, B_NEXT, A_LAST, B_LAST)
             .withCluster(ROOTS).withCluster(NEXT).withCluster(LAST);
+    /** Read as the class loads: the first reading loads the game and every tower, which no one case's time limit is for. */
+    private static final Map<TowerFactory.Type, List<BenchBuilds.Build>> BUILDS = Arrays.stream(TowerFactory.Type.values())
+            .collect(Collectors.toMap(Function.identity(), BenchBuilds::of));
 
     @Test
     void aWholeBuildTakesEachFollowUpWithTheMemberItSitsBehindAndNeverOnItsOwn() {
@@ -46,7 +51,7 @@ class BenchBuildsTest {
     @Test
     void everyNodeOfEveryTowerIsWeighedAloneInItsTierAndInTheWholeTree() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
+            List<BenchBuilds.Build> builds = BUILDS.get(type);
 
             for (UpgradeNode node : TowerFixtures.tower(type, WorldFixtures.newWorld(), 0, 0).upgradeTree().nodes()) {
                 List<String> roles = BenchBuilds.STRATEGY_ONLY.contains(node.id()) ? List.of(BenchBuilds.LINE)
@@ -61,7 +66,7 @@ class BenchBuildsTest {
     @Test
     void aBuildIsSetAgainstABuildOfTheSameTowerThatDiffersByTheNodeItWeighs() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
+            List<BenchBuilds.Build> builds = BUILDS.get(type);
             Set<String> labels = builds.stream().map(BenchBuilds.Build::label).collect(Collectors.toSet());
 
             for (BenchBuilds.Build build : builds) {
@@ -81,7 +86,7 @@ class BenchBuildsTest {
     @Test
     void aBuildStandsAtTheXpOfItsTierAsDoesTheBuildItIsSetAgainst() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
+            List<BenchBuilds.Build> builds = BUILDS.get(type);
             UpgradeTree tree = BenchLane.treeOf(type);
 
             for (BenchBuilds.Build build : builds) {
@@ -100,7 +105,7 @@ class BenchBuildsTest {
     @Test
     void buildsAreRaisedOnlyToTheLastTierThatGives() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
+            List<BenchBuilds.Build> builds = BUILDS.get(type);
             UpgradeTree tree = BenchLane.treeOf(type);
             List<BenchBuilds.Build> raisable = builds.stream()
                     .filter(build -> build.role().equals(BenchBuilds.BARE) || build.role().equals(BenchBuilds.FULL)).toList();
@@ -126,7 +131,7 @@ class BenchBuildsTest {
     @Test
     void theClimbToEveryWayOfBuyingATowerWholeStartsBareAndBuysEachTierInTurnUpToIt() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
+            List<BenchBuilds.Build> builds = BUILDS.get(type);
             UpgradeTree tree = TowerFixtures.tower(type, WorldFixtures.newWorld(), 0, 0).upgradeTree();
 
             for (BenchBuilds.Build top : BenchBuilds.tops(builds)) {
@@ -148,7 +153,7 @@ class BenchBuildsTest {
     void everyTeamStrategyNamesNodesOfItsTowersThatAWholeBuildOfEachCanOwnTogether() {
         for (StrategyTeams.Strategy strategy : StrategyTeams.all()) {
             for (TowerFactory.Type type : strategy.members()) {
-                assertThat(TeamMeter.candidates(type, BenchBuilds.of(type), strategy.picks()))
+                assertThat(TeamMeter.candidates(type, BUILDS.get(type), strategy.picks()))
                         .as(strategy.name() + " " + type).isNotEmpty();
             }
             for (String pick : strategy.picks()) {
@@ -161,7 +166,7 @@ class BenchBuildsTest {
     @Test
     void everyNamedStrategyIsMeasuredAsABuildOwningEachOfItsNodes() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
+            List<BenchBuilds.Build> builds = BUILDS.get(type);
 
             for (StrategyBuilds.Strategy strategy : StrategyBuilds.of(type)) {
                 BenchBuilds.Build build = builds.stream()

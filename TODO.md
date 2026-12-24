@@ -593,16 +593,6 @@ lie over each other at full strength and the rest fainter; judge at 1x in a late
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
 
-### A balance test runs into its time limit when the build is busy
-
-`BenchBuildsTest.everyNamedStrategyIsMeasuredAsABuildOwningEachOfItsNodes` takes about a second alone and passed its
-five-second limit six times in one night: right after a clean compile, and whenever another build ran on the machine.
-The build then fails on a test that proves nothing wrong.
-
-- **Where:** `src/test/java/td/balance/BenchBuildsTest.java`.
-- **Approach:** find what its first run waits for (the catalogue's first load, by the look of it) and load that once
-  for the class, outside the case's limit; not a longer limit.
-
 ### A gap in the sound lasts longer than the late block
 
 After the audio line ran dry, its next write took 80 to 274 ms on the machine it was measured on (stalls of
