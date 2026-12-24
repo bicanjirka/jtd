@@ -1,8 +1,8 @@
 # Feature Request: Sound
 
-> **Status: built on the branch `sound`.** The owner has heard the rounds in the catalogue, kept every sound of the first set and 41 of the 46 that follow, and answered every question.
+> **Status: built, 2026-12-24.** The owner has heard the rounds in the catalogue, kept every sound of the first set and 41 of the 46 that follow, and answered every question.
 > This request says what was wanted, what was true before and what was decided; its figures are those of the day it was written. How it
-> was built, and the figures as built, are in the plan, [`docs/plans/sound.md`](../plans/sound.md). Nobody has yet heard a whole level in the running game: that is the owner's last listening.
+> was built, and the figures as built, are in the plan, [`docs/plans/shipped/sound.md`](../../plans/shipped/sound.md). Nobody has yet heard a whole level in the running game: that is the owner's last listening.
 
 ## Where we are
 
@@ -15,7 +15,7 @@
 - **In the first pilot every tower has a shooting sound and a hitting sound**, all treated alike, as the owner asks. The table is under
   "What the player hears".
 - **The kept audio is in git** (`src/main/resources/sound`, 244 files, 21 MiB), put there by `ship.py` alone. Every take, kept or not, still lies in one ignored folder of one working copy.
-- **What sound costs the codebase**, by the plan's count and estimate (`docs/plans/sound.md`, "Counts and sizes"):
+- **What sound costs the codebase**, by the plan's count and estimate (`docs/plans/shipped/sound.md`, "Counts and sizes"):
 
   | | The first 56 sounds | All 102 that are built for The Storm Ridge |
   |---|---|---|
@@ -29,7 +29,8 @@
   delay from a click to the ear, which is unmeasured; and the design itself, which was unbuilt when this was written: it is built now, and tried on Windows alone.
 
 Mark: ✅ settled. A path that starts with `study/` or `reports/`, or a bare name such as `sound-map.md`, is under
-`docs/features/sound/`. "The report" is `reports/Game sound design for jTD.md`.
+`docs/features/sound/`. Of these the study notes (`study/`), the reviews, the research notes and the research's journal were
+taken out of the repository once sound was built: they lie in the memory archive `archive/sound-session-2026-12/research/`. "The report" is `reports/Game sound design for jTD.md`.
 
 ### What the owner must still do
 
@@ -427,7 +428,7 @@ rule for the first pilot make it **102, thirteen more**:
 - **The first set is 56 of them:** the brief's first 41, less the click and plus the Nuke; ten more for the ready spells; two throws; the hits of
   the Sniper, the Stormcaller and the Hexer. **46 more** follow, mostly upgrades, spells and common enemies. 41 of them are made, kept and heard in the game; five wait for the owner's keep. As built, one needs a new kept tick (the Aerie's Release),
   five get their mark kept so that a wave's last one is drawn and heard (Q21), and the ten spells' casts are read from one mark of a
-  player's cast (`docs/plans/sound/scene.md`, "The rest The Storm Ridge can play").
+  player's cast (`docs/plans/shipped/sound/scene.md`, "The rest The Storm Ridge can play").
 - **The eleven spells** are those the player casts from a tower: Long Shot (Sniper), Storm Cloud and Effigy (Burst), Air Strike (Mortar), Soul
   Hunt, Dragon's Flight and Whiteout (Scorcher), Eagles and Ice Shockwave (Aerie), Menhir (Obelisk), Lightfall (Beacon). The Storm Ridge
   gives no spell of its own. Only The Rift does, the Tether (renamed Morale on `main` since) and the Breach; their ready sounds come with that level.

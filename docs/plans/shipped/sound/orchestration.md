@@ -28,7 +28,7 @@ So the session is judged by three things, in this order:
 
 | What | Where |
 |---|---|
-| The request, with every answer of the owner | `docs/features/FEATURE-sound.md` |
+| The request, with every answer of the owner | `docs/features/shipped/FEATURE-sound.md` |
 | The plan, cured after an independent review and brought in step after a verification | `../sound.md`, `scene.md`, `mix.md`, `phases.md`, `decisions.md`; the reviews and the decisions on them under `docs/features/sound/reviews/` |
 | The 56 sounds of the first set, all kept by the owner's ear | `docs/features/sound/audition/set1/` (ignored; package A brings them into the repository); the verdicts in `docs/features/sound/verdicts/2026-12-23.json` |
 | `sound` rebased onto `main` at `3912dacf4`, where `main` stands until sound is done; `mvn verify` on that tip green by its log: 3,096 tests, 46 s on the fast cores with nothing else running (measured, 2026-12-23) | the tag `sound-before-rebase-2026-12-23` is the branch as it was |
@@ -46,7 +46,7 @@ are written from `src/main/java/td/` on unless they start elsewhere.
 |---|---|---|---|---|---|
 | **A** | 0 | preparation A, the kept audio | Opus `medium`, in the worktree `sound` (the only one with `audition/`), no git writes | `.gitattributes`, `README.md`, `docs/adr/README.md` (the row of 0054) | - |
 | **B** | 0 | preparation B, the skill `jtd-sound` | Opus `medium`, in `sound`, no git writes | - | A |
-| **C** | 0 | preparation C, two placements of the sliders | Opus `medium`, own worktree; its two pictures go under `docs/plans/sound/` | - | - |
+| **C** | 0 | preparation C, two placements of the sliders | Opus `medium`, own worktree; its two pictures go under `docs/plans/shipped/sound/` | - | - |
 | **F1** | 1 | phase 1, the scene | Opus `high`, **alone** | `LoopDriver`, `GameLoop`, `result/LevelResult`, `LevelResults`, `PerformanceHarness`, `TowerDefense`, `LoopDriverTest`, `checkstyle-imports.xml`, `checkstyle.xml` (the two filters), `CLAUDE.md`, `docs/DESIGN.md`, `docs/TOOLING.md` | P0 |
 | **M1** | 2 | phase 2, the mixer and the preview | Opus `high` | `util/ThreadConfined`, `pom.xml`, `checkstyle-imports.xml`, `docs/DESIGN.md`, `docs/TOOLING.md`, `HarnessLoadout`, `docs/features/sound/tools/ship.py` and the `NOTICES.txt` it writes, the skill's `SKILL.md` | F1, A |
 | **R1** | 2 | phase 6, towers, enemies, ambience | Opus `high` | `sound/listen/SoundSceneBuilder`, `RoundSoundings`, `SoundingList` (R1 owns the readers' shared helper; R2 and Tw start from its joined tip); `tower/burst/BurstBlasts`, `BurstLightning`, `tower/aerie/AerieImpact`, `AerieTower`, `tower/obelisk/ObeliskTower`, `tower/CLAUDE.md`; `RenderPulseTest` | F1 |

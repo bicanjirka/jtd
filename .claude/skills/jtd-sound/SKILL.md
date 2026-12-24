@@ -23,8 +23,8 @@ Everything lies in `docs/features/sound/`, called `<sound>` here. Read the file 
 | `ledger.md` | where every file comes from, and its licence |
 | `verdicts/*.json` | the owner's ratings, blind comparisons and notes, word for word |
 | `tool-validation.md` | what the measuring catches and what it misses |
-| `../FEATURE-sound.md` | the owner's answers (Q1 to Q21), and what each round kept and changed |
-| `study/cue_sources_rest.md` | the sounds of The Storm Ridge still to make: the moment in the game each one stands for |
+| `../shipped/FEATURE-sound.md` | the owner's answers (Q1 to Q21), and what each round kept and changed |
+| `../../plans/shipped/sound/scene.md` | the moment in the game each sound stands for, as built: the table of cues, and "The rest The Storm Ridge can play" |
 
 Commands are for Git Bash, from the root of the worktree. It is `python`, never `python3`.
 

@@ -15,7 +15,7 @@ the worktree, the branch and the package's phase. `git -C <worktree> diff sound.
 ## Read
 
 - The diff, whole. Then the callers and siblings of what it changes, in the worktree.
-- `docs/plans/sound.md`, whole; the package's phase in `docs/plans/sound/phases.md`; `scene.md` or `mix.md` beside it
+- `docs/plans/shipped/sound.md`, whole; the package's phase in `docs/plans/shipped/sound/phases.md`; `scene.md` or `mix.md` beside it
   for the package's side; `decisions.md`.
 - The row for this phase in `phases.md`, "What a review of a phase asks". Answer its question in a sentence in your
   answer, finding or not.

@@ -87,7 +87,7 @@ KINDS = ("frequent", "few", "rare", "interface", "loop", "ambience", "music", "p
 LOOPED = ("loop", "ambience", "music")
 
 # ---- Thresholds: the one place to change them. "all" holds for each kind that has no value of its own; a kind without
-# any value is not checked. Sources are sections of docs/features/sound/research_notes/Game sound design for jTD/.
+# any value is not checked. Sources are sections of the research notes "Game sound design for jTD", kept in the memory archive.
 Limit = namedtuple("Limit", "unit reason source values")
 LIMITS = {
     "true peak": Limit("dBTP at most", "above it the converter or a lossy encoder clips",

@@ -623,7 +623,7 @@ Of the whole game's sounds, 41 are first-set ids. The shared arrival, phase chan
 
 ## 9. Answered since by the code study
 
-The study of the code (`study/`, Dec 23) settles some of section 8 and corrects this map in two places.
+The study of the code (Dec 23; its notes are in the memory archive `archive/sound-session-2026-12/research/study/`) settles some of section 8 and corrects this map in two places.
 
 - **Speeds.** A tick is 50 ms of game time at every speed; fast runs 3.33 times and super fast 16.7 times as
   many ticks a second.

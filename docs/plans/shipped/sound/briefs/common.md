@@ -10,9 +10,9 @@ your worktree, your branch and your package brief.
 ## Read
 
 1. Your package brief. It binds, and it names your phase.
-2. `docs/plans/sound.md`, whole. Then your phase in `docs/plans/sound/phases.md`, and `docs/plans/sound/scene.md` for
-   work in `td.sound.listen`, `docs/plans/sound/mix.md` for work in `td.sound.mix` and `td.sound.play`.
-   `docs/plans/sound/decisions.md` where a decision's reason matters to you.
+2. `docs/plans/shipped/sound.md`, whole. Then your phase in `docs/plans/shipped/sound/phases.md`, and `docs/plans/shipped/sound/scene.md` for
+   work in `td.sound.listen`, `docs/plans/shipped/sound/mix.md` for work in `td.sound.mix` and `td.sound.play`.
+   `docs/plans/shipped/sound/decisions.md` where a decision's reason matters to you.
 3. The root `CLAUDE.md`, the `CLAUDE.md` of every package you write code in, and `docs/DESIGN.md` before a structural
    choice (a new type, package, interface, parameter or state field). `src/test/java/td/CLAUDE.md` before a test.
 4. The code: start from the files your brief names and read on where your change needs it: callers, siblings, the
@@ -27,7 +27,7 @@ and the memory folder, unless your brief names a file.
 - **Your files** are the new ones your phase makes and the existing ones your brief lists. Nothing else under
   `src/main` or `src/test` is yours to change: a file you find you must touch is a question for your hand-back, after
   you have done everything that does not need it.
-- **Not yours, ever:** `TODO.md`, `docs/features/FEATURE-sound.md`, the files under `docs/plans/`, `checkstyle-debts.xml`.
+- **Not yours, ever:** `TODO.md`, `docs/features/shipped/FEATURE-sound.md`, the files under `docs/plans/`, `checkstyle-debts.xml`.
   Put such entries in your hand-back (a `TODO.md` entry with **Where** and **Approach**).
 - **Where your package brief differs from this file, the package brief wins**: some packages make no git writes and
   work in the session's own worktree, and one draws pictures that lie under `docs/plans/`.

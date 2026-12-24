@@ -83,7 +83,7 @@ output, the model-made files are left out and the owner is asked. The two texts 
 
 ## C: the two placements
 
-- **Makes:** `docs/plans/sound/controls-a.png`, `controls-b.png`: a mute and two sliders at real size, at the window's opening width and narrowed.
+- **Makes:** `docs/plans/shipped/sound/controls-a.png`, `controls-b.png`: a mute and two sliders at real size, at the window's opening width and narrowed.
   **A ⭐** a "Sound" button beside the two view switches, which opens a small panel with the mute and the sliders. **B** all three in the header itself, whose buttons already fill the width.
 - **Edits:** nothing. A throwaway drawing over a real screenshot is enough.
 - **Proved by:** the owner's pick: **A** (2026-12-23). `../sound.md`, "The header's seam", is written for it.

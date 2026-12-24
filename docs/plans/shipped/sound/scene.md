@@ -1,8 +1,8 @@
 # Sound plan: what each sound reads
 
 Part of [`../sound.md`](../sound.md). The facts behind the table, with file and line, are in
-[`cue_sources.md`](../../features/sound/study/cue_sources.md); what each sound must say is in
-[`first-set.md`](../../features/sound/first-set.md), section 5.
+`cue_sources.md` (a study note, in the memory archive `archive/sound-session-2026-12/research/study/`); what each sound must say is in
+[`first-set.md`](../../../features/sound/first-set.md), section 5.
 
 ## How a row works
 
@@ -245,7 +245,7 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 
 Q16. **41 of them are kept, shipped and listed** (phase 11). Five wait for the owner's keep, made again in round 6, and have no value, row or
 read: `tw.obelisk.rune`, `en.shield.break`, `loop.jam`, `loop.enemy.aura`, `loop.zone.tar`. What each was to read is in
-[`cue_sources_rest.md`](../../features/sound/study/cue_sources_rest.md), written before the code; where the code reads otherwise, this section holds.
+`cue_sources_rest.md` (a study note in the same archive), written before the code; where the code reads otherwise, this section holds.
 
 | Tier | Ids |
 |---|---|

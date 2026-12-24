@@ -17,9 +17,9 @@ design the plan promised is the design the code has.
 ## Read
 
 - The root `CLAUDE.md` and the `CLAUDE.md` of every package you read code in; `docs/DESIGN.md`, whole;
-  `docs/ARCHITECTURE.md`; `docs/adr/README.md` and the ADRs the plan leans on (`docs/plans/sound/decisions.md` lists
+  `docs/ARCHITECTURE.md`; `docs/adr/README.md` and the ADRs the plan leans on (`docs/plans/shipped/sound/decisions.md` lists
   them).
-- `docs/features/FEATURE-sound.md` and `docs/plans/sound.md` with `scene.md`, `mix.md`, `phases.md`, `decisions.md`.
+- `docs/features/shipped/FEATURE-sound.md` and `docs/plans/shipped/sound.md` with `scene.md`, `mix.md`, `phases.md`, `decisions.md`.
 - The code: `git log --oneline <base>..sound`, every file under `src/main/java/td/sound`, every change to a file that
   existed before (`git diff <base>...sound -- src/main/java checkstyle.xml checkstyle-imports.xml pom.xml`), the
   tests, the preview under `.claude/skills/jtd-sound`.

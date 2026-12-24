@@ -6,9 +6,9 @@ A brief gives decisions and facts, never the orchestrator's opinion of a sound.
 ```markdown
 # <id>: <what there is after it>
 
-Read `docs/plans/sound/briefs/common.md` first; it binds.
+Read `docs/plans/shipped/sound/briefs/common.md` first; it binds.
 
-**You build** phase <n> of `docs/plans/sound/phases.md`: its "After it", "Makes", "Edits" and "Proved by" bind.
+**You build** phase <n> of `docs/plans/shipped/sound/phases.md`: its "After it", "Makes", "Edits" and "Proved by" bind.
 Worktree `<path>`, branch `snd/<id>`, cut from `<tip>`.
 
 ## Your files
@@ -46,5 +46,5 @@ n+2. Your report's design section is filled in.
 As `common.md` says. <"End your report with **For the later packages**, at most 20 lines." for F1, M1, R1, T1>
 ```
 
-The launch prompt is three lines: the worktree and the branch; "Read `docs/plans/sound/briefs/common.md` and
+The launch prompt is three lines: the worktree and the branch; "Read `docs/plans/shipped/sound/briefs/common.md` and
 `<job>/briefs/<id>.md`; they bind."; the model ID as the first line of the answer.

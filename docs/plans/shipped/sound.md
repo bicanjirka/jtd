@@ -1,7 +1,8 @@
 # Plan: Sound
 
-> **Built on the branch `sound`.** Implements [`docs/features/FEATURE-sound.md`](../features/FEATURE-sound.md) (the
-> request). Written from reading the code on 2026-12-23, cured after an independent review of the same day, and brought in step with
+> **Status: built, 2026-12-24.** Implements [`docs/features/shipped/FEATURE-sound.md`](../../features/shipped/FEATURE-sound.md) (the
+> request). The research's journal, reviews, study notes and research notes, cited here under `docs/features/sound/`, lie in the memory archive
+> `archive/sound-session-2026-12/research/`, and the session's journal and report beside them in `job/`. Written from reading the code on 2026-12-23, cured after an independent review of the same day, and brought in step with
 > the code as each phase was built: where a figure or a name was planned and came out otherwise, both stand. No agent can hear, so nothing here says that any sound is good.
 
 **Progress:** phases 1 to 12 are built. The owner kept all 56 sounds of the first set and 41 of the 46 that follow, and picked

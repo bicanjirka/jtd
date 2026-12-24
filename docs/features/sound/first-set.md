@@ -185,9 +185,9 @@ version is its round folder.
 
 ### Round 4: the rest of The Storm Ridge that sounds once
 
-32 of the 46 sounds the level can still play (`../../plans/sound/scene.md`, "The rest The Storm Ridge can play"); the 14 loops
+32 of the 46 sounds the level can still play (`../../plans/shipped/sound/scene.md`, "The rest The Storm Ridge can play"); the 14 loops
 follow in round 5. "Way" is how the round makes it: **code** in package E2, **model** in package L1, and both for a blind
-comparison where the way is in doubt. The moment in the game each stands for is in `study/cue_sources_rest.md`. Levels are
+comparison where the way is in doubt. The moment in the game each stands for is in the plan's `scene.md`, as built. Levels are
 section 4's by class; a sound heard **n** takes the class of **f**.
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
@@ -273,7 +273,7 @@ the piece's identity, where its high point is and by what means, what each secti
 
 This table is the order of round 1. What the game plays of the level's music is less: the one stem `bed` of direction C as
 round 2 made it (60 BPM, 32 bars, 128 s), near while no wave is out and far back under a wave, since the owner found music under a wave too much
-(`verdicts/`; `../../plans/sound/mix.md`, "The level's music"). `pulse`, `danger` and direction B are not shipped.
+(`verdicts/`; `../../plans/shipped/sound/mix.md`, "The level's music"). `pulse`, `danger` and direction B are not shipped.
 
 The two voices interlock over one rhythm, so that the player hears a twin's part fall away as it falls and
 return as it is reborn. One motif of four to eight notes is stated in the level's music and comes back,
