@@ -7,7 +7,6 @@ import td.stat.DaylightField;
 import td.tower.AbilityBars;
 import td.tower.Tower;
 import td.tower.TowerHits;
-import td.tower.TowerParts;
 import td.tower.TowerRoster;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
@@ -54,17 +53,18 @@ public final class BeaconLightfall {
     private Map<Tower, int[]> seen = new IdentityHashMap<>();
 
     /**
-     * The Lightfall of the Beacon built of {@code parts}, holding {@code mechanics}, whose light is {@code light}: it
-     * lights {@code towers}, shines on {@code enemies} and eases the fields in {@code zones}.
+     * The Lightfall of the Beacon at {@code site} holding {@code mechanics}, whose light is {@code light}: it lights
+     * {@code towers}, shines on {@code enemies} and eases the fields in {@code zones}.
      */
-    BeaconLightfall(OwnedMechanics<BeaconMechanic> mechanics, TowerParts parts, BeaconLight light, TowerRoster towers,
+    BeaconLightfall(OwnedMechanics<BeaconMechanic> mechanics, AbilityBars bars, TurnClock clock,
+                    TowerStatPublisher published, TowerHits hits, TowerSite site, BeaconLight light, TowerRoster towers,
                     EnemyRegistry enemies, ZoneRoster zones) {
         this.mechanics = mechanics;
-        this.bars = parts.abilityBars();
-        this.clock = parts.clock();
-        this.published = parts.published();
-        this.hits = parts.hits();
-        this.site = parts.site();
+        this.bars = bars;
+        this.clock = clock;
+        this.published = published;
+        this.hits = hits;
+        this.site = site;
         this.light = light;
         this.towers = towers;
         this.enemies = enemies;

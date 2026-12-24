@@ -10,7 +10,7 @@ import td.wave.WaveAnnouncer;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Puts an Obelisk together from its parts: the stone, and the Menhirs it drops. */
+/** Puts an Obelisk together from its parts: what its field, its shadow and its rune do, and the Menhirs it drops. */
 public final class ObeliskFactory {
 
     private ObeliskFactory() {
@@ -23,7 +23,11 @@ public final class ObeliskFactory {
      */
     public static ObeliskTower of(TowerParts parts, OwnedMechanics<ObeliskMechanic> mechanics, EnemyRegistry enemies,
                                   WaveAnnouncer waves, StoneSky sky, LaneBlocks lanes, Supplier<List<Lane>> paths) {
-        return new ObeliskTower(parts, mechanics, enemies, waves, sky,
-                new Menhir(mechanics, parts, enemies, lanes, paths, sky));
+        Menhir menhir = new Menhir(mechanics, parts.abilityBars(), parts.clock(), parts.site(), parts.hits(), enemies, lanes,
+                paths, sky);
+        return new ObeliskTower(parts.site(), parts.published(), parts.arming(), mechanics, enemies, waves, sky,
+                new FieldStriker(parts.published(), parts.arming(), parts.hits()),
+                new ShadowCaster(parts.site(), enemies, waves, sky, parts.arming(), parts.hits()),
+                new RuneStriker(parts.published(), parts.arming(), parts.hits(), sky), menhir);
     }
 }

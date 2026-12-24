@@ -1,10 +1,6 @@
 package td.tower.mortar;
 
-import td.board.BoardGeometry;
 import td.damage.DamageUnits;
-import td.enemy.EnemyRegistry;
-import td.path.Path;
-import td.projectile.ProjectileRoster;
 import td.tower.BuffEmitter;
 import td.tower.NodeWords;
 import td.tower.PrismMark;
@@ -12,20 +8,15 @@ import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
 import td.tower.TowerKind;
-import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerStat;
 import td.tower.TowerVisitor;
 import td.tower.spell.SpellCaster;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeNode;
-import td.util.RandomSource;
 import td.util.ThreadConfined;
-import td.zone.ZoneRoster;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 
 /**
@@ -75,28 +66,20 @@ public final class MortarTower implements TowerKind {
     private final MortarSheet sheet;
     private final MortarNodeWords words;
 
-    private MortarTower(MortarParts parts) {
-        this.mechanics = parts.mechanics();
-        this.rules = parts.rules();
-        this.magazine = parts.magazine();
-        this.impact = parts.impact();
-        this.guns = parts.guns();
-        this.strike = parts.strike();
-        this.caster = parts.caster();
-        this.offered = Optional.of(this.caster);
-        this.scene = parts.scene();
-        this.sheet = parts.sheet();
-        this.words = parts.words();
-    }
-
-    /**
-     * Its behaviour from {@code parts}, holding {@code mechanics}: it shells {@code enemies} along {@code paths}, the
-     * loaded level's, fires into {@code projectiles} and {@code zones}, and sends its Air Strike across {@code board}.
-     */
-    public static MortarTower of(TowerParts parts, OwnedMechanics<MortarMechanic> mechanics,
-                                 EnemyRegistry enemies, RandomSource random, ProjectileRoster projectiles,
-                                 ZoneRoster zones, Supplier<List<Path>> paths, Supplier<BoardGeometry> board) {
-        return new MortarTower(MortarParts.of(parts, mechanics, enemies, random, projectiles, zones, paths, board));
+    MortarTower(OwnedMechanics<MortarMechanic> mechanics, MortarRules rules, MortarMagazine magazine, MortarImpact impact,
+                MortarGuns guns, AirStrike strike, MortarSpellCaster caster, MortarScene scene, MortarSheet sheet,
+                MortarNodeWords words) {
+        this.mechanics = mechanics;
+        this.rules = rules;
+        this.magazine = magazine;
+        this.impact = impact;
+        this.guns = guns;
+        this.strike = strike;
+        this.caster = caster;
+        this.offered = Optional.of(caster);
+        this.scene = scene;
+        this.sheet = sheet;
+        this.words = words;
     }
 
     /** What a frame, the pane and the save read of it. */

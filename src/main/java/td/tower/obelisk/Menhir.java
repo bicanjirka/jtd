@@ -12,7 +12,6 @@ import td.path.Vec2;
 import td.tower.AbilityBars;
 import td.tower.MomentMemory;
 import td.tower.TowerHits;
-import td.tower.TowerParts;
 import td.tower.TowerSite;
 import td.tower.TurnClock;
 import td.tower.ability.AbilityCharge;
@@ -70,13 +69,13 @@ public final class Menhir {
     /** The field as its Obelisk last settled it: bare, reaching nobody, before its first tick. */
     private ObeliskSpec field;
 
-    Menhir(OwnedMechanics<ObeliskMechanic> mechanics, TowerParts parts, EnemyRegistry enemies, LaneBlocks blocks,
-           Supplier<List<Lane>> paths, StoneSky sky) {
+    Menhir(OwnedMechanics<ObeliskMechanic> mechanics, AbilityBars bars, TurnClock clock, TowerSite site,
+           TowerHits hits, EnemyRegistry enemies, LaneBlocks blocks, Supplier<List<Lane>> paths, StoneSky sky) {
         this.mechanics = mechanics;
-        this.bars = parts.abilityBars();
-        this.clock = parts.clock();
-        this.site = parts.site();
-        this.hits = parts.hits();
+        this.bars = bars;
+        this.clock = clock;
+        this.site = site;
+        this.hits = hits;
         this.enemies = enemies;
         this.blocks = blocks;
         this.paths = paths;

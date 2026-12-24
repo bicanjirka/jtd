@@ -3,10 +3,12 @@ package td.tower;
 import td.tower.aerie.AerieFactory;
 import td.tower.aerie.AerieTower;
 import td.tower.aerie.AerieUpgrades;
+import td.tower.beacon.BeaconFactory;
 import td.tower.beacon.BeaconTower;
 import td.tower.beacon.BeaconUpgrades;
 import td.tower.burst.BurstTower;
 import td.tower.burst.BurstUpgrades;
+import td.tower.mortar.MortarFactory;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.MortarUpgrades;
 import td.tower.obelisk.ObeliskFactory;
@@ -15,6 +17,7 @@ import td.tower.obelisk.ObeliskUpgrades;
 import td.tower.scorcher.LingeringFire;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.ScorcherUpgrades;
+import td.tower.sniper.SniperFactory;
 import td.tower.sniper.SniperTower;
 import td.tower.sniper.SniperUpgrades;
 import td.tower.upgrade.OwnedMechanics;
@@ -45,7 +48,7 @@ public class TowerFactory {
 
     public static ComposedTower<SniperTower> sniper(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.SNIPER, SniperUpgrades.TREE, SniperTower.BASE,
-                parts -> SniperTower.of(parts, new OwnedMechanics<>(SniperUpgrades.MECHANICS), SniperUpgrades.BARRELS,
+                parts -> SniperFactory.of(parts, new OwnedMechanics<>(SniperUpgrades.MECHANICS), SniperUpgrades.BARRELS,
                         c.enemies(), c.watches().casts(), c.random())), c, x, y, paid);
     }
 
@@ -58,13 +61,13 @@ public class TowerFactory {
 
     public static ComposedTower<BeaconTower> beacon(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.BEACON, BeaconUpgrades.TREE, BeaconTower.BASE,
-                parts -> BeaconTower.of(parts, new OwnedMechanics<>(BeaconUpgrades.MECHANICS),
+                parts -> BeaconFactory.of(parts, new OwnedMechanics<>(BeaconUpgrades.MECHANICS),
                         c.towers(), c.daylight(), c.enemies(), c.zones())), c, x, y, paid);
     }
 
     public static ComposedTower<MortarTower> mortar(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.MORTAR, MortarUpgrades.TREE, MortarTower.BASE,
-                parts -> MortarTower.of(parts, new OwnedMechanics<>(MortarUpgrades.MECHANICS),
+                parts -> MortarFactory.of(parts, new OwnedMechanics<>(MortarUpgrades.MECHANICS),
                         c.enemies(), c.random(), c.projectiles(), c.zones(),
                         () -> c.level().paths().stream().map(PathRuntime::path).toList(), c::getBoard)), c, x, y, paid);
     }

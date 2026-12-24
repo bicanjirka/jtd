@@ -1,8 +1,6 @@
 package td.tower.sniper;
 
-import td.enemy.CastWatch;
 import td.enemy.EnemyMob;
-import td.enemy.EnemyRegistry;
 import td.tower.BuffEmitter;
 import td.tower.FireClock;
 import td.tower.NodeWords;
@@ -11,7 +9,6 @@ import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
 import td.tower.TowerKind;
-import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
@@ -21,11 +18,9 @@ import td.tower.TurretAim;
 import td.tower.spell.SpellCaster;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeNode;
-import td.util.RandomSource;
 import td.util.ThreadConfined;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 
@@ -92,26 +87,6 @@ public final class SniperTower implements TowerKind {
     /** Whether a range upgrade carries it past its base range, which a longer barrel shows. */
     public boolean reachesPastItsBase() {
         return this.published.reachesPastItsBase();
-    }
-
-    /**
-     * Its behaviour from {@code parts}, holding {@code mechanics} and showing the barrel {@code barrels} names for the
-     * node it bought: it shoots at {@code enemies}, breaks what {@code casts} watches, and rolls on {@code random}.
-     */
-    public static SniperTower of(TowerParts parts, OwnedMechanics<SniperMechanic> mechanics,
-                                 Map<String, BarrelKind> barrels, EnemyRegistry enemies, CastWatch casts, RandomSource random) {
-        SteadyAim aim = new SteadyAim(parts.published(), parts.tree());
-        SniperFlights flights = new SniperFlights(parts.site(), parts.clock(), enemies, random, parts.arming(),
-                parts.hits(), mechanics, parts.abilityBars());
-        SniperRifle rifle = new SniperRifle(parts.published(), parts.arming(), aim, flights, mechanics);
-        SniperSights sights = new SniperSights(parts.site(), parts.published(), enemies);
-        SniperSpells spells = new SniperSpells(parts.site(), parts.abilityBars(), parts.clock(), casts, sights,
-                rifle);
-        SniperChase chase = new SniperChase(sights, mechanics);
-        return new SniperTower(parts.site(), parts.published(), mechanics, aim, flights, rifle, spells,
-                new SniperSpellCaster(mechanics, spells, sights, parts.site()), chase, new SniperSheet(aim, mechanics, sights::spec),
-                new SniperTells(parts.arming(), parts.statuses(), mechanics, chase::target,
-                        () -> BarrelKind.of(parts.published().upgrades().owned(), barrels)));
     }
 
     @Override

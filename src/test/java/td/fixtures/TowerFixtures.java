@@ -14,10 +14,12 @@ import td.tower.TowerTally;
 import td.tower.aerie.AerieFactory;
 import td.tower.aerie.AerieMechanic;
 import td.tower.aerie.AerieTower;
+import td.tower.beacon.BeaconFactory;
 import td.tower.beacon.BeaconMechanic;
 import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstMechanic;
 import td.tower.burst.BurstTower;
+import td.tower.mortar.MortarFactory;
 import td.tower.mortar.MortarMechanic;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskFactory;
@@ -26,6 +28,7 @@ import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.LingeringFire;
 import td.tower.scorcher.ScorcherMechanic;
 import td.tower.scorcher.ScorcherTower;
+import td.tower.sniper.SniperFactory;
 import td.tower.sniper.SniperMechanic;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.Mechanic;
@@ -107,7 +110,7 @@ public final class TowerFixtures {
     public static ComposedTower<BeaconTower> beaconBringing(GameWorld world, int x, int y,
                                                             Supplier<? extends BeaconMechanic> mechanic) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BEACON, ONE_NODE_TREE, BeaconTower.BASE,
-                parts -> BeaconTower.of(parts, oneNode(mechanic), world.towers(), world.daylight(), world.enemies(),
+                parts -> BeaconFactory.of(parts, oneNode(mechanic), world.towers(), world.daylight(), world.enemies(),
                         world.zones())));
     }
 
@@ -118,7 +121,7 @@ public final class TowerFixtures {
     public static ComposedTower<BeaconTower> beaconOwning(GameWorld world, int x, int y, UpgradeTree tree,
                                                           MechanicCatalogue<BeaconMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BEACON, tree,
-                BeaconTower.BASE, parts -> BeaconTower.of(parts, new OwnedMechanics<>(mechanics), world.towers(),
+                BeaconTower.BASE, parts -> BeaconFactory.of(parts, new OwnedMechanics<>(mechanics), world.towers(),
                 world.daylight(), world.enemies(), world.zones())));
     }
 
@@ -140,7 +143,7 @@ public final class TowerFixtures {
     public static ComposedTower<MortarTower> mortarOn(GameWorld world, int x, int y, UpgradeTree tree,
                                                       MechanicCatalogue<MortarMechanic> mechanics) {
         return new ComposedTower<>(new TowerBlueprint<>(TowerFactory.Type.MORTAR, tree, MortarTower.BASE,
-                parts -> MortarTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(), world.random(),
+                parts -> MortarFactory.of(parts, new OwnedMechanics<>(mechanics), world.enemies(), world.random(),
                         world.projectiles(), world.zones(),
                         () -> world.level().paths().stream().map(PathRuntime::path).toList(), world::getBoard)),
                 world, x, y, world.towers().priceOf(TowerFactory.Type.MORTAR));
@@ -170,14 +173,14 @@ public final class TowerFixtures {
     public static ComposedTower<SniperTower> sniperOwning(GameWorld world, int x, int y, UpgradeTree tree,
                                                           MechanicCatalogue<SniperMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SNIPER, tree, SniperTower.BASE,
-                parts -> SniperTower.of(parts, new OwnedMechanics<>(mechanics), Map.of(), world.enemies(),
+                parts -> SniperFactory.of(parts, new OwnedMechanics<>(mechanics), Map.of(), world.enemies(),
                         world.watches().casts(), world.random())));
     }
 
     /** A Sniper whose tree is {@code nodes}, every one bought: what a node's data does, apart from the built-in tree. */
     public static ComposedTower<SniperTower> sniperBuying(GameWorld world, int x, int y, UpgradeNode... nodes) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SNIPER, UpgradeTree.of(nodes),
-                SniperTower.BASE, parts -> SniperTower.of(parts, new OwnedMechanics<>(MechanicCatalogue.empty()), Map.of(),
+                SniperTower.BASE, parts -> SniperFactory.of(parts, new OwnedMechanics<>(MechanicCatalogue.empty()), Map.of(),
                 world.enemies(), world.watches().casts(), world.random())));
     }
 
@@ -188,7 +191,7 @@ public final class TowerFixtures {
     public static ComposedTower<SniperTower> sniperBringing(GameWorld world, int x, int y,
                                                             Supplier<? extends SniperMechanic> mechanic) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SNIPER, ONE_NODE_TREE, SniperTower.BASE,
-                parts -> SniperTower.of(parts, oneNode(mechanic), Map.of(), world.enemies(), world.watches().casts(),
+                parts -> SniperFactory.of(parts, oneNode(mechanic), Map.of(), world.enemies(), world.watches().casts(),
                         world.random())));
     }
 

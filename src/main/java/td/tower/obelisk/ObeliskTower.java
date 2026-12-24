@@ -11,9 +11,7 @@ import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
-import td.tower.TowerHits;
 import td.tower.TowerKind;
-import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
@@ -81,19 +79,19 @@ public final class ObeliskTower implements TowerKind {
     private ObeliskFight fight = ObeliskFight.ready();
     private KeptSpec kept;
 
-    ObeliskTower(TowerParts parts, OwnedMechanics<ObeliskMechanic> mechanics, EnemyRegistry enemies,
-                 WaveAnnouncer waves, StoneSky sky, Menhir menhir) {
+    ObeliskTower(TowerSite site, TowerStatPublisher published, ShotArming arming, OwnedMechanics<ObeliskMechanic> mechanics,
+                 EnemyRegistry enemies, WaveAnnouncer waves, StoneSky sky, FieldStriker field, ShadowCaster shadow,
+                 RuneStriker striker, Menhir menhir) {
         this.mechanics = mechanics;
-        this.site = parts.site();
-        this.published = parts.published();
-        this.arming = parts.arming();
-        TowerHits hits = parts.hits();
-        this.field = new FieldStriker(this.published, this.arming, hits);
+        this.site = site;
+        this.published = published;
+        this.arming = arming;
+        this.field = field;
         this.enemies = enemies;
         this.waves = waves;
         this.sky = sky;
-        this.shadow = new ShadowCaster(this.site, enemies, waves, sky, this.arming, hits);
-        this.striker = new RuneStriker(this.published, this.arming, hits, sky);
+        this.shadow = shadow;
+        this.striker = striker;
         this.menhir = menhir;
         this.kept = this.made(mechanics.all(), this.published.stats().rangeReal());
     }

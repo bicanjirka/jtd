@@ -14,7 +14,6 @@ import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
 import td.tower.TowerHits;
 import td.tower.TowerKind;
-import td.tower.TowerParts;
 import td.tower.TowerRoster;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
@@ -26,7 +25,6 @@ import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 import td.util.TickRate;
-import td.zone.ZoneRoster;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -55,7 +53,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
 
     private static final int REVEAL_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     /** How long what the light holds an enemy to lasts once it leaves: Priority, Glare's Expose, Prism's timed marks. */
-    private static final int LINGER_TICKS = Math.round(TickRate.TICKS_PER_SECOND / 2f);
+    static final int LINGER_TICKS = Math.round(TickRate.TICKS_PER_SECOND / 2f);
 
     public static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
             .with(TowerStat.REVEAL_TIME, REVEAL_TICKS);
@@ -84,7 +82,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
 
     BeaconTower(TowerSite site, TowerStatPublisher published, TowerHits hits, TowerRoster towers, DaylightField daylight,
                 EnemyRegistry enemies, OwnedMechanics<BeaconMechanic> mechanics, BeaconLight light,
-                BeaconLightfall lightfall) {
+                BeaconPrism prism, BeaconSheet sheet, BeaconSpotlight spotlight, BeaconLightfall lightfall) {
         this.mechanics = mechanics;
         this.site = site;
         this.published = published;
@@ -93,21 +91,10 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.daylight = daylight;
         this.enemies = enemies;
         this.light = light;
-        this.prism = new BeaconPrism(site, hits);
-        this.sheet = new BeaconSheet(this.light);
-        this.spotlight = new BeaconSpotlight(site, hits, LINGER_TICKS);
+        this.prism = prism;
+        this.sheet = sheet;
+        this.spotlight = spotlight;
         this.lightfall = lightfall;
-    }
-
-    /**
-     * Its behaviour from {@code parts}, holding {@code mechanics}: it lights {@code towers}, adds to {@code daylight},
-     * shines on {@code enemies} and eases the fields in {@code zones} where its thrown light lands.
-     */
-    public static BeaconTower of(TowerParts parts, OwnedMechanics<BeaconMechanic> mechanics, TowerRoster towers,
-                                 DaylightField daylight, EnemyRegistry enemies, ZoneRoster zones) {
-        BeaconLight light = new BeaconLight(mechanics, parts.published());
-        return new BeaconTower(parts.site(), parts.published(), parts.hits(), towers, daylight, enemies, mechanics, light,
-                new BeaconLightfall(mechanics, parts, light, towers, enemies, zones));
     }
 
     @Override
