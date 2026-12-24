@@ -78,14 +78,17 @@ final class NumberAdmission {
         void rising(long enemy, int region) {
             int e = this.enemyIndex(enemy);
             this.onEnemies[e]++;
-            this.risingInRegions[this.regionIndex(region)]++;
+            // Found first: a new region may put longer arrays in place of these.
+            int r = this.regionIndex(region);
+            this.risingInRegions[r]++;
             this.rising++;
             this.onBoard++;
         }
 
         /** One more shown counter, in {@code region}. */
         void counter(int region) {
-            this.countersInRegions[this.regionIndex(region)]++;
+            int r = this.regionIndex(region);
+            this.countersInRegions[r]++;
             this.onBoard++;
         }
 
