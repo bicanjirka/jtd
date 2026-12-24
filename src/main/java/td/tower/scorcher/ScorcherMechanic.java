@@ -26,4 +26,9 @@ public interface ScorcherMechanic extends Mechanic {
         return false;
     }
 
+    /** Whether what its ability holds was earned for {@code captive}: not once another is chained, until the tower's turn. */
+    default boolean chargesFor(Breakout captive) {
+        return false;
+    }
+
 }

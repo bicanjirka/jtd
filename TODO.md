@@ -577,16 +577,6 @@ would have entered, though the player never saw it alive.
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
 
-### A captive switched between waves is cast for the charge of the one before
-
-A Scorcher's caster pairs the captive its numbers name now with the charge its Unchained still holds for the captive
-before, until the tower next settles. A cast in between looses the new captive for what the old one earned. It needs
-enemies out while no wave is, which only the dev panel places; nothing throws.
-
-- **Where:** `ScorcherSpellCaster.now` and its `Held.cast`, which reads the numbers once more; `UnchainedMechanic.serve`.
-- **Approach:** the charge says which captive it is for and `now()` offers none until the two match; the caster keeps
-  the captive it was made of and hands that one on as it casts.
-
 ### A balance test runs into its time limit when the build is busy
 
 `BenchBuildsTest.everyNamedStrategyIsMeasuredAsABuildOwningEachOfItsNodes` takes about a second alone and passed its

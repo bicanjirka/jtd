@@ -54,6 +54,11 @@ public final class UnchainedMechanic implements ScorcherMechanic {
     }
 
     @Override
+    public boolean chargesFor(Breakout captive) {
+        return this.serving.fuel().breakout().filter(captive::equals).isPresent();
+    }
+
+    @Override
     public Optional<AbilityCharge> ability() {
         return this.serving.charge();
     }

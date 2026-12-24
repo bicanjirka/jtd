@@ -697,6 +697,24 @@ class ScorcherCaptiveTest {
     }
 
     @Test
+    void aCaptiveJustChainedIsNotSetLooseByTheStrainTheOneBeforeEarned() {
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, DRAGON, LOOSE);
+        FakeEnemyMob prey = FakeEnemyMob.at(400, 112);
+        SpellCaster before = charged(tower);
+        EnemyFixtures.spawn(this.board, prey);
+
+        tower.downgrade(DRAGON);
+        boolean castByTheOneBefore = before.cast(SpellAim.at(new Vec2(400, 112)));
+        SpellCaster after = tower.spellCaster().orElseThrow();
+        boolean cast = after.cast(SpellAim.on(prey));
+
+        assertThat(castByTheOneBefore).isFalse();
+        assertThat(cast).isFalse();
+        assertThat(after.ready()).isFalse();
+        assertThat(tower.kind().lingering().looseCaptives()).isEmpty();
+    }
+
+    @Test
     void switchingItsCaptiveThrowsAwayTheStrainEarned() {
         ComposedTower<ScorcherTower> tower = this.tower(DAEMON, DRAGON, LOOSE);
         tickThrough(tower, 1, 1);

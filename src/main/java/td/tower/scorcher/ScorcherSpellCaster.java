@@ -59,18 +59,19 @@ final class ScorcherSpellCaster {
         List<ScorcherMechanic> all = this.mechanics.all();
         for (int i = 0; i < all.size(); i++) {
             if (all.get(i).breaksLoose()) {
-                return this.madeOf(this.spec.get().fuel().breakout(), all.get(i).ability());
+                return this.madeOf(this.spec.get().fuel().breakout(), all.get(i));
             }
         }
         return Optional.empty();
     }
 
-    /** The caster of {@code breakout} paid by {@code charge}: the one made last, while it is of the same two. */
-    private Optional<SpellCaster> madeOf(Optional<Breakout> breakout, Optional<AbilityCharge> charge) {
+    /** The caster of {@code breakout} paid by {@code unchained}'s charge: the one made last, while it is of the same two. */
+    private Optional<SpellCaster> madeOf(Optional<Breakout> breakout, ScorcherMechanic unchained) {
+        Optional<AbilityCharge> charge = unchained.ability();
         if (!breakout.equals(this.madeFor) || !charge.equals(this.madeWith)) {
             this.madeFor = breakout;
             this.madeWith = charge;
-            this.made = charge.flatMap(held -> breakout.map(captive -> new Held(captive, held)));
+            this.made = charge.flatMap(held -> breakout.map(captive -> new Held(captive, held, unchained)));
         }
         return this.made;
     }
@@ -98,10 +99,12 @@ final class ScorcherSpellCaster {
 
         private final Breakout breakout;
         private final AbilityCharge charge;
+        private final ScorcherMechanic unchained;
 
-        private Held(Breakout breakout, AbilityCharge charge) {
+        private Held(Breakout breakout, AbilityCharge charge, ScorcherMechanic unchained) {
             this.breakout = breakout;
             this.charge = charge;
+            this.unchained = unchained;
         }
 
         @Override
@@ -125,10 +128,12 @@ final class ScorcherSpellCaster {
 
         @Override
         public boolean cast(SpellAim aim) {
-            if (!this.preview(aim).valid()) {
+            ScorcherSpec now = ScorcherSpellCaster.this.spec.get();
+            // The shop may have chained another captive since this caster was made.
+            if (now.fuel().breakout().filter(this.breakout::equals).isEmpty() || !this.preview(aim).valid()) {
                 return false;
             }
-            boolean cast = ScorcherSpellCaster.this.captives.breakLooseAt(ScorcherSpellCaster.this.spec.get(),
+            boolean cast = ScorcherSpellCaster.this.captives.breakLooseAt(now,
                     ScorcherSpellCaster.this.published.stats(), aim.at(), aim.enemy());
             if (cast) {
                 // Every captive is first shown as it leaves its chains.
@@ -144,10 +149,10 @@ final class ScorcherSpellCaster {
             return this.ready() ? ScorcherSpellCaster.this.captives.ownAim(this.breakout) : Optional.empty();
         }
 
-        /** Whether a charge is ready and no captive is loose: one breaks loose at a time. */
+        /** Whether this captive's charge is ready and no captive is loose: one breaks loose at a time. */
         @Override
         public boolean ready() {
-            return this.charge.isReady() && !ScorcherSpellCaster.this.captives.anyLoose();
+            return this.unchained.chargesFor(this.breakout) && this.charge.isReady() && !ScorcherSpellCaster.this.captives.anyLoose();
         }
     }
 }
