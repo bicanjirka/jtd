@@ -1,7 +1,7 @@
 # `td.tower.mortar`
 
 - The magazine is build state (ADR 0024): no wave clear resets it and the save keeps it shell by shell. It changes only
-  on the game loop, at a firing and each tick through `keptTo`; never draw at purchase, on the EDT.
+  on the game loop, at a firing, and through `keptTo` each tick and as a fight ends; never draw at purchase, on the EDT.
 - Everything a shell kind does differently is a field of its `ShellKind` row, never a switch over kinds: a payload is
   that row and its ground's `ZoneKind` row. The tower never compares kinds but for a Heavy's pick, a Nuke's flash and
   the Flares it keeps. A pick a node makes between kinds is a value in the spec (`HeavyRider`), not a branch per

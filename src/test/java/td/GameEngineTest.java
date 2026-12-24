@@ -1620,6 +1620,30 @@ class GameEngineTest {
     }
 
     @Test
+    void aMortarBoughtForOnTheTickAWaveIsSentHoldsTheSameShellsInTheWaveAndInItsCheckpoint() {
+        int nodes = TowerFixtures.mortar(WorldFixtures.newWorld(), 0, 0).upgradeTree().nodes().size();
+        for (int i = 0; i < nodes; i++) {
+            GameEngine played = FakeGameHost.newBoundEngine(RandomSource.seeded(1));
+            played.loadLevel(LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000));
+            played.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
+            Tower mortar = placeTower(played, TowerFactory.Type.MORTAR, 2, 1);
+            UpgradeNode bought = mortar.upgradeTree().nodes().get(i);
+            mortar.buyPath(bought);
+            played.nextWave();
+            GameEngine loaded = FakeGameHost.newBoundEngine(RandomSource.seeded(2));
+            loaded.loadLevel(LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000));
+            loaded.restore(played.checkpoint().orElseThrow());
+            loaded.nextWave();
+
+            played.doTick(1);
+            loaded.doTick(1);
+
+            assertThat(MortarTower.magazineOf(loaded.getTowers().getFirst())).as(bought.id())
+                    .isEqualTo(MortarTower.magazineOf(mortar));
+        }
+    }
+
+    @Test
     void aStatusATowerHoldsEndsWithTheWaveHoweverLongItHadLeft() {
         GameEngine engine = FakeGameHost.newBoundEngine(() -> 0.99);
         engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));

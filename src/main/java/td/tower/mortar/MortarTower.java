@@ -162,6 +162,7 @@ public final class MortarTower implements TowerKind {
         this.guns.endFight();
         this.impact.endFight();
         this.strike.endFight();
+        this.magazine.keepTo(this.rules.now());
     }
 
     @Override

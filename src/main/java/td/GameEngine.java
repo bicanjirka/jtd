@@ -219,8 +219,9 @@ public class GameEngine {
         RoundState state = this.round;
         if (state.canBegin(installed.waveCount())) {
             this.startWave = false;
-            this.checkpoint = this.save();
+            // Saved once every tower is ready, so what a purchase since the last tick still owed it is in the save.
             this.clearBoard();
+            this.checkpoint = this.save();
             // A fight that turned the lanes over and ended other than by its boss's fall, a round cleared by hand, left them so.
             this.gameWorld.changeEveryLane(Lane::forward);
             this.gameWorld.zones().startWave(this.tickTime);
