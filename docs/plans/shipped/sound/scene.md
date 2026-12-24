@@ -243,8 +243,8 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 
 ## The rest The Storm Ridge can play: 46 more
 
-Q16. **41 of them are kept, shipped and listed** (phase 11). Five wait for the owner's keep, made again in round 6, and have no value, row or
-read: `tw.obelisk.rune`, `en.shield.break`, `loop.jam`, `loop.enemy.aura`, `loop.zone.tar`. What each was to read is in
+Q16. **41 of them are kept, shipped and listed** (phase 11). Five, made again in round 6, were kept after the build, and have no value, row or
+read yet: `tw.obelisk.rune`, `en.shield.break`, `loop.jam`, `loop.enemy.aura`, `loop.zone.tar`. What each was to read is in
 `cue_sources_rest.md` (a study note in the same archive), written before the code; where the code reads otherwise, this section holds.
 
 | Tier | Ids |

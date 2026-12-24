@@ -82,10 +82,12 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **A sound for a downgrade**: selling back a node is silent. Idea only.
 - **An order for the victory sound and a boss's end**, which can start together: if they clash to the ear, one figure
   more in `CueRule` ("waits for the end of") and its read in `CueAdmission`. Idea only.
-- **Five sounds of The Storm Ridge wait for a keep** (`docs/features/sound/first-set.md`, round 6 in the catalogue):
+- **Five sounds of The Storm Ridge are kept and not yet in the game** (`docs/features/sound/first-set.md`, round 6):
   the Obelisk's rune (`tw.obelisk.rune`, which also needs a tick kept by `RuneStriker`), a shield breaking
   (`en.shield.break`), a jammed tower's loop (`loop.jam`), an enemy's aura (`loop.enemy.aura`) and tar on the ground
-  (`loop.zone.tar`). Each needs its keep, then `ship.py`, a value in `Cue`, a row in `CueRules` and its read.
+  (`loop.zone.tar`). Each needs `ship.py`, a value in `Cue`,
+  a row in `CueRules` and its read, in one commit: `ship.py` takes all five at its next run, and a file without an owner stops
+  the game's start.
 ## The board's look
 
 What is left of the visual polish.

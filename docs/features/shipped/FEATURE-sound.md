@@ -1,8 +1,9 @@
 # Feature Request: Sound
 
-> **Status: built, 2026-12-24.** The owner has heard the rounds in the catalogue, kept every sound of the first set and 41 of the 46 that follow, and answered every question.
+> **Status: built, 2026-12-24.** The owner has heard the rounds in the catalogue, kept every sound of the first set and all 46 that follow, five of them after the build and so not in the game yet, and answered every question.
 > This request says what was wanted, what was true before and what was decided; its figures are those of the day it was written. How it
-> was built, and the figures as built, are in the plan, [`docs/plans/shipped/sound.md`](../../plans/shipped/sound.md). Nobody has yet heard a whole level in the running game: that is the owner's last listening.
+> was built, and the figures as built, are in the plan, [`docs/plans/shipped/sound.md`](../../plans/shipped/sound.md). Nobody has yet heard a whole level in the running game: that is the owner's last listening, and
+> the review page, <https://claude.ai/artifact/5hYvYtyXS1hS3KucUGMnBb>, plays what the game plays and takes the answers.
 
 ## Where we are
 

@@ -1,0 +1,127 @@
+{
+ "read": "2026-12-24, what was answered after the file before: round 6 and the mechanics, from the catalogue artifact's store",
+ "ratings": [
+  {
+   "id": "en.shield.break_code_r6",
+   "data": {
+    "gain_db": 0,
+    "id": "en.shield.break",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 6,
+    "saved_at": "2026-12-23T21:27:23.439Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "loop.enemy.aura_code_r6",
+   "data": {
+    "gain_db": 0,
+    "id": "loop.enemy.aura",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 6,
+    "saved_at": "2026-12-23T21:27:38.219Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "loop.jam_code--growl_r6",
+   "data": {
+    "gain_db": 0,
+    "id": "loop.jam",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 6,
+    "saved_at": "2026-12-23T21:27:45.409Z",
+    "verdict": "keep",
+    "way": "code, growl"
+   }
+  },
+  {
+   "id": "loop.zone.tar_model_r6",
+   "data": {
+    "gain_db": 0,
+    "id": "loop.zone.tar",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 6,
+    "saved_at": "2026-12-23T21:27:53.810Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "mech.time-back_tryout_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "mech.time-back",
+    "listening_on": "headphones",
+    "note": "ambient rain sounds awesome, music is too high sounds because of the 3s->1.5s compression, if it can stay without the pitch (drop every other) it may be good, game sound effect are terrible idea, never turn them back - so ambient always, music only if it can sound natural, natural sound rpreferable for ambient as well, game effects never.",
+    "round": 1,
+    "saved_at": "2026-12-23T22:04:03.919Z",
+    "verdict": "change",
+    "way": "tryout"
+   }
+  },
+  {
+   "id": "scene.busy-wave_scene_r6",
+   "data": {
+    "gain_db": 0,
+    "id": "scene.busy-wave",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 6,
+    "saved_at": "2026-12-23T22:04:17.235Z",
+    "verdict": "keep",
+    "way": "scene",
+    "music": {
+     "id": "mus.ridge.A",
+     "round": 1,
+     "way": "none"
+    }
+   }
+  },
+  {
+   "id": "tw.obelisk.rune_code_r6",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.obelisk.rune",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 6,
+    "saved_at": "2026-12-23T21:27:09.966Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "id": "loop.jam_code--growl-r6_code-r6",
+   "data": {
+    "best": "code, growl",
+    "blind_best": "code, growl",
+    "id": "loop.jam",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-23T21:26:15.517Z",
+    "ways": [
+     {
+      "round": 6,
+      "shown_as": "A",
+      "way": "code, growl"
+     },
+     {
+      "round": 6,
+      "shown_as": "B",
+      "way": "code"
+     }
+    ]
+   }
+  }
+ ],
+ "notes": []
+}

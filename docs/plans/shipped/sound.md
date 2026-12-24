@@ -5,9 +5,9 @@
 > `archive/sound-session-2026-12/research/`, and the session's journal and report beside them in `job/`. Written from reading the code on 2026-12-23, cured after an independent review of the same day, and brought in step with
 > the code as each phase was built: where a figure or a name was planned and came out otherwise, both stand. No agent can hear, so nothing here says that any sound is good.
 
-**Progress:** phases 1 to 12 are built. The owner kept all 56 sounds of the first set and 41 of the 46 that follow, and picked
-placement A for the sliders ("The header's seam"). Still the owner's: five sounds that wait for a keep (`TODO.md`, "Feature ideas"),
-and the last listening, checks 2 to 6 of "Final verification".
+**Progress:** phases 1 to 12 are built. The owner kept all 56 sounds of the first set and the 46 that follow, and picked
+placement A for the sliders ("The header's seam"). Five of the 46 were kept after the build and are not in the game (`TODO.md`, "Feature ideas").
+Still the owner's: the last listening, checks 2 to 6 of "Final verification".
 
 Marks: ✅ settled, ❔ open, ⭐ the recommended option. "Q3" is a question of the request. **Every type name here is new
 unless a path of today's code stands beside it.** A number marked *start* is a first value to tune by ear. Every figure is

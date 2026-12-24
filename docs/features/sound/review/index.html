@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jTD sound review</title>
+<meta name="claude:search" content="A listening page for the finished sound of the jTD tower defense game, as the game mixes it. It plays whole rounds, the boss fight and other moments, lists which sounds are heard at each second, lets the listener mark a moment that is off, and plays every shipped sound at its level in the game with a verdict, a wish for louder or softer and a note. A blue and yellow tool page, also called a sound test or mix review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="catalogue.css">
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1>The game, by ear</h1>
+    <p>This is what the game plays, in its own mix. Say what works and what needs an uplift. Claude reads your answers here.</p>
+    <div id="progress"></div>
+  </div>
+</header>
+<nav>
+  <div class="in">
+    <a href="#moments">In play</a><a href="#sounds">Every sound</a><a href="#game">In the game</a><a href="#uplift">Your list</a>
+    <p id="said" role="status"></p>
+    <button id="stop" type="button">Stop all sound</button>
+  </div>
+  <p id="trouble" role="alert" class="in bad" hidden></p>
+</nav>
+<main class="in"><div id="view"><p>Loading the sounds.</p></div></main>
+<footer>
+  <div class="in">
+    <h2>Anything about the whole</h2>
+    <label for="general">A note that belongs to no single sound</label>
+    <textarea id="general" rows="3"></textarea>
+    <label for="ears">You are listening on</label>
+    <select id="ears"><option value="">not said</option><option>headphones</option><option>laptop speakers</option><option>other speakers</option></select>
+    <p id="saving" role="status">Reading your saved answers.</p>
+    <button id="copy" type="button">Copy all answers as text</button>
+    <textarea id="copied" rows="6" readonly hidden aria-label="All answers as text"></textarea>
+  </div>
+</footer>
+<script src="review.js"></script>
+</body>
+</html>

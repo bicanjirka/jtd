@@ -19,7 +19,8 @@ Everything lies in `docs/features/sound/`, called `<sound>` here. Read the file 
 |---|---|
 | `first-set.md` | the brief: the place, the palette, the key, levels and formats, and for every sound what it must say |
 | `recipes/README.md` | how a recipe is written, rendered and corrected |
-| `tools/` | `sounds.py` measures, `catalogue.py` builds the page, `ship.py` puts kept sounds into the game |
+| `tools/` | `sounds.py` measures, `catalogue.py` builds the page of the takes, `ship.py` puts kept sounds into the game, `review.py` builds the page of what the game plays |
+| `review/` | that second page, and `questions.json`: its moments, its doubts and the checks in the running game |
 | `ledger.md` | where every file comes from, and its licence |
 | `verdicts/*.json` | the owner's ratings, blind comparisons and notes, word for word |
 | `tool-validation.md` | what the measuring catches and what it misses |
@@ -143,6 +144,27 @@ sound can be measured, and nothing can be shipped.
    once its take was replaced.
 
    The owner's gain is not in the file: it is a number of the game's mix. A shipped sound plays only once the game's sound code names it.
+
+## The review: what the game plays, judged by the owner
+
+Two private pages, two questions. The catalogue asks whether a new take is kept. The **review**, <https://claude.ai/artifact/5hYvYtyXS1hS3KucUGMnBb>, holds only what
+ships, as the game plays it: moments rendered through the game's own mixer with a list of what sounds at each second, every shipped
+sound at its level in the game, and the checks that only the running game answers.
+
+- **Read it first** when asked to improve or fix the sound: the collections `moments`, `marks`, `sounds`, `checks` and `notes` of its store. A
+  mark names the moment, the second, the sounds the owner meant (`about`) and what is wrong (`problems`); `gone` means taken back. `gain_db`
+  is a wish on top of the level in `CueRules`. `version` says which files and level an answer is about: one with another version than
+  `target/sound-review/data` gives today was said of an older sound.
+- **What follows:** a level is a number in `CueRules`; a sound that needs an uplift goes through a round, above; a wrong moment is a reader in
+  `td.sound.listen`. Copy the answers worked on into `verdicts/<date>-review.json`, with the words unchanged.
+- **Build it anew after every change of what is heard**, or the owner judges an old game:
+
+  ```bash
+  docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/review.py    # about a minute; --keep-renders for the page alone
+  ```
+
+  Exit code 1 names what is missing: a sound that no moment holds gets one in `questions.json`. Then update the same page from
+  `target/sound-review` in patch mode, with every file that differs. Never rename a moment's or a check's id: the answers hang on it.
 
 ## What the owner said, and what followed
 
