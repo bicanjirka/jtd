@@ -8,9 +8,14 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.effect.StackingDebuff;
+import td.enemy.Ability;
+import td.enemy.AbilityTerm;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
+import td.enemy.OnceTrigger;
 import td.enemy.Rank;
+import td.enemy.SpawnEnemiesAction;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
@@ -961,10 +966,7 @@ class AerieTowerTest {
     void anEnemyTheEaglesOfAnAerieSoldMeanwhileCarryIsSetDownWhereItIsAndWalksOn() {
         GameWorld world = WorldFixtures.newWorldOnStraightPath();
         DefinedEnemyMob runner = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("runner"));
-        int t = 1;
-        for (; t < 2000 && !FinishLine.isAtLanesEnd(runner.pathShare(), runner.distanceToExit(), SCALE); t++) {
-            EnemyFixtures.tickEnemies(world, t, t);
-        }
+        int t = walkedToItsLanesEnd(world, runner);
         ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(world, 28, 1, UpgradeTree.of(MOONSTONE), MECHANICS);
         tower.fillAbilityBars();
         turn(tower, t);
@@ -1109,13 +1111,43 @@ class AerieTowerTest {
     }
 
     @Test
-    void eaglesAlreadySentKeepCarryingTheirEnemyWhileTheirTowerIsFrozen() {
+    void eaglesSentForABodyThatHatchesOnTheirWayFlyHome() {
+        GameWorld rehearsal = WorldFixtures.newWorldOnStraightPath();
+        int sentAt = walkedToItsLanesEnd(rehearsal, EnemyFixtures.liveMob(rehearsal, EnemyFixtures.simpleDefinition("egg")));
         GameWorld world = WorldFixtures.newWorldOnStraightPath();
-        DefinedEnemyMob runner = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("runner"));
+        world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("hatchling"));
+        DefinedEnemyMob egg = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("egg").withAbilities(List.of(
+                new Ability(AbilityTerm.GUARD, new OnceTrigger(sentAt + 1), new SpawnEnemiesAction("hatchling", 1, true)))));
+        walkedToItsLanesEnd(world, egg);
+        ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(world, 28, 1, UpgradeTree.of(MOONSTONE), MECHANICS);
+        tower.fillAbilityBars();
+        turn(tower, sentAt);
+        int sent = tower.kind().spellMarks().eagles().size();
+
+        for (int t = sentAt + 1; t < sentAt + 200; t++) {
+            EnemyFixtures.tickEnemies(world, t, t);
+            turn(tower, t);
+        }
+
+        assertThat(sent).isPositive();
+        assertThat(egg.fate()).isEqualTo(EnemyInspection.Fate.HATCHED);
+        assertThat(tower.kind().spellMarks().eagles()).isEmpty();
+    }
+
+    /** Walks {@code runner}, alone in {@code world}, until eagles may take it; the tick that comes next. */
+    private static int walkedToItsLanesEnd(GameWorld world, DefinedEnemyMob runner) {
         int t = 1;
         for (; t < 2000 && !FinishLine.isAtLanesEnd(runner.pathShare(), runner.distanceToExit(), SCALE); t++) {
             EnemyFixtures.tickEnemies(world, t, t);
         }
+        return t;
+    }
+
+    @Test
+    void eaglesAlreadySentKeepCarryingTheirEnemyWhileTheirTowerIsFrozen() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob runner = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("runner"));
+        int t = walkedToItsLanesEnd(world, runner);
         ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(world, 28, 1, UpgradeTree.of(MOONSTONE), MECHANICS);
         tower.fillAbilityBars();
         turn(tower, t);

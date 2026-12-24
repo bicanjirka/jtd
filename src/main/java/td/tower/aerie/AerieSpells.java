@@ -6,6 +6,7 @@ import td.damage.DamageUnits;
 import td.effect.Effect;
 import td.effect.IceKind;
 import td.effect.StackingDebuff;
+import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.ExitWatch;
@@ -279,10 +280,10 @@ final class AerieSpells implements SpellMarks {
 
         /**
          * Holds their enemy up while they fly for it or carry it, so a carry ends where it is once the tower is sold;
-         * turns home once it fell or is set down; whether they are home on {@code tick}.
+         * turns home once it is gone, a hatched one too, or is set down; whether they are home on {@code tick}.
          */
         boolean settle(int tick) {
-            if (this.home.isEmpty() && (this.prey.isDead() || tick >= this.arrivesAt && !this.prey.isCarried())) {
+            if (this.home.isEmpty() && (this.prey.fate() != EnemyInspection.Fate.ALIVE || tick >= this.arrivesAt && !this.prey.isCarried())) {
                 Vec2 from = this.prey.position();
                 int ticks = Math.max(1, (int) Math.ceil(distance(from, this.nest) / this.pixelsPerTick));
                 this.home = Optional.of(new EaglesMark(from, this.nest, tick, tick + ticks));

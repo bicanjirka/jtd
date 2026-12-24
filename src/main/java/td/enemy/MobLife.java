@@ -29,7 +29,8 @@ final class MobLife {
 
     private Stage stage;
     private Fate fate = Fate.ALIVE;
-    // Only meaningful while LIVE: off-board mobs walk in from and out to off-screen untargetable.
+    // Only meaningful while LIVE: a mob walking in from or out to off-screen is untargetable, and so is one the roster
+    // lists no more.
     private boolean onBoard = true;
     private int delay;
     private long entryOrdinal;
