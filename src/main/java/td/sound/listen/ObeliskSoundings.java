@@ -12,7 +12,7 @@ import td.wave.WaveClock;
 
 import java.util.OptionalInt;
 
-/** An Obelisk's field while anyone stands in it, its rune, its shadow and its hours, and the end of each Menhir. */
+/** An Obelisk's field while anyone stands in it, its rune, its shadow and its hours, and the landing and the end of each Menhir. */
 final class ObeliskSoundings {
 
     private final WaveClock waves;
@@ -58,8 +58,10 @@ final class ObeliskSoundings {
         return this.heard.tickOf(SunClock.ticksIntoDay(this.waves.tickOfWave(this.heard.time())));
     }
 
+    /** A stone is heard as it lands and not as it is cast: one that a wave's end takes out of the air never strikes. */
     private void listStones(Menhir menhir, SoundSource source) {
         for (MenhirMark stone : menhir.marks()) {
+            this.heard.addRecent(Cue.SP_MENHIR, source, stone.landsAt(), stone.at().x());
             if (stone.ended().isPresent()) {
                 this.heard.addRecent(Cue.SP_MENHIR_END, source, stone.ended().getAsInt(), stone.at().x());
             }

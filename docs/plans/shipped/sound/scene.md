@@ -256,10 +256,12 @@ same archive), written before the code; where the code reads otherwise, this sec
 
 - **A player's cast is kept once, and heard from there.** `AbilityBars.payForPlayerCast` is the one place a player's spell is paid for (the Checkstyle rule `castPayment` keeps the charge's own
   payment, `AbilityCharge.payCast`, to that class): it spends the charge and keeps a `CastMark` (the spell's `Term`, where the board first shows the cast, the tick) by `MomentMemory`. `Tower`
-  hands it out (`lastPlayerCast`), and `TowerActSoundings` lists it once, by the cast cue of the spell's row in `SpellCues`. The ten own acts
-  above and the first set's `sp.lightfall` are read so; a Long Shot pays, and so sounds, as its shot fires. The bars are not renewed by a
+  hands it out (`lastPlayerCast`), and `TowerActSoundings` lists it once, by the cast cue of the spell's row in `SpellCues`. The own acts
+  above, but for `sp.menhir`, and the first set's `sp.lightfall` are read so; a Long Shot pays, and so sounds, as its shot fires. The bars are not renewed by a
   wave, so **a cast on its wave's last tick is heard**. Reading a cast from what the spell made (a cloud, a hold, a plane, a stone) was
-  built first and failed three reviews: the wave's end drops what was made before any pulse sees it.
+  built first and failed three reviews: the wave's end drops what was made before any pulse sees it. **`sp.menhir` is the exception:** its
+  stone falls before it strikes, so `ObeliskSoundings` reads the landing from the stone, and one that the wave's end takes out of the
+  air is silent.
 - **What a spell does later is read in its kind's reader:** the aim's and the cloud's loops, `tw.scorcher.leap`, `sp.whiteout.roar`,
   `sp.menhir.end`. `sp.hex` and `sp.shockwave` are casts the tower makes in its own turn, read from the Burst's own last cast and its bolts; that last cast
   is a kept mark too (`BurstCasts`), so a Hex thrown on a wave's last tick is heard and its pose plays out.
