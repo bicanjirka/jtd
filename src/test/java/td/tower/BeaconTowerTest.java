@@ -188,6 +188,22 @@ class BeaconTowerTest {
     }
 
     @Test
+    void aLightWhoseReachGrowsAsItLightsAgainReachesATowerBuiltBeforeItAtOnce() {
+        ComposedTower<SniperTower> builtFirst = this.place(TowerFixtures.sniper(this.context, 2, 0));
+        ComposedTower<BeaconTower> beacon = this.beaconWith();
+        this.context.disruptions().add(beacon.getX(), beacon.getY(), new DisruptionAura(1f, 0f, 0.7f),
+                this.context.getBoard().scale());
+        this.context.towerFreezes().blackouts().putOut(1, 0, 0, 1);
+        beacon.beginTick(1);
+        this.context.towers().lightChanged();
+
+        beacon.beginTick(2);
+        this.context.towers().lightChanged();
+
+        assertThat(builtFirst.parts().published().stats().received()).isEqualTo(beacon.kind().light());
+    }
+
+    @Test
     void anEmitterThatOpensATierByXpReachesTheTowersItBuffsAtOnce() {
         UpgradeTree tree = UpgradeTree.of(List.of(UpgradeTier.open(), UpgradeTier.gated(60).withBonus(TowerModifiers.range(1f))),
                 List.of(LANTERN), List.of());

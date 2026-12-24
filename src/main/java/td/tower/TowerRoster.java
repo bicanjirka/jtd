@@ -162,11 +162,20 @@ public class TowerRoster {
     /**
      * Recomputes every tower's stats, since any arrival or departure can change what the others
      * receive. Quadratic in tower count, which is fine for a user action over tens of towers;
-     * measure before adding an index.
+     * measure before adding an index. Those that give go first: what one gives reaches as far as its own stats say, and
+     * they depend on no other's.
      */
     void recalculateAllStats() {
-        for (Tower t : this.all()) {
-            t.recalculateStats();
+        List<Tower> all = this.all();
+        for (Tower t : all) {
+            if (t.emitsBuffs()) {
+                t.recalculateStats();
+            }
+        }
+        for (Tower t : all) {
+            if (!t.emitsBuffs()) {
+                t.recalculateStats();
+            }
         }
     }
 
@@ -182,7 +191,7 @@ public class TowerRoster {
         }
     }
 
-    /** Game loop, once a light that a tower gives others fell or went out anywhere: every tower's stats again. */
+    /** Game loop, once what any tower gives others came, went or changed its reach: every tower's stats again. */
     public void lightChanged() {
         this.recalculateAllStats();
     }

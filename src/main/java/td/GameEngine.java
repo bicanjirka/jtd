@@ -280,7 +280,7 @@ public class GameEngine {
             emissionChanged |= tower.beginTick(time) && tower.emitsBuffs();
         }
         if (emissionChanged) {
-            towers.forEach(Tower::recalculateStats);
+            this.gameWorld.towers().lightChanged();
         }
         // Every tower has begun its tick, so a cast sees it frozen or not as its turn will; the caster acts on it
         // in its turn below.
