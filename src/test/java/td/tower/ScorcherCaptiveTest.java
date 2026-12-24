@@ -312,7 +312,7 @@ class ScorcherCaptiveTest {
         }
 
         tower.endWave();
-        this.board.enemies().clear();
+        this.board.enemies().setEnemies(new EnemyMob[0]);
         List<ShatterMark> after = tower.kind().lingering().shatterMarks();
         tickThrough(tower, burstAt + 1, burstAt + MomentMemory.TICKS);
 

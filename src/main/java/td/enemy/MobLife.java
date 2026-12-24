@@ -284,6 +284,12 @@ final class MobLife {
     /** It was replaced by its own spawn: it is gone, but neither killed nor leaked. */
     void hatched() {
         this.fate = Fate.HATCHED;
+        this.takenOff();
+    }
+
+    /** The roster lists it no more: what is still on its way to it reaches nobody. */
+    void takenOff() {
+        this.onBoard = false;
     }
 
     private void end(Fate how, EnemyWalk walk) {

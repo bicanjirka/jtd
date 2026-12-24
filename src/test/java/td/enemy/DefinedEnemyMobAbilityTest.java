@@ -328,6 +328,19 @@ class DefinedEnemyMobAbilityTest {
     }
 
     @Test
+    void aShotStillOnItsWayToAHatchedCasterKillsNobody() {
+        DefinedEnemyMob egg = this.eggOf("hatchling");
+        EnemyFixtures.tickEnemies(this.world, 1, HATCH_TICK);
+        int before = this.world.enemies().aliveCount();
+
+        egg.doDamage(LETHAL);
+
+        assertThat(egg.validTarget()).isFalse();
+        assertThat(egg.fate()).isEqualTo(EnemyInspection.Fate.HATCHED);
+        assertThat(this.world.enemies().aliveCount()).isEqualTo(before);
+    }
+
+    @Test
     void aSelectedCasterThatIsReplacedKeepsItsSnapshotMarkedHatched() {
         DefinedEnemyMob egg = this.eggOf("hatchling");
         EnemySelection selection = new EnemySelection();

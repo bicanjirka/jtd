@@ -206,12 +206,9 @@ public class EnemyRoster implements EnemyRegistry {
 
     /**
      * The mob stays listed for its death fade. Its walk is over, killed or leaked, as its fate says; every
-     * {@link WalkEndListener} hears of it. One taken off the board before a shot in flight killed it ended then.
+     * {@link WalkEndListener} hears of it.
      */
     public void reportEnded(EnemyWalk walk) {
-        if (!this.enemies.contains(walk)) {
-            return;
-        }
         if (walk.fate() == EnemyInspection.Fate.LEAKED) {
             this.leaks.incrementAndGet();
         }
@@ -256,6 +253,7 @@ public class EnemyRoster implements EnemyRegistry {
     public void clear() {
         this.turnOfTime.clear();
         this.count.set(0);
+        this.enemies.forEach(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED).life().takenOff());
         this.enemies.clear();
         this.intakes.incrementAndGet();
         this.called.clear();
@@ -266,7 +264,9 @@ public class EnemyRoster implements EnemyRegistry {
     public void remove(EnemyMob mob) {
         if (this.enemies.remove(mob) && !mob.isDead()) {
             this.count.decrementAndGet();
-            mob.accept(EnemyMobVisitor.AS_DEFINED).caller().ifPresent(caller -> this.calledEnded(caller, mob.fate()));
+            DefinedEnemyMob off = mob.accept(EnemyMobVisitor.AS_DEFINED);
+            off.life().takenOff();
+            off.caller().ifPresent(caller -> this.calledEnded(caller, mob.fate()));
         }
     }
 

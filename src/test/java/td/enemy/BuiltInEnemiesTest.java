@@ -110,12 +110,12 @@ class BuiltInEnemiesTest {
                     mob.doDamage(LETHAL);
                     live(world, LIFETIME_TICKS + 2, 2 * LIFETIME_TICKS);
                     // One whose health a rule of its fight holds up falls once that rule lets it go.
-                    for (int t = 2 * LIFETIME_TICKS + 1; !mob.isDead() && t <= HELD_UP_TICKS; t++) {
+                    for (int t = 2 * LIFETIME_TICKS + 1; mob.fate() == EnemyInspection.Fate.ALIVE && t <= HELD_UP_TICKS; t++) {
                         mob.doDamage(LETHAL);
                         live(world, t, t);
                     }
 
-                    assertThat(mob.isDead()).as(id + " at " + rank).isTrue();
+                    assertThat(mob.fate()).as(id + " at " + rank).isNotEqualTo(EnemyInspection.Fate.ALIVE);
                 }
             }
         }
