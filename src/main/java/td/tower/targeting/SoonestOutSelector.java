@@ -1,6 +1,7 @@
 package td.tower.targeting;
 
 import td.enemy.EnemyMob;
+import td.enemy.PathProgress;
 
 import java.util.Comparator;
 import java.util.List;
@@ -16,11 +17,11 @@ public final class SoonestOutSelector implements TargetSelector {
     @Override
     public Optional<EnemyMob> selectFrom(List<EnemyMob> candidates) {
         return candidates.stream().min(Comparator.comparingDouble(SoonestOutSelector::ticksToExit)
-                .thenComparingDouble(EnemyMob::distanceToExit));
+                .thenComparingDouble(PathProgress::distanceToExit));
     }
 
     /** Ticks it would take to walk out; unbounded for one that stands still. */
-    static double ticksToExit(EnemyMob enemy) {
+    static double ticksToExit(PathProgress enemy) {
         float speed = enemy.getSpeed();
         return speed <= 0f ? Double.POSITIVE_INFINITY : enemy.distanceToExit() / speed;
     }

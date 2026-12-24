@@ -3,6 +3,7 @@ package td.tower.obelisk;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
+import td.enemy.TallyKeeper;
 import td.util.ThreadConfined;
 
 import java.util.EnumMap;
@@ -183,7 +184,7 @@ public final class StoneSky {
         }
 
         /** First seen with what it has taken so far, so its first look finds nothing due. */
-        static RuneCount of(EnemyMob enemy) {
+        static RuneCount of(TallyKeeper enemy) {
             return new RuneCount(enemy.tally(EffectKind.TOLL));
         }
 

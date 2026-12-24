@@ -1,7 +1,7 @@
 package td.ui.tower;
 
 import td.stat.Blackouts;
-import td.tower.Tower;
+import td.tower.TowerIdentity;
 import td.ui.paint.MomentLength;
 import td.ui.render.PlacedDraw;
 import td.ui.render.TowerDarkDraw;
@@ -23,7 +23,7 @@ final class BlackoutTowersFrameBuilder {
     }
 
     /** Adds the dark on {@code tower}, which stands as {@code sprite}, or the light that wakes it, if a blackout reached it. */
-    static void add(GameWorld world, Tower tower, TowerSpriteDraw sprite, int gameTime, double interpolationAlpha,
+    static void add(GameWorld world, TowerIdentity tower, TowerSpriteDraw sprite, int gameTime, double interpolationAlpha,
             List<PlacedDraw> draws) {
         Optional<Blackouts.Light> light = world.towerFreezes().blackouts().lightOf(tower.origin());
         if (light.isPresent()) {

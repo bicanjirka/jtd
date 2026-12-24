@@ -7,6 +7,7 @@ import td.effect.Effect;
 import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
+import td.enemy.HealthReadout;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.NearestSelector;
 import td.util.ThreadConfined;
@@ -87,7 +88,7 @@ final class HexKeeper {
     }
 
     /** {@code units} against {@code enemy}'s maximum health, at most {@code 1}. */
-    static float share(EnemyMob enemy, long units) {
+    static float share(HealthReadout enemy, long units) {
         return Math.min(1f, (float) units / Math.max(1, DamageUnits.ofPoints(enemy.getMaxHealthPoints())));
     }
 

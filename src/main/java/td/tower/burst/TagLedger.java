@@ -1,6 +1,7 @@
 package td.tower.burst;
 
 import td.enemy.EnemyMob;
+import td.enemy.HealthReadout;
 import td.util.ThreadConfined;
 
 import java.util.ArrayList;
@@ -78,7 +79,7 @@ final class TagLedger {
         this.byEnemy.clear();
     }
 
-    private static boolean badlyHurt(EnemyMob enemy) {
+    private static boolean badlyHurt(HealthReadout enemy) {
         return enemy.getHealthFraction() <= StaticMechanic.DISCHARGE_AT;
     }
 

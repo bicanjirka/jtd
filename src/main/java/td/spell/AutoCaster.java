@@ -1,6 +1,6 @@
 package td.spell;
 
-import td.tower.Tower;
+import td.tower.SpellHolder;
 import td.tower.spell.SpellCaster;
 
 /**
@@ -16,7 +16,7 @@ public final class AutoCaster {
      * {@code tower} casts its spell at its own aim, if a charge is ready and its aim finds a target. A tower with none
      * ready costs nothing: it runs for every tower on every tick.
      */
-    public static void castAtOwnAim(Tower tower) {
+    public static void castAtOwnAim(SpellHolder tower) {
         if (tower.spellReady()) {
             tower.spellCaster().ifPresent(AutoCaster::castAtOwnAim);
         }

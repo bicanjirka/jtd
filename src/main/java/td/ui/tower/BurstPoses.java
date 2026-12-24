@@ -2,7 +2,7 @@ package td.ui.tower;
 
 import td.effect.EffectKind;
 import td.term.Term;
-import td.tower.Tower;
+import td.tower.SheetSource;
 import td.tower.TowerTerm;
 import td.tower.ability.AbilityState;
 import td.tower.burst.BurstTower;
@@ -50,7 +50,7 @@ final class BurstPoses {
      * Between waves, once {@code calm} is whole, its beat is its movement on its own wall clock at {@code lifeSeconds}:
      * the onager's arm creaks, a fork's own; awake it shows a spell full and waiting.
      */
-    static TowerPose poseOf(Tower whole, BurstTower tower, int gameTime, float lifeSeconds, float calm) {
+    static TowerPose poseOf(SheetSource sheet, BurstTower tower, int gameTime, float lifeSeconds, float calm) {
         BurstTower.Fork fork = tower.fork();
         List<TowerCue> held = new ArrayList<>(BURST_CUES);
         Optional<Term> last = tower.lastCast();
@@ -72,7 +72,7 @@ final class BurstPoses {
                 beat = last.isPresent() ? hexCastOf(last.get()) : 0;
             }
         }
-        TowerPose holding = calm > 0f ? TowerPose.holding(held) : readyOf(whole.abilities(), TowerPose.holding(held));
+        TowerPose holding = calm > 0f ? TowerPose.holding(held) : readyOf(sheet.abilities(), TowerPose.holding(held));
         OptionalInt cast = tower.ticksSinceCast(gameTime, CAST_TICKS);
         if (beat > 0 && cast.isPresent()) {
             return holding.withBeat(beat).reloading(cast.getAsInt() / (float) CAST_TICKS);

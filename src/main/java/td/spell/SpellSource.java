@@ -1,7 +1,7 @@
 package td.spell;
 
-import td.tower.Tower;
 import td.tower.TowerFactory;
+import td.tower.TowerIdentity;
 
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -20,7 +20,7 @@ public sealed interface SpellSource {
     String word();
 
     /** Whether {@code tower} casts this source's spell, if it owns one. */
-    boolean castBy(Tower tower);
+    boolean castBy(TowerIdentity tower);
 
     /** Whether a level that gives {@code level} has this source: a tower's always, a level's spell only if it gives it. */
     boolean offeredBy(LevelSpellSet level);
@@ -48,7 +48,7 @@ public sealed interface SpellSource {
         }
 
         @Override
-        public boolean castBy(Tower tower) {
+        public boolean castBy(TowerIdentity tower) {
             return false;
         }
 
@@ -83,7 +83,7 @@ public sealed interface SpellSource {
         }
 
         @Override
-        public boolean castBy(Tower tower) {
+        public boolean castBy(TowerIdentity tower) {
             return tower.getType() == this.type;
         }
 

@@ -52,7 +52,7 @@ public final class TowerHits {
     // Written on the thread that sells, read by the game loop's hits and zones.
     private volatile boolean retired;
 
-    TowerHits(Tower owner, TowerStatPublisher published, TowerAccounting accounting, EconomyLedger economy,
+    TowerHits(TowerIdentity owner, TowerStatPublisher published, TowerAccounting accounting, EconomyLedger economy,
               RandomSource random) {
         this.origin = owner.origin();
         this.published = published;

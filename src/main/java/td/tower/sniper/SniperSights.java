@@ -2,6 +2,7 @@ package td.tower.sniper;
 
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
+import td.enemy.TargetEligibility;
 import td.tower.TowerSite;
 import td.tower.TowerStatPublisher;
 import td.tower.targeting.PickContext;
@@ -56,7 +57,7 @@ final class SniperSights {
     }
 
     /** Whether it may aim at {@code enemy} wherever on the board it is: alive and in sight. */
-    boolean sees(EnemyMob enemy) {
+    boolean sees(TargetEligibility enemy) {
         return enemy.canBeTargeted();
     }
 

@@ -178,6 +178,9 @@
         <allow pkg="td.spell"/>
         <allow pkg="td.tower.spell"/>
         <allow class="td.tower.Tower"/>
+        <!-- The parts of a tower the book asks for alone: whose spell it is, and its port. -->
+        <allow class="td.tower.TowerIdentity"/>
+        <allow class="td.tower.SpellHolder"/>
         <allow class="td.tower.TowerFactory"/>
         <allow class="td.tower.TowerRoster"/>
         <!-- What a level's spell gives a tower. -->

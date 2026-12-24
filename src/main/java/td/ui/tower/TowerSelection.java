@@ -3,6 +3,7 @@ package td.ui.tower;
 import td.cell.CellHighlight;
 import td.effect.EffectKind;
 import td.tower.AppliedEffect;
+import td.tower.SheetSource;
 import td.tower.Tower;
 
 import java.util.List;
@@ -41,7 +42,7 @@ public record TowerSelection(CellHighlight highlight, int scale) {
         return this.among(towers).map(TowerSelection::appliedKinds).orElse(Set.of());
     }
 
-    private static Set<EffectKind> appliedKinds(Tower tower) {
+    private static Set<EffectKind> appliedKinds(SheetSource tower) {
         return tower.applies().stream().map(AppliedEffect::term).filter(EffectKind.class::isInstance)
                 .map(EffectKind.class::cast).collect(Collectors.toUnmodifiableSet());
     }
