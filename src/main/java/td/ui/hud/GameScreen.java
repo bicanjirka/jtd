@@ -84,6 +84,7 @@ public final class GameScreen {
         this.dev = new PanelDev();
         this.dev.setVisible(false);
         this.devPlacement = new DevPanelPlacement(window, gamePanel, this.dev);
+        this.dev.onHeightChange(this.devPlacement::fit);
         this.levelSelect = new PanelLevelSelect(levels, startLevel);
 
         this.content.setLayout(this.cards);

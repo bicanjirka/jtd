@@ -57,7 +57,8 @@ final class DevSoundSection {
     private Consumer<Boolean> onWatch = _ -> {
     };
 
-    DevSoundSection(DevShortcuts shortcuts, Consumer<String> status) {
+    /** {@code show} has the row show, which each of its keys does first: a control is pressed only in sight. */
+    DevSoundSection(DevShortcuts shortcuts, Consumer<String> status, Runnable show) {
         this.name = new ChoiceButton<>(choices(List.of("")), "", shortcuts::releaseFocus);
         HudButton play = button("Play", () -> this.onPlay.accept(this.name.chosen()));
         HudButton reload = button("Reload", () -> {
@@ -75,6 +76,7 @@ final class DevSoundSection {
             }
         });
 
+        shortcuts.openFirst("Sound", show);
         shortcuts.bind("Sound", altShift(KeyEvent.VK_V), "choose a sound", this.name);
         shortcuts.bind("Sound", altShift(KeyEvent.VK_P), "play it", play);
         shortcuts.bind("Sound", altShift(KeyEvent.VK_L), "read the sounds' files again", reload);
@@ -125,8 +127,11 @@ final class DevSoundSection {
         return List.of();
     }
 
-    /** Shows what was heard since the last render pulse. */
+    /** Shows what was heard since the last render pulse, while the row itself shows. */
     void refresh() {
+        if (!this.component.isShowing()) {
+            return;
+        }
         this.late.setText(LATE + this.lateSource.getAsInt());
         this.heard.show(this.heardSource.last(HeardList.SHOWN, HeardSound::new));
     }

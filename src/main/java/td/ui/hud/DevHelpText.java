@@ -95,7 +95,9 @@ final class DevHelpText {
                 of each. A late block is a
                 gap one could hear. Reload
                 reads the sounds' files
-                again.""");
+                again. The row is hidden
+                until Sound row, or any key
+                of its own, shows it.""");
         return text.toString();
     }
 }

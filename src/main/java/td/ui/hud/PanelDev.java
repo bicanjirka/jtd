@@ -30,7 +30,8 @@ import java.util.function.Supplier;
 /**
  * The hidden dev panel (Ctrl+Shift+D) for playtesting: set the economy, spawn any wave script,
  * move through the level, dial the game speed by ticks per second, push the selected tower or enemy about,
- * show the cell grid and try the sounds. It lays out one row per section, each a component of its own. Board changes go to
+ * show the cell grid and try the sounds. It lays out one row per section, each a component of its own; the Sound row,
+ * the tallest, is folded away until asked for, so the window fits a small screen. Board changes go to
  * {@link DevControls}; changes to the level's lifecycle, and the sounds, go up through the {@code onX} setters.
  * <p>
  * Every control has an Alt shortcut ({@link DevShortcuts}), which {@link #runShortcut} runs for the frame; holding
@@ -54,8 +55,11 @@ public class PanelDev extends JPanel implements CellReadout {
     private final DevBoardSection board;
     private final DevNumbersSection numbers;
     private final DevSoundSection sound;
+    private final JLabel soundCaption;
 
     private DevControls dev;
+    private Runnable onHeightChange = () -> {
+    };
 
     public PanelDev() {
         setLayout(new GridBagLayout());
@@ -71,7 +75,7 @@ public class PanelDev extends JPanel implements CellReadout {
         this.selected = new DevSelectedSection(controls, this.shortcuts, status);
         this.board = new DevBoardSection(this.shortcuts);
         this.numbers = new DevNumbersSection(this.shortcuts, status);
-        this.sound = new DevSoundSection(this.shortcuts, status);
+        this.sound = new DevSoundSection(this.shortcuts, status, this.board::showSoundRow);
         this.section(0, "Economy", this.economy.component());
         this.section(1, "Level", this.level.component());
         this.section(2, "Speed", this.speed.component());
@@ -79,7 +83,9 @@ public class PanelDev extends JPanel implements CellReadout {
         this.section(4, "Selected", this.selected.component());
         this.section(5, "Board", this.board.component());
         this.section(6, "Numbers", this.numbers.component());
-        this.section(7, "Sound", this.sound.component());
+        this.soundCaption = this.section(7, "Sound", this.sound.component());
+        this.showSoundRow(false);
+        this.board.onSoundRow(this::showSoundRow);
 
         this.refresh();
     }
@@ -94,6 +100,11 @@ public class PanelDev extends JPanel implements CellReadout {
         this.dev = dev;
         this.spawn.setGameWorld(world);
         this.refresh();
+    }
+
+    /** Called when a row comes or goes, so the window can make room for the panel again. */
+    public void onHeightChange(Runnable listener) {
+        this.onHeightChange = listener;
     }
 
     public void onSkipWave(Runnable listener) {
@@ -245,8 +256,22 @@ public class PanelDev extends JPanel implements CellReadout {
         this.shortcuts.reveal(revealed);
     }
 
-    /** One row of the panel: a muted caption naming the section, then its controls. */
-    private void section(int y, String caption, JComponent content) {
+    /** Hiding the row under its open list takes the list down too, by giving the keys back to the board. */
+    private void showSoundRow(boolean shown) {
+        if (!shown && this.sound.holdsFocus()) {
+            this.shortcuts.releaseFocus();
+        }
+        this.soundCaption.setVisible(shown);
+        this.sound.component().setVisible(shown);
+        this.onHeightChange.run();
+    }
+
+    /**
+     * One row of the panel: a muted caption naming the section, then its controls.
+     *
+     * @return the caption
+     */
+    private JLabel section(int y, String caption, JComponent content) {
         JLabel title = DevParts.label(caption);
         title.setForeground(DevParts.MUTED);
         GridBagConstraints c = new GridBagConstraints();
@@ -262,5 +287,6 @@ public class PanelDev extends JPanel implements CellReadout {
         c.fill = GridBagConstraints.HORIZONTAL;
         c.insets = new Insets(y == 0 ? 0 : ROW_GAP, 0, 0, 0);
         add(content, c);
+        return title;
     }
 }

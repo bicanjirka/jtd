@@ -16,8 +16,10 @@ import java.awt.event.FocusEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -32,6 +34,7 @@ final class DevShortcuts {
 
     private final List<Shortcut> shortcuts = new ArrayList<>();
     private final List<HudButton> submitButtons = new ArrayList<>();
+    private final Map<String, Runnable> openers = new HashMap<>();
 
     private boolean chipsRevealed = false;
     private Optional<HudButton> enterTarget = Optional.empty();
@@ -55,8 +58,17 @@ final class DevShortcuts {
      */
     boolean run(KeyStroke stroke) {
         Optional<Shortcut> match = this.shortcuts.stream().filter(s -> s.stroke().equals(stroke)).findFirst();
-        match.ifPresent(s -> s.target().press().run());
+        match.ifPresent(s -> {
+            this.openers.getOrDefault(s.group(), () -> {
+            }).run();
+            s.target().press().run();
+        });
         return match.isPresent();
+    }
+
+    /** Runs {@code opener} before any key of {@code group} presses its control, for a row that may be folded away. */
+    void openFirst(String group, Runnable opener) {
+        this.openers.put(group, opener);
     }
 
     /**
