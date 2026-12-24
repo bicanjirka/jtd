@@ -195,6 +195,7 @@ public class GameEngine {
         this.gameWorld.phaseTurn().end();
         this.gameWorld.towerFreezes().clear();
         this.gameWorld.spells().clear();
+        this.tickTime = 0;
         this.startWave = false;
         this.requests.clear();
         this.round = RoundState.before(0);

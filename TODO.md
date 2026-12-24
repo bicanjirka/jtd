@@ -806,15 +806,6 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
   the same way while the EDT mutates the world directly. If recorded human sessions become a goal,
   this stops being indirection and starts being the feature - do it then, and not before.
 
-### A second level in one preview run sleeps through its waves
-
-In one `PreviewBoard` run, the towers of a level loaded after another stay asleep while a wave walks: an Aerie's birds
-circle through the fight. Loaded alone, the same scene wakes them. Seen in the Aerie's wrap-up films; the cause, the
-wave clock or the game time carried over from the first level, is not found.
-
-- **Where:** `PreviewBoard`'s `level` (`jtd-run`) and what `TowerCalm.wakeOf` reads (`WaveAnnouncer.tickOfWave`).
-- **Approach:** find with the debugger which clock carries over; check that a level loaded in the game starts it afresh.
-
 ### The sheet of all families lacks a boss's turn, entrance and shield break
 
 - **Where:** `.claude/skills/jtd-run/families.py` (`ROWS`), `PreviewBoard` (`record`).
