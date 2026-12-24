@@ -169,6 +169,22 @@ its face covered by the gun.
 - **Approach:** a short end as a fact the frame reads, together with the Menhir's ("Weak spots of the player spells'
   looks"). The others only if the owner finds them in play.
 
+### Burn and Soulfire hide the face of what they burn
+
+Both draw a crown of flame over the face, which grows with the body, so on a boss it hides the head; and in a Scorcher's
+stream the scorch darkens the whole body and rims all of it, so an enemy loses its colours. The stream itself lies under
+every body. The owner likes the way below (2026-12-24) and put it off.
+
+- **Where:** `EnemyRisingArt.crown`, placed by `MarkShape` and `EnemyRisingFrameBuilder`;
+  `EnemyStateFrameBuilder.aboveFire`, which lifts the badge over the crown; `PicturePainter.heat`.
+- **Approach:** two flames on the lower flanks, partly behind the body, rooted just above the belt's signs, on a boss
+  at its real feet; the scorch and its rim fading out toward the top. The flames' height still tells the fuel left and
+  the rim's colour the heat; Soulfire the same in blue, one flank each when both burn. Tried in a rough still draft
+  beside most other effects: nothing else takes the face, and the crown also hides a Poison bubble and part of a boon's
+  rim. Across the feet does not fit: Burn always adds its Scorch there, and flames and signs run into each other from
+  three signs on. To solve: smaller flames on the smallest bodies, and a fire that hugs a flier and the Last Lap. Not yet
+  seen beside it: Bleed, Doom's bite, burning ground. A moving draft goes to the owner first.
+
 ### Weak spots of the redrawn Obelisk
 
 - the stone of Tier 0 is still the faintest on the dark floors;
@@ -383,6 +399,16 @@ At 1x the part an affix lays on a body is not read on these, and the pip over th
 - **Where:** `td/ui/enemy/AffixLooks.java` and the seat each look gives it.
 - **Approach:** leave the pip to tell it there, or the overlay under "Feature ideas"; a larger part would hide the
   body's own.
+
+### A boss's skull often sits on its body
+
+The badge stands over the head of a common enemy, but on many bosses, burning or not, it lies on the body: on the
+Grandmaster's, the Immaculate's and the Untouchable's head, on the Blackout's chest, on the Last Lap's back.
+
+- **Where:** `Being.SIGNS_LIMIT`, which caps how high over its point a body's signs stand (`BodyExtent.signs`) so that a
+  long tail or antenna doesn't lift them; `EnemyFrameBuilder.liveBody` places the badge by it.
+- **Approach:** a boss's badge over the top of its head, judged on every boss, in one job with "Burn and Soulfire hide
+  the face of what they burn".
 
 ### The bosses' fight effects predate the flat style
 
