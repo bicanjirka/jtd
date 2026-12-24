@@ -178,7 +178,8 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
         for (MissileKind kind : nested) {
             held.add(ProjectileFrameBuilder.loadedMissileOf(kind.look()));
         }
-        int places = aerie.nestPlaces();
+        // A nest made smaller since the last tick, or while the game is paused, still holds what it held.
+        int places = Math.max(aerie.nestPlaces(), held.size());
         boolean tells = aerie.seesAnEnemy() || held.size() < places || !allReady(tower.abilities())
                 || aerie.freezesTowardRelease() > 0 || holdsPlayersCharge(tower.abilities());
         if (!tells) {

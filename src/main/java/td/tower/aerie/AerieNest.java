@@ -35,9 +35,12 @@ final class AerieNest {
         this.own.add(kind);
     }
 
-    /** Lets go every missile of a kind {@code owned} no longer holds. */
-    public void keepOnly(Predicate<MissileKind> owned) {
+    /** Lets go every missile of a kind {@code owned} no longer holds, then the last ones past {@code capacity}. */
+    public void keepOnly(Predicate<MissileKind> owned, int capacity) {
         this.own.removeIf(owned.negate());
+        while (this.own.size() > capacity) {
+            this.own.removeLast();
+        }
     }
 
     /** One tick closer to the next launch. */

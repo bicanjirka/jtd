@@ -38,9 +38,9 @@ final class AerieBrood {
         return Math.round(this.published.stats().value(TowerStat.NEST_CAPACITY));
     }
 
-    /** Lets go every missile of a kind {@code spec} no longer draws. */
+    /** Lets go every missile of a kind {@code spec} no longer draws, and those a nest made smaller has no place for. */
     void keepOnly(AerieSpec spec) {
-        this.brood.nest.keepOnly(spec.brood()::owns);
+        this.brood.nest.keepOnly(spec.brood()::owns, this.capacity());
     }
 
     /** Whether a Release is due; taking it starts the count toward the next at none. */

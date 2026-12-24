@@ -43,7 +43,7 @@ class AerieNestTest {
         nest.load(MissileKind.FROST);
         nest.load(MissileKind.SHADE);
 
-        nest.keepOnly(kind -> kind == MissileKind.FROST);
+        nest.keepOnly(kind -> kind == MissileKind.FROST, 2);
 
         assertThat(nest.missiles()).containsExactly(MissileKind.FROST);
     }
