@@ -1,10 +1,13 @@
 package td.tower.sniper;
 
 import td.enemy.EnemyMob;
+import td.path.Vec2;
+import td.tower.TowerSite;
 import td.tower.TowerTerm;
 import td.tower.ability.AbilityCharge;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
+import td.tower.spell.AimRefusal;
 import td.tower.spell.AimShape;
 import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
@@ -25,11 +28,14 @@ final class SniperSpellCaster implements SpellCaster {
     private final OwnedMechanics<SniperMechanic> mechanics;
     private final SniperSpells spells;
     private final SniperSights sights;
+    private final TowerSite site;
 
-    SniperSpellCaster(OwnedMechanics<SniperMechanic> mechanics, SniperSpells spells, SniperSights sights) {
+    SniperSpellCaster(OwnedMechanics<SniperMechanic> mechanics, SniperSpells spells, SniperSights sights,
+                      TowerSite site) {
         this.mechanics = mechanics;
         this.spells = spells;
         this.sights = sights;
+        this.site = site;
     }
 
     /** Whether it owns a Long Shot now. */
@@ -56,9 +62,11 @@ final class SniperSpellCaster implements SpellCaster {
 
     @Override
     public AimPreview preview(SpellAim aim) {
-        List<AimMark> marks = aim.enemy().<AimMark>map(AimMark.Unit::new).stream().toList();
-        return AimPreview.of(this.longShot().filter(this::ready).isPresent()
-                && aim.enemy().filter(this.sights::sees).isPresent(), marks);
+        Vec2 from = new Vec2(this.site.centerX(), this.site.centerY());
+        List<AimMark> marks = aim.enemy().map(enemy -> List.<AimMark>of(new AimMark.Unit(enemy),
+                new AimMark.Shot(from, enemy, this.reachCells() * this.site.cellPixels()))).orElse(List.of());
+        return AimPreview.atUnit(aim.enemy().isPresent() && this.longShot().filter(this::ready).isPresent(),
+                aim.enemy().filter(enemy -> !this.sights.sees(enemy)).map(_ -> AimRefusal.UNSEEN), marks);
     }
 
     @Override

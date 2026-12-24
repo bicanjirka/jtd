@@ -6,8 +6,8 @@ import td.path.Vec2;
 import java.util.Optional;
 
 /**
- * An aim the engine resolved from the player's input: the point aimed at, where a drawn line starts, and the enemy a
- * single-unit spell takes.
+ * An aim the engine resolved from the player's input: the point aimed at, where a drawn line was pressed, and the enemy
+ * a single-unit spell takes, or the one it refuses if none near may be taken.
  */
 public record SpellAim(Vec2 at, Optional<Vec2> from, Optional<EnemyMob> enemy) {
 

@@ -1161,7 +1161,7 @@ class BurstTowerTest {
         FakeEnemyMob hidden = FakeEnemyMob.ghostAt(far.getX() + S / 2.0, far.getY());
         this.enemies(far, hidden);
 
-        boolean cast = this.charged(tower).cast(SpellAim.at(new Vec2(far.getX() + S, far.getY())));
+        boolean cast = this.charged(tower).cast(SpellAim.at(new Vec2(far.getX() + 0.8 * StormCloudMechanic.SNAP_CELLS * S, far.getY())));
 
         assertThat(cast).isTrue();
         assertThat(tower.kind().scene().cloudsOverhead()).singleElement()

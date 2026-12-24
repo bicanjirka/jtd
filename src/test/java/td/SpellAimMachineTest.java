@@ -76,6 +76,16 @@ class SpellAimMachineTest {
     }
 
     @Test
+    void aKeyLetGoWithThePointerOffTheBoardCastsNothing() {
+        SpellAimMachine held = atCursor().keyDown(OTHER, ENEMY_READY, 0).next().left();
+
+        SpellAimMachine.Step step = held.keyUp(OTHER, ENEMY_READY, LATE);
+
+        assertThat(step.cast()).isEmpty();
+        assertThat(step.next().aiming()).isFalse();
+    }
+
+    @Test
     void aFreeLineHeldOnAKeyStartsWhereThePointerWasAsTheKeyWentDown() {
         SpellBar line = bar(ready(ONE, AimShape.LINE_FREE));
         SpellAimMachine held = atCursor().keyDown(ONE, line, 0).next().moved(ELSEWHERE);

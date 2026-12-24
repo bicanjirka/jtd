@@ -1,6 +1,7 @@
 package td.tower.mortar;
 
 import org.junit.jupiter.api.Test;
+import td.board.BoardGeometry;
 import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
 import td.fixtures.FakeEnemyMob;
@@ -117,33 +118,47 @@ class AirStrikeTest {
     }
 
     @Test
-    void aPlainStrikeDropsItsShellsAGapApartFromWhereTheLineStartsAlongIt() {
+    void aPlainStrikeDropsItsShellsAGapApartAlongTheLineWithTheirMiddleWhereItWasPressed() {
         ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE);
-        Vec2 from = cell(8, 12);
+        Vec2 pressed = cell(8, 12);
 
-        this.strike(tower, from, cell(8, 2));
+        this.strike(tower, pressed, cell(8, 2));
         this.play(tower, WATCH_TICKS);
 
         List<CannonballProjectile> dropped = this.dropped(tower);
         assertThat(dropped).hasSize(AirStrikeMechanic.SHELLS);
         for (int i = 0; i < dropped.size(); i++) {
             Vec2 at = landing(dropped.get(i));
-            assertThat(at.x()).isCloseTo(from.x(), within(1e-6));
-            assertThat(at.y()).isCloseTo(from.y() - i * AirStrikeMechanic.GAP_CELLS * SCALE, within(1e-6));
+            assertThat(at.x()).isCloseTo(pressed.x(), within(1e-6));
+            assertThat(at.y()).isCloseTo(pressed.y() + (1 - i) * AirStrikeMechanic.GAP_CELLS * SCALE, within(1e-6));
         }
     }
 
     @Test
-    void aLineTooShortForAHeadingTakesItsHeadingFromTheMortarTowardWhereItStarts() {
+    void aClickBringsThePlaneStraightInFromTheNearestEdge() {
         ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE);
-        Vec2 from = cell(12, 3);
+        Vec2 pressed = cell(14, 9);
 
-        this.strike(tower, from, from);
+        this.strike(tower, pressed, pressed);
         this.play(tower, WATCH_TICKS);
 
-        Vec2 second = landing(this.dropped(tower).get(1));
-        assertThat(second.x()).isCloseTo(from.x() + AirStrikeMechanic.GAP_CELLS * SCALE, within(1e-6));
-        assertThat(second.y()).isCloseTo(from.y(), within(1e-6));
+        double gap = AirStrikeMechanic.GAP_CELLS * SCALE;
+        assertThat(this.dropped(tower)).extracting(shell -> Math.round(landing(shell).x() - pressed.x()))
+                .containsExactly(Math.round(gap), 0L, -Math.round(gap));
+        assertThat(this.dropped(tower)).allSatisfy(shell ->
+                assertThat(landing(shell).y()).isCloseTo(pressed.y(), within(1e-6)));
+    }
+
+    @Test
+    void aStrikePressedByTheEdgeStillLandsEveryShellOnTheBoard() {
+        ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE);
+        BoardGeometry board = this.world.getBoard();
+
+        this.strike(tower, cell(10, 0), cell(10, 0));
+        this.play(tower, WATCH_TICKS);
+
+        assertThat(this.dropped(tower)).hasSize(AirStrikeMechanic.SHELLS)
+                .allSatisfy(shell -> assertThat(board.containsPoint(landing(shell).x(), landing(shell).y())).isTrue());
     }
 
     @Test
@@ -167,7 +182,8 @@ class AirStrikeTest {
 
         assertThat(this.dropped(tower)).singleElement().satisfies(nuke -> {
             assertThat(nuke.look()).isEqualTo(ShellLook.NUKE);
-            assertThat(landing(nuke)).isEqualTo(from);
+            assertThat(landing(nuke).x()).isCloseTo(from.x(), within(1e-6));
+            assertThat(landing(nuke).y()).isCloseTo(from.y(), within(1e-6));
         });
     }
 
@@ -175,9 +191,10 @@ class AirStrikeTest {
     void aStrikesFlareCallsTheMagazineOntoItselfOutOfTheMortarsRange() {
         ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE, FLARE, RICH_MIX, FIRE_FOR_EFFECT);
         Vec2 from = cell(17, 17);
+        Vec2 pressed = cell(17, 17 - AirStrikeMechanic.GAP_CELLS);
         assertThat(Math.hypot(from.x() - tower.getX(), from.y() - tower.getY())).isGreaterThan(tower.getRangeReal());
 
-        this.strike(tower, from, cell(17, 2));
+        this.strike(tower, pressed, cell(17, 2));
         this.play(tower, WATCH_TICKS);
 
         assertThat(this.launched.stream().filter(shell -> fromTheMortar(shell, tower)).map(AirStrikeTest::landing))
@@ -195,7 +212,7 @@ class AirStrikeTest {
         }
         this.world.enemies().setEnemies(under.toArray(EnemyMob[]::new));
 
-        this.strike(tower, from, cell(18, 3));
+        this.strike(tower, cell(12 + AirStrikeMechanic.GAP_CELLS, 3), cell(18, 3));
         this.play(tower, WATCH_TICKS);
 
         assertThat(under).allSatisfy(enemy -> assertThat(((FakeEnemyMob) enemy).hits()).isNotEmpty());

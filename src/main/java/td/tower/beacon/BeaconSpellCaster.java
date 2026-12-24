@@ -15,6 +15,7 @@ import td.tower.spell.SpellCaster;
 import td.tower.spell.SpellOffer;
 import td.util.ThreadConfined;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -50,8 +51,10 @@ final class BeaconSpellCaster implements SpellCaster {
 
     @Override
     public AimPreview preview(SpellAim aim) {
-        return AimPreview.of(this.lightfall.ready(),
-                List.of(new AimMark.Ring(aim.at(), this.published.stats().rangeReal(), AimMark.Role.REACH)));
+        List<AimMark> marks = new ArrayList<>();
+        marks.add(new AimMark.Ring(aim.at(), this.published.stats().rangeReal(), AimMark.Role.REACH));
+        this.lightfall.wouldLight(aim.at()).forEach(at -> marks.add(new AimMark.Lit(at)));
+        return AimPreview.of(this.lightfall.ready(), marks);
     }
 
     @Override

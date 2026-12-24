@@ -16,7 +16,7 @@ public final class StormCloudMechanic implements BurstMechanic {
 
     public static final int COST = 5;
     /** How near where it is cast an enemy must stand for the cloud to take it. */
-    public static final float SNAP_CELLS = 1.5f;
+    public static final float SNAP_CELLS = 1f;
 
     private final AbilityCharge charge = new AbilityCharge(Ability.of(TowerTerm.STORM_CLOUD, TowerTerm.SPARK, COST)
             .castByPlayer());

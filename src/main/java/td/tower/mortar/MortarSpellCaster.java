@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The Mortar's Air Strike as the player casts it: a line drawn freely, a shell landing every gap along it from where it
- * starts, one strike in the air at a time.
+ * The Mortar's Air Strike as the player casts it: a line drawn freely, the shells landing a gap apart along it with
+ * their middle where it was pressed, one strike in the air at a time.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MortarSpellCaster implements SpellCaster {
@@ -87,17 +87,21 @@ final class MortarSpellCaster implements SpellCaster {
     public AimPreview preview(SpellAim aim) {
         MortarSpec spec = this.rules.now();
         List<HeldShell> load = AirStrike.fixedLoad(spec).orElseGet(() -> plainLoad(spec));
-        Vec2 from = aim.from().orElse(aim.at());
-        List<Vec2> landings = this.strike.landings(from, this.strike.headingOf(from, aim.at()), load.size());
+        AirStrike.Run run = this.runOf(aim, load.size());
         boolean calls = spec.landing().calledShells() > 0;
         List<AimMark> marks = new ArrayList<>();
+        marks.add(new AimMark.Course(run.entry(), run.exit()));
         for (int i = 0; i < load.size(); i++) {
             FiredShell shell = FiredShell.struck(load.get(i), this.published.stats());
             AimMark.Role role = shell.kind() == ShellKind.NUKE ? AimMark.Role.NUKE
                     : calls && shell.kind().callsFire() ? AimMark.Role.CALLED : AimMark.Role.LANDING;
-            marks.add(new AimMark.Ring(landings.get(i), this.shells.blastOf(shell).edge(), role));
+            marks.add(new AimMark.Ring(run.landings().get(i), this.shells.blastOf(shell).edge(), role));
         }
         return AimPreview.of(this.ready(), marks);
+    }
+
+    private AirStrike.Run runOf(SpellAim aim, int shells) {
+        return this.strike.run(aim.from().orElse(aim.at()), aim.at(), shells);
     }
 
     private static List<HeldShell> plainLoad(MortarSpec spec) {
@@ -112,10 +116,9 @@ final class MortarSpellCaster implements SpellCaster {
             MortarSpec spec = this.rules.now();
             List<FiredShell> load = AirStrike.load(spec, this.random).stream()
                     .map(shell -> FiredShell.struck(shell, this.published.stats())).toList();
-            Vec2 from = aim.from().orElse(aim.at());
-            double heading = this.strike.headingOf(from, aim.at());
-            Vec2 entry = this.strike.fly(load, this.strike.landings(from, heading, load.size()), heading);
-            this.bars.payForPlayerCast(held, entry);
+            AirStrike.Run run = this.runOf(aim, load.size());
+            this.strike.fly(load, run);
+            this.bars.payForPlayerCast(held, run.entry());
         });
         return charge.isPresent();
     }
@@ -123,10 +126,21 @@ final class MortarSpellCaster implements SpellCaster {
     /** From the visible enemy in its reach furthest along, back along its lane, so the shells fall on those behind it. */
     @Override
     public Optional<SpellAim> ownAim() {
-        return this.aim.furthestInReach(this.rules.now()).map(enemy -> {
+        MortarSpec spec = this.rules.now();
+        return this.aim.furthestInReach(spec).map(enemy -> {
             Vec2 at = enemy.position();
             Vec2 ahead = enemy.positionAfter(Math.round(TickRate.TICKS_PER_SECOND));
-            return SpellAim.drawn(at, new Vec2(2 * at.x() - ahead.x(), 2 * at.y() - ahead.y()));
+            double length = Math.hypot(ahead.x() - at.x(), ahead.y() - at.y());
+            if (length == 0) {
+                return SpellAim.drawn(at, at);
+            }
+            // The first shell on the enemy, so the middle lies half the run behind it.
+            int shells = AirStrike.fixedLoad(spec).map(List::size).orElse(AirStrikeMechanic.SHELLS);
+            double half = this.strike.halfRun(shells) / length;
+            Vec2 middle = new Vec2(at.x() - (ahead.x() - at.x()) * half, at.y() - (ahead.y() - at.y()) * half);
+            double cell = this.strike.cellPixels() / length;
+            return SpellAim.drawn(middle, new Vec2(middle.x() - (ahead.x() - at.x()) * cell,
+                    middle.y() - (ahead.y() - at.y()) * cell));
         });
     }
 }

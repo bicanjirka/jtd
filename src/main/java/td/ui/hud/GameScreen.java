@@ -95,8 +95,7 @@ public final class GameScreen {
 
         this.boardPanel.setBackground(Hud.BACKGROUND);
         this.boardPanel.setForeground(Hud.FOREGROUND);
-        this.pointer = new BoardPanelPointer(this.boardPanel, board, boardClicked, pointerMoved,
-                this.dev::clearPointerCell);
+        this.pointer = new BoardPanelPointer(this.boardPanel, board, boardClicked, pointerMoved);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;

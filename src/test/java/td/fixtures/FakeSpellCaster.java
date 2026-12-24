@@ -3,6 +3,7 @@ package td.fixtures;
 import td.enemy.EnemyMob;
 import td.term.Term;
 import td.term.TermText;
+import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
 import td.tower.spell.AimShape;
 import td.tower.spell.SpellAim;
@@ -82,7 +83,8 @@ public final class FakeSpellCaster implements SpellCaster {
     @Override
     public AimPreview preview(SpellAim aim) {
         boolean takes = aim.enemy().filter(enemy -> !this.refused.equals(Optional.of(enemy))).isPresent();
-        return AimPreview.of(this.ready && (!this.shape.takesOneUnit() || takes), List.of());
+        return AimPreview.of(this.ready && (!this.shape.takesOneUnit() || takes),
+                aim.enemy().<AimMark>map(AimMark.Unit::new).stream().toList());
     }
 
     @Override

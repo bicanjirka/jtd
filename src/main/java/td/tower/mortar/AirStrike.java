@@ -18,8 +18,8 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
- * An Air Strike under way: a plane comes onto the board behind where the line starts, flies its heading and drops each
- * shell so that it lands on its point, then flies off. It runs from its Mortar's settle, so it goes on while the Mortar
+ * An Air Strike under way: a plane comes onto the board, flies its heading over the point pressed and drops each shell so
+ * that it lands on its point, then flies off. It runs from its Mortar's settle, so it goes on while the Mortar
  * is frozen; a wave's end calls it off.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -96,22 +96,54 @@ final class AirStrike {
         return Optional.of(List.copyOf(load));
     }
 
-    /** The heading of a line drawn from {@code from} to {@code to}: one too short takes the Mortar's toward {@code from}. */
-    double headingOf(Vec2 from, Vec2 to) {
-        double length = Math.hypot(to.x() - from.x(), to.y() - from.y());
-        return length < SHORTEST_LINE_CELLS * this.site.cellPixels()
-                ? Bearing.between(this.site.centerX(), this.site.centerY(), from.x(), from.y())
-                : Bearing.between(from.x(), from.y(), to.x(), to.y());
-    }
-
-    /** Where {@code count} shells land along {@code heading} from {@code from}, the gap apart, the first on it. */
-    List<Vec2> landings(Vec2 from, double heading, int count) {
+    /**
+     * The run of {@code count} shells over {@code middle}, along the line drawn from it to {@code to}: a line too short to
+     * head anywhere comes straight in from the nearest edge. The shells land the gap apart with their middle on
+     * {@code middle}, moved along the way as little as keeps them all on the board, where it is long enough.
+     */
+    Run run(Vec2 middle, Vec2 to, int count) {
+        BoardGeometry on = this.board.get();
+        double length = Math.hypot(to.x() - middle.x(), to.y() - middle.y());
+        double heading = length < SHORTEST_LINE_CELLS * this.site.cellPixels() ? inward(middle, on)
+                : Bearing.between(middle.x(), middle.y(), to.x(), to.y());
+        double cos = Math.cos(heading);
+        double sin = Math.sin(heading);
+        double back = Math.min(backTo(middle.x(), cos, on.maxX()), backTo(middle.y(), sin, on.maxY()));
+        double ahead = Math.min(backTo(middle.x(), -cos, on.maxX()), backTo(middle.y(), -sin, on.maxY()));
         double gap = AirStrikeMechanic.GAP_CELLS * this.site.cellPixels();
+        double half = this.halfRun(count);
+        double across = back + ahead;
+        double centre = across < 2 * half ? across / 2 : Math.clamp(back, half, across - half);
+        Vec2 entry = new Vec2(middle.x() - cos * back, middle.y() - sin * back);
         List<Vec2> landings = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            landings.add(new Vec2(from.x() + Math.cos(heading) * gap * i, from.y() + Math.sin(heading) * gap * i));
+            double along = centre - half + gap * i;
+            landings.add(new Vec2(entry.x() + cos * along, entry.y() + sin * along));
         }
-        return landings;
+        return new Run(entry, new Vec2(entry.x() + cos * across, entry.y() + sin * across), heading, landings);
+    }
+
+    /** The heading straight in from the edge of {@code on} nearest {@code at}. */
+    private static double inward(Vec2 at, BoardGeometry on) {
+        double right = on.maxX() - at.x();
+        double bottom = on.maxY() - at.y();
+        double least = Math.min(Math.min(at.x(), right), Math.min(at.y(), bottom));
+        if (least == at.y()) {
+            return Math.PI / 2;
+        }
+        if (least == bottom) {
+            return -Math.PI / 2;
+        }
+        return least == at.x() ? 0 : Math.PI;
+    }
+
+    /** How far off its middle the first of {@code count} shells lands, in pixels. */
+    double halfRun(int count) {
+        return AirStrikeMechanic.GAP_CELLS * this.site.cellPixels() * (count - 1) / 2;
+    }
+
+    float cellPixels() {
+        return this.site.cellPixels();
     }
 
     /** Whether a plane is in the air. */
@@ -120,25 +152,18 @@ final class AirStrike {
     }
 
     /**
-     * Sends a plane along {@code heading} to drop each of {@code shells} on its point of {@code landings}. Answers where
-     * it comes onto the board.
+     * Sends a plane along {@code run} to drop each of {@code shells} on its landing.
      */
-    Vec2 fly(List<FiredShell> shells, List<Vec2> landings, double heading) {
-        BoardGeometry on = this.board.get();
-        Vec2 first = landings.getFirst();
-        double cos = Math.cos(heading);
-        double sin = Math.sin(heading);
-        double back = Math.min(backTo(first.x(), cos, on.maxX()), backTo(first.y(), sin, on.maxY()));
-        Vec2 entry = new Vec2(first.x() - cos * back, first.y() - sin * back);
+    void fly(List<FiredShell> shells, Run run) {
+        Vec2 entry = run.entry();
         double fall = this.step() * FALL_TICKS;
         List<Drop> drops = new ArrayList<>();
         for (int i = 0; i < shells.size(); i++) {
-            Vec2 lands = landings.get(i);
+            Vec2 lands = run.landings().get(i);
             double along = Math.hypot(lands.x() - entry.x(), lands.y() - entry.y());
             drops.add(new Drop(shells.get(i), lands, Math.max(0d, along - fall)));
         }
-        this.plane = Optional.of(new Plane(entry, heading, drops));
-        return entry;
+        this.plane = Optional.of(new Plane(entry, run.heading(), drops));
     }
 
     /** How far back along a heading whose part on this axis is {@code part} the edge lies from {@code at}. */
@@ -193,6 +218,14 @@ final class AirStrike {
     /** A wave's end: the plane is called off. */
     void endFight() {
         this.plane = Optional.empty();
+    }
+
+    /** A plane's way across the board, edge to edge, and where each shell lands on it, the first to fall first. */
+    record Run(Vec2 entry, Vec2 exit, double heading, List<Vec2> landings) {
+
+        Run {
+            landings = List.copyOf(landings);
+        }
     }
 
     /** A shell still aboard: it, where it lands, and how far along its way the plane lets it go. */

@@ -6,8 +6,28 @@ import td.path.Vec2;
 /** One thing an aim shows on the board, in board pixels: what the spell would reach, touch or take. */
 public sealed interface AimMark {
 
-    /** A circle: what the spell reaches, where it snaps to, where a shell lands. */
+    /** Whether it is a unit the spell would take. */
+    default boolean isUnit() {
+        return switch (this) {
+            case Unit _, Ally _ -> true;
+            case Ring _, Around _, Course _, Lane _, Lit _, Shot _, Stone _, Stretch _ -> false;
+        };
+    }
+
+    /** A circle: what the spell reaches, how far it looks, where a shell lands. */
     record Ring(Vec2 at, float radius, Role role) implements AimMark {
+    }
+
+    /** A circle round {@code enemy}, which moves with it. */
+    record Around(EnemyMob enemy, float radius, Role role) implements AimMark {
+    }
+
+    /** The way a plane flies over what it drops, from where it comes onto the board to where it leaves. */
+    record Course(Vec2 from, Vec2 to) implements AimMark {
+    }
+
+    /** The way of a shot from {@code from} to {@code to}, hurting what it passes within {@code width} of its line. */
+    record Shot(Vec2 from, EnemyMob to, float width) implements AimMark {
     }
 
     /** A straight band from {@code from} to {@code to}, {@code width} across. */
@@ -22,8 +42,12 @@ public sealed interface AimMark {
     record Ally(Vec2 at, String name) implements AimMark {
     }
 
-    /** One board cell the spell would fall on. */
-    record Cell(int cellX, int cellY) implements AimMark {
+    /** A tower standing at {@code at} that the light would reach. */
+    record Lit(Vec2 at) implements AimMark {
+    }
+
+    /** Where a stone would stand, {@code radius} round. */
+    record Stone(Vec2 at, float radius) implements AimMark {
     }
 
     /** A stretch of one path, by distance along it in pixels, and what it stands for. */

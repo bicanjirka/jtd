@@ -64,8 +64,16 @@ final class AimFrameBuilder {
                 }
                 case AimMark.Lane lane -> lanes.add(new AimDraw.Band((float) lane.from().x(), (float) lane.from().y(),
                         (float) lane.to().x(), (float) lane.to().y(), lane.width()));
-                case AimMark.Cell cell -> cells.add(new AimDraw.Square(cell.cellX() * scale, cell.cellY() * scale,
-                        scale));
+                case AimMark.Around around -> {
+                    AimDraw.Circle on = unitRing(around.enemy(), interpolationAlpha);
+                    rings.add(new AimDraw.Ring(on.x(), on.y(), around.radius(), roleOf(around.role())));
+                }
+                case AimMark.Stone stone -> rings.add(new AimDraw.Ring((float) stone.at().x(), (float) stone.at().y(),
+                        stone.radius(), AimDraw.RingRole.REACH));
+                case AimMark.Lit lit -> units.add(new AimDraw.Circle((float) lit.at().x(), (float) lit.at().y(),
+                        ALLY_RING_SHARE * scale));
+                case AimMark.Course _, AimMark.Shot _ -> {
+                }
                 case AimMark.Unit unit -> {
                     AimDraw.Circle ring = unitRing(unit.enemy(), interpolationAlpha);
                     units.add(ring);

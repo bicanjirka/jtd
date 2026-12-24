@@ -18,6 +18,7 @@ import td.term.Term;
 import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.TowerFactory;
+import td.tower.spell.AimMark;
 import td.tower.spell.AimShape;
 import td.tower.spell.SpellAim;
 import td.world.GameWorld;
@@ -106,6 +107,37 @@ class PlayerSpellsTest {
         this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(caster.casts()).singleElement().extracting(SpellAim::enemy).isEqualTo(Optional.of(takeable));
+    }
+
+    @Test
+    void anAimNearAnEnemyTakesItAndOneFurtherOffTakesNobody() {
+        FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.ENEMY, 0);
+        this.built(caster, 2, 2);
+        EnemyMob enemy = this.enemy();
+        double reach = UnitSnap.REACH_CELLS * BoardFixtures.SCALE + enemy.getBodyScale();
+        Vec2 on = enemy.position();
+
+        AimSight near = this.spells.sight(at(new Vec2(on.x() + reach - 1, on.y())), CellHighlight.none());
+        AimSight far = this.spells.sight(at(new Vec2(on.x() + reach + 1, on.y())), CellHighlight.none());
+
+        assertThat(near.valid()).isTrue();
+        assertThat(far.valid()).isFalse();
+        assertThat(far.marks()).noneMatch(AimMark::isUnit);
+    }
+
+    @Test
+    void anAimNearOnlyAnEnemyTheSpellMayNotTakeShowsThatEnemyAndCastsNothing() {
+        EnemyMob untakeable = this.enemy();
+        FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.ENEMY, 0).refusing(untakeable);
+        this.built(caster, 2, 2);
+
+        AimSight sight = this.spells.sight(at(untakeable.position()), CellHighlight.none());
+        this.spells.request(at(untakeable.position()));
+        this.spells.castDue(TICK, true, CellHighlight.none());
+
+        assertThat(sight.valid()).isFalse();
+        assertThat(sight.marks()).containsExactly(new AimMark.Unit(untakeable));
+        assertThat(caster.casts()).isEmpty();
     }
 
     @Test

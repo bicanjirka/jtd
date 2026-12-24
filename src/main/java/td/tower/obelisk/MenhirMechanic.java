@@ -13,8 +13,7 @@ import td.util.TickRate;
 import java.util.Optional;
 
 /**
- * Menhir: the player drops a stone like the Obelisk's own onto a path cell; no enemy walks into it, and the crowd behind
- * it gains Toll until it wears out or its time is over, when everyone near it takes a burst of Toll. Charged by the
+ * Menhir: the player drops a stone like the Obelisk's own onto a path; no enemy walks into it, and the crowd behind it gains Toll until it wears out or its time is over, when everyone near it takes a burst of Toll. Charged by the
  * Toll the enemies in the Obelisk's field gain.
  */
 public final class MenhirMechanic implements ObeliskMechanic {
@@ -62,7 +61,7 @@ public final class MenhirMechanic implements ObeliskMechanic {
     @Override
     public TermText describe() {
         return TermText.of("costs " + COST + " ").plus(TowerTerm.TITHE)
-                .plus(": a stone dropped on a path cell for " + TermNumbers.seconds(SECONDS)
+                .plus(": a stone dropped on a path for " + TermNumbers.seconds(SECONDS)
                         + ", down in " + TermNumbers.seconds(FALL_SECONDS) + "; no enemy walks into it, and the crowd behind it gains ").plus(EffectKind.TOLL)
                 .plus(" as in the field; as it ends everyone within " + TermNumbers.cells(SPREAD_CELLS) + " gains "
                         + BURST_STACKS + " more; a Boss soon breaks it");

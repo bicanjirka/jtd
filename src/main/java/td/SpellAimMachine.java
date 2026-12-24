@@ -16,7 +16,7 @@ import java.util.function.Function;
  * a click on the board, as a click on the spell's tile does. Every event that needs the time carries it; the machine
  * keeps no clock and touches no window.
  *
- * @param cursor where the pointer last was on the board, in board pixels
+ * @param cursor where the pointer is on the board, in board pixels; empty while it is off it
  */
 record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
 
@@ -183,6 +183,11 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
     /** The pointer moved to {@code at} on the board. */
     SpellAimMachine moved(Vec2 at) {
         return new SpellAimMachine(this.aim, Optional.of(at));
+    }
+
+    /** The pointer left the board: the spell stays in hand and aims at nothing. */
+    SpellAimMachine left() {
+        return new SpellAimMachine(this.aim, Optional.empty());
     }
 
     /** The board is pressed at {@code at}: a spell waiting for a click takes the press as where it aims. */

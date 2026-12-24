@@ -32,7 +32,7 @@ final class CastResolver {
             .thenComparingInt(ranked -> ranked.ready().offer().readySince()).thenComparingInt(Ranked::built);
 
     private final TowerRoster towers;
-    private final EnemyRegistry enemies;
+    private final UnitSnap snap;
     private final EnemySelection enemySelection;
     private final Supplier<BoardGeometry> board;
     private final Function<LevelSpell, SpellCaster> levelSpells;
@@ -40,7 +40,7 @@ final class CastResolver {
     CastResolver(TowerRoster towers, EnemyRegistry enemies, EnemySelection enemySelection,
                  Supplier<BoardGeometry> board, Function<LevelSpell, SpellCaster> levelSpells) {
         this.towers = towers;
-        this.enemies = enemies;
+        this.snap = new UnitSnap(enemies, towers, board);
         this.enemySelection = enemySelection;
         this.board = board;
         this.levelSpells = levelSpells;
@@ -54,7 +54,7 @@ final class CastResolver {
         }
         Ready caster = ready.get(Math.floorMod(cast.skip(), ready.size()));
         return this.aimOf(cast.aim(), caster, selection)
-                .map(aim -> new Resolved(caster.tower(), caster.caster(), aim));
+                .map(aim -> new Resolved(caster.tower(), caster.caster(), caster.offer(), aim));
     }
 
     /** The casters of {@code source} with a charge ready, in the order they cast: the level's, or its towers'. */
@@ -130,20 +130,14 @@ final class CastResolver {
         };
     }
 
-    /**
-     * An aim at {@code at}: a spell that takes one unit takes the enemy a click there would pick among those it may be
-     * cast on, if one, so an enemy it may not take nearer the point hides none behind it.
-     */
+    /** An aim at {@code at}: a spell that takes one unit takes the one near it. */
     private SpellAim pointed(Vec2 at, Ready caster) {
-        if (!caster.offer().shape().takesOneUnit()) {
-            return SpellAim.at(at);
-        }
-        return EnemySelection.nearest(this.enemies.getEnemies(), (int) Math.round(at.x()), (int) Math.round(at.y()),
-                enemy -> caster.caster().preview(SpellAim.on(enemy)).valid()).map(SpellAim::on).orElse(SpellAim.at(at));
+        AimShape shape = caster.offer().shape();
+        return shape.takesOneUnit() ? this.snap.at(at, shape, caster.caster()) : SpellAim.at(at);
     }
 
-    /** A cast resolved: the tower that casts it, none for the level's, its spell, and the aim. */
-    record Resolved(Optional<Tower> tower, SpellCaster caster, SpellAim aim) {
+    /** A cast resolved: the tower that casts it, none for the level's, its spell, what that offered, and the aim. */
+    record Resolved(Optional<Tower> tower, SpellCaster caster, SpellOffer offer, SpellAim aim) {
     }
 
     /**

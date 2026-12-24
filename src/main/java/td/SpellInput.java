@@ -86,6 +86,11 @@ final class SpellInput {
         this.settle(this.machine.moved(new Vec2(boardX, boardY)));
     }
 
+    /** The pointer left the board. */
+    void left() {
+        this.settle(this.machine.left());
+    }
+
     /** The board was pressed; whether the press is the spell's, which then is no click of the board's own. */
     boolean pressed(int boardX, int boardY) {
         boolean taken = this.machine.aiming();

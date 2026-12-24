@@ -117,6 +117,12 @@ final class BoardPointer {
         }
     }
 
+    /** The pointer left the board. */
+    void leave() {
+        this.spells.left();
+        this.readout.clearPointerCell();
+    }
+
     /**
      * Whether the last click asked for an enemy since the last deselection: until then a published frame's enemy is
      * not shown, so a frame built before a clear can't bring stale text back.

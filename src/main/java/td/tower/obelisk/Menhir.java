@@ -24,6 +24,7 @@ import td.util.ThreadConfined;
 import td.util.TickRate;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -39,6 +40,10 @@ import java.util.stream.Stream;
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class Menhir {
+
+    /** How far off a lane a press still finds it, and how finely a free spot along it is looked for, in cells. */
+    private static final double SNAP_CELLS = 2;
+    private static final double SEARCH_CELLS = 1 / 16.0;
 
     private final OwnedMechanics<ObeliskMechanic> mechanics;
     private final AbilityBars bars;
@@ -120,33 +125,43 @@ public final class Menhir {
     }
 
     /**
-     * Where a stone pressed at {@code at} would stand: on the lane through that cell nearest its centre, so a stone on a
-     * crossing holds both lanes. None off every lane, on a cell a stone holds, or within the crowd's spread of the
-     * start of a lane through it, where its crowd would have no ground to wait on.
+     * Where a stone pressed at {@code at} would stand: the free spot on a lane nearest it, if one is within reach. No
+     * spot is free that touches another stone, or where a lane it would block starts so near that its crowd would have
+     * no ground to wait on.
      */
     Optional<Vec2> placeFor(Vec2 at) {
-        int cellX = (int) Math.floor(at.x() / this.cell());
-        int cellY = (int) Math.floor(at.y() / this.cell());
-        double middleX = (cellX + 0.5) * this.cell();
-        double middleY = (cellY + 0.5) * this.cell();
-        Optional<Vec2> place = Optional.empty();
-        double nearest = this.cell() / 2;
-        double radius = LaneBlock.RADIUS_CELLS * this.cell();
-        for (ArcLengthPath lane : this.lanes()) {
-            ArcLengthPath.Nearest near = lane.nearest(middleX, middleY);
-            if (near.distance() > this.cell() / 2) {
-                continue;
-            }
-            if (near.along() - radius < this.spread()) {
-                return Optional.empty();
-            }
-            if (near.distance() <= nearest) {
-                nearest = near.distance();
-                place = Optional.of(lane.poseAt(near.along()).position());
+        return this.lanes().stream().flatMap(lane -> this.freeOn(lane, at).stream())
+                .min(Comparator.comparingDouble(free -> distance(free, at)));
+    }
+
+    /** The free spot on {@code lane} nearest {@code at}, looked for both ways from the point nearest it. */
+    private Optional<Vec2> freeOn(ArcLengthPath lane, Vec2 at) {
+        double reach = SNAP_CELLS * this.cell();
+        ArcLengthPath.Nearest near = lane.nearest(at.x(), at.y());
+        double step = SEARCH_CELLS * this.cell();
+        for (double off = 0; near.distance() <= reach && off <= 2 * reach; off += step) {
+            Optional<Vec2> free = Stream.of(near.along() - off, near.along() + off)
+                    .filter(along -> along >= 0 && along <= lane.totalLength())
+                    .map(along -> lane.poseAt(along).position())
+                    .filter(spot -> distance(spot, at) <= reach && this.isFree(spot))
+                    .min(Comparator.comparingDouble(spot -> distance(spot, at)));
+            if (free.isPresent()) {
+                return free;
             }
         }
-        boolean held = this.blocks.holdsSquare(cellX * this.cell(), cellY * this.cell(), this.cell());
-        return held ? Optional.empty() : place;
+        return Optional.empty();
+    }
+
+    /** Whether a stone may stand at {@code spot}: clear of every other, its crowd's ground on every lane it blocks. */
+    private boolean isFree(Vec2 spot) {
+        double radius = LaneBlock.RADIUS_CELLS * this.cell();
+        return !this.blocks.holdsWithin(spot, 2 * radius) && this.lanes().stream()
+                .flatMap(lane -> lane.spansWithin(spot.x(), spot.y(), radius).stream())
+                .allMatch(span -> span.from() >= this.spread());
+    }
+
+    private static double distance(Vec2 one, Vec2 other) {
+        return Math.hypot(one.x() - other.x(), one.y() - other.y());
     }
 
     /**

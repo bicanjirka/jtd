@@ -14,6 +14,7 @@ import td.tower.TowerStatus;
 import td.tower.TowerTerm;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
+import td.tower.spell.AimRefusal;
 import td.tower.spell.AimShape;
 import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
@@ -76,10 +77,11 @@ public final class MoraleSpell implements SpellCaster {
         boolean ready = this.ready();
         Optional<EnemyMob> enemy = aim.enemy();
         if (enemy.isPresent()) {
-            return AimPreview.of(ready && enemy.get().validTarget(), List.of(new AimMark.Unit(enemy.get())));
+            return AimPreview.atUnit(ready, enemy.get().validTarget() ? Optional.empty() : Optional.of(AimRefusal.UNSEEN),
+                    List.of(new AimMark.Unit(enemy.get())));
         }
-        return this.towerAt(aim.at()).map(tower -> AimPreview.of(ready && tower.attacks(),
-                        List.<AimMark>of(new AimMark.Ally(new Vec2(tower.getX(), tower.getY()), tower.displayName()))))
+        return this.towerAt(aim.at()).map(tower -> AimPreview.atUnit(ready,
+                        tower.attacks() ? Optional.empty() : Optional.of(AimRefusal.IDLE), List.<AimMark>of(new AimMark.Ally(new Vec2(tower.getX(), tower.getY()), tower.displayName()))))
                 .orElse(AimPreview.invalid(List.of()));
     }
 

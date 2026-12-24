@@ -56,7 +56,7 @@ public enum TowerTerm implements Term {
             + "join behind; a kind's share is its part of the shots over a long run"),
     BARRAGE("Barrage", Side.BUFF, "the front shells loaded together and fired one after another at one target"),
     CARPET_BOMBING("Carpet Bombing", Side.BUFF, "the front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target"),
-    AIR_STRIKE("Air Strike", Side.BUFF, "the Mortar's spell: a plane flies the line the player draws and drops shells along it, drawn as "
+    AIR_STRIKE("Air Strike", Side.BUFF, "the Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops shells round it, drawn as "
             + "the {} draws them", MAGAZINE),
     RANGING("Ranging", Side.BUFF, "the Mortar's currency: every " + AirStrikeMechanic.SHELLS_PER_UNIT + " of its "
             + "shells that hurt an enemy earn one; a strike's shells and the shells its {} calls earn none", FLARE),
@@ -125,7 +125,7 @@ public enum TowerTerm implements Term {
     KNELL("Knell", Side.BUFF, "every few seconds the stone rings, and its rune strikes every enemy in the field"),
     YESTERDAY("Yesterday", Side.BUFF, "every few turns the {} runs backward: each enemy its shadow passes, but a Boss, is "
             + "put back along its lane, farther the more {} it carries", SUNDIAL, EffectKind.TOLL),
-    MENHIR("Menhir", Side.BUFF, "an Obelisk's spell: a stone dropped on a path cell that no enemy walks into while it stands; the "
+    MENHIR("Menhir", Side.BUFF, "an Obelisk's spell: a stone dropped on a path that no enemy walks into while it stands; the "
             + "crowd behind it gains {}, and a Boss soon breaks it", EffectKind.TOLL),
     TITHE("Tithe", Side.BUFF, "the Obelisk's currency: every " + MenhirMechanic.TOLLS_PER_UNIT
             + " {} the enemies in its field gain earn one; what a {} gives earns none", EffectKind.TOLL, MENHIR),

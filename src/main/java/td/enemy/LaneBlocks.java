@@ -1,6 +1,7 @@
 package td.enemy;
 
 import td.path.ArcLengthPath;
+import td.path.Vec2;
 import td.util.ThreadConfined;
 import td.zone.ZoneKind;
 
@@ -93,13 +94,10 @@ public final class LaneBlocks {
         return allowed;
     }
 
-    /** Whether a stone standing or falling now has its centre in the square {@code size} wide from {@code left}, {@code top}. */
-    public boolean holdsSquare(double left, double top, double size) {
-        return Stream.concat(this.blocks.stream(), this.coming.stream()).filter(LaneBlock::stands).anyMatch(block -> {
-            double x = block.centre().x() - left;
-            double y = block.centre().y() - top;
-            return x >= 0 && x < size && y >= 0 && y < size;
-        });
+    /** Whether a stone standing or falling now has its centre nearer {@code at} than {@code distance}. */
+    public boolean holdsWithin(Vec2 at, double distance) {
+        return Stream.concat(this.blocks.stream(), this.coming.stream()).filter(LaneBlock::stands).anyMatch(block ->
+                Math.hypot(block.centre().x() - at.x(), block.centre().y() - at.y()) < distance);
     }
 
     /**

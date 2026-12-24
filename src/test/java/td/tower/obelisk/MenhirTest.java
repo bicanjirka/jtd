@@ -6,6 +6,7 @@ import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
+import td.enemy.LaneBlock;
 import td.enemy.Rank;
 import td.enemy.SpawnParameters;
 import td.fixtures.BoardFixtures;
@@ -20,6 +21,7 @@ import td.stat.TowerFreeze;
 import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.ability.AbilityCharge;
+import td.tower.spell.AimMark;
 import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
 import td.util.TickRate;
@@ -86,6 +88,12 @@ class MenhirTest {
         return caster(tower).cast(SpellAim.at(cell(cellX, LANE_ROW)));
     }
 
+    /** Where a stone pressed at {@code at} would stand, if anywhere. */
+    private static Optional<Vec2> stoneFor(ComposedTower<ObeliskTower> tower, Vec2 at) {
+        return caster(tower).preview(SpellAim.at(at)).marks().stream().filter(AimMark.Stone.class::isInstance)
+                .map(mark -> ((AimMark.Stone) mark).at()).findFirst();
+    }
+
     private static float bar(ComposedTower<ObeliskTower> tower) {
         return tower.abilities().getFirst().bar().fill().inUnits();
     }
@@ -123,27 +131,41 @@ class MenhirTest {
     }
 
     @Test
-    void aStoneIsRefusedOffTheLaneOnACellAStoneHoldsAndWithinItsSpreadOfTheLanesStartButNotFurtherDown() {
+    void aStoneStandsOnTheLanesPointNearestThePressAndAPressOutOfReachIsRefusedAndSpendsNothing() {
         ComposedTower<ObeliskTower> tower = this.farObelisk();
         tower.fillAbilityBars();
+        float full = bar(tower);
 
-        boolean atTheStart = caster(tower).cast(SpellAim.at(cell(1, LANE_ROW)));
+        Optional<Vec2> beside = stoneFor(tower, new Vec2(STONE_CELL * SCALE + 3, (LANE_ROW + 1.5) * SCALE));
         boolean offTheLane = caster(tower).cast(SpellAim.at(cell(STONE_CELL, LANE_ROW + 4)));
-        boolean first = drop(tower, STONE_CELL);
-        float barAfterTheFirst = bar(tower);
-        boolean onTheFirst = drop(tower, STONE_CELL);
-        boolean further = drop(tower, STONE_CELL + 6);
+        float barAfterTheRefusal = bar(tower);
+        boolean onTheLane = drop(tower, STONE_CELL);
 
-        assertThat(atTheStart).isFalse();
+        assertThat(beside).contains(new Vec2(STONE_CELL * SCALE + 3, (LANE_ROW + 0.5) * SCALE));
         assertThat(offTheLane).isFalse();
-        assertThat(first).isTrue();
-        assertThat(barAfterTheFirst).isZero();
-        assertThat(onTheFirst).isFalse();
-        assertThat(further).isTrue();
+        assertThat(barAfterTheRefusal).isEqualTo(full);
+        assertThat(onTheLane).isTrue();
+        assertThat(bar(tower)).isZero();
     }
 
     @Test
-    void aStoneOnACrossingHoldsBothLanesAndACellNearOneLanesStartIsRefused() {
+    void aStonePressedTooNearTheLanesStartOrAnotherStoneMovesAlongTheLaneToTheNearestGroundItMayTake() {
+        ComposedTower<ObeliskTower> tower = this.farObelisk();
+        tower.fillAbilityBars();
+        double searchStep = SCALE / 16.0;
+        double radius = LaneBlock.RADIUS_CELLS * SCALE;
+
+        Vec2 atTheStart = stoneFor(tower, cell(1, LANE_ROW)).orElseThrow();
+        drop(tower, STONE_CELL);
+        tower.fillAbilityBars();
+        Vec2 pastTheFirst = stoneFor(tower, new Vec2(cell(STONE_CELL, LANE_ROW).x() + 5, cell(0, LANE_ROW).y())).orElseThrow();
+
+        assertThat(atTheStart.x()).isBetween(SPREAD + radius, SPREAD + radius + searchStep);
+        assertThat(pastTheFirst.x() - cell(STONE_CELL, LANE_ROW).x()).isBetween(2 * radius, 2 * radius + searchStep);
+    }
+
+    @Test
+    void aStoneOnACrossingHoldsBothLanesAndOneNearEitherLanesStartKeepsItsCrowdsGround() {
         double across = (20 + 0.5) * SCALE;
         this.world.installLevel(LevelFixtures.lanes(SCALE,
                 new Path(List.of(new Vec2(0, (LANE_ROW + 0.5) * SCALE), new Vec2(40 * SCALE, (LANE_ROW + 0.5) * SCALE))),
@@ -153,11 +175,11 @@ class MenhirTest {
         DefinedEnemyMob down = this.walkerOn(1);
         tower.fillAbilityBars();
 
-        boolean nearTheStart = caster(tower).cast(SpellAim.at(cell(20, 1)));
+        Vec2 nearTheStart = stoneFor(tower, cell(20, 1)).orElseThrow();
         boolean onTheCrossing = drop(tower, 20);
         this.play(tower, (int) Math.ceil(20 * SCALE / SPEED) + SECOND);
 
-        assertThat(nearTheStart).isFalse();
+        assertThat(nearTheStart.y()).isGreaterThanOrEqualTo(SPREAD + LaneBlock.RADIUS_CELLS * SCALE);
         assertThat(onTheCrossing).isTrue();
         assertThat(along.position().x()).isBetween(20.0 * SCALE - SPREAD, 20.0 * SCALE);
         assertThat(down.position().y()).isBetween(LANE_ROW * SCALE - SPREAD, (double) LANE_ROW * SCALE);
@@ -179,7 +201,7 @@ class MenhirTest {
     }
 
     @Test
-    void untilItLandsItStopsNobodyAndItsCellIsRefusedToAnotherObelisksStone() {
+    void untilItLandsItStopsNobodyAndAnotherObelisksStoneStandsClearOfIt() {
         ComposedTower<ObeliskTower> tower = this.farObelisk();
         ComposedTower<ObeliskTower> other = this.obelisk(30, 15, spec -> spec);
         DefinedEnemyMob passing = this.walker(Rank.GRUNT);
@@ -187,10 +209,11 @@ class MenhirTest {
         double before = along(passing);
         drop(tower, STONE_CELL);
 
-        boolean onTheSameCell = drop(other, STONE_CELL);
+        other.fillAbilityBars();
+        Vec2 beside = stoneFor(other, cell(STONE_CELL, LANE_ROW)).orElseThrow();
         this.play(tower, MenhirMechanic.FALL_TICKS - 1);
 
-        assertThat(onTheSameCell).isFalse();
+        assertThat(Math.abs(beside.x() - cell(STONE_CELL, LANE_ROW).x())).isGreaterThanOrEqualTo(2 * LaneBlock.RADIUS_CELLS * SCALE);
         assertThat(along(passing)).isGreaterThan(before);
         assertThat(passing.hasEffect(EffectKind.DAZED)).isFalse();
     }

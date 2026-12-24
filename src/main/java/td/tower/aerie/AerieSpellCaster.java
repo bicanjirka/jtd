@@ -167,8 +167,8 @@ final class AerieSpellCaster {
             Optional<EnemyMob> prey = this.aim.enemy();
             List<AimMark> marks = new ArrayList<>(AerieSpellCaster.this.nearExits(nearCells));
             prey.ifPresent(enemy -> marks.add(new AimMark.Unit(enemy)));
-            return AimPreview.of(this.ready && prey.filter(enemy -> AerieSpellCaster.this.spells.eaglesMayTake(enemy,
-                    nearCells)).isPresent(), marks);
+            return AimPreview.atUnit(this.ready && prey.isPresent(),
+                    prey.flatMap(enemy -> AerieSpellCaster.this.spells.refusalOf(enemy, nearCells)), marks);
         }
 
         @Override

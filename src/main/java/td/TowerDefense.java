@@ -179,6 +179,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.toolbar().spells().onSpell(this.pointer.spells()::button);
         this.screen.pointer().onButtons((at, primary) -> this.pointer.press(at.x, at.y, primary),
                 at -> this.pointer.drag(at.x, at.y), (at, primary) -> this.pointer.release(at.x, at.y, primary));
+        this.screen.pointer().onLeft(this.pointer::leave);
         this.screen.onWindowLeft(() -> {
             this.pointer.spells().focusLost();
             this.sound.windowLeft();

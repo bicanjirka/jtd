@@ -1,6 +1,5 @@
 package td.tower.scorcher;
 
-import td.enemy.EnemyMob;
 import td.path.Vec2;
 import td.tower.AbilityBars;
 import td.tower.TowerSite;
@@ -9,6 +8,7 @@ import td.tower.TowerTerm;
 import td.tower.ability.AbilityCharge;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
+import td.tower.spell.AimRefusal;
 import td.tower.spell.AimShape;
 import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
@@ -117,7 +117,8 @@ final class ScorcherSpellCaster {
             boolean ready = this.ready();
             TowerSite site = ScorcherSpellCaster.this.site;
             return switch (this.breakout) {
-                case DAEMON -> AimPreview.of(ready && aim.enemy().filter(EnemyMob::canBeTargeted).isPresent(),
+                case DAEMON -> AimPreview.atUnit(ready && aim.enemy().isPresent(),
+                        aim.enemy().filter(enemy -> !enemy.canBeTargeted()).map(_ -> AimRefusal.UNSEEN),
                         aim.enemy().<AimMark>map(AimMark.Unit::new).stream().toList());
                 case DRAGON -> AimPreview.of(ready,
                         List.of(DragonFlight.lane(site, ScorcherSpellCaster.this.captives.board(), aim.at())));

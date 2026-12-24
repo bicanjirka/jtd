@@ -1,16 +1,18 @@
 package td.ui.board;
 
 import org.junit.jupiter.api.Test;
+import td.fixtures.FakeTerm;
 import td.path.Lane;
 import td.path.Path;
 import td.path.Vec2;
 import td.spell.AimSight;
+import td.term.TermText;
 import td.tower.spell.AimMark;
+import td.tower.spell.AimPreview;
 import td.ui.render.AimSignDraw;
 import td.ui.render.PlacedDraw;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,7 +22,8 @@ class AimFrameBuilderTest {
     private static final Path LANE = new Path(List.of(new Vec2(0, 16), new Vec2(320, 16)));
 
     private static List<PlacedDraw> build(boolean valid, AimMark... marks) {
-        return AimFrameBuilder.build(new AimSight(valid, Optional.empty(), List.of(marks)), List.of(Lane.of(LANE)), SCALE,
+        return AimFrameBuilder.build(AimSight.of(new FakeTerm("spell.fake", "Fake", TermText.of("does nothing")),
+                AimPreview.of(valid, List.of(marks))), List.of(Lane.of(LANE)), SCALE,
                 1, 0f);
     }
 

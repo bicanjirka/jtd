@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.path.Vec2;
 import td.util.ThreadConfined;
 
 import java.util.Optional;
@@ -57,28 +58,54 @@ public final class EnemySelection {
     }
 
     /** The enemy in {@code roster} a click at {@code x}, {@code y} picks: the nearest whose body it is close to. */
-    public static Optional<EnemyMob> nearest(EnemyMob[] roster, int x, int y) {
-        return nearest(roster, x, y, _ -> true);
-    }
-
-    /** The same, among the enemies {@code among} accepts. */
-    public static Optional<EnemyMob> nearest(EnemyMob[] roster, int x, int y, Predicate<EnemyMob> among) {
+    private static Optional<EnemyMob> nearest(EnemyMob[] roster, int x, int y) {
         Optional<EnemyMob> nearest = Optional.empty();
         double nearestDistance2 = Double.MAX_VALUE;
         for (EnemyMob mob : roster) {
-            if (mob.isDead() || mob.isInactive() || mob.accept(EnemyMobVisitor.AS_DEFINED).life().errand().isAway()) {
+            if (!stands(mob)) {
                 continue;
             }
             double dx = mob.getX() - x;
             double dy = mob.getY() - y;
             double distance2 = dx * dx + dy * dy;
             float reach = Math.max(CLICK_RADIUS_FACTOR * mob.getBodyScale(), MIN_CLICK_RADIUS);
-            if (distance2 <= reach * reach && distance2 < nearestDistance2 && among.test(mob)) {
+            if (distance2 <= reach * reach && distance2 < nearestDistance2) {
                 nearest = Optional.of(mob);
                 nearestDistance2 = distance2;
             }
         }
         return nearest;
+    }
+
+    /**
+     * The enemy in {@code roster} among those {@code among} accepts whose body's edge is nearest {@code at}, within
+     * {@code reach} of it; of those {@code at} is inside, the one whose middle is nearest.
+     */
+    public static Optional<EnemyMob> nearestWithin(EnemyMob[] roster, Vec2 at, double reach, Predicate<EnemyMob> among) {
+        Optional<EnemyMob> nearest = Optional.empty();
+        double leastEdge = reach;
+        double leastMiddle = Double.MAX_VALUE;
+        for (EnemyMob mob : roster) {
+            double edge = edgeDistance(mob, at);
+            double middle = Math.hypot(mob.getX() - at.x(), mob.getY() - at.y());
+            boolean nearer = edge < leastEdge || edge == leastEdge && middle < leastMiddle;
+            if (nearer && stands(mob) && among.test(mob)) {
+                nearest = Optional.of(mob);
+                leastEdge = edge;
+                leastMiddle = middle;
+            }
+        }
+        return nearest;
+    }
+
+    /** How far {@code at} is from the edge of {@code mob}'s body; 0 inside it. */
+    public static double edgeDistance(EnemyMob mob, Vec2 at) {
+        return Math.max(0, Math.hypot(mob.getX() - at.x(), mob.getY() - at.y()) - mob.getBodyScale());
+    }
+
+    /** Whether {@code mob} is alive and on the board. */
+    private static boolean stands(EnemyMob mob) {
+        return !mob.isDead() && !mob.isInactive() && !mob.accept(EnemyMobVisitor.AS_DEFINED).life().errand().isAway();
     }
 
     private static boolean contains(EnemyMob[] roster, EnemyMob mob) {

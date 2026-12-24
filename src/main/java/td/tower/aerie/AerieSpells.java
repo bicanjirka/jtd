@@ -19,6 +19,7 @@ import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerStats;
 import td.tower.TurnClock;
+import td.tower.spell.AimRefusal;
 import td.util.ThreadConfined;
 
 import java.util.ArrayList;
@@ -116,8 +117,22 @@ final class AerieSpells implements SpellMarks {
      * of its exit along its lane, of a rank others may sway, and none another tower's eagles carry already.
      */
     boolean eaglesMayTake(EnemyMob enemy, float nearCells) {
-        return enemy.canBeTargeted() && enemy.getRank().swayedByOthers() && !enemy.isCarried()
-                && enemy.distanceToExit() <= nearCells * this.site.cellPixels();
+        return this.refusalOf(enemy, nearCells).isEmpty();
+    }
+
+    /** Why eagles may not take {@code enemy} within {@code nearCells} of its exit, if they may not. */
+    Optional<AimRefusal> refusalOf(EnemyMob enemy, float nearCells) {
+        if (!enemy.canBeTargeted()) {
+            return Optional.of(AimRefusal.UNSEEN);
+        }
+        if (!enemy.getRank().swayedByOthers()) {
+            return Optional.of(AimRefusal.UNMOVED);
+        }
+        if (enemy.isCarried()) {
+            return Optional.of(AimRefusal.CARRIED);
+        }
+        return enemy.distanceToExit() <= nearCells * this.site.cellPixels() ? Optional.empty()
+                : Optional.of(AimRefusal.FAR_FROM_EXIT);
     }
 
     /** The enemy the tower's own eye would send eagles for: the nearest its exit of those at their lane's end. */

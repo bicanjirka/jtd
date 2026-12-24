@@ -22,19 +22,20 @@ public final class BoardPanelPointer {
     };
     private BiConsumer<Point, Boolean> released = (_, _) -> {
     };
+    private Runnable left = () -> {
+    };
 
     /**
      * Listens on {@code panel}, which holds {@code board}.
      *
      * @param clicked a click on the board
      * @param moved   the pointer moved over the board
-     * @param left    the pointer left the board
      */
-    BoardPanelPointer(JPanel panel, GameBoard board, Consumer<Point> clicked, Consumer<Point> moved, Runnable left) {
+    BoardPanelPointer(JPanel panel, GameBoard board, Consumer<Point> clicked, Consumer<Point> moved) {
         panel.addMouseListener(new ClickListener(press -> clicked.accept(board.boardPixelAt(press))));
         panel.addMouseListener(new MouseAdapter() {
             public void mouseExited(MouseEvent evt) {
-                left.run();
+                BoardPanelPointer.this.left.run();
             }
 
             public void mousePressed(MouseEvent evt) {
@@ -64,5 +65,10 @@ public final class BoardPanelPointer {
         this.pressed = press;
         this.dragged = drag;
         this.released = release;
+    }
+
+    /** What happens as the pointer leaves the board. */
+    public void onLeft(Runnable action) {
+        this.left = action;
     }
 }

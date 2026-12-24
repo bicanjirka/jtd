@@ -49,6 +49,7 @@ public final class PlayerSpells {
     private volatile List<SpellSource> order = List.of();
     private volatile SpellBar bar = SpellBar.empty();
     private volatile boolean lastAimLands;
+    private volatile boolean aimBlocked;
     // The tick the last castDue ran on: what a level's spell is cast on.
     private int now;
     // The rounds over before the next, or the one out: what opens the level's advanced spell.
@@ -124,9 +125,13 @@ public final class PlayerSpells {
      * {@link #lastAimLands}.
      */
     public AimSight sight(CastRequest aiming, CellHighlight selection) {
+        this.aimBlocked = false;
         AimSight sight = this.resolver.resolve(aiming, selection).map(resolved -> {
             AimPreview preview = resolved.caster().preview(resolved.aim());
-            return new AimSight(preview.valid(), resolved.tower(), preview.marks());
+            // Nobody near is nothing wrong yet: only a unit that is refused, or ground, blocks an aim.
+            this.aimBlocked = !preview.valid() && (preview.refusal().isPresent() || !resolved.offer().shape().takesOneUnit());
+            return AimSight.of(resolved.offer().spell(), preview).withCaster(resolved.tower())
+                    .withPointer(aiming.aim().pointer());
         }).orElse(AimSight.none());
         this.lastAimLands = sight.valid();
         return sight;
@@ -138,6 +143,11 @@ public final class PlayerSpells {
      */
     public boolean lastAimLands() {
         return this.lastAimLands;
+    }
+
+    /** Any thread: whether the aim the last frame showed points at what the spell may not be cast on. */
+    public boolean aimBlocked() {
+        return this.aimBlocked;
     }
 
     /**

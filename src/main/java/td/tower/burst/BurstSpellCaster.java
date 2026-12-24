@@ -15,7 +15,6 @@ import td.tower.spell.SpellOffer;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -83,23 +82,17 @@ final class BurstSpellCaster {
         @Override
         public AimPreview preview(SpellAim aim) {
             float cell = BurstSpellCaster.this.parts.clouds().cellPixels();
-            List<AimMark> marks = new ArrayList<>(3);
-            boolean valid = this.ready();
-            switch (this.spell) {
+            return switch (this.spell) {
                 case BurstSpell.Cloud cloud -> {
-                    marks.add(new AimMark.Ring(aim.at(), cloud.radiusCells() * cell, AimMark.Role.REACH));
-                    marks.add(new AimMark.Ring(aim.at(), StormCloudMechanic.SNAP_CELLS * cell, AimMark.Role.SNAP));
-                    cloudTakes(aim).ifPresent(enemy -> marks.add(new AimMark.Unit(enemy)));
+                    float reach = cloud.radiusCells() * cell;
+                    yield AimPreview.of(this.ready(), cloudTakes(aim).map(enemy -> around(enemy, reach))
+                            .orElseGet(() -> List.of(new AimMark.Ring(aim.at(), reach, AimMark.Role.REACH),
+                                    new AimMark.Ring(aim.at(), StormCloudMechanic.SNAP_CELLS * cell, AimMark.Role.SNAP))));
                 }
-                case BurstSpell.Effigy effigy -> {
-                    aim.enemy().ifPresent(enemy -> {
-                        marks.add(new AimMark.Unit(enemy));
-                        marks.add(new AimMark.Ring(enemy.position(), effigy.radiusCells() * cell, AimMark.Role.REACH));
-                    });
-                    valid &= aim.enemy().filter(BurstEffigies::bindable).isPresent();
-                }
-            }
-            return AimPreview.of(valid, marks);
+                case BurstSpell.Effigy effigy -> AimPreview.atUnit(this.ready() && aim.enemy().isPresent(),
+                        aim.enemy().flatMap(BurstEffigies::refusalOf),
+                        aim.enemy().map(enemy -> around(enemy, effigy.radiusCells() * cell)).orElse(List.of()));
+            };
         }
 
         @Override
@@ -144,6 +137,11 @@ final class BurstSpellCaster {
             };
             return this.charge.isReady() && !atWork;
         }
+    }
+
+    /** What a spell standing on {@code enemy} shows: it, and the spell's reach round it. */
+    private static List<AimMark> around(EnemyMob enemy, float reach) {
+        return List.of(new AimMark.Unit(enemy), new AimMark.Around(enemy, reach, AimMark.Role.REACH));
     }
 
     /** The enemy a cloud cast at {@code aim} takes: the one aimed at, else the visible one nearest within its snap. */

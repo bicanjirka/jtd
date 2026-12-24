@@ -158,6 +158,14 @@ public final class BeaconLightfall {
         return charge.isPresent();
     }
 
+    /** Where the towers stand that its light would light, thrown onto {@code at} now. */
+    List<Vec2> wouldLight(Vec2 at) {
+        ThrownLight light = new ThrownLight(at, this.published.stats().rangeReal(), 0, 0);
+        return this.towers.all().stream()
+                .filter(tower -> light.covers(tower.getX(), tower.getY()) && BeaconTower.mayLight(tower, this.hits))
+                .map(tower -> new Vec2(tower.getX(), tower.getY())).toList();
+    }
+
     /** Whether {@code tower} stands in the Beacon's own light, whose fields its light already cuts. */
     private boolean inOwnLight(Tower tower) {
         int dx = this.site.centerX() - tower.getX();

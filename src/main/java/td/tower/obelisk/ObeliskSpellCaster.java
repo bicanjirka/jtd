@@ -2,6 +2,7 @@ package td.tower.obelisk;
 
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
+import td.enemy.LaneBlock;
 import td.path.Vec2;
 import td.tower.TowerSite;
 import td.tower.TowerTerm;
@@ -20,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** The Obelisk's Menhir as the player casts it: a stone dropped on a path cell. */
+/** The Obelisk's Menhir as the player casts it: a stone dropped on a path. */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class ObeliskSpellCaster implements SpellCaster {
 
@@ -42,18 +43,18 @@ final class ObeliskSpellCaster implements SpellCaster {
     @Override
     public SpellOffer offer() {
         int since = this.menhir.charge().map(AbilityCharge::readySince).orElse(0);
-        return new SpellOffer(TowerTerm.MENHIR, AimShape.PATH_CELL, this.menhir.ready(), since);
+        return new SpellOffer(TowerTerm.MENHIR, AimShape.PATH, this.menhir.ready(), since);
     }
 
-    /** The cell pressed, and where the stone that stood there would hold its crowd on every lane it blocks. */
+    /** Where the stone would stand, and where it would hold its crowd on every lane it blocks. */
     @Override
     public AimPreview preview(SpellAim aim) {
-        float cell = this.site.cellPixels();
-        AimMark pressed = new AimMark.Cell((int) Math.floor(aim.at().x() / cell), (int) Math.floor(aim.at().y() / cell));
         Optional<Vec2> place = this.menhir.placeFor(aim.at());
         List<AimMark> marks = new ArrayList<>();
-        marks.add(pressed);
-        place.ifPresent(at -> marks.addAll(this.menhir.crowdAt(at)));
+        place.ifPresent(at -> {
+            marks.add(new AimMark.Stone(at, LaneBlock.RADIUS_CELLS * this.site.cellPixels()));
+            marks.addAll(this.menhir.crowdAt(at));
+        });
         return AimPreview.of(this.menhir.ready() && place.isPresent(), marks);
     }
 

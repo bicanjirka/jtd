@@ -213,20 +213,22 @@ light is out, and the wave's end puts it out. While its Beacon is frozen or dark
 its own light gives nothing, and its time runs on.
 
 The Mortar's Air Strike is charged by Ranging: every 3 of its shells that hurt an enemy earn one; a strike's shells and
-the shells its Flare calls earn none. Cast along a line the player draws, it sends a plane in from the board's edge
-behind where the line starts, along it, at 8 cells a second; the plane drops 3 shells, drawn as the magazine draws them
-from its owned kinds, which leaves the magazine as it was, the first landing where the line starts and each next 2 cells
-further along it. With Rich Mix it drops one of each kind the Mortar owns instead, a Flare, its payload, a Normal and a
-Heavy in that order; with Fusion one Nuke, where the line starts, the line only turning the plane. A line shorter than
-half a cell takes its heading from the Mortar toward where it starts. Each shell falls 0.6 s and lands as one of the
+the shells its Flare calls earn none. Cast at a spot, it sends a plane straight in from the board's edge nearest it; a line dragged from the spot turns
+the plane's way instead. The plane flies at 8 cells a second and drops 3 shells, drawn as the magazine draws them
+from its owned kinds, which leaves the magazine as it was, 2 cells apart with their middle on the spot; near an edge they
+move along the way so that all land on the board. With Rich Mix it drops one of each kind the Mortar owns instead, a Flare, its payload, a Normal and a
+Heavy in that order; with Fusion one Nuke, on the spot. A line shorter than
+half a cell counts as none. Each shell falls 0.6 s and lands as one of the
 Mortar's own, with its stats as the strike was cast; a strike's Flare that lands calls the magazine onto itself with
 Fire for Effect, wherever it lies. It casts again only once the plane is gone; the plane flies on while its Mortar is
 frozen, and the wave's end calls it off.
 
 The Obelisk's Menhir is charged by Tithe: every 10 Toll the enemies in its field gain, whatever gave it but a stone, earn one;
-the Toll gained by an enemy waiting at one of its own stones earns none. Cast on a path cell, it drops a stone like the
-Obelisk's onto the lane there, half a cell round, standing on every lane through that cell. It may not fall so near a
-lane's start that the 2 cells behind it would reach past it, nor on a cell any stone holds or is falling onto; two stones on one lane are fine. It
+the Toll gained by an enemy waiting at one of its own stones earns none. Cast on a path, it drops a stone like the
+Obelisk's onto the lane, half a cell round, standing on every lane it touches: at the point of the path nearest the pointer, within
+2 cells of it. It may not stand so near a
+lane's start that the 2 cells behind it would reach past it, nor touch another stone, falling or down: there it takes the nearest
+free spot of the path instead. Two stones on one lane are fine. It
 is down 0.5 s after the cast, and until then everyone walks on under it. Every enemy it
 lands on that others may move is shoved back to just outside it and Dazed for 1 s; a Boss is neither, and walks out.
 While it stands no enemy walks into it, from either side: the crowd waits behind it, each at its own place within 2
@@ -255,9 +257,11 @@ many of those towers hold a charge, or how many casts a level's stock holds; a l
 count, and its tooltip says the round it opens with. The tower that casts is the selected one if
 it is ready, else the one ready longest. A spell is aimed one of six ways: on an enemy (Long Shot, Effigy, Soul
 Hunt, Eagles), on an enemy or a tower (Morale), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach, Lightfall),
-along a lane from the tower towards the pointer (Dragon's Flight), along a line pressed and dragged anywhere, whose
-rings show where each shell lands (Air Strike), or on a path cell, which shows the stretch of each lane the stone's crowd
-would fill (Menhir). A spell that takes no aim (Ice Shockwave) casts as
+along a lane from the tower towards the pointer (Dragon's Flight), at a spot, or along a line pressed there and dragged, which
+shows the plane's way and where each shell lands (Air Strike), or on a path, which shows the stone and the stretch of each lane its crowd
+would fill (Menhir). A spell on a unit takes the nearest it may be cast on whose edge is within a cell of the pointer, however many it may not
+are nearer; with none, it marks the nearest it may not, in red, and says why. Long Shot shows its line to the enemy and how
+near it others are hurt, and Lightfall marks the towers it would light. A spell that takes no aim (Ice Shockwave) casts as
 soon as its key or tile is pressed.
 
 - **Hold** a spell's key, point, and let go: it casts there.
@@ -265,6 +269,7 @@ soon as its key or tile is pressed.
   it waits in hand for a click on the board. The same key or tile again passes it to the next ready tower of that type.
 - An aim it cannot land shows red, and a click there casts nothing and flashes the tile; so does the key of a spell with
   no charge ready. A cast the game refuses when it comes keeps its charge and flashes the tile too.
+- Off the board a spell in hand aims at nothing: a key let go there casts nothing.
 - A spell in hand ends tower placement. `Esc`, a right-click, a tower's key, the window losing focus and the level
   ending put it down.
 - A cast lands on the next tick that has enemies on the board: one asked for while paused waits for play, one asked
@@ -505,7 +510,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Magazine | Buff | The shells it holds, front first: each firing loads the front ones, and new ones drawn by lot join behind; a kind's share is how many of the shots it is over a long run. |
 | Barrage | Buff | The front shells loaded together and fired one after another at one target. |
 | Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target. |
-| Air Strike | Buff | A Mortar's spell: a plane flies the line the player draws and drops shells drawn as its Magazine draws them, from where the line starts on, its magazine untouched. |
+| Air Strike | Buff | A Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops shells round it, drawn as its Magazine draws them, its magazine untouched. |
 | Ranging | Buff | The Mortar's currency: every 3 of its shells that hurt an enemy earn one; a strike's shells and the shells its Flare calls earn none. |
 | Nest | Buff | The missiles it holds ready: it loads one whenever it has room, so it is full at every wave start, and with an enemy in range they launch one after another, each picking its own target. |
 | Shadow | Buff | Magic damage that goes past Shield and insulation; magic resist still holds. |
@@ -544,7 +549,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Knell | Buff | Every few seconds the stone rings, and its rune strikes every enemy in the field. |
 | Yesterday | Buff | Every few turns the Sundial runs backward: each enemy its shadow passes, but a Boss, is put back along its lane, farther the more Toll it carries. |
 | Frailty | Buff | Each stack of Toll makes the enemy take more damage from every source. |
-| Menhir | Buff | An Obelisk's spell: a stone dropped on a path cell that no enemy walks into while it stands; the crowd waiting behind it gains Toll, and a Boss waiting there soon breaks it. |
+| Menhir | Buff | An Obelisk's spell: a stone dropped on a path that no enemy walks into while it stands; the crowd waiting behind it gains Toll, and a Boss waiting there soon breaks it. |
 | Tithe | Buff | The Obelisk's currency: every 10 Toll the enemies in its field gain earn one; the Toll a stone gives, or its stone's own crowd gains, earns none. |
 | Kinship | Buff | Towers in a Beacon's Light learn faster for every other kind of tower in the same light. |
 | Mentor | Buff | The tower in the light that has learned least learns twice as fast. |

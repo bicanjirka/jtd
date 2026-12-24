@@ -11,6 +11,7 @@ import td.enemy.HitResult;
 import td.tower.TowerHits;
 import td.tower.TowerSite;
 import td.tower.TowerStatPublisher;
+import td.tower.spell.AimRefusal;
 import td.tower.targeting.InRangeTargetQuery;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -63,7 +64,15 @@ final class BurstEffigies {
      * so the cast learns it in {@link #bind}.
      */
     static boolean bindable(EnemyMob enemy) {
-        return enemy.canBeTargeted() && !enemy.hasEffect(EffectKind.EFFIGY);
+        return refusalOf(enemy).isEmpty();
+    }
+
+    /** Why an Effigy may not bind {@code enemy}, if it may not. */
+    static Optional<AimRefusal> refusalOf(EnemyMob enemy) {
+        if (!enemy.canBeTargeted()) {
+            return Optional.of(AimRefusal.UNSEEN);
+        }
+        return enemy.hasEffect(EffectKind.EFFIGY) ? Optional.of(AimRefusal.BOUND) : Optional.empty();
     }
 
     /**

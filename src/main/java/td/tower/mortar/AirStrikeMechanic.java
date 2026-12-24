@@ -38,8 +38,8 @@ public final class AirStrikeMechanic implements MortarMechanic {
     public TermText describe() {
         return TermText.of("costs " + COST + " ").plus(TowerTerm.RANGING)
                 .plus(": a plane flies the line the player draws and drops " + SHELLS + " shells of the ")
-                .plus(TowerTerm.MAGAZINE).plus("'s kinds, " + TermNumbers.cells(GAP_CELLS) + " apart from where the line"
-                        + " starts; one of each kind it owns while its kinds never repeat, and while its Heavies fuse one ")
+                .plus(TowerTerm.MAGAZINE).plus("'s kinds, " + TermNumbers.cells(GAP_CELLS) + " apart round where"
+                        + " it is pressed; one of each kind it owns while its kinds never repeat, and while its Heavies fuse one ")
                 .plus(TowerTerm.NUKE_SHELL);
     }
 }
