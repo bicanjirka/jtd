@@ -586,6 +586,42 @@ stronger for the same pay (`TODO.md`).
 The best effort is a floor on what the level allows, not a person: it rehearses every round before it buys. A
 level it clears with nothing to spare is one a person loses.
 
+## The final pass
+
+How the seven towers are balanced last, and what counts as proof. `PROGRESS.md` of the `jtd-tower-retune` skill records what is done,
+[`TUNING.md`](TUNING.md) why each number is what it is and which values were refused.
+
+**Two figures, two uses.** *Report power* is `TowerReport`'s `power`, a build beside a bare Sniper and Burst over twelve scenarios: every
+target and every 15 % rule for a tower reads it. *Team power* is what the anchor team holds with the build (`BuildBench --team`). `BuildBench`'s
+`nothing` rows only rank the builds of one run. A pick's rank alone is not its rank in the team: the best Scorcher alone made the weakest team.
+
+**Targets**, no player spell cast, the first wins:
+1. The anchor team at Tier IV (one of each tower but the Beacon, written out in `PROGRESS.md` with its cost, about 1,300 credits) holds 3,000
+   Walkers within 15 %.
+2. Each tower's best whole Tier IV build holds 80 within 15 %. No build, lean ones included, holds over 92 on a second reading.
+3. Every strategy leads its siblings by 15 % in a weighted scenario or a counter fight, or by 5 % in the team. None leads both the whole mix by
+   15 % and the team. The members of a cluster cost the same, so each is about as strong as the others, each in the build it serves best.
+   With everything else the same, the weakest holds 85 % of the best at the tier the pick opens and at Tier IV, alone and in the team; an
+   exception the owner agreed to stands in `TUNING.md`.
+4. Power per credit at Tier IV within 15 % between towers: report power plus the stated guesses, over the whole cost less the spell's node.
+5. Tiers 0 to III stay within 15 % of the baseline unless the owner agrees to a change.
+The report flags a tower without which the team holds under half. The Beacon is judged by what the anchor team holds with it, and priced by hand.
+
+**Proof.** Whole builds are listed and measured, not guessed: changing one pick at a time predicted 61 for a build that measured 176. The best of
+many noisy figures reads high, so finalists are read again on seeds 6 to 10 (`--first-seed 6`) and judged by the mean: a build that freezes can read
+half as much again on other seeds, while most others and the team stay within a tenth. A node whose removal raises a whole build by 15 % is a fault of the
+node. A strategy is proven in its own tower's stop, in the team as it then stands.
+
+**Nodes the bench cannot show** are never worth nothing. In this order: the stored counter fights; `BuildBench --scenarios` or `--bosses` with
+`--each-node`; the node's number swept over two or three values; a guess in Walkers the owner approves (3, 6 or 10), printed as a guess. A guess
+counts toward prices and power per credit, not toward 80.
+
+**Order.** 1 every tower's whole builds listed, the anchor team settled; 2 the clusters, pick against pick, at the tier each opens and at Tier IV;
+3 the whole builds once more, all of them, so that no combination stands out; 4 prices, once: a finished tower about 225 credits, shared among its
+nodes by worth, with a node the team leans on checked there too; 5 each tower walked purchase by purchase, for a node that is always or never the one to
+buy; 6 numbers and prices into the game together, then pairs and teams, `WavePowerReport --full` and `PlayCheck --replay` on every level; 7 player
+spells; 8 the level plays and bosses, which cast spells.
+
 ## What this does not settle
 
 - **How hard the game is for a person.** The play check shows that a level can be held and what cannot hold it;

@@ -93,6 +93,7 @@ raincloud's burst, the raindrop's death, the upgrade and the victory.
 | [`docs/WAVE-SCRIPTS.md`](docs/WAVE-SCRIPTS.md) | Spawn shapes, affixes and enemy ids a wave script can use |
 | [`docs/TOOLING.md`](docs/TOOLING.md) | Dev panel, balance and performance harnesses, logging, releases |
 | [`docs/BALANCE.md`](docs/BALANCE.md) | The balance pipeline for enemies, towers and waves |
+| [`docs/TUNING.md`](docs/TUNING.md) | Why the towers' numbers are what they are, and which values were refused |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | An overview of the system as it is now |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | How to choose a design in this codebase |
 | [`docs/adr/`](docs/adr/README.md) | One record per structural decision: what, why, what was rejected |

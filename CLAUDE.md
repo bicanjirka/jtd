@@ -39,7 +39,8 @@ rule a tool can check goes into Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN
   `docs/TOOLING.md`, "Which run when".
 - Feature requests live in `docs/features/`, one doc per feature. Content tables (towers,
   enemies, levels) live in `docs/CONTENT.md`, the rules and controls in `docs/GAMEPLAY.md`, the
-  wave-script tables in `docs/WAVE-SCRIPTS.md`; `README.md` is the landing page.
+  wave-script tables in `docs/WAVE-SCRIPTS.md`; `README.md` is the landing page. Why a tower's number is what it is,
+  and which values were refused, is in `docs/TUNING.md`: read it before changing one, write it in the same commit.
 - Known gaps go in `TODO.md` (with **Where** and **Approach**), never an inline TODO. Closing a
   gap deletes its entry in the same commit. Feature ideas not yet shipped are one line each under
   its "Feature ideas".
