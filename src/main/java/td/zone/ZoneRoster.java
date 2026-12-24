@@ -83,10 +83,13 @@ public final class ZoneRoster {
     }
 
     /**
-     * What the fields over {@code (x, y)} do to a tower there. Two fields of one kind never stack: the one that
-     * hinders most counts; a blinding and a jamming field add up.
+     * What the fields over {@code (x, y)} do to a tower there: nothing once the wave is over, while they fade. Two
+     * fields of one kind never stack: the one that hinders most counts; a blinding and a jamming field add up.
      */
     public DisruptionPenalty disruptionAt(double x, double y) {
+        if (this.clearing) {
+            return DisruptionPenalty.none();
+        }
         DisruptionPenalty blinding = DisruptionPenalty.none();
         DisruptionPenalty jamming = DisruptionPenalty.none();
         for (Zone zone : this.zones) {

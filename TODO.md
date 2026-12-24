@@ -577,16 +577,6 @@ would have entered, though the player never saw it alive.
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
 
-### A tower's blindness may lapse for a tick as the last enemy dies
-
-On `PreviewBoard`'s stage, when the enemy whose strike blinded the towers was the level's last and died, the towers'
-blindness lapsed for one tick, so the band and the bolts blinked. Not tried in a real level, and the cause is not known:
-a blink only, or a tick in which a blinded tower may act.
-
-- **Where:** `td/tower/TowerHits.java` (`isBlinded`), `ComposedTower.isBlinded` and what ends an enemy's hold on a tower.
-- **Approach:** find it with the Observe traces in a real level first; if a blinded tower can act in that tick it is a
-  rule's fault and gets a test in `GameEngineTest`.
-
 ### A captive switched between waves is cast for the charge of the one before
 
 A Scorcher's caster pairs the captive its numbers name now with the charge its Unchained still holds for the captive
