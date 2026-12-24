@@ -145,7 +145,7 @@ ROWS = [
         shot("the Daemon loose", "scorcher", 4, ["Daemon's Blood", "Unchained"], 40, many=2, at=3, bars=True),
         shot("the Dragon loose", "scorcher", 4, ["Dragon's Breath", "Unchained"], 12, many=2, at=3, bars=True),
         shot("the Yeti loose", "scorcher", 4, ["Yeti's Breath", "Unchained"], 62, many=2, at=3, bars=True),
-        shot("Scorched Earth", "scorcher", 4, ["Dragon's Breath", "Terror", "Scorched Earth"], 110, many=2, at=3),
+        shot("Scorched Earth", "scorcher", 4, ["Dragon's Breath", "Terror", "Scorched Earth"], 192, many=2, at=3),
         shot("its flight", "scorcher", 4, ["Dragon's Breath", "Terror", "Scorched Earth", "Unchained"], 40, many=2, at=3, bars=True),
         shot("Possession", "scorcher", 4, ["Daemon's Blood", "Torment", "Possession"], 82, foe="walker", many=4, at=2.6, warm=0),
         shot("Shatter", "scorcher", 4, ["Yeti's Breath", "Cold Snap", "Shatter"], 76, foe="walker", many=4, at=2.6, warm=0),
