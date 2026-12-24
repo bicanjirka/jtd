@@ -81,7 +81,7 @@ final class MortarSpellCaster implements SpellCaster {
 
     /**
      * Each shell where it lands, at its blast: the kinds a plain strike will draw are not known yet, so its landings
-     * are a Normal's. A Flare that will call the magazine onto itself is marked as called, and a Nuke as a Nuke.
+     * are a Normal's. A Flare that will call shells onto itself is marked as calling, and a Nuke as a Nuke.
      */
     @Override
     public AimPreview preview(SpellAim aim) {

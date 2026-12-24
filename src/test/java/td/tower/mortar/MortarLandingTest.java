@@ -69,9 +69,6 @@ class MortarLandingTest {
             entry(DEEP_CRACK.id(), () -> new DeepCrackMechanic(DEEP_CRACK_STACKS, CRACK_TIMES)),
             entry(DOUBLE_CRACK.id(), () -> new DoubleCrackMechanic(CRACK_TIMES, DEEP_CRACK_STACKS)),
             entry(BARRAGE.id(), BarrageMechanic::new));
-    /** A Flare at the front, then shells a call would take, then the Flare behind them. */
-    private static final ShellKind[] FLARE_FIRST = {ShellKind.FLARE, ShellKind.HEAVY, ShellKind.NORMAL, ShellKind.HEAVY,
-            ShellKind.FLARE};
 
     private final GameWorld world = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
     private int tick = 1;
@@ -141,19 +138,8 @@ class MortarLandingTest {
     }
 
     @Test
-    void aLandingFlareCallsTheNextShellsAndACalledFlareCallsNothing() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.FLARE, ShellKind.FLARE, ShellKind.FLARE,
-                ShellKind.FLARE, ShellKind.FLARE), FLARE, FIRE_FOR_EFFECT);
-
-        this.fireOnceAndClearTheBoard(tower);
-        this.play(tower, 3 * WATCH_TICKS);
-
-        assertThat(this.launches).isEqualTo(1 + CALLED_SHELLS);
-    }
-
-    @Test
     void aFlareThatLandsWhileItsMortarIsFrozenCallsOnlyOnceItThaws() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(FLARE_FIRST), FLARE, FIRE_FOR_EFFECT);
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.FLARE), FLARE, FIRE_FOR_EFFECT);
         this.fireOnceAndClearTheBoard(tower);
         int thaws = this.tick + WATCH_TICKS;
         this.freeze(tower, thaws);
@@ -167,21 +153,20 @@ class MortarLandingTest {
     }
 
     @Test
-    void calledShellsLeaveTheMagazineFrontFirstAndCostNoReload() {
-        ComposedTower<MortarTower> calling = this.loaded(List.of(FLARE_FIRST), FLARE, FIRE_FOR_EFFECT);
+    void aLandingFlareCallsNormalShellsThatCostTheMagazineAndTheReloadNothing() {
+        List<ShellKind> front = List.of(ShellKind.FLARE, ShellKind.FLARE, ShellKind.HEAVY, ShellKind.FLARE);
+        ComposedTower<MortarTower> calling = this.loaded(front, FLARE, FIRE_FOR_EFFECT);
         this.fireOnceAndClearTheBoard(calling);
         List<ShellKind> held = calling.kind().scene().magazine().shells();
         this.play(calling, WATCH_TICKS);
         MortarLandingTest alone = new MortarLandingTest();
-        ComposedTower<MortarTower> plain = alone.loaded(List.of(FLARE_FIRST), FLARE);
+        ComposedTower<MortarTower> plain = alone.loaded(front, FLARE);
         alone.fireOnceAndClearTheBoard(plain);
         alone.play(plain, WATCH_TICKS);
-        List<ShellLook> called = this.launchLooks.subList(1, this.launchLooks.size());
-        List<ShellKind> leftBehind = held.stream().skip(called.size()).toList();
 
-        assertThat(this.launches).isEqualTo(1 + CALLED_SHELLS);
-        assertThat(called).isEqualTo(held.stream().limit(called.size()).map(ShellKind::look).toList());
-        assertThat(calling.kind().scene().magazine().front(leftBehind.size())).isEqualTo(leftBehind);
+        assertThat(this.launchLooks.subList(1, this.launchLooks.size())).hasSize(CALLED_SHELLS)
+                .containsOnly(ShellKind.NORMAL.look());
+        assertThat(calling.kind().scene().magazine().shells()).isEqualTo(held);
         assertThat(calling.kind().scene().getCoolDownFraction()).isPositive()
                 .isCloseTo(plain.kind().scene().getCoolDownFraction(), within(1e-6f));
     }
@@ -282,7 +267,7 @@ class MortarLandingTest {
 
     @Test
     void aWavesEndDropsTheCallOfAFlareThatLandedBeforeItsMortarsTurn() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(FLARE_FIRST), FLARE, FIRE_FOR_EFFECT);
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.FLARE), FLARE, FIRE_FOR_EFFECT);
         FakeEnemyMob target = this.enemyBeside(tower);
         this.playUntilItLandsOn(tower, target);
         this.world.enemies().setEnemies(new EnemyMob[]{});
@@ -296,7 +281,7 @@ class MortarLandingTest {
 
     @Test
     void aWavesEndDropsTheCalledShellsStillToFire() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(FLARE_FIRST), FLARE, FIRE_FOR_EFFECT);
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.FLARE), FLARE, FIRE_FOR_EFFECT);
         this.fireOnceAndClearTheBoard(tower);
         while (this.launches < 2 && this.tick < 200) {
             this.play(tower, 1);

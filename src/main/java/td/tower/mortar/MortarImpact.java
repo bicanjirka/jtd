@@ -101,8 +101,8 @@ final class MortarImpact {
             mark = mark.inTremor(tremor);
         }
         this.blastMarks.add(mark);
-        if (shell.calls() && kind.callsFire() && landing.calledShells() > 0) {
-            this.calls.add(new FlareCall(at, shell.source().answer()));
+        if (kind.callsFire() && landing.calledShells() > 0) {
+            this.calls.add(new FlareCall(at, shell.source()));
         }
     }
 
@@ -231,7 +231,7 @@ final class MortarImpact {
     }
 
     /** A Flare's call: where it landed, and the source of the shells it calls. */
-    record FlareCall(Vec2 at, FiredShell.Source answer) {
+    record FlareCall(Vec2 at, FiredShell.Source source) {
     }
 
     /** What follows a blast's hit on an enemy that did not dodge it. */

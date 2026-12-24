@@ -188,7 +188,7 @@ class AirStrikeTest {
     }
 
     @Test
-    void aStrikesFlareCallsTheMagazineOntoItselfOutOfTheMortarsRange() {
+    void aStrikesFlareCallsShellsOntoItselfOutOfTheMortarsRange() {
         ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE, FLARE, RICH_MIX, FIRE_FOR_EFFECT);
         Vec2 from = cell(17, 17);
         Vec2 pressed = cell(17, 17 - AirStrikeMechanic.GAP_CELLS);

@@ -219,7 +219,7 @@ from its owned kinds, which leaves the magazine as it was, 2 cells apart with th
 move along the way so that all land on the board. With Rich Mix it drops one of each kind the Mortar owns instead, a Flare, its payload, a Normal and a
 Heavy in that order; with Fusion one Nuke, on the spot. A line shorter than
 half a cell counts as none. Each shell falls 0.6 s and lands as one of the
-Mortar's own, with its stats as the strike was cast; a strike's Flare that lands calls the magazine onto itself with
+Mortar's own, with its stats as the strike was cast; a strike's Flare that lands calls its Normal shells onto itself with
 Fire for Effect, wherever it lies. It casts again only once the plane is gone; the plane flies on while its Mortar is
 frozen, and the wave's end calls it off.
 

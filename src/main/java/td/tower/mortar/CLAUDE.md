@@ -7,8 +7,8 @@
   the Flares it keeps. A pick a node makes between kinds is a value in the spec (`HeavyRider`), not a branch per
   mechanic.
 - What a landing sets off past its hit is fight state of `MortarImpact`: an aftershock lands in `settle`, frozen or
-  not, and deals damage only; a Flare's call is made on the tower's next `act`, never inside the landing, and a called
-  shell (`FiredShell.called`) calls nothing.
+  not, and deals damage only; a Flare's call is made on the tower's next `act`, never inside the landing, and the
+  Normals it calls (`FiredShell.called`) are past the magazine's.
 - What the pane says of a kind is a `ShellProfile` the tower works out from what it would fire now, and its chances
   come from `MagazineSpec.chances()`: never the kind's constants or the weights read in the UI.
 - A shell's ground's pulse is flat points, never a share of the damage; a payload's blast is the Mortar's damage as
@@ -17,4 +17,4 @@
   `ZoneEffects.touch`: never a zone of its own, never a second hit.
 - The reload art reads the reload under way (`getCoolDownFraction`, `reloadTicks`), never one period.
 - An Air Strike draws its own shells through `MagazineSpec.draw` and never touches the magazine. Neither its shells nor
-  the ones its Flare calls charge a strike: how a shell was sent is its `FiredShell.Source`, never a flag beside it.
+  the ones its Flare calls charge a strike: who sent a shell is its `FiredShell.Source`, never a flag beside it.

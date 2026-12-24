@@ -137,17 +137,16 @@ final class MortarGuns {
     }
 
     /**
-     * Answers each Flare that landed since its last turn, never from inside the landing: the front shells of the
-     * magazine, called onto the flare one after another, at no reload.
+     * Answers each Flare that landed since its last turn, never from inside the landing: Normal shells past
+     * the magazine's, called onto the flare one after another, at no reload.
      */
     private void callFire(MortarSpec spec) {
         for (MortarImpact.FlareCall flare : this.impact.takeCalls()) {
             int gap = spec.landing().callGapTicks();
             int first = this.fight.calledLeft.isEmpty() ? this.clock.now()
                     : Math.max(this.clock.now(), this.fight.calledLeft.getLast().firesAt() + gap);
-            List<HeldShell> called = this.magazine.call(spec.landing().calledShells(), spec);
-            for (int i = 0; i < called.size(); i++) {
-                this.fight.calledLeft.add(new CalledShell(MortarShells.asFired(called.get(i), spec), flare, first + i * gap));
+            for (int i = 0; i < spec.landing().calledShells(); i++) {
+                this.fight.calledLeft.add(new CalledShell(flare, first + i * gap));
             }
         }
     }
@@ -156,7 +155,7 @@ final class MortarGuns {
     private void fireCalledLeft() {
         while (!this.fight.calledLeft.isEmpty() && this.fight.calledLeft.getFirst().firesAt() <= this.clock.now()) {
             CalledShell next = this.fight.calledLeft.removeFirst();
-            this.launch(FiredShell.called(next.shell(), this.arming.beginShot(), next.flare().answer()), next.flare().at(), 0);
+            this.launch(FiredShell.called(this.arming.beginShot(), next.flare().source()), next.flare().at(), 0);
         }
     }
 
@@ -213,7 +212,7 @@ final class MortarGuns {
     }
 
     /** A shell called onto a flare, still to fire: the shell, the call, the tick it fires. */
-    private record CalledShell(HeldShell shell, MortarImpact.FlareCall flare, int firesAt) {
+    private record CalledShell(MortarImpact.FlareCall flare, int firesAt) {
     }
 
     /** What a fight changes; a wave's end replaces it whole. */

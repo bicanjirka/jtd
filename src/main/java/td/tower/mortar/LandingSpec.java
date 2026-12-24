@@ -8,7 +8,7 @@ package td.tower.mortar;
  * @param crackTimes      how many times that many stacks it is worth
  * @param lightShock      the share of a Normal's or a Flare's damage its aftershock deals; 0 for none
  * @param heavyShock      the share of a Heavy's damage its aftershock deals; 0 for none
- * @param calledShells    how many front shells of the magazine a landing Flare calls onto itself; 0 for none
+ * @param calledShells    how many Normal shells a landing Flare calls onto itself, past the magazine's; 0 for none
  * @param callGapTicks    ticks between one called shell and the next
  */
 record LandingSpec(int crackStacks, int crackTimes, float lightShock, float heavyShock, int calledShells,
@@ -41,7 +41,7 @@ record LandingSpec(int crackStacks, int crackTimes, float lightShock, float heav
         return new LandingSpec(this.crackStacks, this.crackTimes, this.lightShock, share, this.calledShells, this.callGapTicks);
     }
 
-    /** A landing Flare calling the {@code shells} front shells of the magazine onto itself, {@code gapTicks} apart. */
+    /** A landing Flare calling {@code shells} Normal shells onto itself, {@code gapTicks} apart. */
     LandingSpec withCalls(int shells, int gapTicks) {
         return new LandingSpec(this.crackStacks, this.crackTimes, this.lightShock, this.heavyShock, shells,
                 gapTicks);
