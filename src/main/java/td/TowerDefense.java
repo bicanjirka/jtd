@@ -34,6 +34,8 @@ import javax.swing.SwingUtilities;
 
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.io.Serial;
 import java.util.List;
 import java.util.Optional;
@@ -182,6 +184,13 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
             this.sound.windowLeft();
         });
         this.screen.onWindowEntered(this.sound::windowEntered);
+        this.addFocusListener(new FocusAdapter() {
+            /** A control that takes the focus takes the release of a held spell key with it. */
+            @Override
+            public void focusLost(FocusEvent evt) {
+                TowerDefense.this.pointer.spells().focusLost();
+            }
+        });
         this.screen.toolbar().shop().onShowSheet(this::showInfoSheet);
         this.screen.toolbar().shop().setTooltips(this.screen.tooltips());
         this.screen.dev().setGameWorld(this.gameWorld, this.devControls);

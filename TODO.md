@@ -596,17 +596,6 @@ After the audio line ran dry, its next write took 80 to 274 ms on the machine it
 - **Approach:** only once late blocks are seen in play: try a larger buffer against the delay it adds, or flush the line
   after a gap. `td.SoundPreview` with `line` counts the late blocks and prints the delay.
 
-### A spell key held while a control takes the focus stays held
-
-Holding a spell's key and clicking the Sound button, or a field of the dev panel, sends the key's release to that
-control. The spell stays in hand, the key's next press is dropped as a repeat, and that press's release casts at the
-pointer.
-
-- **Where:** `SpellInput.down` and `SpellInput.focusLost`, which only `GameScreen.onWindowLeft` calls (wired in
-  `TowerDefense`); `SoundPanel.open`; the dev panel's fields.
-- **Approach:** call `SpellInput.focusLost` whenever the frame loses the focus to another component of its window, from
-  one focus listener on the frame, so every control that takes the focus is covered.
-
 ### Sound's figures have no limits, and the sound thread's no stored base
 
 The harness times the sound scene alone (the rows "Sound scene" and "Scene alloc"), with no limit beside them. What

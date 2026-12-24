@@ -105,7 +105,7 @@ final class SpellInput {
         return was;
     }
 
-    /** The window lost the focus: no key is down any more, and the spell in hand is put down. */
+    /** The board's keys go elsewhere: none is down any more, and the spell in hand is put down. */
     void focusLost() {
         Arrays.fill(this.down, false);
         this.cancel();
