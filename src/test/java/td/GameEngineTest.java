@@ -1695,6 +1695,17 @@ class GameEngineTest {
     }
 
     @Test
+    void aWaveStartsOutOfTheDaylightOfTheTickBefore() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(CHECKPOINT_WAVES, 100));
+        engine.getGameWorld().daylight().add(10, 10, 100);
+
+        engine.nextWave();
+
+        assertThat(engine.getGameWorld().daylight().covers(10, 10)).isFalse();
+    }
+
+    @Test
     void aWaveStartsWithEveryTowerThawedHoweverItWasFrozen() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("plain")), 100)
