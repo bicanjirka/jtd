@@ -63,11 +63,12 @@ public record SpawnParameters(int delayTicks, int health, int price, float sizeM
                 this.localOffset, this.pathIndex, pay, this.healthIsFinal, this.split, this.caller);
     }
 
-    /** The points of health one of {@code definition} is born with, enemies' health being scaled by {@code scale}. */
+    /** The points of health one of {@code definition} is born with, enemies' health scaled by {@code scale}: one at least. */
     int healthPoints(EnemyDefinition definition, float scale) {
         // Divided after the spawn shape's multiplier, which the wave already applied to the health.
         // A share of another mob's health was scaled with that.
-        return this.healthIsFinal ? this.health : Math.round(this.health / definition.healthDivisor() * scale);
+        return this.healthIsFinal ? this.health
+                : Math.max(1, Math.round(this.health / definition.healthDivisor() * scale));
     }
 
     /** Born with {@code points} of health exactly. */
