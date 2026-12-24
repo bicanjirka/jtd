@@ -176,4 +176,15 @@ class BenchBuildsTest {
             }
         }
     }
+
+    @Test
+    void aBuildNamedByItsNodesOwnsThemAndNoOtherMemberOfTheirClusters() {
+        for (TowerFactory.Type type : TowerFactory.Type.values()) {
+            BenchBuilds.of(type).stream().filter(build -> build.role().equals(BenchBuilds.FULL) && !build.owned().isEmpty()).forEach(whole -> {
+                BenchBuilds.Build named = BenchBuilds.named(type, String.join("+", whole.owned()));
+
+                assertThat(named.owned()).as(whole.label()).containsExactlyInAnyOrderElementsOf(whole.owned());
+            });
+        }
+    }
 }

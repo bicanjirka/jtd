@@ -391,6 +391,7 @@ the scenarios teams fight and against a real boss at its own health.
   stored at the build's own tier.
 - `--each-node` measures the build again less each of its nodes, alone and in the team: what a node is worth to a team.
 - `--scenarios hidden,mending` and `--bosses ghost,yeti` choose other fights (a Knight without it).
+- `--first-seed 6` fights the scenarios on seeds 6 to 10 in place of 1 to 5: a second reading of a build picked as the best of many.
 
 It stores `named-builds.tsv`, each run anew, and the report does not read it.
 

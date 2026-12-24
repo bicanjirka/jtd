@@ -168,21 +168,30 @@ final class BenchBuilds {
 
     /**
      * The build {@code words} name: the label of one the bench measures, or nodes joined by {@code +}, each bought with
-     * the nodes it needs and standing at the XP of the highest tier among them.
+     * the nodes it needs and standing at the XP of the highest tier among them. What a node needs is added only when the
+     * named nodes can't all be owned as they are: one that needs any of a cluster would bring its first member, not the
+     * one named beside it.
      */
     static Build named(TowerFactory.Type type, String words) {
         UpgradeTree tree = BenchLane.treeOf(type);
         return of(type).stream().filter(build -> build.label().equals(words)).findFirst().orElseGet(() -> {
-            Set<String> wanted = new LinkedHashSet<>();
+            Set<String> named = new LinkedHashSet<>();
+            Set<String> needed = new LinkedHashSet<>();
             int tier = 0;
             for (String id : words.split("\\+")) {
                 UpgradeNode node = tree.node(id).orElseThrow(() -> new IllegalArgumentException(type + " has no build and no node '"
                         + id + "'. Its whole builds: " + of(type).stream().filter(build -> Set.of(FULL, STRATEGY).contains(build.role()))
                         .map(Build::label).collect(Collectors.joining(" "))));
-                tree.pathTo(node).forEach(needed -> wanted.add(needed.id()));
+                named.add(id);
+                tree.pathTo(node).forEach(before -> needed.add(before.id()));
                 tier = Math.max(tier, node.tier());
             }
-            return Build.of(words, STRATEGY, resolve(type, wanted)).inTier(tree, tier);
+            Resolved asNamed = resolve(type, named);
+            Resolved bought = asNamed.owned().containsAll(named) ? asNamed : resolve(type, needed);
+            if (!bought.owned().containsAll(named)) {
+                throw new IllegalArgumentException("No " + type + " owns all of " + words + ": it would own " + bought.owned());
+            }
+            return Build.of(words, STRATEGY, bought).inTier(tree, tier);
         });
     }
 

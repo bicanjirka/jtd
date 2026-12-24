@@ -9,10 +9,11 @@ import java.util.function.LongFunction;
  * first starts where the one before ended and steps out from there by little, since the seeds' edges lie close
  * together. Whether a health holds is a predicate, so the rule is the same whatever plays the wave.
  *
+ * @param first     the first of the seeds
  * @param seeds     how many seeds, from the first, the edge is averaged over
  * @param tolerance how close in ratio the health that holds and the one that leaks end
  */
-record CapacitySearch(int seeds, double tolerance) {
+record CapacitySearch(long first, int seeds, double tolerance) {
 
     static final long FIRST_SEED = 1L;
     private static final int SEEDS = 5;
@@ -24,6 +25,10 @@ record CapacitySearch(int seeds, double tolerance) {
     private static final double LEAST = 1;
     private static final double MOST = 50_000_000;
 
+    CapacitySearch(int seeds, double tolerance) {
+        this(FIRST_SEED, seeds, tolerance);
+    }
+
     /** The one whose figures may be stored and set against each other. */
     static CapacitySearch standard() {
         return new CapacitySearch(SEEDS, TOLERANCE);
@@ -31,7 +36,12 @@ record CapacitySearch(int seeds, double tolerance) {
 
     /** This search with few seeds and a wide tolerance, for ranking candidates of which only the best is measured in full. */
     CapacitySearch coarser() {
-        return new CapacitySearch(Math.min(this.seeds, SCOUT_SEEDS), Math.max(this.tolerance, SCOUT_TOLERANCE));
+        return new CapacitySearch(this.first, Math.min(this.seeds, SCOUT_SEEDS), Math.max(this.tolerance, SCOUT_TOLERANCE));
+    }
+
+    /** This search on other seeds, for a second reading of what a first one picked as the best. */
+    CapacitySearch from(long seed) {
+        return new CapacitySearch(seed, this.seeds, this.tolerance);
     }
 
     /**
@@ -44,7 +54,7 @@ record CapacitySearch(int seeds, double tolerance) {
         double sum = 0;
         double from = guess;
         double step = STEP;
-        for (long seed = FIRST_SEED; seed < FIRST_SEED + this.seeds; seed++) {
+        for (long seed = this.first; seed < this.first + this.seeds; seed++) {
             double edge = this.edge(holdsAt.apply(seed), from, step);
             if (edge > 0 && !Double.isInfinite(edge)) {
                 from = edge;

@@ -14,8 +14,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -31,8 +33,9 @@ import java.util.stream.Stream;
  * A build is {@code tower=label}, a label of the bench's ({@code bare}, {@code full:4}, {@code strategy:crit}), or
  * {@code tower=node+node}, which buys what those nodes need too. {@code --team} names the towers round it in the same words;
  * without it they are the judged team the bench stored at the build's own tier, less the build's tower. {@code --each-node}
- * measures the build again without each of its nodes. {@code --scenarios} and {@code --bosses} choose other fights. Every run
- * stores {@code named-builds.tsv} anew.
+ * measures the build again without each of its nodes. {@code --scenarios} and {@code --bosses} choose other fights;
+ * {@code --first-seed} fights the scenarios on other seeds, a second reading of what a first one picked. Every run stores
+ * {@code named-builds.tsv} anew.
  */
 public final class BuildBench {
 
@@ -45,12 +48,14 @@ public final class BuildBench {
     private final List<String> bosses;
     private final WalkerWeights weights;
     private final CapacityMeter meter;
+    // A fight repeats from its seed, and the team without the tower is asked for once a build.
+    private final Map<List<Stand>, Held> known = new ConcurrentHashMap<>();
 
-    private BuildBench(List<Scenario> scenarios, List<String> bosses, WalkerWeights weights) {
+    private BuildBench(CapacitySearch search, List<Scenario> scenarios, List<String> bosses, WalkerWeights weights) {
         this.scenarios = scenarios;
         this.bosses = bosses;
         this.weights = weights;
-        this.meter = new CapacityMeter(CapacitySearch.standard(), scenarios, weights);
+        this.meter = new CapacityMeter(search, scenarios, weights);
     }
 
     /**
@@ -65,7 +70,8 @@ public final class BuildBench {
     /** Measures the builds asked for, prints them and stores the sheet. */
     public static void main(String[] args) {
         MeasuringRun.begin(BuildBench.class, Level.WARN, ReportPage::say);
-        ToolArguments given = ToolArguments.of(args, Set.of("--builds", "--team", "--scenarios", "--bosses"), Set.of("--each-node"));
+        ToolArguments given = ToolArguments.of(args, Set.of("--builds", "--team", "--scenarios", "--bosses", "--first-seed"),
+                Set.of("--each-node"));
         List<Member> builds = given.value("--builds").map(BuildBench::membersOf)
                 .orElseThrow(() -> new IllegalArgumentException("Say which builds: --builds sniper=full:4,beacon=beacon.daylight"));
         Optional<List<Member>> team = given.value("--team").map(BuildBench::membersOf);
@@ -73,7 +79,9 @@ public final class BuildBench {
         List<Scenario> scenarios = named.isEmpty() ? BenchScenarios.teamed(BenchScenarios.all())
                 : BenchScenarios.all().stream().filter(scenario -> !scenario.beside() && named.contains(scenario.name())).toList();
         List<String> bosses = List.copyOf(given.value("--bosses").isEmpty() ? BOSSES : given.words("--bosses"));
-        BuildBench bench = new BuildBench(scenarios, bosses, WalkerWeights.stored());
+        CapacitySearch search = CapacitySearch.standard()
+                .from(given.value("--first-seed").map(Long::parseLong).orElse(CapacitySearch.FIRST_SEED));
+        BuildBench bench = new BuildBench(search, scenarios, bosses, WalkerWeights.stored());
         long started = System.nanoTime();
 
         List<List<String>> rows = new ArrayList<>();
@@ -166,10 +174,16 @@ public final class BuildBench {
     }
 
     private Held held(List<Stand> defence) {
-        return new Held(this.scenarios.parallelStream().map(scenario -> this.meter.threshold(scenario, defence, FIRST_GUESS)
+        Held before = this.known.get(defence);
+        if (before != null) {
+            return before;
+        }
+        Held held = new Held(this.scenarios.parallelStream().map(scenario -> this.meter.threshold(scenario, defence, FIRST_GUESS)
                 * this.weights.walkersAPoint(scenario)).toList(),
                 this.bosses.parallelStream().map(kind -> BenchLane.duel(BenchLane.sending(List.of(),
                         EnemyMeter.group(kind, Rank.BOSS)), defence)).toList());
+        this.known.put(defence, held);
+        return held;
     }
 
     private double mix(Held held) {
