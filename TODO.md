@@ -588,16 +588,6 @@ chevrons fade and bars side by side step apart (`EnemyCrowdFrameBuilder`), but b
 **Approach:** not more marks. Look first at how far apart a file walks on such a lane, or at showing one bar of several that
 lie over each other at full strength and the rest fainter; judge at 1x in a late round.
 
-### An enemy killed before it entered fades as a corpse
-
-When a caller's death fells all it called, those of them still waiting to enter die too, and each is drawn fading where it
-would have entered, though the player never saw it alive.
-
-- **Where:** `EnemyFrameBuilder.body` (`td.ui.enemy`) asks `isDead()` before it asks `isInactive()`, and a body that dies
-  waiting is no longer inactive.
-- **Approach:** ask first whether it ever entered (`WalkReach.hasEntered()`, as `EnemySoundings` does) and draw nothing of
-  one that has not; look at a boss's fall with its called bodies still waiting, on `PreviewBoard`.
-
 ## Architecture and correctness
 
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what

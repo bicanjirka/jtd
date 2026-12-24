@@ -353,6 +353,10 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     private Void body(EnemyLook look, DefinedEnemyMob mob, float scale, Optional<SupportAura> supportAura) {
         this.row = PlacedDraw.rowOf((float) mob.getY(), scale);
+        // Its caller's death fells one that still waits too: the player never saw it, so it leaves no corpse.
+        if (!mob.hasEntered()) {
+            return null;
+        }
         if (mob.isDead()) {
             int age = mob.moments().ticksSince(Moment.DEATH, this.gameTime).orElse(0);
             if (SplitBodies.isParting(mob, this.gameTime)) {
@@ -376,7 +380,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             if (mob.appearance().phase().isFight()) {
                 this.addBoss(this.bossOf(mob, look).away(this.animationSeconds));
             }
-        } else if (!mob.isInactive() && !BossFrameBuilder.isUnseen(mob, this.gameTime)) {
+        } else if (!BossFrameBuilder.isUnseen(mob, this.gameTime)) {
             this.liveBody(look, mob, scale, supportAura);
         }
         return null;
