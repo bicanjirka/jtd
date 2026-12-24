@@ -385,8 +385,8 @@ final class HuntPlay {
             require(Double.isFinite(mob.getX()) && Double.isFinite(mob.getY()), "enemy position", () -> name(mob));
             require(mob.isDead() || mob.getX() > -width && mob.getX() < 2 * width && mob.getY() > -height && mob.getY() < 2 * height,
                     "enemy far off the board", () -> name(mob) + " at " + mob.getX() + "," + mob.getY());
-            require(mob.getHealth() < DamageUnits.ofPoints(mob.getMaxHealthPoints() + 1) && mob.getHealth() >= 0, "enemy health",
-                    () -> name(mob) + " " + mob.getHealth() + " of " + mob.getMaxHealthPoints());
+            require(mob.getHealth() < (mob.getMaxHealthPoints() + 1L) * DamageUnits.PER_POINT && mob.getHealth() >= 0, "enemy health",
+                    () -> name(mob) + " " + DamageUnits.inPoints(mob.getHealth()) + " of " + mob.getMaxHealthPoints() + " points");
             require(mob.getHealthFraction() >= 0 && mob.getHealthFraction() <= 1.0001, "enemy health share",
                     () -> name(mob) + " " + mob.getHealthFraction());
             require(mob.isDead() || mob.getHealthFraction() > 0, "alive with no health", () -> name(mob));
