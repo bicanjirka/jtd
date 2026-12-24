@@ -53,12 +53,17 @@
         <property name="files" value="[\\/]td[\\/]util[\\/]RandomSource\.java$"/>
     </module>
     <module name="SuppressionSingleFilter">
-        <property name="id" value="fileLength"/>
+        <property name="id" value="fileStatements"/>
         <property name="files" value="[\\/]src[\\/]test[\\/]"/>
     </module>
     <module name="SuppressionSingleFilter">
         <property name="id" value="fanOut"/>
         <property name="files" value="[\\/]src[\\/]test[\\/]"/>
+    </module>
+    <!-- Wide by its shape: the window's composition root knows everything it wires. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="fanOut"/>
+        <property name="files" value="[\\/]td[\\/]TowerDefense\.java$"/>
     </module>
     <!-- Only a command-line tool prints; a balance tool prints through its page writer. Tests are held by the
          testOnly rule below. -->
@@ -84,17 +89,9 @@
         <property name="files"
                   value="[\\/]src[\\/]test[\\/]|[\\/](Obelisk|Sniper)Poses\.java$|^(?!.*[\\/]td[\\/](RenderPulse|sound[\\/]listen[\\/]\w+|ui[\\/](\w+[\\/])*(\w*FrameBuilder|\w*Poses|PoseNumber|Boss(Body|Fight|Wake|Remains)|SplitBodies|ThrownTails|UntouchableSeconds|RegrowthCord|Caldera(Crust|Swing)|Immaculate(Stains|Lotus)|BlackoutBeams|LaneSketch|(Turn|Ending)Lengths|EnemyBodyLooks|TowerFrost))\.java$)"/>
     </module>
-    <!-- Every file that still owes a rule below, one line each. Paying a debt deletes its line. -->
+    <!-- Every file that owes a rule below, one line each. Paying a debt deletes its line. -->
     <module name="SuppressionFilter">
         <property name="file" value="${basedir}/checkstyle-debts.xml"/>
-    </module>
-
-    <module name="FileLength">
-        <property name="id" value="fileLength"/>
-        <property name="max" value="600"/>
-        <property name="fileExtensions" value="java"/>
-        <message key="maxLen.file"
-                 value="{0} lines: say the file''s one job in one sentence (docs/DESIGN.md §2) and split along the ''and''. Never add it to checkstyle-debts.xml."/>
     </module>
 
     <module name="RegexpOnFilename">
@@ -299,9 +296,15 @@
                      value="No default in a switch over an enum: list the constants, or split the enum into one type per role (docs/DESIGN.md §6)."/>
         </module>
         <!--
-          The limit is for an interface a consumer depends on: five methods keep it to one use. A contract that one
-          family of implementers fills in whole is as wide as the family's job, and splitting it only moves the
-          methods into super-interfaces nobody takes alone (docs/DESIGN.md, "Interface segregation"). Exempt by name:
+          The three counts in this file (an interface's methods, a file's statements, the types a class knows) are
+          questions, not verdicts: each stops the build to ask whether the unit still has one job, and docs/DESIGN.md
+          §6 ("When a count stops the build") lists the three answers. Code moved only to pass is none of them.
+
+          The limit is for an interface a consumer depends on: five methods keep it to one use. A part is a split only
+          when something takes it alone. A contract that one family of implementers fills in whole is as wide as the
+          family's job, and splitting it only moves the methods into super-interfaces nobody takes alone
+          (docs/DESIGN.md, "Interface segregation"). Exempt by name, each with its reason, and each named to the owner in
+          the report of the change that added it:
           TowerKind (what a kind of tower brings to the tower it is built into; only ComposedTower calls it),
           TowerVisitor (one method per kind and a new kind must break every visitor: ADR 0032),
           UpgradeCondition (every condition answers the same questions about one node: record 0004),
@@ -317,7 +320,7 @@
             <property name="query"
                       value="//INTERFACE_DEF[count(./OBJBLOCK/METHOD_DEF[not(./MODIFIERS/LITERAL_STATIC)]) > 5][not(./IDENT[@text='TowerKind' or @text='TowerVisitor' or @text='UpgradeCondition' or @text='Hex' or @text='BossBody' or @text='Affix' or @text='EnemyMob' or @text='AbilityActions'])]"/>
             <message key="matchxpath.match"
-                     value="An interface a consumer depends on has one to five methods: split it along what its consumers use."/>
+                     value="An interface a consumer depends on has one to five methods. Where its consumers use different parts, split along them and have each consumer take its part: a part nothing takes alone is no split. Else answer by docs/DESIGN.md §6, ''When a count stops the build''."/>
         </module>
         <!--
           A frame is described on the game loop and painted on the EDT: a builder names no painter, art, design, sprite
@@ -331,12 +334,30 @@
             <message key="matchxpath.match"
                      value="A frame builder reads no painting class: move what both sides read into an AWT-free table both read (td.ui CLAUDE.md, Frames)."/>
         </module>
-        <!-- Coupling: how many other types one class has to know. -->
+        <!--
+          Size: statements, so that comments, blank lines and how a line wraps cost nothing and shortening them gains
+          nothing. Only the file's count is used; the other three are set out of reach.
+        -->
+        <module name="JavaNCSS">
+            <property name="id" value="fileStatements"/>
+            <property name="fileMaximum" value="370"/>
+            <property name="classMaximum" value="100000"/>
+            <property name="methodMaximum" value="100000"/>
+            <property name="recordMaximum" value="100000"/>
+            <message key="ncss.file"
+                     value="This file holds {0} statements (limit {1}). Say its one job in one sentence and answer by docs/DESIGN.md §6, ''When a count stops the build'': split along the ''and'', or record the debt with a TODO.md entry that names the seam, or exempt by name a file that is wide by its shape and name the exemption in your report. Never move code out only to pass."/>
+        </module>
+        <!--
+          Coupling: how many other types one class has to know. The frame's draw records are one sealed family, reached
+          by an exhaustive switch: a class that knows the family knows one thing, so its members are not counted, and
+          a new draw costs no painter or table anything.
+        -->
         <module name="ClassFanOutComplexity">
             <property name="id" value="fanOut"/>
             <property name="max" value="30"/>
+            <property name="excludeClassesRegexps" value="^.*Draw$"/>
             <message key="classFanOutComplexity"
-                     value="This class knows {0} other types (limit {1}): give it fewer collaborators, or split it along the group each serves."/>
+                     value="This class knows {0} other types (limit {1}, the frame''s draw records not counted). Say its one job in one sentence and answer by docs/DESIGN.md §6, ''When a count stops the build'': split along the group of collaborators each job uses, or record the debt with a TODO.md entry that names the seam, or exempt by name a class that is wide by its shape and name the exemption in your report. Never add a factory, a holder or a nested class only to pass, nor choose a type''s family or a thing''s owner by where there is room."/>
         </module>
         <module name="MatchXpath">
             <property name="query" value="//TYPECAST/TYPE[./IDENT[matches(@text, 'Tower$')] or ./DOT/IDENT[matches(@text, 'Tower$')]]"/>

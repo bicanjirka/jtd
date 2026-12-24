@@ -14,10 +14,11 @@ mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness   # performance 
 ```
 
 Mechanical rules live in `checkstyle.xml` / `checkstyle-imports.xml`; `mvn verify` names any
-violation. They are not restated here. `checkstyle-debts.xml` lists the files that owed a rule when it was
-written, and only shrinks: never add a line to it, raise a limit or widen the import map to get a change
-through. Fix the code, or stop and say why the rule is wrong. A new rule a tool can check goes into
-Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN.md` §15).
+violation. They are not restated here. Never raise a limit, widen the import map or add a line to
+`checkstyle-debts.xml` to get a change through: fix the code, or stop and say why the rule is wrong. The three
+count rules (a file's statements, the types a class knows, an interface's methods) ask a question instead: answer
+by `docs/DESIGN.md` §6, "When a count stops the build". Code moved only to pass a count is never the answer. A new
+rule a tool can check goes into Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN.md` §15).
 
 ## Working here
 

@@ -4,12 +4,10 @@
         "https://checkstyle.org/dtds/suppressions_1_2.dtd">
 
 <!--
-  Files that owed a rule on the day the rule was written. The list only shrinks: paying a debt deletes its line in
-  the same commit, and no line is ever added. What each file owes and how to pay it is in TODO.md
-  ("Three files still owe a Checkstyle rule").
+  Files that owe a rule, one line each. A line is added only for one of the three count rules (fileStatements, fanOut,
+  wideInterface), and only together with a TODO.md entry that names the seam the file is to be split along
+  (docs/DESIGN.md §6, "When a count stops the build"). Paying a debt deletes its line and its entry in the same commit.
+  A unit that is wide by its shape is no debt: it is exempted by name beside its rule in checkstyle.xml, with its reason.
 -->
 <suppressions>
-    <!-- Coupling: a class that knows more than thirty other types. -->
-    <suppress id="fanOut" files="[\\/]td[\\/]TowerDefense\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]render[\\/]DrawHeight\.java$"/>
 </suppressions>

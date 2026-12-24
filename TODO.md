@@ -680,14 +680,53 @@ tells a discharge or a brand's burst from a stone that landed.
 - **Approach:** keep a mark for each by `MomentMemory` (place, tick, which passive), hand it out through `BurstScene`,
   and list it as `tw.burst.arc` or `tw.burst.soul`; draw it too, or it is heard and not seen.
 
-### Two files are excused a Checkstyle rule
+### A tower and an enemy are held whole, and answer for their parts
 
-**Where:** `checkstyle-debts.xml`. No line may be added. The delegates' findings are in
-`docs/plans/shipped/quality/reports/`.
-**Approach:** accepted, not to be paid: `td.TowerDefense` (`fanOut` 46) is the composition root of the window and
-what is left is wiring, in 577 of the 600 lines a file may have: a feature that wires anything more plans the cut
-first, and the header's wiring is the block that can leave as a class of its own; `td.ui.render.DrawHeight` (`fanOut` 98) has one exhaustive switch over every draw record as
-its job. Their lines stay as the record of the exception; do not add to either.
+`Tower` and `EnemyMob` are cut into parts along the callers of each method, but most of the parts are taken by
+nothing: what uses one holds the whole tower or mob. `ComposedTower` and `DefinedEnemyMob` mostly forward to the
+parts they are made of, a method for each query, so every new question to a tower or a mob is a line in its
+interface, a forward in its class and a method in its fake. Both classes stand at the limit of known types.
+
+- **Where:** the parts nothing takes alone: of `Tower`, `TowerIdentity`, `TowerReach`, `UpgradeBuyer`,
+  `TowerRefunds`, `SheetSource`, `TowerHindrance`, `TowerMoments`, `TowerTurn`, `TowerLifecycle`, `BuffReceiver`,
+  `XpEarner`, `TowerRecordKeeper`, `DamageReadout`, `SpellHolder`; of `EnemyMob`, `PathProgress`,
+  `TargetEligibility`, `HitTaker`, `HealthReadout`, `SelfSupport`, `GroundContact`, `TallyKeeper`, `CarryTaker`.
+  `ComposedTower`, `DefinedEnemyMob`, `FakeEnemyMob`.
+- **Approach:** a design job of its own, judged by what the next question to a tower or a mob touches
+  (`docs/DESIGN.md` §1). Part by part: where its callers use only it, they take it (the awarder an `XpEarner`, the
+  roster a `TowerLifecycle`, the engine a `TowerTurn`, the save a `TowerRecordKeeper`); where callers need many
+  queries of one part the actor is made of, it hands that part out as a read-only view, as `GameWorld` hands out
+  its collaborators (§3, "Fan-out and forwarding"), and the forwards go; a part still taken by nothing after that
+  is folded back.
+
+### Two tower kinds are put together by a factory, five by their own `of`
+
+The Aerie and the Obelisk each got a factory when the tower class reached the limit of known types; the other
+kinds put themselves together in `of`, as "Adding a tower" says, and most of them stand at that limit or just
+under it. Where a kind is assembled now depends on which kind ran out of room first.
+
+- **Where:** `AerieFactory`, `ObeliskFactory`; `of` in `BeaconTower`, `BurstTower`, `MortarTower`,
+  `ScorcherTower`, `SniperTower`; `td/tower/CLAUDE.md` ("Adding a tower").
+- **Approach:** one answer for all seven, before the next kind trips the count: either assembling a kind from its
+  parts is a job of its own and every kind has its factory, or it is the kind's and the two factories go back.
+  The checklist then says which.
+
+### `PathMotion` keeps a carry as four fields of its own
+
+A carry back along the course is a small state of its own (waiting to be taken up, carried, held or let go) kept
+as four fields that must agree, beside the walk's own state, where a flight is one value.
+
+- **Where:** `PathMotion` (`carryBack`, `holdUp`, `isCarried`, the carried step of `advance`).
+- **Approach:** a carry is one value with its own transitions, held as the flight is (`docs/DESIGN.md` §7).
+
+### `TowerDefense` has little room left
+
+It is the composition root of the window, exempt from the limit of known types by name in `checkstyle.xml`, and
+what is left in it is wiring; it stands a few statements under what a file may hold.
+
+- **Where:** `td.TowerDefense`.
+- **Approach:** a feature that wires anything more makes the cut first: the header's wiring is the block that can
+  leave as a class of its own.
 
 ### Three tower painters each keep a being's art id their own way
 

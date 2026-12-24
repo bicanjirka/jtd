@@ -371,7 +371,8 @@ flowchart LR
 - Records: [0012](adr/0012-rules-in-checkstyle-and-lean-docs.md),
   [0013](adr/0013-style-stated-in-repo.md),
   [0014](adr/0014-narrow-factories-and-shared-fixtures.md),
-  [0020](adr/0020-design-docs-family.md).
+  [0020](adr/0020-design-docs-family.md),
+  [0057](adr/0057-a-count-rule-asks-for-an-answer.md).
 
 ## 10. A sound
 

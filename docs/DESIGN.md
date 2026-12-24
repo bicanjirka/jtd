@@ -15,7 +15,7 @@ for edits that keep the existing structure.
 | `docs/ARCHITECTURE.md` | The system as it is now: its parts, a tick, a frame, the threads | for orientation |
 | `docs/UI.md` | What colours mean, what is taken, and how to pick one | read before choosing a colour |
 | `checkstyle.xml`, `checkstyle-imports.xml` | Rules a tool can check, and the layer map | every `mvn verify` |
-| `checkstyle-debts.xml` | The files that still owe a checked rule; it only shrinks | every `mvn verify` |
+| `checkstyle-debts.xml` | The files that owe a checked rule, each with its `TODO.md` entry | every `mvn verify` |
 
 A future UX guide (the player's flows) follows the same shape as this one. A `CLAUDE.md` rule wins over
 this guide; if they disagree, one of them is stale and gets fixed in the same commit.
@@ -254,9 +254,13 @@ implementation would have to carry arguments it never uses for the sake of one o
 `UpgradeCondition` takes the whole world on purpose (record 0004).
 
 The five-method limit is for an interface a consumer depends on: that many methods keep it to one use.
+A part split off a wide interface is a split only when something takes it alone: a consumer's parameter, a
+field, a fake. A part that reads as one role of its own may wait for that consumer; a part that only holds
+what did not fit beside its neighbour is folded back.
 A contract one family of implementers fills in whole (`TowerKind`, `TowerVisitor`, `UpgradeCondition`,
 `Hex`, `BossBody`) is as wide as the family's job: splitting it only moves its methods into super-interfaces nobody
-takes alone. Such a contract is exempted by name beside the rule in `checkstyle.xml`, with its reason;
+takes alone. So is the whole of an actor, for what holds whole actors (`EnemyMob`). Such an interface is exempted
+by name beside the rule in `checkstyle.xml`, with its reason;
 a wide interface that consumers take is a debt in `checkstyle-debts.xml`, not an exemption. A sealed
 interface over enums (`Affix`) is a row type, not a consumer port: nothing outside can implement or fake
 it, so its width is the enums' surface and costs no implementer anything; it is exempted the same way.
@@ -288,9 +292,28 @@ Checkstyle rejects a new `abstract class` and a `protected` field; the bases tha
 (record 0031).
 
 **Small, and knowing little.** A class holds one decision (§2) and is handed the few collaborators
-that decision needs. Two numbers are checked because they are where that goes wrong first: how
-many other types a class knows, and how long its file is. Neither is the goal. When either trips,
-apply the one-sentence test and split along the "and"; never compress.
+that decision needs. Three numbers are checked because they are where that goes wrong first: how
+many statements a file holds, how many other types a class knows, and how many methods an interface
+has. None is the goal, and a count is not a verdict: it stops the build to ask whether the unit still
+has one job (record 0057).
+
+### When a count stops the build
+
+Say the unit's job in one plain sentence (§2), and give one of three answers:
+
+1. **The sentence has an "and" that this change made or works on.** Split along it. The split is real
+   when the new part has a reason of its own to change, or something takes it alone.
+2. **It has an "and", but the split is not this change's work.** Add the file's line to
+   `checkstyle-debts.xml` and a `TODO.md` entry that names the seam, and name the debt in the final report.
+   A change made for the split pays it.
+3. **It has no "and": the unit is wide by its shape.** An exhaustive switch over a sealed family, a
+   composition root, a contract one family fills in whole, the whole of an actor many callers hold. Exempt
+   it by name beside the rule in `checkstyle.xml`, with the sentence as its reason, and name the exemption in
+   the final report: the owner confirms it there, or overrules it. Work never waits for that answer.
+
+What moves the number and nothing else is no answer: a super-interface nothing takes alone; a factory, a
+holder or a nested class made for the count; a type's family, or a thing's owner, chosen by where there is
+room; a comment shortened or lines joined. Each leaves the unit as wide as it was, and hides it.
 
 ## 7. A functional core
 
@@ -467,6 +490,7 @@ number, not on a guess.
 | let work trigger more work | a stop in code (guard, deferral, ledger, top-up) and a test for it | trusting content not to loop | 10 |
 | make something general | leave special cases out; wait for a second user | options for everyone | 9 |
 | speed something up | structure first; a harness number before bending it | optimizing by feel | 13 |
+| answer a count rule that stops the build | a split along a real seam, a recorded debt, or the owner's exemption | code moved only to pass | 6 |
 | put a new rule somewhere | see §15 | — | 15 |
 
 ## 15. Keeping this guide right
@@ -474,8 +498,8 @@ number, not on a guess.
 **Where a rule goes.** Put each rule in the cheapest place that enforces it:
 
 1. Checkstyle or a test, if a tool can check it. A rule that today's code breaks still goes in:
-   the files that owe it are listed in `checkstyle-debts.xml`, one line each, and the list only
-   shrinks.
+   the files that owe it are listed in `checkstyle-debts.xml`, one line each. Only a count rule's
+   debt is added later (§6).
 2. The code, if a type, a method or a value can hold it (§5). Then there is no rule to state.
 3. The package `CLAUDE.md` it governs, if it is local and an edit can break it.
 4. Root `CLAUDE.md`, if every edit needs it.
