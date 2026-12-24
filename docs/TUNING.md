@@ -60,7 +60,9 @@ which is seeds 1-5 only. Every refused value is (1).
 | Aftershock's share | 75% | as today | in a Normal and Flare build it adds a third alone (34 to 45) and 143 to the team; not three quarters, since it bursts a second later where the enemies have walked on (1) | 100%: no need; 120%: Tar over 100 alone |
 | Heavy Rack: a Heavy's ground bursts again (new rule, the owner's idea) | none | 30% of its damage | Heavy 40 to 51 | 50%: well ahead of Aftershock; 20 and 25%: 86 and 83% at Tier II, the Heavy weaker |
 | Carpet Bombing, reload | x1.9 | x1.9 | Loading T3 91/92, T4 93/95 | x1.8: a lean Cryo build 151 alone; x1.6: 197 |
-| Fire for Effect, shells | 3 | 2 | levels the Flare builds | 1: the Normal build's team 3,184 against 3,445 |
+| Fire for Effect, shells | 3 of the magazine | 2 extra Normals | what the node adds, alone and in the team: Normal build +4 and +44, Nuke build +1 and -29 (1) | the magazine's next 2: Normal +3 and +58, Nuke +9 and +94, so it paid the builds it is not for; 3 Normals: +5 and +39, no better |
+| Fire for Effect, price | 20 | 10, for now | the owner's; to be weighed again now that it calls Normals | |
+| Moonstone, special places | one, or two once the nest is rich | as today, the owner's call | with 4 more places in its nest it is level with Bloodstone: 57 and 63 alone against 60 and 62; on crowded real waves its own damage leads, 6,900 against 6,000 alone | two of three places as Bloodstone has: 72 and 75 alone, with 2 more places 65 and 70, with none the same as Bloodstone (1) |
 | Wide Crater, a Heavy's wider blast | 0.6 | 0.6 | Shell charge T0 84/97, one Walker apart | 1.0: +0.1 Walkers |
 | Silver Round, damage; Keen Eye, crit chance | 37, 3% | 42, 5% | Ammo and Aim 94 to 100% everywhere | |
 | Ricochet's share | 75% | as today | +23 of 80 alone, +183 of 2,600 in the team: a hop needs a second enemy near (1) | 50%: +15 and +55, the weakest pick a Sniper buys |
@@ -88,7 +90,7 @@ and 2,446 to 2,925, Scorcher 64 to 82 and 2,576 to 2,960, Mortar 48 to 108 and 2
 Knell. The team by tier: 117, 452, 1,831, 2,861.
 
 **Prices.** A tower's budget (190 to 260 credits finished, mean about 226) shared by each node's worth in `TowerReport`, a cluster by its strongest member; what no fight shows keeps
-its price. By hand: Flare 15, since with Fire for Effect it gives the team nearly a fifth and reads nothing alone; Executioner by its sibling. Bare towers by their worth: Burst
+its price. By hand: Flare 15, since it shows the hidden to the team and reads nothing alone; Executioner by its sibling. Bare towers by their worth: Burst
 20 (reads 22), Mortar 20 (21), the Sniper kept at 25 (29); the Beacon 25 is the owner's leaning.
 
 **Player spells, measured, nothing changed yet** (one tower's spell at a time in the Tier IV anchor team of 2,760, cast by the house caster, seeds 1 to 5, a scratch lane):

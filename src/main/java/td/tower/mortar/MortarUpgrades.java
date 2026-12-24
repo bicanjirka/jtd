@@ -65,7 +65,7 @@ public final class MortarUpgrades {
             .inTier(4);
     private static final UpgradeNode RICH_MIX = UpgradeNode.of("mortar.rich_mix", "Rich Mix", 35)
             .inTier(4);
-    private static final UpgradeNode FIRE_FOR_EFFECT = UpgradeNode.of("mortar.fire_for_effect", "Fire for Effect", 20)
+    private static final UpgradeNode FIRE_FOR_EFFECT = UpgradeNode.of("mortar.fire_for_effect", "Fire for Effect", 10)
             .after(FLARE)
             .withOwnArt()
             .inTier(4);
