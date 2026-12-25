@@ -16,9 +16,9 @@ public final class SpellsOfTheStones extends PlayedTowers {
         this.build(Type.OBELISK, 9, 3, "obelisk.knell", "obelisk.menhir");
         this.build(Type.MORTAR, 7, 6, "mortar.air_strike");
         this.send(1);
-        this.fillBars(12);
-        this.fillBars(25);
-        this.fillBars(40);
-        this.fillBars(52);
+        this.readyAll(12);
+        this.readyAll(25);
+        this.readyAll(40);
+        this.readyAll(52);
     }
 }

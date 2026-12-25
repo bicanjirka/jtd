@@ -30,14 +30,10 @@ final class GameProof {
         }
     }
 
-    /**
-     * What {@code tally} says, in the words of the tallies from before any bar was kept, so a game without a kept bar
-     * proves the same as it did then; the kept charges after them.
-     */
+    /** What {@code tally} says, in the words of the first proofs, so a game that plays the same proves the same. */
     private static String factOf(TowerTally tally) {
-        String fact = "TowerTally[xp=" + tally.xp() + ", damageDealt=" + tally.damageDealt() + ", kills="
+        return "TowerTally[xp=" + tally.xp() + ", damageDealt=" + tally.damageDealt() + ", kills="
                 + tally.kills() + ", xpCarried=" + tally.xpCarried() + "]";
-        return tally.charges().isEmpty() ? fact : fact + " charges=" + tally.charges();
     }
 
     void endPass() {

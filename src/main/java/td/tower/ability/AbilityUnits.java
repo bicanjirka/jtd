@@ -2,9 +2,6 @@ package td.tower.ability;
 
 import td.damage.DamageUnits;
 
-import java.math.BigDecimal;
-import java.util.Optional;
-
 /**
  * An amount of a tower's ability currency. Content and the player speak in whole units and their fractions; the
  * finer count kept here only lets a stream of small hits add up without rounding away.
@@ -12,18 +9,11 @@ import java.util.Optional;
 public record AbilityUnits(long parts) implements Comparable<AbilityUnits> {
 
     private static final long PARTS_PER_UNIT = 1_000_000L;
-    /** The decimal places of a part of a unit. */
-    private static final int PARTS_DIGITS = 6;
-    private static final AbilityUnits NONE = new AbilityUnits(0L);
 
     public AbilityUnits {
         if (parts < 0L) {
             throw new IllegalArgumentException("An amount of currency is never negative: " + parts);
         }
-    }
-
-    public static AbilityUnits none() {
-        return NONE;
     }
 
     public static AbilityUnits whole(int units) {
@@ -46,23 +36,6 @@ public record AbilityUnits(long parts) implements Comparable<AbilityUnits> {
         }
         double units = DamageUnits.inPoints(Math.max(0, credited)) / (double) pointsPerUnit;
         return new AbilityUnits(Math.round(units * PARTS_PER_UNIT));
-    }
-
-    /**
-     * The amount {@code text} writes in units, as {@link #inText()} wrote it, exactly; empty for a number that is no
-     * amount, as a negative one.
-     *
-     * @throws NumberFormatException when {@code text} is no number
-     */
-    public static Optional<AbilityUnits> fromText(String text) {
-        double units = Double.parseDouble(text);
-        return Double.isFinite(units) && units >= 0
-                ? Optional.of(new AbilityUnits(Math.round(units * PARTS_PER_UNIT))) : Optional.empty();
-    }
-
-    /** In units, every part it holds written out: what {@link #fromText} reads back exactly. */
-    public String inText() {
-        return BigDecimal.valueOf(this.parts, PARTS_DIGITS).stripTrailingZeros().toPlainString();
     }
 
     public AbilityUnits plus(AbilityUnits other) {

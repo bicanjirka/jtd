@@ -1,17 +1,16 @@
 package td.tower.mortar;
 
 import td.path.Vec2;
-import td.tower.AbilityBars;
+import td.tower.SpellCooldowns;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerTerm;
-import td.tower.ability.AbilityCharge;
+import td.tower.ability.SpellCooldown;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
 import td.tower.spell.AimShape;
 import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
 import td.tower.spell.SpellOffer;
-import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
@@ -26,53 +25,37 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MortarSpellCaster implements SpellCaster {
 
-    private final OwnedMechanics<MortarMechanic> mechanics;
     private final MortarRules rules;
     private final TowerStatPublisher published;
-    private final AbilityBars bars;
+    private final SpellCooldowns cooldowns;
     private final MortarAim aim;
     private final MortarShells shells;
     private final AirStrike strike;
 
-    MortarSpellCaster(OwnedMechanics<MortarMechanic> mechanics, MortarRules rules,
-                      TowerStatPublisher published, AbilityBars bars, MortarAim aim, MortarShells shells,
-                      AirStrike strike) {
-        this.mechanics = mechanics;
+    MortarSpellCaster(MortarRules rules, TowerStatPublisher published, SpellCooldowns cooldowns, MortarAim aim,
+                      MortarShells shells, AirStrike strike) {
         this.rules = rules;
         this.published = published;
-        this.bars = bars;
+        this.cooldowns = cooldowns;
         this.aim = aim;
         this.shells = shells;
         this.strike = strike;
     }
 
-    /** The charge of the Air Strike it owns, if it owns one. */
-    private Optional<AbilityCharge> charge() {
-        List<MortarMechanic> all = this.mechanics.all();
-        for (int i = 0; i < all.size(); i++) {
-            Optional<AbilityCharge> charge = all.get(i).ability().filter(held -> held.ability().byPlayer());
-            if (charge.isPresent()) {
-                return charge;
-            }
-        }
-        return Optional.empty();
-    }
-
     /** Whether it owns an Air Strike now. */
     boolean owned() {
-        return this.charge().isPresent();
+        return this.cooldowns.first().isPresent();
     }
 
-    /** Whether a charge is in and no strike is in the air. */
+    /** Whether the cooldown is over and no strike is in the air. */
     @Override
     public boolean ready() {
-        return !this.strike.flying() && this.charge().filter(AbilityCharge::isReady).isPresent();
+        return !this.strike.flying() && this.cooldowns.first().filter(SpellCooldown::isReady).isPresent();
     }
 
     @Override
     public SpellOffer offer() {
-        int since = this.charge().map(AbilityCharge::readySince).orElse(0);
-        return new SpellOffer(TowerTerm.AIR_STRIKE, AimShape.LINE_FREE, this.ready(), since);
+        return SpellCooldowns.offer(TowerTerm.AIR_STRIKE, AimShape.LINE_FREE, this.ready(), this.cooldowns.first());
     }
 
     /**
@@ -87,7 +70,7 @@ final class MortarSpellCaster implements SpellCaster {
         boolean calls = spec.landing().calledShells() > 0;
         List<AimMark.Landing> landings = new ArrayList<>();
         for (int i = 0; i < load.size(); i++) {
-            FiredShell shell = FiredShell.struck(load.get(i), this.published.stats());
+            FiredShell shell = FiredShell.of(load.get(i), this.published.stats());
             AimMark.Shell kind = shell.kind() == ShellKind.NUKE ? AimMark.Shell.NUKE
                     : calls && shell.kind().callsFire() ? AimMark.Shell.CALLING : AimMark.Shell.PLAIN;
             landings.add(new AimMark.Landing(run.landings().get(i), this.shells.blastOf(shell).edge(), kind));
@@ -101,16 +84,16 @@ final class MortarSpellCaster implements SpellCaster {
 
     @Override
     public boolean cast(SpellAim aim) {
-        Optional<AbilityCharge> charge = this.charge().filter(_ -> this.ready());
-        charge.ifPresent(held -> {
+        Optional<SpellCooldown> cooldown = this.cooldowns.first().filter(_ -> this.ready());
+        cooldown.ifPresent(held -> {
             MortarSpec spec = this.rules.now();
             List<FiredShell> load = AirStrike.load(spec).stream()
-                    .map(shell -> FiredShell.struck(shell, this.published.stats())).toList();
+                    .map(shell -> FiredShell.of(shell, this.published.stats())).toList();
             AirStrike.Run run = this.runOf(aim, load.size());
             this.strike.fly(load, run);
-            this.bars.payForPlayerCast(held, run.entry());
+            this.cooldowns.startOver(held, run.entry());
         });
-        return charge.isPresent();
+        return cooldown.isPresent();
     }
 
     /** From the visible enemy in its reach furthest along, back along its lane, so the shells fall on those behind it. */

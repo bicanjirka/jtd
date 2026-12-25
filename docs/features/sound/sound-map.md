@@ -70,7 +70,7 @@ set running on one clock.
 | Damage numbers and Signs buttons | `n` and `b` change what the board shows | rare | own act | `ui.click` * | GAMEPLAY, Damage numbers |
 | Refusal: not enough money | A buy does not happen (that a click is made and refused is inferred) | now and then | own act | `ui.refuse` * | first-set, 5 |
 | Refusal: cell cannot be built on | No tower is placed (inferred: only buildable cells take one) | now and then | own act | `ui.refuse` * | GAMEPLAY, A level |
-| Refusal: spell aim or charge | A red aim, no charge, or no enemy out: the tile flashes | now and then | own act | `ui.refuse` * | GAMEPLAY, Spells |
+| Refusal: spell aim or cooldown | A red aim, none ready, or no enemy out: the tile flashes | now and then | own act | `ui.refuse` * | GAMEPLAY, Spells |
 
 ## 2. Towers
 
@@ -88,9 +88,9 @@ Which levels offer which towers is not said; all seven are counted for every lev
 | Grudge grows and is spent (Headhunter) | A damage bonus builds and a crit uses it | every few seconds | silent | — | GAMEPLAY, Tower terms |
 | Steady Aim stacks | The longer it fires, the faster; stacks fade | continuous | silent | — | CONTENT, Towers |
 | Snap Shot (casts itself) | An extra sure crit that breaks an enemy's cast | now and then; 10 hits charge it | crowd | `tw.sniper.snap` | CONTENT, Towers |
-| Long Shot: aim | The rifle falls silent for 2 s and follows its target | rare; 25 hits charge it | own act | `sp.longshot.aim` | CONTENT, Towers |
+| Long Shot: aim | The rifle falls silent for 2 s and follows its target | rare; a cooldown of 30 s | own act | `sp.longshot.aim` | CONTENT, Towers |
 | Long Shot: the shot | One huge hit, and others near its line | rare | own act | `sp.longshot.shot` | CONTENT, Towers |
-| Long Shot broken | A Freeze, or the target dying or hiding, ends the aim; charge kept | rare | silent | — | GAMEPLAY, Tower terms |
+| Long Shot broken | A Freeze, or the target dying or hiding, ends the aim; no cooldown starts | rare | silent | — | GAMEPLAY, Tower terms |
 
 ### Burst, Stormcaller and Hexer
 
@@ -188,7 +188,7 @@ Which levels offer which towers is not said; all seven are counted for every lev
 | Spotlight picks an enemy | The beam holds one enemy | now and then | silent | — | CONTENT, Towers |
 | Watchman, Daylight, Glare, Prism | Marks and reveals carried by the light | continuous | silent | — | CONTENT, Towers |
 | Head Start, Mentor, Breakthrough, Kinship | Towers in the light learn faster | continuous | silent | — | CONTENT, Towers |
-| Lightfall cast | The light is thrown onto a place | rare; 100 hits charge it | own act | `sp.lightfall` * | CONTENT, Towers |
+| Lightfall cast | The light is thrown onto a place | rare; a cooldown of 35 s | own act | `sp.lightfall` * | CONTENT, Towers |
 | Lightfall light standing and going out | It lasts 5 s | continuous for 5 s | silent | — | GAMEPLAY, Spells |
 
 ### All towers

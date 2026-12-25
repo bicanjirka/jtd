@@ -9,12 +9,11 @@ package td.tower.burst;
  * @param revisits       whether it may jump to an enemy it already hit
  * @param critChance     the chance each jump crits
  * @param critMultiplier what a crit of a jump multiplies its damage by, at least; 0 for the tower's own
- * @param spell          whether the ability that charges it is a spell
  * @param critsSendHome  whether a jump's crit sends what it dealt home as a spirit
  * @param owned          whether the tower owns an Arc at all, which a Storm Cloud's bolt starts
  */
 public record ArcSpec(int jumps, float points, boolean revisits, float critChance, float critMultiplier,
-                      boolean spell, boolean critsSendHome, boolean owned) {
+                      boolean critsSendHome, boolean owned) {
 
     public static final int JUMPS = 3;
     public static final float POINTS = 12f;
@@ -23,48 +22,40 @@ public record ArcSpec(int jumps, float points, boolean revisits, float critChanc
 
     /** The Arc as its node gives it, on a tower that does not own one yet. */
     public static ArcSpec bare() {
-        return new ArcSpec(JUMPS, POINTS, false, 0f, 0f, false, false, false);
+        return new ArcSpec(JUMPS, POINTS, false, 0f, 0f, false, false);
     }
 
     public ArcSpec withMoreJumps(int more) {
         return new ArcSpec(this.jumps + more, this.points, this.revisits, this.critChance, this.critMultiplier,
-                this.spell, this.critsSendHome, this.owned);
+                this.critsSendHome, this.owned);
     }
 
     public ArcSpec withPointsAtLeast(float atLeast) {
         return new ArcSpec(this.jumps, Math.max(this.points, atLeast), this.revisits, this.critChance,
-                this.critMultiplier, this.spell, this.critsSendHome, this.owned);
+                this.critMultiplier, this.critsSendHome, this.owned);
     }
 
     public ArcSpec revisiting() {
-        return new ArcSpec(this.jumps, this.points, true, this.critChance, this.critMultiplier, this.spell,
-                this.critsSendHome, this.owned);
+        return new ArcSpec(this.jumps, this.points, true, this.critChance, this.critMultiplier, this.critsSendHome, this.owned);
     }
 
     public ArcSpec withCritChanceAtLeast(float chance) {
         return new ArcSpec(this.jumps, this.points, this.revisits, Math.max(this.critChance, chance),
-                this.critMultiplier, this.spell, this.critsSendHome, this.owned);
+                this.critMultiplier, this.critsSendHome, this.owned);
     }
 
     public ArcSpec withCritMultiplierAtLeast(float multiplier) {
         return new ArcSpec(this.jumps, this.points, this.revisits, this.critChance,
-                Math.max(this.critMultiplier, multiplier), this.spell, this.critsSendHome, this.owned);
-    }
-
-    /** The Arc of an ability that is a spell. */
-    public ArcSpec castAsSpell() {
-        return new ArcSpec(this.jumps, this.points, this.revisits, this.critChance, this.critMultiplier, true,
-                this.critsSendHome, this.owned);
+                Math.max(this.critMultiplier, multiplier), this.critsSendHome, this.owned);
     }
 
     /** The Arc of a tower that owns one. */
     public ArcSpec ownedByTheTower() {
-        return new ArcSpec(this.jumps, this.points, this.revisits, this.critChance, this.critMultiplier, this.spell,
-                this.critsSendHome, true);
+        return new ArcSpec(this.jumps, this.points, this.revisits, this.critChance, this.critMultiplier, this.critsSendHome, true);
     }
 
     public ArcSpec sendingCritsHome() {
         return new ArcSpec(this.jumps, this.points, this.revisits, this.critChance, this.critMultiplier,
-                this.spell, true, this.owned);
+                true, this.owned);
     }
 }

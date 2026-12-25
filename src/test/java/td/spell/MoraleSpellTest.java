@@ -146,7 +146,7 @@ class MoraleSpellTest {
         plain.publishBar(CellHighlight.none());
         List<SpellSource> none = plain.slots();
         this.world.installLevel(this.world.level().withSpells(LevelSpellSet.basic(LevelSpell.MORALE)));
-        this.world.towers().add(FakeTower.casting(this.world, 2, 2, FakeSpellCaster.charging(AimShape.CIRCLE)));
+        this.world.towers().add(FakeTower.casting(this.world, 2, 2, FakeSpellCaster.cooling(AimShape.CIRCLE, 200, 100)));
 
         plain.castDue(CAST_TICK, true, CellHighlight.none());
         plain.roundWon();

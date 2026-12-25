@@ -47,10 +47,6 @@ final class TowerTermPictograms {
             Map.entry("tower.air_strike", "F M12 2.4L14.2 8.2L21 10V11.6L14.2 11L13.4 14.4L15.6 15.6V16.8L12 16L8.4 16.8V15.6L10.6 14.4L9.8 11L3 11.6V10L9.8 8.2Z ; F O6 20.4 1.4 O12 21.2 1.4 O18 20.4 1.4"),
             // Menhir: a standing stone on a lane, the crowd's dots behind it
             Map.entry("tower.menhir", "F M9.4 19.6L10 6.4L12 3.6L14 6.4L14.6 19.6Z ; S M2.4 21H21.6 ; F O4.4 17.6 1.3 O6.4 14.8 1.1"),
-            // Tithe: a stone's notch filling from a tally of strokes
-            Map.entry("tower.tithe", "S M4 6V16 M7 6V16 M10 6V16 M13 6V16 M2.6 14.4L14.4 7.6 ; F M16.4 20.4L17 9.4L18.6 7.2L20.2 9.4L20.8 20.4Z"),
-            // Ranging: a shell's arc onto a mark
-            Map.entry("tower.ranging", "T M3.4 18C6 7 15 5 19.4 14.8 ; S O19.6 18.4 2.6 ; F O19.6 18.4 1"),
             Map.entry("tower.nuke_shell", "F M6 9.6C6 6 8.6 3.4 12 3.4C15.4 3.4 18 6 18 9.6C18 11.4 16.6 12.6 15 12.6H14V17.2C14 18.4 15.6 19.6 18 20.8H6C8.4 19.6 10 18.4 10 17.2V12.6H9C7.4 12.6 6 11.4 6 9.6Z ; X M8.6 10.4C10.4 11.2 13.6 11.2 15.4 10.4"),
             // Lit
             Map.entry("tower.lit", "F O12 12 3.4 ; S O12 12 6.8 ; T M12 1.6V3.6 M12 20.4V22.4 M1.6 12H3.6 M20.4 12H22.4 M4.6 4.6L6 6 M18 18L19.4 19.4 M4.6 19.4L6 18 M18 6L19.4 4.6"),
@@ -58,8 +54,6 @@ final class TowerTermPictograms {
             Map.entry("tower.light", "=tower.lit"),
             // Lightfall: a sparkle coming down on a pool of light
             Map.entry("tower.lightfall", "F " + SpellLooks.LIGHTFALL),
-            // Radiance
-            Map.entry("tower.radiance", "F O12 12 2.6 ; T M12 3V7 M12 17V21 M3 12H7 M17 12H21"),
             // Spotlight
             Map.entry("tower.spotlight", "=effect.priority"),
             // Mentor
@@ -106,8 +100,6 @@ final class TowerTermPictograms {
             Map.entry("tower.torment", "F M12 1.6L14 7.2L19.4 4.6L16.8 10L22.4 12L16.8 14L19.4 19.4L14 16.8L12 22.4L10 16.8L4.6 19.4L7.2 14L1.6 12L7.2 10L4.6 4.6L10 7.2Z ; K M12 8.6C12 8.6 15 11.2 15 13.4A3 3 0 0 1 9 13.4C9 11.2 12 8.6 12 8.6Z"),
             // Cold Snap
             Map.entry("tower.cold_snap", "=effect.freeze"),
-            // Strain: two links of a chain, pulled
-            Map.entry("tower.strain", "S M4 9.6H10A2.4 2.4 0 0 1 10 14.4H4A2.4 2.4 0 0 1 4 9.6Z M14 9.6H20A2.4 2.4 0 0 1 20 14.4H14A2.4 2.4 0 0 1 14 9.6Z ; T M8.6 12H15.4"),
             // Unchained: a chain snapped, its ends flying apart
             // What the shop names of the nodes to buy, which their nodes reuse
             Map.entry("tower.ricochet", "T M2.6 20.6H21.4 ; S M3.4 4.6L10.4 18.4L16.6 8.2 ; F M19.2 4.2L14.6 6.6L18.6 10.2Z ; F O10.4 18.4 1.6"),

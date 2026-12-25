@@ -5,22 +5,21 @@ import td.enemy.Rank;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
-import td.tower.ability.Ability;
-import td.tower.ability.AbilityCharge;
-import td.tower.ability.AbilityUnits;
+import td.tower.ability.Cooldown;
+import td.tower.ability.SpellCooldown;
 import td.util.TickRate;
 
 import java.util.Optional;
 
 /**
- * Menhir: the player drops a stone like the Obelisk's own onto a path; no enemy walks into it, and the crowd behind it gains Toll until it wears out or its time is over, when everyone near it takes a burst of Toll. Charged by the
- * Toll the enemies in the Obelisk's field gain.
+ * Menhir: the player drops a stone like the Obelisk's own onto a path; no enemy walks into it, and the crowd behind it
+ * gains Toll until it wears out or its time is over, when everyone near it takes a burst of Toll.
  */
 public final class MenhirMechanic implements ObeliskMechanic {
 
-    static final int COST = 5;
-    /** How much Toll the enemies in its field gain for one unit of the bar. */
-    public static final int TOLLS_PER_UNIT = 10;
+    static final float COOLDOWN_SECONDS = 60f;
+    /** What each day an enemy stood in the field takes off the cooldown, as the next begins. */
+    static final float DAY_SECONDS_OFF = 0.2f;
     static final float SECONDS = 8f;
     static final int TICKS = Math.round(SECONDS * TickRate.TICKS_PER_SECOND);
     static final float FALL_SECONDS = 0.5f;
@@ -35,9 +34,12 @@ public final class MenhirMechanic implements ObeliskMechanic {
 
     private static final float CHAMPION_WEAR = 16f;
 
-    // Asked for every tick: one kept, so asking builds nothing.
-    private final Optional<AbilityCharge> charge = Optional.of(new AbilityCharge(
-            Ability.of(TowerTerm.MENHIR, TowerTerm.TITHE, COST).castByPlayer()));
+    private static final Cooldown COOLDOWN = Cooldown.of(TowerTerm.MENHIR, COOLDOWN_SECONDS, TermText.of("each day ("
+            + TermNumbers.seconds(SunClock.DAY_TICKS / TickRate.TICKS_PER_SECOND) + ") on which an enemy stood in its field takes "
+            + TermNumbers.seconds(DAY_SECONDS_OFF) + " off"));
+
+    // Asked for every tick: kept, so asking builds nothing.
+    private final Optional<SpellCooldown> cooldown = Optional.of(new SpellCooldown(COOLDOWN));
 
     /** How much one enemy of {@code rank} waiting at it wears it a second: a Boss breaks it soon, the rest barely. */
     static float wearOf(Rank rank) {
@@ -48,22 +50,16 @@ public final class MenhirMechanic implements ObeliskMechanic {
         };
     }
 
-    /** {@link #TOLLS_PER_UNIT}'s share of a unit for each Toll gained. */
-    static AbilityUnits unitsFor(int tolls) {
-        return new AbilityUnits(AbilityUnits.whole(1).parts() * tolls / TOLLS_PER_UNIT);
-    }
-
     @Override
-    public Optional<AbilityCharge> ability() {
-        return this.charge;
+    public Optional<SpellCooldown> cooldown() {
+        return this.cooldown;
     }
 
     @Override
     public TermText describe() {
-        return TermText.of("costs " + COST + " ").plus(TowerTerm.TITHE)
-                .plus(": a stone dropped on a path for " + TermNumbers.seconds(SECONDS)
+        return TermText.of("a stone dropped on a path for " + TermNumbers.seconds(SECONDS)
                         + ", down in " + TermNumbers.seconds(FALL_SECONDS) + "; no enemy walks into it, and the crowd behind it gains ").plus(EffectKind.TOLL)
                 .plus(" as in the field; as it ends everyone within " + TermNumbers.cells(SPREAD_CELLS) + " gains "
-                        + BURST_STACKS + " more; a Boss soon breaks it");
+                        + BURST_STACKS + " more; a Boss soon breaks it; ").plus(COOLDOWN.words());
     }
 }

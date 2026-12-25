@@ -20,9 +20,8 @@ import java.util.Optional;
 /**
  * The Stormcaller's Storm Cloud: it forms where it is cast and follows the enemy it takes there, in range or out of
  * it, striking the healthiest enemy under it at its pace until its time is over; when its enemy dies it moves to the
- * nearest enemy under it, or stays where it is. A tower has one cloud at a time, so the Sparks a cloud's bolts win back
- * never pay for a second one beside it. A cloud cast goes on while its tower is frozen. What is overhead is fight
- * state, which {@link #endFight()} replaces whole.
+ * nearest enemy under it, or stays where it is. A tower has one cloud at a time. A cloud cast goes on while its
+ * tower is frozen. What is overhead is fight state, which {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstClouds {

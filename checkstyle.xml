@@ -45,7 +45,7 @@
     <!-- The one place a cast is paid for. -->
     <module name="SuppressionSingleFilter">
         <property name="id" value="castPayment"/>
-        <property name="files" value="[\\/]src[\\/]test[\\/]|[\\/]td[\\/]tower[\\/]AbilityBars\.java$"/>
+        <property name="files" value="[\\/]src[\\/]test[\\/]|[\\/]td[\\/]tower[\\/](AbilityBars|SpellCooldowns)\.java$"/>
     </module>
     <!-- The one place a random number is made. -->
     <module name="SuppressionSingleFilter">
@@ -259,9 +259,9 @@
         </module>
         <module name="RegexpSinglelineJava">
             <property name="id" value="castPayment"/>
-            <property name="format" value="\.payCast\s*\(|::\s*payCast\b"/>
+            <property name="format" value="\.(payCast|castTook)\s*\(|::\s*(payCast|castTook)\b"/>
             <property name="ignoreComments" value="true"/>
-            <property name="message" value="A cast is paid for through the tower''s bars: AbilityBars.payForPlayerCast for a player''s spell, castReady for the tower''s own."/>
+            <property name="message" value="A cast is paid for through its tower: SpellCooldowns.startOver for a player''s spell, AbilityBars.castReady for the tower''s own."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="id" value="towerViewpoint"/>

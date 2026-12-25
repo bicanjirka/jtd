@@ -41,9 +41,8 @@ public final class SniperUpgrades {
     /** Grudge a hit that does not crit adds, as a share of the damage. */
     private static final float GRUDGE_STEP = 0.20f;
     private static final float GRUDGE_MOST = 1.00f;
-    /** What each spell costs, in whole units of its bar. */
+    /** In whole units of its bar. */
     private static final int SNAP_SHOT_COST = 2;
-    private static final int LONG_SHOT_COST = 5;
     private static final float LONG_SHOT_AIM_SECONDS = 2f;
     /** What a Long Shot deals, in shots. */
     private static final float LONG_SHOT_DAMAGE = 9f;
@@ -145,7 +144,7 @@ public final class SniperUpgrades {
             entry(EXECUTIONER.id(), () -> new ExecutionerMechanic(ExecuteThreshold.EXECUTIONER)),
             entry(HEADHUNTER.id(), () -> new HeadhunterMechanic(GRUDGE_STEP, GRUDGE_MOST)),
             entry(SNAP_SHOT.id(), () -> new SnapShotMechanic(SNAP_SHOT_COST)),
-            entry(LONG_SHOT.id(), () -> new LongShotMechanic(LONG_SHOT_COST, new LongShot(
+            entry(LONG_SHOT.id(), () -> new LongShotMechanic(new LongShot(
                     Math.round(LONG_SHOT_AIM_SECONDS * TickRate.TICKS_PER_SECOND), LONG_SHOT_DAMAGE,
                     LONG_SHOT_LINE_SHARE, LONG_SHOT_WIDTH_CELLS))),
             entry(UpgradeTree.tierNodeId(4), () -> new PursuitMechanic(PURSUIT_SHOTS)));

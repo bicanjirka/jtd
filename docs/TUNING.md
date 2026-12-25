@@ -95,9 +95,27 @@ Knell. The team by tier: 117, 452, 1,831, 2,861.
 its price. By hand: Flare 15, since it shows the hidden to the team and reads nothing alone; Executioner by its sibling. Bare towers by their worth: Burst
 20 (reads 22), Mortar 20 (21), the Sniper kept at 25 (29); the Beacon 25 is the owner's leaning.
 
-**Player spells, measured, nothing changed yet** (one tower's spell at a time in the Tier IV anchor team of 2,760, cast by the house caster, seeds 1 to 5, a scratch lane):
+**Player spells have a cooldown** (the starting values, none measured yet; each is a `COOLDOWN_SECONDS` or a `SECONDS_OFF`
+of the spell's own class, but for the Scorcher's lengths in `Breakout`, the Burst's cut in `WispYield` and the Aerie's in `AerieSpells`):
+
+| Spell | Cooldown | Why it starts there |
+|---|---|---|
+| Long Shot | 30 s | it charged in about 25 s; its hits take about a tenth off |
+| Storm Cloud | 20 s | the floor: a hand that serves up to eleven spells has no time for a shorter one. It cast every 6 to 8 s before, so raise its strength if it reads weak, not its pace |
+| Effigy | 40 s | an outlier that cast about every 6 s |
+| Soul Hunt, Whiteout | 30 s | they charged in about 24 s |
+| Dragon's Flight | 25 s | it charged in about 19 s |
+| Air Strike | 30 s | it charged in about 30 s |
+| Eagles | 60 s | they charged in about 80 s, kept over the rounds; most rounds would never see that |
+| Ice Shockwave | 45 s | it charged in about 40 s |
+| Lightfall | 35 s | it charged in 20 to 35 s; never measured |
+| Menhir | 60 s | the worst outlier, cast about every 10 s in a crowd; at a sixth of that it read +16% |
+
+How long each took to charge is an estimate from its old cost and the base rates. No starting length is under 20 s.
+
+**Player spells, measured under the old charges, before the cooldowns** (one tower's spell at a time in the Tier IV anchor team of 2,760, cast by the house caster, seeds 1 to 5, a scratch lane):
 Menhir 6,361 and the Hexer's Effigy 4,645 stand out; Storm Cloud +15%, Sniper +11%, Scorcher +7 to 11%, Air Strike +5%, Eagles +3%. All of them together 10,177.
-Bloodstone's Ice Shockwave reads 0, but the bench starts its bar empty. Menhir by the Toll a unit takes: 10 (today) 6,361, 30 3,770, 60 3,195; standing 4 s
+Bloodstone's Ice Shockwave read 0, but the bench started its bar empty. Menhir by the Toll a unit takes: 10 (today) 6,361, 30 3,770, 60 3,195; standing 4 s
 instead of 8 s 6,032; no Toll as it ends 5,435. So how often it falls is what matters. Effigy by its share: 25% (today) 4,645, 10% 3,588, 5% 3,197. How much a spell
 should add is the owner's to set.
 

@@ -12,7 +12,6 @@ import td.tower.TowerFactory;
 import td.tower.TowerTally;
 import td.tower.TowerTotals;
 import td.tower.TowerUse;
-import td.tower.ability.AbilityUnits;
 import td.tower.mortar.ShellKind;
 
 import java.util.ArrayList;
@@ -39,7 +38,7 @@ import java.util.Set;
  * damage 1250000 480000
  * truedamage 0 36000
  * tower SNIPER 6 11 400 123456 40 paid=120 xp+=0.25 best=5400 sniper.head.x.1 sniper.head.x.2
- * tower AERIE 8 4 420 98000 31 paid=20 charge=2.5625 aerie.ruby aerie.moonstone
+ * tower AERIE 8 4 420 98000 31 paid=20 aerie.ruby aerie.moonstone
  * magazine 3 5 fired=TAR NORMAL HEAVY NORMAL NAPALM NORMAL NORMAL
  * spells 0 SNIPER BURST
  * breach 0 1 minotaur 6.5 6.48 1.5707963267948966
@@ -66,7 +65,7 @@ import java.util.Set;
 public final class GameSaveText {
 
     /** The version this game writes and reads. */
-    static final int FORMAT = 27;
+    static final int FORMAT = 28;
     private static final int TOWER_FIELDS = 7;
     private static final int BREACH_FIELDS = 7;
     private static final int SOLD_FIELDS = 5;
@@ -106,10 +105,6 @@ public final class GameSaveText {
             }
             if (tally.xpCarried() != 0f) {
                 text.append(" xp+=").append(tally.xpCarried());
-            }
-            if (!tally.charges().isEmpty()) {
-                text.append(" charge=").append(String.join(",",
-                        tally.charges().stream().map(AbilityUnits::inText).toList()));
             }
             appendBests(text, tally.bests());
             tower.nodes().forEach(node -> text.append(' ')
@@ -390,7 +385,6 @@ public final class GameSaveText {
         }
         Optional<Integer> paid = Optional.empty();
         Optional<Float> carried = Optional.empty();
-        Optional<List<AbilityUnits>> charges = Optional.empty();
         boolean towerUsed = true;
         List<String> nodes = new ArrayList<>();
         Set<String> unused = new HashSet<>();
@@ -406,12 +400,6 @@ public final class GameSaveText {
                     return Optional.empty();
                 }
                 carried = Optional.of(xp);
-            } else if (word.startsWith("charge=")) {
-                Optional<List<AbilityUnits>> kept = charges(word.substring("charge=".length()));
-                if (charges.isPresent() || kept.isEmpty()) {
-                    return Optional.empty();
-                }
-                charges = kept;
             } else if (word.equals("unused=tower")) {
                 if (!towerUsed) {
                     return Optional.empty();
@@ -425,25 +413,11 @@ public final class GameSaveText {
             }
         }
         TowerTally tally = TowerTally.of(Integer.parseInt(words[4]), Long.parseLong(words[5]),
-                Integer.parseInt(words[6])).withXpCarried(carried.orElse(0f)).withCharges(charges.orElse(List.of()))
-                .withBests(bests.get());
+                Integer.parseInt(words[6])).withXpCarried(carried.orElse(0f)).withBests(bests.get());
         TowerSave tower = TowerSave.of(type.get(),
                 new Point(Integer.parseInt(words[2]), Integer.parseInt(words[3])), nodes, tally)
                 .withUse(new TowerUse(towerUsed, unused));
         return Optional.of(paid.map(tower::withPaid).orElse(tower));
-    }
-
-    /** The kept charges a tower's {@code charge=} word lists, comma between; empty when one is no amount. */
-    private static Optional<List<AbilityUnits>> charges(String list) {
-        List<AbilityUnits> charges = new ArrayList<>();
-        for (String each : list.split(",", -1)) {
-            Optional<AbilityUnits> charge = AbilityUnits.fromText(each);
-            if (charge.isEmpty()) {
-                return Optional.empty();
-            }
-            charges.add(charge.get());
-        }
-        return Optional.of(charges);
     }
 
     /** A save's text read: the save, or the problem that stops it. */

@@ -17,8 +17,8 @@ public enum TowerCue {
     SINGLES_OUT,
     /** Bands round the barrel, dark until a Grudge fills them. */
     GRUDGE_BANDS,
-    /** A store that is full: the part that holds it glows steadily and turns pale. */
-    CHARGED,
+    /** A Scorcher's captive about to break loose: its eyes are lit. */
+    CAPTIVE_STIRS,
     /** Three barrels bound together, for a volley at one target. */
     BOUND_BARRELS,
     /** Three barrels side by side, for a volley laid along the path. */

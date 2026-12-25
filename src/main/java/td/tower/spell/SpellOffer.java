@@ -3,16 +3,20 @@ package td.tower.spell;
 import td.term.Term;
 
 /**
- * What a tower offers the player now: its spell, as the tower that would cast it makes it, how it is aimed, whether a
- * charge is ready to cast, and since which tick it has been.
+ * What a caster offers the player now: its spell, as the tower that would cast it makes it, how it is aimed, whether it
+ * is ready to cast, since which tick its cooldown has been over, and how much of that is left.
  *
- * @param readySince the tick its charge last filled by what the tower earned; 0 while nothing earned has filled it, as for a
- *                   kept bar that starts a wave ready
+ * @param readySince 0 while the cooldown runs, and for a spell on none
  */
-public record SpellOffer(Term spell, AimShape shape, boolean ready, int readySince) {
+public record SpellOffer(Term spell, AimShape shape, boolean ready, int readySince, CooldownLeft left) {
 
-    /** This offer with no charge ready to cast. */
+    /** The offer of the level's own {@code spell}, which is on no cooldown. */
+    public static SpellOffer ofLevel(Term spell, AimShape shape, boolean ready) {
+        return new SpellOffer(spell, shape, ready, 0, CooldownLeft.none());
+    }
+
+    /** This offer, not ready to cast. */
     public SpellOffer notReady() {
-        return new SpellOffer(this.spell, this.shape, false, this.readySince);
+        return new SpellOffer(this.spell, this.shape, false, this.readySince, this.left);
     }
 }

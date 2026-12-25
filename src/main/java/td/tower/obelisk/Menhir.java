@@ -9,16 +9,15 @@ import td.enemy.LaneBlocks;
 import td.path.ArcLengthPath;
 import td.path.Lane;
 import td.path.Vec2;
-import td.tower.AbilityBars;
 import td.tower.MomentMemory;
+import td.tower.SpellCooldowns;
 import td.tower.TowerHits;
 import td.tower.TowerSite;
 import td.tower.TurnClock;
-import td.tower.ability.AbilityCharge;
+import td.tower.ability.SpellCooldown;
 import td.tower.spell.AimMark;
 import td.tower.spell.SpellCaster;
 import td.tower.targeting.InRangeTargetQuery;
-import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
@@ -31,9 +30,8 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * An Obelisk's Menhir: the bar the Toll in its field fills, and the stones it dropped. A stone falls a
- * moment before it lands; from then on it blocks the lanes through
- * {@link LaneBlocks}; it holds the Toll of the crowd waiting behind it as the field holds it, wears by their ranks, and
+ * An Obelisk's Menhir: the player's spell and the stones it dropped. A stone falls a moment before it lands; from then
+ * on it blocks the lanes through {@link LaneBlocks}; it holds the Toll of the crowd waiting behind it as the field holds it, wears by their ranks, and
  * ends by its time or its wear with a burst of Toll on everyone near. A sold Obelisk's stones fall with no burst, and a
  * wave's end takes them all.
  */
@@ -44,15 +42,13 @@ public final class Menhir {
     private static final double SNAP_CELLS = 2;
     private static final double SEARCH_CELLS = 1 / 16.0;
 
-    private final OwnedMechanics<ObeliskMechanic> mechanics;
-    private final AbilityBars bars;
+    private final SpellCooldowns cooldowns;
     private final TurnClock clock;
     private final TowerSite site;
     private final TowerHits hits;
     private final EnemyRegistry enemies;
     private final LaneBlocks blocks;
     private final Supplier<List<Lane>> paths;
-    private final StoneSky sky;
     private final ObeliskSpellCaster caster;
     // Asked for every tick: one kept, so asking builds nothing.
     private final Optional<SpellCaster> offered;
@@ -69,17 +65,15 @@ public final class Menhir {
     /** The field as its Obelisk last settled it: bare, reaching nobody, before its first tick. */
     private ObeliskSpec field;
 
-    Menhir(OwnedMechanics<ObeliskMechanic> mechanics, AbilityBars bars, TurnClock clock, TowerSite site,
-           TowerHits hits, EnemyRegistry enemies, LaneBlocks blocks, Supplier<List<Lane>> paths, StoneSky sky) {
-        this.mechanics = mechanics;
-        this.bars = bars;
+    Menhir(SpellCooldowns cooldowns, TurnClock clock, TowerSite site, TowerHits hits, EnemyRegistry enemies,
+           LaneBlocks blocks, Supplier<List<Lane>> paths) {
+        this.cooldowns = cooldowns;
         this.clock = clock;
         this.site = site;
         this.hits = hits;
         this.enemies = enemies;
         this.blocks = blocks;
         this.paths = paths;
-        this.sky = sky;
         this.field = ObeliskSpec.from(this.site.viewpoint(0f));
         this.caster = new ObeliskSpellCaster(this, this.site, enemies);
         this.offered = Optional.of(this.caster);
@@ -90,25 +84,18 @@ public final class Menhir {
         return this.owned() ? this.offered : Optional.empty();
     }
 
-    /** The charge of the Menhir it owns, if it owns one. */
-    Optional<AbilityCharge> charge() {
-        List<ObeliskMechanic> all = this.mechanics.all();
-        for (int i = 0; i < all.size(); i++) {
-            Optional<AbilityCharge> charge = all.get(i).ability().filter(held -> held.ability().byPlayer());
-            if (charge.isPresent()) {
-                return charge;
-            }
-        }
-        return Optional.empty();
+    /** The cooldown of the Menhir it owns, if it owns one. */
+    Optional<SpellCooldown> cooldown() {
+        return this.cooldowns.first();
     }
 
     boolean owned() {
-        return this.charge().isPresent();
+        return this.cooldown().isPresent();
     }
 
-    /** Whether a charge is in: a stone standing never stops a second. */
+    /** Whether the cooldown is over: a stone standing never stops a second. */
     boolean ready() {
-        return this.charge().filter(AbilityCharge::isReady).isPresent();
+        return this.cooldown().filter(SpellCooldown::isReady).isPresent();
     }
 
     private float cell() {
@@ -188,14 +175,14 @@ public final class Menhir {
     }
 
     /**
-     * Drops a stone pressed at {@code at} and spends the charge, if one is ready and it may stand there. Whether it is
-     * on its way.
+     * Drops a stone pressed at {@code at} and starts the cooldown over, if that is over and the stone may stand there.
+     * Whether it is on its way.
      */
     boolean drop(Vec2 at) {
-        return this.charge().filter(AbilityCharge::isReady)
-                .flatMap(charge -> this.placeFor(at).map(place -> {
+        return this.cooldown().filter(SpellCooldown::isReady)
+                .flatMap(cooldown -> this.placeFor(at).map(place -> {
                     this.dropAt(place);
-                    this.bars.payForPlayerCast(charge, place);
+                    this.cooldowns.startOver(cooldown, place);
                     return true;
                 })).orElse(false);
     }
@@ -222,22 +209,6 @@ public final class Menhir {
      */
     List<EnemyMob> reached() {
         return this.reached;
-    }
-
-    /**
-     * Earns by the Toll {@code inside}, the enemies in its field, gained since the tick before, as the sky read it; one
-     * waiting at its own stone earns nothing, or a stone would fill the bar for the next.
-     */
-    void earn(List<EnemyMob> inside) {
-        int rise = 0;
-        for (EnemyMob enemy : inside) {
-            if (!this.reached.contains(enemy)) {
-                rise += this.sky.riseOf(enemy);
-            }
-        }
-        if (rise > 0) {
-            this.bars.earn(MenhirMechanic.unitsFor(rise));
-        }
     }
 
     /**
@@ -276,9 +247,7 @@ public final class Menhir {
             for (int i = from; i < this.reached.size(); i++) {
                 EnemyMob enemy = this.reached.get(i);
                 if (spec.tollCap() > 0) {
-                    int tally = enemy.tally(EffectKind.TOLL);
                     enemy.holdStacks(EffectKind.TOLL, pace, spec.tollCap(), spec.fadeTicks());
-                    this.sky.unearned(enemy, enemy.tally(EffectKind.TOLL) - tally);
                 }
                 stone.wear += MenhirMechanic.wearOf(enemy.getRank()) / TickRate.TICKS_PER_SECOND;
             }
@@ -291,9 +260,7 @@ public final class Menhir {
     /** {@code stone} ends: everyone near it, hidden or not, takes the burst, which counts past full Toll too. */
     private void end(Stone stone, int gameTime) {
         for (EnemyMob enemy : InRangeTargetQuery.everyone(stone.block.centre(), this.spread()).matching(this.enemies)) {
-            int tally = enemy.tally(EffectKind.TOLL);
             this.hits.apply(enemy, _ -> Effect.toll(MenhirMechanic.BURST_STACKS));
-            this.sky.unearned(enemy, enemy.tally(EffectKind.TOLL) - tally);
             this.burst.add(enemy);
             this.reach(enemy);
         }

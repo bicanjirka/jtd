@@ -176,8 +176,13 @@ public final class PlayerSpells {
             case SpellSource.OfLevel level -> this.locked(level.spell());
             case SpellSource.OfTower _ -> false;
         };
-        SpellBar.Slot slot = SpellBar.Slot.offering(source, offer.spell(), offer.shape()).withReady(count)
+        boolean waits = switch (source) {
+            case SpellSource.OfLevel _ -> false;
+            case SpellSource.OfTower _ -> ready.isEmpty();
+        };
+        SpellBar.Slot offered = SpellBar.Slot.offering(source, offer.spell(), offer.shape()).withReady(count)
                 .withCastsOnSelection(onSelection);
+        SpellBar.Slot slot = waits ? offered.withWait(SpellBar.Wait.of(offer.left())) : offered;
         return locked ? slot.withOpensWith(this.levelSpells.get().advancedAfterWave() + 1) : slot;
     }
 

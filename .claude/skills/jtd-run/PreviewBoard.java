@@ -118,7 +118,7 @@ public class PreviewBoard {
             case "lives" -> setLives(rest.trim());
             case "place" -> placeTower(rest.trim());
             case "upgrade" -> upgradeTower(rest.trim());
-            case "bars" -> fillBars(rest.trim());
+            case "ready" -> readyAbilities(rest.trim());
             case "tier" -> openTier(rest.trim());
             case "nodes" -> listNodes(rest.trim());
             case "select" -> selectTower(rest.trim());
@@ -465,12 +465,12 @@ public class PreviewBoard {
         }
     }
 
-    /** {@code bars <x> <y>}: fills the ability bars of the tower at a cell, as the dev panel does, so its spells cast on its next turn. */
-    private static void fillBars(String args) {
+    /** {@code ready <x> <y>}: makes the abilities of the tower at a cell ready, as the dev panel does, so what it casts itself casts on its next turn. */
+    private static void readyAbilities(String args) {
         String[] parts = args.split("\\s+");
         Tower tower = engine.cells().at(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])).tower().orElseThrow();
-        tower.fillAbilityBars();
-        System.out.println("OK bars " + tower.abilities().size() + " abilities filled");
+        tower.readyAbilities();
+        System.out.println("OK ready " + tower.abilities().size() + " abilities");
     }
 
     /**

@@ -3,23 +3,26 @@ package td.tower.burst;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
-import td.tower.ability.Ability;
-import td.tower.ability.AbilityCharge;
+import td.tower.ability.Cooldown;
+import td.tower.ability.SpellCooldown;
 
 import java.util.Optional;
 
 /**
- * Storm Cloud: once its Sparks are in, the Stormcaller calls a cloud over the thickest crowd in range, which follows its
- * enemy and strikes the healthiest enemy under it, again and again; one at a time.
+ * Storm Cloud: where the player casts it, the Stormcaller calls a cloud, which follows its enemy and strikes the healthiest
+ * enemy under it, again and again; one at a time.
  */
 public final class StormCloudMechanic implements BurstMechanic {
 
-    public static final int COST = 5;
+    static final float COOLDOWN_SECONDS = 20f;
     /** How near where it is cast an enemy must stand for the cloud to take it. */
     public static final float SNAP_CELLS = 1f;
 
-    private final AbilityCharge charge = new AbilityCharge(Ability.of(TowerTerm.STORM_CLOUD, TowerTerm.SPARK, COST)
-            .castByPlayer());
+    private static final Cooldown COOLDOWN = Cooldown.of(TowerTerm.STORM_CLOUD, COOLDOWN_SECONDS,
+            WispYield.shortens("spark"));
+
+    // Asked for every tick: kept, so asking builds nothing.
+    private final Optional<SpellCooldown> cooldown = Optional.of(new SpellCooldown(COOLDOWN));
     private final float boltPoints;
     private final float seconds;
     private final float paceSeconds;
@@ -37,8 +40,8 @@ public final class StormCloudMechanic implements BurstMechanic {
     }
 
     @Override
-    public Optional<AbilityCharge> ability() {
-        return Optional.of(this.charge);
+    public Optional<SpellCooldown> cooldown() {
+        return this.cooldown;
     }
 
     @Override
@@ -48,12 +51,11 @@ public final class StormCloudMechanic implements BurstMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("costs " + COST + " ").plus(TowerTerm.SPARK).plus("s: a cloud takes the enemy nearest where it is"
-                        + " cast, within " + TermNumbers.cells(SNAP_CELLS) + ", and follows it for "
+        return TermText.of("a cloud takes the enemy nearest where it is cast, within " + TermNumbers.cells(SNAP_CELLS) + ", and follows it for "
                         + TermNumbers.seconds(this.seconds) + "; every " + TermNumbers.seconds(this.paceSeconds)
                         + " a bolt strikes the healthiest enemy within " + TermNumbers.cells(this.radiusCells) + " of it for "
                         + TermNumbers.number(this.boltPoints) + " magic damage and leaves ")
                 .plus(TowerTerm.STATIC).plus("; once the tower owns ").plus(TowerTerm.ARC)
-                .plus(", each bolt also jumps on as one, for free; one cloud at a time");
+                .plus(", each bolt also jumps on as one, for free; one cloud at a time; ").plus(COOLDOWN.words());
     }
 }

@@ -6,6 +6,7 @@ import td.enemy.HitResult;
 import td.path.Vec2;
 import td.tower.AbilityBars;
 import td.tower.Arrivals;
+import td.tower.SpellCooldowns;
 import td.tower.TowerHits;
 import td.tower.TowerSite;
 import td.tower.TowerStatPublisher;
@@ -19,7 +20,8 @@ import java.util.List;
 /**
  * The fork's passive and its currency: the stack a stone's or an Arc's hit leaves on its enemy, how each stack settles
  * (Static's discharge, Soulbrand's burst), and the spirits, sparks or souls, that fly home with the damage they carry
- * and earn as they land. What it holds is fight state, which {@link #endFight()} replaces whole.
+ * and earn as they land, each a little off the cooldown of the player's spell too. What it holds is fight state, which
+ * {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstPassive {
@@ -32,16 +34,18 @@ final class BurstPassive {
     private final TowerStatPublisher published;
     private final TowerHits hits;
     private final AbilityBars abilityBars;
+    private final SpellCooldowns cooldowns;
     private Stacks stacks = new Stacks();
 
     BurstPassive(TowerSite site, TurnClock clock, EnemyRegistry enemies, TowerStatPublisher published, TowerHits hits,
-                 AbilityBars abilityBars) {
+                 AbilityBars abilityBars, SpellCooldowns cooldowns) {
         this.site = site;
         this.clock = clock;
         this.enemies = enemies;
         this.published = published;
         this.hits = hits;
         this.abilityBars = abilityBars;
+        this.cooldowns = cooldowns;
     }
 
     /** {@code enemy} carries one more of the passive's stacks, up to {@code spec}'s most, once a hit reached its health. */
@@ -113,10 +117,16 @@ final class BurstPassive {
                 BurstFlight.centerOf(this.site), WISP_CELLS_PER_TICK)), carried));
     }
 
-    /** Every soul or spark that reaches home now charges the bars with what it carries, at {@code spec}'s rate. */
+    /**
+     * Every soul or spark that reaches home now charges the bars with what it carries, at {@code spec}'s rate, and
+     * shortens the cooldown by the same whatever it carries.
+     */
     void landArrived(BurstSpec spec) {
         Arrivals.takeDue(this.stacks.wisps, wisp -> wisp.wisp().flight().landsAt(), this.clock.now())
-                .forEach(wisp -> this.abilityBars.earn(ChargeRate.forDamage(wisp.carried(), spec.damagePerUnit())));
+                .forEach(wisp -> {
+                    this.abilityBars.earn(WispYield.forDamage(wisp.carried(), spec.damagePerUnit()));
+                    this.cooldowns.shorten(WispYield.WISP_SECONDS_OFF);
+                });
     }
 
     /** The souls and sparks flying home. */

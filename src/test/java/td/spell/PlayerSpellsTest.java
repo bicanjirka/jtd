@@ -25,6 +25,7 @@ import td.world.GameWorld;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -156,7 +157,7 @@ class PlayerSpellsTest {
     }
 
     @Test
-    void aFrozenTowerHoldingAChargeIsNotReadyAndRefusesACast() {
+    void aFrozenTowerWhoseCooldownIsOverIsNotReadyAndRefusesACast() {
         FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0);
         ComposedTower<FakeTower> tower = this.built(caster, 2, 2);
         this.world.towerFreezes().freeze(tower.origin(), TowerFreeze.onPicked(0, 0, 0, 100));
@@ -166,7 +167,7 @@ class PlayerSpellsTest {
         this.spells.castDue(TICK, true, CellHighlight.none());
 
         assertThat(caster.casts()).isEmpty();
-        assertThat(this.slot().state()).isEqualTo(SpellBar.State.CHARGING);
+        assertThat(this.slot().state()).isEqualTo(SpellBar.State.WAITING);
     }
 
     @Test
@@ -247,7 +248,7 @@ class PlayerSpellsTest {
     }
 
     @Test
-    void whileTheRuleSaysSoAReadyTowerCastsAtItsOwnAimAndOtherwiseHoldsItsCharge() {
+    void whileTheRuleSaysSoAReadyTowerCastsAtItsOwnAimAndOtherwiseKeepsItsSpell() {
         SpellAim own = SpellAim.at(cell(8, 8));
         FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0).aimingItselfAt(own);
         this.built(caster, 2, 2);
@@ -280,11 +281,11 @@ class PlayerSpellsTest {
 
     @Test
     void theSlotsStandInTheOrderEachTypeFirstHadASpell() {
-        this.world.towers().add(FakeTower.casting(this.world, 2, 2, FakeSpellCaster.charging(AimShape.CIRCLE),
+        this.world.towers().add(FakeTower.casting(this.world, 2, 2, FakeSpellCaster.cooling(AimShape.CIRCLE, 200, 100),
                 TowerFactory.Type.BURST));
         this.spells.publishBar(CellHighlight.none());
-        this.built(FakeSpellCaster.charging(AimShape.CIRCLE), 4, 2);
-        this.world.towers().add(FakeTower.casting(this.world, 6, 2, FakeSpellCaster.charging(AimShape.CIRCLE),
+        this.built(FakeSpellCaster.cooling(AimShape.CIRCLE, 200, 100), 4, 2);
+        this.world.towers().add(FakeTower.casting(this.world, 6, 2, FakeSpellCaster.cooling(AimShape.CIRCLE, 200, 100),
                 TowerFactory.Type.BURST));
 
         this.spells.publishBar(CellHighlight.none());
@@ -296,7 +297,7 @@ class PlayerSpellsTest {
     @Test
     void aSlotOffersTheSpellOfTheTowerThatWouldCastNextAndCountsTheReadyOnes() {
         Term next = new FakeTerm("spell.next", "Next", TermText.of("casts next"));
-        this.built(FakeSpellCaster.charging(AimShape.CIRCLE), 2, 2);
+        this.built(FakeSpellCaster.cooling(AimShape.CIRCLE, 200, 100), 2, 2);
         this.built(FakeSpellCaster.readySince(AimShape.CIRCLE, 5), 4, 2);
         this.built(FakeSpellCaster.readySince(AimShape.ENEMY, 3).offering(next), 6, 2);
 
@@ -304,6 +305,20 @@ class PlayerSpellsTest {
 
         assertThat(slot.offering()).contains(new SpellBar.Offering(next, AimShape.ENEMY));
         assertThat(slot.ready()).isEqualTo(2);
+        assertThat(slot.untilReady()).isEmpty();
+    }
+
+    @Test
+    void withNoneReadyASlotOffersTheSpellOfTheTowerReadySoonestAndCountsItsWholeSecondsUp() {
+        Term soonest = new FakeTerm("spell.soonest", "Soonest", TermText.of("ready first"));
+        this.built(FakeSpellCaster.cooling(AimShape.CIRCLE, 100, 50), 2, 2);
+        this.built(FakeSpellCaster.cooling(AimShape.ENEMY, 200, 41).offering(soonest), 4, 2);
+
+        SpellBar.Slot slot = this.slot();
+
+        assertThat(slot.offering()).contains(new SpellBar.Offering(soonest, AimShape.ENEMY));
+        assertThat(slot.ready()).isZero();
+        assertThat(slot.untilReady()).contains(new SpellBar.Wait(OptionalInt.of(3), 31));
     }
 
     @Test
@@ -326,7 +341,7 @@ class PlayerSpellsTest {
 
     @Test
     void aSlotStaysEmptyOnceItsLastTowerIsSold() {
-        ComposedTower<FakeTower> tower = this.built(FakeSpellCaster.charging(AimShape.CIRCLE), 2, 2);
+        ComposedTower<FakeTower> tower = this.built(FakeSpellCaster.cooling(AimShape.CIRCLE, 200, 100), 2, 2);
         this.spells.publishBar(CellHighlight.none());
 
         this.world.towers().sell(tower);

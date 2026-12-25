@@ -1,11 +1,11 @@
 package td.tower.scorcher;
 
 import td.path.Vec2;
-import td.tower.AbilityBars;
+import td.tower.SpellCooldowns;
 import td.tower.TowerSite;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerTerm;
-import td.tower.ability.AbilityCharge;
+import td.tower.ability.SpellCooldown;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
 import td.tower.spell.AimRefusal;
@@ -13,7 +13,6 @@ import td.tower.spell.AimShape;
 import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
 import td.tower.spell.SpellOffer;
-import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 
 import java.util.List;
@@ -22,56 +21,57 @@ import java.util.function.Supplier;
 
 /**
  * Unchained as the player casts it: the captive the tank holds breaks loose where it is cast, the Daemon on one
- * enemy, the Dragon through the tower toward the cursor, the Yeti's storm in a circle. While a captive is loose no
- * other charge is ready.
+ * enemy, the Dragon through the tower toward the cursor, the Yeti's storm in a circle. While a captive is loose
+ * none other is ready.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class ScorcherSpellCaster {
 
-    private final OwnedMechanics<ScorcherMechanic> mechanics;
     private final Supplier<ScorcherSpec> spec;
     private final TowerStatPublisher published;
-    private final AbilityBars bars;
+    private final SpellCooldowns cooldowns;
     private final TowerSite site;
     private final LooseCaptives captives;
-    // The caster made last and the captive and charge it was made of: asked for every tick, it is made again only for
+    // The caster made last and the captive and cooldown it was made of: asked for every tick, it is made again only for
     // others.
     private Optional<Breakout> madeFor = Optional.empty();
-    private Optional<AbilityCharge> madeWith = Optional.empty();
+    private Optional<SpellCooldown> madeWith = Optional.empty();
     private Optional<SpellCaster> made = Optional.empty();
 
-    ScorcherSpellCaster(OwnedMechanics<ScorcherMechanic> mechanics, Supplier<ScorcherSpec> spec,
-                        TowerStatPublisher published, AbilityBars bars, TowerSite site,
-                        LooseCaptives captives) {
-        this.mechanics = mechanics;
+    ScorcherSpellCaster(Supplier<ScorcherSpec> spec, TowerStatPublisher published, SpellCooldowns cooldowns,
+                        TowerSite site, LooseCaptives captives) {
         this.spec = spec;
         this.published = published;
-        this.bars = bars;
+        this.cooldowns = cooldowns;
         this.site = site;
         this.captives = captives;
     }
 
     /**
      * The caster of Unchained for the captive the tank holds, if it owns Unchained and the tank holds one: bound to that
-     * captive and the charge as read now, so a change of its mechanics between two questions never makes them disagree.
+     * captive and the cooldown as read now, so a change of its mechanics between two questions never makes them disagree.
      */
     Optional<SpellCaster> now() {
-        List<ScorcherMechanic> all = this.mechanics.all();
-        for (int i = 0; i < all.size(); i++) {
-            if (all.get(i).breaksLoose()) {
-                return this.madeOf(this.spec.get().fuel().breakout(), all.get(i));
-            }
-        }
-        return Optional.empty();
+        return this.cooldowns.first().flatMap(this::madeWith);
     }
 
-    /** The caster of {@code breakout} paid by {@code unchained}'s charge: the one made last, while it is of the same two. */
-    private Optional<SpellCaster> madeOf(Optional<Breakout> breakout, ScorcherMechanic unchained) {
-        Optional<AbilityCharge> charge = unchained.ability();
-        if (!breakout.equals(this.madeFor) || !charge.equals(this.madeWith)) {
+    /** The tower has poured one more second of flame: the captive's spell comes sooner. */
+    void flamedForASecond() {
+        this.cooldowns.shorten(UnchainedMechanic.FLAME_SECONDS_OFF);
+    }
+
+    /** How far the captive's cooldown is toward its end, 0 to 1; 0 with no captive or no Unchained. */
+    float cooldownShare() {
+        return this.cooldowns.first().map(cooldown -> cooldown.state().readyShare()).orElse(0f);
+    }
+
+    /** The caster on {@code cooldown} for the captive in the tank: the one made last, while it is of the same two. */
+    private Optional<SpellCaster> madeWith(SpellCooldown cooldown) {
+        Optional<Breakout> breakout = this.spec.get().fuel().breakout();
+        if (!breakout.equals(this.madeFor) || this.madeWith.filter(cooldown::equals).isEmpty()) {
             this.madeFor = breakout;
-            this.madeWith = charge;
-            this.made = charge.flatMap(held -> breakout.map(captive -> new Held(captive, held, unchained)));
+            this.madeWith = Optional.of(cooldown);
+            this.made = breakout.map(captive -> new Held(captive, cooldown));
         }
         return this.made;
     }
@@ -94,22 +94,20 @@ final class ScorcherSpellCaster {
         };
     }
 
-    /** One captive and the charge that sets it loose. */
+    /** One captive and the cooldown of the spell that sets it loose. */
     private final class Held implements SpellCaster {
 
         private final Breakout breakout;
-        private final AbilityCharge charge;
-        private final ScorcherMechanic unchained;
+        private final SpellCooldown cooldown;
 
-        private Held(Breakout breakout, AbilityCharge charge, ScorcherMechanic unchained) {
+        private Held(Breakout breakout, SpellCooldown cooldown) {
             this.breakout = breakout;
-            this.charge = charge;
-            this.unchained = unchained;
+            this.cooldown = cooldown;
         }
 
         @Override
         public SpellOffer offer() {
-            return new SpellOffer(spell(this.breakout), shape(this.breakout), this.ready(), this.charge.readySince());
+            return SpellCooldowns.offer(spell(this.breakout), shape(this.breakout), this.ready(), Optional.of(this.cooldown));
         }
 
         @Override
@@ -139,8 +137,7 @@ final class ScorcherSpellCaster {
             if (cast) {
                 // Every captive is first shown as it goes from its chains.
                 TowerSite site = ScorcherSpellCaster.this.site;
-                ScorcherSpellCaster.this.bars.payForPlayerCast(this.charge, spell(this.breakout),
-                        new Vec2(site.centerX(), site.centerY()));
+                ScorcherSpellCaster.this.cooldowns.startOver(this.cooldown, new Vec2(site.centerX(), site.centerY()));
             }
             return cast;
         }
@@ -150,10 +147,14 @@ final class ScorcherSpellCaster {
             return this.ready() ? ScorcherSpellCaster.this.captives.ownAim(this.breakout) : Optional.empty();
         }
 
-        /** Whether this captive's charge is ready and no captive is loose: one breaks loose at a time. */
+        /**
+         * Whether this captive's cooldown is over and no captive is loose: one breaks loose at a time. Until the tower's
+         * turn after another captive is chained, the cooldown is still the last one's.
+         */
         @Override
         public boolean ready() {
-            return this.unchained.chargesFor(this.breakout) && this.charge.isReady() && !ScorcherSpellCaster.this.captives.anyLoose();
+            return this.cooldown.state().term() == spell(this.breakout) && this.cooldown.isReady()
+                    && !ScorcherSpellCaster.this.captives.anyLoose();
         }
     }
 }

@@ -6,20 +6,29 @@ import td.tower.TowerTerm;
 import td.tower.ability.AbilityUnits;
 
 /**
- * How fast a Burst's damage charges its spell bars: all of it flies home with a spark or soul and earns as that lands
- * at the tower, at one rate.
+ * What a spark or soul brings its Burst as it lands at the tower: the damage it carries earns for the bars of what the
+ * tower casts itself, at one rate, and each shortens the cooldown of the player's spell, whatever it carries.
  */
-public final class ChargeRate {
+public final class WispYield {
 
     /** The damage a spark or soul carries home for one Spark or Soul, in points. */
     public static final float DAMAGE_PER_UNIT = 100f;
 
-    private ChargeRate() {
+    /** What a spark or soul takes off the cooldown of the player's spell as it lands, whatever it carries. */
+    public static final float WISP_SECONDS_OFF = 0.1f;
+
+    private WispYield() {
     }
 
     /** What {@code credited} damage, in damage units, earns at {@code pointsPerUnit} damage a unit. */
     static AbilityUnits forDamage(long credited, float pointsPerUnit) {
         return AbilityUnits.forDamage((int) Math.min(Integer.MAX_VALUE, credited), pointsPerUnit);
+    }
+
+    /** "each spark that lands at the tower takes 0.1 s off, whatever it carries", of {@code wisp}. */
+    static TermText shortens(String wisp) {
+        return TermText.of("each " + wisp + " that lands at the tower takes " + TermNumbers.seconds(WISP_SECONDS_OFF)
+                + " off, whatever it carries");
     }
 
     /** "what its stones and discharges deal flies home: a Spark for every 100 damage", in {@code currency}. */

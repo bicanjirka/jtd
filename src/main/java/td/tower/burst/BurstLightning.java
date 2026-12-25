@@ -140,7 +140,7 @@ final class BurstLightning {
             this.passive.tag(target, hit, spec);
             this.passive.struck(List.of(target), at, spec);
             this.bolts.add(Bolt.jump(hop.from(), target, this.clock.now(), hit.critical()));
-            if (arc.spell() && spec.spellsMark()) {
+            if (spec.spellsMark()) {
                 this.leaveJolted(target);
             }
         }

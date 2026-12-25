@@ -65,6 +65,11 @@ public interface TowerKind {
         return Optional.empty();
     }
 
+    /** What it takes off the cooldown of its player's spell, in seconds, once, as that starts. */
+    default float cooldownCutSeconds() {
+        return 0f;
+    }
+
     /** Whether it never attacks, so it reaches no enemy on the path and earns through the towers it gives to. */
     boolean isPassive();
 

@@ -11,6 +11,7 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
+import td.fixtures.AbilityFills;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeAbilityMechanic;
 import td.fixtures.FakeEnemyMob;
@@ -668,7 +669,7 @@ class ComposedTowerTest {
         tower.earnXp(1);
 
         assertThat(oneShort).isEmpty();
-        assertThat(tower.abilities()).extracting(state -> state.ability().term().title()).containsExactly("Bolt");
+        assertThat(tower.abilities()).extracting(state -> state.term().title()).containsExactly("Bolt");
         assertThat(tower.upgrades().owned()).isEmpty();
     }
 
@@ -676,12 +677,12 @@ class ComposedTowerTest {
     void aFreeTiersMechanicIsRenewedWithTheOthersAndNotDropped() {
         ComposedTower<FakeTower> tower = this.withBoltOnTierOne(0);
         tower.earnXp(150);
-        AbilityUnits fresh = tower.abilities().getFirst().bar().fill();
+        AbilityUnits fresh = AbilityFills.of(tower.abilities().getFirst());
         tower.kind().earn(AbilityUnits.of(0.5f));
 
         tower.endWave();
 
-        assertThat(tower.abilities()).extracting(state -> state.bar().fill()).containsExactly(fresh);
+        assertThat(tower.abilities()).extracting(AbilityFills::of).containsExactly(fresh);
     }
 
     @Test
@@ -694,7 +695,7 @@ class ComposedTowerTest {
         loaded.beginTick(10);
 
         assertThat(built.upgrades().owned()).isEmpty();
-        assertThat(loaded.abilities()).extracting(state -> state.ability().term().title()).containsExactly("Bolt");
+        assertThat(loaded.abilities()).extracting(state -> state.term().title()).containsExactly("Bolt");
     }
 
     @Test
@@ -724,7 +725,7 @@ class ComposedTowerTest {
 
         List<AbilityState> held = tower.abilities();
 
-        assertThat(held).extracting(state -> state.ability().term().title()).containsExactly("Bolt");
+        assertThat(held).extracting(state -> state.term().title()).containsExactly("Bolt");
         assertThat(tower.upgrades().owned()).isEmpty();
     }
 
@@ -736,7 +737,7 @@ class ComposedTowerTest {
 
         loaded.restore(built.record().tally(), built.record().use());
 
-        assertThat(loaded.abilities()).extracting(state -> state.ability().term().title()).containsExactly("Bolt");
+        assertThat(loaded.abilities()).extracting(state -> state.term().title()).containsExactly("Bolt");
     }
 
     /** A tower on {@code tiers}, with one node in tier I so that tier counts. */

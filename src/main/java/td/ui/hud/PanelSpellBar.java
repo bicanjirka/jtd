@@ -8,6 +8,7 @@ import td.ui.control.BuyTileLook;
 import td.ui.control.ControlFace;
 import td.ui.control.HudToggleButton;
 import td.ui.control.PaintedIcon;
+import td.ui.control.TileCountdown;
 import td.ui.control.TileTag;
 import td.ui.paint.Hud;
 import td.ui.paint.SpellTileMarks;
@@ -39,9 +40,9 @@ import java.util.function.Consumer;
 
 /**
  * The spell bar: one tile per slot of the book, in the slots' order, drawn as a tower tile is. A tile wears its spell's
- * mark, its key on the chip and its count of ready charges on the tag; with none ready it is dimmed, and a spell the
- * level has not opened yet or no tower is left to cast shows no count. The bar is as wide
- * as its tiles and hidden while it has none. It shows what the engine published and never reads the engine.
+ * mark, its key on the chip and on the tag how many of its towers are ready; with none ready it is dimmed and counts
+ * down to the first that is, and a spell the level has not opened yet or no tower is left to cast shows neither. The bar
+ * is as wide as its tiles and hidden while it has none. It shows what the engine published and never reads the engine.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class PanelSpellBar extends JPanel {
@@ -166,8 +167,16 @@ public final class PanelSpellBar extends JPanel {
         }
         ControlFace face = ControlFace.tile(this.flashing[i] ? Hud.SHORT : accentOf(slot.source(), look))
                 .withChip(String.valueOf(slot.source().key())).withDimmed(slot.state() != SpellBar.State.READY);
-        boolean counted = slot.state() == SpellBar.State.READY || slot.state() == SpellBar.State.CHARGING;
-        tile.setFace(counted ? face.withTag(TileTag.ofCount(slot.ready())) : face);
+        tile.setFace(switch (slot.state()) {
+            case READY -> face.withTag(TileTag.ofCount(slot.ready()));
+            case WAITING -> slot.untilReady().map(wait -> face.withCountdown(countdownOf(wait)))
+                    .orElseGet(() -> face.withTag(TileTag.ofCount(0)));
+            case LOCKED, EMPTY -> face;
+        });
+    }
+
+    private static TileCountdown countdownOf(SpellBar.Wait wait) {
+        return new TileCountdown(wait.seconds(), wait.share());
     }
 
     /**

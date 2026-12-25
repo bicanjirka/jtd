@@ -46,11 +46,11 @@ final class BurstCasts {
         this.hexes = hexes;
     }
 
-    /** Whether an ability in {@code owned} that the tower casts itself is full and waits for a target. */
+    /** Whether an ability in {@code owned} is full and waits for a target. */
     static boolean anyReady(List<BurstMechanic> owned) {
         // Asked of every Burst in every frame, so it reads the bars in place rather than listing their states.
         for (BurstMechanic mechanic : owned) {
-            if (mechanic.ability().filter(charge -> charge.isReady() && !charge.ability().byPlayer()).isPresent()) {
+            if (mechanic.ability().filter(AbilityCharge::isReady).isPresent()) {
                 return true;
             }
         }
@@ -64,9 +64,7 @@ final class BurstCasts {
     void castReady(List<BurstMechanic> owned, BurstSpec spec, List<EnemyMob> inReach) {
         List<Term> cast = new ArrayList<>(1);
         this.abilityBars.castReady(owned, mechanic -> {
-            boolean casts = mechanic.cast(new Casting(spec, inReach,
-                    spec.spellsMark() && mechanic.ability().map(AbilityCharge::ability)
-                            .filter(SpellMarkMechanic::isSpell).isPresent()));
+            boolean casts = mechanic.cast(new Casting(spec, inReach));
             if (casts) {
                 mechanic.ability().ifPresent(charge -> cast.add(charge.ability().term()));
             }
@@ -116,13 +114,10 @@ final class BurstCasts {
 
         private final BurstSpec spec;
         private final List<EnemyMob> inReach;
-        // Whether the ability casting is a spell while spells mark what they reach.
-        private final boolean marks;
 
-        private Casting(BurstSpec spec, List<EnemyMob> inReach, boolean marks) {
+        private Casting(BurstSpec spec, List<EnemyMob> inReach) {
             this.spec = spec;
             this.inReach = inReach;
-            this.marks = marks;
         }
 
         @Override
@@ -147,14 +142,14 @@ final class BurstCasts {
             @Override
             public boolean shockwave(float points) {
                 BurstCasts.this.lightning.shockwave(Casting.this.inReach, points, BurstCasts.this.published.stats(),
-                        Casting.this.marks);
+                        Casting.this.spec.spellsMark());
                 return true;
             }
 
             @Override
             public boolean thunderstrike(float points, float dazeSeconds) {
                 return BurstCasts.this.lightning.thunderstrike(Casting.this.inReach, points, dazeSeconds,
-                        BurstCasts.this.published.stats(), Casting.this.marks);
+                        BurstCasts.this.published.stats(), Casting.this.spec.spellsMark());
             }
 
         }
@@ -165,7 +160,7 @@ final class BurstCasts {
             @Override
             public boolean hex(Hex hex) {
                 return BurstCasts.this.hexes.cast(hex, Casting.this.inReach, Casting.this.spec.hexes(),
-                        Casting.this.marks);
+                        Casting.this.spec.spellsMark());
             }
 
         }

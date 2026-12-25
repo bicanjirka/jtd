@@ -212,7 +212,7 @@ class BreachSpellTest {
         assertThat(beforeItsRound.opensWith()).hasValue(OPEN_AFTER + 1);
         assertThat(List.of(onceWon, putBack)).extracting(SpellBar.Slot::state)
                 .containsOnly(SpellBar.State.READY);
-        assertThat(this.breachSlot().state()).isEqualTo(SpellBar.State.CHARGING);
+        assertThat(this.breachSlot().state()).isEqualTo(SpellBar.State.WAITING);
     }
 
     private SpellBar.Slot breachSlot() {

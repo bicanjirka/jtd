@@ -53,7 +53,7 @@ Run the narrowest one that can answer the question, and the long ones once, when
 | A price only | nothing: a price moves no power, so the stored worth still holds | `TowerBench --towers <it>`, `TowerReport` |
 | A tower or a node | `TowerBench --towers <it> --nodes <ids>`, then `TowerReport --tower <it>`: under a minute, stored; without `--nodes` when a base stat changed: a minute | `TowerBench --towers <it> --teams`, `TowerReport`: four minutes |
 | Which of two builds, or what a node is worth to a team | `BuildBench --builds <tower>=<build>`, with `--each-node` for every node of it: half a minute a build | nothing more |
-| A spell's number (a tower's spell, its cost or what charges it) | nothing: the bench casts no spell | `BossCheck` or `PlayCheck`, where the house caster casts it at its own aim |
+| A spell's number (a tower's spell, its cooldown or what shortens it) | nothing: the bench casts no spell | `BossCheck` or `PlayCheck`, where the house caster casts it at its own aim |
 | A level's own spell (the Rift's Morale and Breach) | `PlayCheck --level <it> --replay`: seconds | `PlayCheck --level <it> --players best` |
 | An enemy | `EnemyPowerReport --kinds <it>`: seconds | `EnemyPowerReport`; nothing after it unless the owner asks |
 | A wave or a level's pay | `WavePowerReport --levels <it>`: half a minute; then `PlayCheck --level <it> --replay`: seconds | `WavePowerReport --full`: six minutes; then `PlayCheck --level <it> --players best`: twenty minutes, more than an hour where the best player leaks and goes back for another way |
@@ -83,7 +83,7 @@ enemies, then towers, then waves, then the play check: a level's economy is set 
 is for a whole rebalance; a single change runs only what the table above names. No player casts in a measured play.
 The tower bench and `BuildBench` cast no player's spell at all: a spell's node is owned and paid for and does nothing
 by its spell, so a tower is weighed without it. Every tool that plays a level or a boss turns on the playtest rule by
-which each tower casts its player's spell itself, at its own aim, as soon as a charge is ready
+which each tower casts its player's spell itself, at its own aim, as soon as its cooldown is over
 (`GameEngine.housePlayed`), the floor of what a player makes of it; in play the rule is off, and only the player casts.
 A stage stores a tab-separated sheet for the next stage and an HTML page for a person (`ReportPage` writes both).
 
@@ -479,8 +479,9 @@ judges the new prices only after it. A price change moves no power, only cost, a
 price verdicts; a change to what a node does moves its worth, and its neighbours' shares with it. A new tier or
 tower is priced the same way, with no change to the tools. The gates are the same on every tower and level: Tiers I
 to III open at 60, 120 and 200 XP (each tower's `*Upgrades`), Tier IV at 350 (`UpgradeTier.TIER_FOUR_XP`). The numbers no balance run has set yet (the
-Tier IV gate, the spells' costs, the reworked nodes' values) are listed, each with where it lives in code, in
-[`plans/shipped/tier-four/values.md`](plans/shipped/tier-four/values.md).
+Tier IV gate, the spells' numbers, the reworked nodes' values) are listed, each with where it lives in code, in
+[`plans/shipped/tier-four/values.md`](plans/shipped/tier-four/values.md); the player's spells' cooldowns, in place of
+their costs there, in [`TUNING.md`](TUNING.md).
 
 **Rounds and gates.** The Stages table compares towers bought whole to a tier, which no player does by a given
 round. `TowerRounds` asks what the bank before each round of Iron Crossing buys in copies of one tower, each copy

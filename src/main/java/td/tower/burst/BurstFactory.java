@@ -25,7 +25,8 @@ public final class BurstFactory {
         TowerHits hits = parts.hits();
         TowerStatuses statuses = parts.statuses();
         AbilityBars bars = parts.abilityBars();
-        BurstPassive passive = new BurstPassive(parts.site(), parts.clock(), enemies, parts.published(), hits, bars);
+        BurstPassive passive = new BurstPassive(parts.site(), parts.clock(), enemies, parts.published(), hits, bars,
+                parts.cooldowns());
         BurstLightning lightning = new BurstLightning(parts.site(), parts.clock(), enemies, arming, hits, passive);
         BurstBlasts blasts = new BurstBlasts(parts.site(), parts.clock(), enemies, arming, statuses, hits, passive,
                 lightning);
@@ -37,6 +38,6 @@ public final class BurstFactory {
                 specs, blasts, lightning, passive, hexes, clouds, effigies, casts,
                 new BurstScene(parts.site(), parts.published(), enemies, blasts, lightning, passive, hexes, clouds, effigies,
                         specs::now),
-                new BurstSpellCaster(mechanics, specs::now, enemies, bars, clouds, effigies, casts));
+                new BurstSpellCaster(mechanics, specs::now, enemies, parts.cooldowns(), clouds, effigies, casts));
     }
 }

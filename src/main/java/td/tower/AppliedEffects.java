@@ -3,7 +3,7 @@ package td.tower;
 import td.term.Term;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
-import td.tower.upgrade.Mechanic;
+import td.tower.upgrade.MechanicWords;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 
@@ -36,7 +36,7 @@ final class AppliedEffects {
                 appliedBy(proc.payload()).ifPresent(term -> byTerm.computeIfAbsent(term, _ -> new ArrayList<>())
                         .add(new AppliedEffect.Source(node.displayName(), proc.describe())));
             }
-            for (Mechanic mechanic : this.upgrades.mechanics().catalogue().mechanicsOf(node)) {
+            for (MechanicWords mechanic : this.upgrades.mechanics().catalogue().mechanicsOf(node)) {
                 // A set has no order of its own; the sheet lists them the same way every run.
                 for (Term term : mechanic.applies().stream().sorted(Comparator.comparing(Term::key)).toList()) {
                     byTerm.computeIfAbsent(term, _ -> new ArrayList<>())
@@ -65,7 +65,7 @@ final class AppliedEffects {
         List<Term> given = new ArrayList<>();
         node.effects().hitBonuses().forEach(bonus -> bonus.scaling().focusCounter().ifPresent(given::add));
         node.effects().procs().forEach(proc -> appliedBy(proc.payload()).ifPresent(given::add));
-        for (Mechanic mechanic : this.upgrades.mechanics().catalogue().mechanicsOf(node)) {
+        for (MechanicWords mechanic : this.upgrades.mechanics().catalogue().mechanicsOf(node)) {
             mechanic.describe().mentions().stream().findFirst().ifPresent(given::add);
             given.addAll(mechanic.applies().stream().sorted(Comparator.comparing(Term::key)).toList());
         }

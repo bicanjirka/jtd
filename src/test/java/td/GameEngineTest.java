@@ -2265,7 +2265,7 @@ class GameEngineTest {
     }
 
     @Test
-    void inPlayATowerHoldingAReadyChargeCastsNothingByItselfOverAWholeWave() {
+    void inPlayATowerWhoseSpellIsReadyCastsNothingByItselfOverAWholeWave() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("2 plain")), 1000)
                 .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("plain"))));

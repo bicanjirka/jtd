@@ -1,12 +1,10 @@
 package td.tower.aerie;
 
-import td.effect.EffectKind;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
-import td.tower.ability.Ability;
-import td.tower.ability.AbilityBar;
-import td.tower.ability.AbilityCharge;
+import td.tower.ability.Cooldown;
+import td.tower.ability.SpellCooldown;
 
 import java.util.Optional;
 
@@ -16,8 +14,7 @@ import java.util.Optional;
  */
 public final class BloodstoneMechanic implements AerieMechanic {
 
-    /** The freezes it lands for a unit of its bar. */
-    public static final int FREEZES_PER_UNIT = 8;
+    static final float COOLDOWN_SECONDS = 45f;
     /** Cells a second the ring grows. */
     public static final float RING_CELLS_PER_SECOND = 2.5f;
     /** What the ring deals each enemy it passes. */
@@ -26,18 +23,20 @@ public final class BloodstoneMechanic implements AerieMechanic {
     private static final BroodSpec BOTH = BroodSpec.frostOnly().withSecond(MissileKind.RUBY)
             .withSecond(MissileKind.SHADE);
 
-    private final Optional<AbilityCharge> ability = Optional.of(new AbilityCharge(
-            Ability.of(TowerTerm.ICE_SHOCKWAVE, EffectKind.FREEZE, AbilityBar.CAPACITY).keptBetweenWaves().castByPlayer()));
+    private static final Cooldown COOLDOWN = Cooldown.of(TowerTerm.ICE_SHOCKWAVE, COOLDOWN_SECONDS, AerieSpells.shortens());
+
+    // Asked for every tick: kept, so asking builds nothing.
+    private final Optional<SpellCooldown> cooldown = Optional.of(new SpellCooldown(COOLDOWN));
 
     @Override
     public AerieSpec refineSpec(AerieSpec spec) {
         return spec.withBrood(spec.brood().withSecond(MissileKind.RUBY).withSecond(MissileKind.SHADE))
-                .wearing(AerieLook.BLOODSTONE).chargedPer(FREEZES_PER_UNIT);
+                .wearing(AerieLook.BLOODSTONE);
     }
 
     @Override
-    public Optional<AbilityCharge> ability() {
-        return this.ability;
+    public Optional<SpellCooldown> cooldown() {
+        return this.cooldown;
     }
 
     @Override
@@ -52,6 +51,6 @@ public final class BloodstoneMechanic implements AerieMechanic {
                         + BOTH.oneIn() + "; with the node that makes them come more often, the last two alone, each one in "
                         + BOTH.richer().oneIn() + ". The player's ").plus(TowerTerm.ICE_SHOCKWAVE).plus(" deals "
                         + TermNumbers.number(RING_POINTS) + " magic damage. ")
-                .plus(AerieCharging.words(FREEZES_PER_UNIT).capitalized());
+                .plus(COOLDOWN.words().capitalized());
     }
 }

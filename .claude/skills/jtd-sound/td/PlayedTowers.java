@@ -19,10 +19,10 @@ import java.util.TreeSet;
 import java.util.stream.Stream;
 
 /**
- * A real play of one round of its own against towers set by hand, whose spells cast themselves and whose bars are filled
+ * A real play of one round of its own against towers set by hand, whose spells cast themselves and are made ready
  * at set moments: for what a play of the level's rounds seldom comes to. It prints each act with its time, to be
  * read beside the list of what was heard, and each tower as it is stopped and as it goes on: its state, which is told
- * between waves too, and not what is to be heard of it. The bars and the money are given.
+ * between waves too, and not what is to be heard of it. The spells and the money are given.
  */
 public abstract class PlayedTowers implements SceneScripts.Script {
 
@@ -62,24 +62,24 @@ public abstract class PlayedTowers implements SceneScripts.Script {
         this.acts.plan(at, "the wave is sent", this.engine::requestNextWave);
     }
 
-    protected final void fillBars(double at) {
-        this.acts.plan(at, "every bar is filled", this::fillBars);
+    protected final void readyAll(double at) {
+        this.acts.plan(at, "every spell is made ready", this::readyAll);
     }
 
-    private void fillBars() {
-        this.engine.getTowers().forEach(Tower::fillAbilityBars);
+    private void readyAll() {
+        this.engine.getTowers().forEach(Tower::readyAbilities);
     }
 
     /**
      * Has every tower cast on the last tick before the wave is over, with no pulse between the two: a rifle, which aims
-     * for {@code aimTicks} and pays as it fires, begins at {@code at}, and every other bar is filled as it fires.
+     * for {@code aimTicks} and starts its cooldown as it fires, begins at {@code at}, and every other spell is made ready as it fires.
      */
-    protected final void fillBarsAsTheWaveEnds(double at, int aimTicks) {
+    protected final void readyAllAsTheWaveEnds(double at, int aimTicks) {
         this.acts.plan(at, "the rifles take aim", () -> {
-            this.engine.getTowers().stream().filter(tower -> tower.getType() == Type.SNIPER).forEach(Tower::fillAbilityBars);
+            this.engine.getTowers().stream().filter(tower -> tower.getType() == Type.SNIPER).forEach(Tower::readyAbilities);
             this.leave(aimTicks - 1, () -> {
-                this.tell("every bar is filled, and the wave is over a tick later");
-                this.fillBars();
+                this.tell("every spell is ready, and the wave is over a tick later");
+                this.readyAll();
                 this.game.hurry();
                 this.leave(1, () -> {
                     this.tellCasts();

@@ -102,8 +102,8 @@ final class BurstPoses {
     private static TowerPose readyOf(List<AbilityState> abilities, TowerPose pose) {
         for (int i = abilities.size() - 1; i >= 0; i--) {
             AbilityState state = abilities.get(i);
-            if (state.bar().isReady() && state.ability().term() != TowerTerm.ARC) {
-                return pose.withReady(SpellTermLooks.of(state.ability().term()));
+            if (state.isReady() && state.term() != TowerTerm.ARC) {
+                return pose.withReady(SpellTermLooks.of(state.term()));
             }
         }
         return pose;

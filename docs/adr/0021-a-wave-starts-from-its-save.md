@@ -1,7 +1,6 @@
 # 0021. A wave starts from its save
 
-- Status: Accepted; amended by [0051](0051-a-kept-ability-bar-is-build-state.md) (a kept ability bar, which the
-  save keeps)
+- Status: Accepted
 - Date: 2026-11-09
 
 ## Context

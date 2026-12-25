@@ -7,8 +7,10 @@ import td.util.ThreadConfined;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Shape;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 
 /**
@@ -44,8 +46,39 @@ public final class BuyTileLook {
     private static final float TAG_PAD = 7f;
     private static final float TAG_ARC = Hud.ARC_SMALL;
     private static final float BASELINE = 4.5f;
+    private static final Font COUNTDOWN_FONT = Hud.LABEL_FONT.deriveFont(Font.BOLD, 16f);
+    private static final Color COUNTDOWN_PLATE = new Color(16, 16, 18, 190);
+    private static final float COUNTDOWN_PAD = 4f;
+    private static final float WAIT_BAR_HEIGHT = 4f;
+    private static final float WAIT_BAR_GAP = 2f;
 
     private BuyTileLook() {
+    }
+
+    /**
+     * The countdown of a tile {@code width} wide whose square ends at {@code edge}: its digits on a plate in the middle of
+     * the square, and under it, where a tag would hang, a bar in {@code accent} that fills toward ready.
+     */
+    static void paintCountdown(Graphics2D g, float width, float edge, TileCountdown left, Color accent) {
+        left.seconds().ifPresent(seconds -> paintDigits(g, width, edge, String.valueOf(seconds)));
+        float top = edge + WAIT_BAR_GAP;
+        g.setColor(TAG_BORDER);
+        g.fill(new RoundRectangle2D.Float(0, top, width, WAIT_BAR_HEIGHT, WAIT_BAR_HEIGHT, WAIT_BAR_HEIGHT));
+        g.setColor(accent);
+        g.fill(new Rectangle2D.Float(0, top, width * left.share(), WAIT_BAR_HEIGHT));
+    }
+
+    private static void paintDigits(Graphics2D g, float width, float edge, String digits) {
+        g.setFont(COUNTDOWN_FONT);
+        FontMetrics metrics = g.getFontMetrics();
+        float wide = metrics.stringWidth(digits);
+        float tall = metrics.getAscent();
+        g.setColor(COUNTDOWN_PLATE);
+        g.fill(new RoundRectangle2D.Float((width - wide) / 2 - COUNTDOWN_PAD, (edge - tall) / 2,
+                wide + 2 * COUNTDOWN_PAD, tall, TAG_ARC, TAG_ARC));
+        g.setColor(Hud.FOREGROUND);
+        Rectangle2D ink = COUNTDOWN_FONT.createGlyphVector(g.getFontRenderContext(), digits).getVisualBounds();
+        g.drawString(digits, (width - wide) / 2, (float) (edge / 2 - ink.getCenterY()));
     }
 
     /** How far a tag hangs below the edge it sits on. */

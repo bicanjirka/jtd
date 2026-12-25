@@ -111,7 +111,7 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
     }
 
     /**
-     * A spell's key goes down: a spell with no charge ready only flashes; a spell that takes no aim casts; the key of the
+     * A spell's key goes down: a spell that isn't ready only flashes; a spell that takes no aim casts; the key of the
      * spell already waiting for a click passes it to the next ready tower; any other spell is taken in hand. A press the
      * system repeats while the key is held changes nothing.
      */
@@ -136,8 +136,8 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
     }
 
     /**
-     * Takes {@code source}'s spell in hand as {@code taken} makes it, if a charge is ready: a spell that takes no aim
-     * casts at once instead. One with no charge ready only flashes.
+     * Takes {@code source}'s spell in hand as {@code taken} makes it, if it is ready: a spell that takes no aim
+     * casts at once instead. One that isn't ready only flashes.
      */
     private Step takeUp(SpellSource source, SpellBar bar, Function<InHand, Aim> taken) {
         return readyIn(bar, source).map(offer -> {
@@ -234,7 +234,7 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
         return bar.slots().stream().filter(slot -> slot.source().equals(source)).findFirst();
     }
 
-    /** What {@code source}'s slot offers, if it has a charge ready. */
+    /** What {@code source}'s slot offers, if it is ready. */
     private static Optional<SpellBar.Offering> readyIn(SpellBar bar, SpellSource source) {
         return slotIn(bar, source).filter(slot -> slot.state() == SpellBar.State.READY)
                 .flatMap(SpellBar.Slot::offering);

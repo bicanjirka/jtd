@@ -79,15 +79,16 @@ shows as mood, and only while it has something to tell:
 - **Tally**, the Sniper's Steady Aim stacks: strokes in gates of five, the stack that fades next dimming as its wait
   runs out. At low zoom, and wherever the strokes would be wider than a gauge may be, a pip per full five and a stroke
   per stack past it; never digits.
-- **Charge**, the spells of a Sniper, a Burst fork, an Aerie and a Scorcher: a pip each, in its spell's colour with its
+- **Charge**, the spells of any tower that has them: a pip each, in its spell's colour with its
   mark, a small cut of its tile on the spell bar (a Scorcher's is its captive's) or, where it casts itself, of its node's
-  picture, its rim filling as the spell charges; once ready it is all alight and edged white, until it casts. Hidden while
-  every spell is ready and no enemy is in range. An Aerie's Release has a pip of its own in front of them, its rim
+  picture, its rim filling as its bar fills or its cooldown runs down; once ready it is all alight and edged white, until it casts. A
+  player's spell that is ready always shows; while none is, the pips hide as long as every spell is ready and no enemy is in
+  range. An Aerie's Release has a pip of its own in front of them, its rim
   filling with the freezes toward it, all alight once the next freeze sets it off.
 - **Nest**, the Aerie's missiles: an upright crystal a place, the next to leave first, each in its missile's colour,
   the empty ones hollow, alike on every Aerie, and the next to load filling from its foot in the colour of the missile it will hold. More than
-  seven places run on in a second row, the pips beside it. Hidden while the nest is full, no enemy is in range, every
-  spell is ready and no freeze counts toward a Release.
+  seven places run on in a second row, the pips beside it. Hidden while the nest is full, no enemy is in range, it has
+  no spell and no freeze counts toward a Release.
 - **Rounds**, a Sniper's shots up to its Fourth: a cartridge a shot, brass once fired, the last in its round's colour
   (red, silver or orange) and lit, edged white, while it is next. They stand with its spells in a row over its Tally.
 - **Queue**, the Mortar's whole magazine in firing order, the shells the next firing loads first and larger, each in
@@ -98,7 +99,7 @@ shows as mood, and only while it has something to tell:
 - **Notches**, an Obelisk's days toward Yesterday: a notch a day, the full ones lit, every one lit while its sun runs
   backward.
 
-The Beacon and an Obelisk without Yesterday wear none.
+A Beacon without Lightfall and an Obelisk with neither Yesterday nor Menhir wear none.
 
 An Aerie's spire is dark until a tier waits; its point burns white while the next freeze sets off a Release, and at Tier
 IV the window up its spire lights while its Alarm sounds. Between waves its birds circle it; in a fight they sit on it,
@@ -114,8 +115,8 @@ In the Info pane, what the selected tower or enemy holds or fills is one gauge e
 line's end its bar, whose words say where it stands, an empty one's too. A tower shows Steady Aim's stacks and the Aerie's Nest as a cell per
 place (each missile in its kind's face, the stack that fades next dimming, the next missile filling its place), the
 Scorcher's tank, the Mortar's Magazine as its shells, whose name opens each kind's share of the shots, and every
-spell as its bar (the Sniper's Patience, a Burst fork's Sparks or Souls, the Scorcher's Strain, the bar of the
-Aerie's stone), lit once a cast is in; the bar of a spell the player casts holds that one cast. An enemy shows each spell it takes
+spell it casts itself as its bar (the Sniper's Patience, a Burst fork's Sparks or Souls), lit once a cast is in, and the
+spell the player casts as the seconds left of its cooldown, or that it is ready. An enemy shows each spell it takes
 time to cast: how long until it is due, how far it is wound up, or that it is spent.
 
 What a tower has done stands last in its info pane, unless it deals no damage: its kills, the damage it dealt with its
@@ -189,31 +190,39 @@ flowchart BT
 
 ### Spells
 
-Some nodes bring a spell: the Sniper's Snap Shot and Long Shot, a Burst fork's abilities, the Scorcher's Unchained and
-the bar of the Aerie's stone. Each spell has its own bar of five units, and the tower's own work fills all of them at
-once (the Sniper's hits as Patience, the Burst's damage as Sparks or Souls, the Scorcher's fuel as Strain, the Aerie's
-freezes and its Alarm); a spell casts once its bar holds its cost and it has a target, beside the tower's own attack,
-which only a spell that takes aim holds silent meanwhile. A bar starts every wave with one unit (a Burst's full, with
-Full Bars), but the Aerie's: that one is kept from wave to wave and in a save, and a switch of its stone empties it. A
-spell's own hits charge no bar, but for two of the Burst's: with Feedback a crit of an Arc earns Sparks, and the Static
-an Arc's jumps and a Storm Cloud's bolts leave earns Sparks when it discharges. A spell already cast goes on while its
-tower is frozen.
-A spell the player casts (Long Shot, Storm Cloud, Effigy, Soul Hunt, Dragon's Flight, Whiteout, Eagles, Ice Shockwave,
-Lightfall, Air Strike, Menhir) holds one charge: its bar fills no further than its cost, kept or not, and the tower never casts it by itself. A
-Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has
-crossed the board. A ring still growing as the round ends rolls on, but strikes nobody and holds up no cast.
+Some nodes bring a spell, cast beside the tower's own attack, which only a spell that takes aim holds silent meanwhile.
+What a tower casts itself (the Sniper's Snap Shot, a Burst fork's Arc, Shockwave, Thunderstrike and hexes) has a bar of
+five units, and the tower's work fills all its bars at once: the Sniper's hits as Patience, the Burst's damage as Sparks
+or Souls. Such a spell casts once its bar holds its cost and it has a target. A bar starts every round with one unit, or
+full with Full Bars. With Feedback a crit of an Arc earns Sparks, and the Static an Arc's jumps and a Storm Cloud's bolts
+leave earns Sparks when it discharges.
 
-The Beacon's Lightfall is charged by Radiance: every 20 hits that land from the towers in its own light, the Beacon too,
-earn one, damage that ticks none, and a tower lit only by the light it threw earns it nothing. Cast on a circle
-anywhere, it throws the Beacon's light there for 5 s: every tower in it is Lit, and every enemy in it takes what the
+What the player casts has a cooldown, and the tower never casts it by itself. Every round starts on the whole of it; it
+runs down by itself while there is an enemy on the board, its tower iced over or not, and the tower's work takes time off:
+
+| Spell | Cooldown | What takes time off |
+|---|---|---|
+| Long Shot | 30 s | each bullet of the Sniper's that hits, a hop, a Snap Shot and its own too: 0.1 s, a critical one 0.2 s |
+| Storm Cloud, Effigy | 20 s, 40 s | each spark or soul that lands at the tower: 0.1 s, whatever it carries |
+| Air Strike | 30 s | each Normal shell that lands, whoever sent it: 0.2 s |
+| Soul Hunt, Whiteout, Dragon's Flight | 30 s, 30 s, 25 s | each second of flame the Scorcher streams: 0.2 s |
+| Eagles, Ice Shockwave | 60 s, 45 s | each enemy the Aerie's missiles freeze: 0.25 s |
+| Lightfall | 35 s | each tower in the Beacon's own light, itself too: 1 s, taken once as the cooldown starts |
+| Menhir | 60 s | each day of the sundial (5 s) on which an enemy stood in the Obelisk's field: 0.2 s, as the next begins |
+
+A switch of a Scorcher's captive or of an Aerie's stone starts the new spell's cooldown whole. A
+Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has
+crossed the board. A ring still growing as the round ends rolls on, but strikes nobody and holds up no cast. A spell
+already cast goes on while its tower is frozen.
+
+The Beacon's Lightfall, cast on a circle anywhere, throws the Beacon's light there for 5 s: every tower in it is Lit, and every enemy in it takes what the
 Beacon's light gives by the nodes it owns (Reveal, Daylight or Glare, Prism's marks), but its Spotlight, its Watchman
 and its Lessons, which stay with the Beacon. As it lands, every jamming or blinding field over a tower it lights does
 from then on only the share of the jam its light lets through (none with Sanctuary). It casts again only once that
 light is out, and the wave's end puts it out. While its Beacon is frozen or dark, the light it threw gives nothing, as
 its own light gives nothing, and its time runs on.
 
-The Mortar's Air Strike is charged by Ranging: every 3 of its shells that hurt an enemy earn one; a strike's shells and
-the shells its Flare calls earn none. Cast at a spot, it sends a plane straight in from the board's edge nearest it; a line dragged from the spot turns
+The Mortar's Air Strike, cast at a spot, sends a plane straight in from the board's edge nearest it; a line dragged from the spot turns
 the plane's way instead. The plane flies at 8 cells a second and drops a Normal, a Heavy and a Normal, evenly over 4 cells with their middle on
 the spot, and leaves the magazine as it was; near an edge they move along the way so that all land on the board. With
 Rich Mix it drops 4 shells over the same 4 cells: Normal, Heavy, Normal, Heavy, the first Normal a Flare and the second
@@ -223,8 +232,7 @@ Mortar's own, with its stats as the strike was cast; a strike's Flare that lands
 Fire for Effect, wherever it lies. It casts again only once the plane is gone; the plane flies on while its Mortar is
 frozen, and the wave's end calls it off.
 
-The Obelisk's Menhir is charged by Tithe: every 10 Toll the enemies in its field gain, whatever gave it but a stone, earn one;
-the Toll gained by an enemy waiting at one of its own stones earns none. Cast on a path, it drops a stone like the
+The Obelisk's Menhir, cast on a path, drops a stone like the
 Obelisk's onto the lane, half a cell round, standing on every lane it touches: at the point of the path nearest the pointer, within
 2 cells of it. It may not stand so near a
 lane's start that the 2 cells behind it would reach past it, nor touch another stone, falling or down: there it takes the nearest
@@ -236,7 +244,7 @@ cells, in the order they came. Only a walk is stopped: an enemy that flies, is c
 born past it goes where it goes. The crowd gains Toll as the Obelisk's field would give it, and the Obelisk's rune
 strikes them as it strikes those in its field, but they take none of the field's damage or drag. They wear the stone:
 an enemy below a Champion barely, a Champion hard, a Boss in a second. It stands 8 s from its landing, or until it is worn through, and
-as it ends everyone within 2 cells of it gains 5 Toll, past full Toll too. A second charge may drop a second stone. The
+as it ends everyone within 2 cells of it gains 5 Toll, past full Toll too. A second cast may drop a second stone while the first stands. The
 stones fall at once, with no Toll, when their Obelisk is sold, and the wave's end takes them all; their time runs on
 while the Obelisk is frozen.
 
@@ -253,7 +261,8 @@ at an enemy that hid. A circle over nobody it may take is refused, and `z` gives
 
 The spell bar, left of the tower tiles in the Spells & Towers panel, has a tile for each of the level's spells, keyed `1` and `2`, then one for each
 tower type with such a spell, in the order they were first built, keyed `3` on in the toolbar's order. Its count is how
-many of those towers hold a charge, or how many casts a level's stock holds; a level's spell not open yet shows no
+many of those towers are ready to cast it, or how many casts a level's stock holds; with no tower ready it shows the
+seconds until the first is, and a bar under it fills toward that. A level's spell not open yet shows no
 count, and its tooltip says the round it opens with. The tower that casts is the selected one if
 it is ready, else the one ready longest. A spell is aimed one of six ways: on an enemy (Long Shot, Effigy, Soul
 Hunt, Eagles), on an enemy or a tower (Morale), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach, Lightfall),
@@ -268,7 +277,7 @@ soon as its key or tile is pressed.
 - **Tap** it: a spell cast on an enemy casts on the selected enemy if it can, Morale on the selected tower too; otherwise, as after a click on its tile,
   it waits in hand for a click on the board. The same key or tile again passes it to the next ready tower of that type.
 - An aim it cannot land shows red, and a click there casts nothing and flashes the tile; so does the key of a spell with
-  no charge ready. A cast the game refuses when it comes keeps its charge and flashes the tile too.
+  no tower ready. A cast the game refuses when it comes starts no cooldown and flashes the tile too.
 - Off the board a spell in hand aims at nothing: a key let go there casts nothing.
 - A spell in hand ends tower placement. `Esc`, a right-click, a tower's key, the window losing focus and the level
   ending put it down.
@@ -492,9 +501,9 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Silver Round | Buff | A shot of magic damage that ignores some magic resist. |
 | Hollow Point | Buff | A shot that hits harder. |
 | Grudge | Buff | More damage against Elites, Champions and Bosses: each hit on one that does not crit adds to it, and the first crit of a shot it aimed, at any enemy, spends it all; it raises every shot, whichever it hits, and lasts until the wave ends. |
-| Patience | Buff | The Sniper's currency: every hit of its shots that lands earns some, a spell's own hits none; all of it goes into each of its abilities at once. |
+| Patience | Buff | The Sniper's currency: every hit of its shots that lands earns some, a spell's own hits none; it pays for what the tower casts itself. |
 | Snap Shot | Buff | A shot outside the reload at the first enemy in range that starts a cast: sure to crit, it breaks the cast, and no two Snipers spend one on the same cast. |
-| Long Shot | Buff | The rifle falls silent and aims at the enemy it is cast on, which must be in sight anywhere, following it; then one shot hits it many times over, and every other enemy in sight near its line for a share. If the tower is iced over, the enemy dies or hides, or the wave ends, the aim breaks and the charge is kept. |
+| Long Shot | Buff | The rifle falls silent and aims at the enemy it is cast on, which must be in sight anywhere, following it; then one shot hits it many times over, and every other enemy in sight near its line for a share. If the tower is iced over, the enemy dies or hides, or the wave ends, the aim breaks and its cooldown does not start. |
 | Pursuit | Buff | A target that walks out of range alive and in sight is shot at a few more times, at the normal reload, before any other target; it ends when the enemy dies or hides or the tower is stopped. |
 | Ricochet | Buff | A hit, or only a crit, hops on to another enemy close by as a weaker shot of its own. |
 | Executioner | Buff | A crit that leaves an enemy nearly dead kills it outright, but a Champion or a Boss. |
@@ -511,7 +520,6 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Barrage | Buff | The front shells loaded together and fired one after another at one target. |
 | Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target. |
 | Air Strike | Buff | A Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops a fixed row of its shells round it, the Magazine untouched. |
-| Ranging | Buff | The Mortar's currency: every 3 of its shells that hurt an enemy earn one; a strike's shells and the shells its Flare calls earn none. |
 | Nest | Buff | The missiles it holds ready: it loads one whenever it has room, so it is full at every wave start, and with an enemy in range they launch one after another, each picking its own target. |
 | Shadow | Buff | Magic damage that goes past Shield and insulation; magic resist still holds. |
 | Frost | Buff | The plain missile: it applies Freeze to the enemy it hits. |
@@ -539,8 +547,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Torment | Buff | Each second of the stream, an enemy whose Soulfire holds enough fuel gets Daze. |
 | Terror | Buff | Each second of the stream, an enemy whose Burn holds enough fuel gets Daze; its armor and plating add to the Burn it takes. |
 | Cold Snap | Buff | The cold pulses count toward a Freeze, with every other frost the enemy takes. |
-| Strain | Buff | The Scorcher's currency: its captive strains at its chains as the stream pours out the fuel drained from it. |
-| Unchained | Buff | A cast with the Strain the stream earned: the captive breaks loose, is there 0.2 s later and pours the tower's Flame, with what the tower's nodes put on an enemy but none of its stream's bands, where the tower cannot reach, and stops whom it reaches: the daemon hunts from prey to prey, the dragon flies across the board, the yeti blows a storm that ends in a freezing roar. |
+| Unchained | Buff | The Scorcher's spell: the captive breaks loose where it is cast, is there 0.2 s later and pours the tower's Flame, with what the tower's nodes put on an enemy but none of its stream's bands, where the tower cannot reach, and stops whom it reaches: the daemon hunts from prey to prey, the dragon flies across the board, the yeti blows a storm that ends in a freezing roar. |
 | Soul Hunt | Buff | Unchained with a daemon in the tank: it rides the enemy it is cast on and pours into that one alone; each time its prey is killed it grows fiercer and leaps to the nearest enemy. |
 | Dragon's Flight | Buff | Unchained with a dragon in the tank: it flies across the whole board through the tower, the way it is cast, and pours into each enemy near its line once. |
 | Whiteout | Buff | Unchained with a yeti in the tank: a storm grows where it is cast, its gusts cold on everyone inside, and ends in a roar that gives everyone still in it Freeze. |
@@ -550,7 +557,6 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Yesterday | Buff | Every few turns the Sundial runs backward: each enemy its shadow passes, but a Boss, is put back along its lane, farther the more Toll it carries. |
 | Frailty | Buff | Each stack of Toll makes the enemy take more damage from every source. |
 | Menhir | Buff | An Obelisk's spell: a stone dropped on a path that no enemy walks into while it stands; the crowd waiting behind it gains Toll, and a Boss waiting there soon breaks it. |
-| Tithe | Buff | The Obelisk's currency: every 10 Toll the enemies in its field gain earn one; the Toll a stone gives, or its stone's own crowd gains, earns none. |
 | Kinship | Buff | Towers in a Beacon's Light learn faster for every other kind of tower in the same light. |
 | Mentor | Buff | The tower in the light that has learned least learns twice as fast. |
 | Breakthrough | Buff | A tower in the light opening a tier teaches every other tower in it a little. |
@@ -558,17 +564,16 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Prism | Buff | The light carries the mark of every kind of tower it lights: every enemy inside holds that tower's debuff, which fades by its own rule once it leaves. |
 | Watchman | Buff | The light also rests on one Lit tower that aims single shots and has an enemy that hides in its range, the one that reaches furthest: every enemy in that tower's range gains Reveal; the light stays on it while an enemy that hides stands there. |
 | Lightfall | Buff | A Beacon's spell: its Light thrown anywhere for a few seconds; every tower in it is Lit and every enemy in it takes what the Beacon's own light gives, but its beam, its watch and its lessons; as it lands, the jamming and blinding fields over the towers it lights are cut to the share its light lets through. |
-| Radiance | Buff | The Beacon's currency: every 20 hits that land from the towers in its own light earn one, damage that ticks none; a tower lit only by the light it threw earns it nothing. |
 | Shatter | Buff | As a Freeze the tower landed ends, the ice bursts on the enemies around it. |
 | Arc | Buff | Lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic. |
-| Spark | Buff | The Stormcaller's currency: a spark flies home with the damage each stone dealt, another with what the discharges dealt and, with Feedback, one with each crit of an Arc; it is earned as the spark lands at the tower, and all of it goes into each of its abilities at once. |
-| Soul | Buff | The Hexer's currency: a soul flies home with the damage each stone dealt, and another with what each burst dealt, the dead enemy counted as one more it hit; it is earned as the soul lands at the tower, and all of it goes into each of its abilities at once. |
+| Spark | Buff | The Stormcaller's currency for what it casts itself: a spark flies home with the damage each stone dealt, another with what the discharges dealt and, with Feedback, one with each crit of an Arc; it is earned as the spark lands at the tower, and all of it goes into each of its abilities at once. |
+| Soul | Buff | The Hexer's currency for what it casts itself: a soul flies home with the damage each stone dealt, and another with what each burst dealt, the dead enemy counted as one more it hit; it is earned as the soul lands at the tower, and all of it goes into each of its abilities at once. |
 | Hex | Buff | A curse a Hexer casts with its Soul; each kind does its own thing. |
 | Static | Buff | Every enemy its stones or their lightning damage carries a stack, one per Stormcaller unless a node lets each hit add more; badly hurt, the enemy discharges into itself for each stack, and every hit after that discharges at once; what it deals flies home to each Stormcaller that tagged it as Spark. |
 | Soulbrand | Buff | Every enemy its stones damage carries a stack, one per Hexer unless a node lets each hit add more; when it dies it bursts for each stack, and what the burst deals flies home to each Hexer that tagged it as Soul. |
 | Shockwave | Buff | A discharge into every enemy in range, as magic. |
 | Thunderstrike | Buff | Lightning onto the healthiest enemy in range, as magic, and leaves it Dazed. |
-| Storm Cloud | Buff | A cloud that follows the enemy nearest where it is cast and strikes the healthiest enemy under it again and again, as magic, leaving Static. A Burst holds one at a time: its bar waits full until the cloud ends. |
+| Storm Cloud | Buff | A cloud that follows the enemy nearest where it is cast and strikes the healthiest enemy under it again and again, as magic, leaving Static. A Burst holds one at a time. |
 
 Stacks wear off one per second once nothing adds more, and every other debuff runs out on its own clock, whatever the enemy's spirit. Effects don't change one another, with two exceptions: a pool earns its marks while it lasts, and a Reveal keeps Invisibility out.
 

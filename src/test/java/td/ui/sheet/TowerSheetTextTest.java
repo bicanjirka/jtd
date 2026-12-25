@@ -29,7 +29,9 @@ import td.tower.TowerStatRow;
 import td.tower.TowerStatus;
 import td.tower.TowerTerm;
 import td.tower.ability.AbilityBar;
+import td.tower.ability.AbilityState;
 import td.tower.ability.AbilityUnits;
+import td.tower.ability.Cooldown;
 import td.tower.beacon.LanternMechanic;
 import td.tower.beacon.PrismMechanic;
 import td.tower.mortar.CarpetBombingMechanic;
@@ -333,6 +335,23 @@ class TowerSheetTextTest {
         assertThat(ability.name()).isEqualTo(TowerTerm.HOLLOW_POINT.title());
         assertThat(((GaugeReadout.Meter) ability.readout()).says()).isEqualTo("1.2 / 2");
         assertThat(row(ability.tooltip().sheet(), EffectKind.EXPOSED.title()).value()).isEqualTo("1.2 / " + AbilityBar.CAPACITY);
+    }
+
+    @Test
+    void aSpellOnItsCooldownSaysTheWholeSecondsLeftNeverFewerThanAreAndItsHoverTheLengthItWasCutTo() {
+        Cooldown cooldown = new Cooldown(TowerTerm.HOLLOW_POINT, 600, TermText.of("each hit helps"));
+        Tower sniper = this.place(TowerFactory.Type.SNIPER, 0, 0);
+
+        SheetLine.Gauge running = gauge(TowerSheetText.status(sniper.inspect().withAbilities(
+                List.of(new AbilityState.Cooling(cooldown, 500, 221, 0)))).lines());
+        SheetLine.Gauge over = gauge(TowerSheetText.status(sniper.inspect().withAbilities(
+                List.of(new AbilityState.Cooling(cooldown, 500, 0, 7)))).lines());
+
+        assertThat(((GaugeReadout.Meter) running.readout()).says()).isEqualTo("in 12 s");
+        assertThat(row(running.tooltip().sheet(), "Cooldown").value()).isEqualTo("30");
+        assertThat(row(running.tooltip().sheet(), "This time").value()).isEqualTo("25");
+        assertThat(((GaugeReadout.Meter) over.readout()).says()).isEqualTo("ready");
+        assertThat(((GaugeReadout.Meter) over.readout()).fill()).isEqualTo(1f);
     }
 
     @Test

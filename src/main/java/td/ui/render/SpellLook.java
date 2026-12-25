@@ -17,7 +17,6 @@ public enum SpellLook {
     BLIGHT,
     BACKLASH,
     EFFIGY,
-    UNCHAINED,
     /** Unchained with a daemon in the tank, as the spell bar shows it. */
     SOUL_HUNT,
     /** Unchained with a dragon in the tank. */

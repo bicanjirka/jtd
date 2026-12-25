@@ -58,7 +58,7 @@ public final class MechanicCatalogue<P extends Mechanic> {
 
     /** What {@code node}'s mechanics add, in words, in the order they were added. */
     public List<TermText> describe(UpgradeNode node) {
-        return this.mechanicsOf(node).stream().map(Mechanic::describe).toList();
+        return this.mechanicsOf(node).stream().map(MechanicWords::describe).toList();
     }
 
     /** What {@code node}'s mechanics add on a tower that has {@code stats} now, in the order they were added. */

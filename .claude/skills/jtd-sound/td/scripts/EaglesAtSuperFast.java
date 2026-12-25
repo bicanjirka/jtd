@@ -14,7 +14,7 @@ public final class EaglesAtSuperFast extends PlayedTowers {
         this.build(Type.AERIE, 4, 0, "aerie.moonstone");
         this.send(1);
         for (int i = 0; i < CASTS; i++) {
-            this.fillBars(2.5 + i * 0.3);
+            this.readyAll(2.5 + i * 0.3);
         }
     }
 }

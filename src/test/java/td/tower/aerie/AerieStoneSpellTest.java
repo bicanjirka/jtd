@@ -7,68 +7,63 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.fixtures.BoardFixtures;
+import td.fixtures.CooldownFixtures;
 import td.fixtures.EnemyFixtures;
-import td.fixtures.FakeAbilityMechanic;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.FakeTerm;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.path.Vec2;
 import td.spell.AutoCaster;
 import td.term.TermText;
 import td.tower.ComposedTower;
-import td.tower.ability.Ability;
-import td.tower.ability.AbilityBar;
-import td.tower.ability.AbilityCharge;
+import td.tower.ability.Cooldown;
+import td.tower.ability.SpellCooldown;
+import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
 import td.tower.spell.SpellOffer;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
-import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /**
- * What charges a stone's spell, which stone its caster answers for, and what its ring does to whom it passes, on a stone
- * built here.
+ * What shortens the cooldown of a stone's spell, which stone its caster answers for, and what its ring does to whom it
+ * passes, on a stone built here.
  */
-class AerieSpellChargeTest {
+class AerieStoneSpellTest {
 
     private static final int SCALE = BoardFixtures.SCALE;
     /** Well inside its range. */
     private static final int OUT = 2 * SCALE;
-    private static final int FREEZES_PER_UNIT = 4;
+    private static final float COOLDOWN_SECONDS = 100f;
     private static final float RING_POINTS = 37f;
     private static final float RING_CELLS_PER_SECOND = 20f;
     private static final UpgradeNode STONE = UpgradeNode.of("test.stone", "Stone", 1);
-    private static final UpgradeNode LISTENING = UpgradeNode.of("test.listening", "Listening", 1);
     private static final MechanicCatalogue<AerieMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(STONE.id(), () -> new TestStone(false)),
-            entry(LISTENING.id(), () -> new TestStone(true)));
+            entry(STONE.id(), TestStone::new));
 
     private final GameWorld world = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
     private int tick = 1;
 
-    private ComposedTower<AerieTower> tower(UpgradeNode stone) {
-        ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(this.world, 3, 3, UpgradeTree.of(stone),
+    private ComposedTower<AerieTower> tower() {
+        ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(this.world, 3, 3, UpgradeTree.of(STONE),
                 MECHANICS);
         tower.readyForWave();
         return tower;
     }
 
-    private static float bar(ComposedTower<AerieTower> tower) {
-        return tower.abilities().getFirst().bar().fill().inUnits();
-    }
-
     /** Lands one missile on {@code enemy}, alone on the board. */
     private void landOn(ComposedTower<AerieTower> tower, FakeEnemyMob enemy) {
-        EnemyFixtures.spawn(this.world, enemy);
+        CooldownFixtures.letRunWith(this.world, enemy);
         for (int i = 0; i < 200 && this.world.projectiles().getProjectiles().isEmpty(); i++) {
+            tower.beginTick(this.tick);
             tower.doTick(this.tick++);
         }
         TowerFixtures.flyProjectilesToCompletion(this.world);
@@ -79,41 +74,47 @@ class AerieSpellChargeTest {
     }
 
     @Test
-    void eachEnemyItsMissilesFreezeAnewChargesItsShareOfAUnitAndOneFrozenAlreadyNothing() {
-        ComposedTower<AerieTower> tower = this.tower(STONE);
+    void eachEnemyItsMissilesFreezeShortensTheCooldownAndOneFrozenAlreadyDoesNot() {
+        ComposedTower<AerieTower> tower = this.tower();
         int freezes = 3;
         for (int i = 0; i < freezes; i++) {
             this.landOn(tower, this.fresh(tower));
         }
-        float afterNew = bar(tower);
+        int afterNew = CooldownFixtures.workedOff(tower, this.tick - 1);
         FakeEnemyMob frozen = this.fresh(tower);
         frozen.applyEffect(Effect.freeze(100_000, DamageSink.none()));
 
         this.landOn(tower, frozen);
 
-        assertThat(afterNew).isCloseTo((float) freezes / FREEZES_PER_UNIT, within(0.001f));
+        assertThat(afterNew).isEqualTo(freezes * Cooldown.ticksOf(AerieSpells.FREEZE_SECONDS_OFF));
         assertThat(frozen.hits()).isNotEmpty();
-        assertThat(bar(tower)).isEqualTo(afterNew);
+        assertThat(CooldownFixtures.workedOff(tower, this.tick - 1)).isEqualTo(afterNew);
     }
 
     @Test
-    void aSecondOfAlarmChargesWhatItsFreezesWorthOfFreezesDo() {
-        ComposedTower<AerieTower> tower = this.tower(LISTENING);
-        EnemyFixtures.spawn(this.world, FakeEnemyMob.at(17 * SCALE, 17 * SCALE).withDistanceToExit(SCALE));
-        int second = Math.round(TickRate.TICKS_PER_SECOND);
+    void theEnemiesItsRingFreezesLeaveTheCooldownToItsTime() {
+        ComposedTower<AerieTower> tower = this.tower();
+        tower.readyAbilities();
+        FakeEnemyMob[] outOfReach = {FakeEnemyMob.at(17 * SCALE, 17 * SCALE), FakeEnemyMob.at(17 * SCALE, 16 * SCALE)};
+        CooldownFixtures.letRunWith(this.world, outOfReach);
+        int castAt = this.tick;
+        tower.beginTick(this.tick);
+        tower.spellCaster().orElseThrow().cast(SpellAim.at(new Vec2(0, 0)));
+        tower.doTick(this.tick++);
 
-        for (int i = 0; i < second; i++) {
+        for (int i = 0; i < 200 && !Stream.of(outOfReach).allMatch(enemy -> enemy.hasEffect(EffectKind.FREEZE)); i++) {
+            tower.beginTick(this.tick);
             tower.doTick(this.tick++);
         }
 
-        assertThat(tower.kind().alarmSounds()).isTrue();
-        assertThat(bar(tower)).isCloseTo(AlarmMechanic.CHARGE_FREEZES / FREEZES_PER_UNIT, within(0.01f));
+        assertThat(outOfReach).allMatch(enemy -> enemy.hasEffect(EffectKind.FREEZE));
+        assertThat(CooldownFixtures.workedOff(tower, this.tick - castAt)).isZero();
     }
 
     @Test
     void aCasterTakenBeforeTheStoneWentStillAnswersForItAndTheTowerHandsOutNone() {
-        ComposedTower<AerieTower> tower = this.tower(STONE);
-        tower.fillAbilityBars();
+        ComposedTower<AerieTower> tower = this.tower();
+        tower.readyAbilities();
         SpellCaster caster = tower.spellCaster().orElseThrow();
         SpellOffer offered = caster.offer();
 
@@ -125,8 +126,8 @@ class AerieSpellChargeTest {
 
     @Test
     void theRingDealsItsMagicDamageThenFreezesWithersAsLongAndUnravelsOnce() {
-        ComposedTower<AerieTower> tower = this.tower(STONE);
-        tower.fillAbilityBars();
+        ComposedTower<AerieTower> tower = this.tower();
+        tower.readyAbilities();
         FakeEnemyMob passed = this.fresh(tower);
         EnemyFixtures.spawn(this.world, passed);
 
@@ -145,30 +146,15 @@ class AerieSpellChargeTest {
         assertThat(passed.effectStacks(EffectKind.UNRAVELED)).isEqualTo(1);
     }
 
-    /**
-     * A stone whose bar, kept between waves, fills a unit for every {@link #FREEZES_PER_UNIT} freezes, that listens
-     * for the Alarm when {@code listens}, and whose spell is a ring of {@link #RING_POINTS}.
-     */
+    /** A stone whose spell is a ring of {@link #RING_POINTS}. */
     private static final class TestStone implements AerieMechanic {
 
-        private final boolean listens;
-        private final Optional<AbilityCharge> ability = Optional.of(new AbilityCharge(Ability.of(
-                new FakeTerm("fake.ring", "Ring", TermText.of("a fake spell")), FakeAbilityMechanic.SPARK,
-                AbilityBar.CAPACITY).keptBetweenWaves().castByPlayer()));
-
-        TestStone(boolean listens) {
-            this.listens = listens;
-        }
+        private final Optional<SpellCooldown> cooldown = Optional.of(new SpellCooldown(Cooldown.of(
+                new FakeTerm("fake.ring", "Ring", TermText.of("a fake spell")), COOLDOWN_SECONDS, TermText.of("work"))));
 
         @Override
-        public AerieSpec refineSpec(AerieSpec spec) {
-            AerieSpec charged = spec.chargedPer(FREEZES_PER_UNIT);
-            return this.listens ? charged.withAlarm(1f) : charged;
-        }
-
-        @Override
-        public Optional<AbilityCharge> ability() {
-            return this.ability;
+        public Optional<SpellCooldown> cooldown() {
+            return this.cooldown;
         }
 
         @Override

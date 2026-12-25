@@ -102,7 +102,7 @@ final class ScorcherWorks implements WorkDesign {
 
     /**
      * Its lamps lit now: the nozzle's tip while it pours white-hot and cools over the refill; a captive's eyes as its
-     * Strain nears full, the one light that tells the player it is about to break loose.
+     * cooldown nears its end, the one light that tells the player it may soon break loose.
      */
     @Override
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
@@ -115,7 +115,7 @@ final class ScorcherWorks implements WorkDesign {
             lamps.add(Lamp.glow(tip.x(), 0, tip.z(), (0.15 - 0.02 * cooling) * cut.k(), Lamp.strength(COOLING[cooling], TIP_STRENGTH))
                     .withFlame(Lamp.Flame.STEADY).carried());
         }
-        if (live.has(TowerCue.CHARGED) && !pose.has(TowerCue.CAPTIVE_LOOSE)) {
+        if (live.has(TowerCue.CAPTIVE_STIRS) && !pose.has(TowerCue.CAPTIVE_LOOSE)) {
             ScorcherBodies.Kind kind = this.kindOf(pose);
             ScorcherBodies.eyesOf(kind, cut).ifPresent(eyes -> lamps.add(Lamp.glow(eyes.x(), eyes.y(), eyes.z(),
                     EYES_REACH * cut.k(), Lamp.strength(EYES_LIT.get(kind), EYES_STRENGTH)).withFlame(Lamp.Flame.STEADY)));
@@ -136,7 +136,7 @@ final class ScorcherWorks implements WorkDesign {
         ScorcherBodies.Kind kind = this.kindOf(pose);
         tower.pose().pass().ifPresent(pass -> CaptivePassArt.onStand(g2, kind, pass,
                 TowerWorks.of(pose.without(TowerCue.CAPTIVE_LOOSE)).body(), body, tower.boardX() * 31L + tower.boardY(), light));
-        if (tower.pose().has(TowerCue.CHARGED) && kind != ScorcherBodies.Kind.OIL) {
+        if (tower.pose().has(TowerCue.CAPTIVE_STIRS) && kind != ScorcherBodies.Kind.OIL) {
             CaptivePassArt.want(kind, body, light);
         }
     }

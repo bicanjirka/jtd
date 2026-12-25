@@ -11,7 +11,8 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.ExitWatch;
 import td.path.Vec2;
-import td.tower.AbilityBars;
+import td.term.TermNumbers;
+import td.term.TermText;
 import td.tower.IceLedger;
 import td.tower.TowerHits;
 import td.tower.TowerSite;
@@ -33,13 +34,14 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * The spell of an Aerie's stone: what charges its bar, the cast the player makes, and the eagles and rings of ice on
- * their way, which go on while the tower is frozen. What is on its way is fight state, which {@link #endFight}
- * replaces whole; the bar is the stone's own, kept from wave to wave.
+ * The spell of an Aerie's stone: the cast the player makes, and the eagles and rings of ice on their way, which go on
+ * while the tower is frozen. What is on its way is fight state, which {@link #endFight} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class AerieSpells implements SpellMarks {
 
+    /** What each freeze a missile lands takes off the cooldown of the stone's spell, whichever stone it is. */
+    static final float FREEZE_SECONDS_OFF = 0.25f;
     /** A ring's ice is Ruby's: the one that holds an enemy immune to freezing. */
     private static final MissileKind RING_ICE = MissileKind.RUBY;
 
@@ -49,7 +51,6 @@ final class AerieSpells implements SpellMarks {
     private final ExitWatch exitWatch;
     private final TowerHits hits;
     private final TowerStatPublisher published;
-    private final AbilityBars abilityBars;
     private final AerieIce ice;
     private final AerieBrood brood;
     /** How far a ring grows before it has passed every place on the board, in pixels. */
@@ -62,15 +63,14 @@ final class AerieSpells implements SpellMarks {
     private OptionalInt castOn = OptionalInt.empty();
 
     AerieSpells(TowerSite site, TurnClock clock, EnemyRegistry enemies, ExitWatch exitWatch, TowerHits hits,
-                TowerStatPublisher published, AbilityBars abilityBars, AerieIce ice, AerieBrood brood,
-                BoardGeometry board, Supplier<AerieSpec> spec) {
+                TowerStatPublisher published, AerieIce ice, AerieBrood brood, BoardGeometry board,
+                Supplier<AerieSpec> spec) {
         this.site = site;
         this.clock = clock;
         this.enemies = enemies;
         this.exitWatch = exitWatch;
         this.hits = hits;
         this.published = published;
-        this.abilityBars = abilityBars;
         this.ice = ice;
         this.brood = brood;
         this.boardReach = farthestCorner(site, board) + site.cellPixels();
@@ -83,18 +83,9 @@ final class AerieSpells implements SpellMarks {
         return (float) Math.hypot(across, down);
     }
 
-    /** A freeze a missile of the tower landed: as much into the spell's bar as {@code spec} says. */
-    void earnFreeze(AerieSpec spec) {
-        if (spec.charge().charges()) {
-            this.abilityBars.earn(spec.charge().perFreeze());
-        }
-    }
-
-    /** A tick its Alarm sounded on: as much into the spell's bar as {@code spec} says. */
-    void earnAlarmTick(AerieSpec spec) {
-        if (spec.charge().charges()) {
-            this.abilityBars.earn(spec.charge().perAlarmTick());
-        }
+    /** "each enemy its missiles freeze takes 0.25 s off", for the nodes and the pane. */
+    static TermText shortens() {
+        return TermText.of("each enemy its missiles freeze takes " + TermNumbers.seconds(FREEZE_SECONDS_OFF) + " off");
     }
 
     /** Whether what a spell sent is still out: eagles flying or carrying, or a ring growing. */
@@ -198,7 +189,7 @@ final class AerieSpells implements SpellMarks {
     /**
      * The ring passes {@code enemy}: its damage, then, unless that killed it, a freeze for the tower's freeze time that
      * no immunity and no Shield keeps off, as long without healing, and one Unravel. A new freeze counts for Release
-     * and Feeding, and charges nothing.
+     * and Feeding.
      */
     private void strike(EnemyMob enemy, Ring ring, AerieSpec spec) {
         Optional<IceKind> iceBefore = IceLedger.iceOn(enemy);

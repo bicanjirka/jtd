@@ -83,7 +83,7 @@ final class MortarProfiles {
 
     private ShellProfile profileOf(HeldShell held, TowerStats stats, MortarSpec spec) {
         ShellKind kind = held.kind();
-        FiredShell shell = FiredShell.aimed(held, stats);
+        FiredShell shell = FiredShell.of(held, stats);
         MortarShells.BlastRadii radii = this.shells.blastOf(shell);
         float cell = this.site.cellPixels();
         int damage = kind.damage(stats);

@@ -24,7 +24,7 @@ public final class LevelPlay {
      * How a play is paced, and how long it is watched.
      *
      * @param pauseTicks    between a round clearing and the next being called: what a person spends reading the
-     *                      preview, and what a tower that charges between rounds gets
+     *                      preview
      * @param decisionTicks how often the player may act during a round
      * @param tickBudget    a play still running after this many ticks ends as it stands
      * @param lostTicks     a play also ends as it stands once a round has run this long and no life is left: a boss

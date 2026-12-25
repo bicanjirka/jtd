@@ -311,13 +311,11 @@ A count that several towers must agree on lives on the enemy, never in a tower: 
 count per effect kind, which only rise (the stacks of Toll that reached it, the pulses of frost toward a Freeze), read
 and raised through `TallyKeeper`; whoever acts on a count acts on the multiples it passes.
 
-Each of a tower's spells has its own bar (`td.tower.ability`): what the tower earns goes into every bar at once
-through `AbilityBars.earn`, and a bar is spent only through `castReady`, or, for a spell the player casts, through
-`payForPlayerCast`, which its `SpellCaster` calls for a cast that took (an aimed one as it fires) and which remembers
-the cast for the presentation. A bar is fight state, replaced as a wave
-starts, unless its ability keeps it: then it is build state, kept between waves and written into the save as the
-tower's charge, as the Mortar's magazine is ([0024](adr/0024-the-mortars-magazine-is-build-state.md),
-[0051](adr/0051-a-kept-ability-bar-is-build-state.md)).
+What a tower casts itself has a bar and what the player casts through it a cooldown (`td.tower.ability`). What the tower
+earns goes into every bar at once through `AbilityBars.earn`, and a bar is spent only through `castReady`. A cooldown is
+run by the tower each tick (`SpellCooldowns`), shortened by the kind's work, and started over by the tower's
+`SpellCaster` for a cast that took (an aimed one as it fires), which also remembers the cast for the presentation. Both are
+fight state: they live with the mechanic that brought them, replaced as a wave starts.
 
 Records: [0015](adr/0015-stats-drive-buffs-towers-stay-code.md),
 [0008](adr/0008-values-that-combine-have-an-algebra.md),

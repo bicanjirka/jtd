@@ -20,7 +20,7 @@ public final class SoulHarvestMechanic implements BurstMechanic {
 
     @Override
     public TermText describe() {
-        int times = Math.round(ChargeRate.DAMAGE_PER_UNIT / this.damagePerSoul);
+        int times = Math.round(WispYield.DAMAGE_PER_UNIT / this.damagePerSoul);
         return TermText.of("the damage its souls carry home earns ").plus(TowerTerm.SOUL).plus("s "
                 + (times == 2 ? "twice" : times + " times") + " as fast");
     }

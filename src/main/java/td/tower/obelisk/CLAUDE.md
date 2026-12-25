@@ -11,8 +11,8 @@
 - A rune strikes on the enemy's Toll tally, never on a count the stone keeps: the strikes due are what `StoneSky` read of
   the tally, once a tick, and a strike takes no Toll away. What a strike does is its `RuneStrike`, data the rune's
   mechanic sets, never a check for which rune it is.
-- A Menhir's crowd and the Menhir's charge read the Toll tally as the runes do: the stone holds its crowd's Toll through
-  `holdStacks` as the field does, and the bar earns the rise `StoneSky` read, never a count the stone keeps.
+- A Menhir holds its crowd's Toll through `holdStacks` as the field does. A day ends for its cooldown at noon, by the
+  wave's tick, as for everything the sun decides.
 - A rule the field holds inside it (drag, Silence) is an effect refreshed every tick the enemy is inside, never a flag
   on the enemy.
 - A beam is pure geometry (bearings, never enemies), and the head is drawn from the angle that decides hits.

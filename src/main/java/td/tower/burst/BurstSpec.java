@@ -25,7 +25,7 @@ record BurstSpec(Reach reach, Passive passive, float stackPoints, ArcSpec arc, H
     /** The visible enemies in range, no passive, the bare Arc and hexes, one stack an enemy and bars that start low. */
     public static BurstSpec from(Viewpoint view) {
         return new BurstSpec(Reach.visible(view), Passive.NONE, 0f, ArcSpec.bare(), HexSpec.bare(),
-                ChargeRate.DAMAGE_PER_UNIT, false, 1, false);
+                WispYield.DAMAGE_PER_UNIT, false, 1, false);
     }
 
     /** Its stones leave {@code passive}, each stack of which deals {@code points} points as it settles. */

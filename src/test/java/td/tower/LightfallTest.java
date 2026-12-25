@@ -1,16 +1,18 @@
 package td.tower;
 
 import org.junit.jupiter.api.Test;
-import td.damage.Damage;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
+import td.fixtures.CooldownFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Vec2;
 import td.stat.DisruptionPenalty;
 import td.stat.StatModifiers;
+import td.tower.ability.AbilityState;
+import td.tower.ability.Cooldown;
 import td.tower.beacon.BeaconMechanic;
 import td.tower.beacon.BeaconTower;
 import td.tower.beacon.LanternMechanic;
@@ -28,7 +30,7 @@ import td.zone.ZoneOwner;
 import static org.assertj.core.api.Assertions.assertThat;
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
-/** Lightfall on a Beacon built here: what charges it, and what the light it throws does while it stands. */
+/** Lightfall on a Beacon built here: what shortens its cooldown, and what the light it throws does while it stands. */
 class LightfallTest {
 
     private static final int SCALE = BoardFixtures.SCALE;
@@ -56,59 +58,43 @@ class LightfallTest {
         return this.beacon.spellCaster().orElseThrow();
     }
 
-    private float bar() {
-        return this.beacon.abilities().getFirst().bar().fill().inUnits();
-    }
-
     private void turn() {
         this.beacon.beginTick(this.tick);
         this.beacon.doTick(this.tick++);
     }
 
-    /** Throws the light, full charged, onto the far tower. */
+    /** Throws the light, its cooldown over, onto the far tower. */
     private void throwOntoTheFarTower() {
-        this.beacon.fillAbilityBars();
+        this.beacon.readyAbilities();
         this.beacon.beginTick(this.tick);
         assertThat(this.caster().cast(SpellAim.at(new Vec2(this.far.getX(), this.far.getY())))).isTrue();
     }
 
-    private static void landHits(ComposedTower<SniperTower> tower, int hits) {
-        FakeEnemyMob target = FakeEnemyMob.at(tower.getX(), tower.getY());
-        for (int i = 0; i < hits; i++) {
-            tower.parts().hits().deal(target, Damage.physical(1));
-        }
-    }
-
     @Test
-    void onlyHitsThatLandFromATowerInItsOwnLightChargeIt() {
-        this.turn();
-        float before = this.bar();
+    void eachTowerInItsOwnLightAndItselfTakesTimeOffTheCooldownAsItStartsAndOneOnlyTheThrownLightLightsNone() {
+        CooldownFixtures.letRunWith(this.world, FakeEnemyMob.at(this.far.getX(), this.far.getY()));
 
-        FakeEnemyMob target = FakeEnemyMob.at(this.lit.getX(), this.lit.getY());
-        for (int i = 0; i < 40; i++) {
-            this.lit.parts().hits().dealPeriodic(target, Damage.physical(1));
-        }
-        landHits(this.far, 40);
-        this.turn();
-        float afterTicksAndDarkHits = this.bar();
-        landHits(this.lit, 40);
-        this.turn();
-
-        assertThat(afterTicksAndDarkHits).isEqualTo(before);
-        assertThat(this.bar()).isGreaterThan(before);
-    }
-
-    @Test
-    void aTowerLitOnlyByTheLightItThrewChargesItNothing() {
         this.throwOntoTheFarTower();
         this.turn();
-        float spent = this.bar();
-
-        landHits(this.far, 40);
         this.turn();
 
         assertThat(this.beacon.kind().shinesOn(this.far)).isTrue();
-        assertThat(this.bar()).isEqualTo(spent);
+        AbilityState.Cooling cooling = CooldownFixtures.of(this.beacon);
+        assertThat(cooling.cooldown().ticks() - cooling.totalTicks())
+                .isEqualTo(Cooldown.ticksOf(2 * LightfallMechanic.LIT_SECONDS_OFF));
+    }
+
+    @Test
+    void aTowerBuiltInItsLightOnceTheCooldownRunsTakesNothingOffIt() {
+        CooldownFixtures.letRunWith(this.world, FakeEnemyMob.at(this.far.getX(), this.far.getY()));
+        this.turn();
+        int total = CooldownFixtures.of(this.beacon).totalTicks();
+
+        this.place(TowerFixtures.sniper(this.world, 1, 2));
+        this.turn();
+
+        assertThat(this.beacon.kind().litTowers()).hasSize(3);
+        assertThat(CooldownFixtures.of(this.beacon).totalTicks()).isEqualTo(total);
     }
 
     @Test
@@ -173,16 +159,16 @@ class LightfallTest {
     }
 
     @Test
-    void theLightItThrowsSpendsItsCharge() {
+    void theLightItThrowsStartsItsCooldownOver() {
         this.throwOntoTheFarTower();
 
-        assertThat(this.bar()).isZero();
+        assertThat(CooldownFixtures.of(this.beacon).isReady()).isFalse();
     }
 
     @Test
     void aSecondCastIsRefusedWhileTheLightItThrewStands() {
         this.throwOntoTheFarTower();
-        this.beacon.fillAbilityBars();
+        this.beacon.readyAbilities();
 
         boolean again = this.caster().cast(SpellAim.at(new Vec2(this.lit.getX(), this.lit.getY())));
 

@@ -6,9 +6,6 @@ import td.term.Side;
 import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.beacon.LightfallMechanic;
-import td.tower.mortar.AirStrikeMechanic;
-import td.tower.obelisk.MenhirMechanic;
 import td.tower.sniper.AimFocus;
 import td.tower.sniper.SniperFlights;
 
@@ -30,12 +27,12 @@ public enum TowerTerm implements Term {
     GRUDGE("Grudge", Side.BUFF, "more damage on every shot: each hit on an Elite, a Champion or a Boss that does not crit adds to "
             + "it, and the first crit of a shot the Sniper aimed spends it all; it lasts until the wave ends"),
     PATIENCE("Patience", Side.BUFF, "the Sniper's currency: every " + SniperFlights.HITS_PER_UNIT + " hits of its "
-            + "shots that land earn one, a spell's own hits none; all of it goes into each of its abilities at once"),
+            + "shots that land earn one, a spell's own hits none; it pays for what the tower casts itself"),
     SNAP_SHOT("Snap Shot", Side.BUFF, "a shot outside the reload at the first enemy in range that starts a cast: sure "
             + "to crit, it breaks the cast, and no two Snipers spend one on the same cast"),
     LONG_SHOT("Long Shot", Side.BUFF, "the Sniper's spell: the rifle falls silent and aims at one enemy in sight, anywhere; then one "
             + "shot hits it many times over, and every other enemy in sight near its line for a share. If the "
-            + "tower is iced over, or the enemy dies or hides, the aim breaks and the charge is kept"),
+            + "tower is iced over, or the enemy dies or hides, the aim breaks and its cooldown does not start"),
     PURSUIT("Pursuit", Side.BUFF, "a target that walks out of range in sight is shot at a few more times, before any other target"),
     RICOCHET("Ricochet", Side.BUFF, "a hit, or only a crit, hops on to another enemy close by as a weaker shot of its own"),
     EXECUTIONER("Executioner", Side.BUFF, "a crit that leaves an enemy nearly dead kills it outright, but a Champion or a "
@@ -58,8 +55,6 @@ public enum TowerTerm implements Term {
     CARPET_BOMBING("Carpet Bombing", Side.BUFF, "the front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target"),
     AIR_STRIKE("Air Strike", Side.BUFF, "the Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops a fixed row of "
             + "its shells round it, the {} untouched", MAGAZINE),
-    RANGING("Ranging", Side.BUFF, "the Mortar's currency: every " + AirStrikeMechanic.SHELLS_PER_UNIT + " of its "
-            + "shells that hurt an enemy earn one; a strike's shells and the shells its {} calls earn none", FLARE),
     NEST("Nest", Side.BUFF, "the missiles it holds ready: it loads one whenever it has room, and with an enemy in range they "
             + "launch one after another, each picking its own target"),
     SHADOW("Shadow", Side.BUFF, "magic damage that goes past {} and insulation; magic resist still holds",
@@ -84,8 +79,6 @@ public enum TowerTerm implements Term {
     LIGHT("Light", Side.BUFF, "a Beacon's circle: every enemy in it gains {}, and every tower in it, but another Beacon, takes "
             + "less of the jam; lights that overlap stack", EffectKind.REVEALED),
     LIT("Lit", Side.BUFF, "in a Beacon's {}: it takes less of the jam and the blinding enemies put on it", LIGHT),
-    RADIANCE("Radiance", Side.BUFF, "the Beacon's currency: every " + LightfallMechanic.HITS_PER_UNIT
-            + " hits that land from the towers in its own light earn one, damage that ticks none"),
     AFTERGLOW("Afterglow", Side.BUFF, "an enemy that leaves the {} keeps its {} longer", LIGHT, EffectKind.REVEALED),
     SANCTUARY("Sanctuary", Side.BUFF, "no {} tower takes any of the jam or the blinding enemies put on it", LIT),
     SPOTLIGHT("Spotlight", Side.BUFF, "the lantern's beam holds one enemy in the light until it dies or leaves, and gives it {}", EffectKind.PRIORITY),
@@ -107,11 +100,9 @@ public enum TowerTerm implements Term {
             + "plating add to the {} it takes", EffectKind.BURN, EffectKind.DAZED, EffectKind.BURN),
     COLD_SNAP("Cold Snap", Side.BUFF, "the cold pulses count toward a {}, with every other frost the enemy takes",
             EffectKind.FREEZE),
-    STRAIN("Strain", Side.BUFF, "the Scorcher's currency: its captive strains at its chains as the stream pours out the "
-            + "fuel drained from it"),
-    UNCHAINED("Unchained", Side.BUFF, "the Scorcher's spell, paid in {}: the captive in its tank breaks loose where it is cast and "
+    UNCHAINED("Unchained", Side.BUFF, "the Scorcher's spell: the captive in its tank breaks loose where it is cast and "
             + "pours the tower's {}: a daemon hunts from prey to prey, a dragon flies across the board, a yeti "
-            + "blows a freezing storm", STRAIN, FLAME),
+            + "blows a freezing storm", FLAME),
     SOUL_HUNT("Soul Hunt", Side.BUFF, "{} with a daemon in the tank: it pours into the enemy it is cast on alone; each time its prey is "
             + "killed it grows fiercer and leaps to the nearest enemy", UNCHAINED),
     DRAGON_FLIGHT("Dragon's Flight", Side.BUFF, "{} with a dragon in the tank: it flies across the whole board through the tower, the way it is "
@@ -127,8 +118,6 @@ public enum TowerTerm implements Term {
             + "put back along its lane, farther the more {} it carries", SUNDIAL, EffectKind.TOLL),
     MENHIR("Menhir", Side.BUFF, "an Obelisk's spell: a stone dropped on a path that no enemy walks into while it stands; the "
             + "crowd behind it gains {}, and a Boss soon breaks it", EffectKind.TOLL),
-    TITHE("Tithe", Side.BUFF, "the Obelisk's currency: every " + MenhirMechanic.TOLLS_PER_UNIT
-            + " {} the enemies in its field gain earn one; what a {} gives earns none", EffectKind.TOLL, MENHIR),
     FRAILTY("Frailty", Side.BUFF, "each stack of {} makes the enemy take more damage from every source", EffectKind.TOLL),
     KINSHIP("Kinship", Side.BUFF, "towers in a Beacon's {}, the Beacon too, learn faster for every other kind of tower "
             + "in the same light, the Beacon counted", LIGHT),
@@ -145,10 +134,10 @@ public enum TowerTerm implements Term {
     SHATTER("Shatter", Side.BUFF, "as a {} the tower landed ends, the ice bursts on the enemies around it",
             EffectKind.FREEZE),
     ARC("Arc", Side.BUFF, "lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic"),
-    SPARK("Spark", Side.BUFF, "the Stormcaller's currency, earned by the damage its sparks carry home from its stones and their "
-            + "discharges; all of it goes into each of its abilities at once"),
-    SOUL("Soul", Side.BUFF, "the Hexer's currency, earned by the damage its souls carry home from its stones and their "
-            + "bursts; all of it goes into each of its abilities at once"),
+    SPARK("Spark", Side.BUFF, "the Stormcaller's currency for what it casts itself, earned by the damage its sparks carry home from its "
+            + "stones and their discharges; all of it goes into each of those abilities at once"),
+    SOUL("Soul", Side.BUFF, "the Hexer's currency for what it casts itself, earned by the damage its souls carry home from its "
+            + "stones and their bursts; all of it goes into each of those abilities at once"),
     HEX("Hex", Side.BUFF, "a curse a Hexer casts with its {}; each kind does its own thing", SOUL),
     STATIC("Static", Side.BUFF, "a stack on every enemy its stones or their lightning damage, one per Stormcaller; badly hurt, "
             + "the enemy discharges into itself for each stack, then at every hit of that Stormcaller's; the "

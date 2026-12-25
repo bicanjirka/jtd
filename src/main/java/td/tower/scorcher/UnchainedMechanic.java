@@ -1,89 +1,63 @@
 package td.tower.scorcher;
 
 import td.effect.EffectKind;
-import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
-import td.tower.ability.Ability;
-import td.tower.ability.AbilityCharge;
-import td.tower.ability.AbilityUnits;
+import td.tower.ability.Cooldown;
+import td.tower.ability.SpellCooldown;
 import td.util.ThreadConfined;
 
 import java.util.Arrays;
 import java.util.Optional;
-import java.util.Set;
 
 /**
- * Unchained: the fuel the stream burns charges a bar, and once a cast's cost is in, the captive breaks loose over the
- * biggest crowd the tower may see and pours the tower's own fire in its own shape. Each captive's cast costs its own; a
- * captive switched in starts the bar over, as a new wave does.
+ * Unchained: where the player casts it, the captive breaks loose and pours the tower's own fire in its own shape. Each
+ * captive's spell has its own cooldown; a captive switched in starts on the whole of its own.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class UnchainedMechanic implements ScorcherMechanic {
 
-    /** The fuel from the tank that earns one unit of Strain. */
-    public static final float FUEL_PER_UNIT = 160f;
+    /** What each second of flame takes off the cooldown, over however many streams it is poured. */
+    public static final float FLAME_SECONDS_OFF = 0.2f;
 
-    private final float fuelPerUnit;
-    // Earned on the game loop; a save reads the charge from any thread, so the fuel and its charge are one value
-    // replaced whole.
-    private volatile Serving serving = new Serving(ScorcherFuel.OIL, Optional.empty());
-
-    /** Unchained whose bar earns a unit of Strain for every {@code fuelPerUnit} fuel the stream draws from its tank. */
-    public UnchainedMechanic(float fuelPerUnit) {
-        this.fuelPerUnit = fuelPerUnit;
-    }
+    private Serving serving = new Serving(ScorcherFuel.OIL, Optional.empty());
 
     @Override
     public void serve(ScorcherFuel fuel) {
         if (fuel != this.serving.fuel()) {
-            this.serving = new Serving(fuel, fuel.breakout().map(breakout -> new AbilityCharge(
-                    Ability.of(TowerTerm.UNCHAINED, TowerTerm.STRAIN, breakout.cost()).castByPlayer())));
+            this.serving = new Serving(fuel, fuel.breakout().map(UnchainedMechanic::cooldownOf).map(SpellCooldown::new));
         }
     }
 
     @Override
-    public void burned(float fuel, int gameTime) {
-        this.serving.charge().ifPresent(bar -> bar.earn(AbilityUnits.of(fuel / this.fuelPerUnit), gameTime));
+    public Optional<SpellCooldown> cooldown() {
+        return this.serving.cooldown();
     }
 
-    @Override
-    public boolean breaksLoose() {
-        return true;
+    private static Cooldown cooldownOf(Breakout breakout) {
+        return Cooldown.of(ScorcherSpellCaster.spell(breakout), breakout.cooldownSeconds(), shortened());
     }
 
-    @Override
-    public boolean chargesFor(Breakout captive) {
-        return this.serving.fuel().breakout().filter(captive::equals).isPresent();
-    }
-
-    @Override
-    public Optional<AbilityCharge> ability() {
-        return this.serving.charge();
-    }
-
-    @Override
-    public Set<Term> applies() {
-        return Set.of(TowerTerm.UNCHAINED);
+    private static TermText shortened() {
+        return TermText.of("each second of flame takes " + TermNumbers.seconds(FLAME_SECONDS_OFF) + " off");
     }
 
     @Override
     public TermText describe() {
-        return TermText.of("every " + Math.round(this.fuelPerUnit) + " fuel the stream pours from its tank earns a ")
-                .plus(TowerTerm.STRAIN).plus("; the player sets the captive in the tank loose, one at a time: ").plus(TermText.join(", ",
-                        Arrays.stream(ScorcherFuel.values())
-                                .flatMap(fuel -> fuel.breakout().map(UnchainedMechanic::cast).stream())
-                                .toList()));
+        return TermText.of("the player sets the captive in the tank loose, one at a time: ").plus(TermText.join(", ",
+                Arrays.stream(ScorcherFuel.values())
+                        .flatMap(fuel -> fuel.breakout().map(UnchainedMechanic::cast).stream())
+                        .toList())).plus("; ").plus(shortened());
     }
 
-    /** The cast of the captive {@code breakout} and what it costs; its tooltip here gives the cast's numbers. */
+    /** The cast of the captive {@code breakout} and its cooldown; its tooltip here gives the cast's numbers. */
     private static TermText cast(Breakout breakout) {
         return TermText.of(ScorcherSpellCaster.spell(breakout), switch (breakout) {
             case DAEMON -> hunt();
             case DRAGON -> flight();
             case YETI -> whiteout();
-        }).plus(" costs " + breakout.cost());
+        }).plus(" (cooldown " + TermNumbers.seconds(breakout.cooldownSeconds()) + ")");
     }
 
     private static TermText hunt() {
@@ -113,7 +87,7 @@ public final class UnchainedMechanic implements ScorcherMechanic {
                         + TermNumbers.seconds(Whiteout.SNAP_MORE_SECONDS) + " longer with ").plus(TowerTerm.COLD_SNAP);
     }
 
-    /** The fuel it charges for, oil (which no captive gives) until a captive's is served, and that captive's charge. */
-    private record Serving(ScorcherFuel fuel, Optional<AbilityCharge> charge) {
+    /** The fuel served, oil (which no captive gives) until a captive's is, and the cooldown of that captive's spell. */
+    private record Serving(ScorcherFuel fuel, Optional<SpellCooldown> cooldown) {
     }
 }

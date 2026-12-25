@@ -13,6 +13,7 @@
   the class that owns it and replaced whole at `endFight`, but for what the board still shows ending (the ice's bursts, the
   captives whose time is over); it runs in `settle`, so a frozen tower's goes on.
 - A captive does nothing before `LeavingCaptive` lets it arrive; what it does is begun only then.
-- A loose captive pours through the same `FlameTouch` with the spec and stats it broke loose with; it earns no Strain.
+- A loose captive pours through the same `FlameTouch` with the spec and stats it broke loose with; only the tower's own
+  streaming ticks are the seconds of flame that shorten the cooldown.
 - A tower's Flame and flow for a stream are taken once, as it starts; its tank and refill are read every tick.
 - Its cadence is its `Tank`, never a `FireClock`: the attack rate works on the refill alone.

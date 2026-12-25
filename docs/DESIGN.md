@@ -79,7 +79,7 @@ What each package hides today:
 | `stat` | the stat formula |
 | `effect` | how timed effects stack and act on each other, and what an enemy counts of what it took (`Tallies`) |
 | `enemy` | how an enemy lives, walks and is hit; what towers ask of where the enemies stand, read once a tick (`EnemyWatches`: a lane's end, a cast to break) |
-| `tower` | how a tower attacks and grows; `tower.targeting`: whom an attack may pick; `tower.ability`: how an ability charges, and whether its charge outlives the wave; `tower.upgrade`: what a tree offers and what a node is made of; `tower.proc`: what a hit sets off; `tower.spell`: how a tower offers its player's spell and is aimed |
+| `tower` | how a tower attacks and grows; `tower.targeting`: whom an attack may pick; `tower.ability`: how an ability a tower casts itself charges, and how a player's spell cools down; `tower.upgrade`: what a tree offers and what a node is made of; `tower.proc`: what a hit sets off; `tower.spell`: how a tower offers its player's spell and is aimed |
 | `tower.aerie`, `beacon`, `burst`, `mortar`, `obelisk`, `scorcher`, `sniper` | one kind of tower: its attack, its tree and its mechanics; what towers of one kind must agree on is a collaborator of the world (the Obelisks' `StoneSky`) |
 | `spell` | the player's spells: the bar's order, which tower casts a cast and on what |
 | `projectile`, `zone` | what lives on after a shot |

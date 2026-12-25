@@ -251,7 +251,7 @@ final class HuntPlayer {
             case 8 -> commands.add(this.random.nextInt(3) == 0 ? "skip" : "cure");
             case 9 -> commands.add(this.random.nextInt(3) == 0
                     ? "jump " + (1 + this.random.nextInt(this.play.engine.getWaveCount())) : "heal");
-            case 10, 11, 12 -> this.tower().ifPresent(tower -> commands.add("fill " + this.on(tower)));
+            case 10, 11, 12 -> this.tower().ifPresent(tower -> commands.add("ready " + this.on(tower)));
             case 13 -> this.tower().ifPresent(tower -> commands.add("xp " + this.on(tower) + " " + this.random.nextInt(400)));
             case 14 -> commands.add("free " + this.random.nextInt(2));
             case 15 -> commands.add("gates " + this.random.nextInt(2));

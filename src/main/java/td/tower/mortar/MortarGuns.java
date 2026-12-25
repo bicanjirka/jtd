@@ -141,7 +141,7 @@ final class MortarGuns {
      * the magazine's, called onto the flare one after another, at no reload.
      */
     private void callFire(MortarSpec spec) {
-        for (MortarImpact.FlareCall flare : this.impact.takeCalls()) {
+        for (Vec2 flare : this.impact.takeCalls()) {
             int gap = spec.landing().callGapTicks();
             int first = this.fight.calledLeft.isEmpty() ? this.clock.now()
                     : Math.max(this.clock.now(), this.fight.calledLeft.getLast().firesAt() + gap);
@@ -155,13 +155,13 @@ final class MortarGuns {
     private void fireCalledLeft() {
         while (!this.fight.calledLeft.isEmpty() && this.fight.calledLeft.getFirst().firesAt() <= this.clock.now()) {
             CalledShell next = this.fight.calledLeft.removeFirst();
-            this.launch(FiredShell.called(this.arming.beginShot(), next.flare().source()), next.flare().at(), 0);
+            this.launch(FiredShell.called(this.arming.beginShot()), next.flare(), 0);
         }
     }
 
     /** Fires {@code held} out of {@code barrel} at {@code aim}, at its own aim. */
     private void fireAt(HeldShell held, Vec2 aim, int barrel) {
-        this.launch(FiredShell.aimed(held, this.arming.beginShot()), aim, barrel);
+        this.launch(FiredShell.of(held, this.arming.beginShot()), aim, barrel);
     }
 
     /** Sends {@code shell} off to {@code aim}; a Normal that carries a payload shows it. */
@@ -212,7 +212,7 @@ final class MortarGuns {
     }
 
     /** A shell called onto a flare, still to fire: the shell, the call, the tick it fires. */
-    private record CalledShell(MortarImpact.FlareCall flare, int firesAt) {
+    private record CalledShell(Vec2 flare, int firesAt) {
     }
 
     /** What a fight changes; a wave's end replaces it whole. */

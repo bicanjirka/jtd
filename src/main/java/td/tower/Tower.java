@@ -180,8 +180,11 @@ public interface Tower extends TowerPosition, TowerIdentity, UpgradeHolder, Upgr
     /** The tick a timed status of {@code term} it holds ends, its buff duration counted; empty while it holds none. */
     OptionalInt timedStatusEnd(TowerTerm term);
 
-    /** Fills the bar of every ability it owns, as if it had earned all a bar holds. Game loop only. */
-    void fillAbilityBars();
+    /**
+     * Makes every ability it owns ready: each bar as if it had earned all a bar holds, each cooldown as if its time had
+     * passed. Game loop only.
+     */
+    void readyAbilities();
 
     // What the awarder asks of it when a walk ends: whether the walk reached it, and to take the bounty.
 
@@ -214,7 +217,4 @@ public interface Tower extends TowerPosition, TowerIdentity, UpgradeHolder, Upgr
     long getDamageDealt();
 
     int getKillCount();
-
-    /** How many of its hits have landed since it was built, damage that ticks not counted. */
-    int hitsLanded();
 }

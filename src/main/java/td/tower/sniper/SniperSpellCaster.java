@@ -2,9 +2,10 @@ package td.tower.sniper;
 
 import td.enemy.EnemyMob;
 import td.path.Vec2;
+import td.tower.SpellCooldowns;
 import td.tower.TowerSite;
 import td.tower.TowerTerm;
-import td.tower.ability.AbilityCharge;
+import td.tower.ability.SpellCooldown;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
 import td.tower.spell.AimRefusal;
@@ -20,19 +21,21 @@ import java.util.Optional;
 
 /**
  * The Sniper's Long Shot as the player casts it: on one enemy in sight anywhere, which starts the aim; the aim holds
- * the rifle silent, and while it does no other charge is ready.
+ * the rifle silent, and while it does the spell is not ready.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class SniperSpellCaster implements SpellCaster {
 
     private final OwnedMechanics<SniperMechanic> mechanics;
+    private final SpellCooldowns cooldowns;
     private final SniperSpells spells;
     private final SniperSights sights;
     private final TowerSite site;
 
-    SniperSpellCaster(OwnedMechanics<SniperMechanic> mechanics, SniperSpells spells, SniperSights sights,
-                      TowerSite site) {
+    SniperSpellCaster(OwnedMechanics<SniperMechanic> mechanics, SpellCooldowns cooldowns, SniperSpells spells,
+                      SniperSights sights, TowerSite site) {
         this.mechanics = mechanics;
+        this.cooldowns = cooldowns;
         this.spells = spells;
         this.sights = sights;
         this.site = site;
@@ -40,7 +43,7 @@ final class SniperSpellCaster implements SpellCaster {
 
     /** Whether it owns a Long Shot now. */
     boolean owned() {
-        return this.charge().isPresent();
+        return this.cooldowns.first().isPresent();
     }
 
     /** How near its line the Long Shot it owns strikes, in cells; 0 while it owns none. */
@@ -50,14 +53,12 @@ final class SniperSpellCaster implements SpellCaster {
 
     @Override
     public boolean ready() {
-        return this.charge().filter(AbilityCharge::isReady).isPresent() && !this.spells.aiming();
+        return this.cooldowns.first().filter(SpellCooldown::isReady).isPresent() && !this.spells.aiming();
     }
 
     @Override
     public SpellOffer offer() {
-        Optional<Owned> owned = this.longShot();
-        int since = owned.map(held -> held.charge().readySince()).orElse(0);
-        return new SpellOffer(TowerTerm.LONG_SHOT, AimShape.ENEMY, owned.filter(this::ready).isPresent(), since);
+        return SpellCooldowns.offer(TowerTerm.LONG_SHOT, AimShape.ENEMY, this.ready(), this.cooldowns.first());
     }
 
     @Override
@@ -65,15 +66,15 @@ final class SniperSpellCaster implements SpellCaster {
         Vec2 from = new Vec2(this.site.centerX(), this.site.centerY());
         List<AimMark> marks = aim.enemy().map(enemy -> List.<AimMark>of(new AimMark.Unit(enemy),
                 new AimMark.Shot(from, enemy, this.reachCells() * this.site.cellPixels()))).orElse(List.of());
-        return AimPreview.atUnit(aim.enemy().isPresent() && this.longShot().filter(this::ready).isPresent(),
+        return AimPreview.atUnit(aim.enemy().isPresent() && this.ready(),
                 aim.enemy().filter(enemy -> !this.sights.sees(enemy)).map(_ -> AimRefusal.UNSEEN), marks);
     }
 
     @Override
     public boolean cast(SpellAim aim) {
-        Optional<Owned> owned = this.longShot().filter(this::ready);
+        Optional<Owned> owned = this.longShot().filter(_ -> this.ready());
         Optional<EnemyMob> target = aim.enemy().filter(this.sights::sees);
-        owned.ifPresent(held -> target.ifPresent(enemy -> this.spells.aimLongShot(enemy, held.shot(), held.charge())));
+        owned.ifPresent(held -> target.ifPresent(enemy -> this.spells.aimLongShot(enemy, held.shot(), held.cooldown())));
         return owned.isPresent() && target.isPresent();
     }
 
@@ -82,34 +83,12 @@ final class SniperSpellCaster implements SpellCaster {
         return this.sights.healthiestInSight().map(SpellAim::on);
     }
 
-    private boolean ready(Owned owned) {
-        return owned.charge().isReady() && !this.spells.aiming();
-    }
-
-    /** The charge of the Long Shot it owns, if it owns one: read without building anything, as it is asked every tick. */
-    private Optional<AbilityCharge> charge() {
-        List<SniperMechanic> all = this.mechanics.all();
-        for (int i = 0; i < all.size(); i++) {
-            SniperMechanic mechanic = all.get(i);
-            if (mechanic.longShot().isPresent() && mechanic.ability().isPresent()) {
-                return mechanic.ability();
-            }
-        }
-        return Optional.empty();
-    }
-
-    /** The Long Shot it owns and the charge that pays for it, if it owns one. */
+    /** The Long Shot it owns and its cooldown, if it owns one. */
     private Optional<Owned> longShot() {
-        for (SniperMechanic mechanic : this.mechanics.all()) {
-            Optional<LongShot> shot = mechanic.longShot();
-            Optional<AbilityCharge> charge = mechanic.ability();
-            if (shot.isPresent() && charge.isPresent()) {
-                return Optional.of(new Owned(shot.get(), charge.get()));
-            }
-        }
-        return Optional.empty();
+        return this.mechanics.all().stream().flatMap(mechanic -> mechanic.longShot().stream()).findFirst()
+                .flatMap(shot -> this.cooldowns.first().map(cooldown -> new Owned(shot, cooldown)));
     }
 
-    private record Owned(LongShot shot, AbilityCharge charge) {
+    private record Owned(LongShot shot, SpellCooldown cooldown) {
     }
 }

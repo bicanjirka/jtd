@@ -8,12 +8,12 @@ import java.util.Optional;
  */
 public interface SpellCaster {
 
-    /** What it offers now: its spell, its shape, and whether a charge is ready. */
+    /** What it offers now: its spell, its shape, whether it is ready, and what is left of its cooldown. */
     SpellOffer offer();
 
     /**
-     * Whether a charge is ready to cast now, as {@link #offer} says: asked every tick, it builds nothing, so a caster with
-     * none ready costs nothing.
+     * Whether it is ready to cast now, as {@link #offer} says: asked every tick, it builds nothing, so a caster that isn't
+     * ready costs nothing.
      */
     boolean ready();
 
@@ -21,7 +21,7 @@ public interface SpellCaster {
     AimPreview preview(SpellAim aim);
 
     /**
-     * Casts at {@code aim} if the aim is valid and a charge is ready; whether it did. A charge is spent only for a cast
+     * Casts at {@code aim} if the aim is valid and the spell is ready; whether it did. The cooldown starts again only for a cast
      * that took: at once, or for a spell that takes aim first, as its shot fires.
      */
     boolean cast(SpellAim aim);

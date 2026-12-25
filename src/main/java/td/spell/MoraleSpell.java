@@ -64,7 +64,7 @@ public final class MoraleSpell implements SpellCaster {
 
     @Override
     public SpellOffer offer() {
-        return new SpellOffer(LevelSpell.MORALE, AimShape.UNIT, this.ready(), 0);
+        return SpellOffer.ofLevel(LevelSpell.MORALE, AimShape.UNIT, this.ready());
     }
 
     @Override

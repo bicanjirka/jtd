@@ -57,7 +57,7 @@ final class CastResolver {
                 .map(aim -> new Resolved(caster.tower(), caster.caster(), caster.offer(), aim));
     }
 
-    /** The casters of {@code source} with a charge ready, in the order they cast: the level's, or its towers'. */
+    /** The casters of {@code source} that are ready, in the order they cast: the level's, or its towers'. */
     List<Ready> ready(SpellSource source, CellHighlight selection) {
         return switch (source) {
             case SpellSource.OfLevel level -> {
@@ -68,7 +68,7 @@ final class CastResolver {
         };
     }
 
-    /** The towers of {@code source} with a charge ready, in casting order; with none ready, it builds nothing. */
+    /** The ready towers of {@code source}, in casting order; with none ready, it builds nothing. */
     private List<Ready> readyTowers(SpellSource source, CellHighlight selection) {
         List<Tower> all = this.towers.all();
         int first = 0;
@@ -91,13 +91,27 @@ final class CastResolver {
         return ready.stream().sorted(CAST_ORDER).map(Ranked::ready).toList();
     }
 
-    /** The level's spell of {@code source}, or the first tower of it that owns its spell, ready or not. */
+    /** The level's spell of {@code source}, or its tower that is ready soonest, the first built on a tie. */
     Optional<SpellCaster> anyCaster(SpellSource source) {
         return switch (source) {
             case SpellSource.OfLevel level -> Optional.of(this.levelSpells.apply(level.spell()));
-            case SpellSource.OfTower _ -> this.towers.all().stream().filter(source::castBy)
-                    .flatMap(tower -> tower.spellCaster().stream()).findFirst();
+            case SpellSource.OfTower _ -> this.soonestReady(source);
         };
+    }
+
+    /** Asked on every pulse while none is ready: each tower's offer is read once. */
+    private Optional<SpellCaster> soonestReady(SpellSource source) {
+        Optional<SpellCaster> soonest = Optional.empty();
+        int fewest = Integer.MAX_VALUE;
+        for (Tower tower : this.towers.all()) {
+            Optional<SpellCaster> caster = source.castBy(tower) ? tower.spellCaster() : Optional.empty();
+            int left = caster.map(held -> held.offer().left().remainingTicks()).orElse(Integer.MAX_VALUE);
+            if (left < fewest) {
+                soonest = caster;
+                fewest = left;
+            }
+        }
+        return soonest;
     }
 
     /**
@@ -141,7 +155,7 @@ final class CastResolver {
     }
 
     /**
-     * A caster with a charge ready, as read once, and what it offered: a tower's, or the level's with no tower.
+     * A ready caster, as read once, and what it offered: a tower's, or the level's with no tower.
      */
     record Ready(Optional<Tower> tower, SpellCaster caster, SpellOffer offer) {
     }

@@ -7,6 +7,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import td.board.BoardGeometry;
 import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
+import td.fixtures.CooldownFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.MagazineFixtures;
 import td.fixtures.TowerFixtures;
@@ -17,6 +18,7 @@ import td.projectile.Projectile;
 import td.projectile.ShellLook;
 import td.stat.TowerFreeze;
 import td.tower.ComposedTower;
+import td.tower.ability.Cooldown;
 import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
 import td.tower.upgrade.MechanicCatalogue;
@@ -33,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
-/** The Mortar's Air Strike: what the plane drops and where, what charges it, and what it leaves alone. */
+/** The Mortar's Air Strike: what the plane drops and where, what shortens its cooldown, and what it leaves alone. */
 class AirStrikeTest {
 
     private static final int SCALE = BoardFixtures.SCALE;
@@ -74,12 +76,8 @@ class AirStrikeTest {
     }
 
     private void strike(ComposedTower<MortarTower> tower, Vec2 from, Vec2 to) {
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         assertThat(caster(tower).cast(SpellAim.drawn(from, to))).isTrue();
-    }
-
-    private static float bar(ComposedTower<MortarTower> tower) {
-        return tower.abilities().getFirst().bar().fill().inUnits();
     }
 
     /** Ticks the projectiles and the tower, each on one clock, for {@code ticks}, noting every shell launched. */
@@ -213,44 +211,44 @@ class AirStrikeTest {
     }
 
     @Test
-    void neitherAStrikesShellsNorTheShellsItsFlareCalledChargeTheStrike() {
+    void theNormalsAStrikeDropsAndTheOnesItsFlareCalledShortenTheCooldownAsTheMortarsOwn() {
         ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE, FLARE, RICH_MIX, FIRE_FOR_EFFECT);
-        Vec2 pressed = cell(13, 3);
-        List<EnemyMob> under = new ArrayList<>();
-        for (int side : new int[]{-1, 0, 1}) {
-            under.add(FakeEnemyMob.at(pressed.x() + side * AirStrikeMechanic.SPREAD_CELLS / 2 * SCALE, pressed.y()));
-        }
-        this.world.enemies().setEnemies(under.toArray(EnemyMob[]::new));
+        Vec2 pressed = cell(16, 16);
+        CooldownFixtures.letRunWith(this.world, FakeEnemyMob.at(pressed.x(), pressed.y()));
 
-        this.strike(tower, pressed, cell(18, 3));
+        this.strike(tower, pressed, cell(16, 2));
         this.play(tower, WATCH_TICKS);
 
-        assertThat(under).allSatisfy(enemy -> assertThat(((FakeEnemyMob) enemy).hits()).isNotEmpty());
-        assertThat(this.launched.stream().filter(shell -> fromTheMortar(shell, tower))).isNotEmpty();
-        assertThat(bar(tower)).isZero();
+        long normals = this.launched.stream().filter(shell -> shell.look() == ShellLook.NORMAL).count();
+        assertThat(this.dropped(tower)).anyMatch(shell -> shell.look() == ShellLook.NORMAL);
+        assertThat(normals).isGreaterThan(CALLED_SHELLS);
+        assertThat(CooldownFixtures.workedOff(tower, WATCH_TICKS))
+                .isEqualTo((int) normals * Cooldown.ticksOf(AirStrikeMechanic.NORMAL_SECONDS_OFF));
     }
 
-    @Test
-    void onlyAShellThatHurtAnEnemyChargesTheStrike() {
-        ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE);
-        FakeEnemyMob dodger = FakeEnemyMob.at(tower.getX() + 3 * SCALE, tower.getY());
-        this.world.enemies().setEnemies(new EnemyMob[]{dodger});
-        float before = bar(tower);
-        while (this.launched.isEmpty() && this.tick < 200) {
-            this.play(tower, 1);
-        }
-        this.world.enemies().setEnemies(new EnemyMob[]{});
-        this.play(tower, 60);
-        float afterAMiss = bar(tower);
-        this.world.enemies().setEnemies(new EnemyMob[]{dodger});
-        int fired = this.launched.size();
-        while (dodger.hits().isEmpty() && this.tick < 600) {
-            this.play(tower, 1);
-        }
+    static Stream<Arguments> firedShells() {
+        return Stream.of(Arguments.of(ShellKind.NORMAL, 1), Arguments.of(ShellKind.HEAVY, 0),
+                Arguments.of(ShellKind.FLARE, CALLED_SHELLS));
+    }
 
-        assertThat(this.launched.size()).isGreaterThan(fired);
-        assertThat(afterAMiss).isEqualTo(before);
-        assertThat(bar(tower)).isGreaterThan(before);
+    @ParameterizedTest
+    @MethodSource("firedShells")
+    void eachNormalShortensTheCooldownAsItLandsThoughItHurtsNobodyAndNoOtherKindDoes(ShellKind fired, int normals) {
+        ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE, FLARE, FIRE_FOR_EFFECT);
+        MortarTower.loadMagazine(tower, MagazineFixtures.frontedBy(fired));
+        CooldownFixtures.letRunWith(this.world, FakeEnemyMob.at(tower.getX() + 3 * SCALE, tower.getY()));
+        while (this.launched.isEmpty()) {
+            this.play(tower, 1);
+        }
+        FakeEnemyMob outOfReach = FakeEnemyMob.at(cell(18, 18).x(), cell(18, 18).y());
+        CooldownFixtures.letRunWith(this.world, outOfReach);
+
+        this.play(tower, WATCH_TICKS);
+
+        assertThat(outOfReach.hits()).isEmpty();
+        assertThat(this.launched).hasSize(1 + (fired == ShellKind.FLARE ? CALLED_SHELLS : 0));
+        assertThat(CooldownFixtures.workedOff(tower, this.tick - 1))
+                .isEqualTo(normals * Cooldown.ticksOf(AirStrikeMechanic.NORMAL_SECONDS_OFF));
     }
 
     @Test

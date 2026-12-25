@@ -1,12 +1,12 @@
 package td.tower.beacon;
 
 import td.path.Vec2;
+import td.tower.SpellCooldowns;
 import td.tower.Tower;
 import td.tower.TowerRoster;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerTerm;
 import td.tower.TowerVisitor;
-import td.tower.ability.AbilityCharge;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
 import td.tower.spell.AimShape;
@@ -22,7 +22,7 @@ import java.util.Optional;
 
 /**
  * The Beacon's Lightfall as the player casts it: its light, thrown on a circle anywhere. While the light it threw
- * stands, no other charge is ready.
+ * stands, none other is ready.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BeaconSpellCaster implements SpellCaster {
@@ -45,8 +45,7 @@ final class BeaconSpellCaster implements SpellCaster {
 
     @Override
     public SpellOffer offer() {
-        int since = this.lightfall.charge().map(AbilityCharge::readySince).orElse(0);
-        return new SpellOffer(TowerTerm.LIGHTFALL, AimShape.CIRCLE, this.lightfall.ready(), since);
+        return SpellCooldowns.offer(TowerTerm.LIGHTFALL, AimShape.CIRCLE, this.lightfall.ready(), this.lightfall.cooldown());
     }
 
     @Override

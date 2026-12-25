@@ -22,14 +22,15 @@ public final class SniperFactory {
                                  Map<String, BarrelKind> barrels, EnemyRegistry enemies, CastWatch casts, RandomSource random) {
         SteadyAim aim = new SteadyAim(parts.published(), parts.tree());
         SniperFlights flights = new SniperFlights(parts.site(), parts.clock(), enemies, random, parts.arming(),
-                parts.hits(), mechanics, parts.abilityBars());
+                parts.hits(), mechanics, parts.abilityBars(), parts.cooldowns());
         SniperRifle rifle = new SniperRifle(parts.published(), parts.arming(), aim, flights, mechanics);
         SniperSights sights = new SniperSights(parts.site(), parts.published(), enemies);
-        SniperSpells spells = new SniperSpells(parts.site(), parts.abilityBars(), parts.clock(), casts, sights,
-                rifle);
+        SniperSpells spells = new SniperSpells(parts.site(), parts.abilityBars(), parts.cooldowns(), parts.clock(), casts,
+                sights, rifle);
         SniperChase chase = new SniperChase(sights, mechanics);
         return new SniperTower(parts.site(), parts.published(), mechanics, aim, flights, rifle, spells,
-                new SniperSpellCaster(mechanics, spells, sights, parts.site()), chase, new SniperSheet(aim, mechanics, sights::spec),
+                new SniperSpellCaster(mechanics, parts.cooldowns(), spells, sights, parts.site()), chase,
+                new SniperSheet(aim, mechanics, sights::spec),
                 new SniperTells(parts.arming(), parts.statuses(), mechanics, chase::target,
                         () -> BarrelKind.of(parts.published().upgrades().owned(), barrels)));
     }

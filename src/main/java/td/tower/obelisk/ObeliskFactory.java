@@ -23,11 +23,10 @@ public final class ObeliskFactory {
      */
     public static ObeliskTower of(TowerParts parts, OwnedMechanics<ObeliskMechanic> mechanics, EnemyRegistry enemies,
                                   WaveAnnouncer waves, StoneSky sky, LaneBlocks lanes, Supplier<List<Lane>> paths) {
-        Menhir menhir = new Menhir(mechanics, parts.abilityBars(), parts.clock(), parts.site(), parts.hits(), enemies, lanes,
-                paths, sky);
+        Menhir menhir = new Menhir(parts.cooldowns(), parts.clock(), parts.site(), parts.hits(), enemies, lanes, paths);
         return new ObeliskTower(parts.site(), parts.published(), parts.arming(), mechanics, enemies, waves, sky,
                 new FieldStriker(parts.published(), parts.arming(), parts.hits()),
                 new ShadowCaster(parts.site(), enemies, waves, sky, parts.arming(), parts.hits()),
-                new RuneStriker(parts.published(), parts.arming(), parts.hits(), sky), menhir);
+                new RuneStriker(parts.published(), parts.arming(), parts.hits(), sky), menhir, parts.cooldowns());
     }
 }

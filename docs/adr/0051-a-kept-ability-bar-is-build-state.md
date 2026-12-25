@@ -1,6 +1,7 @@
 # 0051. A kept ability bar is build state a save keeps
 
-- Status: Accepted
+- Status: Retired 2026-12-25: no ability's bar outlives a wave; `td.tower.ability.SpellCooldown` says why a round
+  starts afresh
 - Date: 2026-12-18
 - Amends: [0021](0021-a-wave-starts-from-its-save.md)
 

@@ -29,12 +29,12 @@ public final class AerieFactory {
         AerieBrood brood = new AerieBrood(parts.published(), AerieTower.COOLDOWN_MAX, exitWatch);
         AerieIce ice = new AerieIce(parts.site(), parts.clock(), enemies, parts.hits());
         AerieSpells spells = new AerieSpells(parts.site(), parts.clock(), enemies, exitWatch, parts.hits(),
-                parts.published(), parts.abilityBars(), ice, brood, board, specs::now);
-        AerieImpact impact = new AerieImpact(parts.arming(), parts.hits(), ice, brood, spells, specs::now);
+                parts.published(), ice, brood, board, specs::now);
+        AerieImpact impact = new AerieImpact(parts.arming(), parts.hits(), ice, brood, parts.cooldowns(), specs::now);
         AerieSpec bare = AerieSpec.from(parts.site().viewpoint(0f));
         AerieSheet sheet = new AerieSheet(parts.site(), parts.published(), brood, specs::now,
                 () -> mechanics.nodeBringing(mechanic -> mechanic.refineSpec(bare).releases()));
         return new AerieTower(parts.site(), enemies, projectiles, parts.arming(), mechanics, specs, brood, ice, impact,
-                spells, new AerieSpellCaster(mechanics, spells, parts.abilityBars(), parts.site(), lanes), sheet);
+                spells, new AerieSpellCaster(mechanics, spells, parts.cooldowns(), parts.site(), lanes), sheet);
     }
 }

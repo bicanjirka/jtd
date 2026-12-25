@@ -4,7 +4,7 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.path.Vec2;
 import td.stat.DaylightField;
-import td.tower.AbilityBars;
+import td.tower.SpellCooldowns;
 import td.tower.Tower;
 import td.tower.TowerHits;
 import td.tower.TowerRoster;
@@ -12,30 +12,23 @@ import td.tower.TowerSite;
 import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TurnClock;
-import td.tower.ability.AbilityCharge;
-import td.tower.ability.AbilityUnits;
+import td.tower.ability.SpellCooldown;
 import td.tower.spell.SpellCaster;
 import td.tower.targeting.InRangeTargetQuery;
-import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 import td.zone.ZoneRoster;
 
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /**
- * A Beacon's Lightfall: the bar the hits of the towers in its own light fill, and the light it threw, which stands for
- * a while and goes out with the wave. A tower lit only by the thrown light earns it nothing, so the light never feeds
- * itself.
+ * A Beacon's Lightfall: the player's spell and the light it threw, which stands for a while and goes out with the wave.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class BeaconLightfall {
 
-    private final OwnedMechanics<BeaconMechanic> mechanics;
-    private final AbilityBars bars;
+    private final SpellCooldowns cooldowns;
     private final TurnClock clock;
     private final TowerStatPublisher published;
     private final TowerHits hits;
@@ -49,18 +42,15 @@ public final class BeaconLightfall {
     private final Optional<SpellCaster> offered;
     /** The light it threw, while it stands; seen by the frame build, so published. */
     private volatile Optional<ThrownLight> thrown = Optional.empty();
-    /** The hits each tower in its own light had landed when it last looked; a lookup, never walked. */
-    private Map<Tower, int[]> seen = new IdentityHashMap<>();
 
     /**
-     * The Lightfall of the Beacon at {@code site} holding {@code mechanics}, whose light is {@code light}: it lights
-     * {@code towers}, shines on {@code enemies} and eases the fields in {@code zones}.
+     * The Lightfall of the Beacon at {@code site}, whose cooldown is in {@code cooldowns} and whose light is
+     * {@code light}: it lights {@code towers}, shines on {@code enemies} and eases the fields in {@code zones}.
      */
-    BeaconLightfall(OwnedMechanics<BeaconMechanic> mechanics, AbilityBars bars, TurnClock clock,
+    BeaconLightfall(SpellCooldowns cooldowns, TurnClock clock,
                     TowerStatPublisher published, TowerHits hits, TowerSite site, BeaconLight light, TowerRoster towers,
                     EnemyRegistry enemies, ZoneRoster zones) {
-        this.mechanics = mechanics;
-        this.bars = bars;
+        this.cooldowns = cooldowns;
         this.clock = clock;
         this.published = published;
         this.hits = hits;
@@ -78,21 +68,14 @@ public final class BeaconLightfall {
         return this.owned() ? this.offered : Optional.empty();
     }
 
-    /** The charge of the Lightfall it owns, if it owns one. */
-    Optional<AbilityCharge> charge() {
-        List<BeaconMechanic> all = this.mechanics.all();
-        for (int i = 0; i < all.size(); i++) {
-            Optional<AbilityCharge> charge = all.get(i).ability().filter(held -> held.ability().byPlayer());
-            if (charge.isPresent()) {
-                return charge;
-            }
-        }
-        return Optional.empty();
+    /** The cooldown of the Lightfall it owns, if it owns one. */
+    Optional<SpellCooldown> cooldown() {
+        return this.cooldowns.first();
     }
 
     /** Whether it owns a Lightfall now. */
     boolean owned() {
-        return this.charge().isPresent();
+        return this.cooldown().isPresent();
     }
 
     /** The light it threw, while it stands. */
@@ -100,9 +83,9 @@ public final class BeaconLightfall {
         return this.thrown;
     }
 
-    /** Whether a charge is in and no light it threw stands. */
+    /** Whether the cooldown is over and no light it threw stands. */
     boolean ready() {
-        return this.thrown.isEmpty() && this.charge().filter(AbilityCharge::isReady).isPresent();
+        return this.thrown.isEmpty() && this.cooldown().filter(SpellCooldown::isReady).isPresent();
     }
 
     /** Whether the light it threw stands over ({@code x}, {@code y}). */
@@ -110,44 +93,17 @@ public final class BeaconLightfall {
         return this.thrown.filter(light -> light.covers(x, y)).isPresent();
     }
 
-    /** Earns by the hits that {@code lit}, the towers in its own light, landed since it last looked. */
-    void earn(List<Tower> lit) {
-        this.look(lit, true);
-    }
-
-    /** Notes what {@code lit} landed while its light was out, so those hits never earn. */
-    void overlook(List<Tower> lit) {
-        this.look(lit, false);
-    }
-
-    private void look(List<Tower> lit, boolean earns) {
-        if (!this.owned()) {
-            return;
-        }
-        long landed = 0;
-        for (Tower tower : lit) {
-            int now = tower.hitsLanded();
-            int[] last = this.seen.computeIfAbsent(tower, _ -> new int[]{-1});
-            // A tower first seen now counts from now: what it landed before it stood in the light earns nothing.
-            landed += last[0] < 0 ? 0 : now - last[0];
-            last[0] = now;
-        }
-        if (earns && landed > 0) {
-            this.bars.earn(new AbilityUnits(LightfallMechanic.HIT_UNITS.parts() * landed));
-        }
-    }
-
     /**
-     * Throws the Beacon's light onto {@code at} and spends the charge, if it is {@link #ready()}. As it lands, every
+     * Throws the Beacon's light onto {@code at} and starts the cooldown over, if it is {@link #ready()}. As it lands, every
      * field over a tower it lights does only the share of the jam the light lets through. Whether it threw.
      */
     boolean throwAt(Vec2 at) {
-        Optional<AbilityCharge> charge = this.charge().filter(_ -> this.ready());
-        charge.ifPresent(held -> {
+        Optional<SpellCooldown> cooldown = this.cooldown().filter(_ -> this.ready());
+        cooldown.ifPresent(held -> {
             int now = this.clock.now();
             this.thrown = Optional.of(new ThrownLight(at, this.published.stats().rangeReal(), now,
                     now + LightfallMechanic.TICKS));
-            this.bars.payForPlayerCast(held, at);
+            this.cooldowns.startOver(held, at);
             List<Vec2> under = this.towers.all().stream()
                     .filter(tower -> this.covers(tower.getX(), tower.getY()) && BeaconTower.mayLight(tower, this.hits)
                             && !this.inOwnLight(tower))
@@ -155,7 +111,7 @@ public final class BeaconLightfall {
             this.zones.easeOver(under, this.light.given().get(TowerStat.DISRUPTION_TAKEN).applyTo(1f));
             this.towers.lightChanged();
         });
-        return charge.isPresent();
+        return cooldown.isPresent();
     }
 
     /** Where the towers stand that its light would light, thrown onto {@code at} now. */
@@ -201,9 +157,8 @@ public final class BeaconLightfall {
         }
     }
 
-    /** A wave's end: no light stands, and what the towers landed is counted afresh. */
+    /** A wave's end: no light stands. */
     void endFight() {
         this.thrown = Optional.empty();
-        this.seen = new IdentityHashMap<>();
     }
 }

@@ -171,10 +171,10 @@ no logpoint can show, and prefer a test, where nothing runs against the clock. M
 `say <text>` (prints `SAID <text>`, to tell scenes apart in the output),
 `credits <n>`, `lives <n>`, `place <tower> <x> <y>` (a `TowerFactory.Type` name, any case),
 `upgrade <x> <y> <node name>` (buys it with every node and tier unlock it needs through the real mechanism, so tick a fight to meet its tier's XP first,
-or `gates off` to waive every tier's XP as the dev panel does), `bars <x> <y>` (fills the ability bars of the tower
-there, as the dev panel's Fill bars does, so its spells cast on its next turns), `cast <tower> <x> <y> [<x2> <y2>]` (the
-player casts the spell of that tower type (its bar full), at the cell `x y`, or drawn from it to `x2 y2`;
-give `bars` and `cast` before the next `tick`, or the tower casts it at its own aim first),
+or `gates off` to waive every tier's XP as the dev panel does), `ready <x> <y>` (makes the abilities of the tower
+there ready, as the dev panel's Ready abilities does, so what it casts itself casts on its next turns), `cast <tower> <x> <y> [<x2> <y2>]` (the
+player casts the spell of that tower type (once it is ready), at the cell `x y`, or drawn from it to `x2 y2`;
+give `ready` and `cast` before the next `tick`, or the tower casts it at its own aim first),
 `tier <x> <y> <n>` (gives the tower there the XP of tier `n`, so it looks and acts as one that earned it; `gates off` only waives the gates),
 `nodes <x> <y>` (its nodes to buy: tier, name, cluster, what each needs first), `select <x> <y>` and `sell <x> <y>` (the tower at a cell, as a click on it or on Sell does; `record` shows it leave), `unselect` (drops the outline a click or a purchase leaves),
 `spawn <id> [rank]`, `script <wave script>` (spawns it on the first path as the dev spawn box does, so affixes and shapes show), `crit` (hits every enemy with a crit that takes next to nothing), `effect` and `enemies` (as the Driver's), `zone <kind> <x> <y> [radiusCells] [ticks]`
@@ -217,7 +217,7 @@ For how an effect, a shot or a hit looks on an enemy, build a stage rather than 
 walks out of the picture and no wave gets in the way.
 
 - `stage <w> <h> [floor=<level>] [enemies=<level>]`: a board of its own, `w` by `h` cells, one straight lane along its middle row, that
-  level's floor and light. Every other cell takes a tower (`place`, `upgrade`, `bars`, `tier` work as on a level); money
+  level's floor and light. Every other cell takes a tower (`place`, `upgrade`, `ready`, `tier` work as on a level); money
   and lives don't run out. It knows every level's own enemies (with `enemies=` that level's alone, where two levels give one id), and has the spells Morale and Breach. Its luck starts over,
   so a stage plays the same whatever came before it.
 - `put <id> [rank] [at=<cells>] [side=<cells>] [speed=<share>]`: an enemy `at` cells along the lane, `side` cells off it,

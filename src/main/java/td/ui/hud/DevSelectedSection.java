@@ -98,7 +98,7 @@ final class DevSelectedSection {
             name.setPreferredSize(new Dimension(SELECTED_NAME_WIDTH, name.getFontMetrics(Hud.LABEL_FONT).getHeight()));
         }
         HudButton grant = button("Grant", this::grantXp);
-        HudButton fillBars = button("Fill bars", () -> status.accept(dev.get().fillSelectedTowerBars()));
+        HudButton readyAbilities = button("Ready abilities", () -> status.accept(dev.get().readySelectedTowerAbilities()));
         HudButton reset = button("Reset", () -> this.onResetTower.run());
         HudButton applyBuff = button("Apply", this::applyBuff);
         HudButton applyEffect = button("Apply", this::applyEffect);
@@ -108,7 +108,7 @@ final class DevSelectedSection {
         HudButton remove = button("Remove", () -> status.accept(dev.get().removeSelectedEnemy()));
         this.selectionArea.setOpaque(false);
         this.selectionArea.add(row(label("Select a tower or an enemy on the board first.")), CARD_NOTHING);
-        this.selectionArea.add(row(this.towerSelected, gap(), label("XP"), this.xp, grant, fillBars, gap(),
+        this.selectionArea.add(row(this.towerSelected, gap(), label("XP"), this.xp, grant, readyAbilities, gap(),
                 this.buffChoice.component(), this.buffFields.component(), applyBuff, gap(), reset), CARD_TOWER);
         this.selectionArea.add(row(this.enemySelected, gap(), this.effectChoice.component(),
                 this.effectFields.component(), applyEffect, clearEffects, gap(), kill, heal, remove, gap(),
@@ -120,7 +120,7 @@ final class DevSelectedSection {
         this.buffFields.textFields().forEach(field -> shortcuts.submitOnEnter(field, applyBuff, this::applyBuff));
         shortcuts.bind("Tower", alt(KeyEvent.VK_X), "XP to grant", this.xp);
         shortcuts.bind("Tower", altShift(KeyEvent.VK_X), "reset", reset);
-        shortcuts.bind("Tower", altShift(KeyEvent.VK_B), "fill its ability bars", fillBars);
+        shortcuts.bind("Tower", altShift(KeyEvent.VK_B), "make its abilities ready", readyAbilities);
         shortcuts.bind("Tower", alt(KeyEvent.VK_Y), "choose the buff or debuff", this.buffChoice);
         shortcuts.bind("Tower", altShift(KeyEvent.VK_Y), "grant the buff or debuff", applyBuff);
         shortcuts.bind("Enemy", alt(KeyEvent.VK_F), "choose the effect", this.effectChoice);

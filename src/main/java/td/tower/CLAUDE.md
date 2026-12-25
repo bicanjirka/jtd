@@ -56,14 +56,13 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 - A temporary or next-shot self-buff is a `TowerStatus` granted with `statuses.grant` (another tower's with
   `receiveStatus`); a cast that primes the next shot grants `TowerStatus.primedShot`. A named buff, debuff or mechanic
   is a `TowerTerm`.
-- An ability's bar fills only through `abilityBars.earn` and is spent only through `abilityBars.castReady`, or for a
-  player's spell (`Ability.castByPlayer`) through `abilityBars.payForPlayerCast` once the cast took (an aimed spell as
-  it fires), but for a bar its mechanic
-  replaces as the tower changes (the Scorcher's Strain, renewed with each captive): that mechanic
-  earns into it itself, on the game loop, from what the tower reports. A cast
+- An ability's bar fills only through `abilityBars.earn` and is spent only through `abilityBars.castReady`. A cast
   never takes the place of the normal attack, but a spell that takes aim holds it silent while it aims. A bar is
-  fight state unless its ability keeps it (ADR 0051): then the save holds it as the tower's charge, never a save line
-  of the kind's own.
+  fight state.
+- A player's spell waits out a cooldown (`Mechanic.cooldown()`) instead: the tower runs it (`SpellCooldowns`), the kind's
+  work shortens it through `cooldowns.shorten`, and `cooldowns.startOver` starts it again once the cast took (an aimed
+  spell as it fires). It is fight state. What shortens it is asked of the work alone (a kind of shell, a leg that
+  lands), never of who or which spell did it.
 - A player's spell is cast only when the player asks (ADR 0053), never in the kind's turn. Where the tower would cast
   it on its own is `SpellCaster.ownAim`, which only the house caster (`td.spell.AutoCaster`) uses; a caster's
   `preview` and `cast` run one check, so what it shows as valid is what it casts.

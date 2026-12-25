@@ -254,10 +254,9 @@ Seen with every polished family on one floor at one scale, and in no package of 
 
 - Lightfall's pip, ready at 1x, reads as a plus over a line;
 - Backlash's arrowheads are clear only at 2x;
-- Lightfall, Arc and Soul Hunt are weak at 1x while charging;
+- Lightfall, Arc and Soul Hunt are weak at 1x until they are ready;
 - Arc has two pictures: its node and pip show the Stormcaller's coil, its term two balls joined by lightning;
-- Thunderstrike's pip is a bare bolt, its term and node a cloud with a bolt; Unchained's pip is three claws, its term and
-  node a broken chain;
+- Thunderstrike's pip is a bare bolt, its term and node a cloud with a bolt;
 - Fourth Shot's node (three rounds and a spark) and its term (a round in a ring) are two pictures.
 
 - **Where:** `SpellLooks`, `PerkPictograms` (`burst.arc`), `UpgradeTree.artNodeOf`, `TowerTermPictograms` (`tower.arc`).
@@ -1003,15 +1002,6 @@ Feature 7's balance pass sets the final numbers.
   constant, not embedded in logic. `TowerBench` and `TowerReport` (each node's worth, fair price and verdict) and the
   dev panel (`README.md`) make this cheap to actually do.
 
-### A tower's bars miss a charge its mechanic replaces
-
-`AbilityBars` reads the charges again only when the tower's mechanics change; Unchained makes a new charge when its captive
-is switched, so `earn` and `fillAbilityBars` fill the one it had before. Nothing in play earns through them for a Scorcher, so
-the game is right, but the preview's `bars` and the `states` sheet's "spells full" row show a Scorcher's Strain empty.
-
-- **Where:** `AbilityBars.charges`, `UnchainedMechanic.serve`.
-- **Approach:** keep one charge in Unchained and start it over when the captive changes, or key the cache on the charges too.
-
 ### The Info pane's Targets value runs into its label
 
 A Headhunter's "Elites, Champions and Bosses first" starts right after "Targets" without a space and breaks onto a line of its own.
@@ -1045,26 +1035,17 @@ each set to what one application dealt under the old decaying rule.
 
 ### Balance the player spells
 
-Every number of the player spells is a starting guess: the new spells' costs, what charges them, their reach, time and
-strength (Air Strike, Lightfall, Menhir and its Tithe), the Rift's Morale and Breach, and the snap and reach the
+Every number of the player spells is a starting guess: the cooldowns and what shortens them, their reach, time and
+strength (Air Strike, Lightfall, Menhir), the Rift's Morale and Breach, and the snap and reach the
 handed-over spells gained. Two things moved the old spells' measured worth a little: the towers no longer cast for
 themselves in play, so the benches measure them cast by the house caster just before the towers' turns under the
-playtest rule, and a spell's bar no longer banks past its cost.
+playtest rule, and a cooldown took the place of the bar each filled.
 
-- **Where:** `docs/plans/shipped/player-spells/values.md` lists each number, its source and the constant it lives in.
+- **Where:** `docs/plans/shipped/player-spells/values.md` lists each number, its source and the constant it lives in,
+  but for the cooldowns, which `docs/TUNING.md` lists.
 - **Approach:** a tower's spell through `BuildBench` and `TowerBench`, as `docs/BALANCE.md`, "Which run a change needs",
   says for a spell's number; the Rift's two through `PlayCheck` on the Rift. Weigh what the bench cannot: the player's
   aim, against the house caster's.
-
-### The bench starts the Aerie's bar empty
-
-A game keeps the Aerie's charge from wave to wave; every bench fight is one wave of a fresh tower, so the stones'
-spells are cast less often there than in a level, and a stone's spell and what charges it read low.
-
-- **Where:** `td.balance.BenchLane.defended`; the Mortar's magazine is drawn there as a later wave finds it
-  (`MortarTower.drawMagazineAfresh`), and nothing does the same for a kept bar.
-- **Approach:** in the Aerie's retune, start its kept bar as a later wave would find it and re-measure that tower alone
-  (`TowerBench --towers aerie`); no other tower's rows move.
 
 ### The Daemon's and the Yeti's Unchained add little to a team
 

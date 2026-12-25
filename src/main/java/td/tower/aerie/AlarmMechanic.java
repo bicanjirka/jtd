@@ -8,9 +8,6 @@ import td.tower.TowerTerm;
 /** Alarm: while any enemy is about to leak or close to its exit, the nest loads faster. */
 public final class AlarmMechanic implements AerieMechanic {
 
-    /** The freezes a second of it charges a stone's spell as. */
-    public static final float CHARGE_FREEZES = 1f;
-
     private final float faster;
 
     /** An Alarm that adds {@code faster} to the pace the nest loads at, beside its attack speed. */

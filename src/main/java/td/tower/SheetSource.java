@@ -18,6 +18,6 @@ public interface SheetSource {
     /** Every effect this tower puts on enemies or gives towers, with what applies it. Game loop only. */
     List<AppliedEffect> applies();
 
-    /** Every ability it owns, in the order they were bought, each with its bar. Game loop only. */
+    /** Every ability it owns, in the order they were bought, each with its bar or cooldown. Game loop only. */
     List<AbilityState> abilities();
 }

@@ -17,6 +17,7 @@ import td.enemy.OnceTrigger;
 import td.enemy.Rank;
 import td.enemy.SpawnEnemiesAction;
 import td.fixtures.BoardFixtures;
+import td.fixtures.CooldownFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
@@ -27,8 +28,6 @@ import td.spell.AutoCaster;
 import td.stat.DisruptionPenalty;
 import td.stat.TowerFreeze;
 import td.term.Term;
-import td.tower.ability.AbilityBar;
-import td.tower.ability.AbilityUnits;
 import td.tower.aerie.AerieLook;
 import td.tower.aerie.AerieMechanic;
 import td.tower.aerie.AerieTower;
@@ -831,10 +830,6 @@ class AerieTowerTest {
     }
 
     /** What the one ability of {@code tower} holds. */
-    private static AbilityUnits barOf(Tower tower) {
-        return tower.abilities().getFirst().bar().fill();
-    }
-
     /** One turn of {@code tower} on {@code tick}, the house caster casting its spell first if it is ready. */
     private static void turn(ComposedTower<?> tower, int tick) {
         tower.beginTick(tick);
@@ -842,11 +837,11 @@ class AerieTowerTest {
         tower.doTick(tick);
     }
 
-    /** A Moonstone Aerie at {@code x}, {@code y}, its bar full. */
+    /** A Moonstone Aerie at {@code x}, {@code y}, its spell ready. */
     private ComposedTower<AerieTower> moonstoneAt(int x, int y) {
         ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(this.context, x, y, UpgradeTree.of(MOONSTONE),
                 MECHANICS);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         return tower;
     }
 
@@ -864,7 +859,7 @@ class AerieTowerTest {
 
         assertThat(taken.isCarried()).isTrue();
         assertThat(List.of(further, boss, hidden, notThere)).noneMatch(FakeEnemyMob::isCarried);
-        assertThat(barOf(tower)).isEqualTo(AbilityUnits.none());
+        assertThat(CooldownFixtures.of(tower).isReady()).isFalse();
     }
 
     @Test
@@ -882,27 +877,27 @@ class AerieTowerTest {
 
         List<Boolean> refused = Stream.of(far, boss, carried)
                 .map(enemy -> caster.cast(SpellAim.on(enemy))).toList();
-        AbilityUnits afterRefusals = barOf(tower);
+        boolean readyAfterRefusals = CooldownFixtures.of(tower).isReady();
         boolean cast = caster.cast(SpellAim.on(taken));
 
         assertThat(refused).containsOnly(false);
-        assertThat(afterRefusals).isEqualTo(AbilityUnits.whole(AbilityBar.CAPACITY));
+        assertThat(readyAfterRefusals).isTrue();
         assertThat(cast).isTrue();
         assertThat(taken.isCarried()).isTrue();
         assertThat(List.of(far, boss)).noneMatch(FakeEnemyMob::isCarried);
-        assertThat(barOf(tower)).isEqualTo(AbilityUnits.none());
+        assertThat(CooldownFixtures.of(tower).isReady()).isFalse();
     }
 
     @Test
     void thePlayersIceShockwaveCastsWithNoEnemyInReachAndNoOtherIsReadyWhileItsRingGrows() {
         ComposedTower<AerieTower> tower = this.towerWith(BLOODSTONE);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         this.enemies();
         SpellCaster caster = tower.spellCaster().orElseThrow();
         tower.beginTick(this.tick);
 
         boolean cast = caster.cast(SpellAim.at(new Vec2(0, 0)));
-        tower.fillAbilityBars();
+        tower.readyAbilities();
 
         assertThat(cast).isTrue();
         assertThat(tower.kind().spellMarks().rings()).hasSize(1);
@@ -926,31 +921,30 @@ class AerieTowerTest {
     }
 
     @Test
-    void aSpellCastsOnlyWithAFullBarAndATargetAndPaysOnlyWhenItCasts() {
+    void aSpellCastsOnlyOnceItsCooldownIsOverAndAtATargetAndStartsItOverOnlyWhenItCasts() {
         ComposedTower<AerieTower> tower = this.towerWith(BLOODSTONE);
         FakeEnemyMob near = this.enemyAt(tower, OUT, 0);
-        tower.parts().abilityBars().earn(AbilityUnits.of(4.5f));
         this.enemies(near);
         turn(tower, this.tick++);
-        List<RingMark> withPartOfABar = tower.kind().spellMarks().rings();
-        tower.fillAbilityBars();
+        List<RingMark> onCooldown = tower.kind().spellMarks().rings();
+        tower.readyAbilities();
         this.enemies();
         turn(tower, this.tick++);
         List<RingMark> noTarget = tower.kind().spellMarks().rings();
-        AbilityUnits waiting = barOf(tower);
+        boolean waiting = CooldownFixtures.of(tower).isReady();
         this.enemies(near);
 
         turn(tower, this.tick++);
 
-        assertThat(withPartOfABar).isEmpty();
+        assertThat(onCooldown).isEmpty();
         assertThat(noTarget).isEmpty();
-        assertThat(waiting).isEqualTo(AbilityUnits.whole(AbilityBar.CAPACITY));
+        assertThat(waiting).isTrue();
         assertThat(tower.kind().spellMarks().rings()).hasSize(1);
-        assertThat(barOf(tower)).isEqualTo(AbilityUnits.none());
+        assertThat(CooldownFixtures.of(tower).isReady()).isFalse();
     }
 
     @Test
-    void theEaglesKeepAFullBarWhileNobodyStandsAtALanesEnd() {
+    void theEaglesStayReadyWhileNobodyStandsAtALanesEnd() {
         ComposedTower<AerieTower> tower = this.moonstoneAt(3, 3);
         this.enemies(this.enemyAt(tower, OUT, 0), this.outOfRangeAt(FinishLine.REACH_CELLS + 1).atPathShare(0.5f));
 
@@ -959,7 +953,7 @@ class AerieTowerTest {
         }
 
         assertThat(tower.kind().spellMarks().eagles()).isEmpty();
-        assertThat(barOf(tower)).isEqualTo(AbilityUnits.whole(AbilityBar.CAPACITY));
+        assertThat(CooldownFixtures.of(tower).isReady()).isTrue();
     }
 
     @Test
@@ -968,7 +962,7 @@ class AerieTowerTest {
         DefinedEnemyMob runner = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("runner"));
         int t = walkedToItsLanesEnd(world, runner);
         ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(world, 28, 1, UpgradeTree.of(MOONSTONE), MECHANICS);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         turn(tower, t);
         double taken = runner.distanceToExit();
         for (int end = t + 100; t < end && runner.distanceToExit() <= taken; ) {
@@ -995,12 +989,12 @@ class AerieTowerTest {
     }
 
     /**
-     * The ticks left of the load in progress once a ring cast with a full bar has frozen an enemy in range and
+     * The ticks left of the load in progress once a ring has frozen an enemy in range and
      * {@code outOfRange} enemies beyond it.
      */
     private int ticksLeftAfterARing(int outOfRange, UpgradeNode... nodes) {
         ComposedTower<AerieTower> tower = this.slowTower(0, nodes);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         List<FakeEnemyMob> ringed = new ArrayList<>();
         ringed.add(this.enemyAt(tower, OUT, 0));
         for (int i = 0; i < outOfRange; i++) {
@@ -1024,9 +1018,9 @@ class AerieTowerTest {
     }
 
     @Test
-    void theRingFreezesAnImmuneEnemyAndOneBehindAShieldCountingForReleaseAndChargingNothing() {
+    void theRingFreezesAnImmuneEnemyAndOneBehindAShieldCountingForRelease() {
         ComposedTower<AerieTower> tower = this.towerWith(BLOODSTONE, RELEASE);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         FakeEnemyMob immune = this.enemyAt(tower, OUT, 0).immuneTo(EffectKind.FREEZE);
         FakeEnemyMob shielded = this.outOfRangeAt(FinishLine.REACH_CELLS * 5).shieldingEveryHit();
         this.enemies(immune, shielded);
@@ -1038,7 +1032,6 @@ class AerieTowerTest {
         assertThat(immune.hasEffect(EffectKind.FREEZE)).isTrue();
         assertThat(shielded.hasEffect(EffectKind.FREEZE)).isTrue();
         assertThat(tower.kind().freezesTowardRelease()).isEqualTo(2);
-        assertThat(barOf(tower)).isEqualTo(AbilityUnits.none());
     }
 
     @Test
@@ -1051,7 +1044,7 @@ class AerieTowerTest {
         int freezeTicks = 300;
         ComposedTower<AerieTower> tower = TowerFixtures.buffed(TowerFixtures.aerieOwning(world, 1, 1,
                 UpgradeTree.of(BLOODSTONE), MECHANICS), world, TowerModifiers.freezeDuration(freezeTicks));
-        tower.fillAbilityBars();
+        tower.readyAbilities();
 
         for (int t = held + 2; t < held + 200 && !boss.hasEffect(EffectKind.FREEZE); t++) {
             EnemyFixtures.tickEnemies(world, t, t);
@@ -1068,9 +1061,9 @@ class AerieTowerTest {
     }
 
     @Test
-    void aRingAlreadyCastGoesOnOverTheBoardWhileItsTowerIsFrozenAndChargesNothing() {
+    void aRingAlreadyCastGoesOnOverTheBoardWhileItsTowerIsFrozen() {
         ComposedTower<AerieTower> tower = this.towerWith(BLOODSTONE);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         FakeEnemyMob near = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob far = this.enemyAt(tower, 10 * SCALE, 0).movingAt(0f);
         this.enemies(near, far);
@@ -1085,20 +1078,19 @@ class AerieTowerTest {
         assertThat(cast).hasSize(1);
         assertThat(tower.isFrozen()).isTrue();
         assertThat(far.hasEffect(EffectKind.FREEZE)).isTrue();
-        assertThat(barOf(tower)).isEqualTo(AbilityUnits.none());
     }
 
     @Test
     void aRingWhoseFightEndedStrikesNobodyAndKeepsNoSpellWaiting() {
         ComposedTower<AerieTower> tower = this.towerWith(BLOODSTONE);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         this.enemies(this.enemyAt(tower, OUT, 0));
         turn(tower, this.tick++);
         List<RingMark> cast = tower.kind().spellMarks().rings();
         tower.kind().endFight();
         FakeEnemyMob next = this.enemyAt(tower, 10 * SCALE, 0).movingAt(0f);
         this.enemies(next);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
 
         for (int i = 0; i < 1000 && !tower.kind().spellMarks().rings().isEmpty(); i++) {
             turn(tower, this.tick++);
@@ -1120,7 +1112,7 @@ class AerieTowerTest {
                 new Ability(AbilityTerm.GUARD, new OnceTrigger(sentAt + 1), new SpawnEnemiesAction("hatchling", 1, true)))));
         walkedToItsLanesEnd(world, egg);
         ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(world, 28, 1, UpgradeTree.of(MOONSTONE), MECHANICS);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         turn(tower, sentAt);
         int sent = tower.kind().spellMarks().eagles().size();
 
@@ -1149,7 +1141,7 @@ class AerieTowerTest {
         DefinedEnemyMob runner = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("runner"));
         int t = walkedToItsLanesEnd(world, runner);
         ComposedTower<AerieTower> tower = TowerFixtures.aerieOwning(world, 28, 1, UpgradeTree.of(MOONSTONE), MECHANICS);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         turn(tower, t);
         double taken = runner.distanceToExit();
         freeze(world, tower);

@@ -68,8 +68,8 @@ final class TowerActSoundings {
     }
 
     /**
-     * Goes by the tick the charge filled and not by whether it can be cast now: so the entry stands through a freeze, and
-     * its end is no news. A charge that was there from the start has no tick.
+     * Goes by the tick the cooldown was over and not by whether it can be cast now: so the entry stands through a freeze, and
+     * its end is no news. A spell on no cooldown has no tick.
      */
     private void listReady(SpellOffer offer, SoundSource source, double x) {
         if (offer.readySince() <= 0) {

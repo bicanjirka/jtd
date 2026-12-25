@@ -118,11 +118,11 @@ class SpellAimMachineTest {
     }
 
     @Test
-    void aSpellWithNoChargeReadyOnlyFlashes() {
-        SpellBar charging = bar(SpellBar.Slot.offering(ONE, SPELL, AimShape.ENEMY));
+    void aSpellNoTowerHasReadyOnlyFlashes() {
+        SpellBar waiting = bar(SpellBar.Slot.offering(ONE, SPELL, AimShape.ENEMY));
 
-        SpellAimMachine.Step key = atCursor().keyDown(ONE, charging, 0);
-        SpellAimMachine.Step tile = atCursor().button(ONE, charging);
+        SpellAimMachine.Step key = atCursor().keyDown(ONE, waiting, 0);
+        SpellAimMachine.Step tile = atCursor().button(ONE, waiting);
 
         assertThat(List.of(key, tile)).allSatisfy(step -> {
             assertThat(step.cast()).isEmpty();

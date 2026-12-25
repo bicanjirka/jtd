@@ -71,8 +71,8 @@ public final class OwnedMechanics<P extends Mechanic> {
     }
 
     /**
-     * Replaces every mechanic with a new one from the same node, in the same order, so none keeps what it counted but
-     * a kept ability's bar, which the new one takes over. Built from what is held rather than from the owned nodes, so
+     * Replaces every mechanic with a new one from the same node, in the same order, so none keeps what it counted.
+     * Built from what is held rather than from the owned nodes, so
      * a node bought on another thread meanwhile is kept.
      */
     public synchronized void renew() {
@@ -105,19 +105,8 @@ public final class OwnedMechanics<P extends Mechanic> {
         return owned.stream()
                 .map(Owned::node)
                 .distinct()
-                .flatMap(node -> this.renewedFrom(node, owned).stream())
+                .flatMap(node -> this.broughtBy(node).stream())
                 .toList();
-    }
-
-    /** What {@code node} brings afresh, each new mechanic taking over a kept bar from the one in its place in {@code owned}. */
-    private List<Owned<P>> renewedFrom(UpgradeNode node, List<Owned<P>> owned) {
-        List<Owned<P>> fresh = this.broughtBy(node);
-        List<Owned<P>> old = owned.stream().filter(each -> each.node().equals(node)).toList();
-        for (int i = 0; i < Math.min(fresh.size(), old.size()); i++) {
-            P before = old.get(i).mechanic();
-            fresh.get(i).mechanic().ability().ifPresent(charge -> before.ability().ifPresent(charge::keepFrom));
-        }
-        return fresh;
     }
 
     private List<Owned<P>> broughtBy(UpgradeNode node) {

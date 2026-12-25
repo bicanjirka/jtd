@@ -8,6 +8,7 @@ import td.enemy.HitResult;
 import td.tower.IceLedger;
 import td.tower.MomentMemory;
 import td.tower.ShotArming;
+import td.tower.SpellCooldowns;
 import td.tower.TowerHits;
 import td.tower.TowerStat;
 import td.tower.TowerStats;
@@ -22,7 +23,8 @@ import java.util.function.Supplier;
 
 /**
  * What an Aerie's missile does where it lands: its kind's hit, and a freeze unless a Shield took the whole of it, which
- * the ice watches, the brood counts and the spell is charged by. Each hit is kept for a moment, past a wave's end too,
+ * the ice watches, the brood counts and the stone's spell comes sooner by. Each hit is kept for a moment, past a wave's
+ * end too,
  * for the presentation to tell of; nothing in the game reads it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -32,17 +34,17 @@ final class AerieImpact {
     private final TowerHits hits;
     private final AerieIce ice;
     private final AerieBrood brood;
-    private final AerieSpells spells;
+    private final SpellCooldowns cooldowns;
     private final Supplier<AerieSpec> spec;
     private final List<MissileHit> recent = new ArrayList<>();
 
-    AerieImpact(ShotArming arming, TowerHits hits, AerieIce ice, AerieBrood brood, AerieSpells spells,
+    AerieImpact(ShotArming arming, TowerHits hits, AerieIce ice, AerieBrood brood, SpellCooldowns cooldowns,
                 Supplier<AerieSpec> spec) {
         this.arming = arming;
         this.hits = hits;
         this.ice = ice;
         this.brood = brood;
-        this.spells = spells;
+        this.cooldowns = cooldowns;
         this.spec = spec;
     }
 
@@ -72,9 +74,8 @@ final class AerieImpact {
                 this.hits.apply(target, sink -> Effect.withered(ticks, sink));
             }
             if (this.ice.froze(target, kind, stats, iceBefore)) {
-                AerieSpec now = this.spec.get();
-                this.brood.countFreeze(now);
-                this.spells.earnFreeze(now);
+                this.brood.countFreeze(this.spec.get());
+                this.cooldowns.shorten(AerieSpells.FREEZE_SECONDS_OFF);
             }
         }
         this.arming.report(target, HitKind.MISSILE, target.isDead());

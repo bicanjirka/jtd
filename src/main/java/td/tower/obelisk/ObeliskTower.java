@@ -8,6 +8,7 @@ import td.tower.FireClock;
 import td.tower.MomentMemory;
 import td.tower.PrismMark;
 import td.tower.ShotArming;
+import td.tower.SpellCooldowns;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
@@ -69,6 +70,7 @@ public final class ObeliskTower implements TowerKind {
     private final ShadowCaster shadow;
     private final RuneStriker striker;
     private final Menhir menhir;
+    private final SpellCooldowns cooldowns;
     private final ObeliskSheet sheet = new ObeliskSheet();
     /** Outlives the fight, so that the stone's light dies down after a wave's last enemy. */
     private final FullTollTicks fullToll = new FullTollTicks();
@@ -81,7 +83,7 @@ public final class ObeliskTower implements TowerKind {
 
     ObeliskTower(TowerSite site, TowerStatPublisher published, ShotArming arming, OwnedMechanics<ObeliskMechanic> mechanics,
                  EnemyRegistry enemies, WaveAnnouncer waves, StoneSky sky, FieldStriker field, ShadowCaster shadow,
-                 RuneStriker striker, Menhir menhir) {
+                 RuneStriker striker, Menhir menhir, SpellCooldowns cooldowns) {
         this.mechanics = mechanics;
         this.site = site;
         this.published = published;
@@ -93,6 +95,7 @@ public final class ObeliskTower implements TowerKind {
         this.shadow = shadow;
         this.striker = striker;
         this.menhir = menhir;
+        this.cooldowns = cooldowns;
         this.kept = this.made(mechanics.all(), this.published.stats().rangeReal());
     }
 
@@ -156,6 +159,12 @@ public final class ObeliskTower implements TowerKind {
     @Override
     public void settle(int gameTime) {
         this.shadow.forgetOld(gameTime);
+        if (SunClock.isNoon(this.waves.tickOfWave(gameTime))) {
+            if (this.fight.visited) {
+                this.cooldowns.shorten(MenhirMechanic.DAY_SECONDS_OFF);
+            }
+            this.fight.visited = false;
+        }
         this.menhir.settle(gameTime, this.spec(this.mechanics.all()), this.tollPace());
     }
 
@@ -178,14 +187,11 @@ public final class ObeliskTower implements TowerKind {
     @Override
     public void act(int gameTime) {
         ObeliskSpec spec = this.spec(this.mechanics.all());
-        boolean menhir = this.menhir.owned();
-        if (spec.bearsRune() || menhir) {
+        if (spec.bearsRune()) {
             this.sky.look(this.enemies, gameTime);
         }
         List<EnemyMob> inside = spec.reach().matching(this.enemies);
-        if (menhir) {
-            this.menhir.earn(inside);
-        }
+        this.fight.visited |= !inside.isEmpty();
         this.fight.stonesReached = this.menhir.reached();
         int due = inside.isEmpty() ? 0 : this.fight.clock.shotsDue();
         int pace = this.tollPace();
@@ -382,6 +388,8 @@ public final class ObeliskTower implements TowerKind {
         private final List<EnemyMob> under = new ArrayList<>();
         /** Who stood in the field this tick; replaced every tick. */
         private List<EnemyMob> inside = List.of();
+        /** Whether anyone has stood in the field since the day began. */
+        private boolean visited;
         /** Whom its Menhirs reached this tick, while it acted; none while it stands down. */
         private List<EnemyMob> stonesReached = List.of();
 

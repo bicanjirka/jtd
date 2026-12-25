@@ -5,35 +5,31 @@ import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
-import td.tower.ability.Ability;
-import td.tower.ability.AbilityCharge;
-import td.tower.ability.AbilityUnits;
+import td.tower.ability.Cooldown;
+import td.tower.ability.SpellCooldown;
 import td.util.TickRate;
 
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Lightfall: the player throws the Beacon's light anywhere for a while, charged by the hits that land from the towers in
- * its own light.
- */
+/** Lightfall: the player throws the Beacon's light anywhere for a while. */
 public final class LightfallMechanic implements BeaconMechanic {
 
-    static final int COST = 5;
-    /** What each hit that lands from a tower in its own light puts into the bar. */
-    static final AbilityUnits HIT_UNITS = AbilityUnits.of(0.05f);
-    /** How many hits that land earn one unit of the bar, as the texts say it. */
-    public static final int HITS_PER_UNIT = Math.toIntExact(AbilityUnits.whole(1).parts() / HIT_UNITS.parts());
+    static final float COOLDOWN_SECONDS = 35f;
+    /** What each tower in its own light, the Beacon too, takes off the cooldown as that starts. */
+    public static final float LIT_SECONDS_OFF = 1f;
     /** How long a thrown light stands. */
     static final int TICKS = Math.round(5f * TickRate.TICKS_PER_SECOND);
 
-    // Asked for every tick: one kept, so asking builds nothing.
-    private final Optional<AbilityCharge> charge = Optional.of(new AbilityCharge(
-            Ability.of(TowerTerm.LIGHTFALL, TowerTerm.RADIANCE, COST).castByPlayer()));
+    private static final Cooldown COOLDOWN = Cooldown.of(TowerTerm.LIGHTFALL, COOLDOWN_SECONDS, TermText.of(
+            "each tower in its own light, itself too, takes " + TermNumbers.seconds(LIT_SECONDS_OFF) + " off as it starts"));
+
+    // Asked for every tick: kept, so asking builds nothing.
+    private final Optional<SpellCooldown> cooldown = Optional.of(new SpellCooldown(COOLDOWN));
 
     @Override
-    public Optional<AbilityCharge> ability() {
-        return this.charge;
+    public Optional<SpellCooldown> cooldown() {
+        return this.cooldown;
     }
 
     @Override
@@ -43,8 +39,8 @@ public final class LightfallMechanic implements BeaconMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("costs " + COST + " ").plus(TowerTerm.RADIANCE).plus(": throws its ").plus(TowerTerm.LIGHT)
+        return TermText.of("throws its ").plus(TowerTerm.LIGHT)
                 .plus(" where the player casts it, for " + TermNumbers.seconds(TICKS / TickRate.TICKS_PER_SECOND)
-                        + "; its beam, its watch and its lessons stay with the Beacon");
+                        + "; its beam, its watch and its lessons stay with the Beacon; ").plus(COOLDOWN.words());
     }
 }

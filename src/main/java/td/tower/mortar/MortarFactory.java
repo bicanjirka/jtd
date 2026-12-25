@@ -31,14 +31,13 @@ public final class MortarFactory {
         MortarMagazine magazine = new MortarMagazine(rules, random);
         MortarAim aim = new MortarAim(parts.site(), parts.published(), enemies, paths);
         MortarImpact impact = new MortarImpact(enemies, parts.arming(), parts.hits(), zones, shells, rules,
-                parts.abilityBars());
+                parts.cooldowns());
         MortarProfiles profiles = new MortarProfiles(parts.site(), parts.published(), mechanics, rules, magazine, shells);
         MortarGuns guns = new MortarGuns(parts.site(), parts.clock(), parts.published(), parts.arming(), projectiles,
                 shells, magazine, aim, impact, MortarTower.COOLDOWN_MAX);
         AirStrike strike = new AirStrike(parts.site(), board, projectiles, impact, shells);
         return new MortarTower(mechanics, rules, magazine, impact, guns, strike,
-                new MortarSpellCaster(mechanics, rules, parts.published(), parts.abilityBars(), aim, shells,
-                        strike),
+                new MortarSpellCaster(rules, parts.published(), parts.cooldowns(), aim, shells, strike),
                 new MortarScene(parts.published(), mechanics, magazine, profiles, guns, impact, strike),
                 new MortarSheet(MortarTower.COOLDOWN_MAX, parts.published(), rules, magazine),
                 new MortarNodeWords(parts.published(), parts.tree(), mechanics, rules, magazine));

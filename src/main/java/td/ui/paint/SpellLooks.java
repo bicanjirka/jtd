@@ -97,10 +97,6 @@ public final class SpellLooks {
         rows.put(SpellLook.EFFIGY, row(MarkerLooks.color(MarkerLook.EFFIGY),
                 "O12 5.6 3.6 M3.4 10H20.6V13.6H15.2V14.6L17.6 20.4H13.8L12 16.2L10.2 20.4H6.4L8.8 "
                         + "14.6V13.6H3.4Z"));
-        // Three claws.
-        rows.put(SpellLook.UNCHAINED, row(new Color(0xffb45c),
-                "M8.4 4.5C9.6 10 8.4 15 4.4 19C5.2 14 5.4 9.4 8.4 4.5Z M14 3.5C15.4 10 14 16 9.4 20.5C10.6 15 10.8 9 14 3.5Z "
-                        + "M19.4 4.5C20.6 10 19.4 15 15.4 19C16.2 14 16.4 9.4 19.4 4.5Z"));
         // The captives as the bar shows them: a daemon's clawed shade, a dragon's ribbed wings, a yeti's footprint.
         rows.put(SpellLook.SOUL_HUNT, row(new Color(0xff7a4a), SOUL_HUNT));
         rows.put(SpellLook.DRAGON_FLIGHT, row(new Color(0xffb45c), DRAGON_FLIGHT));

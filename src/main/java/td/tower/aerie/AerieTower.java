@@ -180,7 +180,6 @@ public final class AerieTower implements TowerKind {
         }
         this.brood.advance(spec, gameTime);
         if (this.brood.alarmSounds()) {
-            this.spells.earnAlarmTick(spec);
             this.stir(gameTime);
         }
         if (this.spells.castOn(gameTime)) {

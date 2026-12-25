@@ -8,7 +8,7 @@ import td.term.Term;
  *
  * @param spell what the player calls it
  * @param at    where the board first shows the cast
- * @param tick  the tick its charge was paid on
+ * @param tick  the tick its cooldown started over on
  */
 public record CastMark(Term spell, Vec2 at, int tick) {
 }

@@ -29,7 +29,7 @@ import java.util.Set;
  * opened, a cast refused, every spell of a tower made ready in turn, a ready tower frozen and thawed; then a save loaded,
  * a wave started again and the level loaded anew, after which nothing put back may be heard. It prints each act with its
  * time, to be read beside the list of what was heard. The clock and the enemies are the game's; the money, the XP, the
- * full bars and the freeze are given.
+ * ready abilities and the freeze are given.
  */
 public class PlayedActs implements SceneScripts.Script {
 
@@ -100,8 +100,8 @@ public class PlayedActs implements SceneScripts.Script {
         this.then("ask for it again", this::askForCast);
         for (int i = 0; i < SPELLS.size(); i++) {
             int index = i;
-            this.then("fill the bar of " + SPELLS.get(i).type() + " " + SPELLS.get(i).nodes(),
-                    () -> this.engine.getTowers().get(index).fillAbilityBars());
+            this.then("make ready the " + SPELLS.get(i).type() + " " + SPELLS.get(i).nodes(),
+                    () -> this.engine.getTowers().get(index).readyAbilities());
         }
         this.then("freeze every tower for two seconds", () -> {
             this.freeze();
@@ -114,7 +114,7 @@ public class PlayedActs implements SceneScripts.Script {
         this.then("save", () -> this.saved = this.engine.save());
         this.then("load the save", () -> this.putBack(this.engine.restore(this.saved.orElseThrow())));
         this.then("send a wave", this.engine::requestNextWave);
-        this.then("fill every bar in the wave", () -> this.engine.getTowers().forEach(Tower::fillAbilityBars));
+        this.then("make every spell ready in the wave", () -> this.engine.getTowers().forEach(Tower::readyAbilities));
         this.then("ready in the wave", this::tellReady);
         this.then("start the wave again", () -> this.putBack(this.engine.restartWave()));
         this.then("build one more", () -> this.build(Type.SNIPER));

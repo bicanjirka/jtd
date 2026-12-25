@@ -7,5 +7,5 @@
 - How the nest fills its places is data in `BroodSpec`, the same whichever owned node shaped it first; the look a
   stone gives is `AerieLook`, the later stone's. Never a check for one stone.
 - How strong the ice is lives on the effect (`IceKind`, `Effect.isKeptOffBy`), never in a check in the tower.
-- What a stone's spell sent out (eagles, a ring) moves on in `settle`, so it goes on while the tower is frozen; only a
-  missile's freeze and the Alarm charge the bar, never a spell's own freeze.
+- What a stone's spell sent out (eagles, a ring) moves on in `settle`, so it goes on while the tower is frozen. A
+  missile's freeze shortens the spell's cooldown (`AerieImpact.land`).

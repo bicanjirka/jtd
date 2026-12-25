@@ -1,6 +1,8 @@
 package td.tower.obelisk;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
@@ -10,6 +12,7 @@ import td.enemy.LaneBlock;
 import td.enemy.Rank;
 import td.enemy.SpawnParameters;
 import td.fixtures.BoardFixtures;
+import td.fixtures.CooldownFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.LevelFixtures;
@@ -20,7 +23,8 @@ import td.path.Vec2;
 import td.stat.TowerFreeze;
 import td.term.TermText;
 import td.tower.ComposedTower;
-import td.tower.ability.AbilityCharge;
+import td.tower.ability.Cooldown;
+import td.tower.ability.SpellCooldown;
 import td.tower.spell.AimMark;
 import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
@@ -34,7 +38,10 @@ import java.util.function.UnaryOperator;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** The Obelisk's Menhir: where a stone may fall, whom it shoves, what its crowd gains, how it ends and what charges it. */
+/**
+ * The Obelisk's Menhir: where a stone may fall, whom it shoves, what its crowd gains, how it ends and what shortens its
+ * cooldown.
+ */
 class MenhirTest {
 
     private static final int SCALE = BoardFixtures.SCALE;
@@ -84,7 +91,7 @@ class MenhirTest {
     }
 
     private static boolean drop(ComposedTower<ObeliskTower> tower, int cellX) {
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         return caster(tower).cast(SpellAim.at(cell(cellX, LANE_ROW)));
     }
 
@@ -92,10 +99,6 @@ class MenhirTest {
     private static Optional<Vec2> stoneFor(ComposedTower<ObeliskTower> tower, Vec2 at) {
         return caster(tower).preview(SpellAim.at(at)).marks().stream().filter(AimMark.Stone.class::isInstance)
                 .map(mark -> ((AimMark.Stone) mark).at()).findFirst();
-    }
-
-    private static float bar(ComposedTower<ObeliskTower> tower) {
-        return tower.abilities().getFirst().bar().fill().inUnits();
     }
 
     /** Ticks the enemies, then the tower, as the engine orders them, for {@code ticks}. */
@@ -133,31 +136,30 @@ class MenhirTest {
     @Test
     void aStoneStandsOnTheLanesPointNearestThePressAndAPressOutOfReachIsRefusedAndSpendsNothing() {
         ComposedTower<ObeliskTower> tower = this.farObelisk();
-        tower.fillAbilityBars();
-        float full = bar(tower);
+        tower.readyAbilities();
 
         Optional<Vec2> beside = stoneFor(tower, new Vec2(STONE_CELL * SCALE + 3, (LANE_ROW + 1.5) * SCALE));
         boolean offTheLane = caster(tower).cast(SpellAim.at(cell(STONE_CELL, LANE_ROW + 4)));
-        float barAfterTheRefusal = bar(tower);
+        boolean readyAfterTheRefusal = CooldownFixtures.of(tower).isReady();
         boolean onTheLane = drop(tower, STONE_CELL);
 
         assertThat(beside).contains(new Vec2(STONE_CELL * SCALE + 3, (LANE_ROW + 0.5) * SCALE));
         assertThat(offTheLane).isFalse();
-        assertThat(barAfterTheRefusal).isEqualTo(full);
+        assertThat(readyAfterTheRefusal).isTrue();
         assertThat(onTheLane).isTrue();
-        assertThat(bar(tower)).isZero();
+        assertThat(CooldownFixtures.of(tower).isReady()).isFalse();
     }
 
     @Test
     void aStonePressedTooNearTheLanesStartOrAnotherStoneMovesAlongTheLaneToTheNearestGroundItMayTake() {
         ComposedTower<ObeliskTower> tower = this.farObelisk();
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         double searchStep = SCALE / 16.0;
         double radius = LaneBlock.RADIUS_CELLS * SCALE;
 
         Vec2 atTheStart = stoneFor(tower, cell(1, LANE_ROW)).orElseThrow();
         drop(tower, STONE_CELL);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         Vec2 pastTheFirst = stoneFor(tower, new Vec2(cell(STONE_CELL, LANE_ROW).x() + 5, cell(0, LANE_ROW).y())).orElseThrow();
 
         assertThat(atTheStart.x()).isBetween(SPREAD + radius, SPREAD + radius + searchStep);
@@ -173,7 +175,7 @@ class MenhirTest {
         ComposedTower<ObeliskTower> tower = this.farObelisk();
         DefinedEnemyMob along = this.walkerOn(0);
         DefinedEnemyMob down = this.walkerOn(1);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
 
         Vec2 nearTheStart = stoneFor(tower, cell(20, 1)).orElseThrow();
         boolean onTheCrossing = drop(tower, 20);
@@ -209,7 +211,7 @@ class MenhirTest {
         double before = along(passing);
         drop(tower, STONE_CELL);
 
-        other.fillAbilityBars();
+        other.readyAbilities();
         Vec2 beside = stoneFor(other, cell(STONE_CELL, LANE_ROW)).orElseThrow();
         this.play(tower, MenhirMechanic.FALL_TICKS - 1);
 
@@ -304,28 +306,6 @@ class MenhirTest {
     }
 
     @Test
-    void theBurstChargesNoBarThoughAnotherObeliskWhoseFieldHoldsTheCrowdLooksFirst() {
-        ComposedTower<ObeliskTower> looksFirst = this.obelisk(STONE_CELL - 2, LANE_ROW - 1,
-                spec -> spec.withRune(StoneLook.STILLNESS, RuneStrike.dazing(SECOND)));
-        ComposedTower<ObeliskTower> tower = this.obelisk(STONE_CELL - 2, LANE_ROW + 1, spec -> spec);
-        DefinedEnemyMob waiting = this.walker(Rank.GRUNT);
-        drop(tower, STONE_CELL);
-        int endsAt = this.tick - 1 + LASTS;
-        this.play(List.of(looksFirst, tower), endsAt - this.tick);
-        float before = bar(tower);
-        float otherBefore = bar(looksFirst);
-        int tally = waiting.tally(EffectKind.TOLL);
-
-        this.play(List.of(looksFirst, tower), 3);
-
-        double fromTower = Math.hypot(waiting.position().x() - tower.getX(), waiting.position().y() - tower.getY());
-        assertThat(fromTower).isLessThan(tower.getRangeReal());
-        assertThat(waiting.tally(EffectKind.TOLL)).isEqualTo(tally + MenhirMechanic.BURST_STACKS);
-        assertThat(bar(tower)).isEqualTo(before);
-        assertThat(bar(looksFirst)).isEqualTo(otherBefore);
-    }
-
-    @Test
     void itsObeliskSoldTheStoneIsGoneAtOnceWithNoBurst() {
         ComposedTower<ObeliskTower> tower = this.farObelisk();
         this.world.towers().add(tower);
@@ -354,38 +334,37 @@ class MenhirTest {
         assertThat(along(waiting)).isGreaterThan(ENTRY + SCALE);
     }
 
-    @Test
-    void tollGainedInItsFieldFillsItsBarByTheTollsAUnitTakes() {
+    @ParameterizedTest
+    @ValueSource(ints = {1, 50})
+    void aDayAnEnemyStoodInItsFieldTakesTheSameOffTheCooldownHoweverLongItStood(int visit) {
         ComposedTower<ObeliskTower> tower = this.obelisk(5, 15, spec -> spec);
         FakeEnemyMob inside = FakeEnemyMob.at(tower.getX(), tower.getY());
-        this.world.enemies().setEnemies(new EnemyMob[] {inside});
-        tower.doTick(this.tick++);
-        float before = bar(tower);
-        for (int given = 0; given < TOLL_CAP; given++) {
-            inside.applyEffect(Effect.toll(1));
-            tower.doTick(this.tick++);
-            inside.tickEffects();
-        }
-        tower.doTick(this.tick++);
+        FakeEnemyMob elsewhere = FakeEnemyMob.at(0, 0);
+        CooldownFixtures.letRunWith(this.world, elsewhere);
+        int start = this.tick;
+        this.playToNoon(tower);
+        this.playToNoon(tower);
+        int daysWithNobody = CooldownFixtures.workedOff(tower, this.tick - start);
 
-        assertThat(bar(tower) - before).isCloseTo(TOLL_CAP / (float) MenhirMechanic.TOLLS_PER_UNIT, within(1e-3f));
+        CooldownFixtures.letRunWith(this.world, inside);
+        this.play(tower, visit);
+        CooldownFixtures.letRunWith(this.world, elsewhere);
+        int beforeTheDayEnds = CooldownFixtures.workedOff(tower, this.tick - start);
+        this.playToNoon(tower);
+        int once = CooldownFixtures.workedOff(tower, this.tick - start);
+        this.playToNoon(tower);
+
+        assertThat(daysWithNobody).isZero();
+        assertThat(beforeTheDayEnds).isZero();
+        assertThat(once).isEqualTo(Cooldown.ticksOf(MenhirMechanic.DAY_SECONDS_OFF));
+        assertThat(CooldownFixtures.workedOff(tower, this.tick - start)).isEqualTo(once);
     }
 
-    @Test
-    void theTollItsOwnCrowdGainsInItsFieldEarnsNothing() {
-        ComposedTower<ObeliskTower> tower = this.obelisk(STONE_CELL - 2, LANE_ROW + 1, spec -> spec.withTollCap(TOLL_CAP));
-        DefinedEnemyMob waiting = this.walker(Rank.GRUNT);
-        drop(tower, STONE_CELL);
-        this.play(tower, REACH_TICKS + SECOND);
-        float before = bar(tower);
-        int tally = waiting.tally(EffectKind.TOLL);
-
-        this.play(tower, 2 * SECOND + SECOND / 2);
-
-        double fromTower = Math.hypot(waiting.position().x() - tower.getX(), waiting.position().y() - tower.getY());
-        assertThat(fromTower).isLessThan(tower.getRangeReal());
-        assertThat(waiting.tally(EffectKind.TOLL)).isGreaterThan(tally);
-        assertThat(bar(tower)).isEqualTo(before);
+    /** Plays on until the next day has begun. */
+    private void playToNoon(ComposedTower<ObeliskTower> tower) {
+        do {
+            this.play(tower, 1);
+        } while (!SunClock.isNoon(this.world.waves().tickOfWave(this.tick - 1)));
     }
 
     /** One node that reshapes the spec and brings the Menhir. */
@@ -397,8 +376,8 @@ class MenhirTest {
         }
 
         @Override
-        public Optional<AbilityCharge> ability() {
-            return this.menhir.ability();
+        public Optional<SpellCooldown> cooldown() {
+            return this.menhir.cooldown();
         }
 
         @Override

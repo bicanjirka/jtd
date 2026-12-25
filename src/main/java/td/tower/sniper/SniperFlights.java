@@ -14,6 +14,7 @@ import td.tower.Arrivals;
 import td.tower.MomentMemory;
 import td.tower.ShotArming;
 import td.tower.ShotFlight;
+import td.tower.SpellCooldowns;
 import td.tower.TowerHits;
 import td.tower.TowerSite;
 import td.tower.TowerStats;
@@ -52,13 +53,15 @@ public final class SniperFlights {
     private final TowerHits hits;
     private final OwnedMechanics<SniperMechanic> mechanics;
     private final AbilityBars bars;
+    private final SpellCooldowns cooldowns;
     private InFlight inFlight = new InFlight();
     // The shots that just landed, the newest last, kept past a wave's end for the look.
     private final List<ShotTrace> landed = new ArrayList<>();
     private final List<Execution> executions = new ArrayList<>();
 
     SniperFlights(TowerSite site, TurnClock clock, EnemyRegistry enemies, RandomSource random, ShotArming arming,
-                  TowerHits hits, OwnedMechanics<SniperMechanic> mechanics, AbilityBars bars) {
+                  TowerHits hits, OwnedMechanics<SniperMechanic> mechanics, AbilityBars bars,
+                  SpellCooldowns cooldowns) {
         this.site = site;
         this.clock = clock;
         this.enemies = enemies;
@@ -67,6 +70,7 @@ public final class SniperFlights {
         this.hits = hits;
         this.mechanics = mechanics;
         this.bars = bars;
+        this.cooldowns = cooldowns;
     }
 
     /**
@@ -105,7 +109,8 @@ public final class SniperFlights {
 
     /**
      * A bullet or a hop arrives with the stats it was fired with: it hits its target, or is lost when the target is
-     * gone; then what landed earns the bars, unless a spell cast it, and is settled and reacted to. Tells how it went.
+     * gone; then what landed earns the bars, unless a spell cast it, is settled and reacted to, and shortens the
+     * cooldown. Tells how it went.
      */
     private ShotTrace.Strike strikeOf(Bullet bullet, ShotChain chain) {
         EnemyMob target = bullet.target();
@@ -122,6 +127,7 @@ public final class SniperFlights {
         ShotResult landed = ShotResult.of(target, hit.critical(), target.isDead(), bullet.shot().rounds());
         boolean critical = this.settle(chain.isHopping() ? landed.asHop() : landed,
                 new Actions(bullet, hit, chain.landedOn(target)), this.mechanics.all());
+        this.cooldowns.shorten(critical ? LongShotMechanic.CRIT_SECONDS_OFF : LongShotMechanic.HIT_SECONDS_OFF);
         return critical ? ShotTrace.Strike.CRIT : ShotTrace.Strike.HIT;
     }
 

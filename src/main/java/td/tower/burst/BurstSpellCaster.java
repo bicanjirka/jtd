@@ -3,9 +3,9 @@ package td.tower.burst;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.path.Vec2;
-import td.tower.AbilityBars;
 import td.tower.KeptAnswer;
-import td.tower.ability.AbilityCharge;
+import td.tower.SpellCooldowns;
+import td.tower.ability.SpellCooldown;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
 import td.tower.spell.AimShape;
@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 
 /**
  * A fork's spell as the player casts it: the Stormcaller's Storm Cloud, a circle anywhere that takes the enemy nearest
- * where it is cast, and the Hexer's Effigy, on one enemy anywhere. While a cloud stands no other charge is ready.
+ * where it is cast, and the Hexer's Effigy, on one enemy anywhere. While a cloud stands no other is ready.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BurstSpellCaster {
@@ -30,7 +30,7 @@ final class BurstSpellCaster {
     private final OwnedMechanics<BurstMechanic> mechanics;
     private final Supplier<BurstSpec> spec;
     private final EnemyRegistry enemies;
-    private final AbilityBars bars;
+    private final SpellCooldowns cooldowns;
     private final BurstClouds clouds;
     private final BurstEffigies effigies;
     private final BurstCasts casts;
@@ -39,18 +39,18 @@ final class BurstSpellCaster {
     private final KeptAnswer<List<BurstMechanic>, Optional<SpellCaster>> made = KeptAnswer.byIdentity();
 
     BurstSpellCaster(OwnedMechanics<BurstMechanic> mechanics, Supplier<BurstSpec> spec, EnemyRegistry enemies,
-                     AbilityBars bars, BurstClouds clouds, BurstEffigies effigies, BurstCasts casts) {
+                     SpellCooldowns cooldowns, BurstClouds clouds, BurstEffigies effigies, BurstCasts casts) {
         this.mechanics = mechanics;
         this.spec = spec;
         this.enemies = enemies;
-        this.bars = bars;
+        this.cooldowns = cooldowns;
         this.clouds = clouds;
         this.effigies = effigies;
         this.casts = casts;
     }
 
     /**
-     * The caster of the player's spell it owns now, if it owns one: bound to that spell and its charge as its mechanic
+     * The caster of the player's spell it owns now, if it owns one: bound to that spell and its cooldown as its mechanic
      * holds them, so a change of its mechanics between two questions never makes them disagree.
      */
     Optional<SpellCaster> now() {
@@ -59,19 +59,19 @@ final class BurstSpellCaster {
 
     private Optional<SpellCaster> casterOf(List<BurstMechanic> all) {
         return all.stream().flatMap(mechanic -> mechanic.playerSpell()
-                .flatMap(spell -> mechanic.ability().<SpellCaster>map(charge -> new Held(spell, charge))).stream())
+                .flatMap(spell -> mechanic.cooldown().<SpellCaster>map(cooldown -> new Held(spell, cooldown))).stream())
                 .findFirst();
     }
 
-    /** One spell and the charge that pays for it. */
+    /** One spell and its cooldown. */
     private final class Held implements SpellCaster {
 
         private final BurstSpell spell;
-        private final AbilityCharge charge;
+        private final SpellCooldown cooldown;
 
-        private Held(BurstSpell spell, AbilityCharge charge) {
+        private Held(BurstSpell spell, SpellCooldown cooldown) {
             this.spell = spell;
-            this.charge = charge;
+            this.cooldown = cooldown;
         }
 
         @Override
@@ -80,7 +80,7 @@ final class BurstSpellCaster {
                 case BurstSpell.Cloud _ -> AimShape.CIRCLE;
                 case BurstSpell.Effigy _ -> AimShape.ENEMY;
             };
-            return new SpellOffer(this.charge.ability().term(), shape, this.ready(), this.charge.readySince());
+            return SpellCooldowns.offer(this.cooldown.state().term(), shape, this.ready(), Optional.of(this.cooldown));
         }
 
         @Override
@@ -104,16 +104,15 @@ final class BurstSpellCaster {
             if (!this.preview(aim).valid()) {
                 return false;
             }
-            BurstSpec spec = BurstSpellCaster.this.spec.get();
-            boolean marks = spec.spellsMark() && SpellMarkMechanic.isSpell(this.charge.ability());
+            boolean marks = BurstSpellCaster.this.spec.get().spellsMark();
             Optional<Vec2> shown = switch (this.spell) {
                 case BurstSpell.Cloud cloud -> BurstSpellCaster.this.clouds.formAt(aim.at(), cloudTakes(aim), cloud, marks);
                 case BurstSpell.Effigy effigy -> aim.enemy().flatMap(enemy -> BurstSpellCaster.this.effigies.bind(enemy, effigy, marks)
                         ? Optional.of(enemy.position()) : Optional.empty());
             };
             shown.ifPresent(at -> {
-                BurstSpellCaster.this.bars.payForPlayerCast(this.charge, at);
-                BurstSpellCaster.this.casts.notePlayerCast(this.charge.ability().term());
+                BurstSpellCaster.this.cooldowns.startOver(this.cooldown, at);
+                BurstSpellCaster.this.casts.notePlayerCast(this.cooldown.state().term());
             });
             return shown.isPresent();
         }
@@ -130,14 +129,14 @@ final class BurstSpellCaster {
             };
         }
 
-        /** Whether a charge is ready and the spell is free to cast: while a cloud stands, none other forms. */
+        /** Whether the cooldown is over and the spell is free to cast: while a cloud stands, none other forms. */
         @Override
         public boolean ready() {
             boolean atWork = switch (this.spell) {
                 case BurstSpell.Cloud _ -> BurstSpellCaster.this.clouds.standing();
                 case BurstSpell.Effigy _ -> false;
             };
-            return this.charge.isReady() && !atWork;
+            return this.cooldown.isReady() && !atWork;
         }
     }
 

@@ -5,22 +5,25 @@ import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
-import td.tower.ability.Ability;
-import td.tower.ability.AbilityCharge;
+import td.tower.ability.Cooldown;
+import td.tower.ability.SpellCooldown;
 
 import java.util.Optional;
 import java.util.Set;
 
 /**
- * Effigy: once its Souls are in, the Hexer binds the highest rank in range that has others round it a tower may see,
- * which then loses a share of all the health they lose. A spell of its own, no hex.
+ * Effigy: the Hexer binds the enemy the player casts it on, which then loses a share of all the health the others round
+ * it lose. A spell of its own, no hex.
  */
 public final class EffigyMechanic implements BurstMechanic {
 
-    public static final int COST = 5;
+    static final float COOLDOWN_SECONDS = 40f;
 
-    private final AbilityCharge charge = new AbilityCharge(Ability.of(EffectKind.EFFIGY, TowerTerm.SOUL, COST)
-            .castByPlayer());
+    private static final Cooldown COOLDOWN = Cooldown.of(EffectKind.EFFIGY, COOLDOWN_SECONDS,
+            WispYield.shortens("soul"));
+
+    // Asked for every tick: kept, so asking builds nothing.
+    private final Optional<SpellCooldown> cooldown = Optional.of(new SpellCooldown(COOLDOWN));
     private final float seconds;
     private final float share;
     private final float radiusCells;
@@ -36,8 +39,8 @@ public final class EffigyMechanic implements BurstMechanic {
     }
 
     @Override
-    public Optional<AbilityCharge> ability() {
-        return Optional.of(this.charge);
+    public Optional<SpellCooldown> cooldown() {
+        return this.cooldown;
     }
 
     @Override
@@ -52,11 +55,11 @@ public final class EffigyMechanic implements BurstMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("costs " + COST + " ").plus(TowerTerm.SOUL).plus("s: binds the enemy it is cast on, anywhere in"
+        return TermText.of("binds the enemy it is cast on, anywhere in"
                         + " sight, for " + TermNumbers.seconds(this.seconds) + ": it also loses "
                         + TermNumbers.percent(this.share) + " of the health every other enemy within "
                         + TermNumbers.cells(this.radiusCells) + " of it loses, as magic ")
                 .plus(TowerTerm.TRUE_DAMAGE).plus(" that goes past ").plus(EffectKind.SHIELD)
-                .plus("; an enemy carries one ").plus(EffectKind.EFFIGY).plus(" at a time, and it is no ").plus(TowerTerm.HEX);
+                .plus("; an enemy carries one ").plus(EffectKind.EFFIGY).plus(" at a time, and it is no ").plus(TowerTerm.HEX).plus("; ").plus(COOLDOWN.words());
     }
 }

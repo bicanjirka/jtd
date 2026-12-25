@@ -1,0 +1,88 @@
+package td.tower.ability;
+
+import td.util.ThreadConfined;
+
+/**
+ * One cooldown running. It lives with the mechanic that brought the spell, so a mechanic renewed for a new wave starts it
+ * over: no cooldown outlives a wave, so a round never opens with a spell another round earned, and a save holds none.
+ * It stands at its whole length until it is run for the first time, and again after a cast.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+public final class SpellCooldown {
+
+    private final Cooldown cooldown;
+    private AbilityState.Cooling state;
+    private boolean started;
+
+    public SpellCooldown(Cooldown cooldown) {
+        this.cooldown = cooldown;
+        this.state = new AbilityState.Cooling(cooldown, cooldown.ticks(), cooldown.ticks(), 0);
+    }
+
+    /** How it stands. */
+    public AbilityState.Cooling state() {
+        return this.state;
+    }
+
+    /** Whether it is over. */
+    public boolean isReady() {
+        return this.state.isReady();
+    }
+
+    /** The tick it ended on; 0 while it runs or stands. */
+    public int readySince() {
+        return this.state.readySince();
+    }
+
+    /** A tick on which nothing runs: one not started stands at the length it would start with, {@code cutTicks} less. */
+    public void stand(int cutTicks) {
+        int total = Math.max(1, this.cooldown.ticks() - cutTicks);
+        if (!this.started && this.state.totalTicks() != total) {
+            this.state = new AbilityState.Cooling(this.cooldown, total, total, 0);
+        }
+    }
+
+    /**
+     * A tick on which it runs, at {@code gameTime}: one not started starts, {@code cutTicks} shorter, and counts from the
+     * next tick; the cut is taken only here, so it is taken once.
+     */
+    public void run(int cutTicks, int gameTime) {
+        if (this.started) {
+            this.takeOff(1, gameTime);
+        } else {
+            this.stand(cutTicks);
+            this.started = true;
+        }
+    }
+
+    /** The tower's work takes {@code ticks} off, at {@code gameTime}; nothing while it stands or once it is over. */
+    public void shorten(int ticks, int gameTime) {
+        if (this.started) {
+            this.takeOff(ticks, gameTime);
+        }
+    }
+
+    private void takeOff(int ticks, int gameTime) {
+        AbilityState.Cooling now = this.state;
+        if (now.isReady()) {
+            return;
+        }
+        int left = Math.max(0, now.remainingTicks() - ticks);
+        this.state = new AbilityState.Cooling(this.cooldown, now.totalTicks(), left, left == 0 ? gameTime : 0);
+    }
+
+    /**
+     * The player's cast took: it stands at its whole length and starts with the next run. Only the tower's cooldowns
+     * call it, which remember what the player casts: Checkstyle rejects a call from anywhere else.
+     */
+    public void castTook() {
+        this.started = false;
+        this.state = new AbilityState.Cooling(this.cooldown, this.cooldown.ticks(), this.cooldown.ticks(), 0);
+    }
+
+    /** Ends it at {@code gameTime}, as if the time had passed. */
+    public void end(int gameTime) {
+        this.started = true;
+        this.takeOff(this.state.remainingTicks(), gameTime);
+    }
+}

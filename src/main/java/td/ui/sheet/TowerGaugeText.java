@@ -12,6 +12,7 @@ import td.tower.TowerTerm;
 import td.tower.ability.Ability;
 import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityState;
+import td.tower.ability.Cooldown;
 import td.tower.scorcher.TankLevel;
 import td.ui.render.ColorRole;
 import td.ui.render.GaugeReadout;
@@ -73,16 +74,39 @@ final class TowerGaugeText {
         return stats.stream().collect(Collectors.toMap(StatBreakdown::stat, stat -> TowerStatText.live(List.of(stat))));
     }
 
-    /**
-     * An ability and its bar; its hover gives the bar in units, what a cast costs and what the ability does. The player's
-     * own holds one cast and no more, so its bar is that long.
-     */
     private static SheetLine.Gauge ability(AbilityState state) {
+        return switch (state) {
+            case AbilityState.Charging charging -> charging(charging);
+            case AbilityState.Cooling cooling -> cooling(cooling);
+        };
+    }
+
+    /** A spell the player casts and its cooldown; its hover gives the times and what shortens them. */
+    private static SheetLine.Gauge cooling(AbilityState.Cooling state) {
+        Cooldown cooldown = state.cooldown();
+        Term spell = cooldown.spell();
+        IconFace face = TermLooks.faceOf(spell);
+        List<SheetLine> rows = new ArrayList<>();
+        rows.add(Row.plain(Glyph.DOT, "Cooldown", CastGaugeText.tenths(cooldown.ticks())).withGloss("s", ""));
+        if (state.totalTicks() != cooldown.ticks()) {
+            rows.add(Row.plain(Glyph.DOT, "This time", CastGaugeText.tenths(state.totalTicks())).withGloss("s", ""));
+        }
+        if (!state.isReady()) {
+            rows.add(Row.plain(Glyph.DOT, "Left", CastGaugeText.tenths(state.remainingTicks())).withGloss("s", ""));
+        }
+        rows.add(SheetLine.Sentence.of(cooldown.shortenedBy().asSentence()));
+        return new SheetLine.Gauge(face, spell.title(), GaugeReadout.Meter.of(face.tone(), state.readyShare(),
+                state.isReady() ? "ready" : CastGaugeText.inSeconds(state.remainingTicks())),
+                new SheetTooltip(TooltipKey.ofTerm("ability", spell), TermSheets.of(spell, spell.describe(), rows)));
+    }
+
+    /** An ability and its bar; its hover gives the bar in units, what a cast costs and what the ability does. */
+    private static SheetLine.Gauge charging(AbilityState.Charging state) {
         Ability ability = state.ability();
         AbilityBar bar = state.bar();
         IconFace face = TermLooks.faceOf(ability.term());
         IconFace currency = TermLooks.faceOf(ability.currency());
-        int holds = ability.byPlayer() ? bar.cost() : bar.capacity();
+        int holds = bar.capacity();
         // Down to a tenth, so it never reads as ready before it is.
         float fill = (float) Math.floor(bar.fill().inUnits() * 10f) / 10f;
         int casts = (int) (fill / bar.cost());

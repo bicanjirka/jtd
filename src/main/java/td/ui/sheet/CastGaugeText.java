@@ -64,11 +64,16 @@ final class CastGaugeText {
     private static String says(CastState cast) {
         return switch (cast.stage()) {
             case IDLE -> cast.nextTicks().isPresent()
-                    ? "in " + (int) Math.ceil(cast.nextTicks().getAsInt() / (double) TickRate.TICKS_PER_SECOND) + " s" : "idle";
+                    ? inSeconds(cast.nextTicks().getAsInt()) : "idle";
             case WAITING -> "waiting";
             case CASTING -> tenths(cast.woundTicks()) + " / " + tenths(cast.cast().windUpTicks()) + " s";
             case SPENT -> "spent";
         };
+    }
+
+    /** {@code ticks} from now, in whole seconds, never fewer than are left: "in 12 s". */
+    static String inSeconds(int ticks) {
+        return "in " + (int) Math.ceil(ticks / (double) TickRate.TICKS_PER_SECOND) + " s";
     }
 
     /** How long a spell takes at {@code castSpeed}, where it stands now and what breaks it. */
@@ -104,7 +109,7 @@ final class CastGaugeText {
     }
 
     /** {@code ticks} in seconds, to a tenth, so a running time changes no more often than it can be read. */
-    private static String tenths(float ticks) {
+    static String tenths(float ticks) {
         return TermNumbers.number(Math.round(ticks * 10 / TickRate.TICKS_PER_SECOND) / 10f);
     }
 }

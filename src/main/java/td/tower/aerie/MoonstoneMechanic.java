@@ -1,12 +1,10 @@
 package td.tower.aerie;
 
-import td.effect.EffectKind;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
-import td.tower.ability.Ability;
-import td.tower.ability.AbilityBar;
-import td.tower.ability.AbilityCharge;
+import td.tower.ability.Cooldown;
+import td.tower.ability.SpellCooldown;
 
 import java.util.Optional;
 
@@ -16,8 +14,7 @@ import java.util.Optional;
  */
 public final class MoonstoneMechanic implements AerieMechanic {
 
-    /** The freezes it lands for a unit of its bar. */
-    public static final int FREEZES_PER_UNIT = 16;
+    static final float COOLDOWN_SECONDS = 60f;
     /** How near its exit, along its lane, an enemy the eagles take stands. */
     public static final float NEAR_EXIT_CELLS = 6f;
     /** Cells a second the eagles fly to their enemy. */
@@ -27,18 +24,20 @@ public final class MoonstoneMechanic implements AerieMechanic {
     /** Cells a second they carry it. */
     public static final float EAGLE_CARRY_CELLS_PER_SECOND = 3f;
 
-    private final Optional<AbilityCharge> ability = Optional.of(new AbilityCharge(
-            Ability.of(TowerTerm.EAGLES, EffectKind.FREEZE, AbilityBar.CAPACITY).keptBetweenWaves().castByPlayer()));
+    private static final Cooldown COOLDOWN = Cooldown.of(TowerTerm.EAGLES, COOLDOWN_SECONDS, AerieSpells.shortens());
+
+    // Asked for every tick: kept, so asking builds nothing.
+    private final Optional<SpellCooldown> cooldown = Optional.of(new SpellCooldown(COOLDOWN));
 
     @Override
     public AerieSpec refineSpec(AerieSpec spec) {
         return spec.withBrood(spec.brood().fillingEverySpecialPlace(MissileKind.MOONSTONE))
-                .wearing(AerieLook.MOONSTONE).chargedPer(FREEZES_PER_UNIT);
+                .wearing(AerieLook.MOONSTONE);
     }
 
     @Override
-    public Optional<AbilityCharge> ability() {
-        return this.ability;
+    public Optional<SpellCooldown> cooldown() {
+        return this.cooldown;
     }
 
     @Override
@@ -53,6 +52,6 @@ public final class MoonstoneMechanic implements AerieMechanic {
                 .plus(" and ").plus(TowerTerm.SHADE).plus(" in the ").plus(TowerTerm.NEST).plus("; the player's ")
                 .plus(TowerTerm.EAGLES).plus(" take an enemy within " + TermNumbers.cells(NEAR_EXIT_CELLS)
                         + " of its exit " + TermNumbers.cells(EAGLE_BACK_CELLS) + " back; ")
-                .plus(AerieCharging.words(FREEZES_PER_UNIT));
+                .plus(COOLDOWN.words());
     }
 }

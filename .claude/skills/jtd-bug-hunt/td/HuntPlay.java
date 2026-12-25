@@ -473,10 +473,9 @@ final class HuntPlay {
             return;
         }
         require(this.engine.result().isPresent(), "no result once over", () -> "");
-        // A charge may still fill then: nothing can be cast, and no save is taken.
         List<Object> tallies = new ArrayList<>();
         for (Tower tower : this.engine.getTowers()) {
-            tallies.add(System.identityHashCode(tower) + " " + tower.record().tally().withCharges(List.of()) + " "
+            tallies.add(System.identityHashCode(tower) + " " + tower.record().tally() + " "
                     + tower.upgrades().owned().stream().map(UpgradeNode::id).toList());
         }
         tallies.add(this.engine.result());
@@ -814,7 +813,7 @@ final class HuntPlay {
     }
 
     /** The cheats that move money, or what a rule of money reads: past one, no figure of money is checked. */
-    private static final Set<String> MONEY_CHEATS = Set.of("free", "credits", "lives", "inf", "gates", "health", "xp", "fill", "grant");
+    private static final Set<String> MONEY_CHEATS = Set.of("free", "credits", "lives", "inf", "gates", "health", "xp", "ready", "grant");
 
     private void cheat(String[] words) {
         this.cheated |= MONEY_CHEATS.contains(words[0]);
@@ -824,7 +823,7 @@ final class HuntPlay {
             case "clearall" -> this.dev.clearAll();
             case "skip" -> this.engine.requestSkipWave();
             case "jump" -> this.engine.requestJumpToWave(Integer.parseInt(words[1]));
-            case "fill" -> this.at(words).ifPresent(Tower::fillAbilityBars);
+            case "ready" -> this.at(words).ifPresent(Tower::readyAbilities);
             case "xp" -> this.at(words).ifPresent(tower -> tower.earnXp(Integer.parseInt(words[3])));
             case "free" -> this.dev.setFreeBuild(words[1].equals("1"));
             case "gates" -> this.dev.setUpgradeGatesIgnored(words[1].equals("1"));

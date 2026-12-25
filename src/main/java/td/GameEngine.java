@@ -75,7 +75,7 @@ public class GameEngine {
 
     /**
      * A reproducible engine with no player at it, for the balance tools and the harness: every tower casts its player's
-     * spell itself, at its own aim, as soon as a charge is ready.
+     * spell itself, at its own aim, as soon as it is ready.
      */
     public static GameEngine housePlayed(GameHost host, RandomSource random) {
         GameEngine engine = new GameEngine(host, random);

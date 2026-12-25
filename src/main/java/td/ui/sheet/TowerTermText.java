@@ -4,6 +4,7 @@ import td.term.Term;
 import td.term.TermText;
 import td.tower.AppliedEffect;
 import td.tower.TowerInspection;
+import td.tower.ability.AbilityState;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
 import td.ui.render.TitledIcon;
@@ -27,7 +28,7 @@ final class TowerTermText {
     record Applied(List<AppliedEffect> applies, List<Term> spells, List<Term> carries) {
 
         static Applied of(TowerInspection tower) {
-            return new Applied(tower.applies(), tower.abilities().stream().map(state -> state.ability().term()).toList(),
+            return new Applied(tower.applies(), tower.abilities().stream().map(AbilityState::term).toList(),
                     tower.carries());
         }
     }

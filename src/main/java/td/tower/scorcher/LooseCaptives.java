@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 /**
  * The captives Unchained broke loose, each in its own way. Each pours the tower's own fire, with what the nodes the
  * tower owned as it broke loose put on an enemy but none of its stream's bands, at no cost to the tank. They go on while
- * the tower is frozen, and what they pour charges no bar; one whose captive the tower no longer holds is back in its
+ * the tower is frozen, and what they pour shortens no cooldown; one whose captive the tower no longer holds is back in its
  * chains. What it keeps is fight state, which {@link #endFight()} replaces whole, but for the captives whose time was over
  * lately, which outlast a wave's end.
  */

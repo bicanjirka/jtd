@@ -55,7 +55,7 @@ public final class BreachSpell implements SpellCaster {
 
     @Override
     public SpellOffer offer() {
-        return new SpellOffer(LevelSpell.BREACH, AimShape.CIRCLE, this.ready(), 0);
+        return SpellOffer.ofLevel(LevelSpell.BREACH, AimShape.CIRCLE, this.ready());
     }
 
     @Override

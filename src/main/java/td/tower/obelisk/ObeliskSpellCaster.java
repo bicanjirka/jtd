@@ -4,9 +4,9 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.LaneBlock;
 import td.path.Vec2;
+import td.tower.SpellCooldowns;
 import td.tower.TowerSite;
 import td.tower.TowerTerm;
-import td.tower.ability.AbilityCharge;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
 import td.tower.spell.AimShape;
@@ -42,8 +42,7 @@ final class ObeliskSpellCaster implements SpellCaster {
 
     @Override
     public SpellOffer offer() {
-        int since = this.menhir.charge().map(AbilityCharge::readySince).orElse(0);
-        return new SpellOffer(TowerTerm.MENHIR, AimShape.PATH, this.menhir.ready(), since);
+        return SpellCooldowns.offer(TowerTerm.MENHIR, AimShape.PATH, this.menhir.ready(), this.menhir.cooldown());
     }
 
     /** Where the stone would stand, and where it would hold its crowd on every lane it blocks. */

@@ -5,8 +5,10 @@ import td.economy.Refund;
 import td.enemy.WalkReach;
 import td.stat.StatModifiers;
 import td.tower.ability.AbilityBar;
+import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityState;
 import td.tower.ability.AbilityUnits;
+import td.tower.ability.SpellCooldown;
 import td.tower.spell.SpellCaster;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeRemoval;
@@ -201,7 +203,10 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
 
     @Override
     public List<AbilityState> abilities() {
-        return this.made.parts().abilityBars().states();
+        return this.made.kind().ownedMechanics().all().stream().<AbilityState>mapMulti((mechanic, states) -> {
+            mechanic.ability().map(AbilityCharge::state).ifPresent(states);
+            mechanic.cooldown().map(SpellCooldown::state).ifPresent(states);
+        }).toList();
     }
 
     @Override
@@ -242,7 +247,7 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
 
     @Override
     public Optional<CastMark> lastPlayerCast(int gameTime) {
-        return this.made.parts().abilityBars().lastPlayerCast(gameTime);
+        return this.made.parts().cooldowns().lastPlayerCast(gameTime);
     }
 
     @Override
@@ -305,6 +310,7 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
 
     private void settle(int gameTime) {
         this.made.parts().clock().start(gameTime);
+        this.made.parts().cooldowns().run(this.made.kind().cooldownCutSeconds());
         this.made.kind().settle(gameTime);
     }
 
@@ -371,8 +377,9 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
-    public void fillAbilityBars() {
+    public void readyAbilities() {
         this.made.parts().abilityBars().earn(AbilityUnits.whole(AbilityBar.CAPACITY));
+        this.made.parts().cooldowns().endAll();
     }
 
     @Override
@@ -411,10 +418,5 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     @Override
     public int getKillCount() {
         return this.made.accounting().now().kills();
-    }
-
-    @Override
-    public int hitsLanded() {
-        return this.made.accounting().hitsLanded();
     }
 }

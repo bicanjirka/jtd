@@ -1,6 +1,5 @@
 package td.ui.tower;
 
-import td.term.Term;
 import td.tower.ShotCount;
 import td.tower.Tower;
 import td.tower.TowerTerm;
@@ -18,7 +17,6 @@ import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.TankLevel;
 import td.tower.sniper.SniperTells;
 import td.tower.sniper.SniperTower;
-import td.tower.spell.SpellCaster;
 import td.ui.render.LoadedMissile;
 import td.ui.render.LoadedShell;
 import td.ui.render.SpellLook;
@@ -50,23 +48,17 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
 
     /**
      * A pip per ability in {@code abilities}; none for a tower that owns none, or while every one is ready and it is not
-     * {@code engaged}, so it waits with nothing to say. A charge ready for the player always shows: it is the player's to
-     * spend.
+     * {@code engaged}, so it waits with nothing to say. A spell ready for the player always shows: it is the player's to
+     * cast.
      */
     static TowerGaugeDraw.Gauge charges(List<AbilityState> abilities, boolean engaged) {
-        return charges(abilities, engaged, Optional.empty());
-    }
-
-    /** The same, the spell the player casts wearing the pip of {@code cast} where that is there. */
-    private static TowerGaugeDraw.Gauge charges(List<AbilityState> abilities, boolean engaged, Optional<SpellCaster> cast) {
-        if (abilities.isEmpty() || allReady(abilities) && !engaged && !holdsPlayersCharge(abilities)) {
+        if (abilities.isEmpty() || allReady(abilities) && !engaged && !playerMayCast(abilities)) {
             return null;
         }
         TowerGaugeDraw.Pip[] pips = new TowerGaugeDraw.Pip[abilities.size()];
         for (int i = 0; i < pips.length; i++) {
             AbilityState state = abilities.get(i);
-            Term spell = cast.isPresent() && state.ability().byPlayer() ? cast.get().offer().spell() : state.ability().term();
-            pips[i] = new TowerGaugeDraw.Pip(SpellTermLooks.of(spell), state.bar().readyShare());
+            pips[i] = new TowerGaugeDraw.Pip(SpellTermLooks.of(state.term()), state.readyShare());
         }
         return new TowerGaugeDraw.Charges(List.of(pips));
     }
@@ -116,7 +108,7 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
         int stacks = sniper.steadyAimStacks();
         TowerGaugeDraw.Gauge rounds = rounds(sniper.tells());
         boolean tells = stacks > 0 || sniper.getCurrentTarget().isPresent() || !allReady(tower.abilities())
-                || hasBegun(sniper.tells()) || holdsPlayersCharge(tower.abilities());
+                || hasBegun(sniper.tells()) || playerMayCast(tower.abilities());
         List<TowerGaugeDraw.Row> over = tells ? row(rounds, charges(tower.abilities(), true)) : List.of();
         TowerGaugeDraw.Gauge tally = tally(stacks, sniper.steadyAimFadeShare());
         if (over.isEmpty()) {
@@ -181,7 +173,7 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
         // A nest made smaller since the last tick, or while the game is paused, still holds what it held.
         int places = Math.max(aerie.nestPlaces(), held.size());
         boolean tells = aerie.seesAnEnemy() || held.size() < places || !allReady(tower.abilities())
-                || aerie.freezesTowardRelease() > 0 || holdsPlayersCharge(tower.abilities());
+                || aerie.freezesTowardRelease() > 0 || playerMayCast(tower.abilities());
         if (!tells) {
             return List.of();
         }
@@ -215,8 +207,7 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
         List<TowerGaugeDraw.Pip> pips = new ArrayList<>(abilities.size() + 1);
         pips.add(release);
         for (AbilityState state : abilities) {
-            pips.add(new TowerGaugeDraw.Pip(SpellTermLooks.of(state.ability().term()),
-                    state.bar().readyShare()));
+            pips.add(new TowerGaugeDraw.Pip(SpellTermLooks.of(state.term()), state.readyShare()));
         }
         return new TowerGaugeDraw.Charges(pips);
     }
@@ -242,14 +233,17 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
     @Override
     public List<TowerGaugeDraw.Row> visitScorcherTower(Tower tower, ScorcherTower scorcher) {
         boolean tells = scorcher.seesAnEnemy() || !scorcher.tank().isFull() || !allReady(tower.abilities());
-        return row(fill(scorcher.tank(), scorcher.streamLook().fuel(), tells), charges(tower.abilities(), tells, scorcher.spellCaster()));
+        return row(fill(scorcher.tank(), scorcher.streamLook().fuel(), tells), charges(tower.abilities(), tells));
     }
 
-    /** Whether a charge the player casts is ready in {@code abilities}. */
-    private static boolean holdsPlayersCharge(List<AbilityState> abilities) {
+    /** Whether a spell the player casts is ready in {@code abilities}. */
+    private static boolean playerMayCast(List<AbilityState> abilities) {
         for (int i = 0; i < abilities.size(); i++) {
-            AbilityState state = abilities.get(i);
-            if (state.ability().byPlayer() && state.bar().isReady()) {
+            boolean ready = switch (abilities.get(i)) {
+                case AbilityState.Charging _ -> false;
+                case AbilityState.Cooling cooling -> cooling.isReady();
+            };
+            if (ready) {
                 return true;
             }
         }
@@ -258,7 +252,7 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<List<TowerGaugeDraw.R
 
     private static boolean allReady(List<AbilityState> abilities) {
         for (int i = 0; i < abilities.size(); i++) {
-            if (!abilities.get(i).bar().isReady()) {
+            if (!abilities.get(i).isReady()) {
                 return false;
             }
         }

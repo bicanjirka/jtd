@@ -112,7 +112,6 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0048](0048-a-lane-turned-over-is-a-fights-and-never-saved.md) | A lane turned over belongs to a fight and is never saved |
 | [0049](0049-an-event-of-a-fight-may-hold-the-loop.md) | An event of a fight may hold the loop |
 | [0050](0050-turned-lanes-run-forward-only-with-a-new-round.md) | Turned lanes run forward only with a new round |
-| [0051](0051-a-kept-ability-bar-is-build-state.md) | A kept ability bar is build state a save keeps |
 | [0052](0052-after-the-outcome-the-game-plays-on-and-the-ledger-is-closed.md) | After the outcome the game plays on and the ledger is closed |
 | [0053](0053-a-players-cast-is-a-request-the-engine-resolves.md) | A player's cast is a request of board points, and the engine alone resolves it |
 | [0054](0054-sound-ships-as-finished-files.md) | Sound ships as finished files beside their recipes; the build renders none |
@@ -136,3 +135,4 @@ Superseded and retired (history; these statuses never change again):
 | [0037](0037-paint-is-timed-by-family.md) | Paint is timed by family in the performance harness | Retired: a dev tool's option |
 | [0041](0041-the-players-settings-are-a-properties-file.md) | The player's settings are a properties file beside the saves | Retired: one class's reason |
 | [0047](0047-a-bosss-cast-may-hold-the-loop-once.md) | A boss's cast may hold the loop, once a fight | Superseded by 0049 |
+| [0051](0051-a-kept-ability-bar-is-build-state.md) | A kept ability bar is build state a save keeps | Retired: no bar outlives a wave |

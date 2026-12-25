@@ -105,7 +105,7 @@ public final class ScorcherUpgrades {
             entry(POSSESSION.id(), () -> new AftermathMechanic(Aftermath.possession(), EffectKind.SOULFIRE)),
             entry(SCORCHED_EARTH.id(), () -> new AftermathMechanic(Aftermath.scorchedEarth(), EffectKind.BURN)),
             entry(SHATTER.id(), () -> new AftermathMechanic(Aftermath.shatter(), EffectKind.CHILL)),
-            entry(UNCHAINED.id(), () -> new UnchainedMechanic(UnchainedMechanic.FUEL_PER_UNIT)),
+            entry(UNCHAINED.id(), UnchainedMechanic::new),
             entry(UpgradeTree.tierNodeId(4), () -> new SingeMechanic(2)));
 
     private ScorcherUpgrades() {

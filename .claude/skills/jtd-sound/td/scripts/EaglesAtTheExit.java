@@ -11,9 +11,9 @@ public final class EaglesAtTheExit extends PlayedTowers {
         super(TickSpeed.NORMAL, 60, "", "veteran (2 knight e 4 runner e 2 knight)");
         this.build(Type.AERIE, 8, 6, "aerie.moonstone");
         this.send(1);
-        this.fillBars(5);
-        this.fillBars(25);
-        this.fillBars(35);
-        this.fillBars(45);
+        this.readyAll(5);
+        this.readyAll(25);
+        this.readyAll(35);
+        this.readyAll(45);
     }
 }

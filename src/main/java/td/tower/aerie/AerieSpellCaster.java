@@ -3,10 +3,10 @@ package td.tower.aerie;
 import td.enemy.EnemyMob;
 import td.path.Lane;
 import td.path.Vec2;
-import td.tower.AbilityBars;
 import td.tower.KeptAnswer;
+import td.tower.SpellCooldowns;
 import td.tower.TowerSite;
-import td.tower.ability.AbilityCharge;
+import td.tower.ability.SpellCooldown;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
 import td.tower.spell.AimShape;
@@ -24,8 +24,8 @@ import java.util.function.Supplier;
 
 /**
  * The spell of an Aerie's stone as the player casts it: Eagles on one enemy near its exit, whose aim lights the end of
- * every lane where they may take one; the Ice Shockwave at once, with no aim. While what a spell sent is still out, no
- * other charge is ready.
+ * every lane where they may take one; the Ice Shockwave at once, with no aim. While what a spell sent is still out,
+ * none other is ready.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class AerieSpellCaster {
@@ -45,7 +45,7 @@ final class AerieSpellCaster {
 
     private final OwnedMechanics<AerieMechanic> mechanics;
     private final AerieSpells spells;
-    private final AbilityBars bars;
+    private final SpellCooldowns cooldowns;
     private final TowerSite site;
     private final Supplier<List<Lane>> lanes;
 
@@ -67,17 +67,17 @@ final class AerieSpellCaster {
     // Asked for every tick: made again only once the mechanics change.
     private final KeptAnswer<List<AerieMechanic>, Optional<SpellCaster>> made = KeptAnswer.byIdentity();
 
-    AerieSpellCaster(OwnedMechanics<AerieMechanic> mechanics, AerieSpells spells, AbilityBars bars,
+    AerieSpellCaster(OwnedMechanics<AerieMechanic> mechanics, AerieSpells spells, SpellCooldowns cooldowns,
                      TowerSite site, Supplier<List<Lane>> lanes) {
         this.mechanics = mechanics;
         this.spells = spells;
-        this.bars = bars;
+        this.cooldowns = cooldowns;
         this.site = site;
         this.lanes = lanes;
     }
 
     /**
-     * The caster of the spell of the stone it owns now, if it owns one: bound to that stone and its charge, so a change of
+     * The caster of the spell of the stone it owns now, if it owns one: bound to that stone and its cooldown, so a change of
      * its mechanics between two questions never makes them disagree.
      */
     Optional<SpellCaster> now() {
@@ -85,32 +85,32 @@ final class AerieSpellCaster {
     }
 
     private Optional<SpellCaster> casterOf(List<AerieMechanic> all) {
-        return all.stream().flatMap(stone -> stone.ability().filter(held -> held.ability().byPlayer())
-                .flatMap(charge -> stone.spell(SHAPE).<SpellCaster>map(shape -> new Held(stone, shape, charge)))
+        return all.stream().flatMap(stone -> stone.cooldown()
+                .flatMap(cooldown -> stone.spell(SHAPE).<SpellCaster>map(shape -> new Held(stone, shape, cooldown)))
                 .stream()).findFirst();
     }
 
-    /** One stone, how its spell is aimed, and the charge that pays for it. */
+    /** One stone, how its spell is aimed, and its cooldown. */
     private final class Held implements SpellCaster {
 
         private final AerieMechanic stone;
         private final AimShape shape;
-        private final AbilityCharge charge;
+        private final SpellCooldown cooldown;
 
-        private Held(AerieMechanic stone, AimShape shape, AbilityCharge charge) {
+        private Held(AerieMechanic stone, AimShape shape, SpellCooldown cooldown) {
             this.stone = stone;
             this.shape = shape;
-            this.charge = charge;
+            this.cooldown = cooldown;
         }
 
         @Override
         public boolean ready() {
-            return this.charge.isReady() && !AerieSpellCaster.this.spells.atWork();
+            return this.cooldown.isReady() && !AerieSpellCaster.this.spells.atWork();
         }
 
         @Override
         public SpellOffer offer() {
-            return new SpellOffer(this.charge.ability().term(), this.shape, this.ready(), this.charge.readySince());
+            return SpellCooldowns.offer(this.cooldown.state().term(), this.shape, this.ready(), Optional.of(this.cooldown));
         }
 
         @Override
@@ -122,7 +122,7 @@ final class AerieSpellCaster {
         public boolean cast(SpellAim aim) {
             boolean cast = this.ready() && this.stone.spell(new Casting(aim)).orElse(false);
             if (cast) {
-                AerieSpellCaster.this.bars.payForPlayerCast(this.charge, AerieSpellCaster.this.nest());
+                AerieSpellCaster.this.cooldowns.startOver(this.cooldown, AerieSpellCaster.this.nest());
             }
             return cast;
         }
@@ -151,7 +151,7 @@ final class AerieSpellCaster {
         return stretches;
     }
 
-    /** What a cast at {@code aim} would do, with a charge {@code ready} or not. */
+    /** What a cast at {@code aim} would do, with the spell {@code ready} or not. */
     private final class Preview implements SpellActions<AimPreview> {
 
         private final SpellAim aim;

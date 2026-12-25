@@ -6,7 +6,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import td.fixtures.FakeAbilityMechanic;
 import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
-import td.tower.ability.AbilityUnits;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
 import td.tower.upgrade.Mechanic;
@@ -190,7 +189,7 @@ class UpgradeOwnershipTest {
 
         tower.switchTo(B1);
 
-        assertThat(tower.abilities()).extracting(state -> state.ability().term().title()).containsExactly("Zap");
+        assertThat(tower.abilities()).extracting(state -> state.term().title()).containsExactly("Zap");
     }
 
     @ParameterizedTest(name = "{index}")
@@ -204,9 +203,9 @@ class UpgradeOwnershipTest {
         played.upgrades().owned().forEach(loaded::buyUpgrade);
 
         assertThat(loaded.upgrades().owned()).isEqualTo(played.upgrades().owned());
-        assertThat(played.abilities()).extracting(state -> state.ability().term().title())
+        assertThat(played.abilities()).extracting(state -> state.term().title())
                 .containsExactlyElementsOf(loaded.abilities().stream()
-                        .map(state -> state.ability().term().title()).toList());
+                        .map(state -> state.term().title()).toList());
     }
 
     /** A plain pick, and picks carrying a chain, each with a node bought after the pick and the chain. */
@@ -263,26 +262,5 @@ class UpgradeOwnershipTest {
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, TREE);
         this.context.towers().add(tower);
         return tower;
-    }
-
-    @Test
-    void switchingAPickEmptiesTheKeptBarItBroughtThoughTheOtherBringsTheSameAbility() {
-        this.context.economy().startEconomy(10_000, 5);
-        MechanicCatalogue<Mechanic> mechanics = MechanicCatalogue.of(
-                entry(A1.id(), () -> FakeAbilityMechanic.keptCosting("Gale", 5)),
-                entry(B1.id(), () -> FakeAbilityMechanic.keptCosting("Gale", 5)));
-        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, TREE, mechanics);
-        this.context.towers().add(tower);
-        tower.buyUpgrade(A1);
-        tower.kind().earn(AbilityUnits.of(3f));
-        tower.readyForWave();
-        AbilityUnits keptOverAWave = tower.abilities().getFirst().bar().fill();
-
-        tower.switchTo(B1);
-        tower.readyForWave();
-
-        assertThat(keptOverAWave).isEqualTo(AbilityUnits.of(3f));
-        assertThat(tower.abilities()).singleElement()
-                .satisfies(state -> assertThat(state.bar().fill()).isEqualTo(AbilityUnits.none()));
     }
 }

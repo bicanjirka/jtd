@@ -187,6 +187,12 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         return this.lightfall.caster();
     }
 
+    /** What the towers in its own light take off its Lightfall as that starts, those only the thrown light lights not. */
+    @Override
+    public float cooldownCutSeconds() {
+        return this.lightfall.owned() ? this.litTowers().size() * LightfallMechanic.LIT_SECONDS_OFF : 0f;
+    }
+
     /** Its Lightfall: the light it threw, while that stands. */
     public BeaconLightfall lightfall() {
         return this.lightfall;
@@ -325,7 +331,6 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     public void act(int gameTime) {
         LightSpec spec = this.light.spec();
         List<Tower> lit = this.litTowers();
-        this.lightfall.earn(lit);
         if (spec.edge() == LightSpec.Edge.DAYLIGHT) {
             this.daylight.add(this.site.centerX(), this.site.centerY(), this.published.stats().rangeReal());
             this.lightfall.addDaylight(this.daylight);
@@ -404,13 +409,9 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         return spec.reveals() || spec.edge() != LightSpec.Edge.NONE || spec.prism() || spec.spotlight().isActive();
     }
 
-    /**
-     * Its light is out, so it holds nothing that stood in it, and what the towers in it land meanwhile earns nothing; a
-     * light it threw stands on to its time.
-     */
+    /** Its light is out, so it holds nothing that stood in it; a light it threw stands on to its time. */
     @Override
     public void standDown(int gameTime) {
-        this.lightfall.overlook(this.litTowers());
         this.fight = BeaconFight.ready();
         this.spotlight.rest();
     }

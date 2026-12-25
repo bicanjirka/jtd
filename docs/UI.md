@@ -96,10 +96,13 @@ tiles stand in the middle and shift right as the first spell appears. One tile p
 chip tells the key. A spell tile is a tower tile: bordered in the casting tower's colour (a Burst's in its fork's), its
 mark the spell's (`SpellTileMarks`, in three tones of the spell's colour, drawn as `TowerMarks` are; its term and its node
 picture the same thing in one tone), and where a tower
-tile hangs its price, the count of ready charges. With none ready the tile is dimmed and its count grey, never the red
-of a price that can't be paid; a slot with no tower left is dimmed with no count. The tile shows the spell of the tower
-that would cast next, so a Scorcher's names its captive's. A tower holding a ready charge of a player's spell always
-shows its pip, enemy in sight or not: the charge is the player's to spend.
+tile hangs its price, the count of its ready towers. With none ready the tile is dimmed and in place of the count shows
+the wait for the first that will be: the seconds, whole and rounded up, in bold on a dark plate over the mark, and a bar
+as wide as the tile, in its colour, filling toward ready. A bar full with no digits is a cooldown that is over on a tower
+in ice, or on one whose last cast is still at work. A level's own spell has no cooldown and keeps its count, grey at none,
+never the red of a price that can't be paid; a slot with no tower left is dimmed with nothing under it. The tile shows the spell of the tower
+that would cast next, so a Scorcher's names its captive's. A tower whose player's spell is ready always
+shows its pip, enemy in sight or not: the cast is the player's to make.
 A tile whose press can't be taken, or whose cast the game refused, flashes its border in the problem red for a moment.
 
 **The Waves panel and the header's strip.** Each answers one question. The panel: what do I prepare for? It shows one round

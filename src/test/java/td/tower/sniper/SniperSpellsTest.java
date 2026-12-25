@@ -17,7 +17,9 @@ import td.enemy.EnemyMob;
 import td.enemy.PeriodicTrigger;
 import td.enemy.Rank;
 import td.enemy.SelfTarget;
+import td.fixtures.AbilityFills;
 import td.fixtures.BoardFixtures;
+import td.fixtures.CooldownFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
@@ -32,6 +34,7 @@ import td.tower.TowerStatus;
 import td.tower.TowerTerm;
 import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityUnits;
+import td.tower.ability.Cooldown;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
 import td.tower.spell.SpellAim;
@@ -55,8 +58,6 @@ class SniperSpellsTest {
 
     private static final int PURSUIT_SHOTS = 2;
     private static final int SNAP_COST = 2;
-    /** A Long Shot that takes the whole bar. */
-    private static final int LONG_COST = AbilityBar.CAPACITY;
     private static final int AIM_TICKS = 10;
     private static final float LONG_DAMAGE = 3f;
     private static final float LINE_SHARE = 0.5f;
@@ -92,7 +93,7 @@ class SniperSpellsTest {
     }
 
     private static AbilityUnits fill(ComposedTower<SniperTower> tower) {
-        return tower.abilities().getFirst().bar().fill();
+        return AbilityFills.of(tower.abilities().getFirst());
     }
 
     private static LongShot longShot() {
@@ -225,7 +226,7 @@ class SniperSpellsTest {
         GameWorld world = WorldFixtures.newWorldOnStraightPath();
         DefinedEnemyMob mob = caster(world);
         ComposedTower<SniperTower> tower = snapper(world, 1);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         int tick = untilItCasts(world, mob, 1, List.of(tower));
         AbilityUnits beforeTheCast = fill(tower);
 
@@ -258,7 +259,7 @@ class SniperSpellsTest {
     /** How the last cast of {@code mob} ended while a charged {@code tower} stood by. */
     private static CastOutcome castBesideAChargedSnapper(GameWorld world, DefinedEnemyMob mob,
                                                          ComposedTower<SniperTower> tower) {
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         int tick = untilItCasts(world, mob, 1, List.of(tower));
         ticks(tower, tick);
         while (mob.moments().casting().windUp().isPresent() && tick < RELOADS) {
@@ -304,8 +305,8 @@ class SniperSpellsTest {
         DefinedEnemyMob mob = caster(world);
         ComposedTower<SniperTower> first = snapper(world, 1);
         ComposedTower<SniperTower> second = snapper(world, 2);
-        first.fillAbilityBars();
-        second.fillAbilityBars();
+        first.readyAbilities();
+        second.readyAbilities();
         int tick = untilItCasts(world, mob, 1, List.of(first, second));
 
         ticks(first, tick);
@@ -328,8 +329,8 @@ class SniperSpellsTest {
         ComposedTower<SniperTower> second = snapper(world, 2, AbilityBar.CAPACITY);
         world.zones().add(Zone.blinding(blinded.getX(), blinded.getY(), BoardFixtures.SCALE / 2f, Zone.UNTIL_WAVE_END,
                 DisruptionPenalty.blinding(1f), ZoneOwner.nobody()));
-        blinded.fillAbilityBars();
-        second.fillAbilityBars();
+        blinded.readyAbilities();
+        second.readyAbilities();
         int tick = untilItCasts(world, mob, 1, List.of(blinded, second));
         ticks(blinded, tick);
         ticks(second, tick);
@@ -343,7 +344,7 @@ class SniperSpellsTest {
             tickAll(world, ++tick, List.of(blinded, second));
         }
 
-        assertThat(fill(blinded)).isEqualTo(AbilityUnits.none());
+        assertThat(fill(blinded)).isEqualTo(AbilityUnits.whole(0));
         assertThat(secondWhileTheShotFlies).isNotEmpty().containsOnly(AbilityUnits.whole(AbilityBar.CAPACITY));
         assertThat(lastCast(mob, tick)).isEqualTo(CastOutcome.BROKEN);
     }
@@ -353,25 +354,25 @@ class SniperSpellsTest {
     }
 
     @Test
-    void aLongShotSpendsItsChargeOnlyAsItFiresAfterItsAim() {
+    void aLongShotsCooldownStartsOverOnlyAsItFiresAfterItsAim() {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40);
-        ComposedTower<SniperTower> tower = longShooter(world, () -> new LongShotMechanic(LONG_COST, longShot()));
+        ComposedTower<SniperTower> tower = longShooter(world, () -> new LongShotMechanic(longShot()));
         FakeEnemyMob far = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 4, tower.getY()).withHealth(1000);
         FakeEnemyMob inRange = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() / 2, tower.getY()).withHealth(1);
         world.enemies().setEnemies(new EnemyMob[]{far, inRange});
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         int tick = 1;
         for (int aimed = 1; aimed < AIM_TICKS; aimed++) {
             tick = ticks(tower, tick);
         }
-        AbilityUnits whileAiming = fill(tower);
+        boolean readyWhileAiming = CooldownFixtures.of(tower).isReady();
         boolean firedWhileAiming = !tower.kind().bulletsInFlight().isEmpty() || !inRange.hits().isEmpty();
 
         ticks(tower, tick);
 
-        assertThat(whileAiming).isEqualTo(AbilityUnits.whole(AbilityBar.CAPACITY));
+        assertThat(readyWhileAiming).isTrue();
         assertThat(firedWhileAiming).isFalse();
-        assertThat(fill(tower)).isEqualTo(AbilityUnits.none());
+        assertThat(CooldownFixtures.of(tower).readyShare()).isZero();
         assertThat(tower.kind().bulletsInFlight()).filteredOn(bullet -> bullet.shot().cast())
                 .extracting(Bullet::target).containsExactly(far);
     }
@@ -379,12 +380,12 @@ class SniperSpellsTest {
     @Test
     void aLongShotTheCasterAimsGoesToTheEnemyItChoseAndNotTheHealthiest() {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40);
-        ComposedTower<SniperTower> tower = longShooter(world, () -> new LongShotMechanic(LONG_COST, longShot()));
+        ComposedTower<SniperTower> tower = longShooter(world, () -> new LongShotMechanic(longShot()));
         FakeEnemyMob healthiest = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 4, tower.getY())
                 .withHealth(5000);
         FakeEnemyMob chosen = FakeEnemyMob.at(tower.getX(), tower.getY() + tower.getRangeReal() * 4).withHealth(100);
         world.enemies().setEnemies(new EnemyMob[]{healthiest, chosen});
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         tower.beginTick(1);
 
         boolean cast = tower.spellCaster().orElseThrow().cast(SpellAim.on(chosen));
@@ -400,13 +401,13 @@ class SniperSpellsTest {
     }
 
     @Test
-    void aLongShotWhoseAimBreaksFiresNothingAndKeepsItsCharge() {
+    void aLongShotWhoseAimBreaksFiresNothingAndStaysReady() {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40);
-        ComposedTower<SniperTower> tower = longShooter(world, () -> new LongShotMechanic(LONG_COST, longShot()));
+        ComposedTower<SniperTower> tower = longShooter(world, () -> new LongShotMechanic(longShot()));
         FakeEnemyMob hides = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 4, tower.getY()).withHealth(300);
         FakeEnemyMob dies = FakeEnemyMob.at(tower.getX(), tower.getY() + tower.getRangeReal() * 4).withHealth(200);
         world.enemies().setEnemies(new EnemyMob[]{hides, dies});
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         int tick = ticks(tower, 1);
         boolean aimedAtTheHealthiest = tower.kind().longShotAim().filter(hides::equals).isPresent();
         hides.hide();
@@ -429,7 +430,7 @@ class SniperSpellsTest {
         assertThat(aimedAtTheLast).isTrue();
         assertThat(tower.kind().longShotAim()).isEmpty();
         assertThat(tower.kind().bulletsInFlight()).isEmpty();
-        assertThat(fill(tower)).isEqualTo(AbilityUnits.whole(AbilityBar.CAPACITY));
+        assertThat(CooldownFixtures.of(tower).isReady()).isTrue();
     }
 
     /** A Long Shooter that cannot crit, its damage raised by {@code bonusPoints}. */
@@ -446,7 +447,7 @@ class SniperSpellsTest {
         static LineShot fired(float bonusPoints) {
             GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40);
             ComposedTower<SniperTower> tower = longShooterRaisedBy(world, bonusPoints,
-                    () -> new LongShotMechanic(LONG_COST, longShot()));
+                    () -> new LongShotMechanic(longShot()));
             float cell = world.getBoard().scale();
             double x = tower.getX();
             double y = tower.getY();
@@ -457,7 +458,7 @@ class SniperSpellsTest {
                     FakeEnemyMob.at(x + 22 * cell, y).withHealth(1));
             world.enemies().setEnemies(new EnemyMob[]{target, shot.onTheLine(), shot.besideTheLine(),
                     shot.hiddenOnTheLine(), shot.pastTheTarget()});
-            tower.fillAbilityBars();
+            tower.readyAbilities();
             ticksUntilHit(tower, target, 1);
             return shot;
         }
@@ -480,10 +481,10 @@ class SniperSpellsTest {
     private static int longShotOf(float bonusPoints) {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40);
         ComposedTower<SniperTower> tower = longShooterRaisedBy(world, bonusPoints,
-                () -> new LongShotMechanic(LONG_COST, longShot()));
+                () -> new LongShotMechanic(longShot()));
         FakeEnemyMob far = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 4, tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{far});
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         ticksUntilHit(tower, far, 1);
         return far.onlyHitAmount();
     }
@@ -502,7 +503,7 @@ class SniperSpellsTest {
         UpgradeNode node = UpgradeNode.of("test.long_grudge", "Long Grudge", 1);
         ComposedTower<SniperTower> tower = TowerFixtures.buffed(TowerFixtures.sniperOwning(world, 2, 2,
                 UpgradeTree.of(node), MechanicCatalogue.of(
-                        entry(node.id(), () -> new LongShotMechanic(LONG_COST, longShot())),
+                        entry(node.id(), () -> new LongShotMechanic(longShot())),
                         entry(node.id(), () -> new HeadhunterMechanic(step, 1f)))), world,
                 TowerModifiers.critChance(-1f));
         float cell = world.getBoard().scale();
@@ -510,7 +511,7 @@ class SniperSpellsTest {
         FakeEnemyMob elite = FakeEnemyMob.at(tower.getX() + 10 * cell, tower.getY()).withHealth(500)
                 .ranked(Rank.ELITE);
         world.enemies().setEnemies(new EnemyMob[]{target, elite});
-        tower.fillAbilityBars();
+        tower.readyAbilities();
 
         ticksUntilHit(tower, target, 1);
 
@@ -522,23 +523,100 @@ class SniperSpellsTest {
         assertThat(next.damageFactor()).isEqualTo(1f + step);
     }
 
+    /** A Long Shooter whose hits all crit or none do, and hop or not, facing an enemy with another beside it. */
+    private static ComposedTower<SniperTower> workingLongShooter(GameWorld world, boolean crits, boolean hops) {
+        UpgradeNode node = UpgradeNode.of("test.working_long_shot", "Working Long Shot", 1);
+        MechanicCatalogue<SniperMechanic> mechanics = hops
+                ? MechanicCatalogue.of(entry(node.id(), () -> new LongShotMechanic(longShot())),
+                entry(node.id(), () -> new RicochetMechanic(Ricochet.always(HOP_REACH_CELLS, 1f))))
+                : MechanicCatalogue.of(entry(node.id(), () -> new LongShotMechanic(longShot())));
+        ComposedTower<SniperTower> tower = TowerFixtures.buffed(TowerFixtures.sniperOwning(world, 2, 2,
+                UpgradeTree.of(node), mechanics), world, TowerModifiers.critChance(-1f));
+        FakeEnemyMob target = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() / 2, tower.getY()).withProgression(9);
+        FakeEnemyMob beside = FakeEnemyMob.at(target.getX(), target.getY() + world.getBoard().scale());
+        if (crits) {
+            target.landEveryHitCritical();
+        }
+        CooldownFixtures.letRunWith(world, target, beside);
+        return tower;
+    }
+
+    /** What the hits of one shot, its hop's among them, take off the cooldown of {@code tower}, in ticks. */
+    private static int takenOffByOneShot(ComposedTower<SniperTower> tower) {
+        for (int tick = 1; tick <= SETTLING_TICKS; tick++) {
+            ticks(tower, tick);
+        }
+        return CooldownFixtures.workedOff(tower, SETTLING_TICKS);
+    }
+
     @Test
-    void aHitThatLandsChargesTheSpellsAndASpellsOwnHitChargesNothing() {
+    void eachHitThatLandsShortensTheCooldownACriticalOneByItsOwnAmountAndAHopAsAHitOfItsOwn() {
+        int hit = Cooldown.ticksOf(LongShotMechanic.HIT_SECONDS_OFF);
+        int crit = Cooldown.ticksOf(LongShotMechanic.CRIT_SECONDS_OFF);
+
+        int byAHit = takenOffByOneShot(workingLongShooter(WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40), false, false));
+        int byACrit = takenOffByOneShot(workingLongShooter(WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40), true, false));
+        int byAHitThatHops = takenOffByOneShot(workingLongShooter(WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40), false, true));
+
+        assertThat(byAHit).isEqualTo(hit);
+        assertThat(byACrit).isEqualTo(crit);
+        assertThat(byAHitThatHops).isEqualTo(2 * hit);
+    }
+
+    @Test
+    void aShotThatMissesLeavesTheCooldownToItsTime() {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40);
-        ComposedTower<SniperTower> tower = longShooter(world, () -> new LongShotMechanic(LONG_COST, longShot()));
-        FakeEnemyMob near = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() / 2, tower.getY());
-        world.enemies().setEnemies(new EnemyMob[]{near});
-        AbilityUnits atWaveStart = fill(tower);
-        int tick = ticksUntilHit(tower, near, 1);
-        AbilityUnits afterAHit = fill(tower);
-        FakeEnemyMob far = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 4, tower.getY());
-        world.enemies().setEnemies(new EnemyMob[]{far});
-        tower.fillAbilityBars();
+        ComposedTower<SniperTower> tower = workingLongShooter(world, false, false);
+        world.zones().add(Zone.blinding(tower.getX(), tower.getY(), BoardFixtures.SCALE / 2f, Zone.UNTIL_WAVE_END,
+                DisruptionPenalty.blinding(1f), ZoneOwner.nobody()));
 
-        ticksUntilHit(tower, far, tick);
+        assertThat(takenOffByOneShot(tower)).isZero();
+    }
 
-        assertThat(afterAHit).isGreaterThan(atWaveStart);
-        assertThat(fill(tower)).isEqualTo(AbilityUnits.none());
+    @Test
+    void aLongShotsBulletShortensTheCooldownItStartedAsOneHitThoughItsLineStruckAnother() {
+        GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40);
+        ComposedTower<SniperTower> tower = longShooter(world, () -> new LongShotMechanic(longShot()));
+        FakeEnemyMob far = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 4, tower.getY()).withHealth(1000);
+        FakeEnemyMob onTheLine = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 2, tower.getY());
+        CooldownFixtures.letRunWith(world, far, onTheLine);
+        tower.readyAbilities();
+        int tick = 1;
+        while (CooldownFixtures.of(tower).isReady() && tick < RELOADS) {
+            tick = ticks(tower, tick);
+        }
+        int fired = tick - 1;
+
+        int hit = ticksUntilHit(tower, far, tick) - 1;
+
+        assertThat(onTheLine.hits()).hasSize(1);
+        assertThat(CooldownFixtures.workedOff(tower, hit - fired))
+                .isEqualTo(Cooldown.ticksOf(LongShotMechanic.HIT_SECONDS_OFF));
+    }
+
+    @Test
+    void aSnapShotShortensTheCooldownAsTheCritItIs() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob mob = caster(world);
+        List<List<TowerTerm>> rounds = new ArrayList<>();
+        UpgradeNode node = UpgradeNode.of("test.both_shots", "Both Shots", 1);
+        // Cheap enough for what a bar starts a wave with: making it ready would end the cooldown too.
+        ComposedTower<SniperTower> tower = TowerFixtures.buffed(TowerFixtures.sniperOwning(world, 1, 1,
+                UpgradeTree.of(node), MechanicCatalogue.of(entry(node.id(), () -> new LongShotMechanic(longShot())),
+                        entry(node.id(), () -> new SnapShotMechanic(1)),
+                        entry(node.id(), () -> recordingRounds(rounds)))), world, TowerModifiers.critChance(-1f));
+        world.enemies().setCount(1);
+        int tick = untilItCasts(world, mob, 1, List.of(tower));
+        ticks(tower, tick);
+
+        while (rounds.stream().noneMatch(round -> round.contains(TowerTerm.SNAP_SHOT)) && tick < RELOADS) {
+            tickAll(world, ++tick, List.of(tower));
+        }
+
+        assertThat(rounds.getLast()).contains(TowerTerm.SNAP_SHOT);
+        assertThat(CooldownFixtures.workedOff(tower, tick)).isEqualTo(
+                (rounds.size() - 1) * Cooldown.ticksOf(LongShotMechanic.HIT_SECONDS_OFF)
+                        + Cooldown.ticksOf(LongShotMechanic.CRIT_SECONDS_OFF));
     }
 
     @Test
@@ -546,13 +624,13 @@ class SniperSpellsTest {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40);
         UpgradeNode node = UpgradeNode.of("test.long_ricochet", "Long Ricochet", 1);
         ComposedTower<SniperTower> tower = TowerFixtures.sniperOwning(world, 2, 2, UpgradeTree.of(node),
-                MechanicCatalogue.of(entry(node.id(), () -> new LongShotMechanic(LONG_COST, longShot())),
+                MechanicCatalogue.of(entry(node.id(), () -> new LongShotMechanic(longShot())),
                         entry(node.id(), () -> new RicochetMechanic(Ricochet.always(HOP_REACH_CELLS, 1f)))));
         float cell = world.getBoard().scale();
         FakeEnemyMob target = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 4, tower.getY()).withHealth(1000);
         FakeEnemyMob beside = FakeEnemyMob.at(target.getX(), target.getY() + cell).withHealth(1);
         world.enemies().setEnemies(new EnemyMob[]{target, beside});
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         int tick = ticksUntilHit(tower, target, 1);
         boolean hopped = !tower.kind().hopsInFlight().isEmpty();
 
@@ -608,10 +686,10 @@ class SniperSpellsTest {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40);
         List<List<TowerTerm>> rounds = new ArrayList<>();
         ComposedTower<SniperTower> tower = countingSniper(world, 2, 2,
-                () -> new LongShotMechanic(LONG_COST, longShot()), rounds);
+                () -> new LongShotMechanic(longShot()), rounds);
         FakeEnemyMob far = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 4, tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{far});
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         int tick = ticksUntilHit(tower, far, 1);
         int stacksAfterTheSpell = tower.kind().steadyAimStacks();
         FakeEnemyMob near = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() / 2, tower.getY());
@@ -631,7 +709,7 @@ class SniperSpellsTest {
         DefinedEnemyMob mob = caster(world);
         List<List<TowerTerm>> rounds = new ArrayList<>();
         ComposedTower<SniperTower> tower = countingSniper(world, 1, 1, () -> new SnapShotMechanic(SNAP_COST), rounds);
-        tower.fillAbilityBars();
+        tower.readyAbilities();
         int tick = untilItCasts(world, mob, 1, List.of(tower));
         ticks(tower, tick);
         int stacksAfterTheSpell = tower.kind().steadyAimStacks();

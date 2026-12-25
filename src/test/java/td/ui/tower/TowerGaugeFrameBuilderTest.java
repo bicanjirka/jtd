@@ -14,11 +14,11 @@ import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.TowerStatus;
 import td.tower.TowerTerm;
-import td.tower.ability.Ability;
 import td.tower.ability.AbilityBar;
-import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityState;
 import td.tower.ability.AbilityUnits;
+import td.tower.ability.Cooldown;
+import td.tower.ability.SpellCooldown;
 import td.tower.beacon.BeaconMechanic;
 import td.tower.beacon.BeaconTower;
 import td.tower.mortar.MortarTower;
@@ -49,7 +49,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TowerGaugeFrameBuilderTest {
 
     private static AbilityState charged(int cost, float units) {
-        return new AbilityState(FakeAbilityMechanic.costing("Spell", cost).ability().orElseThrow().ability(),
+        return new AbilityState.Charging(FakeAbilityMechanic.costing("Spell", cost).ability().orElseThrow().ability(),
                 new AbilityBar(cost, AbilityUnits.of(units)));
     }
 
@@ -173,13 +173,13 @@ class TowerGaugeFrameBuilderTest {
     }
 
     @Test
-    void aTowerHoldingTheChargeOfAPlayersSpellShowsItsPipWithNoEnemyNear() {
+    void aTowerWhosePlayersSpellIsReadyShowsItsPipWithNoEnemyNear() {
         GameWorld world = WorldFixtures.newWorld();
-        AbilityCharge charge = new AbilityCharge(Ability.of(new FakeTerm("fake.spell", "Spell", TermText.of("a spell")),
-                FakeAbilityMechanic.SPARK, 2).castByPlayer());
-        ComposedTower<BeaconTower> beacon = TowerFixtures.beaconBringing(world, 0, 0, () -> new SpellMechanic(charge));
+        SpellCooldown cooldown = new SpellCooldown(new Cooldown(new FakeTerm("fake.spell", "Spell", TermText.of("a spell")),
+                10, TermText.of("nothing shortens it")));
+        ComposedTower<BeaconTower> beacon = TowerFixtures.beaconBringing(world, 0, 0, () -> new SpellMechanic(cooldown));
         TowerEffectFrameBuilder effects = new TowerEffectFrameBuilder(world, 0, 0.0, 0.0);
-        charge.earn(AbilityUnits.whole(2), 0);
+        cooldown.end(1);
 
         effects.addGauge(beacon);
 
@@ -190,11 +190,11 @@ class TowerGaugeFrameBuilderTest {
     }
 
     /** A Beacon's mechanic that only brings a spell the player casts. */
-    private record SpellMechanic(AbilityCharge charge) implements BeaconMechanic {
+    private record SpellMechanic(SpellCooldown held) implements BeaconMechanic {
 
         @Override
-        public Optional<AbilityCharge> ability() {
-            return Optional.of(this.charge);
+        public Optional<SpellCooldown> cooldown() {
+            return Optional.of(this.held);
         }
 
         @Override

@@ -6,6 +6,7 @@ import td.term.TermText;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
 import td.tower.spell.AimShape;
+import td.tower.spell.CooldownLeft;
 import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
 import td.tower.spell.SpellOffer;
@@ -15,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A player's spell for testing the book apart from any tower: it holds one charge or none, takes the aims it is cast at,
+ * A player's spell for testing the book apart from any tower: it is ready or not, takes the aims it is cast at,
  * and lands only where an aim is valid, which for a spell that takes one unit means on an enemy it does not refuse.
  */
 public final class FakeSpellCaster implements SpellCaster {
@@ -29,6 +30,7 @@ public final class FakeSpellCaster implements SpellCaster {
     private Term spell = SPELL;
     private boolean ready;
     private int readySince;
+    private CooldownLeft left = CooldownLeft.none();
 
     private FakeSpellCaster(AimShape shape) {
         this.shape = shape;
@@ -42,9 +44,11 @@ public final class FakeSpellCaster implements SpellCaster {
         return caster;
     }
 
-    /** A spell aimed as {@code shape}, charging. */
-    public static FakeSpellCaster charging(AimShape shape) {
-        return new FakeSpellCaster(shape);
+    /** A spell aimed as {@code shape}, {@code remainingTicks} of its cooldown of {@code totalTicks} left. */
+    public static FakeSpellCaster cooling(AimShape shape, int totalTicks, int remainingTicks) {
+        FakeSpellCaster caster = new FakeSpellCaster(shape);
+        caster.left = new CooldownLeft(totalTicks, remainingTicks);
+        return caster;
     }
 
     /** It casts at {@code aim} when it chooses for itself. */
@@ -72,7 +76,7 @@ public final class FakeSpellCaster implements SpellCaster {
 
     @Override
     public SpellOffer offer() {
-        return new SpellOffer(this.spell, this.shape, this.ready, this.readySince);
+        return new SpellOffer(this.spell, this.shape, this.ready, this.readySince, this.left);
     }
 
     @Override

@@ -1,26 +1,26 @@
 package td.tower.scorcher;
 
-/** How a captive Unchained breaks loose, and what its cast costs. What it pours is the tower's own fire. */
+/** How a captive Unchained breaks loose, and how long its spell's cooldown is. What it pours is the tower's own fire. */
 public enum Breakout {
     /** The Daemon, hunting from prey to prey. */
-    DAEMON(Breakout.DAEMON_COST),
+    DAEMON(Breakout.DAEMON_COOLDOWN_SECONDS),
     /** The Dragon, across the board through the tower and the crowd. */
-    DRAGON(Breakout.DRAGON_COST),
+    DRAGON(Breakout.DRAGON_COOLDOWN_SECONDS),
     /** The Yeti, in a storm over the crowd. */
-    YETI(Breakout.YETI_COST);
+    YETI(Breakout.YETI_COOLDOWN_SECONDS);
 
-    private static final int DAEMON_COST = 5;
-    private static final int DRAGON_COST = 3;
-    private static final int YETI_COST = 5;
+    private static final float DAEMON_COOLDOWN_SECONDS = 30f;
+    private static final float DRAGON_COOLDOWN_SECONDS = 25f;
+    private static final float YETI_COOLDOWN_SECONDS = 30f;
 
-    private final int cost;
+    private final float cooldownSeconds;
 
-    Breakout(int cost) {
-        this.cost = cost;
+    Breakout(float cooldownSeconds) {
+        this.cooldownSeconds = cooldownSeconds;
     }
 
-    /** What a cast that breaks it loose costs, in whole units of the bar. */
-    public int cost() {
-        return this.cost;
+    /** How long the cooldown of the spell that breaks it loose is. */
+    float cooldownSeconds() {
+        return this.cooldownSeconds;
     }
 }

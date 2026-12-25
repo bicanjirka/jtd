@@ -22,7 +22,6 @@ public final class SpellTermLooks {
             Map.entry(EffectKind.BLIGHT, SpellLook.BLIGHT),
             Map.entry(EffectKind.BACKLASH, SpellLook.BACKLASH),
             Map.entry(EffectKind.EFFIGY, SpellLook.EFFIGY),
-            Map.entry(TowerTerm.UNCHAINED, SpellLook.UNCHAINED),
             Map.entry(TowerTerm.SOUL_HUNT, SpellLook.SOUL_HUNT),
             Map.entry(TowerTerm.DRAGON_FLIGHT, SpellLook.DRAGON_FLIGHT),
             Map.entry(TowerTerm.WHITEOUT, SpellLook.WHITEOUT),

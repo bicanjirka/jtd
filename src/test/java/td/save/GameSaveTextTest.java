@@ -10,7 +10,6 @@ import td.result.BossRow;
 import td.tower.TowerBests;
 import td.tower.TowerFactory;
 import td.tower.TowerTotals;
-import td.tower.ability.AbilityUnits;
 import td.tower.mortar.ShellKind;
 
 import java.util.List;
@@ -78,7 +77,7 @@ class GameSaveTextTest {
                 bonus 2 55
                 damage 1250000 480000
                 truedamage 0 36000
-                tower OBELISK 4 7 400 123456 40 paid=97 xp+=0.25 charge=3.0625,0.003125 best=5400 blast=14000x6 base.attune +base.awaken
+                tower OBELISK 4 7 400 123456 40 paid=97 xp+=0.25 best=5400 blast=14000x6 base.attune +base.awaken
                 tower OBELISK 9 7 0 0 0 paid=112 unused=tower base.attune
                 magazine 2 2 fired=TAR NORMAL HEAVY NUKE NAPALM TAR CRYO FLARE NORMAL NORMAL HEAVY
                 spells 2 SNIPER BURST
@@ -103,9 +102,6 @@ class GameSaveTextTest {
                 new BossRow("second", BossRow.End.GOT_THROUGH, 77, 0));
         assertThat(save.towers().getFirst().paid()).hasValue(97);
         assertThat(save.towers().getFirst().tally().xpCarried()).isEqualTo(0.25f);
-        assertThat(save.towers().getFirst().tally().charges())
-                .containsExactly(AbilityUnits.of(3.0625f), new AbilityUnits(3125L));
-        assertThat(save.towers().getLast().tally().charges()).isEmpty();
         assertThat(save.towers().getFirst().nodes()).containsExactly("base.attune", "base.awaken");
         assertThat(save.towers().getFirst().use().unusedNodes()).containsExactly("base.awaken");
         assertThat(save.towers().getLast().use().allUnused()).isTrue();
@@ -268,10 +264,6 @@ class GameSaveTextTest {
         "tower SNIPER 6 11 400 123456 40 xp+=NaN",
         "tower SNIPER 6 11 400 123456 40 xp+=Infinity",
         "tower SNIPER 6 11 0 0 0 unused=tower unused=tower",
-        "tower SNIPER 6 11 400 123456 40 charge=1 charge=2",
-        "tower SNIPER 6 11 400 123456 40 charge=-1",
-        "tower SNIPER 6 11 400 123456 40 charge=NaN",
-        "tower SNIPER 6 11 400 123456 40 charge=1,",
         "tower SNIPER 6 11 400 123456 40 best=1 best=2",
         "tower SNIPER 6 11 400 123456 40 blast=90",
         "sold SNIPER 1 2 3 blast=90x1 blast=90x2",

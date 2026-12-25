@@ -32,7 +32,7 @@ public class SpellsAsTheWaveEnds extends PlayedTowers {
         this.build(Type.BEACON, 14, 4, "beacon.lightfall");
         this.build(Type.SNIPER, 14, 6, "sniper.long_shot");
         this.send(1);
-        this.fillBarsAsTheWaveEnds(1 + secondsOf(AIMS_AT, speed), AIM_TICKS);
+        this.readyAllAsTheWaveEnds(1 + secondsOf(AIMS_AT, speed), AIM_TICKS);
     }
 
     private static double secondsOf(int ticks, TickSpeed speed) {

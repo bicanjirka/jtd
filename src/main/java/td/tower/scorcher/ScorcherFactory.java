@@ -24,9 +24,9 @@ public final class ScorcherFactory {
         LingeringFire lingering = new LingeringFire(parts.site(), parts.clock(), parts.hits(), parts.published(), enemies,
                 zones, board);
         ScorcherSpecCache specs = new ScorcherSpecCache(parts.site(), parts.published(), mechanics);
-        ScorcherSpellCaster caster = new ScorcherSpellCaster(mechanics, specs::now, parts.published(), parts.abilityBars(),
+        ScorcherSpellCaster caster = new ScorcherSpellCaster(specs::now, parts.published(), parts.cooldowns(),
                 parts.site(), lingering.captives());
-        return new ScorcherTower(parts.site(), parts.published(), parts.arming(), lingering, caster, specs, enemies,
-                ScorcherTower.TANK + parts.mostUpgrades(TowerStat.TANK), mechanics);
+        return new ScorcherTower(parts.site(), parts.published(), parts.arming(), lingering, caster, specs,
+                enemies, ScorcherTower.TANK + parts.mostUpgrades(TowerStat.TANK), mechanics);
     }
 }

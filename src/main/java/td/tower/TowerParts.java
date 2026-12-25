@@ -16,10 +16,11 @@ public final class TowerParts {
     private final TowerStatuses statuses;
     private final ShotArming arming;
     private final AbilityBars abilityBars;
+    private final SpellCooldowns cooldowns;
     private final UpgradeTree tree;
 
     TowerParts(TowerSite site, TurnClock clock, TowerStatPublisher published, TowerHits hits, TowerStatuses statuses,
-               ShotArming arming, AbilityBars abilityBars, UpgradeTree tree) {
+               ShotArming arming, AbilityBars abilityBars, SpellCooldowns cooldowns, UpgradeTree tree) {
         this.site = site;
         this.clock = clock;
         this.published = published;
@@ -27,6 +28,7 @@ public final class TowerParts {
         this.statuses = statuses;
         this.arming = arming;
         this.abilityBars = abilityBars;
+        this.cooldowns = cooldowns;
         this.tree = tree;
     }
 
@@ -63,6 +65,11 @@ public final class TowerParts {
     /** The bars of the abilities it owns. */
     public AbilityBars abilityBars() {
         return this.abilityBars;
+    }
+
+    /** The cooldowns of the spells the player casts through it. */
+    public SpellCooldowns cooldowns() {
+        return this.cooldowns;
     }
 
     /** The tree its nodes come from, for a kind that words a node with the nodes before it. */

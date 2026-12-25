@@ -15,6 +15,6 @@ public final class FeedbackMechanic implements BurstMechanic {
     @Override
     public TermText describe() {
         return TermText.of("what an ").plus(TowerTerm.ARC).plus(" crit deals flies home with a spark: a ")
-                .plus(TowerTerm.SPARK).plus(" for every " + TermNumbers.whole(ChargeRate.DAMAGE_PER_UNIT) + " damage");
+                .plus(TowerTerm.SPARK).plus(" for every " + TermNumbers.whole(WispYield.DAMAGE_PER_UNIT) + " damage");
     }
 }

@@ -16,34 +16,35 @@ import java.util.Optional;
  * @param dimmed  whether a tile's border and chip are dimmed
  * @param selectedColor a selected button's fill and border; empty for the plain text colour
  * @param tag     what a tile's tag shows, its price or a count; empty for no tag
+ * @param countdown what a tile that waits shows where its tag would hang; empty for one that doesn't wait
  */
 public record ControlFace(String chip, boolean overlay, Optional<Color> accent, boolean dimmed, Optional<Color> selectedColor,
-                   Optional<TileTag> tag) {
+                   Optional<TileTag> tag, Optional<TileCountdown> countdown) {
 
     public static ControlFace button() {
-        return new ControlFace("", false, Optional.empty(), false, Optional.empty(), Optional.empty());
+        return new ControlFace("", false, Optional.empty(), false, Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     public static ControlFace tile(Color accent) {
-        return new ControlFace("", false, Optional.of(accent), false, Optional.empty(), Optional.empty());
+        return new ControlFace("", false, Optional.of(accent), false, Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     /** A chip the control always shows and makes room for. */
     public ControlFace withChip(String label) {
-        return new ControlFace(label, false, this.accent, this.dimmed, this.selectedColor, this.tag);
+        return new ControlFace(label, false, this.accent, this.dimmed, this.selectedColor, this.tag, this.countdown);
     }
 
     /** A chip drawn over the face for a moment; empty takes it away. */
     public ControlFace withOverlayChip(String label) {
-        return new ControlFace(label, true, this.accent, this.dimmed, this.selectedColor, this.tag);
+        return new ControlFace(label, true, this.accent, this.dimmed, this.selectedColor, this.tag, this.countdown);
     }
 
     public ControlFace withDimmed(boolean dim) {
-        return new ControlFace(this.chip, this.overlay, this.accent, dim, this.selectedColor, this.tag);
+        return new ControlFace(this.chip, this.overlay, this.accent, dim, this.selectedColor, this.tag, this.countdown);
     }
 
     public ControlFace withSelectedColor(Color color) {
-        return new ControlFace(this.chip, this.overlay, this.accent, this.dimmed, Optional.of(color), this.tag);
+        return new ControlFace(this.chip, this.overlay, this.accent, this.dimmed, Optional.of(color), this.tag, this.countdown);
     }
 
     public ControlFace withPrice(int credits) {
@@ -51,7 +52,14 @@ public record ControlFace(String chip, boolean overlay, Optional<Color> accent, 
     }
 
     public ControlFace withTag(TileTag shown) {
-        return new ControlFace(this.chip, this.overlay, this.accent, this.dimmed, this.selectedColor, Optional.of(shown));
+        return new ControlFace(this.chip, this.overlay, this.accent, this.dimmed, this.selectedColor,
+                Optional.of(shown), Optional.empty());
+    }
+
+    /** The countdown of a tile that waits, in place of its tag. */
+    public ControlFace withCountdown(TileCountdown shown) {
+        return new ControlFace(this.chip, this.overlay, this.accent, this.dimmed, this.selectedColor,
+                Optional.empty(), Optional.of(shown));
     }
 
     /** Whether the control widens to fit its chip beside its text. */

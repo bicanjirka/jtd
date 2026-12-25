@@ -7,7 +7,7 @@ import td.tower.spell.SpellOffer;
 
 import java.util.Optional;
 
-/** The spell of a tower that is frozen or dark: it shows its aim, but offers no charge and casts nothing. */
+/** The spell of a tower that is frozen or dark: it shows its aim, but is never ready and casts nothing. */
 record IcedSpellCaster(SpellCaster held) implements SpellCaster {
 
     @Override

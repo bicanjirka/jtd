@@ -20,7 +20,7 @@ final class ScorcherPoses {
     /** Nearer straight up than this, as a cosine, the turn aside eases over to the other side. */
     private static final double NORTH_CROSSING = 0.5;
     private static final int SCORCHER_CUES = 7;
-    /** Past this share of its Strain a captive's eyes light: it breaks loose the moment the rest is in. */
+    /** Past this share of its cooldown a captive's eyes light: it may break loose once the rest is over. */
     private static final float STIRS = 0.75f;
 
     private ScorcherPoses() {
@@ -36,7 +36,7 @@ final class ScorcherPoses {
         CaptivePasses.Stand stand = CaptivePasses.Stand.of(tower, gameTime, alpha);
         List<TowerCue> held = new ArrayList<>(SCORCHER_CUES);
         TowerPoses.hold(held, TowerCue.STREAMING, tower.isStreaming());
-        TowerPoses.hold(held, TowerCue.CHARGED, tower.strainShare() >= STIRS);
+        TowerPoses.hold(held, TowerCue.CAPTIVE_STIRS, tower.cooldownShare() >= STIRS);
         TowerPoses.hold(held, TowerCue.DRAGONS_BREATH, look.fuel() == ScorcherFuel.DRAGONS_BREATH);
         TowerPoses.hold(held, TowerCue.YETIS_BREATH, look.fuel() == ScorcherFuel.YETIS_BREATH);
         TowerPoses.hold(held, TowerCue.CAPTIVE_LOOSE, stand.bare());

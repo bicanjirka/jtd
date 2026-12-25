@@ -10,7 +10,7 @@ class AbilityUnitsTest {
     @Test
     void smallHitsAddUpToAWholeUnitWithNothingRoundedAway() {
         int credited = DamageUnits.ofPoints(14f);
-        AbilityUnits earned = AbilityUnits.none();
+        AbilityUnits earned = AbilityUnits.whole(0);
 
         for (int hit = 0; hit < 50; hit++) {
             earned = earned.plus(AbilityUnits.forDamage(credited, 700f));
@@ -23,6 +23,6 @@ class AbilityUnitsTest {
     void takingMoreThanIsThereLeavesNone() {
         AbilityUnits half = AbilityUnits.of(0.5f);
 
-        assertThat(half.minus(AbilityUnits.whole(1))).isEqualTo(AbilityUnits.none());
+        assertThat(half.minus(AbilityUnits.whole(1))).isEqualTo(AbilityUnits.whole(0));
     }
 }

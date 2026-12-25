@@ -28,7 +28,7 @@ public record WorkPose(TowerLook look, int tier, Stance stance, Set<TowerCue> cu
     static final int TIERS = 5;
 
     /** The cues that come and go with the fight: drawn over the kept pictures, never into them. */
-    private static final Set<TowerCue> TOGGLING = Set.of(TowerCue.SINGLES_OUT, TowerCue.CHARGED,
+    private static final Set<TowerCue> TOGGLING = Set.of(TowerCue.SINGLES_OUT, TowerCue.CAPTIVE_STIRS,
             TowerCue.RELEASE_READY, TowerCue.ALARM_RINGING, TowerCue.STREAMING, TowerCue.NUKE_LOADED,
             TowerCue.FRENZY);
 

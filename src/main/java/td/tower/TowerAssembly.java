@@ -38,14 +38,15 @@ final class TowerAssembly<K extends TowerKind> {
         this.upgrades = new TowerUpgrades(owner, context, published, this.purchases, this.experience, mechanics);
         this.growth = new TowerGrowth(owner, context, this.experience, mechanics, entriesBeforeBuilt);
         ShotArming arming = new ShotArming(this.upgrades, published, statuses, hits);
-        this.parts = new TowerParts(site, clock, published, hits, statuses, arming, new AbilityBars(mechanics, clock::now),
-                blueprint.tree());
+        SpellCooldowns cooldowns = new SpellCooldowns(mechanics, clock::now, () -> !context.economy().isClosed()
+                && (context.waves().clock().out() || context.enemies().aliveCount() > 0));
+        this.parts = new TowerParts(site, clock, published, hits, statuses, arming,
+                new AbilityBars(mechanics), cooldowns, blueprint.tree());
         this.kind = blueprint.kind().apply(this.parts);
         this.growth.holdStartingTiers();
         this.sheets = new TowerSheets(blueprint, context, this.kind, this.parts, owner, this.upgrades, this.experience,
                 this.accounting, paid);
-        this.records = new TowerRecords(this.accounting, this.experience, this.growth, this.purchases, published,
-                this.parts.abilityBars());
+        this.records = new TowerRecords(this.accounting, this.experience, this.growth, this.purchases, published);
     }
 
     private OwnedMechanics<? extends Mechanic> mechanicsOfKind() {

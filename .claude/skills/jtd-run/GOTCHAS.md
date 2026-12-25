@@ -17,7 +17,7 @@ Read when a Driver or preview step misbehaves. Each item cost a past session a r
   an empty cell; after one real click every key arrives.
 - **Don't wait for the level's waves.** A tower placed by hand on an open cell waited a minute of game
   time for the first enemy. `place <type>` builds by the entrance and `script <n> <enemy>` spawns there,
-  so a fight starts within seconds. A moment that needs many hits (a 14th freeze, a full charge) needs
+  so a fight starts within seconds. A moment that needs many hits (a 14th freeze, a spell ready) needs
   a crowd: `script 40 knight`.
 - **A moment lasts a few ticks.** To catch one, take a burst of `ss` a few ticks apart and stitch crops
   of them into one contact sheet with PIL, rather than reading full shots one by one.

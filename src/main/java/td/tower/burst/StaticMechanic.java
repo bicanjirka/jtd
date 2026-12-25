@@ -40,6 +40,6 @@ public final class StaticMechanic implements BurstMechanic {
                         + " health or less it discharges " + TermNumbers.whole(this.dischargePoints)
                         + " magic damage per stack into itself, and after that every hit of this tower's on it discharges"
                         + " at once; ")
-                .plus(ChargeRate.describe("discharges", TowerTerm.SPARK));
+                .plus(WispYield.describe("discharges", TowerTerm.SPARK));
     }
 }

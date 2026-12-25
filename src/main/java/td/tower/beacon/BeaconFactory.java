@@ -20,7 +20,7 @@ public final class BeaconFactory {
     public static BeaconTower of(TowerParts parts, OwnedMechanics<BeaconMechanic> mechanics, TowerRoster towers,
                                  DaylightField daylight, EnemyRegistry enemies, ZoneRoster zones) {
         BeaconLight light = new BeaconLight(mechanics, parts.published());
-        BeaconLightfall lightfall = new BeaconLightfall(mechanics, parts.abilityBars(), parts.clock(), parts.published(),
+        BeaconLightfall lightfall = new BeaconLightfall(parts.cooldowns(), parts.clock(), parts.published(),
                 parts.hits(), parts.site(), light, towers, enemies, zones);
         return new BeaconTower(parts.site(), parts.published(), parts.hits(), towers, daylight, enemies, mechanics, light,
                 new BeaconPrism(parts.site(), parts.hits()), new BeaconSheet(light),
