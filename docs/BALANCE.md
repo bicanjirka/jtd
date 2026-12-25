@@ -262,8 +262,8 @@ its rooms there mean little and its waves are proved in play, not by the report.
 Boss weighed before the rank ladder was steepened. For the same reason what the Warden calls is
 Elite, and so is its round's escort.
 
-The Warden's round stands far under its level's line (room about 0.3), and the players in code lose it every time.
-It is the one round the method flags and does not fix: the Warden stays as authored and is played by hand. Its script
+The Warden's round stands far under its level's line (the report counts no player's spell), and the players in
+code clear it only with their spells cast. It is the one round the method flags and does not fix: the Warden stays as authored. Its script
 sends no Brood Nurse: the Warden calls her own, four alive at most, which the report does not weigh.
 
 ### Tuning a wave

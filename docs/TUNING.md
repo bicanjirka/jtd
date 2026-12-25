@@ -166,6 +166,22 @@ The Eagles against lone Champions, 24 seeds: near the exit only +2%; anywhere, a
 **Waves.** Every round has about 3% more room but the last ones: The Amber Hive 16, The Rift 11 and 12 ask for more than the credits hold (0.70 to 0.75). The old sheet's
 Tier IV team was measured with player spells, so those rounds lean on spells: judge them after the spells.
 
+**The levels played on these numbers** (2026-12-25, `PlayCheck --players best`, one seed; the house caster casts every spell). The last column is the same purchases with no spell cast: they were
+bought counting on the spells, so it shows how far that play leans on them, not that a level asks for them. `BossCheck` on the new plays, four seeds: the most power the round holds with no life
+lost, against 100 as written, by the best of forty-one ways to spend.
+
+| Level | With spells | Boss, most power held | The same, no spell cast |
+|---|---|---|---|
+| Iron Crossing | clear | Iron Colossus 734 | leaks in 13 to 15 |
+| The Storm Ridge | clear | Thunder 591, Lightning 100 | leaks in 11 and 12 |
+| The Last Hour | clear | Keeper of Hours 271 | clear |
+| The Amber Hive | clear | Warden 400 | leaks from 11 on |
+| The Rift | lost in 11: 2 leaks in 9, 10 in 11, 3 in 12 | Monolith 100; no play reaches the Ghost alive | leaks in 8, 9, 11 and 12 |
+
+The Lightning has no room at all: a play of the older game, repeated on this one, loses its last round to its second body. The Rift was lost in the same rounds on the numbers of
+2026-12-24 (14 leaks, now 15): its player spends nearly every credit by round 9, where on the other levels hundreds lie unspent at the end. The Labyrinth is not in the table: it pays while a round runs, and the players in code buy
+only between rounds.
+
 ## Traps
 
 - **A lone figure ranks a slow or a freeze too high, the team fights probably too:** their enemies have far more health than any level's.
