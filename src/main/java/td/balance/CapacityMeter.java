@@ -1,6 +1,7 @@
 package td.balance;
 
 import td.balance.BenchBuilds.Build;
+import td.balance.BenchLane.HouseCaster;
 import td.balance.BenchLane.Stand;
 import td.balance.BenchScenarios.Scenario;
 import td.balance.BenchTeam.Member;
@@ -39,11 +40,13 @@ final class CapacityMeter {
     private final CapacitySearch search;
     private final List<Scenario> scenarios;
     private final WalkerWeights weights;
+    private final HouseCaster caster;
 
-    CapacityMeter(CapacitySearch search, List<Scenario> scenarios, WalkerWeights weights) {
+    CapacityMeter(CapacitySearch search, List<Scenario> scenarios, WalkerWeights weights, HouseCaster caster) {
         this.search = search;
         this.scenarios = List.copyOf(scenarios);
         this.weights = weights;
+        this.caster = caster;
     }
 
     /**
@@ -89,7 +92,7 @@ final class CapacityMeter {
 
     /** The most health per enemy at which {@code stands} hold {@code scenario}, averaged over the search's seeds. */
     double threshold(Scenario scenario, List<Stand> stands, double guess) {
-        return this.search.over(seed -> health -> BenchLane.holds(scenario, stands, health, seed), guess);
+        return this.search.over(seed -> health -> BenchLane.holds(scenario, stands, health, seed, this.caster), guess);
     }
 
     /** What the bare tower of {@code type} and each of its builds that is {@code asked} for holds of every scenario, the bare one first. */

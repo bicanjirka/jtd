@@ -3,6 +3,7 @@ package td.balance;
 import ch.qos.logback.classic.Level;
 import td.MeasuringRun;
 import td.balance.BenchBuilds.Build;
+import td.balance.BenchLane.HouseCaster;
 import td.balance.BenchScenarios.Scenario;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
@@ -98,7 +99,7 @@ public final class TowerBench {
                     + " with the enemies as they were");
         }
         WalkerWeights weights = WalkerWeights.stored();
-        CapacityMeter meter = new CapacityMeter(CapacitySearch.standard(), options.scenarios(), weights);
+        CapacityMeter meter = new CapacityMeter(CapacitySearch.standard(), options.scenarios(), weights, HouseCaster.OFF);
         BenchPage page = new BenchPage(options.scenarios(), weights);
         long started = System.nanoTime();
 
@@ -123,7 +124,7 @@ public final class TowerBench {
             ReportPage.say(String.format(Locale.ROOT, "%nPairs and teams not measured: --teams measures them"));
         }
         List<List<String>> described = page.scenarioRows(new CapacityMeter(CapacitySearch.standard(),
-                options.stores() ? BenchScenarios.all() : options.scenarios(), weights).described(), atFullRun(options));
+                options.stores() ? BenchScenarios.all() : options.scenarios(), weights, HouseCaster.OFF).described(), atFullRun(options));
         ReportPage.say(String.format(Locale.ROOT, "%n== Scenarios"));
         described.forEach(row -> ReportPage.say(String.join(" ", row)));
         ReportPage.say(String.format(Locale.ROOT, "%nMeasured in %d s", (System.nanoTime() - started) / 1_000_000_000L));

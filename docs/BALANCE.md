@@ -53,7 +53,7 @@ Run the narrowest one that can answer the question, and the long ones once, when
 | A price only | nothing: a price moves no power, so the stored worth still holds | `TowerBench --towers <it>`, `TowerReport` |
 | A tower or a node | `TowerBench --towers <it> --nodes <ids>`, then `TowerReport --tower <it>`: under a minute, stored; without `--nodes` when a base stat changed: a minute | `TowerBench --towers <it> --teams`, `TowerReport`: four minutes |
 | Which of two builds, or what a node is worth to a team | `BuildBench --builds <tower>=<build>`, with `--each-node` for every node of it: half a minute a build | nothing more |
-| A spell's number (a tower's spell, its cooldown or what shortens it) | nothing: the bench casts no spell | `BossCheck` or `PlayCheck`, where the house caster casts it at its own aim |
+| A spell's number (a tower's spell, its cooldown or what shortens it) | `BuildBench --builds <it>=<build> --spells`, and once without `--spells`, keeping the first run's `named-builds.tsv`, which the second overwrites: half a minute a build each | `BossCheck` or `PlayCheck`, where the house caster casts it at its own aim |
 | A level's own spell (the Rift's Morale and Breach) | `PlayCheck --level <it> --replay`: seconds | `PlayCheck --level <it> --players best` |
 | An enemy | `EnemyPowerReport --kinds <it>`: seconds | `EnemyPowerReport`; nothing after it unless the owner asks |
 | A wave or a level's pay | `WavePowerReport --levels <it>`: half a minute; then `PlayCheck --level <it> --replay`: seconds | `WavePowerReport --full`: six minutes; then `PlayCheck --level <it> --players best`: twenty minutes, more than an hour where the best player leaks and goes back for another way |
@@ -81,9 +81,9 @@ Run the narrowest one that can answer the question, and the long ones once, when
 Balance is settled in a fixed order, each stage reading what the one before it stored in `target/balance/`:
 enemies, then towers, then waves, then the play check: a level's economy is set against what towers hold. The order
 is for a whole rebalance; a single change runs only what the table above names. No player casts in a measured play.
-The tower bench and `BuildBench` cast no player's spell at all: a spell's node is owned and paid for and does nothing
-by its spell, so a tower is weighed without it. Every tool that plays a level or a boss turns on the playtest rule by
-which each tower casts its player's spell itself, at its own aim, as soon as its cooldown is over
+The tower bench casts no player's spell at all, nor does `BuildBench` unless `--spells` asks it to: a spell's node is owned
+and paid for and does nothing by its spell, so a tower is weighed without it. Every tool that plays a level or a boss
+turns on the playtest rule by which each tower casts its player's spell itself, at its own aim, as soon as its cooldown is over
 (`GameEngine.housePlayed`), the floor of what a player makes of it; in play the rule is off, and only the player casts.
 A stage stores a tab-separated sheet for the next stage and an HTML page for a person (`ReportPage` writes both).
 
@@ -391,6 +391,8 @@ the scenarios teams fight and against a real boss at its own health.
   stored at the build's own tier.
 - `--each-node` measures the build again less each of its nodes, alone and in the team: what a node is worth to a team.
 - `--scenarios hidden,mending` and `--bosses ghost,yeti` choose other fights (a Knight without it).
+- `--spells` has the house caster cast each tower's player's spell, at its own aim, as soon as its cooldown is over; without it nobody
+  casts. Every fight starts on the whole cooldown, as a round does, so a fight shorter than it shows no cast.
 - `--first-seed 6` fights the scenarios on seeds 6 to 10 in place of 1 to 5: a second reading of a build picked as the best of many.
 
 It stores `named-builds.tsv`, each run anew, and the report does not read it.

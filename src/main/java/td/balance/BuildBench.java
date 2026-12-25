@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Level;
 import td.MeasuringRun;
 import td.balance.BenchBuilds.Build;
 import td.balance.BenchLane.Duel;
+import td.balance.BenchLane.HouseCaster;
 import td.balance.BenchLane.Stand;
 import td.balance.BenchScenarios.Scenario;
 import td.balance.BenchTeam.Member;
@@ -34,7 +35,8 @@ import java.util.stream.Stream;
  * {@code tower=node+node}, which buys what those nodes need too. {@code --team} names the towers round it in the same words;
  * without it they are the judged team the bench stored at the build's own tier, less the build's tower. {@code --each-node}
  * measures the build again without each of its nodes. {@code --scenarios} and {@code --bosses} choose other fights;
- * {@code --first-seed} fights the scenarios on other seeds, a second reading of what a first one picked. Every run stores
+ * {@code --first-seed} fights the scenarios on other seeds, a second reading of what a first one picked. {@code --spells}
+ * has the house caster cast each tower's player's spell, which nobody casts without it. Every run stores
  * {@code named-builds.tsv} anew.
  */
 public final class BuildBench {
@@ -47,15 +49,18 @@ public final class BuildBench {
     private final List<Scenario> scenarios;
     private final List<String> bosses;
     private final WalkerWeights weights;
+    private final HouseCaster caster;
     private final CapacityMeter meter;
     // A fight repeats from its seed, and the team without the tower is asked for once a build.
     private final Map<List<Stand>, Held> known = new ConcurrentHashMap<>();
 
-    private BuildBench(CapacitySearch search, List<Scenario> scenarios, List<String> bosses, WalkerWeights weights) {
+    private BuildBench(CapacitySearch search, List<Scenario> scenarios, List<String> bosses, WalkerWeights weights,
+                       HouseCaster caster) {
         this.scenarios = scenarios;
         this.bosses = bosses;
         this.weights = weights;
-        this.meter = new CapacityMeter(search, scenarios, weights);
+        this.caster = caster;
+        this.meter = new CapacityMeter(search, scenarios, weights, caster);
     }
 
     /**
@@ -71,7 +76,7 @@ public final class BuildBench {
     public static void main(String[] args) {
         MeasuringRun.begin(BuildBench.class, Level.WARN, ReportPage::say);
         ToolArguments given = ToolArguments.of(args, Set.of("--builds", "--team", "--scenarios", "--bosses", "--first-seed"),
-                Set.of("--each-node"));
+                Set.of("--each-node", "--spells"));
         List<Member> builds = given.value("--builds").map(BuildBench::membersOf)
                 .orElseThrow(() -> new IllegalArgumentException("Say which builds: --builds sniper=full:4,beacon=beacon.daylight"));
         Optional<List<Member>> team = given.value("--team").map(BuildBench::membersOf);
@@ -81,7 +86,8 @@ public final class BuildBench {
         List<String> bosses = List.copyOf(given.value("--bosses").isEmpty() ? BOSSES : given.words("--bosses"));
         CapacitySearch search = CapacitySearch.standard()
                 .from(given.value("--first-seed").map(Long::parseLong).orElse(CapacitySearch.FIRST_SEED));
-        BuildBench bench = new BuildBench(search, scenarios, bosses, WalkerWeights.stored());
+        BuildBench bench = new BuildBench(search, scenarios, bosses, WalkerWeights.stored(),
+                given.has("--spells") ? HouseCaster.ON : HouseCaster.OFF);
         long started = System.nanoTime();
 
         List<List<String>> rows = new ArrayList<>();
@@ -92,7 +98,8 @@ public final class BuildBench {
         ReportPage.Table table = ReportPage.Table.of("Named builds", bench.header(), rows).noted("""
                 What each build holds of each scenario in Walkers, alone and with the towers round it; mix: of a mixed wave;
                 of whole: that over what the whole build holds in the same place. A boss has its own health: killed and the
-                seconds it took from the first hit, or the share of its health it got through with.""");
+                seconds it took from the first hit, or the share of its health it got through with. spells: whether each tower's
+                player's spell was cast, at its own aim, or by nobody.""");
         ReportPage.store(SHEET, table);
         ReportPage.say(table);
         ReportPage.say(String.format(Locale.ROOT, "Measured in %d s. Stored in %s", (System.nanoTime() - started) / 1_000_000_000L,
@@ -128,7 +135,7 @@ public final class BuildBench {
     }
 
     private List<String> header() {
-        List<String> header = new ArrayList<>(List.of("tower", "build", "round it", "less", "cost"));
+        List<String> header = new ArrayList<>(List.of("tower", "build", "round it", "less", "cost", "spells"));
         this.scenarios.forEach(scenario -> header.add(scenario.name()));
         header.addAll(List.of("mix", "of whole"));
         header.addAll(this.bosses);
@@ -164,6 +171,7 @@ public final class BuildBench {
 
     private List<String> row(List<String> who, Held held, double whole) {
         List<String> row = new ArrayList<>(who);
+        row.add(this.caster == HouseCaster.ON ? "cast" : "not cast");
         held.walkers().forEach(walkers -> row.add(String.format(Locale.ROOT, "%.2f", walkers)));
         double mix = this.mix(held);
         row.add(String.format(Locale.ROOT, "%.2f", mix));
@@ -181,7 +189,7 @@ public final class BuildBench {
         Held held = new Held(this.scenarios.parallelStream().map(scenario -> this.meter.threshold(scenario, defence, FIRST_GUESS)
                 * this.weights.walkersAPoint(scenario)).toList(),
                 this.bosses.parallelStream().map(kind -> BenchLane.duel(BenchLane.sending(List.of(),
-                        EnemyMeter.group(kind, Rank.BOSS)), defence)).toList());
+                        EnemyMeter.group(kind, Rank.BOSS)), defence, this.caster)).toList());
         this.known.put(defence, held);
         return held;
     }

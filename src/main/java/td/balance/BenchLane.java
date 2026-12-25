@@ -58,6 +58,13 @@ final class BenchLane {
     private BenchLane() {
     }
 
+    /** Whether the house caster casts each tower's player's spell in a fight, at the tower's own aim as soon as it is ready. */
+    enum HouseCaster {
+        /** Nobody casts: that aim is too far from a player's to weigh a tower by. */
+        OFF,
+        ON
+    }
+
     /**
      * A tower on a cell owning {@code owned}, bought in that order, with {@code xp}: what opens the tiers whose free
      * bonuses it holds.
@@ -76,21 +83,21 @@ final class BenchLane {
     }
 
     /** Whether {@code stands} let nothing of {@code scenario} through when each enemy has {@code health} points. */
-    static boolean holds(Scenario scenario, List<Stand> stands, double health, long seed) {
-        GameEngine engine = defended(scenario.lane(health), stands, seed);
+    static boolean holds(Scenario scenario, List<Stand> stands, double health, long seed, HouseCaster caster) {
+        GameEngine engine = defended(scenario.lane(health), stands, seed, caster);
         int ticks = run(engine, _ -> {
         });
         return ticks < TICK_BUDGET && !leaked(engine);
     }
 
     /** How {@code stands} do against the wave of {@code lane}, whose first enemy is the one the fight is about. */
-    static Duel duel(LevelDefinition lane, List<Stand> stands) {
+    static Duel duel(LevelDefinition lane, List<Stand> stands, HouseCaster caster) {
         return Duel.mean(LongStream.range(CapacitySearch.FIRST_SEED, CapacitySearch.FIRST_SEED + DUEL_SEEDS)
-                .mapToObj(seed -> duel(lane, stands, seed)).toList());
+                .mapToObj(seed -> duel(lane, stands, seed, caster)).toList());
     }
 
-    private static Duel duel(LevelDefinition lane, List<Stand> stands, long seed) {
-        GameEngine engine = defended(lane, stands, seed);
+    private static Duel duel(LevelDefinition lane, List<Stand> stands, long seed, HouseCaster caster) {
+        GameEngine engine = defended(lane, stands, seed, caster);
         AtomicReference<EnemyMob> subject = new AtomicReference<>();
         AtomicInteger born = new AtomicInteger();
         AtomicInteger unhurt = new AtomicInteger();
@@ -148,8 +155,9 @@ final class BenchLane {
     }
 
     /** {@code lane} with {@code stands} on it from before its first tick. */
-    private static GameEngine defended(LevelDefinition lane, List<Stand> stands, long seed) {
+    private static GameEngine defended(LevelDefinition lane, List<Stand> stands, long seed, HouseCaster caster) {
         GameEngine engine = engine(lane, seed);
+        engine.getGameWorld().playtestRules().setSpellsCastThemselves(caster == HouseCaster.ON);
         for (Stand stand : stands) {
             Tower tower = Turn.place(engine, stand.type(), stand.cell()).orElseThrow();
             for (String id : stand.owned()) {
@@ -195,7 +203,6 @@ final class BenchLane {
     }
 
     private static GameEngine engine(LevelDefinition level, long seed) {
-        // No player and no house caster: a spell cast at its own aim is too far from a player's to weigh a tower by.
         GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(seed));
         engine.loadLevel(level);
         engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);

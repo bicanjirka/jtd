@@ -70,7 +70,7 @@ final class CounterMeter {
                 .map(other -> new Member(other, BenchBuilds.tops(BenchBuilds.of(other)).getFirst())).toList();
         Map<Bout, Duel> duels = List.copyOf(bouts).parallelStream().collect(Collectors.toConcurrentMap(bout -> bout,
                 bout -> BenchLane.duel(bout.enemy().alone(bout.health()), BenchTeam.standing(
-                        Stream.concat(others.stream(), Stream.of(new Member(type, bout.build()))).toList()))));
+                        Stream.concat(others.stream(), Stream.of(new Member(type, bout.build()))).toList()), BenchLane.HouseCaster.OFF)));
         List<List<String>> rows = new ArrayList<>();
         for (Build less : lesses) {
             for (Bout bout : bouts) {

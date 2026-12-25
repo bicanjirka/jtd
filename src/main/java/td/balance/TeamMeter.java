@@ -1,6 +1,7 @@
 package td.balance;
 
 import td.balance.BenchBuilds.Build;
+import td.balance.BenchLane.HouseCaster;
 import td.balance.BenchLane.Stand;
 import td.balance.BenchScenarios.Scenario;
 import td.balance.BenchTeam.Member;
@@ -53,8 +54,8 @@ final class TeamMeter {
     /** A meter of the scenarios teams fight among {@code scenarios}, searched as {@code search} says. */
     TeamMeter(CapacitySearch search, List<Scenario> scenarios, WalkerWeights weights) {
         this.fought = BenchScenarios.teamed(scenarios);
-        this.meter = new CapacityMeter(search, this.fought, weights);
-        this.scout = new CapacityMeter(search.coarser(), this.fought, weights);
+        this.meter = new CapacityMeter(search, this.fought, weights, HouseCaster.OFF);
+        this.scout = new CapacityMeter(search.coarser(), this.fought, weights, HouseCaster.OFF);
         this.weights = weights;
         BenchTeam.EVERYONE.forEach(type -> this.builds.put(type, BenchBuilds.of(type)));
     }

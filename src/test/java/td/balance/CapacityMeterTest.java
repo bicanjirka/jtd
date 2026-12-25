@@ -16,19 +16,21 @@ class CapacityMeterTest {
 
     @Test
     void theHealthABuildHoldsLiesBetweenOneItHoldsAndOneThatLeaks() {
-        CapacityMeter meter = new CapacityMeter(new CapacitySearch(1, 0.1), List.of(STREAM), WalkerWeights.plain());
+        CapacityMeter meter = new CapacityMeter(new CapacitySearch(1, 0.1), List.of(STREAM), WalkerWeights.plain(),
+                BenchLane.HouseCaster.OFF);
         List<BenchLane.Stand> stands = List.of(new BenchLane.Stand(TowerFactory.Type.SNIPER, BenchLane.SUBJECT, List.of()));
 
         double held = meter.threshold(STREAM, stands, 60);
 
         assertThat(held).isPositive();
-        assertThat(BenchLane.holds(STREAM, stands, held / 2, 1L)).isTrue();
-        assertThat(BenchLane.holds(STREAM, stands, held * 2, 1L)).isFalse();
+        assertThat(BenchLane.holds(STREAM, stands, held / 2, 1L, BenchLane.HouseCaster.OFF)).isTrue();
+        assertThat(BenchLane.holds(STREAM, stands, held * 2, 1L, BenchLane.HouseCaster.OFF)).isFalse();
     }
 
     @Test
     void theSearchFindsTheSameHealthFromAGuessFarBelowAndFarAbove() {
-        CapacityMeter meter = new CapacityMeter(new CapacitySearch(1, 0.05), List.of(STREAM), WalkerWeights.plain());
+        CapacityMeter meter = new CapacityMeter(new CapacitySearch(1, 0.05), List.of(STREAM), WalkerWeights.plain(),
+                BenchLane.HouseCaster.OFF);
         List<BenchLane.Stand> stands = List.of(new BenchLane.Stand(TowerFactory.Type.SNIPER, BenchLane.SUBJECT, List.of()));
 
         double fromBelow = meter.threshold(STREAM, stands, 1);
@@ -39,7 +41,8 @@ class CapacityMeterTest {
 
     @Test
     void aTowerThatLandsNothingHoldsNothing() {
-        CapacityMeter meter = new CapacityMeter(new CapacitySearch(1, 0.1), List.of(STREAM), WalkerWeights.plain());
+        CapacityMeter meter = new CapacityMeter(new CapacitySearch(1, 0.1), List.of(STREAM), WalkerWeights.plain(),
+                BenchLane.HouseCaster.OFF);
 
         double held = meter.threshold(STREAM,
                 List.of(new BenchLane.Stand(TowerFactory.Type.BEACON, BenchLane.SUBJECT, List.of())), 60);
