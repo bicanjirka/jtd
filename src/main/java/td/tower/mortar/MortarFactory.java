@@ -37,7 +37,7 @@ public final class MortarFactory {
                 shells, magazine, aim, impact, MortarTower.COOLDOWN_MAX);
         AirStrike strike = new AirStrike(parts.site(), board, projectiles, impact, shells);
         return new MortarTower(mechanics, rules, magazine, impact, guns, strike,
-                new MortarSpellCaster(mechanics, rules, random, parts.published(), parts.abilityBars(), aim, shells,
+                new MortarSpellCaster(mechanics, rules, parts.published(), parts.abilityBars(), aim, shells,
                         strike),
                 new MortarScene(parts.published(), mechanics, magazine, profiles, guns, impact, strike),
                 new MortarSheet(MortarTower.COOLDOWN_MAX, parts.published(), rules, magazine),

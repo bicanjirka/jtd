@@ -8,11 +8,11 @@ import td.projectile.ProjectileRoster;
 import td.projectile.ProjectileStats;
 import td.projectile.ShellLaunch;
 import td.tower.TowerSite;
-import td.util.RandomSource;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -48,57 +48,31 @@ final class AirStrike {
         this.shells = shells;
     }
 
-    /**
-     * The shells a strike under {@code spec} drops, front first, drawn with {@code random} as the magazine draws, which
-     * it leaves as it was: the plain number, in the order drawn, unless Fusion or Rich Mix fix them.
-     */
-    static List<HeldShell> load(MortarSpec spec, RandomSource random) {
-        return fixedLoad(spec).orElseGet(() -> {
-            List<HeldShell> load = new ArrayList<>();
-            Optional<ShellKind> inFront = Optional.empty();
-            for (int i = 0; i < AirStrikeMechanic.SHELLS; i++) {
-                ShellKind drawn = spec.magazine().draw(inFront, random);
-                load.add(MortarShells.asFired(HeldShell.behind(drawn, inFront), spec));
-                inFront = Optional.of(drawn);
-            }
-            return load;
-        });
+    /** The shells a strike under {@code spec} drops, the first to fall first: no Normal is ever right behind a payload. */
+    static List<HeldShell> load(MortarSpec spec) {
+        return kinds(spec.magazine()).stream().map(kind -> HeldShell.behind(kind, Optional.empty())).toList();
     }
 
     /**
-     * The shells a strike under {@code spec} drops when no draw decides them: with Fusion one Nuke; with Rich Mix one of
-     * each kind owned, Flare, payload, Normal, Heavy. Empty for a plain strike, whose shells are drawn.
+     * The kinds a strike drops: Normal, Heavy, Normal, and one Heavy more with Rich Mix, whose first Normal gives way to
+     * a Flare and whose second to a payload, once owned; with Fusion one Nuke.
      */
-    static Optional<List<HeldShell>> fixedLoad(MortarSpec spec) {
-        MagazineSpec magazine = spec.magazine();
+    private static List<ShellKind> kinds(MagazineSpec magazine) {
         if (magazine.fuses()) {
-            return Optional.of(List.of(HeldShell.behind(ShellKind.NUKE, Optional.empty())));
+            return List.of(ShellKind.NUKE);
         }
         if (!magazine.mixes()) {
-            return Optional.empty();
+            return List.of(ShellKind.NORMAL, ShellKind.HEAVY, ShellKind.NORMAL);
         }
-        List<ShellKind> kinds = new ArrayList<>();
-        if (magazine.owns(ShellKind.FLARE)) {
-            kinds.add(ShellKind.FLARE);
-        }
-        for (ShellKind kind : ShellKind.values()) {
-            if (kind.isPayload() && magazine.owns(kind)) {
-                kinds.add(kind);
-            }
-        }
-        kinds.add(ShellKind.NORMAL);
-        kinds.add(ShellKind.HEAVY);
-        List<HeldShell> load = new ArrayList<>();
-        for (ShellKind kind : kinds) {
-            Optional<ShellKind> inFront = load.isEmpty() ? Optional.empty() : Optional.of(load.getLast().kind());
-            load.add(MortarShells.asFired(HeldShell.behind(kind, inFront), spec));
-        }
-        return Optional.of(List.copyOf(load));
+        ShellKind first = magazine.owns(ShellKind.FLARE) ? ShellKind.FLARE : ShellKind.NORMAL;
+        ShellKind second = Arrays.stream(ShellKind.values()).filter(ShellKind::isPayload).filter(magazine::owns)
+                .findFirst().orElse(ShellKind.NORMAL);
+        return List.of(first, ShellKind.HEAVY, second, ShellKind.HEAVY);
     }
 
     /**
      * The run of {@code count} shells over {@code middle}, along the line drawn from it to {@code to}: a line too short to
-     * head anywhere comes straight in from the nearest edge. The shells land the gap apart with their middle on
+     * head anywhere comes straight in from the nearest edge. The shells land evenly over the spread with their middle on
      * {@code middle}, moved along the way as little as keeps them all on the board, where it is long enough.
      */
     Run run(Vec2 middle, Vec2 to, int count) {
@@ -110,8 +84,8 @@ final class AirStrike {
         double sin = Math.sin(heading);
         double back = Math.min(backTo(middle.x(), cos, on.maxX()), backTo(middle.y(), sin, on.maxY()));
         double ahead = Math.min(backTo(middle.x(), -cos, on.maxX()), backTo(middle.y(), -sin, on.maxY()));
-        double gap = AirStrikeMechanic.GAP_CELLS * this.site.cellPixels();
         double half = this.halfRun(count);
+        double gap = count > 1 ? 2 * half / (count - 1) : 0;
         double across = back + ahead;
         double centre = across < 2 * half ? across / 2 : Math.clamp(back, half, across - half);
         Vec2 entry = new Vec2(middle.x() - cos * back, middle.y() - sin * back);
@@ -139,7 +113,7 @@ final class AirStrike {
 
     /** How far off its middle the first of {@code count} shells lands, in pixels. */
     double halfRun(int count) {
-        return AirStrikeMechanic.GAP_CELLS * this.site.cellPixels() * (count - 1) / 2;
+        return count > 1 ? AirStrikeMechanic.SPREAD_CELLS * this.site.cellPixels() / 2 : 0;
     }
 
     float cellPixels() {

@@ -214,10 +214,10 @@ its own light gives nothing, and its time runs on.
 
 The Mortar's Air Strike is charged by Ranging: every 3 of its shells that hurt an enemy earn one; a strike's shells and
 the shells its Flare calls earn none. Cast at a spot, it sends a plane straight in from the board's edge nearest it; a line dragged from the spot turns
-the plane's way instead. The plane flies at 8 cells a second and drops 3 shells, drawn as the magazine draws them
-from its owned kinds, which leaves the magazine as it was, 2 cells apart with their middle on the spot; near an edge they
-move along the way so that all land on the board. With Rich Mix it drops one of each kind the Mortar owns instead, a Flare, its payload, a Normal and a
-Heavy in that order; with Fusion one Nuke, on the spot. A line shorter than
+the plane's way instead. The plane flies at 8 cells a second and drops a Normal, a Heavy and a Normal, evenly over 4 cells with their middle on
+the spot, and leaves the magazine as it was; near an edge they move along the way so that all land on the board. With
+Rich Mix it drops 4 shells over the same 4 cells: Normal, Heavy, Normal, Heavy, the first Normal a Flare and the second
+its payload once the Mortar owns them. With Fusion it drops one Nuke, on the spot. A line shorter than
 half a cell counts as none. Each shell falls 0.6 s and lands as one of the
 Mortar's own, with its stats as the strike was cast; a strike's Flare that lands calls its Normal shells onto itself with
 Fire for Effect, wherever it lies. It casts again only once the plane is gone; the plane flies on while its Mortar is
@@ -510,7 +510,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Magazine | Buff | The shells it holds, front first: each firing loads the front ones, and new ones drawn by lot join behind; a kind's share is how many of the shots it is over a long run. |
 | Barrage | Buff | The front shells loaded together and fired one after another at one target. |
 | Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target. |
-| Air Strike | Buff | A Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops shells round it, drawn as its Magazine draws them, its magazine untouched. |
+| Air Strike | Buff | A Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops a fixed row of its shells round it, the Magazine untouched. |
 | Ranging | Buff | The Mortar's currency: every 3 of its shells that hurt an enemy earn one; a strike's shells and the shells its Flare calls earn none. |
 | Nest | Buff | The missiles it holds ready: it loads one whenever it has room, so it is full at every wave start, and with an enemy in range they launch one after another, each picking its own target. |
 | Shadow | Buff | Magic damage that goes past Shield and insulation; magic resist still holds. |

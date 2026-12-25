@@ -28,6 +28,7 @@ and their sources are in [`plans/shipped/tier-four/values.md`](plans/shipped/tie
 | Heavy Rack serves the Heavy and the Nuke, Aftershock the many Normals and the Heavy with Rich Mix | Each pick needs a home build | 2026-12-23 |
 | Frost is one rule for the player, whichever tower gave it: Chill 40% for 2 s, twice the damage to a frozen enemy, every 4th pulse freezes for 1 s where a node lets it freeze. Damage and area may differ | Cryo ground and the Yeti share one count on the enemy, and simple rules without exceptions come first (`td.zone.Frost`). The owner allows them to part where it can't be tuned; it could | 2026-12-18 (R15), 2026-12-24 |
 | A Flare is a Normal shell that also leaves a flare | Same damage, load, blast and Aftershock. Only Coated Shells and Rich Mix tell them apart; whether Coated Shells should is open | 2026-12-24 |
+| An Air Strike's shells are fixed by the nodes, never drawn, and always cover 4 cells: Normal, Heavy, Normal; with Rich Mix always four; with Fusion one Nuke | The plain strike and Rich Mix's follow one simple rule, and the player knows what falls. A Flare takes the place of the first Normal and a payload of the second, so owning one more kind never costs a Heavy: Flare, payload, Normal, Heavy was refused, 4,100 from one cast against 5,800 | 2026-12-25 |
 
 ## Numbers in the game
 

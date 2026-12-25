@@ -56,8 +56,8 @@ public enum TowerTerm implements Term {
             + "join behind; a kind's share is its part of the shots over a long run"),
     BARRAGE("Barrage", Side.BUFF, "the front shells loaded together and fired one after another at one target"),
     CARPET_BOMBING("Carpet Bombing", Side.BUFF, "the front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target"),
-    AIR_STRIKE("Air Strike", Side.BUFF, "the Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops shells round it, drawn as "
-            + "the {} draws them", MAGAZINE),
+    AIR_STRIKE("Air Strike", Side.BUFF, "the Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops a fixed row of "
+            + "its shells round it, the {} untouched", MAGAZINE),
     RANGING("Ranging", Side.BUFF, "the Mortar's currency: every " + AirStrikeMechanic.SHELLS_PER_UNIT + " of its "
             + "shells that hurt an enemy earn one; a strike's shells and the shells its {} calls earn none", FLARE),
     NEST("Nest", Side.BUFF, "the missiles it holds ready: it loads one whenever it has room, and with an enemy in range they "

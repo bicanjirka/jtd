@@ -1,6 +1,9 @@
 package td.tower.mortar;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import td.board.BoardGeometry;
 import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
@@ -24,6 +27,7 @@ import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -113,25 +117,8 @@ class AirStrikeTest {
         this.strike(tower, cell(12, 10), cell(16, 10));
         this.play(tower, WATCH_TICKS);
 
-        assertThat(this.dropped(tower)).hasSize(AirStrikeMechanic.SHELLS);
+        assertThat(this.dropped(tower)).isNotEmpty();
         assertThat(tower.kind().scene().magazine()).isEqualTo(before);
-    }
-
-    @Test
-    void aPlainStrikeDropsItsShellsAGapApartAlongTheLineWithTheirMiddleWhereItWasPressed() {
-        ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE);
-        Vec2 pressed = cell(8, 12);
-
-        this.strike(tower, pressed, cell(8, 2));
-        this.play(tower, WATCH_TICKS);
-
-        List<CannonballProjectile> dropped = this.dropped(tower);
-        assertThat(dropped).hasSize(AirStrikeMechanic.SHELLS);
-        for (int i = 0; i < dropped.size(); i++) {
-            Vec2 at = landing(dropped.get(i));
-            assertThat(at.x()).isCloseTo(pressed.x(), within(1e-6));
-            assertThat(at.y()).isCloseTo(pressed.y() + (1 - i) * AirStrikeMechanic.GAP_CELLS * SCALE, within(1e-6));
-        }
     }
 
     @Test
@@ -142,9 +129,9 @@ class AirStrikeTest {
         this.strike(tower, pressed, pressed);
         this.play(tower, WATCH_TICKS);
 
-        double gap = AirStrikeMechanic.GAP_CELLS * SCALE;
+        double half = AirStrikeMechanic.SPREAD_CELLS / 2 * SCALE;
         assertThat(this.dropped(tower)).extracting(shell -> Math.round(landing(shell).x() - pressed.x()))
-                .containsExactly(Math.round(gap), 0L, -Math.round(gap));
+                .containsExactly(Math.round(half), 0L, -Math.round(half));
         assertThat(this.dropped(tower)).allSatisfy(shell ->
                 assertThat(landing(shell).y()).isCloseTo(pressed.y(), within(1e-6)));
     }
@@ -157,19 +144,41 @@ class AirStrikeTest {
         this.strike(tower, cell(10, 0), cell(10, 0));
         this.play(tower, WATCH_TICKS);
 
-        assertThat(this.dropped(tower)).hasSize(AirStrikeMechanic.SHELLS)
+        assertThat(this.dropped(tower)).isNotEmpty()
                 .allSatisfy(shell -> assertThat(board.containsPoint(landing(shell).x(), landing(shell).y())).isTrue());
     }
 
-    @Test
-    void withRichMixItDropsOneOfEachKindOwnedFlarePayloadNormalHeavy() {
-        ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE, NAPALM, RICH_MIX, FLARE);
+    static Stream<Arguments> loads() {
+        return Stream.of(
+                Arguments.of(List.of(NAPALM, FLARE), List.of(ShellLook.NORMAL, ShellLook.HEAVY, ShellLook.NORMAL)),
+                Arguments.of(List.of(RICH_MIX),
+                        List.of(ShellLook.NORMAL, ShellLook.HEAVY, ShellLook.NORMAL, ShellLook.HEAVY)),
+                Arguments.of(List.of(RICH_MIX, NAPALM),
+                        List.of(ShellLook.NORMAL, ShellLook.HEAVY, ShellLook.NAPALM, ShellLook.HEAVY)),
+                Arguments.of(List.of(RICH_MIX, FLARE),
+                        List.of(ShellLook.FLARE, ShellLook.HEAVY, ShellLook.NORMAL, ShellLook.HEAVY)),
+                Arguments.of(List.of(RICH_MIX, NAPALM, FLARE),
+                        List.of(ShellLook.FLARE, ShellLook.HEAVY, ShellLook.NAPALM, ShellLook.HEAVY)));
+    }
 
-        this.strike(tower, cell(10, 4), cell(10, 16));
+    @ParameterizedTest
+    @MethodSource("loads")
+    void theNodesOwnedFixTheShellsItDropsAndTheyAlwaysCoverTheSameSpread(List<UpgradeNode> owned, List<ShellLook> load) {
+        List<UpgradeNode> nodes = new ArrayList<>(owned);
+        nodes.add(AIR_STRIKE);
+        ComposedTower<MortarTower> tower = this.mortar(nodes.toArray(UpgradeNode[]::new));
+        Vec2 pressed = cell(10, 10);
+
+        this.strike(tower, pressed, cell(10, 16));
         this.play(tower, WATCH_TICKS);
 
-        assertThat(this.dropped(tower)).extracting(CannonballProjectile::look)
-                .containsExactly(ShellLook.FLARE, ShellLook.NAPALM, ShellLook.NORMAL, ShellLook.HEAVY);
+        List<CannonballProjectile> dropped = this.dropped(tower);
+        assertThat(dropped).extracting(CannonballProjectile::look).containsExactlyElementsOf(load);
+        for (int i = 0; i < load.size(); i++) {
+            double off = AirStrikeMechanic.SPREAD_CELLS * SCALE * ((double) i / (load.size() - 1) - 0.5);
+            assertThat(landing(dropped.get(i)).x()).isCloseTo(pressed.x(), within(1e-6));
+            assertThat(landing(dropped.get(i)).y()).isCloseTo(pressed.y() + off, within(1e-6));
+        }
     }
 
     @Test
@@ -190,29 +199,30 @@ class AirStrikeTest {
     @Test
     void aStrikesFlareCallsShellsOntoItselfOutOfTheMortarsRange() {
         ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE, FLARE, RICH_MIX, FIRE_FOR_EFFECT);
-        Vec2 from = cell(17, 17);
-        Vec2 pressed = cell(17, 17 - AirStrikeMechanic.GAP_CELLS);
-        assertThat(Math.hypot(from.x() - tower.getX(), from.y() - tower.getY())).isGreaterThan(tower.getRangeReal());
+        Vec2 pressed = cell(16, 16);
+        assertThat(Math.hypot(pressed.x() - tower.getX(), pressed.y() - tower.getY()))
+                .isGreaterThan(tower.getRangeReal() + AirStrikeMechanic.SPREAD_CELLS * SCALE);
 
-        this.strike(tower, pressed, cell(17, 2));
+        this.strike(tower, pressed, cell(16, 2));
         this.play(tower, WATCH_TICKS);
 
+        Vec2 flare = this.dropped(tower).stream().filter(shell -> shell.look() == ShellLook.FLARE).findFirst()
+                .map(AirStrikeTest::landing).orElseThrow();
         assertThat(this.launched.stream().filter(shell -> fromTheMortar(shell, tower)).map(AirStrikeTest::landing))
-                .hasSize(CALLED_SHELLS).containsOnly(from);
+                .hasSize(CALLED_SHELLS).containsOnly(flare);
     }
 
     @Test
     void neitherAStrikesShellsNorTheShellsItsFlareCalledChargeTheStrike() {
         ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE, FLARE, RICH_MIX, FIRE_FOR_EFFECT);
-        Vec2 from = cell(12, 3);
+        Vec2 pressed = cell(13, 3);
         List<EnemyMob> under = new ArrayList<>();
-        // Rich Mix with a Flare and no payload drops a Flare, a Normal and a Heavy.
-        for (int i = 0; i < 3; i++) {
-            under.add(FakeEnemyMob.at(from.x() + i * AirStrikeMechanic.GAP_CELLS * SCALE, from.y()));
+        for (int side : new int[]{-1, 0, 1}) {
+            under.add(FakeEnemyMob.at(pressed.x() + side * AirStrikeMechanic.SPREAD_CELLS / 2 * SCALE, pressed.y()));
         }
         this.world.enemies().setEnemies(under.toArray(EnemyMob[]::new));
 
-        this.strike(tower, cell(12 + AirStrikeMechanic.GAP_CELLS, 3), cell(18, 3));
+        this.strike(tower, pressed, cell(18, 3));
         this.play(tower, WATCH_TICKS);
 
         assertThat(under).allSatisfy(enemy -> assertThat(((FakeEnemyMob) enemy).hits()).isNotEmpty());
@@ -254,7 +264,7 @@ class AirStrikeTest {
         this.world.towerFreezes().freeze(tower.origin(), TowerFreeze.onPicked(0, 0, this.tick, this.tick + WATCH_TICKS * 2));
         this.play(tower, WATCH_TICKS);
 
-        assertThat(this.dropped(tower)).hasSize(AirStrikeMechanic.SHELLS);
+        assertThat(this.dropped(tower)).isNotEmpty();
         assertThat(under.hits()).isNotEmpty();
     }
 }

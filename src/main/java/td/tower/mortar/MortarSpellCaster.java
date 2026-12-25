@@ -12,17 +12,15 @@ import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
 import td.tower.spell.SpellOffer;
 import td.tower.upgrade.OwnedMechanics;
-import td.util.RandomSource;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * The Mortar's Air Strike as the player casts it: a line drawn freely, the shells landing a gap apart along it with
+ * The Mortar's Air Strike as the player casts it: a line drawn freely, the shells landing evenly along it with
  * their middle where it was pressed, one strike in the air at a time.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -30,19 +28,17 @@ final class MortarSpellCaster implements SpellCaster {
 
     private final OwnedMechanics<MortarMechanic> mechanics;
     private final MortarRules rules;
-    private final RandomSource random;
     private final TowerStatPublisher published;
     private final AbilityBars bars;
     private final MortarAim aim;
     private final MortarShells shells;
     private final AirStrike strike;
 
-    MortarSpellCaster(OwnedMechanics<MortarMechanic> mechanics, MortarRules rules, RandomSource random,
+    MortarSpellCaster(OwnedMechanics<MortarMechanic> mechanics, MortarRules rules,
                       TowerStatPublisher published, AbilityBars bars, MortarAim aim, MortarShells shells,
                       AirStrike strike) {
         this.mechanics = mechanics;
         this.rules = rules;
-        this.random = random;
         this.published = published;
         this.bars = bars;
         this.aim = aim;
@@ -80,13 +76,13 @@ final class MortarSpellCaster implements SpellCaster {
     }
 
     /**
-     * Each shell where it lands, at its blast: the kinds a plain strike will draw are not known yet, so its landings
-     * are a Normal's. A Flare that will call shells onto itself is marked as calling, and a Nuke as a Nuke.
+     * Each shell where it lands, at its blast. A Flare that will call shells onto itself is marked as calling, and a
+     * Nuke as a Nuke.
      */
     @Override
     public AimPreview preview(SpellAim aim) {
         MortarSpec spec = this.rules.now();
-        List<HeldShell> load = AirStrike.fixedLoad(spec).orElseGet(() -> plainLoad(spec));
+        List<HeldShell> load = AirStrike.load(spec);
         AirStrike.Run run = this.runOf(aim, load.size());
         boolean calls = spec.landing().calledShells() > 0;
         List<AimMark.Landing> landings = new ArrayList<>();
@@ -103,17 +99,12 @@ final class MortarSpellCaster implements SpellCaster {
         return this.strike.run(aim.from().orElse(aim.at()), aim.at(), shells);
     }
 
-    private static List<HeldShell> plainLoad(MortarSpec spec) {
-        HeldShell normal = MortarShells.asFired(HeldShell.behind(ShellKind.NORMAL, Optional.empty()), spec);
-        return Collections.nCopies(AirStrikeMechanic.SHELLS, normal);
-    }
-
     @Override
     public boolean cast(SpellAim aim) {
         Optional<AbilityCharge> charge = this.charge().filter(_ -> this.ready());
         charge.ifPresent(held -> {
             MortarSpec spec = this.rules.now();
-            List<FiredShell> load = AirStrike.load(spec, this.random).stream()
+            List<FiredShell> load = AirStrike.load(spec).stream()
                     .map(shell -> FiredShell.struck(shell, this.published.stats())).toList();
             AirStrike.Run run = this.runOf(aim, load.size());
             this.strike.fly(load, run);
@@ -134,8 +125,7 @@ final class MortarSpellCaster implements SpellCaster {
                 return SpellAim.drawn(at, at);
             }
             // The first shell on the enemy, so the middle lies half the run behind it.
-            int shells = AirStrike.fixedLoad(spec).map(List::size).orElse(AirStrikeMechanic.SHELLS);
-            double half = this.strike.halfRun(shells) / length;
+            double half = this.strike.halfRun(AirStrike.load(spec).size()) / length;
             Vec2 middle = new Vec2(at.x() - (ahead.x() - at.x()) * half, at.y() - (ahead.y() - at.y()) * half);
             double cell = this.strike.cellPixels() / length;
             return SpellAim.drawn(middle, new Vec2(middle.x() - (ahead.x() - at.x()) * cell,
