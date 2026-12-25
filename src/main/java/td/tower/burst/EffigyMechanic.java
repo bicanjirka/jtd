@@ -19,7 +19,7 @@ import java.util.stream.Stream;
  */
 public final class EffigyMechanic implements BurstMechanic {
 
-    static final float COOLDOWN_SECONDS = 40f;
+    static final float COOLDOWN_SECONDS = 30f;
 
     private static final Cooldown COOLDOWN = Cooldown.of(EffectKind.EFFIGY, COOLDOWN_SECONDS,
             WispYield.shortens("soul"));

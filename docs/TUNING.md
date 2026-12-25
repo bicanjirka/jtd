@@ -105,7 +105,7 @@ beside a Tier IV team.
 |---|---|---|---|
 | Long Shot | 20 s | 17 s | a hit 0.1 s, a critical one 0.2 s |
 | Storm Cloud, for 15 s with a bolt every 0.5 s | 30 s | 25 s | a spark 0.1 s |
-| Effigy | 40 s, a guess | 35 s | a soul 0.1 s |
+| Effigy, for 6 s, half of what the others lose | 30 s | 26 s | a soul 0.1 s |
 | Soul Hunt, Whiteout | 25 s | 22 s | a second of flame 0.3 s |
 | Dragon's Flight | 35 s | 30 s | the same |
 | Air Strike | 25 s | 23 s | a Normal shell landed 0.4 s, a Flare too, whoever sent it; Normals alone is the owner's rule |
@@ -115,6 +115,16 @@ beside a Tier IV team.
 | Menhir | 60 s | 52 s | a day with an enemy in the field 1 s |
 
 The Storm Cloud was refused at 12 s (a bolt every 0.6, 0.5 or 0.4 s): +6 to +17% every 25 s, against +15 to +20% with 15 s and 0.5 s.
+
+The Effigy's share is the owner's choice (2026-12-25), from what the doll adds to a Tier IV team when cast every 30 s (`RoundBench`, 24 seeds, the
+Doom build, then the Blight build; two of the three boss rounds, Iron Crossing 15 and Storm Ridge 12, gain 0 to 6% at any share, for nobody
+stands round the boss there):
+
+| Share | Nine crowd rounds | The Warden's round |
+|---|---|---|
+| 50%, in the game | +9%, +11% | +12% |
+| 75% | +9%, +13% | +22%, +7% |
+| 100% | +13%, +14% | +31% |
 
 **Player spells, measured under the old charges, before the cooldowns** (one tower's spell at a time in the Tier IV anchor team of 2,760, cast by the house caster, seeds 1 to 5, a scratch lane):
 Menhir 6,361 and the Hexer's Effigy 4,645 stand out; Storm Cloud +15%, Sniper +11%, Scorcher +7 to 11%, Air Strike +5%, Eagles +3%. All of them together 10,177.

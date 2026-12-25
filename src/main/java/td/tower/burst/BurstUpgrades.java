@@ -112,7 +112,7 @@ public final class BurstUpgrades {
             .inTier(4);
     private static final float EFFIGY_SECONDS = 6f;
     /** The share of what every other enemy round it loses that the bound enemy loses too. */
-    private static final float EFFIGY_SHARE = 0.25f;
+    private static final float EFFIGY_SHARE = 0.5f;
     private static final float EFFIGY_RADIUS_CELLS = 2f;
     private static final UpgradeNode EFFIGY = UpgradeNode.of("burst.effigy", "Effigy", 50)
             .after(HEXER)
