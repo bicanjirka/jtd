@@ -1,6 +1,6 @@
 'use strict';
 {
-const STORED = 'jtd-sound-review', COLLECTIONS = ['moments', 'marks', 'sounds', 'checks', 'notes'];
+const STORED = 'jtd-sound-review', COLLECTIONS = ['moments', 'marks', 'sounds', 'checks', 'missing', 'notes'];
 const READ_SECONDS = 10, RETRY_SECONDS = 15, TYPING_MS = 700;
 /** How far back a mark looks for what was heard: the ear is slower than the list. */
 const JUST_NOW = 2.5;
@@ -9,6 +9,7 @@ const GROUPS = {signal: 'Signals', boss: 'The boss fight', tower: 'Towers', loop
 const HEARD = {m: 'many times a second', f: 'every few seconds', n: 'now and then', r: 'rare'};
 const VERDICTS = {fine: 'Fine', uplift: 'Needs an uplift', remove: 'Take it out'};
 const CHECKED = {fine: 'Fine', trouble: 'Something is wrong'};
+const WANTED = {want: 'I want this', later: 'Can wait', silent: 'Leave it silent'};
 const PROBLEMS = ['too loud', 'too soft', 'unpleasant', 'heard too often', 'does not fit', 'wrong moment', 'something is missing', 'crackle or click', 'I like this'];
 
 const $ = id => document.getElementById(id);
@@ -125,7 +126,7 @@ function showSaving() {
 }
 
 /* Sound: one moment or one sound at a time. */
-let moments = [], sounds = [], checks = [], context = null, voices = [], playing = null, asked = 0;
+let moments = [], sounds = [], checks = [], missing = [], context = null, voices = [], playing = null, asked = 0;
 const buffers = new Map(), packs = new Map();
 function silence() {
   asked++;
@@ -295,17 +296,18 @@ function markCard(path, start, list) {
 }
 function showMoments() {
   const groups = [...new Set(moments.map(moment => moment.group))];
-  return [h('p', {}, 'Press “Mark this moment”, or the key M, as soon as you hear something off. The page notes the second and what sounded.'),
+  return [h('p', {}, 'Only what has a sound is in these plays. What the game does in silence is listed under ', h('a', {href: '#missing'}, 'Not made yet'), '.'),
+    h('p', {}, 'Press “Mark this moment”, or the key M, as soon as you hear something off. The page notes the second and what sounded.'),
     groups.map(name => [h('h2', {}, name), h('div', {className: 'cards plays'}, moments.filter(moment => moment.group === name).map(momentCard))])];
 }
 
 /* Every sound, at its level in the game. */
 const filter = {group: '', state: '', words: ''};
 const isStale = sound => docs['sounds/' + sound.id]?.verdict && docs['sounds/' + sound.id].version !== sound.version;
-const STATES = {'': 'all', open: 'not judged here yet', uplift: 'needs an uplift', stale: 'changed since you judged', doubt: 'the measuring has a doubt'};
+const STATES = {'': 'all', open: 'not judged here yet', uplift: 'needs an uplift', stale: 'changed since you judged', doubt: 'the measuring has a doubt', changed: 'the game changed since it was made'};
 function fits(sound) {
   const verdict = docs['sounds/' + sound.id]?.verdict;
-  const state = {'': true, open: !verdict, uplift: verdict === 'uplift' || verdict === 'remove', stale: isStale(sound), doubt: Boolean(sound.doubt)}[filter.state];
+  const state = {'': true, open: !verdict, uplift: verdict === 'uplift' || verdict === 'remove', stale: isStale(sound), doubt: Boolean(sound.doubt), changed: Boolean(sound.changed)}[filter.state];
   return state && (!filter.group || sound.group === filter.group)
     && (sound.id + ' ' + nameOf(sound.id) + ' ' + sound.say).toLowerCase().includes(filter.words.toLowerCase());
 }
@@ -325,6 +327,7 @@ function soundCard(sound) {
       + (sound.loop ? ', plays round and round' : HEARD[sound.heard] ? ', ' + HEARD[sound.heard] : '')
       + (sound.music ? '; its loudness changes with the fight, so judge that in play' : ', ' + (sound.level ? signed(sound.level) + ' in the game' : 'as loud as its file'))),
     h('p', {}, sound.say), sound.when && h('p', {className: 'soft'}, 'Played: ' + sound.when), sound.doubt && h('p', {className: 'doubt'}, sound.doubt),
+    sound.changed && h('p', {className: 'doubt'}, h('strong', {}, 'The game changed since: '), sound.changed),
     h('div', {className: 'row'}, sound.files.map(file => {
       const each = button(label(file), () => play(sound, file, each), file === sound.files[0] ? 'go' : '');
       return each;
@@ -362,6 +365,15 @@ function showChecks() {
       h('div', {className: 'rate'}, choice('checks/' + check.id, CHECKED), noteFor('checks/' + check.id, 'What happened')))))];
 }
 
+/* What the game does in silence, by when it is planned. */
+function showMissing() {
+  const groups = [...new Set(missing.map(each => each.group))];
+  return [h('p', {}, 'The game shows each of these and has no sound of its own for it. None of them is a fault of the mix, so no need to mark them in the plays. Say which matter to you.'),
+    groups.map(name => [h('h2', {}, name), h('div', {className: 'cards'}, missing.filter(each => each.group === name).map(each =>
+      h('article', {id: 'missing-' + each.id}, h('h3', {}, each.name), h('p', {}, each.shows), h('p', {className: 'silent'}, h('strong', {}, 'Heard today: '), each.now),
+        h('div', {className: 'rate'}, choice('missing/' + each.id, WANTED), noteFor('missing/' + each.id, 'What it should say, or be like')))))])];
+}
+
 /* What was answered, as a list and as text. */
 function collected() {
   const line = (head, doc, more = []) => head + [...more, doc.gain_db ? signed(doc.gain_db) : '', doc.note].filter(Boolean).map(text => '; ' + text).join('');
@@ -382,6 +394,11 @@ function collected() {
     const doc = docs['checks/' + check.id];
     if (wants(doc)) rows.push({open: moved(doc), text: line(check.name + ': ' + (CHECKED[doc.verdict] || 'no verdict'), doc), go: () => { location.hash = 'game'; }});
   }
+  for (const each of missing) {
+    const doc = docs['missing/' + each.id];
+    if (wants(doc)) rows.push({open: doc.verdict === 'want' || Boolean(doc.note?.trim()), text: line('Not made yet, ' + each.name + ' (' + each.id + '): ' + (WANTED[doc.verdict] || 'no answer'), doc),
+      go: () => { go('missing'); $('missing-' + each.id)?.scrollIntoView({block: 'start'}); }});
+  }
   return rows;
 }
 function showList() {
@@ -392,7 +409,7 @@ function showList() {
 }
 
 /* The page. */
-const VIEWS = {moments: showMoments, sounds: showSounds, game: showChecks, uplift: showList};
+const VIEWS = {moments: showMoments, sounds: showSounds, game: showChecks, missing: showMissing, uplift: showList};
 function render() {
   silence();
   watchers.clear();
@@ -421,7 +438,8 @@ function showProgress() {
     const done = list.filter(each => docs[prefix + each.id]?.verdict).length;
     return h('p', {}, name + ': ' + done + ' of ' + list.length, h('i', {}, h('b', {style: 'width:' + 100 * done / (list.length || 1) + '%'})));
   };
-  $('progress').replaceChildren(part('Moments judged', 'moments/', moments), part('Sounds judged', 'sounds/', sounds), part('Checks in the game', 'checks/', checks));
+  $('progress').replaceChildren(part('Moments judged', 'moments/', moments), part('Sounds judged', 'sounds/', sounds), part('Checks in the game', 'checks/', checks),
+    part('Not made yet, answered', 'missing/', missing));
 }
 function showGeneral() {
   const known = docs['notes/general'] || {};
@@ -454,7 +472,7 @@ async function begin() {
     if (audio) audio.mark();
   });
   try {
-    [moments, sounds, checks] = await Promise.all(['moments', 'sounds', 'checks'].map(read));
+    [moments, sounds, checks, missing] = await Promise.all(['moments', 'sounds', 'checks', 'missing'].map(read));
   } catch (fault) {
     $('view').replaceChildren(h('p', {className: 'bad'}, 'The list of sounds did not load: ' + fault.message));
     return;

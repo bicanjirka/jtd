@@ -151,7 +151,7 @@ Two private pages, two questions. The catalogue asks whether a new take is kept.
 ships, as the game plays it: moments rendered through the game's own mixer with a list of what sounds at each second, every shipped
 sound at its level in the game, and the checks that only the running game answers.
 
-- **Read it first** when asked to improve or fix the sound: the collections `moments`, `marks`, `sounds`, `checks` and `notes` of its store. A
+- **Read it first** when asked to improve or fix the sound: the collections `moments`, `marks`, `sounds`, `checks`, `missing` and `notes` of its store. A
   mark names the moment, the second, the sounds the owner meant (`about`) and what is wrong (`problems`); `gone` means taken back. `gain_db`
   is a wish on top of the level in `CueRules`. `version` says which files and level an answer is about: one with another version than
   `target/sound-review/data` gives today was said of an older sound.
@@ -163,7 +163,8 @@ sound at its level in the game, and the checks that only the running game answer
   docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/review.py    # about a minute; --keep-renders for the page alone
   ```
 
-  Exit code 1 names what is missing: a sound that no moment holds gets one in `questions.json`. Then update the same page from
+  Exit code 1 names what is missing: a sound that no moment holds gets one in `questions.json`. Its map `changed` says what the game changed since a sound was made; a new take of it goes with that row. Its list `missing` holds what the game
+  does in silence: a sound that ships takes its row out. Then update the same page from
   `target/sound-review` in patch mode, with every file that differs. Never rename a moment's or a check's id: the answers hang on it.
 
 ## What the owner said, and what followed

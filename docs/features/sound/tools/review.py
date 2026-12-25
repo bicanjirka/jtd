@@ -51,7 +51,7 @@ def main():
 
     with ThreadPoolExecutor(AT_ONCE) as pool:
         moments = [each for each in pool.map(lambda moment: packed(moment, problems), questions["moments"]) if each]
-    sounds = shipped(questions["doubts"], problems)
+    sounds = shipped(questions["doubts"], questions["changed"], problems)
     heard = {line[1] for moment in moments for line in moment["lines"]}
     for sound in sounds:
         if sound["id"] not in heard:
@@ -59,6 +59,7 @@ def main():
     write_lines("moments.json", moments)
     write_lines("sounds.json", sounds)
     write_lines("checks.json", questions["checks"])
+    write_lines("missing.json", questions["missing"])
 
     size = sum(path.stat().st_size for path in SITE.rglob("*") if path.is_file())
     print(f"{len(moments)} moments of {sum(each['seconds'] for each in moments) / 60:.0f} min and {len(sounds)} sounds, "
@@ -113,7 +114,7 @@ def packed(moment, problems):
             "version": digest([master]), "left_out": left_out, "lines": lines}
 
 
-def shipped(doubts, problems):
+def shipped(doubts, changed, problems):
     cues = dict(re.findall(r'^\s+([A-Z_]+)\("([a-z.]+)", CueKind', (JAVA / "scene/Cue.java").read_text(encoding="utf-8"), re.MULTILINE))
     loops = set(re.findall(r'"([a-z.]+)", CueKind\.LOOP', (JAVA / "scene/Cue.java").read_text(encoding="utf-8")))
     levels = {}
@@ -150,7 +151,7 @@ def shipped(doubts, problems):
         listed.append({"id": name, "group": group, "say": told.get("say", ""),
                        "when": told.get("when", ""), "heard": told.get("heard", ""), "music": music,
                        "loop": name in loops or music and name not in ("mus.twins.intro", "mus.twins.end"),
-                       "level": level, "master": float(master[1]) if master else 0.0, "doubt": doubts.get(name, ""),
+                       "level": level, "master": float(master[1]) if master else 0.0, "doubt": doubts.get(name, ""), "changed": changed.get(name, ""),
                        "said": said.get(name, []), "version": f"{digest(path for path, _ in own)}{level:+g}",
                        "files": [{"src": path.name, "part": part} for path, part in own], "pack": group not in SINGLY})
     for group, packed_files in packs.items():
