@@ -12,6 +12,7 @@ import td.sound.scene.Cue;
 import td.sound.scene.Fight;
 import td.sound.scene.SoundScene;
 import td.sound.scene.Sounding;
+import td.ui.render.RenderFrame;
 import td.util.TickRate;
 import td.util.TickSpeed;
 import td.wave.RoundDefinition;
@@ -98,6 +99,11 @@ public abstract class PlayedTwins implements SceneScripts.Script {
 
     private void tell(String words) {
         System.out.printf(Locale.ROOT, "%6.2f  tick %d  %s%n", this.game.seconds(), this.game.time(), words);
+    }
+
+    @Override
+    public final Optional<RenderFrame> seen() {
+        return this.game.seen();
     }
 
     @Override

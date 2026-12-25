@@ -8,6 +8,7 @@ import td.sound.mix.Sample;
 import td.sound.scene.SoundScene;
 import td.tower.Tower;
 import td.tower.TowerFactory.Type;
+import td.ui.render.RenderFrame;
 import td.util.TickSpeed;
 import td.wave.RoundDefinition;
 
@@ -55,7 +56,17 @@ public abstract class PlayedTowers implements SceneScripts.Script {
 
     /** Builds a tower on the cell {@code x}, {@code y} with {@code nodes} and those on the way to each. */
     protected final void build(Type type, int x, int y, String... nodes) {
-        HarnessBoard.buyNamed(HarnessBoard.place(this.engine, type, new Point(x, y)), Set.of(nodes));
+        Tower tower = HarnessBoard.place(this.engine, type, new Point(x, y));
+        HarnessBoard.buyNamed(tower, Set.of(nodes));
+        HarnessBoard.requireBought(Set.of(nodes), List.of(tower));
+        // No ring of its range over what it does.
+        this.engine.unSelectTower();
+    }
+
+    /** Builds a tower as {@link #build} does, {@code at} seconds in, and sells it {@code seconds} later. */
+    protected final void buildFor(double at, double seconds, Type type, int x, int y, String... nodes) {
+        this.acts.plan(at, "a " + type + " with " + List.of(nodes), () -> this.build(type, x, y, nodes));
+        this.acts.plan(at + seconds, "it is sold", () -> this.engine.getGameWorld().towers().sell(this.engine.getTowers().getLast()));
     }
 
     protected final void send(double at) {
@@ -144,6 +155,11 @@ public abstract class PlayedTowers implements SceneScripts.Script {
 
     private void tell(String words) {
         System.out.printf(Locale.ROOT, "%6.2f  tick %d  %s%n", this.game.seconds(), this.game.time(), words);
+    }
+
+    @Override
+    public final Optional<RenderFrame> seen() {
+        return this.game.seen();
     }
 
     @Override

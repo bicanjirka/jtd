@@ -63,6 +63,7 @@ public class PlayedActs implements SceneScripts.Script {
     private int pulses;
     private double due;
     private boolean paused;
+    private Optional<RenderFrame> seen = Optional.empty();
     private Optional<GameSave> saved = Optional.empty();
 
     protected PlayedActs() {
@@ -205,8 +206,14 @@ public class PlayedActs implements SceneScripts.Script {
     }
 
     private SoundScene describe() {
-        return PulsedGame.made(this.pulse.run(this.game, this.time, Math.min(this.due, 1), this.seconds(), this.paused ? 0 : 1).scene(),
-                this.time);
+        RenderPulse.Described<RenderFrame> moment = this.pulse.run(this.game, this.time, Math.min(this.due, 1), this.seconds(), this.paused ? 0 : 1);
+        this.seen = Optional.of(moment.frame());
+        return PulsedGame.made(moment.scene(), this.time);
+    }
+
+    @Override
+    public Optional<RenderFrame> seen() {
+        return this.seen;
     }
 
     @Override

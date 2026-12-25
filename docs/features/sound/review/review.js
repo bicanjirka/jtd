@@ -132,7 +132,7 @@ function silence() {
   asked++;
   voices.forEach(voice => { try { voice.stop(); } catch { /* It had ended. */ } });
   voices = [];
-  document.querySelectorAll('audio').forEach(audio => audio.pause());
+  document.querySelectorAll('audio, video').forEach(each => each.pause());
   document.querySelectorAll('button.on').forEach(each => each.classList.remove('on'));
   playing = null;
 }
@@ -226,39 +226,53 @@ function heardAt(moment, time, back = JUST_NOW) {
   }
   return [...now, ...loops];
 }
-function momentCard(moment) {
-  const path = 'moments/' + moment.id, audio = h('audio', {controls: true, preload: 'none'}), heard = h('div', {className: 'now'});
-  audio.setAttribute('aria-label', moment.name);
-  audio.moment = moment;
-  let shown = '', source = null;
-  const start = async at => {
-    if (audio.paused) silence();
+/** A player whose file is loaded when it is first started; a video shows only from then on. */
+function player(kind, src, name) {
+  const media = h(kind, {controls: true, preload: 'none', hidden: kind === 'video', playsInline: true});
+  media.setAttribute('aria-label', name);
+  let source = null;
+  media.start = async at => {
+    if (media.paused) silence();
+    const turn = asked;
     try {
-      say('Loading ' + moment.name + '.');
-      source ||= got(moment.src).then(reply => reply.blob()).then(blob => { audio.src = URL.createObjectURL(blob); });
+      say('Loading ' + name + '.');
+      source ||= got(src).then(reply => reply.blob()).then(blob => { media.src = URL.createObjectURL(blob); });
       await source;
-      if (at !== undefined) audio.currentTime = at;
-      await audio.play();
-      say('Playing: ' + moment.name);
+      if (turn !== asked) return;
+      media.hidden = false;
+      if (at !== undefined) media.currentTime = at;
+      await media.play();
+      say('Playing: ' + name);
     } catch (fault) {
-      source = audio.src ? source : null;
-      say(moment.name + ' did not play: ' + fault.message, true);
+      source = media.src ? source : null;
+      say(name + ' did not play: ' + fault.message, true);
     }
   };
+  media.addEventListener('play', () => document.querySelectorAll('audio, video').forEach(other => { if (other !== media) other.pause(); }));
+  return media;
+}
+function momentCard(moment) {
+  const path = 'moments/' + moment.id, heard = h('div', {className: 'now'});
+  const audio = player('audio', moment.src, moment.name), video = moment.film && player('video', moment.film, moment.name);
+  // The one played last: the list, the marks and the ways here from elsewhere follow it.
+  let shown = '', used = video || audio;
+  const start = at => used.start(at);
   const show = () => {
-    const list = heardAt(moment, audio.currentTime), key = list.join();
+    const list = heardAt(moment, used.currentTime), key = list.join();
     if (key === shown) return;
     shown = key;
     heard.replaceChildren(...list.map(([id, times]) => button(nameOf(id) + (times > 1 ? ' ×' + times : ''), () => openSound(id), 'chip')));
   };
-  audio.addEventListener('timeupdate', show);
-  audio.addEventListener('play', () => document.querySelectorAll('audio').forEach(other => { if (other !== audio) other.pause(); }));
   const mark = () => {
-    const at = Math.round(audio.currentTime * 10) / 10, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const at = Math.round(used.currentTime * 10) / 10, id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     answer('marks/' + id, {moment: moment.id, at, version: moment.version, heard: heardAt(moment, at).map(([each]) => each), about: [], problems: [], note: ''});
     list.show();
   };
-  audio.mark = mark;
+  for (const each of [audio, video].filter(Boolean)) {
+    each.mark = mark;
+    each.addEventListener('play', () => { used = each; });
+    each.addEventListener('timeupdate', () => { if (used === each) show(); });
+  }
   const list = h('div', {'data-marks': moment.id});
   const cards = new Map();
   list.show = () => {
@@ -269,7 +283,8 @@ function momentCard(moment) {
   list.show();
   const card = h('article', {id: 'moment-' + moment.id}, h('h3', {}, moment.name),
     h('p', {}, moment.shows), h('p', {}, h('strong', {}, moment.ask)),
-    h('div', {className: 'row'}, button('Play, ' + clock(moment.seconds), () => start(), 'go'), button('Mark this moment', mark)), audio,
+    h('div', {className: 'row'}, video && button('Watch, ' + clock(moment.seconds), () => video.start(), 'go'),
+      button('Listen, ' + clock(moment.seconds), () => audio.start(), video ? '' : 'go'), button('Mark this moment', mark)), video, audio,
     h('p', {className: 'soft'}, 'Heard just now, press one to judge it alone:'), heard, list,
     h('div', {className: 'rate'}, choice(path, {fine: VERDICTS.fine, uplift: VERDICTS.uplift}, moment.version), noteFor(path, 'What works, what does not')));
   card.start = start;
@@ -296,7 +311,7 @@ function markCard(path, start, list) {
 }
 function showMoments() {
   const groups = [...new Set(moments.map(moment => moment.group))];
-  return [h('p', {}, 'Only what has a sound is in these plays. What the game does in silence is listed under ', h('a', {href: '#missing'}, 'Not made yet'), '.'),
+  return [h('p', {}, '“Watch” shows the board as the game paints it, in time with its sound; “Listen” is the sound alone. Only what has a sound is in these plays. What the game does in silence is listed under ', h('a', {href: '#missing'}, 'Not made yet'), '.'),
     h('p', {}, 'Press “Mark this moment”, or the key M, as soon as you hear something off. The page notes the second and what sounded.'),
     groups.map(name => [h('h2', {}, name), h('div', {className: 'cards plays'}, moments.filter(moment => moment.group === name).map(momentCard))])];
 }
@@ -313,6 +328,7 @@ function fits(sound) {
 }
 function soundCard(sound) {
   const path = 'sounds/' + sound.id, takes = sound.files.filter(file => !file.part);
+  const clip = sound.clip && player('video', sound.clip.src, nameOf(sound.id) + ' as it happens');
   const slide = h('input', {type: 'range', min: -12, max: 12, step: 1}), wish = h('output');
   slide.addEventListener('input', () => { answer(path, {gain_db: +slide.value, version: sound.version}, TYPING_MS); show(); });
   const show = () => {
@@ -331,7 +347,8 @@ function soundCard(sound) {
     h('div', {className: 'row'}, sound.files.map(file => {
       const each = button(label(file), () => play(sound, file, each), file === sound.files[0] ? 'go' : '');
       return each;
-    })),
+    }), clip && button('Watch it happen', () => clip.start(0))), clip,
+    clip && h('p', {className: 'soft'}, 'In the picture it begins after ' + sound.clip.at.toFixed(1) + ' s, in the game’s mix. From “' + moments.find(each => each.id === sound.clip.moment).name + '”.'),
     places.length > 0 && h('details', {}, h('summary', {}, 'Hear it in play (' + places.length + ')'), h('div', {className: 'row'}, places.map(([moment, [at]]) =>
       button(moment.name + ', ' + clock(at), () => openMoment(moment.id, Math.max(0, at - 1.5)), 'chip')))),
     sound.said.length > 0 && h('details', {}, h('summary', {}, 'What you said in the rounds'),
@@ -468,7 +485,7 @@ async function begin() {
   addEventListener('hashchange', render);
   addEventListener('keydown', event => {
     if (event.key.toLowerCase() !== 'm' || event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('textarea, select, input')) return;
-    const audio = [...document.querySelectorAll('audio')].find(each => !each.paused);
+    const audio = [...document.querySelectorAll('audio, video')].find(each => each.mark && !each.paused);
     if (audio) audio.mark();
   });
   try {

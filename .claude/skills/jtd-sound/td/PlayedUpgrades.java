@@ -3,9 +3,11 @@ package td;
 import td.path.Point;
 import td.sound.scene.SoundScene;
 import td.tower.TowerFactory.Type;
+import td.ui.render.RenderFrame;
 import td.util.TickSpeed;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -36,6 +38,11 @@ public abstract class PlayedUpgrades implements SceneScripts.Script {
     @Override
     public final SoundScene sceneAt(long frame) {
         return this.play.sceneAt(frame);
+    }
+
+    @Override
+    public final Optional<RenderFrame> seen() {
+        return this.play.seen();
     }
 
     @Override

@@ -148,7 +148,8 @@ sound can be measured, and nothing can be shipped.
 ## The review: what the game plays, judged by the owner
 
 Two private pages, two questions. The catalogue asks whether a new take is kept. The **review**, <https://claude.ai/artifact/5hYvYtyXS1hS3KucUGMnBb>, holds only what
-ships, as the game plays it: moments rendered through the game's own mixer with a list of what sounds at each second, every shipped
+ships, as the game plays it: moments rendered through the game's own mixer with a list of what sounds at each second, each real play also as a video
+of the board, a short video clip of each sound that shows on the board, every shipped
 sound at its level in the game, and the checks that only the running game answers.
 
 - **Read it first** when asked to improve or fix the sound: the collections `moments`, `marks`, `sounds`, `checks`, `missing` and `notes` of its store. A
@@ -160,7 +161,7 @@ sound at its level in the game, and the checks that only the running game answer
 - **Build it anew after every change of what is heard**, or the owner judges an old game:
 
   ```bash
-  docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/review.py    # about a minute; --keep-renders for the page alone
+  docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/review.py    # two to three minutes; --only <id>,<id> renders those moments, --keep-renders none
   ```
 
   Exit code 1 names what is missing: a sound that no moment holds gets one in `questions.json`. Its map `changed` says what the game changed since a sound was made; a new take of it goes with that row. Its list `missing` holds what the game
@@ -236,8 +237,9 @@ java -cp "$CP" td.SoundPreview play round=1 rounds=2 line
 - **A script** is a class in `td/scripts/`, named by `scene=`: it says what each moment's scene holds. Copy one of those there; it needs no entry anywhere. Its first scene counts as heard already, as after a game was loaded, so begin with one that has a place and holds nothing (`SoundScene.silent` counts as no scene).
 - **`scene=PlayerActs`** is a script that is a play, not scenes built by hand: a real play of the player's acts (building, buying, tiers, selling, refused casts, ready spells), which prints each act with its time, to be read beside the list.
 - **The twins' fight** is four real plays of their round with nobody else in it, each twin brought down at a set moment: `TwinsFallInTime`, `TwinsCountRunsOut`, `TwinsCountIsHeld` and `TwinsAtSuperFast`. Each prints what the scenes say of the fight with its time, to be read beside the list. A fifth is a class of a few lines over `td/PlayedTwins.java`.
-- **Sounds a real play seldom reaches** have plays of their own, each a few lines over the towers it plays: `UpgradesAtWork` (`td/PlayedUpgrades.java`: the Sniper's, the Burst's and the Scorcher's upgrades and the enemies' casts), `EaglesAtTheExit`, `SpellsOfTheStones` (`td/PlayedTowers.java`: the Aerie, the Obelisk, the Mortar and the ground), `RunesAndAuras` (runes, tar, breaking shields, auras), `StoppedTowers` (`td/PlayedStops.java`) and `SpellsAsTheWaveEnds`, which casts every tower spell on its wave's last tick. `EaglesAtSuperFast`, `StoppedAtSuperFast` and `SpellsAsTheWaveEndsAtSuperFast` are the same at super fast, where a mark kept too short is missed between two pulses.
+- **Sounds a real play seldom reaches** have plays of their own, each a few lines over the towers it plays: `UpgradesAtWork` (`td/PlayedUpgrades.java`: the Sniper's, the Burst's and the Scorcher's upgrades and the enemies' casts), `EaglesAtTheExit`, `SpellsOfTheStones` (`td/PlayedTowers.java`: the Aerie, the Obelisk, the Mortar and the ground), `TowersOneByOne` (each tower alone, for its shot, landing and burst), `ThunderstrikeOnAPack`, `RunesAndAuras` (runes, tar, breaking shields, auras), `StoppedTowers` (`td/PlayedStops.java`) and `SpellsAsTheWaveEnds`, which casts every tower spell on its wave's last tick. `EaglesAtSuperFast`, `StoppedAtSuperFast` and `SpellsAsTheWaveEndsAtSuperFast` are the same at super fast, where a mark kept too short is missed between two pulses.
 - **A real play** takes `round=` (1), `rounds=` (2), `speed=normal|fast|superfast`, the towers' `tier=` (the highest) and `pick=<node id>,<node id>`. `name=` names the files: a plain name, not a path.
+- **With `film`** it also writes `<name>.film.mp4`, the board at each moment, silent and in time with the WAV (needs ffmpeg with libx264). Only a real play has one: scenes built by hand have no board.
 - **With `line`**, for a script or a play, it runs in its own time through the game's sound thread and opens the machine's audio
   line; it writes the list alone and prints each block that came late. Two things keep it unheard: the desk gets a master gain of zero, and the tool refuses to hand on a block that is not all zeros. Never weaken either. It ends with an error where the sound ends before the script, or where a sound cannot be loaded.
 - **To try a take in the game's mix**, lay it as `<sound>.1.wav` in a folder and name that folder with `-Djtd.sound.folder=`. It takes the place of all the game's takes of that sound.

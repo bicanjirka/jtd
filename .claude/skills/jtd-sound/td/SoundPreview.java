@@ -62,6 +62,9 @@ import java.util.concurrent.atomic.AtomicLong;
  * rest are made on the sound thread, so a real play's blocks have less time than the game's. Where the sound ends before the
  * script does or stands still, or a sound cannot be loaded, the program ends with an error and no list.
  * </ul>
+ * With {@code film} a render also writes {@code <name>.film.mp4}, the board as each scene's moment shows it, without sound: its
+ * first picture belongs to the first sample of the WAV. A script with no game behind it has none. Needs ffmpeg with libx264.
+ * <p>
  * What it prints of time and memory are figures and no gates.
  */
 public final class SoundPreview {
@@ -105,7 +108,7 @@ public final class SoundPreview {
         if (asked.contains("line")) {
             new SoundPreview().playToLine(script, name);
         } else {
-            new SoundPreview().render(script, name);
+            new SoundPreview().render(script, name, asked.contains("film"));
         }
         System.exit(0);
     }
@@ -130,7 +133,7 @@ public final class SoundPreview {
         return asked.stream().filter(arg -> arg.startsWith(key + "=")).map(arg -> arg.substring(key.length() + 1)).findFirst();
     }
 
-    private void render(SceneScripts.Script script, String name) throws IOException {
+    private void render(SceneScripts.Script script, String name, boolean filmed) throws IOException, InterruptedException {
         Files.createDirectories(FOLDER);
         SampleSource samples = script.samplesOf(new SampleLoader(SoundFiles.inGame(), Runnable::run));
         SoundLog log = new SoundLog();
@@ -139,14 +142,19 @@ public final class SoundPreview {
         WavOutput output = new WavOutput(FOLDER.resolve(name + ".wav"));
         byte[] block = new byte[SoundDesk.BLOCK_BYTES];
         Pulses pulses = new Pulses(script);
+        BoardFilm film = new BoardFilm(FOLDER.resolve(name + ".film.mp4"));
         long frame = 0;
         for (; !script.isOver(frame); frame += SoundDesk.BLOCK_FRAMES) {
             SoundScene scene = pulses.sceneAt(frame);
+            if (filmed) {
+                film.showUntil(frame, script.seen());
+            }
             script.requestsAt(frame).forEach(desk::take);
             this.time(desk, scene, block, log, frame);
             output.write(block);
         }
         output.close();
+        film.close();
         this.writeCues(FOLDER.resolve(name + ".cues.tsv"));
         this.report(name, frame, desk, samples);
     }

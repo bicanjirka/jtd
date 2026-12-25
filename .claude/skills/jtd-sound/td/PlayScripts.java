@@ -5,10 +5,12 @@ import td.level.LevelDefinition;
 import td.sound.mix.Sample;
 import td.sound.scene.SoundScene;
 import td.tower.upgrade.UpgradeTier;
+import td.ui.render.RenderFrame;
 import td.util.TickRate;
 import td.util.TickSpeed;
 import td.wave.WaveClock;
 
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
 
@@ -78,6 +80,11 @@ final class PlayScripts implements SceneScripts.Script {
             this.clearedAt = OptionalLong.of(frame);
         }
         return scene;
+    }
+
+    @Override
+    public Optional<RenderFrame> seen() {
+        return this.game.seen();
     }
 
     @Override

@@ -30,6 +30,8 @@ final class PulsedGame {
     private int at = -1;
     /** The ticks that are due and not run yet. */
     private double due;
+    /** The board at the pulse it is at. */
+    private Optional<RenderFrame> seen = Optional.empty();
 
     /**
      * @param engine     has its level loaded and has run no tick after {@link HarnessLoadout#LANDED_AT}: the ticks run
@@ -66,7 +68,9 @@ final class PulsedGame {
             this.runTicks();
         }
         this.standstill.advance(this.seconds());
-        return made(this.pulse.run(GAME, this.time, Math.min(this.due, 1), this.seconds(), this.speed.multiplier()).scene(), this.time);
+        RenderPulse.Described<RenderFrame> moment = this.pulse.run(GAME, this.time, Math.min(this.due, 1), this.seconds(), this.speed.multiplier());
+        this.seen = Optional.of(moment.frame());
+        return made(moment.scene(), this.time);
     }
 
     /** As the game loop: none falls due while a boss holds the game still. */
@@ -85,6 +89,11 @@ final class PulsedGame {
     /** Called while a tick runs: the next one falls due at once, with no pulse between the two. */
     void hurry() {
         this.due++;
+    }
+
+    /** The board as the last scene's moment shows it. */
+    Optional<RenderFrame> seen() {
+        return this.seen;
     }
 
     /** The last tick that ran, or runs. */

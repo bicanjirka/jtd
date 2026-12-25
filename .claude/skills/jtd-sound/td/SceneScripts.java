@@ -3,8 +3,10 @@ package td;
 import td.sound.mix.SampleSource;
 import td.sound.mix.SoundRequest;
 import td.sound.scene.SoundScene;
+import td.ui.render.RenderFrame;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Finds a script by its name: the class of that name in the package {@code td.scripts}, a file each in the folder
@@ -30,6 +32,11 @@ public final class SceneScripts {
          * same one given on and on is a game that has stopped.
          */
         SoundScene sceneAt(long frame);
+
+        /** The board as the last scene's moment shows it; empty for scenes that are built by hand, with no game behind them. */
+        default Optional<RenderFrame> seen() {
+            return Optional.empty();
+        }
 
         /** Whether the sound ends before {@code frame}. */
         boolean isOver(long frame);
