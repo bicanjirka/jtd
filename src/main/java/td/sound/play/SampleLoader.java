@@ -70,7 +70,7 @@ public final class SampleLoader implements SampleSource {
         this.bank = next;
         loaded.forEach((name, takes) -> {
             if (!takes.isEmpty()) {
-                LOG.info("Loaded {}: takes {}, {} MB; {} MB in all", name, takes.size(),
+                LOG.debug("Loaded {}: takes {}, {} MB; {} MB in all", name, takes.size(),
                         megabytes(takes.stream().mapToLong(Sample::bytes).sum()), megabytes(next.bytes()));
             }
         });

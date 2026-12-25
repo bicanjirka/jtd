@@ -93,7 +93,7 @@ public final class SoundPreview {
         // Before anything touches SLF4J, so that the log is none of the game's.
         System.setProperty("jtd.logTimestamp", "sound-preview");
         ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.WARN);
-        ((Logger) LoggerFactory.getLogger(SampleLoader.class)).setLevel(Level.INFO);
+        ((Logger) LoggerFactory.getLogger(SampleLoader.class)).setLevel(Level.DEBUG);
         List<String> asked = List.of(args);
         Optional<String> scene = word(asked, "scene");
         if (scene.isPresent() == asked.contains("play")) {

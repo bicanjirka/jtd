@@ -131,7 +131,9 @@ public class GameLoop implements Runnable {
      */
     public synchronized void stop() {
         Threads.assertNotEventDispatchThread("GameLoop.stop()");
-        LOG.info("GameLoop stopping");
+        if (this.running) {
+            LOG.info("GameLoop stopping");
+        }
         this.running = false;
         Thread loopThread = this.thread;
         if (loopThread == null || loopThread == Thread.currentThread()) {
