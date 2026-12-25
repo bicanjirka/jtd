@@ -174,25 +174,30 @@ final class BenchBuilds {
      */
     static Build named(TowerFactory.Type type, String words) {
         UpgradeTree tree = BenchLane.treeOf(type);
-        return of(type).stream().filter(build -> build.label().equals(words)).findFirst().orElseGet(() -> {
-            Set<String> named = new LinkedHashSet<>();
-            Set<String> needed = new LinkedHashSet<>();
-            int tier = 0;
-            for (String id : words.split("\\+")) {
-                UpgradeNode node = tree.node(id).orElseThrow(() -> new IllegalArgumentException(type + " has no build and no node '"
-                        + id + "'. Its whole builds: " + of(type).stream().filter(build -> Set.of(FULL, STRATEGY).contains(build.role()))
+        Set<String> ids = new LinkedHashSet<>(List.of(words.split("\\+")));
+        Optional<String> unknown = ids.stream().filter(id -> tree.node(id).isEmpty()).findFirst();
+        return unknown.map(id -> labelled(type, words, id)).orElseGet(() -> owning(type, tree, words, ids));
+    }
+
+    /** The build the bench measures under {@code label}; {@code unknown} is the part of it that is no node either. */
+    private static Build labelled(TowerFactory.Type type, String label, String unknown) {
+        List<Build> builds = of(type);
+        return builds.stream().filter(build -> build.label().equals(label)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(type + " has no build and no node '" + unknown
+                        + "'. Its whole builds: " + builds.stream().filter(build -> Set.of(FULL, STRATEGY).contains(build.role()))
                         .map(Build::label).collect(Collectors.joining(" "))));
-                named.add(id);
-                tree.pathTo(node).forEach(before -> needed.add(before.id()));
-                tier = Math.max(tier, node.tier());
-            }
-            Resolved asNamed = resolve(type, named);
-            Resolved bought = asNamed.owned().containsAll(named) ? asNamed : resolve(type, needed);
-            if (!bought.owned().containsAll(named)) {
-                throw new IllegalArgumentException("No " + type + " owns all of " + words + ": it would own " + bought.owned());
-            }
-            return Build.of(words, STRATEGY, bought).inTier(tree, tier);
-        });
+    }
+
+    private static Build owning(TowerFactory.Type type, UpgradeTree tree, String label, Set<String> named) {
+        List<UpgradeNode> nodes = named.stream().map(id -> tree.node(id).orElseThrow()).toList();
+        Resolved asNamed = resolve(type, named);
+        Resolved bought = asNamed.owned().containsAll(named) ? asNamed
+                : resolve(type, nodes.stream().flatMap(node -> tree.pathTo(node).stream()).map(UpgradeNode::id)
+                .collect(Collectors.toCollection(LinkedHashSet::new)));
+        if (!bought.owned().containsAll(named)) {
+            throw new IllegalArgumentException("No " + type + " owns all of " + label + ": it would own " + bought.owned());
+        }
+        return Build.of(label, STRATEGY, bought).inTier(tree, nodes.stream().mapToInt(UpgradeNode::tier).max().orElse(0));
     }
 
     /** {@code whole} once for each node it owns, without that node and the ones that need it, at the same XP. */

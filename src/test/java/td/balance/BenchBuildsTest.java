@@ -16,6 +16,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 /** Which builds the bench reads off a tower's tree. */
 class BenchBuildsTest {
@@ -180,11 +181,36 @@ class BenchBuildsTest {
     @Test
     void aBuildNamedByItsNodesOwnsThemAndNoOtherMemberOfTheirClusters() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            BenchBuilds.of(type).stream().filter(build -> build.role().equals(BenchBuilds.FULL) && !build.owned().isEmpty()).forEach(whole -> {
+            BUILDS.get(type).stream().filter(build -> build.role().equals(BenchBuilds.FULL) && !build.owned().isEmpty()).forEach(whole -> {
                 BenchBuilds.Build named = BenchBuilds.named(type, String.join("+", whole.owned()));
 
                 assertThat(named.owned()).as(whole.label()).containsExactlyInAnyOrderElementsOf(whole.owned());
             });
+        }
+    }
+
+    @Test
+    void aNodeNamedAloneIsOwnedWithWhatItNeedsAtTheXpOfItsTier() {
+        for (TowerFactory.Type type : TowerFactory.Type.values()) {
+            UpgradeTree tree = BenchLane.treeOf(type);
+
+            for (UpgradeNode node : tree.nodes()) {
+                BenchBuilds.Build named = BenchBuilds.named(type, node.id());
+
+                assertThat(named.owned()).as(node.id()).contains(node.id());
+                assertThat(named.xp()).as(node.id()).isEqualTo(tree.tiers().get(node.tier()).xp());
+            }
+        }
+    }
+
+    @Test
+    void aBuildNamingTwoMembersOfOneClusterIsRefused() {
+        for (TowerFactory.Type type : TowerFactory.Type.values()) {
+            for (UpgradeCluster cluster : BenchLane.treeOf(type).clusters()) {
+                String both = String.join("+", cluster.memberIds().subList(0, 2));
+
+                assertThatIllegalArgumentException().as(both).isThrownBy(() -> BenchBuilds.named(type, both));
+            }
         }
     }
 }
