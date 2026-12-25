@@ -435,7 +435,8 @@ muzzle on and never fades. What a round throws out of the body it strikes flies 
 Long Shot's wake says whom it strikes: a cone from its tip to its true width, which stands along the way, claps white on
 the tick it hurts everyone in it and thins without closing in; one that misses does not clap. An
 enemy in a Beacon's light stands in a pool of lamplight that leans toward that Beacon; a Spotlight's beam is a flat
-see-through cone shaped as its lamp, and the enemy it holds stands in a soft spot of the pick's colour.
+see-through cone shaped as its lamp, and the enemy it holds stands in a soft spot of its colour. Four corners in the lamp's warm light mark the
+enemy the player points out, wherever it walks.
 A Mortar's shell and an Aerie's missile trail one tail each, a `TrailShape` along the way they came that closes to a
 point. No tail and no smoke at a muzzle has a lump of the shot's own size, shape or tone, so one shot always reads as
 one. A missile's tail is see-through and its stone solid, so a volley reads as stones, not as a chain. A shell foreshortens as it turns over the top of its arc, down to a disc where it flies

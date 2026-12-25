@@ -218,9 +218,6 @@ public enum EffectLook implements ColorRole {
     MISS_EDGE,
     /** The coin on a tower or a node that still sells back in full. */
     REFUND_COIN,
-    /** The beam of a Spotlight that holds the one about to leak, and of one that holds the leader. */
-    SPOTLIGHT_EMBER,
-    SPOTLIGHT_GOLD,
     /** The bolt a caster's strike at the towers sends to each tower it blinds. */
     HEX_BOLT,
     /** The dull red a Nuke's crown cools to. */

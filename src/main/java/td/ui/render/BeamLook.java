@@ -4,10 +4,8 @@ package td.ui.render;
 public enum BeamLook {
     /** A hairline to an enemy the light reveals. */
     REVEAL_RAY(EffectLook.REVEAL_RAY),
-    /** A Spotlight's beam on the enemy it holds, one a pick. */
-    SEARCHLIGHT(EffectLook.SPOTLIGHT),
-    LAST_LIGHT(EffectLook.SPOTLIGHT_EMBER),
-    RINGLEADER(EffectLook.SPOTLIGHT_GOLD),
+    /** A Spotlight's beam on the enemy it holds. */
+    SPOTLIGHT(EffectLook.SPOTLIGHT),
     /** The Watchman's beam on the tower it watches over. */
     WATCH(EffectLook.WATCH_BEAM);
 

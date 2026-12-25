@@ -575,7 +575,7 @@ class DevControlsTest {
     private void selectFirstEnemy() {
         EnemyMob first = this.world.enemies().getEnemies()[0];
         this.world.enemySelection().requestAt((int) first.getX(), (int) first.getY());
-        this.engine.inspectSelectedEnemy();
+        this.world.enemySelection().applyRequest(this.world.enemies());
         this.dev.runPending();
     }
 

@@ -261,9 +261,9 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         return this.light.spec().edge() == LightSpec.Edge.GLARE;
     }
 
-    /** Which Spotlight pick it owns, or none. */
-    public SpotlightPick spotlightPick() {
-        return this.light.spec().spotlight().pick();
+    /** Whether its beam holds the enemy the player points out: Spotlight. */
+    public boolean hasSpotlight() {
+        return this.light.spec().spotlight();
     }
 
     /** The ticks since its light last taught the towers it lights, while within {@code window}. */
@@ -364,7 +364,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.fight.lastInside = nowInside;
         this.fight.inLight = this.touchesEnemies(spec) ? List.copyOf(shone) : List.of();
         this.fight.reveals = List.copyOf(revealed);
-        this.fight.held = this.spotlight.hold(spec.spotlight(), this.fight.held, inside);
+        this.fight.held = spec.spotlight() ? this.spotlight.hold(shone) : Optional.empty();
         this.watch(spec, lit, revealTicks);
         boolean taught = spec.lesson() == LightSpec.Lesson.BREAKTHROUGH
                 && BeaconLessons.teachBreakthroughs(gameTime, lit, spec.xpFloor());
@@ -406,7 +406,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
 
     /** Whether the light does anything to an enemy in it, which is what shows it lit. */
     private boolean touchesEnemies(LightSpec spec) {
-        return spec.reveals() || spec.edge() != LightSpec.Edge.NONE || spec.prism() || spec.spotlight().isActive();
+        return spec.reveals() || spec.edge() != LightSpec.Edge.NONE || spec.prism() || spec.spotlight();
     }
 
     /** Its light is out, so it holds nothing that stood in it; a light it threw stands on to its time. */

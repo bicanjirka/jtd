@@ -22,9 +22,7 @@ public final class BeaconUpgrades {
     private static final UpgradeNode AFTERGLOW = UpgradeNode.of("beacon.afterglow", "Afterglow", 5)
             .withModifiers(TowerModifiers.revealTime(AFTERGLOW_TICKS));
 
-    private static final UpgradeNode SEARCHLIGHT = UpgradeNode.of("beacon.searchlight", "Searchlight", 5).inTier(1);
-    private static final UpgradeNode LAST_LIGHT = UpgradeNode.of("beacon.last_light", "Last Light", 5).inTier(1);
-    private static final UpgradeNode RINGLEADER = UpgradeNode.of("beacon.ringleader", "Ringleader", 5).inTier(1);
+    private static final UpgradeNode SPOTLIGHT = UpgradeNode.of("beacon.spotlight", "Spotlight", 5).inTier(1);
     private static final UpgradeNode MENTOR = UpgradeNode.of("beacon.mentor", "Mentor", 5).inTier(1);
     private static final UpgradeNode BREAKTHROUGH = UpgradeNode.of("beacon.breakthrough", "Breakthrough", 5).inTier(1);
 
@@ -48,12 +46,11 @@ public final class BeaconUpgrades {
                     UpgradeTier.gated(UpgradeTier.TIER_FOUR_XP)
                             .withBonus(TowerModifiers.revealTime(LONGER_AFTERGLOW_TICKS))),
             List.of(AFTERGLOW,
-                    SEARCHLIGHT, LAST_LIGHT, RINGLEADER, MENTOR, BREAKTHROUGH,
+                    SPOTLIGHT, MENTOR, BREAKTHROUGH,
                     DAYLIGHT, GLARE,
                     SANCTUARY,
                     PRISM, WATCHMAN, LIGHTFALL),
-            List.of(UpgradeCluster.of("Spotlight", SEARCHLIGHT, LAST_LIGHT, RINGLEADER),
-                    UpgradeCluster.of("Lessons", MENTOR, BREAKTHROUGH),
+            List.of(UpgradeCluster.of("Lessons", MENTOR, BREAKTHROUGH),
                     UpgradeCluster.of("Edge of light", DAYLIGHT, GLARE)));
 
     public static final MechanicCatalogue<BeaconMechanic> MECHANICS = MechanicCatalogue.of(
@@ -61,9 +58,7 @@ public final class BeaconUpgrades {
             entry(UpgradeTree.tierNodeId(1), KinshipMechanic::new),
             entry(UpgradeTree.tierNodeId(2), SteadyLightMechanic::new),
             entry(UpgradeTree.tierNodeId(3), HeadStartMechanic::new),
-            entry(SEARCHLIGHT.id(), SearchlightMechanic::new),
-            entry(LAST_LIGHT.id(), LastLightMechanic::new),
-            entry(RINGLEADER.id(), RingleaderMechanic::new),
+            entry(SPOTLIGHT.id(), SpotlightMechanic::new),
             entry(MENTOR.id(), MentorMechanic::new),
             entry(BREAKTHROUGH.id(), BreakthroughMechanic::new),
             entry(DAYLIGHT.id(), DaylightMechanic::new),

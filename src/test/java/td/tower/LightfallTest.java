@@ -2,9 +2,11 @@ package td.tower;
 
 import org.junit.jupiter.api.Test;
 import td.effect.EffectKind;
+import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
 import td.fixtures.CooldownFixtures;
+import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
@@ -17,6 +19,7 @@ import td.tower.beacon.BeaconMechanic;
 import td.tower.beacon.BeaconTower;
 import td.tower.beacon.LanternMechanic;
 import td.tower.beacon.LightfallMechanic;
+import td.tower.beacon.SpotlightMechanic;
 import td.tower.sniper.SniperTower;
 import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
@@ -26,6 +29,8 @@ import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneOwner;
+
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static td.tower.upgrade.MechanicCatalogue.entry;
@@ -38,7 +43,9 @@ class LightfallTest {
     private static final UpgradeNode LIGHTFALL = UpgradeNode.of("test.lightfall", "Lightfall", 1);
     private static final MechanicCatalogue<BeaconMechanic> MECHANICS = MechanicCatalogue.of(
             entry(LANTERN.id(), LanternMechanic::new),
-            entry(LIGHTFALL.id(), LightfallMechanic::new));
+            entry(LIGHTFALL.id(), LightfallMechanic::new),
+            entry("test.spotlight", SpotlightMechanic::new));
+    private static final UpgradeNode SPOTLIGHT = UpgradeNode.of("test.spotlight", "Spotlight", 1);
     /** A cell well past the Beacon's own light. */
     private static final int FAR = 12;
 
@@ -82,6 +89,30 @@ class LightfallTest {
         AbilityState.Cooling cooling = CooldownFixtures.of(this.beacon);
         assertThat(cooling.cooldown().ticks() - cooling.totalTicks())
                 .isEqualTo(Cooldown.ticksOf(2 * LightfallMechanic.LIT_SECONDS_OFF));
+    }
+
+    @Test
+    void theSpotlightHoldsTheClickedEnemyInTheThrownLightToo() {
+        GameWorld lane = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob clicked = EnemyFixtures.plainMob(lane, 1_000_000, 0);
+        EnemyFixtures.tickEnemies(lane, 1, 2);
+        Vec2 at = new Vec2(clicked.getX(), clicked.getY());
+        ComposedTower<BeaconTower> away = TowerFixtures.beaconOwning(lane, FAR, 0,
+                UpgradeTree.of(LANTERN, LIGHTFALL, SPOTLIGHT), MECHANICS);
+        lane.towers().add(away);
+        lane.enemySelection().requestAt((int) at.x(), (int) at.y());
+        lane.enemySelection().applyRequest(lane.enemies());
+        away.beginTick(2);
+        away.doTick(2);
+        Optional<EnemyMob> heldBefore = away.kind().heldEnemy();
+
+        away.readyAbilities();
+        away.beginTick(3);
+        away.spellCaster().orElseThrow().cast(SpellAim.at(at));
+        away.doTick(3);
+
+        assertThat(heldBefore).isEmpty();
+        assertThat(away.kind().heldEnemy()).containsSame(clicked);
     }
 
     @Test

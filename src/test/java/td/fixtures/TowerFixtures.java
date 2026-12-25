@@ -112,7 +112,7 @@ public final class TowerFixtures {
                                                             Supplier<? extends BeaconMechanic> mechanic) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BEACON, ONE_NODE_TREE, BeaconTower.BASE,
                 parts -> BeaconFactory.of(parts, oneNode(mechanic), world.towers(), world.daylight(), world.enemies(),
-                        world.zones())));
+                        world.enemySelection(), world.zones())));
     }
 
     /**
@@ -123,7 +123,7 @@ public final class TowerFixtures {
                                                           MechanicCatalogue<BeaconMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BEACON, tree,
                 BeaconTower.BASE, parts -> BeaconFactory.of(parts, new OwnedMechanics<>(mechanics), world.towers(),
-                world.daylight(), world.enemies(), world.zones())));
+                world.daylight(), world.enemies(), world.enemySelection(), world.zones())));
     }
 
     /**

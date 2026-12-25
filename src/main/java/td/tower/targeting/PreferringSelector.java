@@ -33,11 +33,6 @@ public final class PreferringSelector implements TargetSelector {
                         new PreferringSelector(EnemyMob::taunts, inner)));
     }
 
-    /** Picks among the enemies that give their allies an aura first. */
-    public static PreferringSelector leadersFirst(TargetSelector inner) {
-        return new PreferringSelector(EnemyMob::leadsAllies, inner);
-    }
-
     @Override
     public Optional<EnemyMob> selectFrom(List<EnemyMob> candidates) {
         List<EnemyMob> favoured = candidates.stream().filter(this.preferred).toList();

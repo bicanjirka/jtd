@@ -105,8 +105,6 @@ public final class EffectLooks {
         colors.put(EffectLook.REVEAL_RAY, new Color(255, 250, 225, 200));
         colors.put(EffectLook.SPOTLIGHT, new Color(0xe8f0ff));
         colors.put(EffectLook.WATCH_BEAM, new Color(0xffe6a0));
-        colors.put(EffectLook.SPOTLIGHT_EMBER, new Color(0xff8a5a));
-        colors.put(EffectLook.SPOTLIGHT_GOLD, new Color(0xffd040));
         colors.put(EffectLook.BLAST_FIRE_DEEP, new Color(0xc8401c));
         colors.put(EffectLook.BLAST_FIRE, new Color(0xf07a2a));
         colors.put(EffectLook.BLAST_FIRE_HOT, new Color(0xffb84a));

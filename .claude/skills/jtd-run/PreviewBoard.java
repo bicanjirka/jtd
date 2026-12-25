@@ -112,6 +112,7 @@ public class PreviewBoard {
             case "stage" -> stage(rest.trim());
             case "put" -> put(rest.trim());
             case "follow" -> follow(rest.trim());
+            case "click" -> clickEnemy(rest.trim());
             case "enemies" -> enemies();
             case "level" -> loadLevel(rest.trim());
             case "credits" -> setCredits(rest.trim());
@@ -324,6 +325,21 @@ public class PreviewBoard {
         followed = alive.get(index);
         followSize = new int[] {(int) Math.round(w * scale), (int) Math.round(h * scale)};
         System.out.println("OK follow " + index + " (" + followSize[0] + "x" + followSize[1] + " board pixels)");
+    }
+
+    /** {@code click <i>}: alive enemy {@code i} clicked, as the player points it out to a Beacon's Spotlight. */
+    private static void clickEnemy(String args) {
+        int index = Integer.parseInt(args);
+        List<EnemyMob> alive = java.util.Arrays.stream(engine.getGameWorld().enemies().getEnemies())
+                .filter(mob -> !mob.isDead()).toList();
+        if (index >= alive.size()) {
+            System.out.println("ERROR click " + index + ": " + alive.size() + " enemies are alive");
+            return;
+        }
+        EnemyMob enemy = alive.get(index);
+        engine.requestEnemySelectionAt(Math.round((float) enemy.getX()), Math.round((float) enemy.getY()));
+        engine.getGameWorld().enemySelection().applyRequest(engine.getGameWorld().enemies());
+        System.out.println("OK click " + index);
     }
 
     /** {@code enemies}: a line per enemy, as the Driver's: alive index, id, rank, health, board pixel, effects, fate. */

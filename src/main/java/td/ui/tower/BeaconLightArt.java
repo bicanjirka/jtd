@@ -4,11 +4,11 @@ import td.ui.paint.EffectLooks;
 import td.ui.paint.Hud;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.Stamps;
-import td.ui.render.BeamLook;
 import td.ui.render.EffectLook;
 import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
+import td.ui.render.PointedOutDraw;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -22,7 +22,6 @@ import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Point2D;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * The Beacon's light in board pixels: its edge as it stirs, and an enemy standing in it, lit from the Beacon. What each
@@ -63,10 +62,15 @@ final class BeaconLightArt {
     private static final float POOL_WARMTH = 0.3f;
     /** Body radii a kept pool is drawn at are this many board pixels apart. */
     private static final float RADIUS_STEP = 0.5f;
-    /** A held enemy's spot, broad or tight, in its body's radius, and its strength. */
-    private static final float SPOT_BROAD = 1.5f;
-    private static final float SPOT_TIGHT = 1.1f;
+    /** A held enemy's spot, in its body's radius, and its strength. */
+    private static final float SPOT_RADIUS = 1.5f;
     private static final float SPOT_ALPHA = 0.5f;
+    /** The four corners round a pointed-out enemy: how far out they lie, in its body's radius, and how long, in degrees. */
+    private static final float CORNER_OUT = 1.9f;
+    private static final float CORNER_LENGTH = 40f;
+    private static final Stroke CORNER_EDGE = new BasicStroke(3.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+    private static final Stroke CORNER_LINE = new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+    private static final Color CORNER_DARK = new Color(0, 0, 0, 130);
     /** A lit enemy's picture is kept for this many directions to the Beacon. */
     private static final int POOL_DIRECTIONS = 96;
 
@@ -81,7 +85,7 @@ final class BeaconLightArt {
      * A kept lit enemy's picture: its body's radius in steps, its direction step toward the Beacon and the look of the
      * Spotlight that holds it.
      */
-    private record LitLook(int size, int step, Optional<BeamLook> held) {
+    private record LitLook(int size, int step, boolean held) {
     }
 
     private BeaconLightArt() {
@@ -198,12 +202,14 @@ final class BeaconLightArt {
         double toward = 2 * Math.PI * step / POOL_DIRECTIONS;
         Composite composite = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, k));
-        float reach = Math.max(POOL_RADIUS + POOL_LEAN, SPOT_BROAD) * radius + 1f;
-        Optional<BeamLook> held = lit.held();
+        float reach = Math.max(POOL_RADIUS + POOL_LEAN, SPOT_RADIUS) * radius + 1f;
+        boolean held = lit.held();
         Stamps.paint(g2, new LitLook(size, step, held), lit.x(), lit.y(), -reach, FEET * radius - reach * POOL_TILT, reach,
                 FEET * radius + reach * POOL_TILT, g -> {
                     litPicture(g, radius, toward);
-                    held.ifPresent(look -> spot(g, radius, look));
+                    if (held) {
+                        spot(g, radius);
+                    }
                 });
         g2.setComposite(composite);
     }
@@ -226,12 +232,11 @@ final class BeaconLightArt {
     }
 
     /**
-     * The spot of light a Spotlight holds its enemy in, round its feet in the pick's colour: the Searchlight's broad,
-     * the others' tight, as their beams are.
+     * The spot of light a Spotlight holds its enemy in, round its feet.
      */
-    private static void spot(Graphics2D g2, float radius, BeamLook look) {
-        Color colour = EffectLooks.color(look.role());
-        float size = look == BeamLook.SEARCHLIGHT ? SPOT_BROAD : SPOT_TIGHT;
+    private static void spot(Graphics2D g2, float radius) {
+        Color colour = EffectLooks.color(EffectLook.SPOTLIGHT);
+        float size = SPOT_RADIUS;
         AffineTransform board = g2.getTransform();
         g2.translate(0, FEET * radius);
         g2.scale(radius, radius * POOL_TILT);
@@ -239,6 +244,23 @@ final class BeaconLightArt {
                 new Color[]{alpha(colour, SPOT_ALPHA), alpha(colour, SPOT_ALPHA * 0.7f), alpha(colour, 0f)}));
         g2.fill(new Ellipse2D.Float(-size, -size, 2 * size, 2 * size));
         g2.setTransform(board);
+    }
+
+    /** Four corners round the enemy the player points out, in the lamp's warm light over a dark edge. */
+    static void pointedOut(Graphics2D g2, PointedOutDraw mark) {
+        float r = mark.radius() * CORNER_OUT;
+        Stroke before = g2.getStroke();
+        for (int corner = 0; corner < 4; corner++) {
+            Arc2D.Float arc = new Arc2D.Float(mark.x() - r, mark.y() - r, 2 * r, 2 * r,
+                    45f + 90f * corner - CORNER_LENGTH / 2, CORNER_LENGTH, Arc2D.OPEN);
+            g2.setStroke(CORNER_EDGE);
+            g2.setColor(CORNER_DARK);
+            g2.draw(arc);
+            g2.setStroke(CORNER_LINE);
+            g2.setColor(EffectLooks.color(EffectLook.LIGHT_HIGH));
+            g2.draw(arc);
+        }
+        g2.setStroke(before);
     }
 
     private static float easeOut(float x) {

@@ -72,7 +72,7 @@ which is seeds 1-5 only. Every refused value is (1).
 | Burst and Aerie, free damage at Tier IV | 0 | +8 each | the team 2,570 to 2,860, lone Burst 34-46 to 48-63, Aerie 45-52 to 57-63, and no rule node carries a second stat | +8 on Charged Stones, Moonstone and Bloodstone instead: the same strength, two effects on a node |
 | Cryo's and Tar's ground, a pulse | 6, 22 | 4.5, 18 | Flare teams 3,560 to 3,380-3,520; a Mortar of nothing but payloads 108-125 alone to 100-108; Payload T1 90/98, T2 93/93 | Carpet Bombing at x2 for the same end: only Carpet falls (Loading T3 79%) |
 
-**Clusters under 85% that no number mends.** The owner accepted them on 2026-12-24, but for the Spotlight, which is a fault to find.
+**Clusters under 85% that no number mends.** The owner accepted them on 2026-12-24.
 
 | Cluster | Reads | Why |
 | --- | --- | --- |
@@ -85,7 +85,6 @@ which is seeds 1-5 only. Every refused value is (1).
 | Heavy or Normal | T2 80/95, T4 73/94 | measured in Heavy Rack's home build; in Aftershock's, the Normals, it is level or ahead |
 | Ricochet, Shell charge | T0 82/99, 84/97 | about one Walker apart |
 | Hex's Grip | no reading in the usual fights | fought for alone (1): Choking Hexes +218 for the team against shields, Backlash +132 against healers and +781 against regeneration |
-| Beacon's Spotlight | T4: every pick -263 to -305 for the team (1) | the Aerie aims at the marked enemy even while it is frozen, so its ice stays on one. Aerie ignoring marks: +87 to +129; leaving a mark that is frozen: -26 to -102. The owner's rule to choose. A leak before the mark, or the Burst ignoring it: no change |
 
 **Whole builds** (both seed sets): Sniper 66 to 84 alone and 2,647 to 3,140 in the team, Burst 48 to 63 and 2,647 to 3,021, Aerie 57 to 63 and 2,400 to 2,921, Obelisk 68 to 96
 and 2,446 to 2,925, Scorcher 64 to 82 and 2,576 to 2,960, Mortar 48 to 108 and 2,710 to 3,520. Under 2,550: Aerie's Shatter with Sharp Sting II, Obelisk's Shadow with
@@ -111,7 +110,7 @@ beside a Tier IV team.
 | Air Strike | 25 s | 23 s | a Normal shell landed 0.4 s, a Flare too, whoever sent it; Normals alone is the owner's rule |
 | Eagles | 60 s | 52 s | a freeze 0.1 s |
 | Ice Shockwave | 35 s | 31 s | the same |
-| Lightfall | 35 s, a guess | | a lit tower 1 s, once; it waits for the Beacon's rework |
+| Lightfall | 35 s, a guess | | a lit tower 1 s, once; the owner keeps it, from play |
 | Menhir | 60 s | 52 s | a day with an enemy in the field 1 s |
 
 **A round starts half way through every tower spell's cooldown** (the owner's choice, 2026-12-25; it was the whole). Of 67 rounds of five levels'
@@ -149,7 +148,7 @@ enough stand together. A hand that casts at once at the tower's own aim reads 1 
 
 The rule is the one of every node (`docs/BALANCE.md`, "Node prices"), read on real rounds since the bench has no crowds: each node taken from the whole tower in the team, a node's worth
 its share of its tier and of its tree, 12% of it from boss rounds as the mix has it, and 3.6 credits a percent, what the other nodes cost. Error about 5 credits. A cooldown already pays for a
-spell's strength, so it moves no price. Lightfall waits for the Beacon's rework. The owner keeps the spells' strengths but the Ice Shockwave's.
+spell's strength, so it moves no price. Lightfall's is the owner's, from play. The owner keeps the spells' strengths but the Ice Shockwave's.
 
 **The Ice Shockwave deals 3 of the tower's Ruby missiles** (2026-12-25; it was a fixed 50 damage). Ten crowd rounds, 12 seeds, error about 1 point:
 
@@ -195,4 +194,8 @@ only between rounds.
   Headhunter adds 171 to the team and Executioner nothing, against Elites 145 and 186 (seeds 1-5).
 - **The Yeti and the Aerie do one job.** The Yeti is level with the Dragon only in a team with no Aerie (1,260 and 1,280).
 - **Ruby and Shade read alike** because they are: the same damage, apart from shields, regeneration and enemies immune to freezing.
-- **The Beacon's Spotlight lowers the team** by way of the Aerie (above), so no Beacon number is set from these fights yet.
+- **A Spotlight that picks its own enemy lowers the team**, so the player points it out (the owner's choice, 2026-12-25). On nine late rounds
+  (`RoundBench`, the Tier IV team, error about 1 point) a Beacon with Glare, Sanctuary, Afterglow, Prism and the Watchman adds 21%; with the beam on
+  the strongest enemy it took 9% away, on the one nearest its exit 0%, on the one that leads 4%: the Aerie aims at the marked enemy even while it is
+  frozen, so its ice stays on one. No tool clicks an enemy, so none of them sees the Spotlight. Alone, Prism adds 19%, Glare 10%, the Watchman 6%
+  and a bare Beacon 9%.

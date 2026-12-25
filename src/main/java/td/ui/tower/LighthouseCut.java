@@ -132,9 +132,9 @@ record LighthouseCut(int tier, double z, double k, double gallery, double room, 
         WorkCut.post(b, 0, 0, this.roofTop + 0.02, 0.026 * k, this.roofTop + 0.05, 0.022 * k, SIDES, IRON);
     }
 
-    /** Whether a Spotlight pick holds the lantern's light to one side, which leaves the rest of its glass dim. */
+    /** Whether a Spotlight holds the lantern's light to one side, which leaves the rest of its glass dim. */
     static boolean spotlit(WorkPose pose) {
-        return pose.has(TowerCue.SEARCHLIGHT) || pose.has(TowerCue.LAST_LIGHT) || pose.has(TowerCue.RINGLEADER);
+        return pose.has(TowerCue.SPOTLIGHT);
     }
 
     /** Where it calls for a tier that waits: low on the stone, on the side toward the viewer. */

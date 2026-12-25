@@ -251,12 +251,8 @@ final class PerkPictograms {
             Map.entry("obelisk.deep_toll", "F M12 1.5C9.4 1.5 7.9 3.7 7.9 6.1V9.3L6.3 11.3V11.9H17.8V11.3L16.2 9.3V6.1C16.2 3.7 14.6 1.5 12 1.5Z ; F O12 13.3 1.6 ; F M5 17.4H19V19H5Z M3 20.4H21V22H3Z"),
             // Afterglow
             Map.entry("beacon.afterglow", "=tower.afterglow"),
-            // Searchlight
-            Map.entry("beacon.searchlight", "=effect.priority"),
-            // Last Light
-            Map.entry("beacon.last_light", "S M3.2 8.4C4.8 15.2 10 19.6 17.2 20.4 ; S M3.2 8.4L17.2 20.4 ; T M10.2 14.4L16.6 8 ; F O17.4 7.2 2 ; F M9 20.6H14V22.4H9Z"),
-            // Ringleader
-            Map.entry("beacon.ringleader", "F O16.4 8.2 3.4 ; S O16.4 8.2 6.2 ; F O9.4 13 2.4 ; F O5.4 16.6 1.8 ; F O2.6 19.8 1.2"),
+            // Spotlight
+            Map.entry("beacon.spotlight", "=effect.priority"),
             // Mentor
             Map.entry("beacon.mentor", "=tower.mentor"),
             // Breakthrough

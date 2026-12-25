@@ -493,6 +493,7 @@ class GameEngineTest {
 
     private static Optional<EnemyInspection> clickAndInspect(GameEngine engine, double x, double y) {
         engine.requestEnemySelectionAt((int) Math.round(x), (int) Math.round(y));
+        engine.applyRequests();
         return engine.inspectSelectedEnemy();
     }
 

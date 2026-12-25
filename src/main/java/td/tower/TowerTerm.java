@@ -81,7 +81,7 @@ public enum TowerTerm implements Term {
     LIT("Lit", Side.BUFF, "in a Beacon's {}: it takes less of the jam and the blinding enemies put on it", LIGHT),
     AFTERGLOW("Afterglow", Side.BUFF, "an enemy that leaves the {} keeps its {} longer", LIGHT, EffectKind.REVEALED),
     SANCTUARY("Sanctuary", Side.BUFF, "no {} tower takes any of the jam or the blinding enemies put on it", LIT),
-    SPOTLIGHT("Spotlight", Side.BUFF, "the lantern's beam holds one enemy in the light until it dies or leaves, and gives it {}", EffectKind.PRIORITY),
+    SPOTLIGHT("Spotlight", Side.BUFF, "the lantern's beam holds the enemy you click while it is in the light, until you click another or the ground, and gives it {}", EffectKind.PRIORITY),
     JAMMED("Jammed", Side.DEBUFF, "an enemy nearby slows its attacks and shortens its range, or its blast makes the tower miss"),
     FLAME("Flame", Side.BUFF, "fuel a second the stream pours into the {} of each enemy in the cone", EffectKind.BURN),
     OIL("Oil", Side.BUFF, "the fuel every Scorcher starts on; it lights on a full tank, streams until the tank is empty or "
@@ -129,8 +129,8 @@ public enum TowerTerm implements Term {
             + "that tower's debuff, which fades by its own rule once it leaves"),
     WATCHMAN("Watchman", Side.BUFF, "the light also rests on one {} tower that aims single shots, the one that reaches furthest of "
             + "those with an enemy that hides in range, and gives every enemy in that range {}", LIT, EffectKind.REVEALED),
-    LIGHTFALL("Lightfall", Side.BUFF, "a Beacon's spell: its {} thrown anywhere for a few seconds, without its {}, its {} and its "
-            + "lessons; as it lands, it cuts the jamming and blinding fields over the towers it lights for good", LIGHT, SPOTLIGHT, WATCHMAN),
+    LIGHTFALL("Lightfall", Side.BUFF, "a Beacon's spell: its {} thrown anywhere for a few seconds, without its {} and its "
+            + "lessons; as it lands, it cuts the jamming and blinding fields over the towers it lights for good", LIGHT, WATCHMAN),
     SHATTER("Shatter", Side.BUFF, "as a {} the tower landed ends, the ice bursts on the enemies around it",
             EffectKind.FREEZE),
     ARC("Arc", Side.BUFF, "lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic"),

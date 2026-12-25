@@ -208,10 +208,11 @@ class BoardRendererTest {
             mob.applyEffect(Effect.exposed(1_000, DamageSink.none()), AttackOrigin.fresh());
         }
         world.enemySelection().requestAt((int) inspected.getX(), (int) inspected.getY());
+        world.enemySelection().applyRequest(world.enemies());
         BoardRenderer renderer = rendererFor(world, CellHighlight.select(5, 5));
         renderer.setReadouts(readouts);
 
-        RenderFrame frame = renderer.buildFrame(60, 0.0, 0.0, world.enemySelection().resolve(world.enemies()));
+        RenderFrame frame = renderer.buildFrame(60, 0.0, 0.0, world.enemySelection().inspect(world.enemies()));
 
         List<Object> shown = new ArrayList<>();
         frame.scene().stream().filter(TowerGaugeDraw.class::isInstance).map(TowerGaugeDraw.class::cast)

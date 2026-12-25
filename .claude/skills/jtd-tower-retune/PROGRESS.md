@@ -34,7 +34,7 @@ Raw results: `target/balance-run/night-2026-12-24/`.
 - [x] 4 Each node's worth against its price (2026-12-24)
 - [x] 5 Numbers and prices into the game, then teams and `WavePowerReport --full` (2026-12-24)
   - [ ] `PlayCheck --replay`: no play is stored to replay, so it waits for the level plays
-- [ ] The Beacon's Spotlight lowers the team through the Aerie's aim: the owner picks the rule (`docs/TUNING.md`)
+- [x] The Beacon's Spotlight lowered the team through the Aerie's aim: the player points out its enemy (`docs/TUNING.md`)
 - [ ] Player spells
   - [x] each weighed in the anchor team: Menhir and Effigy stand out (2026-12-24, `docs/TUNING.md`)
   - [ ] the owner says how much a spell should add

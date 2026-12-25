@@ -73,10 +73,8 @@ final class TowerStrokePainter {
                 Glows.paint(g2, beam.toX(), beam.toY(), width * RAY_POOL, EffectLooks.color(EffectLook.LIGHT_HIGH),
                         RAY_POOL_ALPHA * alpha);
             }
-            case SEARCHLIGHT -> BeaconBeamArt.paint(g2, beam, BeaconBeamArt.Shape.BROAD, color);
-            case LAST_LIGHT -> BeaconBeamArt.paint(g2, beam, BeaconBeamArt.Shape.NARROW, color);
-            case RINGLEADER -> BeaconBeamArt.paint(g2, beam, BeaconBeamArt.Shape.FAN, color);
-            case WATCH -> BeaconBeamArt.paint(g2, beam, BeaconBeamArt.Shape.WATCH, color);
+            case SPOTLIGHT -> BeaconBeamArt.paintSpotlight(g2, beam, color);
+            case WATCH -> BeaconBeamArt.paintWatch(g2, beam, color);
         }
         g2.setStroke(defaultStroke);
     }

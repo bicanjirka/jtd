@@ -385,6 +385,7 @@ public class GameEngine {
         for (Runnable request = this.requests.poll(); request != null; request = this.requests.poll()) {
             request.run();
         }
+        this.gameWorld.enemySelection().applyRequest(this.gameWorld.enemies());
         this.round = this.round.joinedBy(this.gameWorld.enemies().aliveCount());
     }
 
@@ -422,22 +423,21 @@ public class GameEngine {
         return this.placement.highlight();
     }
 
-    /** Any thread: selects the enemy nearest this board pixel on the next frame build. */
+    /** Any thread: selects the enemy nearest this board pixel once the requests are applied. */
     public void requestEnemySelectionAt(int boardX, int boardY) {
         this.gameWorld.enemySelection().requestAt(boardX, boardY);
     }
 
-    /** Any thread: drops the enemy selection on the next frame build. */
+    /** Any thread: drops the enemy selection once the requests are applied. */
     public void clearEnemySelection() {
         this.gameWorld.enemySelection().requestClear();
     }
 
     /**
-     * Game-loop thread, once per frame build: applies pending selection requests and snapshots the
-     * selected enemy.
+     * Game-loop thread, once per frame build: snapshots the selected enemy.
      */
     public Optional<EnemyInspection> inspectSelectedEnemy() {
-        return this.gameWorld.enemySelection().resolve(this.gameWorld.enemies());
+        return this.gameWorld.enemySelection().inspect(this.gameWorld.enemies());
     }
 
     /**

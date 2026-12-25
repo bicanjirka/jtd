@@ -62,7 +62,7 @@ public class TowerFactory {
     public static ComposedTower<BeaconTower> beacon(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.BEACON, BeaconUpgrades.TREE, BeaconTower.BASE,
                 parts -> BeaconFactory.of(parts, new OwnedMechanics<>(BeaconUpgrades.MECHANICS),
-                        c.towers(), c.daylight(), c.enemies(), c.zones())), c, x, y, paid);
+                        c.towers(), c.daylight(), c.enemies(), c.enemySelection(), c.zones())), c, x, y, paid);
     }
 
     public static ComposedTower<MortarTower> mortar(GameWorld c, int x, int y, int paid) {

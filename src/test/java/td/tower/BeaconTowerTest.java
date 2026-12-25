@@ -6,7 +6,6 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
-import td.enemy.Rank;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeEnemyMob;
@@ -23,13 +22,10 @@ import td.tower.beacon.GlareMechanic;
 import td.tower.beacon.HeadStartMechanic;
 import td.tower.beacon.KinshipMechanic;
 import td.tower.beacon.LanternMechanic;
-import td.tower.beacon.LastLightMechanic;
 import td.tower.beacon.MentorMechanic;
 import td.tower.beacon.PrismMechanic;
 import td.tower.beacon.RevealedEnemy;
-import td.tower.beacon.RingleaderMechanic;
-import td.tower.beacon.SearchlightMechanic;
-import td.tower.beacon.SpotlightPick;
+import td.tower.beacon.SpotlightMechanic;
 import td.tower.beacon.WatchmanMechanic;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.MechanicCatalogue;
@@ -53,9 +49,7 @@ class BeaconTowerTest {
     private final GameWorld context = WorldFixtures.newWorld();
 
     private static final UpgradeNode LANTERN = UpgradeNode.of("test.lantern", "Lantern", 1);
-    private static final UpgradeNode SEARCHLIGHT = UpgradeNode.of("test.searchlight", "Searchlight", 1);
-    private static final UpgradeNode LAST_LIGHT = UpgradeNode.of("test.last_light", "Last Light", 1);
-    private static final UpgradeNode RINGLEADER = UpgradeNode.of("test.ringleader", "Ringleader", 1);
+    private static final UpgradeNode SPOTLIGHT = UpgradeNode.of("test.spotlight", "Spotlight", 1);
     private static final UpgradeNode BREAKTHROUGH = UpgradeNode.of("test.breakthrough", "Breakthrough", 1);
     private static final UpgradeNode DAYLIGHT = UpgradeNode.of("test.daylight", "Daylight", 1);
     private static final UpgradeNode GLARE = UpgradeNode.of("test.glare", "Glare", 1);
@@ -72,9 +66,7 @@ class BeaconTowerTest {
     private static final MechanicCatalogue<BeaconMechanic> MECHANICS = MechanicCatalogue.of(
             entry(LANTERN.id(), LanternMechanic::new),
             entry(UpgradeTree.tierNodeId(3), HeadStartMechanic::new),
-            entry(SEARCHLIGHT.id(), SearchlightMechanic::new),
-            entry(LAST_LIGHT.id(), LastLightMechanic::new),
-            entry(RINGLEADER.id(), RingleaderMechanic::new),
+            entry(SPOTLIGHT.id(), SpotlightMechanic::new),
             entry(BREAKTHROUGH.id(), BreakthroughMechanic::new),
             entry(DAYLIGHT.id(), DaylightMechanic::new),
             entry(GLARE.id(), GlareMechanic::new),
@@ -110,6 +102,11 @@ class BeaconTowerTest {
 
     private void enemies(EnemyMob... enemies) {
         this.context.enemies().setEnemies(enemies);
+    }
+
+    private static void click(GameWorld world, EnemyMob enemy) {
+        world.enemySelection().requestAt((int) enemy.getX(), (int) enemy.getY());
+        world.enemySelection().applyRequest(world.enemies());
     }
 
     @Test
@@ -243,67 +240,50 @@ class BeaconTowerTest {
         assertThat(beyond.appliedEffects()).isEmpty();
         assertThat(beacon.kind().reveals()).extracting(RevealedEnemy::enemy).containsExactly(inside);
     }
+
     @Test
-    void theSpotlightHoldsItsEnemyUntilItLeavesTheLightThenPicksAgain() {
-        ComposedTower<BeaconTower> beacon = this.beaconWith(LAST_LIGHT);
-        FakeEnemyMob first = FakeEnemyMob.at(0, 0).withDistanceToExit(100);
-        FakeEnemyMob second = FakeEnemyMob.at(0, 0).withDistanceToExit(200);
-        this.enemies(first, second);
-        beacon.doTick(1);
-        second.withDistanceToExit(50);
+    void theSpotlightHoldsTheClickedEnemyOnlyWhileItStandsInTheLight() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob clicked = EnemyFixtures.plainMob(world, 1_000_000, 0);
+        EnemyFixtures.tickEnemies(world, 1, 2);
+        ComposedTower<BeaconTower> beacon = beaconOn(world, 2 * (int) Math.ceil(BeaconTower.RANGE), 0, SPOTLIGHT);
+        click(world, clicked);
+        beacon.doTick(2);
+        Optional<EnemyMob> heldBeforeItEnters = beacon.kind().heldEnemy();
+
+        int tick = 3;
+        while (clicked.getX() < beacon.getX() && tick < 10_000) {
+            EnemyFixtures.tickEnemies(world, tick, tick);
+            tick++;
+        }
+        DefinedEnemyMob other = EnemyFixtures.plainMob(world, 1_000_000, 0);
+        beacon.doTick(tick);
+        Optional<EnemyMob> heldInside = beacon.kind().heldEnemy();
+
+        assertThat(heldBeforeItEnters).isEmpty();
+        assertThat(heldInside).containsSame(clicked);
+        assertThat(clicked.hasEffect(EffectKind.PRIORITY)).isTrue();
+        assertThat(other.hasEffect(EffectKind.PRIORITY)).isFalse();
+    }
+
+    @Test
+    void theSpotlightStaysThroughADeselectionAndEndsWithAClickOnNoEnemy() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob clicked = EnemyFixtures.plainMob(world, 1_000_000, 0);
+        EnemyFixtures.tickEnemies(world, 1, 2);
+        ComposedTower<BeaconTower> beacon = beaconOn(world, 0, 0, SPOTLIGHT);
+        click(world, clicked);
+        world.enemySelection().requestClear();
+        world.enemySelection().applyRequest(world.enemies());
 
         beacon.doTick(2);
-        EnemyMob heldWhileInside = beacon.kind().heldEnemy().orElseThrow();
-        first.moveTo(this.outside(), 0);
+        Optional<EnemyMob> heldAfterDeselection = beacon.kind().heldEnemy();
+        world.enemySelection().requestAt(-1_000, -1_000);
+        world.enemySelection().applyRequest(world.enemies());
         beacon.doTick(3);
 
-        assertThat(heldWhileInside).isSameAs(first);
-        assertThat(beacon.kind().heldEnemy()).containsSame(second);
-        assertThat(second.hasEffect(EffectKind.PRIORITY)).isTrue();
-    }
-
-    @Test
-    void theSearchlightHoldsTheHighestRankThenTheMostHealth() {
-        ComposedTower<BeaconTower> beacon = this.beaconWith(SEARCHLIGHT);
-        FakeEnemyMob grunt = FakeEnemyMob.at(0, 0).withHealth(900);
-        FakeEnemyMob weakElite = FakeEnemyMob.at(0, 0).ranked(Rank.ELITE).withHealth(100);
-        FakeEnemyMob strongElite = FakeEnemyMob.at(0, 0).ranked(Rank.ELITE).withHealth(200);
-        this.enemies(grunt, weakElite, strongElite);
-
-        beacon.doTick(1);
-
-        assertThat(beacon.kind().heldEnemy()).containsSame(strongElite);
-    }
-
-    @Test
-    void theRingleaderHoldsAnEnemyThatLeadsItsAlliesBeforeThePack() {
-        ComposedTower<BeaconTower> beacon = this.beaconWith(RINGLEADER);
-        FakeEnemyMob leader = FakeEnemyMob.at(this.context.getBoard().scale(), 0).leading();
-        this.enemies(FakeEnemyMob.at(0, 0), FakeEnemyMob.at(0, 0), leader);
-
-        beacon.doTick(1);
-
-        assertThat(beacon.kind().heldEnemy()).containsSame(leader);
-    }
-
-    @Test
-    void withoutASpotlightTheLightHoldsNoOne() {
-        ComposedTower<BeaconTower> beacon = this.beaconWith();
-        FakeEnemyMob enemy = FakeEnemyMob.at(0, 0);
-        this.enemies(enemy);
-
-        beacon.doTick(1);
-
+        assertThat(heldAfterDeselection).containsSame(clicked);
         assertThat(beacon.kind().heldEnemy()).isEmpty();
-        assertThat(enemy.hasEffect(EffectKind.PRIORITY)).isFalse();
-    }
-
-    @Test
-    void theSpotlightPickIsTheOneBought() {
-        assertThat(this.beaconWith().kind().spotlightPick()).isEqualTo(SpotlightPick.NONE);
-        assertThat(this.beaconWith(SEARCHLIGHT).kind().spotlightPick()).isEqualTo(SpotlightPick.SEARCHLIGHT);
-        assertThat(this.beaconWith(LAST_LIGHT).kind().spotlightPick()).isEqualTo(SpotlightPick.LAST_LIGHT);
-        assertThat(this.beaconWith(RINGLEADER).kind().spotlightPick()).isEqualTo(SpotlightPick.RINGLEADER);
     }
 
     @Test

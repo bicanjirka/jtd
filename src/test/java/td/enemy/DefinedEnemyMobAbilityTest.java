@@ -345,11 +345,11 @@ class DefinedEnemyMobAbilityTest {
         DefinedEnemyMob egg = this.eggOf("hatchling");
         EnemySelection selection = new EnemySelection();
         selection.requestAt((int) egg.getX(), (int) egg.getY());
-        selection.resolve(this.world.enemies());
+        selection.applyRequest(this.world.enemies());
 
         EnemyFixtures.tickEnemies(this.world, 1, HATCH_TICK);
 
-        assertThat(selection.resolve(this.world.enemies())).map(EnemyInspection::fate)
+        assertThat(selection.inspect(this.world.enemies())).map(EnemyInspection::fate)
                 .contains(EnemyInspection.Fate.HATCHED);
         assertThat(selection.selectedAlive()).isEmpty();
     }

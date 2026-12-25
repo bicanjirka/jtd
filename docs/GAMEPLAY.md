@@ -63,7 +63,8 @@ confirmation, unless all of it refunds in full) with every node that depends on 
 cluster's other member switches to it, after a confirmation when the switch carries or sells anything. A click on an open tier's numeral strip, whose foot shows its letter key, does
 what that key does: it buys, left to right, each of the tier's nodes in no cluster that is on offer and affordable. Click a moving enemy, invisible ones too (when not placing a
 tower), to inspect it: the side panel shows its live health, stats, effects, traits and casts, updating even while paused,
-and keeps a "Killed" or "Leaked" line after it's gone until your next click.
+and keeps a "Killed" or "Leaked" line after it's gone until your next click. With a Beacon's Spotlight that click also points the enemy out:
+four corners mark it, in the light or not, until you click another enemy or empty ground.
 
 The Waves panel shows the next round, the one to prepare for: each kind of enemy with its rank badge, count, name and
 affixes, a sentence about it where a lane sends one or two kinds, and in a round of too many kinds only the count and the
@@ -170,7 +171,7 @@ and Tier IV, no taller, thicker (an Obelisk's stone taller once more), with a li
 its height and settles, raising dust. A green arrow in a tower's top-left corner says it can buy an upgrade now. The Upgrades panel shows the tower's XP on
 its title line, each tier as a band with its numeral, and under a locked tier's band a line filling with the XP
 toward its gate. The Info pane shows the tier it has reached and, first of its bars, its XP toward the next. It shows a tier's free stats apart from the tower's base, as it shows an upgrade's.
-A tower that picks one target takes, in order: an enemy with Priority, one about to leak (most of the way along its
+A tower that picks one target takes, in order: an enemy with Priority, frozen or not, one about to leak (most of the way along its
 path), one that taunts, then its own choice.
 A round node changes a number, a square one adds an ability and a rhombus is a tier's free node; where a tree holds two builds, one leans left and
 the other right. Where the builds are the two members of a cluster (the Burst's Stormcaller and Hexer), their
@@ -218,7 +219,7 @@ crossed the board. A ring still growing as the round ends rolls on, but strikes 
 already cast goes on while its tower is frozen.
 
 The Beacon's Lightfall, cast on a circle anywhere, throws the Beacon's light there for 5 s: every tower in it is Lit, and every enemy in it takes what the
-Beacon's light gives by the nodes it owns (Reveal, Daylight or Glare, Prism's marks), but its Spotlight, its Watchman
+Beacon's light gives by the nodes it owns (Reveal, the Spotlight, Daylight or Glare, Prism's marks), but its Watchman
 and its Lessons, which stay with the Beacon. As it lands, every jamming or blinding field over a tower it lights does
 from then on only the share of the jam its light lets through (none with Sanctuary). It casts again only once that
 light is out, and the wave's end puts it out. While its Beacon is frozen or dark, the light it threw gives nothing, as
@@ -466,7 +467,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Sicken | Weakness | Debuff | Each stack: Spirit -1, up to 200 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Sunder | Weakness | Debuff | Each stack: Armor -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Expose | Mark | Debuff | Each stack: Agility and Resilience -25, more and stronger crits on it, up to 3 stacks; each tower keeps its own share for as long as it keeps it up. |
-| Priority | Mark | Debuff | Physical damage taken and Magic damage taken +15%, and a tower that picks one target picks it. |
+| Priority | Mark | Debuff | Physical damage taken and Magic damage taken +15%, and a tower that picks one target picks it first, whatever state it is in, even over one about to leak. |
 | Daze | Control | Debuff | Stops it, keeps its abilities from firing and breaks what it is casting, like Freeze; it can't dodge: its Agility counts as none unless it is lower still. |
 | Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as true shadow damage: no resist or debuff changes it. A Hexer holds one at a time for each enemy a cast curses. |
 | Blight | Hex | Debuff | It has Poison for as long as this lasts, and a slow that grows to its strongest as it ends. |
@@ -537,7 +538,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Lit | Buff | In a Beacon's Light: it takes less of the jam and the blinding enemies put on it. |
 | Afterglow | Buff | An enemy that leaves the Light keeps its Reveal longer. |
 | Sanctuary | Buff | No Lit tower takes any of the jam or the blinding enemies put on it. |
-| Spotlight | Buff | The lantern's beam holds one enemy in the light until it dies or leaves, then picks again; the held enemy has Priority, so every tower that picks one target turns to it. |
+| Spotlight | Buff | The last enemy the player clicked is held by the lantern's beam whenever it stands in the light, also when it walks in later; it has Priority, so it takes more damage and every tower that picks one target turns to it. A click on another enemy moves the beam there, a click on empty ground ends it; selecting a tower changes nothing. |
 | Jammed | Debuff | An enemy nearby slows its attacks and shortens its range, or its blast makes the tower miss. |
 | Flame | Buff | Fuel a second the stream pours into the Burn of each enemy in the cone. |
 | Oil | Buff | The fuel every Scorcher starts on; it lights on a full tank, streams until the tank is empty or no enemy it sees is left in range, and refills while it doesn't stream. |

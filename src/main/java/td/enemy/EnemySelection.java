@@ -9,11 +9,14 @@ import java.util.function.Predicate;
 
 /**
  * The enemy the player is inspecting. The EDT only posts a request ({@link #requestAt},
- * {@link #requestClear}); the game-loop thread resolves it at the start of each frame build
- * ({@link #resolve}), so a live mob is only ever read by its owner.
+ * {@link #requestClear}); the game-loop thread applies it with the other requests ({@link #applyRequest}),
+ * before a tick or a frame, so a live mob is only ever read by its owner.
  * <p>
  * A selection outlives the mob's death, leak or hatch, keeping its last snapshot with that fate
  * until the next request. A mob that leaves the roster still alive is dropped.
+ * <p>
+ * The enemy a click last picked is also the one the player points out to the towers. That outlasts the inspection, so
+ * selecting a tower in a fight does not take it back: only a click on another enemy or on none does.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class EnemySelection {
@@ -25,6 +28,7 @@ public final class EnemySelection {
 
     private final AtomicReference<Request> pending = new AtomicReference<>(NONE);
     private Optional<EnemyMob> selected = Optional.empty();
+    private Optional<EnemyMob> pointedOut = Optional.empty();
 
     /** From any thread: select the enemy nearest to this board pixel, or clear if none is near. */
     public void requestAt(int boardX, int boardY) {
@@ -36,18 +40,25 @@ public final class EnemySelection {
         this.pending.set(new Request.Clear());
     }
 
-    /**
-     * Applies any pending request, then snapshots the selection. Empty when nothing is selected.
-     */
-    public Optional<EnemyInspection> resolve(EnemyRegistry enemies) {
+    /** Applies any pending request, and lets go of whom the player points out once it is dead or gone. */
+    public void applyRequest(EnemyRegistry enemies) {
         Request request = this.pending.getAndSet(NONE);
         EnemyMob[] roster = enemies.getEnemies();
         switch (request) {
             case Request.None ignored -> {
             }
             case Request.Clear ignored -> this.selected = Optional.empty();
-            case Request.At at -> this.selected = nearest(roster, at.x(), at.y());
+            case Request.At at -> {
+                this.selected = nearest(roster, at.x(), at.y());
+                this.pointedOut = this.selected;
+            }
         }
+        this.pointedOut = this.pointedOut.filter(mob -> !mob.isDead() && contains(roster, mob));
+    }
+
+    /** Snapshots the selection. Empty when nothing is selected. */
+    public Optional<EnemyInspection> inspect(EnemyRegistry enemies) {
+        EnemyMob[] roster = enemies.getEnemies();
         this.selected = this.selected.filter(mob -> mob.fate() != EnemyInspection.Fate.ALIVE || contains(roster, mob));
         return this.selected.map(EnemyMob::inspect);
     }
@@ -55,6 +66,11 @@ public final class EnemySelection {
     /** The selected mob while it is still alive, for the selection ring. */
     public Optional<EnemyMob> selectedAlive() {
         return this.selected.filter(mob -> !mob.isDead() && mob.fate() == EnemyInspection.Fate.ALIVE);
+    }
+
+    /** The enemy the player points out to the towers. */
+    public Optional<EnemyMob> pointedOut() {
+        return this.pointedOut;
     }
 
     /** The enemy in {@code roster} a click at {@code x}, {@code y} picks: the nearest whose body it is close to. */

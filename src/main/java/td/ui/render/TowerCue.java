@@ -52,7 +52,5 @@ public enum TowerCue {
     EXECUTIONER,
     NUKE_LOADED,
     WIDE_NOZZLE,
-    SEARCHLIGHT,
-    LAST_LIGHT,
-    RINGLEADER
+    SPOTLIGHT
 }

@@ -7,7 +7,6 @@ import td.tower.Tower;
 import td.tower.beacon.BeaconTower;
 import td.tower.beacon.PrismArc;
 import td.tower.beacon.RevealedEnemy;
-import td.tower.beacon.SpotlightPick;
 import td.tower.beacon.ThrownLight;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
@@ -18,6 +17,7 @@ import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
 import td.ui.render.MarkerLook;
+import td.ui.render.PointedOutDraw;
 import td.ui.render.ThrownLightDraw;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
@@ -34,7 +34,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 /**
- * Builds what a Beacon shows: its reveal rays, its Spotlight's beam from the lantern's lit pane in the pick's colour,
+ * Builds what a Beacon shows: its reveal rays, its Spotlight's beam from the lantern's lit pane,
  * its Watchman's beam on the tower it watches over, the edge of its light as it stirs and the enemies standing in it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
@@ -62,6 +62,8 @@ final class BeaconEffectFrameBuilder {
     /** The enemies a light has lit this frame, so overlapping lights light one once; membership only. */
     private final Set<EnemyMob> litDrawn = Collections.newSetFromMap(new IdentityHashMap<>());
 
+    private boolean pointedOutDrawn = false;
+
     BeaconEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
         this.frame = frame;
         this.world = world;
@@ -84,9 +86,8 @@ final class BeaconEffectFrameBuilder {
                         (float) enemy.getY(), this.scale * REVEAL_RAY_WIDTH_CELLS, 1f - progress));
             }
         }
-        Optional<BeamLook> spotlight = spotlightOf(beacon.spotlightPick());
         Optional<EnemyMob> held = beacon.heldEnemy();
-        if (spotlight.isPresent() && held.isPresent()) {
+        if (held.isPresent()) {
             EnemyMob enemy = held.get();
             EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
             double heading = beacon.lanternRadiansAt(tower.isFrozen() ? 1.0 : this.interpolationAlpha);
@@ -95,7 +96,7 @@ final class BeaconEffectFrameBuilder {
             float dy = body.y() - (float) pane.y();
             float length = (float) Math.hypot(dx, dy);
             float shortBy = length > 0f ? Math.min(1f, body.scale() * HELD_BODY_EDGE / length) : 0f;
-            this.frame.add(BeamDraw.solid(spotlight.get(), (float) pane.x(), (float) pane.y(), body.x() - dx * shortBy,
+            this.frame.add(BeamDraw.solid(BeamLook.SPOTLIGHT, (float) pane.x(), (float) pane.y(), body.x() - dx * shortBy,
                     body.y() - dy * shortBy, this.scale * SPOTLIGHT_WIDTH_CELLS));
         }
         Optional<Tower> watched = beacon.watchedTower();
@@ -111,7 +112,20 @@ final class BeaconEffectFrameBuilder {
         if (thrown.isPresent()) {
             this.thrownLight(thrown.get(), lanternX, lanternY);
         }
-        this.litEnemies(tower, beacon, spotlight);
+        this.litEnemies(tower, beacon);
+        if (beacon.hasSpotlight() && !this.pointedOutDrawn) {
+            this.pointedOutDrawn = true;
+            this.pointedOut();
+        }
+    }
+
+    /** The mark on the enemy the player points out, in the light or not, so the order shows wherever it walks. */
+    private void pointedOut() {
+        Optional<EnemyMob> enemy = this.world.enemySelection().pointedOut();
+        if (enemy.isPresent() && !enemy.get().isDead()) {
+            EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy.get(), this.interpolationAlpha);
+            this.frame.addAt(new PointedOutDraw(body.x(), body.y(), body.scale()), body.row());
+        }
     }
 
     /** A light Lightfall threw from the lantern at ({@code lanternX}, {@code lanternY}): landing, standing, going out. */
@@ -123,16 +137,6 @@ final class BeaconEffectFrameBuilder {
         float out = Math.clamp(1f - (light.endsAt() - now) / THROWN_OUT_TICKS, 0f, 1f);
         this.frame.add(new ThrownLightDraw((float) light.at().x(), (float) light.at().y(), light.radius(), lanternX,
                 lanternY, landed, left, out));
-    }
-
-    /** The beam of a Spotlight pick: none without one. */
-    private static Optional<BeamLook> spotlightOf(SpotlightPick pick) {
-        return switch (pick) {
-            case SEARCHLIGHT -> Optional.of(BeamLook.SEARCHLIGHT);
-            case LAST_LIGHT -> Optional.of(BeamLook.LAST_LIGHT);
-            case RINGLEADER -> Optional.of(BeamLook.RINGLEADER);
-            case NONE -> Optional.empty();
-        };
     }
 
     /** The edge of the light, for a moment each time it stirs: the Beacon is built, or what it lights changes. */
@@ -154,9 +158,9 @@ final class BeaconEffectFrameBuilder {
 
     /**
      * Every enemy standing in the light, in a pool that leans toward the Beacon; the one its Spotlight holds, in the
-     * {@code spot} of the Spotlight's look as well.
+     * Spotlight's own spot as well.
      */
-    private void litEnemies(Tower tower, BeaconTower beacon, Optional<BeamLook> spot) {
+    private void litEnemies(Tower tower, BeaconTower beacon) {
         Optional<EnemyMob> held = beacon.heldEnemy();
         List<EnemyMob> inside = beacon.enemiesInLight();
         if (inside.isEmpty()) {
@@ -182,7 +186,7 @@ final class BeaconEffectFrameBuilder {
             float light = Math.clamp(depth, 0f, 1f);
             if (light > 0f && !enemy.isDead() && !enemy.isHidden() && this.litDrawn.add(enemy)) {
                 EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
-                Optional<BeamLook> mine = held.isPresent() && held.get() == enemy ? spot : Optional.empty();
+                boolean mine = held.isPresent() && held.get() == enemy;
                 this.frame.addAt(new LitEnemyDraw(body.x(), body.y(), body.scale(), light * light * (3f - 2f * light),
                         (float) Math.atan2(-dy, -dx), mine), body.row());
             }

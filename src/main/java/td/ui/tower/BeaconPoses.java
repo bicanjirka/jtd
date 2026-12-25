@@ -4,7 +4,6 @@ import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerVisitor;
 import td.tower.beacon.BeaconTower;
-import td.tower.beacon.SpotlightPick;
 import td.ui.paint.MomentLength;
 import td.ui.render.LanternPane;
 import td.ui.render.TowerCue;
@@ -65,7 +64,7 @@ final class BeaconPoses {
     }
 
     /**
-     * A Beacon's lantern: white in Daylight, slit under Glare, a crystal roof with Prism, its Spotlight pick, a pane for each tower type its
+     * A Beacon's lantern: white in Daylight, slit under Glare, a crystal roof with Prism, its Spotlight's lit side, a pane for each tower type its
      * light holds while it reads them (Prism the types it carries, Kinship the looks it lights), and a pulse of its
      * light as its recoil, fading as it runs out.
      */
@@ -74,13 +73,7 @@ final class BeaconPoses {
         TowerPoses.hold(held, TowerCue.DAYLIGHT, tower.givesDaylight());
         TowerPoses.hold(held, TowerCue.GLARE, tower.givesGlare());
         TowerPoses.hold(held, TowerCue.PRISM, tower.carriesPrism());
-        switch (tower.spotlightPick()) {
-            case SEARCHLIGHT -> held.add(TowerCue.SEARCHLIGHT);
-            case LAST_LIGHT -> held.add(TowerCue.LAST_LIGHT);
-            case RINGLEADER -> held.add(TowerCue.RINGLEADER);
-            case NONE -> {
-            }
-        }
+        TowerPoses.hold(held, TowerCue.SPOTLIGHT, tower.hasSpotlight());
         OptionalInt pulse = tower.ticksSincePulse(gameTime, PULSE_TICKS);
         float left = pulse.isPresent()
                 ? 1f - Math.min(1f, (pulse.getAsInt() + (float) interpolationAlpha) / PULSE_TICKS) : 0f;
@@ -130,11 +123,11 @@ final class BeaconPoses {
 
     /**
      * Where a Beacon turns its lantern's lit side: toward the enemy its Spotlight holds, else where it last faced;
-     * nowhere without a Spotlight pick.
+     * nowhere without a Spotlight.
      */
     static OptionalDouble headingOf(Tower at, BeaconTower tower, double interpolationAlpha) {
-        return tower.spotlightPick() == SpotlightPick.NONE ? OptionalDouble.empty()
-                : OptionalDouble.of(tower.lanternRadiansAt(at.isFrozen() ? 1.0 : interpolationAlpha));
+        return tower.hasSpotlight() ? OptionalDouble.of(tower.lanternRadiansAt(at.isFrozen() ? 1.0 : interpolationAlpha))
+                : OptionalDouble.empty();
     }
 
     /**

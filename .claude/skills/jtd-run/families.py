@@ -163,8 +163,7 @@ ROWS = [
     ]),
     ("The Beacon and the Obelisk, and their spells", [
         shot("Beacon's light", "beacon", 1, [], 40, many=2, at=3.2),
-        shot("Searchlight", "beacon", 1, ["Searchlight"], 60, many=2, at=3.2),
-        shot("Ringleader", "beacon", 1, ["Ringleader"], 60, many=2, at=3.2),
+        shot("Spotlight", "beacon", 1, ["Spotlight"], 60, many=2, at=3.2, extra=("click 0",)),
         shot("Watchman", "beacon", 4, ["Watchman"], 60, many=2, at=3.2, extra=tower("sniper", 4, 1, 1)),
         shot("Lightfall", "beacon", 4, ["Lightfall"], 40, many=3, at=5, cast="5 2"),
         shot("Rune of Stillness", "obelisk", 2, ["Rune of Stillness"], 40, at=3.2),
@@ -246,7 +245,7 @@ ROWS = [
         body("Aerie", "aerie", [(2, ["Ruby"]), (2, ["Shade"]), (4, ["Ruby", "Moonstone"]), (4, ["Ruby", "Bloodstone"])]),
         body("Obelisk", "obelisk", [(1, ["Sundial"]), (2, ["Rune of Stillness"]), (2, ["Rune of Ages"]), (2, ["Rune of Shadow"]),
                                     (4, ["Menhir"])]),
-        body("Beacon", "beacon", [(1, ["Searchlight"]), (1, ["Ringleader"]), (3, ["Sanctuary"]), (4, ["Watchman"]), (4, ["Lightfall"])]),
+        body("Beacon", "beacon", [(1, ["Spotlight"]), (3, ["Sanctuary"]), (4, ["Watchman"]), (4, ["Lightfall"])]),
     ]),
 ]
 ENEMIES = "The enemies, each as Grunt and Champion"

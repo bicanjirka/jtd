@@ -54,7 +54,7 @@ final class EffectSentences {
                     .plus(", more and stronger crits on it").plus(inShares(kind));
             case PRIORITY -> changes(TermNumbers.signedPercent(perStack(kind, EnemyStat.PHYSICAL_DAMAGE_TAKEN)),
                     EnemyStat.PHYSICAL_DAMAGE_TAKEN, EnemyStat.MAGIC_DAMAGE_TAKEN)
-                    .plus(", and a tower that picks one target picks it");
+                    .plus(", and a tower that picks one target picks it first, whatever state it is in, even over one about to leak");
             case DAZED -> TermText.of("stops it, keeps its abilities from firing and breaks what it is casting; it can't dodge");
             case DOOM -> TermText.of("when it ends, it takes a share of all the damage it took while it lasted, as true magic"
                     + " damage that goes past ").plus(EffectKind.SHIELD);

@@ -2,6 +2,7 @@ package td.tower.beacon;
 
 import td.effect.Effect;
 import td.enemy.EnemyMob;
+import td.enemy.EnemySelection;
 import td.tower.TowerHits;
 import td.tower.TowerSite;
 import td.tower.TurretAim;
@@ -18,40 +19,37 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BeaconSpotlight {
 
-    /** The lit side starts facing the viewer, down the board, so that its pick's lamp shows before it holds anything. */
+    /** The lit side starts facing the viewer, down the board, so that its lamp shows before it holds anything. */
     private static final double TOWARD_VIEWER = Math.PI / 2;
     /** The lit side turns to what it holds quickly, but never in a jump. */
     private static final double TURN_RADIANS_PER_TICK = 2 * Math.PI / TickRate.TICKS_PER_SECOND;
 
     private final TowerSite site;
     private final TowerHits hits;
+    private final EnemySelection pointing;
     private final int lingerTicks;
     private final TurretAim lantern;
 
-    /** For the light on {@code site}, whose Priority lasts {@code lingerTicks} once an enemy leaves it. */
-    BeaconSpotlight(TowerSite site, TowerHits hits, int lingerTicks) {
+    /** For the light on {@code site}, held on whom {@code pointing} points out, whose Priority lasts {@code lingerTicks} once an enemy leaves it. */
+    BeaconSpotlight(TowerSite site, TowerHits hits, EnemySelection pointing, int lingerTicks) {
         this.site = site;
         this.hits = hits;
+        this.pointing = pointing;
         this.lingerTicks = lingerTicks;
         this.lantern = new TurretAim(TURN_RADIANS_PER_TICK, TOWARD_VIEWER);
     }
 
     /**
-     * Whom {@code spotlight} holds this tick among {@code inside}: {@code held} while it lives and stays in the light,
-     * else the one it picks, with Priority; and the lit side turns toward it.
+     * Whom the beam holds this tick, with Priority: the enemy the player points out while it is among {@code inside};
+     * and the lit side turns toward it.
      */
-    Optional<EnemyMob> hold(Spotlight spotlight, Optional<EnemyMob> held, List<EnemyMob> inside) {
-        if (!spotlight.isActive()) {
-            this.lantern.hold();
-            return Optional.empty();
-        }
-        Optional<EnemyMob> keep = held.filter(enemy -> !enemy.isDead() && inside.contains(enemy));
-        Optional<EnemyMob> next = keep.or(() -> spotlight.selector(this.site.cellPixels()).selectFrom(inside));
-        next.ifPresentOrElse(enemy -> {
+    Optional<EnemyMob> hold(List<EnemyMob> inside) {
+        Optional<EnemyMob> held = this.pointing.pointedOut().filter(enemy -> !enemy.isDead() && inside.contains(enemy));
+        held.ifPresentOrElse(enemy -> {
             this.hits.apply(enemy, sink -> Effect.priority(this.lingerTicks, sink));
             this.lantern.tick(Math.atan2(enemy.getY() - this.site.centerY(), enemy.getX() - this.site.centerX()));
         }, this.lantern::hold);
-        return next;
+        return held;
     }
 
     /** A tick with nothing held: the lit side stays as it faces. */

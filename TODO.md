@@ -1060,11 +1060,11 @@ each set to what one application dealt under the old decaying rule.
 ### Balance the spells left out of the spells' balance
 
 The towers' spells are measured and priced (`docs/TUNING.md`, "What a player spell adds, and its price"). Still first guesses:
-Lightfall, which waits for the Beacon's rework, and the Rift's Morale and Breach.
+the Rift's Morale and Breach.
 
 - **Where:** `docs/plans/shipped/player-spells/values.md` lists each number, its source and the constant it lives in,
   but for the cooldowns, which `docs/TUNING.md` lists.
-- **Approach:** Lightfall through `RoundBench --spells`; the Rift's two through `PlayCheck` on the Rift.
+- **Approach:** through `PlayCheck` on the Rift.
 
 ### Effect and specialization numbers are unbalanced placeholders
 

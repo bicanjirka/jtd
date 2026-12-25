@@ -3,7 +3,7 @@ package td.tower.beacon;
 /**
  * What the Beacon's light does, as its owned mechanics make it. Each {@code withX} is a copy.
  *
- * @param spotlight which enemy the beam holds; {@link Spotlight#NONE} for no beam
+ * @param spotlight whether the beam holds the enemy the player points out
  * @param lesson    how the Lit towers learn beside Kinship: the bought lesson
  * @param edge      what the light's edge does to the enemies inside
  * @param prism     whether every enemy inside carries the mark of each Lit tower type
@@ -13,16 +13,16 @@ package td.tower.beacon;
  * @param watches   whether the light rests on a Lit tower that aims single shots: the Watchman
  * @param xpFloor   the XP the light lifts every Lit tower to; 0 for none
  */
-record LightSpec(Spotlight spotlight, Lesson lesson, Edge edge, boolean prism, float jamTaken, boolean reveals,
+record LightSpec(boolean spotlight, Lesson lesson, Edge edge, boolean prism, float jamTaken, boolean reveals,
                  boolean kinship, boolean watches, int xpFloor) {
 
     /** The bare light: it lights nothing and reveals nothing. */
     public static LightSpec bare() {
-        return new LightSpec(Spotlight.NONE, Lesson.NONE, Edge.NONE, false, 1f, false, false, false, 0);
+        return new LightSpec(false, Lesson.NONE, Edge.NONE, false, 1f, false, false, false, 0);
     }
 
-    public LightSpec withSpotlight(Spotlight next) {
-        return new LightSpec(next, this.lesson, this.edge, this.prism, this.jamTaken, this.reveals, this.kinship,
+    public LightSpec withSpotlight() {
+        return new LightSpec(true, this.lesson, this.edge, this.prism, this.jamTaken, this.reveals, this.kinship,
                 this.watches, this.xpFloor);
     }
 

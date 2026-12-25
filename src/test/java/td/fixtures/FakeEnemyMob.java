@@ -47,7 +47,6 @@ public final class FakeEnemyMob implements EnemyMob {
     private float takenShare = 1f;
     private boolean regenerates;
     private boolean taunting;
-    private boolean leading;
     private float speed;
     private double distanceToExit = DISTANCE_TO_EXIT;
     private float pathShare;
@@ -451,17 +450,6 @@ public final class FakeEnemyMob implements EnemyMob {
     @Override
     public Optional<CastClaim> claimCast() {
         return Optional.empty();
-    }
-
-    /** A fake that gives its allies an aura. */
-    public FakeEnemyMob leading() {
-        this.leading = true;
-        return this;
-    }
-
-    @Override
-    public boolean leadsAllies() {
-        return this.leading;
     }
 
     /** This fake itself, now an enemy that single-target towers must aim at. */
