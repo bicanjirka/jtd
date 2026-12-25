@@ -202,13 +202,13 @@ runs down by itself while there is an enemy on the board, its tower iced over or
 
 | Spell | Cooldown | What takes time off |
 |---|---|---|
-| Long Shot | 30 s | each bullet of the Sniper's that hits, a hop, a Snap Shot and its own too: 0.1 s, a critical one 0.2 s |
-| Storm Cloud, Effigy | 20 s, 40 s | each spark or soul that lands at the tower: 0.1 s, whatever it carries |
-| Air Strike | 30 s | each Normal shell that lands, whoever sent it: 0.2 s |
-| Soul Hunt, Whiteout, Dragon's Flight | 30 s, 30 s, 25 s | each second of flame the Scorcher streams: 0.2 s |
-| Eagles, Ice Shockwave | 60 s, 45 s | each enemy the Aerie's missiles freeze: 0.25 s |
+| Long Shot | 20 s | each bullet of the Sniper's that hits, a hop, a Snap Shot and its own too: 0.1 s, a critical one 0.2 s |
+| Storm Cloud, Effigy | 30 s, 40 s | each spark or soul that lands at the tower: 0.1 s, whatever it carries |
+| Air Strike | 25 s | each Normal shell that lands, whoever sent it: 0.4 s |
+| Soul Hunt, Whiteout, Dragon's Flight | 25 s, 25 s, 35 s | each second of flame the Scorcher streams: 0.3 s |
+| Eagles, Ice Shockwave | 50 s, 35 s | each enemy the Aerie's missiles freeze: 0.1 s |
 | Lightfall | 35 s | each tower in the Beacon's own light, itself too: 1 s, taken once as the cooldown starts |
-| Menhir | 60 s | each day of the sundial (5 s) on which an enemy stood in the Obelisk's field: 0.2 s, as the next begins |
+| Menhir | 60 s | each day of the sundial (5 s) on which an enemy stood in the Obelisk's field: 1 s, as the next begins |
 
 A switch of a Scorcher's captive or of an Aerie's stone starts the new spell's cooldown whole. A
 Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has

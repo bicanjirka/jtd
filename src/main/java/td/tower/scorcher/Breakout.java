@@ -9,9 +9,9 @@ public enum Breakout {
     /** The Yeti, in a storm over the crowd. */
     YETI(Breakout.YETI_COOLDOWN_SECONDS);
 
-    private static final float DAEMON_COOLDOWN_SECONDS = 30f;
-    private static final float DRAGON_COOLDOWN_SECONDS = 25f;
-    private static final float YETI_COOLDOWN_SECONDS = 30f;
+    private static final float DAEMON_COOLDOWN_SECONDS = 25f;
+    private static final float DRAGON_COOLDOWN_SECONDS = 35f;
+    private static final float YETI_COOLDOWN_SECONDS = 25f;
 
     private final float cooldownSeconds;
 

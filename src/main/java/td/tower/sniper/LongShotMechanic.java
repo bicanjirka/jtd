@@ -15,7 +15,7 @@ import java.util.Optional;
  */
 final class LongShotMechanic implements SniperMechanic {
 
-    static final float COOLDOWN_SECONDS = 30f;
+    static final float COOLDOWN_SECONDS = 20f;
     /** What each bullet that hits takes off the cooldown, a hop and a spell's own too; a critical one takes more. */
     static final float HIT_SECONDS_OFF = 0.1f;
     static final float CRIT_SECONDS_OFF = 0.2f;

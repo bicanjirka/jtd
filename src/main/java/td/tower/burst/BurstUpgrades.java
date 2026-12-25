@@ -103,8 +103,8 @@ public final class BurstUpgrades {
     private static final UpgradeNode CHARGED_STONES = UpgradeNode.of("burst.charged_stones", "Charged Stones", 30)
             .inTier(4);
     private static final float CLOUD_BOLT_POINTS = 20f;
-    private static final float CLOUD_SECONDS = 6f;
-    private static final float CLOUD_PACE_SECONDS = 1f;
+    private static final float CLOUD_SECONDS = 15f;
+    private static final float CLOUD_PACE_SECONDS = 0.5f;
     private static final float CLOUD_RADIUS_CELLS = 1.25f;
     private static final UpgradeNode STORM_CLOUD = UpgradeNode.of("burst.storm_cloud", "Storm Cloud", 50)
             .after(STORMCALLER)

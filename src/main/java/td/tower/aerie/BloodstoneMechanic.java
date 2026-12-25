@@ -14,7 +14,7 @@ import java.util.Optional;
  */
 public final class BloodstoneMechanic implements AerieMechanic {
 
-    static final float COOLDOWN_SECONDS = 45f;
+    static final float COOLDOWN_SECONDS = 35f;
     /** Cells a second the ring grows. */
     public static final float RING_CELLS_PER_SECOND = 2.5f;
     /** What the ring deals each enemy it passes. */

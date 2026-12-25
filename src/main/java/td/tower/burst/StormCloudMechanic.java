@@ -14,7 +14,7 @@ import java.util.Optional;
  */
 public final class StormCloudMechanic implements BurstMechanic {
 
-    static final float COOLDOWN_SECONDS = 20f;
+    static final float COOLDOWN_SECONDS = 30f;
     /** How near where it is cast an enemy must stand for the cloud to take it. */
     public static final float SNAP_CELLS = 1f;
 

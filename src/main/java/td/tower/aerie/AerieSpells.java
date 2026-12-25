@@ -41,7 +41,7 @@ import java.util.stream.Stream;
 final class AerieSpells implements SpellMarks {
 
     /** What each freeze a missile lands takes off the cooldown of the stone's spell, whichever stone it is. */
-    static final float FREEZE_SECONDS_OFF = 0.25f;
+    static final float FREEZE_SECONDS_OFF = 0.1f;
     /** A ring's ice is Ruby's: the one that holds an enemy immune to freezing. */
     private static final MissileKind RING_ICE = MissileKind.RUBY;
 
@@ -83,7 +83,7 @@ final class AerieSpells implements SpellMarks {
         return (float) Math.hypot(across, down);
     }
 
-    /** "each enemy its missiles freeze takes 0.25 s off", for the nodes and the pane. */
+    /** "each enemy its missiles freeze takes some seconds off", for the nodes and the pane. */
     static TermText shortens() {
         return TermText.of("each enemy its missiles freeze takes " + TermNumbers.seconds(FREEZE_SECONDS_OFF) + " off");
     }

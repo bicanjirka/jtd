@@ -19,7 +19,7 @@ import java.util.Optional;
 public final class UnchainedMechanic implements ScorcherMechanic {
 
     /** What each second of flame takes off the cooldown, over however many streams it is poured. */
-    public static final float FLAME_SECONDS_OFF = 0.2f;
+    public static final float FLAME_SECONDS_OFF = 0.3f;
 
     private Serving serving = new Serving(ScorcherFuel.OIL, Optional.empty());
 

@@ -578,7 +578,7 @@ class SniperSpellsTest {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 40, 40);
         ComposedTower<SniperTower> tower = longShooter(world, () -> new LongShotMechanic(longShot()));
         FakeEnemyMob far = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 4, tower.getY()).withHealth(1000);
-        FakeEnemyMob onTheLine = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 2, tower.getY());
+        FakeEnemyMob onTheLine = FakeEnemyMob.at(tower.getX() + tower.getRangeReal() * 2, tower.getY()).withHealth(100);
         CooldownFixtures.letRunWith(world, far, onTheLine);
         tower.readyAbilities();
         int tick = 1;
@@ -589,7 +589,7 @@ class SniperSpellsTest {
 
         int hit = ticksUntilHit(tower, far, tick) - 1;
 
-        assertThat(onTheLine.hits()).hasSize(1);
+        assertThat(List.of(far, onTheLine)).allSatisfy(enemy -> assertThat(enemy.hits()).hasSize(1));
         assertThat(CooldownFixtures.workedOff(tower, hit - fired))
                 .isEqualTo(Cooldown.ticksOf(LongShotMechanic.HIT_SECONDS_OFF));
     }

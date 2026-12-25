@@ -19,7 +19,7 @@ public final class MenhirMechanic implements ObeliskMechanic {
 
     static final float COOLDOWN_SECONDS = 60f;
     /** What each day an enemy stood in the field takes off the cooldown, as the next begins. */
-    static final float DAY_SECONDS_OFF = 0.2f;
+    static final float DAY_SECONDS_OFF = 1f;
     static final float SECONDS = 8f;
     static final int TICKS = Math.round(SECONDS * TickRate.TICKS_PER_SECOND);
     static final float FALL_SECONDS = 0.5f;
