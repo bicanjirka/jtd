@@ -19,7 +19,7 @@ Everything lies in `docs/features/sound/`, called `<sound>` here. Read the file 
 |---|---|
 | `first-set.md` | the brief: the place, the palette, the key, levels and formats, and for every sound what it must say |
 | `recipes/README.md` | how a recipe is written, rendered and corrected |
-| `tools/` | `sounds.py` measures, `catalogue.py` builds the page of the takes, `ship.py` puts kept sounds into the game, `review.py` builds the page of what the game plays |
+| `tools/` | `sounds.py` measures, `catalogue.py` builds the page of the takes, `ship.py` puts kept sounds into the game, `review.py` builds the page of what the game plays, `takes.py` keeps the takes in their own repository |
 | `review/` | that second page, and `questions.json`: its moments, its doubts and the checks in the running game |
 | `ledger.md` | where every file comes from, and its licence |
 | `verdicts/*.json` | the owner's ratings, blind comparisons and notes, word for word |
@@ -96,8 +96,9 @@ What the tool does not tell, and the rounds needed:
 
 ## The round
 
-A round runs only in the worktree that has `<sound>/audition/set1/`: the takes and their manifests lie there and in no commit. Without it a
-sound can be measured, and nothing can be shipped.
+A round runs only in the worktree that has `<sound>/audition/set1/`: the takes and their manifests lie there and in no commit of the game. Without
+it a sound can be measured, and nothing can be shipped. The private repository `jtd-sound` holds every round's takes; `tools/takes.py` says how to
+get them back.
 
 1. **The order.** For each sound: its id, what it must *say* in one line, how often it is heard, its longest length, how many
    variants, and by which way. New sounds become rows of `first-set.md`, section 5, which the catalogue reads. Take the
@@ -132,6 +133,8 @@ sound can be measured, and nothing can be shipped.
    that are new, found by comparing the site with the page's own list of files. An older `.ogg` whose bytes differ is the same sound
    encoded anew: leave it. `listen_for` is a question or a
    comparison, never a claim about the sound.
+   Then `docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/takes.py pack`, a commit in `<sound>/audition/takes` and a push of
+   it: the owner wants the takes of every round there. The model's weights and `audition/hf-login.cmd` never go there.
 6. **The owner's ear.** They rate each sound keep, change or drop, with a note and a gain. Their time is the scarce part: a sitting is fifteen
    minutes at most. Only their "keep" lets a sound in; silence is not a yes.
 7. **The verdicts.** Read the page's store (the collections `ratings`, `comparisons` and `notes`) into `verdicts/<date>.json`, in the shape of the
