@@ -3,7 +3,6 @@ package td.ui.board;
 import td.path.Vec2;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.FlatShapes;
-import td.ui.paint.HandPen;
 import td.ui.render.AimDraw;
 import td.util.ThreadConfined;
 
@@ -21,8 +20,7 @@ final class AimTrailArt {
     /** What flows along a way: chevrons this far apart and this large, in cells. */
     static final double CHEVRON_GAP = 0.5;
     private static final double CHEVRON = 0.12;
-    /** A stretch of a lane: how strong its field is where an enemy must be, and at the end of a waiting crowd. */
-    private static final float PREY_ALPHA = 0.18f;
+    /** How strong a lane's field is at the end of a waiting crowd. */
     private static final float CROWD_ALPHA = 0.3f;
     private static final int CROWD_STEPS = 6;
 
@@ -30,38 +28,25 @@ final class AimTrailArt {
     }
 
     /**
-     * A stretch of a lane between two edges: lit alike where an enemy must be; where a crowd would wait, ever stronger
-     * toward the stone that stops it, with what flows along it walking up to it.
+     * A stretch of a lane between two edges where a crowd would wait: ever stronger toward the stone that stops it, with
+     * what flows along it walking up to it.
      */
     static void paintTrail(Graphics2D g2, AimDraw.Trail trail, AimInk ink, double flow) {
         int scale = ink.scale();
         Color hue = ink.hue();
         List<Vec2> points = trail.points();
-        boolean crowd = trail.role() == AimDraw.TrailRole.CROWD;
-        if (crowd) {
-            double length = lengthOf(points);
-            for (int i = 0; i < CROWD_STEPS; i++) {
-                double from = length * i / CROWD_STEPS;
-                fill(g2, trail, from(points, from), ColorAlpha.faded(hue, CROWD_ALPHA / CROWD_STEPS));
-            }
-        } else {
-            fill(g2, trail, from(points, 0), ColorAlpha.faded(hue, PREY_ALPHA));
+        double length = lengthOf(points);
+        for (int i = 0; i < CROWD_STEPS; i++) {
+            double from = length * i / CROWD_STEPS;
+            fill(g2, trail, from(points, from), ColorAlpha.faded(hue, CROWD_ALPHA / CROWD_STEPS));
         }
-        HandPen pen = HandPen.of(g2, scale);
         for (int side = -1; side <= 1; side += 2) {
             Path2D.Float edge = edge(points, side * trail.width() / 2);
             g2.setStroke(new BasicStroke(scale * AimInk.RIM * 0.8f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
-            g2.setColor(ColorAlpha.faded(hue, crowd ? 0.7 : 0.95));
+            g2.setColor(ColorAlpha.faded(hue, 0.7));
             g2.draw(edge);
-            if (!crowd) {
-                g2.setStroke(pen.hair());
-                g2.setColor(AimInk.WHITE);
-                g2.draw(edge);
-            }
         }
-        if (crowd) {
-            walk(g2, points, hue, flow, scale);
-        }
+        walk(g2, points, hue, flow, scale);
     }
 
     private static void fill(Graphics2D g2, AimDraw.Trail trail, Path2D along, Color ink) {

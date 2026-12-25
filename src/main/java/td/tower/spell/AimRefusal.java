@@ -5,11 +5,9 @@ public enum AimRefusal {
 
     /** No tower can aim at it now. */
     UNSEEN("can't be aimed at"),
-    /** Only an enemy near the end of its lane is taken. */
-    FAR_FROM_EXIT("too far from its exit"),
     /** Nobody moves it but itself. */
     UNMOVED("can't be moved"),
-    /** It is carried already. */
+    /** Eagles took it before, or carry it now. */
     CARRIED("carried already"),
     /** Another of the same holds it. */
     BOUND("bound already"),

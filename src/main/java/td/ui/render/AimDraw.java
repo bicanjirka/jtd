@@ -74,20 +74,12 @@ public sealed interface AimDraw extends PlayerSpellDraw permits AimGroundDraw, A
     record Shot(Way way, float reach) implements Ground {
     }
 
-    /** A stretch of a lane along {@code points}, {@code width} across, and what it stands for. */
-    record Trail(List<Vec2> points, float width, TrailRole role) implements Ground {
+    /** A stretch of a lane along {@code points}, {@code width} across, where a crowd would wait, stopped at its last point. */
+    record Trail(List<Vec2> points, float width) implements Ground {
 
         public Trail {
             points = List.copyOf(points);
         }
-    }
-
-    /** What a stretch of a lane stands for. */
-    enum TrailRole {
-        /** Where a crowd would wait, stopped at its last point. */
-        CROWD,
-        /** Where an enemy must be for the spell to take it. */
-        PREY
     }
 
     /** The ground a stone would stand on. */

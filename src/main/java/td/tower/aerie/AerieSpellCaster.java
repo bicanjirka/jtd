@@ -1,7 +1,6 @@
 package td.tower.aerie;
 
 import td.enemy.EnemyMob;
-import td.path.Lane;
 import td.path.Vec2;
 import td.tower.KeptAnswer;
 import td.tower.SpellCooldowns;
@@ -16,11 +15,9 @@ import td.tower.spell.SpellOffer;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 /**
  * The spell of an Aerie's stone as the player casts it: Eagles on one enemy near its exit, whose aim lights the end of
@@ -33,7 +30,7 @@ final class AerieSpellCaster {
     /** How each spell is aimed. */
     private static final SpellActions<AimShape> SHAPE = new SpellActions<>() {
         @Override
-        public AimShape eagles(float nearCells, float flyCells, float backCells, float carryCells) {
+        public AimShape eagles(float flyCells, float backCells, float carryCells) {
             return AimShape.ENEMY;
         }
 
@@ -47,13 +44,12 @@ final class AerieSpellCaster {
     private final AerieSpells spells;
     private final SpellCooldowns cooldowns;
     private final TowerSite site;
-    private final Supplier<List<Lane>> lanes;
 
-    /** Where the tower's own eye would cast: eagles for the enemy nearest its exit, a ring while one is in range. */
+    /** Where the tower's own eye would cast: eagles for the greatest enemy they may take, a ring while one is in range. */
     private final SpellActions<Optional<SpellAim>> ownAim = new SpellActions<>() {
         @Override
-        public Optional<SpellAim> eagles(float nearCells, float flyCells, float backCells, float carryCells) {
-            return AerieSpellCaster.this.spells.prey(nearCells).map(SpellAim::on);
+        public Optional<SpellAim> eagles(float flyCells, float backCells, float carryCells) {
+            return AerieSpellCaster.this.spells.prey().map(SpellAim::on);
         }
 
         @Override
@@ -68,12 +64,11 @@ final class AerieSpellCaster {
     private final KeptAnswer<List<AerieMechanic>, Optional<SpellCaster>> made = KeptAnswer.byIdentity();
 
     AerieSpellCaster(OwnedMechanics<AerieMechanic> mechanics, AerieSpells spells, SpellCooldowns cooldowns,
-                     TowerSite site, Supplier<List<Lane>> lanes) {
+                     TowerSite site) {
         this.mechanics = mechanics;
         this.spells = spells;
         this.cooldowns = cooldowns;
         this.site = site;
-        this.lanes = lanes;
     }
 
     /**
@@ -138,19 +133,6 @@ final class AerieSpellCaster {
         return new Vec2(this.site.centerX(), this.site.centerY());
     }
 
-    /** The end of each lane within {@code nearCells} of its exit, where eagles may take an enemy. */
-    private List<AimMark> nearExits(float nearCells) {
-        List<Lane> all = this.lanes.get();
-        double near = nearCells * this.site.cellPixels();
-        List<AimMark> stretches = new ArrayList<>(all.size());
-        for (int lane = 0; lane < all.size(); lane++) {
-            int index = lane;
-            all.get(lane).course().ifPresent(path -> stretches.add(new AimMark.Stretch(index,
-                    Math.max(0, path.totalLength() - near), path.totalLength(), AimMark.StretchRole.PREY)));
-        }
-        return stretches;
-    }
-
     /** What a cast at {@code aim} would do, with the spell {@code ready} or not. */
     private final class Preview implements SpellActions<AimPreview> {
 
@@ -163,12 +145,10 @@ final class AerieSpellCaster {
         }
 
         @Override
-        public AimPreview eagles(float nearCells, float flyCells, float backCells, float carryCells) {
+        public AimPreview eagles(float flyCells, float backCells, float carryCells) {
             Optional<EnemyMob> prey = this.aim.enemy();
-            List<AimMark> marks = new ArrayList<>(AerieSpellCaster.this.nearExits(nearCells));
-            prey.ifPresent(enemy -> marks.add(new AimMark.Unit(enemy)));
             return AimPreview.atUnit(this.ready && prey.isPresent(),
-                    prey.flatMap(enemy -> AerieSpellCaster.this.spells.refusalOf(enemy, nearCells)), marks);
+                    prey.flatMap(AerieSpellCaster.this.spells::refusalOf), prey.map(enemy -> List.<AimMark>of(new AimMark.Unit(enemy))).orElse(List.of()));
         }
 
         @Override
@@ -187,9 +167,9 @@ final class AerieSpellCaster {
         }
 
         @Override
-        public Boolean eagles(float nearCells, float flyCells, float backCells, float carryCells) {
+        public Boolean eagles(float flyCells, float backCells, float carryCells) {
             AerieSpells spells = AerieSpellCaster.this.spells;
-            Optional<EnemyMob> prey = this.aim.enemy().filter(enemy -> spells.eaglesMayTake(enemy, nearCells));
+            Optional<EnemyMob> prey = this.aim.enemy().filter(spells::eaglesMayTake);
             prey.ifPresent(enemy -> spells.sendEagles(enemy, flyCells, backCells, carryCells));
             return prey.isPresent();
         }

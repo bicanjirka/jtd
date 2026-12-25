@@ -41,7 +41,6 @@ class ExitWatchTest {
 
         assertThat(before).isTrue();
         assertThat(this.watch.anyAtLanesEnd(TICK)).isFalse();
-        assertThat(this.watch.nearestItsExit(TICK, _ -> true)).isEmpty();
     }
 
     @Test
@@ -53,16 +52,5 @@ class ExitWatchTest {
 
         assertThat(before).isFalse();
         assertThat(this.watch.anyAtLanesEnd(TICK)).isTrue();
-    }
-
-    @Test
-    void ofTheEnemiesAtTheirLanesEndsTheOneNearestItsExitIsPickedAmongThoseLetThrough() {
-        FakeEnemyMob nearest = cellsFromItsExit(1);
-        FakeEnemyMob next = cellsFromItsExit(2);
-        FakeEnemyMob further = cellsFromItsExit(3);
-        this.world.enemies().setEnemies(new EnemyMob[] {further, nearest, next});
-
-        assertThat(this.watch.nearestItsExit(TICK, _ -> true)).containsSame(nearest);
-        assertThat(this.watch.nearestItsExit(TICK, enemy -> enemy != nearest)).containsSame(next);
     }
 }

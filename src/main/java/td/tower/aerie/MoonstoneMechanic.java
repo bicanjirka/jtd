@@ -15,8 +15,6 @@ import java.util.Optional;
 public final class MoonstoneMechanic implements AerieMechanic {
 
     static final float COOLDOWN_SECONDS = 50f;
-    /** How near its exit, along its lane, an enemy the eagles take stands. */
-    public static final float NEAR_EXIT_CELLS = 6f;
     /** Cells a second the eagles fly to their enemy. */
     public static final float EAGLE_CELLS_PER_SECOND = 12f;
     /** Cells the eagles carry their enemy back. */
@@ -42,16 +40,15 @@ public final class MoonstoneMechanic implements AerieMechanic {
 
     @Override
     public <R> Optional<R> spell(SpellActions<R> actions) {
-        return Optional.of(actions.eagles(NEAR_EXIT_CELLS, EAGLE_CELLS_PER_SECOND, EAGLE_BACK_CELLS,
-                EAGLE_CARRY_CELLS_PER_SECOND));
+        return Optional.of(actions.eagles(EAGLE_CELLS_PER_SECOND, EAGLE_BACK_CELLS, EAGLE_CARRY_CELLS_PER_SECOND));
     }
 
     @Override
     public TermText describe() {
         return TermText.of(TowerTerm.MOONSTONE).plus(" missiles take the place of every ").plus(TowerTerm.RUBY)
                 .plus(" and ").plus(TowerTerm.SHADE).plus(" in the ").plus(TowerTerm.NEST).plus("; the player's ")
-                .plus(TowerTerm.EAGLES).plus(" take an enemy within " + TermNumbers.cells(NEAR_EXIT_CELLS)
-                        + " of its exit " + TermNumbers.cells(EAGLE_BACK_CELLS) + " back; ")
+                .plus(TowerTerm.EAGLES).plus(" take an enemy anywhere on its lane " + TermNumbers.cells(EAGLE_BACK_CELLS)
+                        + " back, each only once; ")
                 .plus(COOLDOWN.words());
     }
 }

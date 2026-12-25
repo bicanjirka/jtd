@@ -256,6 +256,11 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.motion.isCarried();
     }
 
+    @Override
+    public boolean wasCarried() {
+        return this.motion.wasCarried();
+    }
+
     /** It walks in again from the start of its lane, as that runs now. */
     void entersAgain() {
         this.motion.enterBy(this.gameWorld.level().laneAt(this.pathIndex));

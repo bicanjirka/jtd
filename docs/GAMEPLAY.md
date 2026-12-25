@@ -529,7 +529,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Release | Buff | As many missiles as the Nest holds, at once, one at each enemy in range, soonest out first, and round again while missiles are left. |
 | Alarm | Buff | An enemy is close to its exit: the Nest loads faster. |
 | Ice Wake | Buff | While a Freeze the tower landed holds, every enemy walking close past the ice gains Chill. |
-| Eagles | Buff | A Moonstone Aerie's spell, cast on a visible enemy near its exit along its lane, but a Boss: eagles fly fast to it, take it up and carry it back along its lane, Airborne and open to every tower meanwhile; the aim lights the end of each lane where they may take one, and two Aeries never send them for one enemy. |
+| Eagles | Buff | A Moonstone Aerie's spell, cast on any visible enemy but a Boss, wherever it is on its lane: eagles fly fast to it, take it up and carry it back along its lane, Airborne and open to every tower meanwhile. An enemy eagles took once is never taken again, by any Aerie. |
 | Ice Shockwave | Buff | A Bloodstone Aerie's spell, cast at once with no aim, an enemy in range or not: a ring grows slowly from the tower over the whole board, and each enemy it passes takes magic damage, one Unravel and a Freeze that holds the immune and passes a Shield, with Wither for as long. |
 | Light | Buff | A Beacon's circle: every enemy in it gains Reveal, while inside and a moment after, and the Beacon and every tower but another Beacon whose centre is in it takes less of the jam; lights that overlap stack. |
 | Lit | Buff | In a Beacon's Light: it takes less of the jam and the blinding enemies put on it. |

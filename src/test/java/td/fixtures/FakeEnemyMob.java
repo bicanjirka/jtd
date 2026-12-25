@@ -379,6 +379,12 @@ public final class FakeEnemyMob implements EnemyMob {
         return this.carried;
     }
 
+    /** Carried from the first carry on, so the same. */
+    @Override
+    public boolean wasCarried() {
+        return this.carried;
+    }
+
     @Override
     public void setBack(int ticks) {
         this.setBacks.add(ticks);

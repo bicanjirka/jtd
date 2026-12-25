@@ -9,11 +9,10 @@ package td.tower.aerie;
 interface SpellActions<R> {
 
     /**
-     * Eagles fly from the nest at {@code flyCells} cells a second to one visible enemy within {@code nearCells} of its
-     * exit along its lane, no Boss and none another Aerie's eagles carry already; they carry it back {@code backCells}
-     * along its lane at {@code carryCells} a second.
+     * Eagles fly from the nest at {@code flyCells} cells a second to one visible enemy, no Boss and none that
+     * eagles of any Aerie took before; they carry it back {@code backCells} along its lane at {@code carryCells} a second.
      */
-    R eagles(float nearCells, float flyCells, float backCells, float carryCells);
+    R eagles(float flyCells, float backCells, float carryCells);
 
     /**
      * A ring grows from the tower at {@code cellsPerSecond} over the whole board; each enemy it passes is frozen in ice

@@ -63,6 +63,20 @@ class CarryBackTest {
     }
 
     @Test
+    void anEnemySetDownIsStillOneThatWasCarried() {
+        DefinedEnemyMob mob = this.walker();
+        this.walk(mob, 40);
+        boolean before = mob.wasCarried();
+
+        mob.carryBack(0, BACK, STEP);
+        this.walk(mob, (int) Math.ceil(BACK / STEP) + 1);
+
+        assertThat(before).isFalse();
+        assertThat(mob.isCarried()).isFalse();
+        assertThat(mob.wasCarried()).isTrue();
+    }
+
+    @Test
     void aCarryNeverTakesAnEnemyBackPastTheStartOfItsCourse() {
         DefinedEnemyMob mob = this.walker();
         this.walk(mob, 5);

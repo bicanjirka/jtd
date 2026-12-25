@@ -56,8 +56,7 @@ public class TowerFactory {
     public static ComposedTower<AerieTower> aerie(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.AERIE, AerieUpgrades.TREE, AerieTower.BASE,
                 parts -> AerieFactory.of(parts, new OwnedMechanics<>(AerieUpgrades.MECHANICS),
-                        c.enemies(), c.watches().exits(), c.projectiles(), c.getBoard(),
-                        () -> c.level().paths().stream().map(PathRuntime::lane).toList())), c, x, y, paid);
+                        c.enemies(), c.watches().exits(), c.projectiles(), c.getBoard())), c, x, y, paid);
     }
 
     public static ComposedTower<BeaconTower> beacon(GameWorld c, int x, int y, int paid) {

@@ -61,6 +61,7 @@ final class PathMotion {
     private int carryIn;
     private double carryLeft;
     private double carryStep;
+    private boolean carriedOnce;
     private boolean held;
 
     /** @param localOffset relative to the spawn-point facing: {@code x} forward, {@code y} lateral */
@@ -245,6 +246,7 @@ final class PathMotion {
             this.carryIn = Math.max(0, afterTicks);
             this.carryLeft = distance;
             this.carryStep = perTick;
+            this.carriedOnce = true;
             this.held = true;
         }
     }
@@ -257,6 +259,11 @@ final class PathMotion {
     /** Whether it is to be carried back, or carried now. */
     boolean isCarried() {
         return this.carryLeft > 0;
+    }
+
+    /** Whether it was ever to be carried back. */
+    boolean wasCarried() {
+        return this.carriedOnce;
     }
 
     private boolean isCarriedNow() {

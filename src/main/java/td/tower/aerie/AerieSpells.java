@@ -9,7 +9,6 @@ import td.effect.StackingDebuff;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
-import td.enemy.ExitWatch;
 import td.path.Vec2;
 import td.term.TermNumbers;
 import td.term.TermText;
@@ -48,7 +47,6 @@ final class AerieSpells implements SpellMarks {
     private final TowerSite site;
     private final TurnClock clock;
     private final EnemyRegistry enemies;
-    private final ExitWatch exitWatch;
     private final TowerHits hits;
     private final TowerStatPublisher published;
     private final AerieIce ice;
@@ -62,13 +60,11 @@ final class AerieSpells implements SpellMarks {
     /** The tick a spell was last cast on, while this fight lasts. */
     private OptionalInt castOn = OptionalInt.empty();
 
-    AerieSpells(TowerSite site, TurnClock clock, EnemyRegistry enemies, ExitWatch exitWatch, TowerHits hits,
-                TowerStatPublisher published, AerieIce ice, AerieBrood brood, BoardGeometry board,
-                Supplier<AerieSpec> spec) {
+    AerieSpells(TowerSite site, TurnClock clock, EnemyRegistry enemies, TowerHits hits, TowerStatPublisher published,
+                AerieIce ice, AerieBrood brood, BoardGeometry board, Supplier<AerieSpec> spec) {
         this.site = site;
         this.clock = clock;
         this.enemies = enemies;
-        this.exitWatch = exitWatch;
         this.hits = hits;
         this.published = published;
         this.ice = ice;
@@ -103,32 +99,40 @@ final class AerieSpells implements SpellMarks {
         return this.spec.get().reach().seesAnyOf(this.enemies);
     }
 
-    /**
-     * Whether eagles may take {@code enemy}: one a tower may aim at, as a visible query asks, within {@code nearCells}
-     * of its exit along its lane, of a rank others may sway, and none another tower's eagles carry already.
-     */
-    boolean eaglesMayTake(EnemyMob enemy, float nearCells) {
-        return this.refusalOf(enemy, nearCells).isEmpty();
+    /** Whether eagles may take {@code enemy}. */
+    boolean eaglesMayTake(EnemyMob enemy) {
+        return this.refusalOf(enemy).isEmpty();
     }
 
-    /** Why eagles may not take {@code enemy} within {@code nearCells} of its exit, if they may not. */
-    Optional<AimRefusal> refusalOf(EnemyMob enemy, float nearCells) {
+    /**
+     * Why eagles may not take {@code enemy}, if they may not: only one a tower may aim at, as a visible query asks, of a
+     * rank others may sway, and never one that eagles took before, or two Aeries would hold it on the board for good.
+     */
+    Optional<AimRefusal> refusalOf(EnemyMob enemy) {
         if (!enemy.canBeTargeted()) {
             return Optional.of(AimRefusal.UNSEEN);
         }
         if (!enemy.getRank().swayedByOthers()) {
             return Optional.of(AimRefusal.UNMOVED);
         }
-        if (enemy.isCarried()) {
-            return Optional.of(AimRefusal.CARRIED);
-        }
-        return enemy.distanceToExit() <= nearCells * this.site.cellPixels() ? Optional.empty()
-                : Optional.of(AimRefusal.FAR_FROM_EXIT);
+        return enemy.wasCarried() ? Optional.of(AimRefusal.CARRIED) : Optional.empty();
     }
 
-    /** The enemy the tower's own eye would send eagles for: the nearest its exit of those at their lane's end. */
-    Optional<EnemyMob> prey(float nearCells) {
-        return this.exitWatch.nearestItsExit(this.clock.now(), enemy -> this.eaglesMayTake(enemy, nearCells));
+    /** The enemy the tower's own eye would send eagles for: of the highest rank they may take, the nearest its exit. */
+    Optional<EnemyMob> prey() {
+        Optional<EnemyMob> prey = Optional.empty();
+        // A loop, not a stream: a spell that is ready asks this every tick until someone is there.
+        for (EnemyMob enemy : this.enemies.getEnemies()) {
+            if (this.eaglesMayTake(enemy) && prey.filter(best -> !isGreater(enemy, best)).isEmpty()) {
+                prey = Optional.of(enemy);
+            }
+        }
+        return prey;
+    }
+
+    private static boolean isGreater(EnemyMob enemy, EnemyMob than) {
+        int ranks = enemy.getRank().compareTo(than.getRank());
+        return ranks > 0 || ranks == 0 && enemy.distanceToExit() < than.distanceToExit();
     }
 
     /**

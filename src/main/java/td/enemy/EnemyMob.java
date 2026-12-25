@@ -88,6 +88,9 @@ public interface EnemyMob extends EnemyTarget, EffectTaker, EffectStatus, HeldEf
     /** Whether it is to be carried back, or is carried now. */
     boolean isCarried();
 
+    /** Whether it was ever sent to be carried back, by whichever tower. */
+    boolean wasCarried();
+
     /**
      * Takes it back to where it stood {@code ticks} live ticks ago, held on the piece of its course it is on and on the
      * board, with no interpolation from where it was; never forward, though time turned back since may have left it

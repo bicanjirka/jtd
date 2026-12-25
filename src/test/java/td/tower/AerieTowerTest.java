@@ -846,36 +846,34 @@ class AerieTowerTest {
     }
 
     @Test
-    void theEaglesTakeTheVisibleEnemyNearestItsExitAtItsLanesEndThatIsNoBoss() {
+    void theEaglesTakeTheVisibleEnemyOfTheHighestRankNearestItsExitThatIsNoBoss() {
         ComposedTower<AerieTower> tower = this.moonstoneAt(3, 3);
-        FakeEnemyMob taken = this.outOfRangeAt(FinishLine.REACH_CELLS / 2);
-        FakeEnemyMob further = this.outOfRangeAt(FinishLine.REACH_CELLS - 0.5f);
-        FakeEnemyMob boss = this.outOfRangeAt(FinishLine.REACH_CELLS / 4).ranked(Rank.BOSS);
-        FakeEnemyMob hidden = this.outOfRangeAt(FinishLine.REACH_CELLS / 4).hidden();
-        FakeEnemyMob notThere = this.outOfRangeAt(FinishLine.REACH_CELLS + 1);
-        this.enemies(further, boss, hidden, taken, notThere);
+        FakeEnemyMob taken = this.outOfRangeAt(20).ranked(Rank.ELITE);
+        FakeEnemyMob further = this.outOfRangeAt(21).ranked(Rank.ELITE);
+        FakeEnemyMob boss = this.outOfRangeAt(1).ranked(Rank.BOSS);
+        FakeEnemyMob hidden = this.outOfRangeAt(1).ranked(Rank.ELITE).hidden();
+        FakeEnemyMob lesser = this.outOfRangeAt(1).ranked(Rank.SOLDIER);
+        this.enemies(further, boss, hidden, taken, lesser);
 
         turn(tower, this.tick++);
 
         assertThat(taken.isCarried()).isTrue();
-        assertThat(List.of(further, boss, hidden, notThere)).noneMatch(FakeEnemyMob::isCarried);
+        assertThat(List.of(further, boss, hidden, lesser)).noneMatch(FakeEnemyMob::isCarried);
         assertThat(CooldownFixtures.of(tower).isReady()).isFalse();
     }
 
     @Test
-    void thePlayersEaglesTakeOnlyAnEnemyNearItsExitThatIsNoBossAndNobodyCarriesAlready() {
+    void thePlayersEaglesTakeAnyEnemyThatIsNoBossAndNoEaglesTookBefore() {
         ComposedTower<AerieTower> tower = this.moonstoneAt(3, 3);
-        float near = MoonstoneMechanic.NEAR_EXIT_CELLS - 0.5f;
-        FakeEnemyMob far = this.outOfRangeAt(MoonstoneMechanic.NEAR_EXIT_CELLS + 0.5f).atPathShare(0.5f);
-        FakeEnemyMob boss = this.outOfRangeAt(near).ranked(Rank.BOSS);
-        FakeEnemyMob carried = this.outOfRangeAt(near);
+        FakeEnemyMob boss = this.outOfRangeAt(20).ranked(Rank.BOSS);
+        FakeEnemyMob carried = this.outOfRangeAt(20);
         carried.carryBack(0, SCALE, 1);
-        FakeEnemyMob taken = this.outOfRangeAt(near).atPathShare(0.5f);
-        this.enemies(far, boss, carried, taken);
+        FakeEnemyMob taken = this.outOfRangeAt(20);
+        this.enemies(boss, carried, taken);
         SpellCaster caster = tower.spellCaster().orElseThrow();
         tower.beginTick(this.tick);
 
-        List<Boolean> refused = Stream.of(far, boss, carried)
+        List<Boolean> refused = Stream.of(boss, carried)
                 .map(enemy -> caster.cast(SpellAim.on(enemy))).toList();
         boolean readyAfterRefusals = CooldownFixtures.of(tower).isReady();
         boolean cast = caster.cast(SpellAim.on(taken));
@@ -884,7 +882,7 @@ class AerieTowerTest {
         assertThat(readyAfterRefusals).isTrue();
         assertThat(cast).isTrue();
         assertThat(taken.isCarried()).isTrue();
-        assertThat(List.of(far, boss)).noneMatch(FakeEnemyMob::isCarried);
+        assertThat(boss.isCarried()).isFalse();
         assertThat(CooldownFixtures.of(tower).isReady()).isFalse();
     }
 
@@ -944,9 +942,9 @@ class AerieTowerTest {
     }
 
     @Test
-    void theEaglesStayReadyWhileNobodyStandsAtALanesEnd() {
+    void theEaglesStayReadyWhileThereIsNobodyTheyMayTake() {
         ComposedTower<AerieTower> tower = this.moonstoneAt(3, 3);
-        this.enemies(this.enemyAt(tower, OUT, 0), this.outOfRangeAt(FinishLine.REACH_CELLS + 1).atPathShare(0.5f));
+        this.enemies(this.outOfRangeAt(1).ranked(Rank.BOSS));
 
         for (int i = 0; i < 20; i++) {
             turn(tower, this.tick++);

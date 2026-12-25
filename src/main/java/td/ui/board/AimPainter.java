@@ -38,9 +38,7 @@ final class AimPainter {
                 case AimDraw.Strike strike -> AimWayArt.paintStrike(g2, strike, ink, flow);
                 case AimDraw.Flight flight -> AimWayArt.paintFlight(g2, flight, ink, flow);
                 case AimDraw.Shot shot -> AimWayArt.paintShot(g2, shot, ink, flow);
-                // Where an enemy must be is right however wrong the enemy aimed at is.
-                case AimDraw.Trail trail -> AimTrailArt.paintTrail(g2, trail,
-                        trail.role() == AimDraw.TrailRole.PREY ? ink.landing() : ink, flow);
+                case AimDraw.Trail trail -> AimTrailArt.paintTrail(g2, trail, ink, flow);
             }
         }
         g2.setStroke(kept);

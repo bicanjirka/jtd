@@ -5,10 +5,8 @@ import td.util.ThreadConfined;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.IntSupplier;
-import java.util.function.Predicate;
 
 /**
  * Who stands at the end of a lane, hidden enemies too, as {@link FinishLine} draws it: what everything that listens at
@@ -42,26 +40,6 @@ public final class ExitWatch {
             }
         }
         return false;
-    }
-
-    /**
-     * Of the enemies at their lane's end on game tick {@code gameTime} that {@code which} lets through, the one
-     * nearest its exit.
-     */
-    public Optional<EnemyMob> nearestItsExit(int gameTime, Predicate<? super EnemyMob> which) {
-        this.read(gameTime);
-        double cell = this.cellPixels.getAsInt();
-        // A loop, not a stream: a spell with a full bar asks this every tick until someone is there.
-        int nearest = -1;
-        double nearestDistance = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < this.found.size(); i++) {
-            EnemyMob enemy = this.found.get(i);
-            if (isAtLanesEnd(enemy, cell) && which.test(enemy) && enemy.distanceToExit() < nearestDistance) {
-                nearest = i;
-                nearestDistance = enemy.distanceToExit();
-            }
-        }
-        return nearest < 0 ? Optional.empty() : Optional.of(this.found.get(nearest));
     }
 
     /**

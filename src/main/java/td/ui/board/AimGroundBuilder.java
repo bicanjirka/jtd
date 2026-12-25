@@ -101,10 +101,7 @@ final class AimGroundBuilder {
         if (points.size() < 2) {
             return;
         }
-        this.marks.add(new AimDraw.Trail(points, TRAIL_SHARE * this.scale, switch (stretch.role()) {
-            case CROWD -> AimDraw.TrailRole.CROWD;
-            case PREY -> AimDraw.TrailRole.PREY;
-        }));
+        this.marks.add(new AimDraw.Trail(points, TRAIL_SHARE * this.scale));
     }
 
     static AimDraw.Circle circle(Vec2 at, float radius) {

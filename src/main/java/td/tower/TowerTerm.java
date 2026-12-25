@@ -71,8 +71,8 @@ public enum TowerTerm implements Term {
     ALARM("Alarm", Side.BUFF, "an enemy is close to its exit: the {} loads faster", NEST),
     ICE_WAKE("Ice Wake", Side.BUFF, "while a {} the tower landed holds, every enemy walking close past the ice gains {}",
             EffectKind.FREEZE, EffectKind.CHILL),
-    EAGLES("Eagles", Side.BUFF, "a {} Aerie's spell, cast on an enemy near its exit, but a Boss: eagles carry it back along its "
-            + "lane, {} and open to every tower meanwhile", MOONSTONE, TraitTerm.AIRBORNE),
+    EAGLES("Eagles", Side.BUFF, "a {} Aerie's spell, cast on any enemy but a Boss, each only once: eagles carry it back "
+            + "along its lane, {} and open to every tower meanwhile", MOONSTONE, TraitTerm.AIRBORNE),
     ICE_SHOCKWAVE("Ice Shockwave", Side.BUFF, "a Bloodstone Aerie's spell: a ring grows from the tower over the whole board; each enemy it "
             + "passes takes magic damage, a stack of {}, and a {} with {} for as long, which holds the immune "
             + "and goes past {}", EffectKind.UNRAVELED, EffectKind.FREEZE, EffectKind.WITHERED, EffectKind.SHIELD),
