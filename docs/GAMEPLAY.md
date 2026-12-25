@@ -206,7 +206,7 @@ runs down by itself while there is an enemy on the board, its tower iced over or
 | Storm Cloud, Effigy | 30 s | each spark or soul that lands at the tower: 0.1 s, whatever it carries |
 | Air Strike | 25 s | each Normal shell that lands, a Flare too, whoever sent it: 0.4 s |
 | Soul Hunt, Whiteout, Dragon's Flight | 25 s, 25 s, 35 s | each second of flame the Scorcher streams: 0.3 s |
-| Eagles, Ice Shockwave | 50 s, 35 s | each enemy the Aerie's missiles freeze: 0.1 s |
+| Eagles, Ice Shockwave | 60 s, 35 s | each enemy the Aerie's missiles freeze: 0.1 s |
 | Lightfall | 35 s | each tower in the Beacon's own light, itself too: 1 s, taken once as the cooldown starts |
 | Menhir | 60 s | each day of the sundial (5 s) on which an enemy stood in the Obelisk's field: 1 s, as the next begins |
 

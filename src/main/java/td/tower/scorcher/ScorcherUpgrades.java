@@ -66,7 +66,7 @@ public final class ScorcherUpgrades {
             .withModifiers(TowerModifiers.shatterDamage(8f))
             .after(COLD_SNAP)
             .inTier(4);
-    private static final UpgradeNode UNCHAINED = UpgradeNode.of("scorcher.unchained", "Unchained", 15)
+    private static final UpgradeNode UNCHAINED = UpgradeNode.of("scorcher.unchained", "Unchained", 30)
             .withRequires(UpgradeCondition.owns(DAEMONS_BLOOD.id()).or(UpgradeCondition.owns(DRAGONS_BREATH.id()))
                     .or(UpgradeCondition.owns(YETIS_BREATH.id())))
             .inTier(4);

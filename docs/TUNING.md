@@ -109,7 +109,7 @@ beside a Tier IV team.
 | Soul Hunt, Whiteout | 25 s | 22 s | a second of flame 0.3 s |
 | Dragon's Flight | 35 s | 30 s | the same |
 | Air Strike | 25 s | 23 s | a Normal shell landed 0.4 s, a Flare too, whoever sent it; Normals alone is the owner's rule |
-| Eagles | 50 s | 43 s | a freeze 0.1 s |
+| Eagles | 60 s | 52 s | a freeze 0.1 s |
 | Ice Shockwave | 35 s | 31 s | the same |
 | Lightfall | 35 s, a guess | | a lit tower 1 s, once; it waits for the Beacon's rework |
 | Menhir | 60 s | 52 s | a day with an enemy in the field 1 s |
@@ -126,11 +126,28 @@ stands round the boss there):
 | 75% | +9%, +13% | +22%, +7% |
 | 100% | +13%, +14% | +31% |
 
-**Player spells, measured under the old charges, before the cooldowns** (one tower's spell at a time in the Tier IV anchor team of 2,760, cast by the house caster, seeds 1 to 5, a scratch lane):
-Menhir 6,361 and the Hexer's Effigy 4,645 stand out; Storm Cloud +15%, Sniper +11%, Scorcher +7 to 11%, Air Strike +5%, Eagles +3%. All of them together 10,177.
-Bloodstone's Ice Shockwave read 0, but the bench started its bar empty. Menhir by the Toll a unit takes: 10 (today) 6,361, 30 3,770, 60 3,195; standing 4 s
-instead of 8 s 6,032; no Toll as it ends 5,435. So how often it falls is what matters. Effigy by its share: 25% (today) 4,645, 10% 3,588, 5% 3,197. How much a spell
-should add is the owner's to set.
+**What a player spell adds, and its price** (2026-12-25). One spell cast in the Tier IV team on ten crowd rounds and three with the level's boss, 24 seeds; gain in how
+tough an enemy the team holds; error about 1 point on crowds, 2 on bosses. The hand reads the crowd: it aims at the thickest, leads it, and holds some spells for a few seconds until
+enough stand together. A hand that casts at once at the tower's own aim reads 1 to 4 points less for most.
+
+| Spell | Crowds | Bosses | By the rule | Price |
+|---|---|---|---|---|
+| Air Strike | +15% | +20% | 38 | 40 |
+| Storm Cloud, Chain Lightning / Wild Arc | +14% / +10% | +26% / +14% | 54 | 50 |
+| Unchained, Dragon / Daemon / Yeti | +13% / +9% / +10% | +12% / +26% / +5% | 29 | 30, was 15 |
+| Menhir | +11% | +8% | 32 | 35 |
+| Effigy | +10% | +10% | 38 | 40, was 50 |
+| Ice Shockwave | +6% | +2% | 36, the whole Bloodstone | 40 |
+| Long Shot | +5% | +42% | 19 | 25 |
+| Eagles, anywhere | +1% | +3% | 43, the whole Moonstone | 40 |
+| One of each together | +51% | +75% | | |
+
+The rule is the one of every node (`docs/BALANCE.md`, "Node prices"), read on real rounds since the bench has no crowds: each node taken from the whole tower in the team, a node's worth
+its share of its tier and of its tree, 12% of it from boss rounds as the mix has it, and 3.6 credits a percent, what the other nodes cost. Error about 5 credits. A cooldown already pays for a
+spell's strength, so it moves no price. Lightfall waits for the Beacon's rework. The owner keeps the spells' strengths but the Ice Shockwave's.
+
+The Eagles against lone Champions, 24 seeds: near the exit only +2%; anywhere, again and again, +72% at 50 s, +31% at 60 s, +6% at 75 s; each enemy once, +43% at 50 s, +28% at 60 s
+(chosen). The Champions of that fight come at fixed times, so the steps are partly its own.
 
 **Waves.** Every round has about 3% more room but the last ones: The Amber Hive 16, The Rift 11 and 12 ask for more than the credits hold (0.70 to 0.75). The old sheet's
 Tier IV team was measured with player spells, so those rounds lean on spells: judge them after the spells.

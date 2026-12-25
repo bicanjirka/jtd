@@ -14,7 +14,7 @@ import java.util.Optional;
  */
 public final class MoonstoneMechanic implements AerieMechanic {
 
-    static final float COOLDOWN_SECONDS = 50f;
+    static final float COOLDOWN_SECONDS = 60f;
     /** Cells a second the eagles fly to their enemy. */
     public static final float EAGLE_CELLS_PER_SECOND = 12f;
     /** Cells the eagles carry their enemy back. */
