@@ -338,9 +338,9 @@ function find(id) {
   const take = ways.find(way => way.comparison && best(way.comparison) === way.way) || ways[0];
   return take ? {files: take.files, gain: Engine.amp(gainOf(take))} : null;
 }
-const groupName = category => GROUPS[category] || category;
+const groupName = sound => sound.group || GROUPS[sound.category] || sound.category;
 function takeGroups() {
-  const order = Object.values(GROUPS), groups = group(takes, take => groupName(take.category));
+  const order = Object.values(GROUPS), groups = group(takes, groupName);
   return [...groups].sort(([a], [b]) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
 }
 const tuneRound = () => Math.max(...tunes.map(tune => tune.round));
@@ -594,7 +594,7 @@ function soundsView() {
     choice.setAttribute('aria-pressed', filter === key);
     return choice;
   });
-  const waiting = group(unmade.filter(sound => sound.id), sound => groupName(sound.category));
+  const waiting = group(unmade.filter(sound => sound.id), groupName);
   const made = takeGroups(), all = [...made, ...[...waiting.keys()].filter(name => !made.some(([known]) => known === name)).map(name => [name, []])];
   let count = 0;
   const groups = all.map(([name, list]) => {

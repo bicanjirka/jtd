@@ -18,6 +18,7 @@ Everything lies in `docs/features/sound/`, called `<sound>` here. Read the file 
 | File | What it holds |
 |---|---|
 | `first-set.md` | the brief: the place, the palette, the key, levels and formats, and for every sound what it must say |
+| `bosses.md` | the brief of every boss's own sounds: what it is made of, what each of its sounds must say, what tells it from the others |
 | `recipes/README.md` | how a recipe is written, rendered and corrected |
 | `tools/` | `sounds.py` measures, `catalogue.py` builds the page of the takes, `ship.py` puts kept sounds into the game, `review.py` builds the page of what the game plays, `takes.py` keeps the takes in their own repository |
 | `review/` | that second page, and `questions.json`: its moments, its doubts and the checks in the running game |
@@ -101,7 +102,7 @@ it a sound can be measured, and nothing can be shipped. The private repository `
 get them back.
 
 1. **The order.** For each sound: its id, what it must *say* in one line, how often it is heard, its longest length, how many
-   variants, and by which way. New sounds become rows of `first-set.md`, section 5, which the catalogue reads. Take the
+   variants, and by which way. New sounds become rows of `first-set.md`, section 5, or of `bosses.md`, which the catalogue reads. Take the
    moment from the study or the code, and the taste from the verdicts. Say what the sound must tell, not how to build it.
 2. **Make.** Draft until the measuring has no open question, then render the round. Always name the round. A sound the owner
    may have heard is never replaced: `--again` is only for a round not yet given to them.
@@ -200,7 +201,7 @@ None of it is in git, and none is needed to measure. Each lies under `<sound>/au
   is gated: the owner accepts its licences with their own account, and an agent never does. Its code and the further
   libraries are named at the top of `recipes/L1/local_model.py`. Its outputs carry a licence term of their own, which the script writes into each record.
 
-**The model runs on the slow cores at low priority, and never beside a join or a timed run.** Without `--round` it makes a draft,
+**The model runs on the slow cores at low priority, and never beside a join or a timed run.** One process has it at a time; another waits for its turn. Without `--round` it makes a draft,
 which writes no record and no ledger line. An id is matched by its start, as in `render.py`: `sp.menhir` also runs `sp.menhir.end`.
 A render of 3 s takes about 15 s (the first about 30 s) and 3 to 6 GB of memory.
 

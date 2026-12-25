@@ -32,6 +32,8 @@ COPIED = ("id", "way", "package", "round", "category", "heard", "kind", "set", "
 
 SOUND_COLUMNS = {"Id": None, "What it must say": "say", "Heard": "heard", "Kind": "kind", "R": "first_round"}
 STEM_COLUMNS = {"Set": None, "Stem": None, "What it carries": "say", "When the game plays it": "when"}
+BOSSES = "bosses.md"
+BRIEFS = ("first-set.md", BOSSES)  # a boss's sounds stand on the page under its own name
 PREFIXES = {"amb": "ambience", "sig": "signal", "boss": "boss", "tw": "tower", "sp": "spell", "en": "enemy", "ui": "ui",
             "loop": "loop"}
 
@@ -108,20 +110,20 @@ def newest_with_before(records, problems):
 
 
 def read_plan(problems):
-    """The whole set from first-set.md's tables: {sound id or (set, stem): what the page says of it}."""
+    """The whole set from the briefs' tables: {sound id or (set, stem): what the page says of it}."""
     plan = {}
-    for header, rows in tables((SOUND / "first-set.md").read_text(encoding="utf-8")):
+    for brief, heading, header, rows in ((brief, *table) for brief in BRIEFS for table in tables((SOUND / brief).read_text(encoding="utf-8"))):
         columns = SOUND_COLUMNS if "Id" in header else STEM_COLUMNS if "Stem" in header else {}
         missing = [name for name in columns if name not in header]
         if missing:
-            problems.append(f"first-set.md: the table | {' | '.join(header)} | lacks {', '.join(missing)}")
+            problems.append(f"{brief}, {heading}: the table | {' | '.join(header)} | lacks {', '.join(missing)}")
             continue
         sets = []
         for row in rows if columns else ():
             cells = dict(zip(header, row))
             told = {field: cells[name].replace("`", "") for name, field in columns.items() if field}
             if "Id" in header:
-                plan[cells["Id"].strip("`")] = told
+                plan[cells["Id"].strip("`")] = told | ({"group": heading.split(" (")[0]} if brief == BOSSES else {})
             else:
                 sets = re.findall(r"`(mus\.[^`]+)`", cells["Set"]) or sets
                 plan |= {(name, cells["Stem"].strip("`")): told for name in sets}
@@ -129,13 +131,16 @@ def read_plan(problems):
 
 
 def tables(text):
-    block = []
+    """Each table: the heading it stands under, its header and its rows."""
+    block, heading = [], ""
     for line in [*text.splitlines(), ""]:
         if line.startswith("|"):
             block.append([cell.strip() for cell in line.strip("|").split("|")])
         elif block:
-            yield block[0], block[2:]
+            yield heading, block[0], block[2:]
             block = []
+        if line.startswith("#"):
+            heading = line.lstrip("# ")
 
 
 def unmade(plan, entries):

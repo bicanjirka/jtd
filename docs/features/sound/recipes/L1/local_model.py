@@ -8,6 +8,8 @@ rendered only where it is missing (renders.jsonl there has the time and memory o
 and levelled, a round into r<N>/ with their records in manifest.json and their ledger lines. --cut stops where a render is missing;
 --repeat renders again what raw/ holds, says whether each wave is the same and writes nothing.
 
+One process renders at a time: another that needs the model waits for its turn, and says so.
+
 Beside tools/requirements.txt the venv needs torch 2.7.1+cpu, torchaudio 2.7.1+cpu (from https://download.pytorch.org/whl/cpu),
 transformers 5.27.1, safetensors 0.8.0, einops 0.8.2 and einops-exts 0.0.4. The model lies in audition/models/sa3-small-sfx/ and
 its code, a clone of https://github.com/Stability-AI/stable-audio-3, in audition/src/stable-audio-3/. Nothing is fetched here.
@@ -16,7 +18,7 @@ import argparse
 import ctypes
 import hashlib
 import json
-import math
+import msvcrt
 import os
 import sys
 import threading
@@ -42,6 +44,7 @@ import kernel  # noqa: E402
 import records  # noqa: E402
 import render  # noqa: E402
 import sounds  # noqa: E402
+from model import bed, loop, part, shot  # noqa: E402
 
 NAME = "Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx)"
 LICENCE = ("Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids "
@@ -50,51 +53,6 @@ STEPS = 8  # what the model was post-trained for
 SEEDS = (1, 2, 3)  # of a cue that names none
 LINES, LINED = kernel.RATE / 256, 1700  # Hz: how far apart the lines of the model's decoder lie, and where the taking out begins
 BROKEN = 2.0  # a render with a higher peak, times full scale, is marked as a failed one: the rest stayed under 1.7
-
-
-def shot(id, prompt, most, *, heard, level, rendered, reach=0.05, fade=0.4, channels=1, **more):
-    """At most `most` seconds, from the start of the render's loudest event: where it last lay 30 dB under its loudest, `reach`
-    seconds before that at the most. The last `fade` of the length, as a share, fades out. `rendered` is the length asked of
-    the model, in whole seconds: asked for a broken second under 2 s it often gave waves 5 to 30 times over full scale.
-    `prompt` may be a list, one for each take; `seeds` has a seed for each. Of the further values:
-    `slow` plays the render that many times slower, and so lower; `unlined` takes the decoder's steady lines out of it;
-    `drive` rounds the highest crests by that many dB, for a sound the ceiling would hold down;
-    `parts` are further renders laid in; `of` names the id whose renders in raw/ are taken;
-    `added` lays a layer of the kernel's over each take's start, `over` dB against it;
-    `version` names the one direction in which a second sound of the same id differs."""
-    return dict(id=id, prompt=prompt, most=most, heard=heard, level=level, rendered=rendered, reach=reach, fade=fade,
-                channels=channels, **more)
-
-
-def part(name, prompt, most, *, at, over, rendered, seeds, reach=0.05, fade=0.4, **more):
-    """A further render laid into a shot's takes, for what one prompt does not give together: cut like a shot, `at` seconds after the
-    take's start, `over` dB against the shot's own render by their loudest 200 ms (or a value for each take). `seeds` has a seed for
-    each take."""
-    return dict(name=name, prompt=prompt, most=most, at=at, over=over, rendered=rendered, seeds=seeds, reach=reach, fade=fade, **more)
-
-
-def loop(id, prompt, seconds, *, heard, level, cross, channels=1, **more):
-    """`seconds` long; `cross` seconds more fade out over its start. The render's first and last second are left out.
-    `below`, `unlined`, `slow`, `drive` and `version` are a shot's; `above` takes out what lies under it; `parts` are further beds.
-    `tamed` is (seconds, dB): no moment of that length stays more than so far over the loop's mean, so that no single event is
-    heard to come round. `turned` begins a bed so many seconds into its round: a render that thins out toward its end is filled
-    by another that does so elsewhere. `apart` is (events, dB): in place of the render as it runs, that many of its own loudest
-    events, one after another round the loop and no longer on top of each other, the faintest so far under the loudest.
-    `rendered` names the length of a render that raw/ already holds, where the loop would ask for another."""
-    asked = more.pop("rendered", None) or lasting(seconds, cross, more)
-    return dict(id=id, prompt=prompt, loop=seconds, heard=heard, level=level, rendered=asked, cross=cross, channels=channels, **more)
-
-
-def bed(name, prompt, seconds, *, over, cross, seeds, **more):
-    """A further render laid under a loop's takes for as long as the loop lasts and wrapped as the loop is, `over` dB against the
-    loop's own render by their integrated loudness."""
-    asked = more.pop("rendered", None) or lasting(seconds, cross, more)
-    return dict(name=name, prompt=prompt, loop=seconds, over=over, cross=cross, seeds=seeds, rendered=asked, **more)
-
-
-def lasting(seconds, cross, more):
-    """The whole seconds to ask of the model for a loop, which may then be played slower."""
-    return math.ceil(round((seconds + cross + 2) / more.get("slow", 1), 6))
 
 
 RAIN_THINS = kernel.sound(
@@ -412,15 +370,16 @@ def main():
     options.add_argument("--cut", action="store_true")
     options.add_argument("--repeat", action="store_true")
     options = options.parse_args()
-    chosen = [cue for cue in CUES if any(cue["id"].startswith(word) for word in options.wanted)]
+    chosen = [(path, cue) for path, cue in [*((None, cue) for cue in CUES), *render.recipes("CUES")]
+              if any(cue["id"].startswith(word) for word in options.wanted)]
     if options.seeds and options.round:
         sys.exit("--seeds is for a draft: a round takes the seeds its cues name")
     if options.seeds:
-        chosen = [widened(cue, options.seeds) for cue in chosen]
+        chosen = [(path, widened(cue, options.seeds)) for path, cue in chosen]
     if not chosen:
         sys.exit(f"no cue of {' '.join(options.wanted)}")
     model = Model()
-    for cue in chosen:
+    for path_of, cue in chosen:
         if options.repeat:
             repeat(cue, model)
             continue
@@ -433,7 +392,8 @@ def main():
                         sys.exit(f"{path.name} is not rendered")
                     store(path, part, prompt, seed, model)
                 rendered.setdefault(part["id"], []).append(soundfile.read(path, always_2d=True)[0])
-        make(cue, rendered, records.Take("L1", options.round, options.again))
+        source = path_of or Path(__file__).resolve()
+        make(cue, rendered, records.Take(source.parent.name, options.round, options.again), source.relative_to(SOUND).as_posix())
 
 
 def widened(cue, seeds):
@@ -463,17 +423,34 @@ class Model:
     """Loaded at the first render."""
 
     def __init__(self):
-        self.loaded = None
+        self.loaded = self.turn = None
 
     def render(self, prompt, seconds, seed):
         import torch
         if not self.loaded:
+            self.turn = turn()
             self.loaded = load(torch)
         # generate() clamps what it decodes to full scale, which flattens the crests of loud sounds: so it is decoded here.
         with torch.inference_mode():
             latents = self.loaded.generate(prompt=prompt, duration=seconds, steps=STEPS, seed=seed, return_latents=True, disable_tqdm=True)
             wave = self.loaded.same.decode(latents)[0, :, :round(seconds * kernel.RATE)]
         return wave.numpy().T.copy()
+
+
+def turn():
+    """The one place at the model, held until this process ends."""
+    RAW.mkdir(parents=True, exist_ok=True)
+    place, told = (RAW / "turn.lock").open("a+b"), False
+    while True:
+        try:
+            place.seek(0)
+            msvcrt.locking(place.fileno(), msvcrt.LK_NBLCK, 1)
+            return place
+        except OSError:
+            if not told:
+                print("waiting for the model, which another process has", flush=True)
+            told = True
+            time.sleep(1)
 
 
 def load(torch):
@@ -556,7 +533,7 @@ def memory():
     return counters.working
 
 
-def make(cue, rendered, take):
+def make(cue, rendered, take, source):
     waves, seeds = rendered[cue["id"]], [seed for _, seed in asks(cue)]
     looped = "loop" in cue
     measure, target = kernel.LEVELS[cue["level"]] if isinstance(cue["level"], str) else cue["level"]
@@ -593,9 +570,9 @@ def make(cue, rendered, take):
             files[".".join(filter(None, (family, name, str(number) if many else None))) + ".wav"] = samples
     take.save(files, kernel.RATE, family)
 
-    standing = {name: why for (id, name), why in STANDING.items() if id == cue["id"]}
+    standing = cue.get("standing", {}) | {name: why for (id, name), why in STANDING.items() if id == cue["id"]}
     notes = [records.explained(f"HELD {over:.1f} dB under its target by the true-peak ceiling", standing)] if over > 0.05 else []
-    source, licence = "recipes/L1/local_model.py", LICENCE + ("; its coded layer Apache-2.0" if "added" in cue else "")
+    licence = LICENCE + ("; its coded layer Apache-2.0" if "added" in cue else "")
     take.record({
         "id": cue["id"], "category": render.CATEGORIES[cue["id"].split(".")[0]], "heard": cue["heard"],
         "kind": "loop" if looped else "one-shot", "way": ", ".join(filter(None, ("model", cue.get("version")))), "files": list(files),
@@ -618,7 +595,7 @@ def make(cue, rendered, take):
         standing, notes + broken + cue.get("notes", []))
     print(f"    {family}: target {target:g} {measure}", flush=True)
     if take.number:
-        enter(f"| `set1/L1/r*/{cue['id']}*` | `{source}` | {licence} | jTD, with {NAME} |\n")
+        enter(f"| `set1/{take.package}/r*/{cue['id']}*` | `{source}` | {licence} | jTD, with {NAME} |\n")
 
 
 def played(cue, wave):

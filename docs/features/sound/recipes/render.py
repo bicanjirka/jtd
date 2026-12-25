@@ -24,7 +24,7 @@ def main():
     options.add_argument("--round", type=int)
     options.add_argument("--again", action="store_true")
     options = options.parse_args()
-    chosen = [(path, spec) for path, spec in recipes()
+    chosen = [(path, spec) for path, spec in recipes("SOUNDS")
               if any(path.parent.name == word or spec["id"].startswith(word) for word in options.wanted)]
     if not chosen:
         sys.exit(f"no recipe of {' '.join(options.wanted)}")
@@ -32,11 +32,16 @@ def main():
         render(path, spec, Take(path.parent.name, options.round, options.again))
 
 
-def recipes():
-    for path in sorted(RECIPES.glob("E*/*.py")):
+def recipes(kind):
+    """Every recipe of a kind with its file: SOUNDS are the kernel's, CUES the local model's. A file that cannot be read stops no other."""
+    for path in sorted(RECIPES.glob("[BE]*/*.py")):
         module = importlib.util.module_from_spec(importlib.util.spec_from_file_location(path.stem, path))
-        module.__spec__.loader.exec_module(module)
-        yield from ((path, spec) for spec in module.SOUNDS)
+        try:
+            module.__spec__.loader.exec_module(module)
+        except Exception as fault:
+            print(f"!! LEFT OUT {path.parent.name}/{path.name}: {type(fault).__name__}: {fault}", file=sys.stderr)
+            continue
+        yield from ((path, spec) for spec in getattr(module, kind, ()))
 
 
 def render(path, spec, take):

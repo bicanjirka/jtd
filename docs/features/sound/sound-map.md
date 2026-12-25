@@ -312,9 +312,8 @@ Lives are given only where the documents state them.
 
 ## 5. Bosses
 
-The last phase of every boss shares `boss.phase`. **Each boss is to have an entrance and a fall of its own** (the owner, 2026-12-25: by its lore,
-as the twins have them), so the shared `boss.type.arrive` below is out, and `boss.down` holds only until a boss has its own. The twins keep the first set's ids. A standstill falls on
-a phase change or the end of the fight, so it has no sound of its own.
+Every boss has a family of sounds of its own: `bosses.md` says what each is made of, which of its moments speak, at which second, and what stays silent and why. Here stands only what
+all share, and the storm's twins, who keep the first set's ids. `boss.phase` and `boss.down` hold only until a boss's own sound is kept.
 
 ### What holds for every boss
 
@@ -322,162 +321,10 @@ a phase change or the end of the fight, so it has no sound of its own.
 |---|---|---|---|---|---|
 | A boss phase dims the board | The ground darkens; light returns when the boss falls | rare | silent | — | GAMEPLAY, Boss fights (covered by the phase sound) |
 | Last phase standstill | The game stands still 2.4 s | once a fight | always | `boss.phase` | GAMEPLAY, Boss fights |
-| Ending standstill | Only five fights have one (the Golem type boss, the Colossus family, the Keeper, the Minotaur, the Warden): the game stands still 3.6 s as the fight ends | once a fight | always | `boss.down` | code study, `study/flow_and_bosses.md` |
+| Ending standstill | Only five fights have one (the Landslide, the Molten Core, the Keeper, the Minotaur, the Warden): the game stands still 3.6 s as the fight ends | once a fight | always | `boss.down` | code study, `study/flow_and_bosses.md` |
 | A boss gets through | It takes every life | rare | always | `sig.defeat` * | GAMEPLAY, Boss fights |
 
-### Type bosses
-
-The documents name no level for any of these but the Haunting (The Rift).
-
-#### The Pilgrimage (Walker)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| Phase 2 | After 5 s: a dim board; it slows and starts calling | rare | always | `boss.phase` | CONTENT, Enemies |
-| Phase 3 | The first Elite comes: a dark board | rare | always | `boss.phase` | CONTENT, Enemies |
-| Phase 4 | At 40% health: a black board; all sprint | rare | always | `boss.phase` | CONTENT, Enemies |
-| Calls a Walker (signature) | A Walker appears where the lane begins | every 1.75 s, later 0.85 s | crowd | `boss.walker.call` | CONTENT, Enemies |
-| Drops the shrine, opens its hood | On its last mile | rare | always | `boss.walker.hood` | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Grandmaster (Knight)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| Knights of the Order form round it | Four come into formation | once | always | `boss.knight.order` | CONTENT, Enemies |
-| A formation Knight falls | A square on the shield cracks | rare | crowd | `boss.knight.crack` | CONTENT, Enemies |
-| Phase 2: the great shield breaks | Its pieces drop | rare | always | `boss.phase` | CONTENT, Enemies |
-| Steps off; Knights of the Order run for it (signature) | It leaves and three or five set off | 8 s after, then again | always | `boss.knight.order` | CONTENT, Enemies |
-| Steps back behind a shield | It returns where the last Knight fell | rare | always | `boss.knight.return` | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Last Lap (Runner)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| A new lap (phases 2 and 3) | Off the board half a second, then again | rare | always | `boss.phase` | CONTENT, Enemies |
-| Its shadow sets off (signature) | A shadow runs ahead on laps 2 and 3 | twice a fight (inferred: once a lap) | always | `boss.runner.shadow` | CONTENT, Enemies |
-| It catches its shadow | It heals | rare | always | `boss.runner.catch` | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Immaculate (Mender)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| Phases 2 and 3 | At two thirds and one third health | rare | always | `boss.phase` | CONTENT, Enemies |
-| Ablution (signature) | It casts for 1 s and washes debuffs off | every 4 s | crowd | `boss.mender.wash` | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Haunting (Ghost)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| Gone and back between stretches (signature) | It vanishes for 1.5 s and returns elsewhere | every few seconds | crowd | `boss.ghost.pass` | CONTENT, Enemies |
-| Phases 2 and 4 | From two thirds health (blinds on return) and once its ghosts are gone | rare | always | `boss.phase` | CONTENT, Enemies |
-| Phase 3: the Shades rise | It is gone; a Shade rises on each cell of mist, 48 at most | rare | always | `boss.ghost.shades` | CONTENT, Enemies |
-| Blinds towers as it returns | Towers within 2 cells, 2 s | every few seconds | announce | `tw.stopped` | CONTENT, Enemies |
-| A stretch heals it and stays in mist | Health comes back | every few seconds | silent | — | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Blackout (Relay)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| Every Beacon goes dark | As it enters | once | always | `boss.arrive.blackout` | CONTENT, Enemies |
-| Signal (signature) | A lamp signals: lift, heal, shield or sprint for every enemy | every 4 s, last phase 2 s | crowd | `boss.relay.signal` | CONTENT, Enemies |
-| Phases 2 to 4: a lamp is lost | Some Beacons light again; the board grows lighter | rare | always | `boss.phase` | CONTENT, Enemies |
-| A squad of Elites comes | At arrival and with each lamp | rare | crowd | `en.call` | CONTENT, Enemies |
-| Death relights every Beacon | All light returns | once | silent | — | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Citadel (Juggernaut)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| Phases 2 to 4: Bulwark (signature) | A wall of shield rises round it | rare | always | `boss.citadel.bulwark` | CONTENT, Enemies |
-| Bulwark breaks: Stagger | It is Dazed and heals | rare | always | `boss.citadel.break` | CONTENT, Enemies |
-| Roofs and merlons knocked off, lane broken | Looks that change as it is hit and walks | every few seconds | silent | — | CONTENT, Enemies |
-| A flag goes up as it falls | Part of the fall | once | silent | — | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Long Winter (Yeti)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| Frost breath (signature) | It stands 1 s and ices the tower that hurt it most, more in later phases | every 8 s | crowd | `boss.yeti.breath` | CONTENT, Enemies |
-| Phases 2 to 4 | At 75%, 50% and 25%, each darker; frost closes in | rare | always | `boss.phase` | CONTENT, Enemies |
-| Whiteout | Ices every tower near it as the last phase begins | once | always | `boss.yeti.whiteout` | CONTENT, Enemies |
-| Freezes over and bursts; flowers | Its death | once | always | `boss.down.yeti` | CONTENT, Enemies |
-| Ice breaks off its back | Hits knock ice off | every few seconds | silent | — | CONTENT, Enemies |
-
-#### The Caldera (Magma)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| Crust cracks, falls flat, slams shut | Chill and freeze open it; thaw closes it | every few seconds | crowd | `boss.magma.crust` | CONTENT, Enemies |
-| Eruption (signature) | At half health it erupts and stands Dazed 9 s | rare | always | `boss.magma.erupt` | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Landslide (Golem)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| Breaks apart (signature, each split) | Into 2, 4, then 8 bodies thrown along the lane | rare | always | `boss.golem.break` | CONTENT, Enemies |
-| Kinstone, Bedrock, Stone Skin shields | A shield rises on a body | now and then | silent | — | CONTENT, Enemies |
-| Rockslide and Overgrowth | A piece runs or heals as it lands | rare | silent | — | CONTENT, Enemies |
-| A body dies, not the last | One piece is gone | now and then | crowd | `en.death.big` * | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Untouchable (Skirmisher)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| En Garde | It stands and gains agility; a Freeze or Daze breaks it | every 8 s | crowd | `boss.fencer.engarde` | CONTENT, Enemies |
-| Doubles appear and go | Copies walk by it as agility rises; none while held | now and then | silent | — | CONTENT, Enemies |
-| Phase 2: crossed blades | A shield rises; dim board | rare | always | `boss.phase` | CONTENT, Enemies |
-| Phase 3: The Cut (signature) | Up to five towers are cut dark for 8 s; black board | rare | always | `boss.fencer.cut` | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Vigil (Templar)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.type.arrive` | CONTENT, Enemies |
-| A candle lights or goes out | Each kind of weakness lights one | at most one every 2 s | silent | — | CONTENT, Enemies |
-| Absolution (signature) | The sixth candle: debuffs lifted, it heals | now and then | always | `boss.vigil.absolve` | CONTENT, Enemies |
-| Divine Shield rises and breaks | No debuff lands while it holds | now and then | crowd | `boss.vigil.shield` | CONTENT, Enemies |
-| Phases 2 and 3 (Martyr) | To 2/3 and 1/3; in the third no armor, twice the speed | rare | always | `boss.phase` | CONTENT, Enemies |
-| Kneels and rises | At 20% health, 3 s | once | always | `boss.vigil.kneel` | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-### Level bosses
-
-#### The Warden (The Amber Hive)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.arrive.warden` | CONTENT, Enemies |
-| Calls Drones | 1 s cast, two or four come | every 5 s | crowd | `en.call` | CONTENT, Enemies |
-| Calls Brood Nurses | They come from the lane's start and fall in behind | every 5 s | crowd | `en.call` | CONTENT, Enemies |
-| Amber Seal (signature, twice) | At 50% and 19%: sealed in amber 10 s; black board | rare | always | `boss.warden.seal` | CONTENT, Enemies |
-| Nurses fly to it; cords feed it | It heals while sealed | continuous for 10 s | loop | `loop.warden.cords` | CONTENT, Enemies |
-| The shell breaks | Enough damage cuts every cord | rare | always | `boss.warden.shell` | CONTENT, Enemies |
-| Frenzy (last phase) | The game stands still; it runs twice as fast | rare | always | `boss.phase` | CONTENT, Enemies |
-| Death: the brood is Dazed | All it called stop for 9 s | once | silent | — | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The storm's twins (The Storm Ridge)
+### The storm's twins (The Storm Ridge)
 
 | Event | What happens | How often | Proposed | Shares | Source |
 |---|---|---|---|---|---|
@@ -489,72 +336,6 @@ The documents name no level for any of these but the Haunting (The Rift).
 | The ten seconds | The standing twin counts toward calling the other back: one pulse for each counted second, ten in order; a Freeze or Silence holds the count | rare; one a counted second | always | `boss.bond.count` * | first-set, 5 |
 | Rebirth | The fallen twin returns, stronger; the rain comes back | rare | always | `boss.reborn` * | CONTENT, Enemies |
 | Both down | The fight is over at once, with no standstill; the rain stops | once | always | `boss.end` * | first-set, 5 |
-
-#### The Keeper of Hours (The Last Hour)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.arrive.keeper` | CONTENT, Enemies |
-| Turn Back Time (signature) | The board goes back 3 s, later 6 s; game stands still about 1.5 s | every 15 s | always | `boss.keeper.turn` | CONTENT, Enemies |
-| Calls a Timekeeper | Phases before the last | every 5 s | crowd | `en.call` | CONTENT, Enemies |
-| Jams towers near it | Time runs slow round it | continuous | loop | `loop.jam` | CONTENT, Enemies |
-| Phase 2: Stand | At half health it is at a crossing at once | rare | always | `boss.phase` | CONTENT, Enemies |
-| Turn Back the Hour | The whole board goes back 15 s while still about 4.5 s, and again about 5 s at a third | twice | always | `boss.keeper.hour` | CONTENT, Enemies |
-| Horde pours out | Enemies come from the crossing | every 8 s | crowd | `en.call` | CONTENT, Enemies |
-| Phase 3 | At a third health: a black board | rare | always | `boss.phase` | CONTENT, Enemies |
-| Turn the Glass | Every lane turns over; enemies turn about | once | always | `boss.keeper.glass` | CONTENT, Enemies |
-| Calls packs from the exits | Unpaid packs of the level's enemies | every 10 s | crowd | `en.call` | CONTENT, Enemies |
-| Death: all it called turns to sand | Part of the fall | once | silent | — | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Iron Colossus and the Molten Core (Iron Crossing)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.arrive.colossus` | CONTENT, Enemies |
-| Open Furnace (signature) | It stops 8 s at a crossing with its furnace open | three times | always | `boss.colossus.furnace` | CONTENT, Enemies |
-| Furnace standing open | Damage is carried into the Core | continuous for 8 s | loop | `loop.colossus.furnace` | CONTENT, Enemies |
-| A squad comes | Runners come down, out of the door, or up | three times | crowd | `en.call` | CONTENT, Enemies |
-| Shield given at the crossing | What comes near gains a shield | now and then | silent | — | CONTENT, Enemies |
-| Emptied at half health | The game stands still; it will stop no more | rare | always | `boss.phase` | CONTENT, Enemies |
-| Colossus falls, the Molten Core rises | A new boss where it fell | rare | always | `boss.core.rise` | CONTENT, Enemies |
-| Core leaves healing pools | Ground that heals escorts | continuous | loop | `loop.zone.heal` | CONTENT, Enemies |
-| Core sheds Embers | Three at each seventh of health lost | now and then | crowd | `en.split` | CONTENT, Enemies |
-| Fall | It dies and the fight ends | rare | always | `boss.down` | CONTENT, Enemies |
-
-#### The Monolith (The Rift)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.arrive.monolith` | CONTENT, Enemies |
-| Stone Skin (signature, two times) | At two thirds and one third: board darkens, cracks tear wider | rare | always | `boss.monolith.skin` | CONTENT, Enemies |
-| Hole opens at the path's end | Wider as it comes near | continuous | loop | `loop.monolith.hole` | CONTENT, Enemies |
-| Last stand | Once nearly dead, until it dies | rare | always | `boss.phase` | CONTENT, Enemies |
-| Heals when left alone | Health comes back | now and then | silent | — | CONTENT, Enemies |
-| The rift takes it back | Its death | once | always | `boss.down.monolith` | CONTENT, Enemies |
-
-#### Talos (The Labyrinth)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.arrive.talos` | CONTENT, Enemies |
-| First shield breaks | The dark board lights | rare | always | `boss.phase` | CONTENT, Enemies |
-| Shield recast (signature) | A huge shield holds until broken, again and again | now and then | always | `boss.talos.shield` | CONTENT, Enemies |
-| Later shields break | The shield gives way | now and then | always | `boss.talos.break` | CONTENT, Enemies |
-| Throws its shell at a wall | The game holds still; the wall falls and it kneels | once | always | `boss.down.talos` | CONTENT, Enemies |
-
-#### The Minotaur (The Labyrinth)
-
-| Event | What happens | How often | Proposed | Shares | Source |
-|---|---|---|---|---|---|
-| Arrival | It comes onto the board | rare | always | `boss.arrive.minotaur` | CONTENT, Enemies |
-| Bellow | Jams the towers near it | continuous | loop | `loop.jam` | CONTENT, Enemies |
-| Charge at a cracked wall (signature) | A fresh hide, and it runs ever faster | six at most | always | `boss.minotaur.charge` | CONTENT, Enemies |
-| Hide broken | It stumbles back to a walk | six at most | crowd | `boss.minotaur.hide` | CONTENT, Enemies |
-| Charge stopped by a Daze | The wall stands for good | rare | silent | — | CONTENT, Enemies |
-| Breaks through a wall | The game holds still; the wall stays open | six at most | always | `boss.minotaur.wall` | CONTENT, Enemies |
-| Bloodlust (phases 2 and 3) | At two thirds and one third health | rare | always | `boss.phase` | CONTENT, Enemies |
-| Walls sink as it falls | The game stands still; the thread is left glowing | once | always | `boss.down.minotaur` | CONTENT, Enemies |
 
 ## 6. The game's flow
 

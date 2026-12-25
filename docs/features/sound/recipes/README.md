@@ -1,6 +1,8 @@
 # Recipes: every effect and ambience as text
 
-`kernel.py` makes the sounds, `render.py` writes the files, `E1/` and `E2/` hold the recipes. Run from the repository's root:
+`kernel.py` makes the sounds, `render.py` writes the files, `E1/` and `E2/` hold the recipes, `B1/` to `B4/` those of the bosses (`../bosses.md`), a file a boss.
+In such a file `SOUNDS` are the kernel's recipes and `CUES` what is asked of the local model, written with `shot`, `loop`, `part` and `bed` of `model.py`. Run from the
+repository's root:
 
 ```bash
 PY=docs/features/sound/audition/.venv/Scripts/python
