@@ -13,51 +13,61 @@ import java.util.OptionalInt;
  * @param gain          how loud it plays beside its files, 1 being as they are
  * @param voices        how many of it may sound at once
  * @param hush          for how many frames everything is silent as it starts; 0 for no hush
- * @param ownGap        a least gap of its own, in frames. A start inside it waits, and a newer one takes its place
+ * @param ownGap        a least gap of its own, in frames, for as long as its tier is not thinned
+ * @param newestWaits   whether a start inside the gap waits, and a newer one takes its place
  * @param takeByNumber  whether its number picks the take, the first being 1; past the last take, the last one
  * @param neverRestored whether no game that is put back can hold it, so that it is heard even in a game's first scene
  */
 record CueRule(CueTier tier, SoundBus bus, float gain, int voices, int hush, OptionalInt ownGap,
-               boolean takeByNumber, boolean neverRestored) {
+               boolean newestWaits, boolean takeByNumber, boolean neverRestored) {
 
     private static final double DECIBELS_A_TENFOLD = 20;
     /** How far a voice of the crowd is varied at most, in gain and in rate, so that no two of a cue are quite the same. */
     private static final double DECIBEL = StrictMath.pow(10, 1 / DECIBELS_A_TENFOLD);
     private static final double SEMITONE = StrictMath.pow(2, 1.0 / 12);
 
-    /** A cue of {@code tier}, as loud as its files: the player's acts on their own bus, the rest among the effects. */
+    /** A cue of {@code tier}, as loud as its files and on its tier's bus. */
     static CueRule of(CueTier tier) {
-        SoundBus bus = tier == CueTier.OWN_ACT ? SoundBus.OWN : SoundBus.EFFECTS;
-        return new CueRule(tier, bus, 1, tier.voices(), 0, OptionalInt.empty(), false, false);
+        return new CueRule(tier, tier.bus(), 1, tier.voices(), 0, OptionalInt.empty(), false, false, false);
     }
 
     CueRule on(SoundBus other) {
-        return new CueRule(this.tier, other, this.gain, this.voices, this.hush, this.ownGap, this.takeByNumber, this.neverRestored);
+        return new CueRule(this.tier, other, this.gain, this.voices, this.hush, this.ownGap, this.newestWaits, this.takeByNumber, this.neverRestored);
     }
 
     CueRule withDecibels(double louder) {
-        return new CueRule(this.tier, this.bus, gain(louder), this.voices, this.hush, this.ownGap, this.takeByNumber, this.neverRestored);
+        return new CueRule(this.tier, this.bus, gain(louder), this.voices, this.hush, this.ownGap, this.newestWaits, this.takeByNumber, this.neverRestored);
     }
 
     CueRule withVoices(int most) {
-        return new CueRule(this.tier, this.bus, this.gain, most, this.hush, this.ownGap, this.takeByNumber, this.neverRestored);
+        return new CueRule(this.tier, this.bus, this.gain, most, this.hush, this.ownGap, this.newestWaits, this.takeByNumber, this.neverRestored);
     }
 
     CueRule withHush(int frames) {
-        return new CueRule(this.tier, this.bus, this.gain, this.voices, frames, this.ownGap, this.takeByNumber, this.neverRestored);
+        return new CueRule(this.tier, this.bus, this.gain, this.voices, frames, this.ownGap, this.newestWaits, this.takeByNumber, this.neverRestored);
     }
 
     CueRule withOwnGap(int frames) {
-        return new CueRule(this.tier, this.bus, this.gain, this.voices, this.hush, OptionalInt.of(frames), this.takeByNumber,
+        return new CueRule(this.tier, this.bus, this.gain, this.voices, this.hush, OptionalInt.of(frames), this.newestWaits, this.takeByNumber,
                 this.neverRestored);
     }
 
+    CueRule withNewestWaiting() {
+        return new CueRule(this.tier, this.bus, this.gain, this.voices, this.hush, this.ownGap, true, this.takeByNumber, this.neverRestored);
+    }
+
     CueRule withTakeByNumber() {
-        return new CueRule(this.tier, this.bus, this.gain, this.voices, this.hush, this.ownGap, true, this.neverRestored);
+        return new CueRule(this.tier, this.bus, this.gain, this.voices, this.hush, this.ownGap, this.newestWaits, true, this.neverRestored);
     }
 
     CueRule withNeverRestored() {
-        return new CueRule(this.tier, this.bus, this.gain, this.voices, this.hush, this.ownGap, this.takeByNumber, true);
+        return new CueRule(this.tier, this.bus, this.gain, this.voices, this.hush, this.ownGap, this.newestWaits, this.takeByNumber, true);
+    }
+
+    /** The least gap between two of its starts at {@code speed} times the normal one, in frames. */
+    int gapAt(double speed) {
+        int ofTier = this.tier.gapAt(speed);
+        return this.tier.isThinnedAt(speed) ? ofTier : this.ownGap.orElse(ofTier);
     }
 
     /** {@code decibels} as a factor. */

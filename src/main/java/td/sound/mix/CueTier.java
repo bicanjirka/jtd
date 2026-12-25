@@ -39,14 +39,28 @@ enum CueTier {
         return this.voices;
     }
 
+    /** The part of the mix a cue of it is on, where its row names no other. */
+    SoundBus bus() {
+        return switch (this) {
+            case ALWAYS, ANNOUNCE -> SoundBus.SIGNALS;
+            case OWN_ACT -> SoundBus.OWN;
+            case CROWD_FEW, CROWD_MANY, LOOP -> SoundBus.EFFECTS;
+        };
+    }
+
+    /** Whether a cue of it is heard more seldom at {@code speed} times the normal one. */
+    boolean isThinnedAt(double speed) {
+        return this.isCrowd() && speed > TOO_FAST_FOR_THE_CROWD;
+    }
+
     /** The least gap between two starts of a cue at {@code speed} times the normal one, in frames. */
     int gapAt(double speed) {
-        return speed > TOO_FAST_FOR_THE_CROWD ? this.gapWhenThinned : this.gap;
+        return this.isThinnedAt(speed) ? this.gapWhenThinned : this.gap;
     }
 
     /** Whether a cue of it is heard at all at {@code speed} times the normal one. */
     boolean isHeardAt(double speed) {
-        return this != CROWD_MANY || speed <= TOO_FAST_FOR_THE_CROWD;
+        return this != CROWD_MANY || !this.isThinnedAt(speed);
     }
 
     /** Whether it is one of many that sound alike, which may be left out and are varied a little. */

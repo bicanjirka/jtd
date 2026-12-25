@@ -99,11 +99,7 @@ public class PlayedActs implements SceneScripts.Script {
         }
         this.then("ask for a cast with no enemy out", this::askForCast);
         this.then("ask for it again", this::askForCast);
-        for (int i = 0; i < SPELLS.size(); i++) {
-            int index = i;
-            this.then("make ready the " + SPELLS.get(i).type() + " " + SPELLS.get(i).nodes(),
-                    () -> this.engine.getTowers().get(index).readyAbilities());
-        }
+        this.thenReadyEach("make ready the ");
         this.then("freeze every tower for two seconds", () -> {
             this.freeze();
             this.tellReady();
@@ -115,7 +111,7 @@ public class PlayedActs implements SceneScripts.Script {
         this.then("save", () -> this.saved = this.engine.save());
         this.then("load the save", () -> this.putBack(this.engine.restore(this.saved.orElseThrow())));
         this.then("send a wave", this.engine::requestNextWave);
-        this.then("make every spell ready in the wave", () -> this.engine.getTowers().forEach(Tower::readyAbilities));
+        this.thenReadyEach("in the wave, make ready the ");
         this.then("ready in the wave", this::tellReady);
         this.then("start the wave again", () -> this.putBack(this.engine.restartWave()));
         this.then("build one more", () -> this.build(Type.SNIPER));
@@ -124,6 +120,14 @@ public class PlayedActs implements SceneScripts.Script {
             this.time = 0;
             this.game++;
         });
+    }
+
+    /** One after another: that many at once is no moment of the game. */
+    private void thenReadyEach(String words) {
+        for (int i = 0; i < SPELLS.size(); i++) {
+            int index = i;
+            this.then(words + SPELLS.get(i).type() + " " + SPELLS.get(i).nodes(), () -> this.engine.getTowers().get(index).readyAbilities());
+        }
     }
 
     /** Plans {@code does} a second after the act before. */

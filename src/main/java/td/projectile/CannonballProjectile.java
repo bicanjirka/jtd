@@ -90,6 +90,12 @@ public final class CannonballProjectile implements Projectile {
         return Math.hypot(this.destinationX - this.startX, this.destinationY - this.startY);
     }
 
+    /** How many ticks from now it lands. */
+    public int ticksToLanding() {
+        double left = Math.hypot(this.destinationX - this.flight.x(), this.destinationY - this.flight.y());
+        return Math.max(1, (int) Math.ceil(left / this.stats.speed()));
+    }
+
     /** How far it has flown from the muzzle when over {@code x, y}, in pixels. */
     public double flownAt(double x, double y) {
         return Math.hypot(x - this.startX, y - this.startY);

@@ -154,7 +154,7 @@ version is its round folder.
 | `tw.mortar.blast` | The shell lands: a low blast with falling debris; the towers' heaviest sound | f | one-shot, under 0.9 s | 4 | 1+ |
 | `tw.mortar.nuke` | Two fused shells land as one: a far wider, heavier blast and a flash over the whole board; a big moment. Its file begins with exactly 0.2 s of silence (8,820 frames), in which the game's mix holds everything else down | r | one-shot, under 3 s | 1 | 2 |
 | `tw.scorcher.flame` | A flamethrower's stream, with its lighting and its dying away | while it fires | loop, 4 s, with a start and an end | 1 | 2 |
-| `tw.aerie.launch` | A small homing missile leaves its nest: a hiss | m | one-shot, under 0.25 s | 4 | 2 |
+| `tw.aerie.launch` | A small homing missile leaves its nest; since 2026-12-25 the four takes made for `tw.obelisk.shadow`, by the owner's choice | m | one-shot, under 0.25 s | 4 | 2 |
 | `tw.aerie.hit` | The missile hits and freezes: packed snow, a muffled thump and a faint arcane glimmer | m | one-shot, under 0.33 s | 4 | 2 |
 | `tw.obelisk.field` | A magic field that hurts what stands in it: a low hum, barely there | while enemies are in it | loop, 6 s | 1 | 2 |
 | `sp.thunderstrike` | A tower's spell: lightning onto one enemy, a dry electric crack with no rolling boom | n | one-shot, under 1 s | 3 | 1 |
@@ -200,7 +200,7 @@ section 4's by class; a sound heard **n** takes the class of **f**.
 | `tw.burst.backlash` | A heal or a shield on a hexed enemy turns and hurts it: something meant kindly that sours | n | one-shot, under 0.4 s | 3 | code | 4 |
 | `tw.shatter` | Ice on an enemy bursts over those around it: brittle and short, the cold of `tw.aerie.hit` | f | one-shot, under 0.4 s | 4 | model | 4 |
 | `tw.scorcher.leap` | The hunting soul's prey died and it leaps to the next: a hollow breath that jumps and lands | f | one-shot, under 0.5 s | 3 | code | 4 |
-| `tw.obelisk.shadow` | The stone's shadow passes over an enemy and strikes it: dark, soft and short | f | one-shot, under 0.3 s | 4 | code | 4 |
+| `tw.obelisk.shadow` | The stone's shadow passes over an enemy and strikes it: dark, soft and short. Silent since 2026-12-25; its takes are `tw.aerie.launch` | f | one-shot, under 0.3 s | 4 | code | 4 |
 | `tw.obelisk.rune` | A rune carved on an enemy goes off: small, stony and bright; nothing of wood knocked on wood (round 6) | f | one-shot, under 0.3 s | 4 | code | 4 |
 | `tw.obelisk.knell` | The stone rings at noon over everyone in its field: one low stroke in the key, heard every few seconds, so soft | f | one-shot, under 1.2 s | 2 | code | 4 |
 | `tw.obelisk.yesterday` | The stone's day runs backward: a sound of its own that says "back", never another effect played in reverse | r | one-shot, under 1.5 s | 1 | code | 4 |
@@ -238,7 +238,7 @@ two seconds, the shadow's five, the stream's two pulses a second) is not a round
 | `sp.longshot.aim` | The Sniper holds its fire and follows one target for two seconds before the Long Shot: a held breath, tightening | while it aims | loop, 2 s | 1 | code | 5 |
 | `loop.stormcloud` | A storm cloud stands over the crowd: a low rumble with crackle inside, under `boss.thunder.rumble` | while it stands | loop, 6.5 s | 1 | model | 5 |
 | `loop.scorcher.frost` | The Scorcher streams cold in place of fire: a cold stream that pulses twice a second, the kin of `tw.scorcher.flame` | while it fires | loop, 4 s, with a start and an end | 1 | code | 5 |
-| `loop.sundial` | The stone's shadow turns round it once in five seconds: slow, low, barely there | while the stone casts it | loop, 5 s | 1 | code | 5 |
+| `loop.sundial` | The stone's shadow turns round it once in five seconds: slow, low, barely there. Not in the game since 2026-12-25 | while the stone casts it | loop, 5 s | 1 | code | 5 |
 | `loop.zone.fire` | Ground left burning: a small fire crackling | while it burns | loop, 5.6 s | 1 | model | 5 |
 | `loop.zone.tar` | Ground left in tar: thick bubbling, slow, a bubble at a time (round 6: slower) | while it lies | loop, 7.6 s | 1 | model | 5 |
 | `loop.zone.frost` | Ground left frozen: a thin icy shimmer | while it lies | loop, 6.3 s | 1 | code | 5 |

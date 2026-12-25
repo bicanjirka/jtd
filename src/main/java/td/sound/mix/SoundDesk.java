@@ -38,6 +38,7 @@ public final class SoundDesk {
     private final LoopPlayer loops;
     private final MusicPlayer music;
     private final BusLevels buses = new BusLevels(this.mixer);
+    private final HushValley valley;
     /** What is to start with the next block. */
     private final List<Sounding> starts = new ArrayList<>(STARTS_AT_MOST);
     private long frame;
@@ -46,6 +47,7 @@ public final class SoundDesk {
         this.samples = samples;
         this.log = log;
         this.admission = new CueAdmission(this.rules, this.follower, this.mixer, log);
+        this.valley = new HushValley(this.admission);
         this.scatter = new ScatterClock(this.rules, this.follower, this.admission, samples, log);
         this.loops = new LoopPlayer(this.rules, this.follower, this.takes, this.mixer, samples, log);
         this.music = new MusicPlayer(MusicSets.inGame(), this.mixer, samples, log);
@@ -82,7 +84,8 @@ public final class SoundDesk {
         this.start(bank);
         this.loops.follow(bank, BusLevels.Stand.of(scene.situation(), this.admission.isHushed()), this.frame);
         this.music.follow(this.follower.isStale() ? Situation.menu() : scene.situation(), bank, this.frame);
-        this.buses.follow(scene.situation(), levels, this.admission.isCalling(), this.admission.isHushed());
+        this.valley.follow(scene.situation(), this.frame);
+        this.buses.follow(scene.situation(), levels, this.admission.isCalling(), this.admission.isHushed(), this.valley);
         this.mixer.mix(block);
         this.endBlock();
     }

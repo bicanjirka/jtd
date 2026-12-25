@@ -26,7 +26,7 @@ public record SoundLevels(boolean silent, int music, int effects) {
     float gainOf(SoundBus bus) {
         int volume = switch (bus) {
             case MUSIC -> this.music;
-            case AMBIENCE, EFFECTS, OWN -> this.effects;
+            case AMBIENCE, EFFECTS, SIGNALS, OWN -> this.effects;
         };
         return (float) (volume * volume) / (LOUDEST * LOUDEST);
     }

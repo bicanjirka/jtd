@@ -6,13 +6,12 @@ import td.tower.TowerPosition;
 import td.tower.obelisk.Menhir;
 import td.tower.obelisk.MenhirMark;
 import td.tower.obelisk.ObeliskTower;
-import td.tower.obelisk.ShadowHit;
 import td.tower.obelisk.SunClock;
 import td.wave.WaveClock;
 
 import java.util.OptionalInt;
 
-/** An Obelisk's field while anyone stands in it, its rune, its shadow and its hours, and the landing and the end of each Menhir. */
+/** An Obelisk's field while anyone stands in it, its rune and its hours, and the landing and the end of each Menhir. */
 final class ObeliskSoundings {
 
     private final WaveClock waves;
@@ -28,7 +27,9 @@ final class ObeliskSoundings {
         if (obelisk.holdsAnyone()) {
             this.heard.addStanding(Cue.TW_OBELISK_FIELD, source, at.getX());
         }
-        this.listShadow(obelisk, source, at.getX());
+        if (obelisk.shadowRunsBackward(this.heard.time(), 1)) {
+            this.heard.addKept(Cue.TW_OBELISK_YESTERDAY, source, this.dayBegan(), at.getX());
+        }
         OptionalInt sinceRune = obelisk.ticksSinceRuneStruck(this.heard.time());
         if (sinceRune.isPresent()) {
             this.heard.addRecent(Cue.TW_OBELISK_RUNE, source, this.heard.tickOf(sinceRune.getAsInt()), at.getX());
@@ -38,19 +39,6 @@ final class ObeliskSoundings {
             this.heard.addRecent(Cue.TW_OBELISK_KNELL, source, this.heard.tickOf(sinceKnell.getAsInt()), at.getX());
         }
         this.listStones(obelisk.menhir(), source);
-    }
-
-    /** Between waves the shadow fades from the board, though the stone goes on casting one. */
-    private void listShadow(ObeliskTower obelisk, SoundSource source, double x) {
-        if (this.waves.out() && obelisk.castsShadow()) {
-            this.heard.addStanding(Cue.LOOP_SUNDIAL, source, x);
-        }
-        for (ShadowHit hit : obelisk.shadowStrikes().recent()) {
-            this.heard.addRecent(Cue.TW_OBELISK_SHADOW, source, hit.atTick(), hit.at().x());
-        }
-        if (obelisk.shadowRunsBackward(this.heard.time(), 1)) {
-            this.heard.addKept(Cue.TW_OBELISK_YESTERDAY, source, this.dayBegan(), x);
-        }
     }
 
     /** The tick the day began: unlike the day's place in its wave, it rises from wave to wave. */

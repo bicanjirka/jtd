@@ -1,0 +1,375 @@
+{
+ "read": "2026-12-25, the owner's review of what the game plays, from the review artifact's store: every moment, five marks, four sounds; the rest follows another day",
+ "ratings": [],
+ "comparisons": [],
+ "notes": [
+  {
+   "id": "chat-2026-12-25",
+   "data": {
+    "given": "in the session after the review, asked of nobody",
+    "about": [
+     "tw.aerie.launch",
+     "tw.obelisk.shadow"
+    ],
+    "note": "the old obelisk shadow hit becomes the release of the aerie, all its variants kept"
+   }
+  }
+ ],
+ "moments": [
+  {
+   "id": "EaglesAtTheExit",
+   "data": {
+    "listening_on": "",
+    "note": "the same as Ice Shockwave; fits the Eagles better",
+    "saved_at": "2026-12-25T19:58:48.379Z",
+    "verdict": "fine",
+    "version": "bef3e6ec84"
+   }
+  },
+  {
+   "id": "NukeInTheRain",
+   "data": {
+    "listening_on": "",
+    "note": "the sinking before the Nuke is too abrupt: smoother down and up, shaped like a valley; keep the full silence; the blast is good",
+    "saved_at": "2026-12-25T19:55:03.437Z",
+    "verdict": "uplift",
+    "version": "f601f46458"
+   }
+  },
+  {
+   "id": "PauseUnderABoss",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:42:40.687Z",
+    "verdict": "fine",
+    "version": "9e2970f40c"
+   }
+  },
+  {
+   "id": "PlayerActs",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:47:17.504Z",
+    "verdict": "fine",
+    "version": "fec0cf6ea3"
+   }
+  },
+  {
+   "id": "RunesAndAuras",
+   "data": {
+    "listening_on": "",
+    "note": "no sound for the obelisk shadow",
+    "saved_at": "2026-12-25T20:02:57.063Z",
+    "verdict": "fine",
+    "version": "0b59b3d011"
+   }
+  },
+  {
+   "id": "SixWaves",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T20:14:14.777Z",
+    "verdict": "fine",
+    "version": "5144277c09"
+   }
+  },
+  {
+   "id": "SpellsAsTheWaveEnds",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:48:01.364Z",
+    "verdict": "fine",
+    "version": "7e7dc0fb5d"
+   }
+  },
+  {
+   "id": "SpellsOfTheStones",
+   "data": {
+    "listening_on": "",
+    "note": "Ice Shockwave starts well but sounds only at its beginning; wants a loop for as long as the wave lasts; the rest is good",
+    "saved_at": "2026-12-25T19:57:05.336Z",
+    "verdict": "uplift",
+    "version": "faa1963bdd"
+   }
+  },
+  {
+   "id": "StoppedTowers",
+   "data": {
+    "listening_on": "",
+    "note": "the start is good; the end of the jam wants a sound too, shorter and rising, as a device that comes back on",
+    "saved_at": "2026-12-25T20:01:31.219Z",
+    "verdict": "fine",
+    "version": "e6f34057a8"
+   }
+  },
+  {
+   "id": "ThunderstrikeOnAPack",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T20:07:13.815Z",
+    "verdict": "fine",
+    "version": "e7e15ecfb9"
+   }
+  },
+  {
+   "id": "TowersOneByOne",
+   "data": {
+    "listening_on": "",
+    "note": "the ricochet belongs where the bullet glances off; its landing is a normal hit",
+    "saved_at": "2026-12-25T20:06:25.095Z",
+    "verdict": "fine",
+    "version": "77033480a0"
+   }
+  },
+  {
+   "id": "TwinsAtSuperFast",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:36:10.712Z",
+    "verdict": "fine",
+    "version": "2c2211fbf5"
+   }
+  },
+  {
+   "id": "TwinsCountIsHeld",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:35:23.111Z",
+    "verdict": "fine",
+    "version": "0c7ca8c507"
+   }
+  },
+  {
+   "id": "TwinsCountRunsOut",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:34:41.232Z",
+    "verdict": "fine",
+    "version": "d86062ca48"
+   }
+  },
+  {
+   "id": "TwinsFallInTime",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:35:59.875Z",
+    "verdict": "fine",
+    "version": "03d62f8316"
+   }
+  },
+  {
+   "id": "TwoEndings",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:42:03.335Z",
+    "verdict": "fine",
+    "version": "1840911ada"
+   }
+  },
+  {
+   "id": "UpgradesAtWork",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T20:11:08.519Z",
+    "verdict": "fine",
+    "version": "4b8302156f"
+   }
+  },
+  {
+   "id": "WavesOverMusic",
+   "data": {
+    "listening_on": "",
+    "note": "music very good",
+    "saved_at": "2026-12-25T19:39:06.006Z",
+    "verdict": "fine",
+    "version": "32b139394e"
+   }
+  },
+  {
+   "id": "early",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:30:28.364Z",
+    "verdict": "fine",
+    "version": "93a2e512e5"
+   }
+  },
+  {
+   "id": "final",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:33:50.307Z",
+    "verdict": "fine",
+    "version": "f2c188df26"
+   }
+  },
+  {
+   "id": "late",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:32:34.720Z",
+    "verdict": "fine",
+    "version": "aff3d9fd3a"
+   }
+  },
+  {
+   "id": "late-superfast",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:32:52.907Z",
+    "verdict": "fine",
+    "version": "24b9112659"
+   }
+  },
+  {
+   "id": "middle",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:31:42.723Z",
+    "verdict": "fine",
+    "version": "8000e5d852"
+   }
+  }
+ ],
+ "marks": [
+  {
+   "id": "my3e7ylv56yy",
+   "data": {
+    "about": [],
+    "at": 15.8,
+    "heard": [
+     "mus.ridge.bed"
+    ],
+    "listening_on": "",
+    "moment": "WavesOverMusic",
+    "note": "quieter from about 0:15 to 0:17: asked whether that is meant",
+    "problems": [],
+    "saved_at": "2026-12-25T19:38:51.449Z",
+    "version": "32b139394e"
+   }
+  },
+  {
+   "id": "my3e9nd0pmix",
+   "data": {
+    "about": [],
+    "at": 40.2,
+    "heard": [
+     "mus.ridge.bed"
+    ],
+    "listening_on": "",
+    "moment": "WavesOverMusic",
+    "note": "normal level again",
+    "problems": [],
+    "saved_at": "2026-12-25T19:39:45.496Z",
+    "version": "32b139394e"
+   }
+  },
+  {
+   "id": "my3eac68tks8",
+   "data": {
+    "about": [],
+    "at": 50.8,
+    "heard": [
+     "mus.ridge.bed"
+    ],
+    "listening_on": "",
+    "moment": "WavesOverMusic",
+    "note": "quieter again",
+    "problems": [],
+    "saved_at": "2026-12-25T19:40:18.593Z",
+    "version": "32b139394e"
+   }
+  },
+  {
+   "id": "my3ebpxnqwmt",
+   "data": {
+    "about": [],
+    "at": 77.8,
+    "heard": [
+     "mus.ridge.bed"
+    ],
+    "listening_on": "",
+    "moment": "WavesOverMusic",
+    "note": "back to the normal level",
+    "problems": [],
+    "saved_at": "2026-12-25T19:41:36.355Z",
+    "version": "32b139394e"
+   }
+  },
+  {
+   "id": "my3eif2u0v86",
+   "data": {
+    "about": [],
+    "at": 41.5,
+    "heard": [
+     "sig.wave.start",
+     "tw.aerie.launch",
+     "ui.spell.ready.longshot",
+     "ui.spell.ready.stormcloud",
+     "ui.spell.ready.effigy",
+     "ui.spell.ready.airstrike",
+     "ui.spell.ready.soulhunt",
+     "ui.spell.ready.dragonflight",
+     "ui.spell.ready.whiteout",
+     "ui.spell.ready.eagles",
+     "ui.spell.ready.iceshockwave",
+     "ui.spell.ready.menhir",
+     "ui.spell.ready.lightfall",
+     "tw.sniper.shot",
+     "tw.sniper.hit",
+     "tw.aerie.hit",
+     "amb.rain",
+     "amb.wind",
+     "mus.ridge.bed",
+     "tw.obelisk.field"
+    ],
+    "listening_on": "",
+    "moment": "PlayerActs",
+    "note": "too noisy together, most likely all spells ready at once; must not happen in the game",
+    "problems": [],
+    "saved_at": "2026-12-25T19:47:03.017Z",
+    "version": "fec0cf6ea3"
+   }
+  }
+ ],
+ "sounds": [
+  {
+   "id": "amb.rain",
+   "data": {
+    "listening_on": "",
+    "saved_at": "2026-12-25T19:30:15.064Z",
+    "verdict": "fine",
+    "version": "ec20571dc4+0"
+   }
+  },
+  {
+   "id": "amb.thunder.far",
+   "data": {
+    "gain_db": 0,
+    "listening_on": "",
+    "saved_at": "2026-12-25T18:44:28.730Z",
+    "version": "3c24dd50ae+0"
+   }
+  },
+  {
+   "id": "tw.aerie.launch",
+   "data": {
+    "listening_on": "",
+    "note": "fine alone; in numbers its high whistle annoys; wants a deeper sound that is pleasant in a row",
+    "saved_at": "2026-12-25T19:53:32.362Z",
+    "verdict": "uplift",
+    "version": "5a08743a25+0"
+   }
+  },
+  {
+   "id": "tw.burst.backlash",
+   "data": {
+    "listening_on": "",
+    "note": "must be easy on the ear in numbers: quieter, less pronounced, drawn out, with a start and an end of its own",
+    "saved_at": "2026-12-25T20:10:52.660Z",
+    "verdict": "uplift",
+    "version": "3686f5389d+0"
+   }
+  }
+ ]
+}

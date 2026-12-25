@@ -171,7 +171,7 @@ public final class SniperFlights {
 
     /** The ricochets on their way, oldest first. */
     List<Hop> hops() {
-        return this.inFlight.hops.stream().map(Hopping::hop).toList();
+        return this.inFlight.hops.isEmpty() ? List.of() : this.inFlight.hops.stream().map(Hopping::hop).toList();
     }
 
     /** A wave's end: nothing in flight and no execution to draw. */

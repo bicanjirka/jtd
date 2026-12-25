@@ -6,12 +6,13 @@ import td.tower.TowerPosition;
 import td.tower.TowerTerm;
 import td.tower.sniper.Bullet;
 import td.tower.sniper.Execution;
+import td.tower.sniper.Hop;
 import td.tower.sniper.ShotTrace;
 import td.tower.sniper.SniperTower;
 
 import java.util.List;
 
-/** A Sniper's shots, a Snap Shot apart from the rifle's own, where they hit and hop on to, its executions and its aim. */
+/** A Sniper's shots, a Snap Shot apart from the rifle's own, where they hit and where they glance off, its executions and its aim. */
 final class SniperSoundings {
 
     private final SoundingList heard;
@@ -25,8 +26,13 @@ final class SniperSoundings {
         for (Bullet bullet : sniper.bulletsInFlight()) {
             this.listShot(at, source, bullet);
         }
+        for (Hop hop : sniper.hopsInFlight()) {
+            this.listRicochet(source, hop);
+        }
         for (ShotTrace trace : sniper.recentShots()) {
-            if (trace.hop().isEmpty()) {
+            if (trace.hop().isPresent()) {
+                this.listRicochet(source, trace.hop().get());
+            } else {
                 this.listShot(at, source, trace.bullet());
             }
             if (trace.struck()) {
@@ -50,11 +56,14 @@ final class SniperSoundings {
         }
     }
 
+    /** It is heard as it glances off, wherever it then goes. */
+    private void listRicochet(SoundSource source, Hop hop) {
+        this.heard.addRecent(Cue.TW_SNIPER_RICOCHET, source, hop.bullet().firedAt(), hop.from().x());
+    }
+
     /** A spell's shot is whole in its own sound: where it hits has none. */
     private void listHit(SoundSource source, ShotTrace trace) {
-        if (trace.hop().isPresent()) {
-            this.heard.addRecent(Cue.TW_SNIPER_RICOCHET, source, trace.landedAt(), trace.to().x());
-        } else if (!trace.bullet().shot().cast()) {
+        if (!trace.bullet().shot().cast()) {
             this.heard.addRecent(Cue.TW_SNIPER_HIT, source, trace.landedAt(), trace.to().x());
         }
     }

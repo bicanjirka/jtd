@@ -85,9 +85,9 @@ stateDiagram-v2
 
 | Tier (`CueTier`) | Voices a cue | Least gap, real time | A start inside the gap | At its cap | At super fast | Bus |
 |---|---|---|---|---|---|---|
-| `ALWAYS` | 1; `sig.life.lost` 2 | 250 ms *start* | **waits**: two at most, a further one joins the last | its oldest gives way | the same | effects |
+| `ALWAYS` | 1; `sig.life.lost` 2 | 250 ms *start* | **waits**: two at most, a further one joins the last | its oldest gives way | the same | signals |
 | `OWN_ACT` | 2 *start* | 40 ms *start*, each cue its own | the one just begun answers both | its oldest gives way | the same | own |
-| `ANNOUNCE` | 1 (craft: rare, 1; now and then, 1 to 2) | 250 ms *start* | dropped | dropped | the same | effects |
+| `ANNOUNCE` | 1 (craft: rare, 1; now and then, 1 to 2) | 250 ms *start* | dropped | dropped | the same | signals |
 | `CROWD_FEW`, "every few seconds" | 2 (craft: 1 to 3) | 120 ms *start* | dropped | below | gap 400 ms *start* | effects |
 | `CROWD_MANY`, "many a second" | 3 (craft: 2 to 4; density: 3 to 7 in shipped games) | 70 ms (density: 50 to 100 ms, an inference there) | dropped | below | not played (Q5) | effects |
 | `LOOP` | 1 (density: one loop a kind) | - | - | - | the same | `amb.*` ambience, others effects |
@@ -97,7 +97,7 @@ stateDiagram-v2
 | Figure | Rows | Why |
 |---|---|---|
 | `hush`, frames | `tw.mortar.nuke`: 8,820 | below. One user, named as such in `../sound.md` |
-| its own gap | `boss.bond.count`: 150 ms *start*, with "the newest waits": a newer second replaces the one that waits, and what waits is dropped once the cue has left the scene | no pulse may trail into the rebirth |
+| its own gap | `tw.sniper.hit`: 80 ms, since a ricochet lands 0.1 s after the hit it leapt from; `boss.bond.count`: 150 ms *start*, with "the newest waits": a newer second replaces the one that waits, and what waits is dropped once the cue has left the scene | no pulse may trail into the rebirth |
 | `takeByNumber` | `boss.bond.count`: the number picks the take; past the last take, the last one | its ten takes are an order |
 | `neverRestored` | `sig.wave.start` | `../sound.md`, "Following the scene" |
 
@@ -131,18 +131,18 @@ The owner: "0.2s of complete silence before it blasts, the moment of peace befor
 
 | | Value |
 |---|---|
-| When `tw.mortar.nuke` starts | the master, behind every bus and the pause's filter, goes to nothing in 5 ms *start*: rain, wind, music, own acts and always-heard cues included |
+| Before it | everything sinks to nothing, the Air Strike's own sound too, which most often brings the Nuke, over the last 0.8 s of the shell's flight (`Situation.approach`, `HushValley`), sooner where it is seen later; at super fast there may be no way down |
+| When `tw.mortar.nuke` starts | the master, behind every bus and the pause's filter, goes to nothing in 30 ms: rain, wind, music, own acts and always-heard cues included |
 | The Nuke's own voice | is on its bus as any other. Its file begins with the same 0.2 s of silence, so nothing of it is lost. The file's silence must be as long as `hush` |
 | How long | 8,820 frames, 0.2 s of real time |
-| Then | everything is back at once, as the blast begins |
+| Then | the blast, and what the player is to notice (`SoundBus.SIGNALS`, `OWN`), is back at once; music, ambience and the fight rise over 1.6 s, on the same curve as they sank |
 | A start that falls into it | an always-heard cue and an own act begin as it ends, so none is lost. Any other start is dropped *start*, a loop's start and end sound too |
 | Another game begins in it | the silence is over with the game it belonged to |
 | How often | once for each Nuke that is heard. A second one is dropped while the first still sounds, so silences cannot follow each other closely |
 
-- **The mark is made as the shell lands, so the blast is heard 0.2 s after the flash is seen.** That is by design and no delay to cure. The other way
-  reads the Nuke while it still flies and starts the silence 0.2 s before it lands: about 10 lines in `listen`, nothing in the domain, but at super
-  fast the shell may land sooner than that. The simple way is built; the ear decides.
-- A few lines of `BusLevels`, the clock of the silence in `CueAdmission`, and one figure in the row.
+- **The mark is made as the shell lands, so the blast is heard 0.2 s after the flash is seen.** That is by design and no delay to cure.
+- **The valley** is the owner's (2026-12-25): smoother on the way down and on the way up, and still silent at its
+  bottom. A Nuke that will have no voice as it lands, since another still sounds, sinks nothing.
 
 ## The buses
 
@@ -151,7 +151,8 @@ flowchart LR
     music[Music] --> duck[ducked]
     ambience[Ambience] --> duck
     duck --> pause[Low-pass, in a pause]
-    effects[Effects: crowd, announcements, always heard] --> pause
+    effects[Effects: crowd, loops] --> pause
+    signals[Signals: announcements, always heard] --> pause
     pause --> hush[hush]
     own[Own: the player's acts] --> hush
     hush --> master[Master -6 dB, then the soft clip]
@@ -161,7 +162,7 @@ flowchart LR
 | What | Value | Source |
 |---|---|---|
 | Player's volume 0 to 100 | gain is its square: 50 is -12 dB, 70 is -6.2 dB | *start* |
-| Which volume moves which | the music's: music. The effects': ambience, effects, own | Q4 |
+| Which volume moves which | the music's: music. The effects': ambience, effects, signals, own | Q4 |
 | Pan | equal power, at most ±0.5 of full, from `across`; none without one; none for a stereo sample | craft: ±0.3 to 0.6 |
 | Ducking | while a voice of the tiers `ALWAYS` or `ANNOUNCE` sounds: music and ambience -8 dB *start*, down in 20 ms, back in 500 ms. **Never the effects.** One duck at a time, never summed | craft: -6 to -12 dB, 10 to 50, 300 to 800 ms |
 | Pause | low-pass at 500 Hz, second order, and -6 dB, moved over 0.4 s, on **everything but own acts**, what rings into the pause included | Q6; density: Mindustry; the -6 dB is *start* |

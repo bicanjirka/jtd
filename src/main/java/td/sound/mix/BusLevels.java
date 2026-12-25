@@ -15,6 +15,9 @@ import java.util.List;
 @ThreadConfined(value = ThreadConfined.Owner.SOUND)
 final class BusLevels {
 
+    /** What all takes to be silent before a sound that brings a hush. */
+    static final int HUSH_FRAMES = Sample.framesIn(0.03);
+
     /** What the whole mix is lowered by, to leave a crowd some room. */
     private static final float MASTER = CueRule.gain(-6);
     /** What music and ambience are lowered to under what the player should not miss. */
@@ -28,7 +31,6 @@ final class BusLevels {
     private static final int RETURN_FROM_DUCK_FRAMES = Sample.framesIn(0.5);
     private static final int PAUSE_FRAMES = Sample.framesIn(0.4);
     private static final int STANDSTILL_FRAMES = Sample.framesIn(0.15);
-    private static final int HUSH_FRAMES = Sample.framesIn(0.005);
     private static final SoundBus[] BUSES = SoundBus.values();
 
     /** What of the game's standing decides how loud it is: where more than one holds, the first that wins. */
@@ -104,9 +106,10 @@ final class BusLevels {
      * Sets the mixer's gains for the next block: at once for the first of all, else gently.
      *
      * @param called whether something sounds that music and ambience give way to
-     * @param hush   whether all is silent for this block. What was silent is back at once
+     * @param hush   whether all is silent for this block
+     * @param valley how much is left around a hush
      */
-    void follow(Situation situation, SoundLevels levels, boolean called, boolean hush) {
+    void follow(Situation situation, SoundLevels levels, boolean called, boolean hush, HushValley valley) {
         Course course = Course.of(situation);
         boolean lowersMusic = course == Course.HELD && situation.fight().isEmpty();
         this.duck = this.moved(this.duck, called ? DUCKED : 1, 1 - DUCKED, called ? DUCK_FRAMES : RETURN_FROM_DUCK_FRAMES);
@@ -116,7 +119,7 @@ final class BusLevels {
         for (SoundBus bus : BUSES) {
             int at = bus.ordinal();
             this.volumes[at] = this.moved(this.volumes[at], levels.gainOf(bus), 1, LEVEL_FRAMES);
-            this.mixer.setBus(bus, this.volumes[at] * this.shareOf(bus), frames);
+            this.mixer.setBus(bus, this.volumes[at] * this.shareOf(bus) * valley.gainOf(bus), frames);
         }
         this.mixer.setDullness(this.pause, frames);
         this.setMaster(levels.silent(), hush);
@@ -129,7 +132,7 @@ final class BusLevels {
         return switch (bus) {
             case MUSIC -> this.duck * this.otherMusic * inPause;
             case AMBIENCE -> this.duck * inPause;
-            case EFFECTS -> inPause;
+            case EFFECTS, SIGNALS -> inPause;
             case OWN -> 1;
         };
     }

@@ -5,8 +5,10 @@ enum SoundBus {
     /** Its stems fade as their set says, since how long that takes hangs on the state they go to. */
     MUSIC(0.3, 0.15),
     AMBIENCE(3, 3),
-    /** What the game does. */
+    /** What the fight does. */
     EFFECTS(0.3, 0.15),
+    /** What the player is to notice, whatever else sounds. */
+    SIGNALS(0.3, 0.15),
     /** What the player does. */
     OWN(0.3, 0.15);
 

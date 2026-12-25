@@ -154,7 +154,7 @@ The owner's rule: "the first pilot will be same for all towers, shooting sound, 
 | Id | Reads, through `TowerVisitor` | Number | Listed | Tier | Change |
 |---|---|---|---|---|---|
 | `tw.sniper.shot` | the newest `firedAt()` in `bulletsInFlight()`, and in `recentShots()` (a `ShotTrace`: its `bullet().firedAt()`) those with an empty `hop()`; both without bullets whose `shot().rounds()` hold the Snap Shot's or the Long Shot's term: the first is `tw.sniper.snap`, the second is heard as the cast it is ("The rest", below) | that tick | 20 ticks | crowd, few | as is |
-| `tw.sniper.hit` | the newest of `recentShots()` with an empty `hop()`, `struck()` true and `bullet().shot().cast()` false | its `landedAt()` | 20 ticks | crowd, few | as is |
+| `tw.sniper.hit` | the newest of `recentShots()`, a hop's too, `struck()` true and `bullet().shot().cast()` false | its `landedAt()` | 20 ticks | crowd, few | as is |
 | `tw.burst.throw`, `.stormcaller`, `.hexer`: three cues | the last of `scene().stonesInFlight()`; `fork()` picks the cue | its `flight().firedAt()` | while the stone flies, 20 ticks at most | crowd, many | as is |
 | `tw.burst.splash` | the last of `scene().recentBlasts()` | its `tick()` | 20 ticks | crowd, many | `BurstBlasts.endFight` keeps the blasts |
 | `tw.burst.arc` | the same blast, while `fork()` is `STORMCALLER` | its `tick()` | 20 ticks | crowd, many | the splash's |
@@ -185,8 +185,8 @@ The owner's rule: "the first pilot will be same for all towers, shooting sound, 
 - **A Burst's throw flies for at least 2 ticks**, so at normal and fast speed no throw falls between two pulses. At super fast it is silent by its tier.
   A fork bought while a stone flies or has just landed can give one sound too many. Accepted.
 - **The Sniper's hit follows its shot by 2 ticks or a little more**, about 0.1 s at normal and 0.03 s at fast; at super fast the two begin
-  together. A shot that was dodged, or whose target was gone, has no hit. A ricochet's landing is `tw.sniper.ricochet`, and a Snap or a Long Shot has
-  a cue of its own: both are in phase 11. The landed shots outlast a wave's end, so the hit that ends it is heard.
+  together. A shot that was dodged, or whose target was gone, has no hit. A ricochet's landing is a hit as any other, 2 ticks after the first, and a Snap or a Long Shot has
+  a cue of its own, in phase 11. The landed shots outlast a wave's end, so the hit that ends it is heard.
 - **The Obelisk's field is heard only while an enemy is inside**, as the owner asks. `fight.inside` holds whom the field touched at the last tick,
   hidden enemies too. It is empty when nobody is in reach, when the stone is frozen and when the wave ends, so `holdsAnyone()` needs no rule of
   its own.
@@ -251,8 +251,8 @@ same archive), written before the code; where the code reads otherwise, this sec
 |---|---|
 | Own act (the player's spells) | `sp.longshot.shot`, `sp.stormcloud`, `sp.effigy`, `sp.airstrike`, `sp.soulhunt`, `sp.dragonflight`, `sp.whiteout`, `sp.eagles`, `sp.iceshockwave`, `sp.menhir` |
 | Announcement | `tw.stopped` |
-| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.aerie.release`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.shadow`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.cast`, `tw.obelisk.rune`, `en.shield.break` |
-| Loop | `sp.longshot.aim`, `loop.stormcloud`, `loop.scorcher.frost`, `loop.sundial`, `loop.zone.fire`, `loop.zone.frost`, `loop.zone.fallout`, `loop.zone.flare`, `loop.blind`, `loop.zone.heal`, `loop.zone.haste`, `loop.zone.tar`, `loop.jam`, `loop.enemy.aura` |
+| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.aerie.release`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.cast`, `tw.obelisk.rune`, `en.shield.break` |
+| Loop | `sp.longshot.aim`, `loop.stormcloud`, `loop.scorcher.frost`, `loop.zone.fire`, `loop.zone.frost`, `loop.zone.fallout`, `loop.zone.flare`, `loop.blind`, `loop.zone.heal`, `loop.zone.haste`, `loop.zone.tar`, `loop.jam`, `loop.enemy.aura` |
 
 - **A player's cast is kept once, and heard from there.** `AbilityBars.payForPlayerCast` is the one place a player's spell is paid for (the Checkstyle rule `castPayment` keeps the charge's own
   payment, `AbilityCharge.payCast`, to that class): it spends the charge and keeps a `CastMark` (the spell's `Term`, where the board first shows the cast, the tick) by `MomentMemory`. `Tower`
@@ -274,7 +274,7 @@ same archive), written before the code; where the code reads otherwise, this sec
   Daylight silences both, as it takes the aura.
 - **`en.shield.break`** is a shield broken by a hit, never one whose time ran out.
 - **Five more marks are kept past a wave's end** (Q21): those of `tw.burst.doombite` and `tw.burst.backlash` (`BurstHexes`), `tw.shatter`
-  (`ShatterBurst`, with `AerieIce` and `ScorcherIce`), `tw.obelisk.shadow` (`ShadowCaster`) and `tw.obelisk.knell` (`ObeliskTower`, whose
+  (`ShatterBurst`, with `AerieIce` and `ScorcherIce`) and `tw.obelisk.knell` (`ObeliskTower`, whose
   `ticksSinceKnell` answers an `OptionalInt`). Each is forgotten by `MomentMemory`'s time; the board draws each by a shorter length of its own.
 - **`tw.burst.arc` also reads the bolts of the kinds `ARC` and `CLOUD`.** A Static discharge and a Soulbrand burst are not heard as such:
   a spirit flies home from every stone, so nothing the game keeps tells them from a stone (`TODO.md`).
@@ -286,12 +286,12 @@ same archive), written before the code; where the code reads otherwise, this sec
   hinders its towers once more, which is no news. An aura's edge can flicker it; the tier's gap and its one voice answer that.
 - **`tw.obelisk.yesterday`** sounds once for each day that runs backward, numbered by the tick the day began (`SunClock.ticksIntoDay` over
   `WaveClock.tickOfWave`). That an enemy was set back is not told: it would need one more mark, and the day is what the board shows.
-- **`loop.sundial`** stands while a wave is out and the stone casts a shadow, through a freeze too: between waves the shadow fades from the board.
+- **The Obelisk's turning shadow is silent**, its strikes too (the owner, 2026-12-25).
 - **The enemies' four** are rows of `EnemyVoices`, whose every voice casts as most do unless its row says otherwise: `en.call` for a summon
   cast in life, `en.split` for one its death sets off, `en.cast` while it winds a cast up (no number: two wind-ups with no tick between
   sound once), and `en.dodge`. The twins cast in silence here, the Gale has only its gust, the Raincloud's burst tells what its death
   sets off. All four stand behind `EnemySoundings.isShown`.
-- `tw.sniper.ricochet` sounds where the hop lands.
+- `tw.sniper.ricochet` sounds as the bullet glances off, where the hop begins; the landing is `tw.sniper.hit` (the owner, 2026-12-25).
 - An own act of this table is a cast that a tick has already landed: a pause cannot delay it further.
 
 **A cue with no stamp anywhere** gets one more kept mark by `MomentMemory`, in the class that makes it happen, never a call to sound.

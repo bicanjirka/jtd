@@ -29,12 +29,13 @@ STREAMED = ("amb.thunder.far",)  # sounds once, but long and in stereo
 @dataclass(frozen=True)
 class Row:
     """A pick the ratings alone do not give. Without a way, nothing ships; `drops` is the part of the file's name that told
-    the versions apart."""
+    the versions apart, `takes` the sound whose takes play under this name."""
     ids: str
     source: str
     way: str | None = None
     round: int = 0
     drops: str = ""
+    takes: str = ""
 
 
 # The first row that fits an id counts.
@@ -51,6 +52,10 @@ EXCEPTIONS = (
     Row("loop.blind", "kept in its hollow take", "code, hollow", 5, ".hollow"),
     Row("loop.jam", "kept in its growling take", "code, growl", 6, ".growl"),
     Row("sp.iceshockwave", "kept in its bare take", "code, bare", 4, ".bare"),
+    Row("tw.aerie.launch", "the owner, 2026-12-25: the old hit of the obelisk's shadow, all its variants",
+        "code", 4, takes="tw.obelisk.shadow"),
+    Row("tw.obelisk.shadow", "the owner on the review, 2026-12-25: the shadow is silent"),
+    Row("loop.sundial", "the shadow's too: the same answer"),
     Row("tw.obelisk.yesterday", "kept in its take with the wheel", "code, wheel", 4, ".wheel"),
     Row("mus.ref.*", "a finished piece by a person, to compare with"),
     Row("loop.zone.fire", "kept in the session after the round: the export's notes, session-2026-12-23; blind, no difference", "model", 5),
@@ -163,7 +168,7 @@ class Shipment:
 
 
 def picks(takes, ratings, refused):
-    """For each id its record of the picked round and way, and what its files' names drop."""
+    """For each id the record of the picked round and way, and what its files' names drop."""
     for id in sorted({take["id"] for take in takes}):
         row = next((row for row in EXCEPTIONS if fnmatchcase(id, row.ids)), None)
         rated = [rating for rating in ratings if rating["id"] == id]
@@ -179,23 +184,24 @@ def picks(takes, ratings, refused):
             continue
         last = None if row else max(kept, key=lambda rating: rating["round"])
         way, number = (row.way, row.round) if row else (last["way"], last["round"])
-        found = [take for take in takes if (take["id"], take["way"], take["round"]) == (id, way, number)]
+        made_as = row.takes if row and row.takes else id
+        found = [take for take in takes if (take["id"], take["way"], take["round"]) == (made_as, way, number)]
         if len(found) == 1:
-            yield found[0], row.drops if row else ""
+            yield id, found[0], row.drops if row else ""
         else:
-            refused.append(f"{id}: {len(found)} records of {way}, round {number}")
+            refused.append(f"{id}: {len(found)} records of {made_as}, {way}, round {number}")
 
 
-def shipments(take, drops, refused):
+def shipments(id, take, drops, refused):
     """The files of one picked take under the names the game finds them by."""
     if take["licence"] not in LICENCES:
         refused.append(f"{take['id']}: no notice for its licence: {take['licence']}")
         return
-    sound = take["id"].replace(drops, "")
+    sound = id.replace(drops, "")
     lasts = take["kind"] == "loop" or sound.startswith("mus.") or sound in STREAMED
     for file in take["files"]:
         source = records.SET / take["package"] / file
-        base, number = re.fullmatch(r"(.+?)(?:\.(\d+))?\.wav", source.name).groups()
+        base, number = re.fullmatch(r"(.+?)(?:\.(\d+))?\.wav", source.name.replace(take["id"], id)).groups()
         once = not lasts or (take["kind"] == "loop" and sounds.is_edge(source.name))
         name = f"{base.replace(drops, '')}.{number or 1}.{'wav' if once else 'ogg'}"
         about = soundfile.info(source)
@@ -254,7 +260,7 @@ def main():
     if not takes:
         sys.exit(f"no takes under {records.SET}: only the worktree they were made in has them")
     refused = []
-    files = sorted((file for take, drops in picks(takes, ratings, refused) for file in shipments(take, drops, refused)), key=lambda file: file.name)
+    files = sorted((file for id, take, drops in picks(takes, ratings, refused) for file in shipments(id, take, drops, refused)), key=lambda file: file.name)
     refused += numbering(files)
     refused += [f"{name}: made from {count} sources" for name, count in Counter(file.name for file in files).items() if count > 1]
     SHIPPED.mkdir(parents=True, exist_ok=True)

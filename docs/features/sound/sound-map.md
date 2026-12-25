@@ -172,8 +172,8 @@ Which levels offer which towers is not said; all seven are counted for every lev
 |---|---|---|---|---|---|
 | Field | Hurts and drags all inside | continuous while enemies are in it | loop | `tw.obelisk.field` * | CONTENT, Towers |
 | Toll builds, drag, Hush | Stacks and statuses in the field | continuous | silent | — | CONTENT, Towers |
-| Sundial shadow turning | A shadow sweeps round the stone | once every 5 s, always | loop | `loop.sundial` | CONTENT, Towers |
-| Sundial shadow hits (and Moon Shadow) | A hit on every enemy the shadow passes | every few seconds | crowd | `tw.obelisk.shadow` | CONTENT, Towers |
+| Sundial shadow turning | A shadow sweeps round the stone | once every 5 s, always | silent (the owner, 2026-12-25) | — | CONTENT, Towers |
+| Sundial shadow hits (and Moon Shadow) | A hit on every enemy the shadow passes | every few seconds | silent (the owner, 2026-12-25) | — | CONTENT, Towers |
 | Rune strike (Stillness, Ages, Shadow) | The rune strikes at every 5th Toll | every few seconds | crowd | `tw.obelisk.rune` | CONTENT, Towers |
 | Knell | The stone rings at noon and strikes everyone in the field | every 5 s (inferred: each turn) | crowd | `tw.obelisk.knell` | CONTENT, Towers |
 | Yesterday | A passive upgrade: every 7th sun day (35 s of game time) the stone's shadow runs backward and sets back each enemy it passes; no standstill | every 35 s a stone | crowd | `tw.obelisk.yesterday` | CONTENT, Towers |

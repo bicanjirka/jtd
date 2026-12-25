@@ -134,6 +134,7 @@ final class SoundMixer {
         this.add(SoundBus.MUSIC);
         this.add(SoundBus.AMBIENCE);
         this.add(SoundBus.EFFECTS);
+        this.add(SoundBus.SIGNALS);
         this.lowPass.filter(this.left, this.right);
         this.add(SoundBus.OWN);
         for (int i = 0; i < this.left.length; i++) {

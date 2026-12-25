@@ -3,20 +3,23 @@ package td.scripts;
 import td.SceneScripts;
 import td.board.GroundMotif;
 import td.sound.mix.Sample;
+import td.sound.scene.Approach;
 import td.sound.scene.Cue;
 import td.sound.scene.Situation;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
 import td.sound.scene.WaveStage;
+import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The silence before a Nuke, in a wave in the rain with a tower's flame: an own act at the same moment, a leak, another act
- * and a shot within the silence, and a second Nuke while the first sounds. What plays by the situation alone, as music
- * does, is in it with no change here.
+ * and a shot within the silence, and a second Nuke while the first sounds. Both are seen coming. What plays by the situation
+ * alone, as music does, is in it with no change here.
  */
 public final class NukeInTheRain implements SceneScripts.Script {
 
@@ -24,6 +27,7 @@ public final class NukeInTheRain implements SceneScripts.Script {
     private static final double NUKE_AT = 6;
     private static final double INTO_THE_SILENCE = NUKE_AT + 0.06;
     private static final double SECOND_NUKE_AT = NUKE_AT + 1;
+    private static final double FLIGHT_SECONDS = 1.5;
     private static final double OVER_AT = 12;
     private static final SoundSource MORTAR = new SoundSource.TowerCell(3, 4);
     private static final SoundSource OTHER_MORTAR = new SoundSource.TowerCell(8, 4);
@@ -49,7 +53,13 @@ public final class NukeInTheRain implements SceneScripts.Script {
             heard.add(Sounding.happened(Cue.TW_MORTAR_NUKE, OTHER_MORTAR, 1).at(0.8));
         }
         Situation situation = Situation.at(GroundMotif.RAIN);
-        return SoundScene.of(1, seconds >= WAVE_AT ? situation.withWave(WaveStage.RUNNING) : situation, heard);
+        return SoundScene.of(1, (seconds >= WAVE_AT ? situation.withWave(WaveStage.RUNNING) : situation).withApproach(approachAt(seconds)), heard);
+    }
+
+    private static Optional<Approach> approachAt(double seconds) {
+        double lands = seconds < NUKE_AT ? NUKE_AT : SECOND_NUKE_AT;
+        boolean flies = seconds >= lands - FLIGHT_SECONDS && seconds < lands;
+        return flies ? Optional.of(new Approach(Cue.TW_MORTAR_NUKE, (int) Math.ceil((lands - seconds) * TickRate.TICKS_PER_SECOND))) : Optional.empty();
     }
 
     @Override

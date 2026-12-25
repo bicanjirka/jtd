@@ -31,7 +31,6 @@ sp.stormcloud
 sp.thunderstrike
 sp.whiteout.roar
 tw.aerie.hit
-tw.aerie.launch
 tw.aerie.release
 tw.scorcher.flame
 tw.shatter
@@ -115,7 +114,6 @@ loop.enemy.aura.1.ogg  a18e0e84586992c7b46adb18aceb0fdbcea16728209a1e1e1c568877a
 loop.jam.1.ogg  44b21edaf0df47a755fbc9d9bbcb8ae49ba123c5591722cc96bce63a240e7d1f
 loop.scorcher.frost.1.ogg  8e69818ab4c73a596b7b69353afedfb1a96b568f14663c390ff6497fe2e87b0c
 loop.stormcloud.1.ogg  4fdf8b558ce1e8f10b5b93291aa234836431d2932a8ada53c98d0feebf524955
-loop.sundial.1.ogg  97baf98503606a6f29591c5e3cf7d28b9d8122fc0f5ddcc7c61afbdbbb44802e
 loop.zone.fallout.1.ogg  68905ab31a1581d7e938ee8e0eb5fc6498af3ee1bff048afb03835b0af4c57db
 loop.zone.fire.1.ogg  35e9cf0ba494a4cccdcf9ef0a3f1b737446ee55a068abd0a5328c4fbfb24e5bd
 loop.zone.flare.1.ogg  b32152ea11b8b9cc2e1a1afb19f4ca0a1414eedc6726916000688f5e07768d2e

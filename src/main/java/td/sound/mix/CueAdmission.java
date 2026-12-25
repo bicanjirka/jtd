@@ -79,11 +79,7 @@ final class CueAdmission {
         }
 
         boolean waitsOutItsGap() {
-            return this.rule.tier().waitsOutItsGap() || this.onlyNewestWaits();
-        }
-
-        boolean onlyNewestWaits() {
-            return this.rule.ownGap().isPresent();
+            return this.rule.tier().waitsOutItsGap() || this.rule.newestWaits();
         }
 
         int taken() {
@@ -173,6 +169,20 @@ final class CueAdmission {
         return this.frame + SoundDesk.BLOCK_FRAMES <= this.hushUntil;
     }
 
+    /** Whether {@code cue} brings a hush and will have a voice for it at the frame {@code at}. */
+    boolean canHushAt(Cue cue, long at) {
+        CueState state = this.cues[cue.ordinal()];
+        if (state.rule.hush() == 0 || !this.isLoaded(state) || !state.rule.tier().isHeardAt(this.speed)) {
+            return false;
+        }
+        for (Place place : state.places) {
+            if (!place.isTaken() || place.began + place.length <= at) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Judges those of {@code starts} that bring a hush, or the others. */
     private void judge(List<Sounding> starts, boolean hushing) {
         for (int i = 0; i < starts.size(); i++) {
@@ -194,7 +204,7 @@ final class CueAdmission {
             if (state.waitingCount == 0) {
                 continue;
             }
-            if (state.onlyNewestWaits() && !this.follower.isListed(state.cue)) {
+            if (state.rule.newestWaits() && !this.follower.isListed(state.cue)) {
                 this.dropWaiting(state, SoundLog.Outcome.LEFT);
             } else if (!this.hasToWait(state)) {
                 this.settle(state, state.takeFirstWaiting());
@@ -246,7 +256,7 @@ final class CueAdmission {
     }
 
     private void leaveWaiting(CueState state, Sounding sounding) {
-        if (state.onlyNewestWaits() && state.waitingCount > 0) {
+        if (state.rule.newestWaits() && state.waitingCount > 0) {
             this.tell(state.waiting[0], SoundLog.Outcome.REPLACED);
             state.waiting[0] = sounding;
         } else if (state.waitingCount < MOST_WAITING) {
@@ -319,8 +329,7 @@ final class CueAdmission {
 
     /** Whether the last of {@code state} began too short a time ago: in this very block at least. */
     private boolean isInGap(CueState state) {
-        int gap = state.rule.ownGap().orElse(state.rule.tier().gapAt(this.speed));
-        return this.frame - state.last < Math.max(gap, 1);
+        return this.frame - state.last < Math.max(state.rule.gapAt(this.speed), 1);
     }
 
     private boolean isLoaded(CueState state) {
