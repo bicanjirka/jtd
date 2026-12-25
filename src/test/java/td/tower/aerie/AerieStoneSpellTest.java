@@ -17,6 +17,7 @@ import td.path.Vec2;
 import td.spell.AutoCaster;
 import td.term.TermText;
 import td.tower.ComposedTower;
+import td.tower.TowerModifiers;
 import td.tower.ability.Cooldown;
 import td.tower.ability.SpellCooldown;
 import td.tower.spell.SpellAim;
@@ -43,9 +44,11 @@ class AerieStoneSpellTest {
     /** Well inside its range. */
     private static final int OUT = 2 * SCALE;
     private static final float COOLDOWN_SECONDS = 100f;
-    private static final float RING_POINTS = 37f;
+    private static final int RING_MISSILES = 7;
+    private static final float SECOND_MISSILE_POINTS = 20f;
     private static final float RING_CELLS_PER_SECOND = 20f;
-    private static final UpgradeNode STONE = UpgradeNode.of("test.stone", "Stone", 1);
+    private static final UpgradeNode STONE = UpgradeNode.of("test.stone", "Stone", 1)
+            .withModifiers(TowerModifiers.secondMissileDamage(SECOND_MISSILE_POINTS));
     private static final MechanicCatalogue<AerieMechanic> MECHANICS = MechanicCatalogue.of(
             entry(STONE.id(), TestStone::new));
 
@@ -125,7 +128,7 @@ class AerieStoneSpellTest {
     }
 
     @Test
-    void theRingDealsItsMagicDamageThenFreezesWithersAsLongAndUnravelsOnce() {
+    void theRingDealsItsRubyMissilesDamageAsMagicThenFreezesWithersAsLongAndUnravelsOnce() {
         ComposedTower<AerieTower> tower = this.tower();
         tower.readyAbilities();
         FakeEnemyMob passed = this.fresh(tower);
@@ -137,16 +140,19 @@ class AerieStoneSpellTest {
             tower.doTick(this.tick++);
         }
 
-        assertThat(passed.hits()).singleElement().satisfies(hit -> {
-            assertThat(hit.amount()).isEqualTo(DamageUnits.ofPoints(RING_POINTS));
-            assertThat(hit.type()).isEqualTo(DamageType.MAGIC);
-        });
+        assertThat(passed.hits()).hasSize(1);
         assertThat(passed.activeEffect(EffectKind.WITHERED).orElseThrow().remainingTicks())
                 .isEqualTo(passed.activeEffect(EffectKind.FREEZE).orElseThrow().remainingTicks());
         assertThat(passed.effectStacks(EffectKind.UNRAVELED)).isEqualTo(1);
+
+        TowerFixtures.flyProjectilesToCompletion(this.world);
+        int plainMissile = passed.hits().get(1).amount();
+        assertThat(passed.hits().getFirst().type()).isEqualTo(DamageType.MAGIC);
+        assertThat(passed.hits().getFirst().amount())
+                .isEqualTo(RING_MISSILES * (plainMissile + DamageUnits.ofPoints(SECOND_MISSILE_POINTS)));
     }
 
-    /** A stone whose spell is a ring of {@link #RING_POINTS}. */
+    /** A stone whose spell is a ring of {@link #RING_MISSILES}. */
     private static final class TestStone implements AerieMechanic {
 
         private final Optional<SpellCooldown> cooldown = Optional.of(new SpellCooldown(Cooldown.of(
@@ -159,7 +165,7 @@ class AerieStoneSpellTest {
 
         @Override
         public <R> Optional<R> spell(SpellActions<R> actions) {
-            return Optional.of(actions.ring(RING_CELLS_PER_SECOND, RING_POINTS));
+            return Optional.of(actions.ring(RING_CELLS_PER_SECOND, RING_MISSILES));
         }
 
         @Override

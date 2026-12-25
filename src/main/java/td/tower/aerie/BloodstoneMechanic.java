@@ -1,6 +1,5 @@
 package td.tower.aerie;
 
-import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
 import td.tower.ability.Cooldown;
@@ -17,8 +16,8 @@ public final class BloodstoneMechanic implements AerieMechanic {
     static final float COOLDOWN_SECONDS = 35f;
     /** Cells a second the ring grows. */
     public static final float RING_CELLS_PER_SECOND = 2.5f;
-    /** What the ring deals each enemy it passes. */
-    public static final float RING_POINTS = 50f;
+    /** What the ring deals each enemy it passes, in hits of the tower's own Ruby missiles. */
+    public static final int RING_MISSILES = 3;
 
     private static final BroodSpec BOTH = BroodSpec.frostOnly().withSecond(MissileKind.RUBY)
             .withSecond(MissileKind.SHADE);
@@ -41,7 +40,7 @@ public final class BloodstoneMechanic implements AerieMechanic {
 
     @Override
     public <R> Optional<R> spell(SpellActions<R> actions) {
-        return Optional.of(actions.ring(RING_CELLS_PER_SECOND, RING_POINTS));
+        return Optional.of(actions.ring(RING_CELLS_PER_SECOND, RING_MISSILES));
     }
 
     @Override
@@ -49,8 +48,8 @@ public final class BloodstoneMechanic implements AerieMechanic {
         return TermText.of("the ").plus(TowerTerm.NEST).plus(" makes ").plus(TowerTerm.FROST_MISSILE).plus(", ")
                 .plus(TowerTerm.RUBY).plus(" and ").plus(TowerTerm.SHADE).plus(" missiles in turn, each one in "
                         + BOTH.oneIn() + "; with the node that makes them come more often, the last two alone, each one in "
-                        + BOTH.richer().oneIn() + ". The player's ").plus(TowerTerm.ICE_SHOCKWAVE).plus(" deals "
-                        + TermNumbers.number(RING_POINTS) + " magic damage. ")
+                        + BOTH.richer().oneIn() + ". The player's ").plus(TowerTerm.ICE_SHOCKWAVE).plus(" deals the damage of "
+                        + RING_MISSILES + " ").plus(TowerTerm.RUBY).plus(" missiles. ")
                 .plus(COOLDOWN.words().capitalized());
     }
 }

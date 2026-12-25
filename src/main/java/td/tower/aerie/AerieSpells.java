@@ -2,7 +2,6 @@ package td.tower.aerie;
 
 import td.board.BoardGeometry;
 import td.damage.Damage;
-import td.damage.DamageUnits;
 import td.effect.Effect;
 import td.effect.IceKind;
 import td.effect.StackingDebuff;
@@ -150,12 +149,15 @@ final class AerieSpells implements SpellMarks {
         this.castOn = OptionalInt.of(tick);
     }
 
-    /** Sends a ring growing at {@code cellsPerSecond} from the tower, dealing {@code points} to each enemy it passes. */
-    void sendRing(float cellsPerSecond, float points) {
+    /**
+     * Sends a ring growing at {@code cellsPerSecond} from the tower, dealing each enemy it passes the damage of
+     * {@code missiles} of the tower's Ruby missiles.
+     */
+    void sendRing(float cellsPerSecond, int missiles) {
         int tick = this.clock.now();
+        TowerStats stats = this.published.stats();
         this.flights.rings.add(new Ring(new Vec2(this.site.centerX(), this.site.centerY()), tick,
-                this.site.pixelsPerTick(cellsPerSecond), Damage.magic(DamageUnits.ofPoints(points)),
-                this.published.stats()));
+                this.site.pixelsPerTick(cellsPerSecond), Damage.magic(Math.round(missiles * RING_ICE.damageWith(stats))), stats));
         this.castOn = OptionalInt.of(tick);
     }
 

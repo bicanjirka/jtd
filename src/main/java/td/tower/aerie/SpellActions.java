@@ -16,7 +16,8 @@ interface SpellActions<R> {
 
     /**
      * A ring grows from the tower at {@code cellsPerSecond} over the whole board; each enemy it passes is frozen in ice
-     * that holds the immune, through a Shield, withered as long, takes one Unravel and {@code points} of magic damage.
+     * that holds the immune, through a Shield, withered as long, takes one Unravel and, as magic, the damage of {@code missiles} of the
+     * tower's Ruby missiles.
      */
-    R ring(float cellsPerSecond, float points);
+    R ring(float cellsPerSecond, int missiles);
 }

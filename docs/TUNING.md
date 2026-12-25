@@ -137,7 +137,7 @@ enough stand together. A hand that casts at once at the tower's own aim reads 1 
 | Unchained, Dragon / Daemon / Yeti | +13% / +9% / +10% | +12% / +26% / +5% | 29 | 30, was 15 |
 | Menhir | +11% | +8% | 32 | 35 |
 | Effigy | +10% | +10% | 38 | 40, was 50 |
-| Ice Shockwave | +6% | +2% | 36, the whole Bloodstone | 40 |
+| Ice Shockwave, then a fixed 50 damage | +6% | +2% | 36, the whole Bloodstone | 40 |
 | Long Shot | +5% | +42% | 19 | 25 |
 | Eagles, anywhere | +1% | +3% | 43, the whole Moonstone | 40 |
 | One of each together | +51% | +75% | | |
@@ -145,6 +145,20 @@ enough stand together. A hand that casts at once at the tower's own aim reads 1 
 The rule is the one of every node (`docs/BALANCE.md`, "Node prices"), read on real rounds since the bench has no crowds: each node taken from the whole tower in the team, a node's worth
 its share of its tier and of its tree, 12% of it from boss rounds as the mix has it, and 3.6 credits a percent, what the other nodes cost. Error about 5 credits. A cooldown already pays for a
 spell's strength, so it moves no price. Lightfall waits for the Beacon's rework. The owner keeps the spells' strengths but the Ice Shockwave's.
+
+**The Ice Shockwave deals 3 of the tower's Ruby missiles** (2026-12-25; it was a fixed 50 damage). Ten crowd rounds, 12 seeds, error about 1 point:
+
+| Ring deals | with Quick Brood (a Ruby deals 40) | with Sharp Sting II (57) |
+|---|---|---|
+| 50 points | +5.1% | +7.5% |
+| 2 missiles | +6.5% | +8.9% |
+| 3, chosen | +7.8% | +10.8% |
+| 4 | +8.9% | +13.5% |
+| 5 | +10.6% | +14.4% |
+
+Refused with 50 damage: a ring twice as fast +7%, 3 Unravel +7%, a 25 s cooldown +10%, a freeze half as long again +10%, twice as long +12%. A multiple of the bare damage would favour
+Sharp Sting II (20 against 37). In the team with no spell cast Quick Brood holds about 9% more than Sharp Sting II with either stone, by its freezes; the ring narrows that. With no spell
+cast Bloodstone holds 5 to 7% less than Moonstone (Quick Brood); the ring of three adds about that much back.
 
 The Eagles against lone Champions, 24 seeds: near the exit only +2%; anywhere, again and again, +72% at 50 s, +31% at 60 s, +6% at 75 s; each enemy once, +43% at 50 s, +28% at 60 s
 (chosen). The Champions of that fight come at fixed times, so the steps are partly its own.

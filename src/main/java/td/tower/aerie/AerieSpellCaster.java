@@ -35,7 +35,7 @@ final class AerieSpellCaster {
         }
 
         @Override
-        public AimShape ring(float cellsPerSecond, float points) {
+        public AimShape ring(float cellsPerSecond, int missiles) {
             return AimShape.GLOBAL;
         }
     };
@@ -53,7 +53,7 @@ final class AerieSpellCaster {
         }
 
         @Override
-        public Optional<SpellAim> ring(float cellsPerSecond, float points) {
+        public Optional<SpellAim> ring(float cellsPerSecond, int missiles) {
             return AerieSpellCaster.this.spells.seesAnEnemy()
                     ? Optional.of(SpellAim.at(AerieSpellCaster.this.nest())) : Optional.empty();
         }
@@ -152,7 +152,7 @@ final class AerieSpellCaster {
         }
 
         @Override
-        public AimPreview ring(float cellsPerSecond, float points) {
+        public AimPreview ring(float cellsPerSecond, int missiles) {
             return AimPreview.of(this.ready, List.of());
         }
     }
@@ -175,8 +175,8 @@ final class AerieSpellCaster {
         }
 
         @Override
-        public Boolean ring(float cellsPerSecond, float points) {
-            AerieSpellCaster.this.spells.sendRing(cellsPerSecond, points);
+        public Boolean ring(float cellsPerSecond, int missiles) {
+            AerieSpellCaster.this.spells.sendRing(cellsPerSecond, missiles);
             return true;
         }
     }
