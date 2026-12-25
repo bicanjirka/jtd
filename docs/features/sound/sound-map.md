@@ -107,7 +107,7 @@ Which levels offer which towers is not said; all seven are counted for every lev
 | Thunderstrike (casts itself) | Lightning onto the healthiest enemy, which is Dazed | now and then | crowd | `sp.thunderstrike` * | GAMEPLAY, Tower terms |
 | Hex cast (Doom, Blight, Backlash; casts itself) | Enemies are cursed and glow round the outline | now and then | crowd | `sp.hex` | GAMEPLAY, Status effects |
 | Doom comes due | A demon's head dives onto the enemy and bites | now and then | crowd | `tw.burst.doombite` | GAMEPLAY, Status effects |
-| Backlash strikes | A heal or shield on a hexed enemy hurts it instead | now and then | crowd | `tw.burst.backlash` | GAMEPLAY, Status effects |
+| Backlash strikes | A heal or shield on a hexed enemy hurts it instead | now and then | loop | `loop.backlash` | GAMEPLAY, Status effects |
 | Blight, Blight Cloud, Contagion, Silence on hexed | Statuses put on enemies | every few seconds | silent | — | CONTENT, Towers |
 | Storm Cloud cast | A cloud is thrown and follows the crowd for 6 s | rare | own act | `sp.stormcloud` | CONTENT, Towers |
 | Storm Cloud bolts | The cloud strikes the healthiest enemy under it | once a second for 6 s | crowd | `tw.burst.arc` | CONTENT, Towers |
@@ -164,7 +164,7 @@ Which levels offer which towers is not said; all seven are counted for every lev
 | Alarm | An enemy is near its exit: the window lights, the nest loads faster | continuous while it holds | silent | — | CONTENT, Towers |
 | Missile loaded, birds circling or taking wing | What the tower shows between and during waves | every few seconds | silent | — | GAMEPLAY, Towers and upgrades |
 | Eagles cast | Eagles fly to an enemy and carry it back | rare | own act | `sp.eagles` | CONTENT, Towers |
-| Ice Shockwave cast | A ring grows over the whole board, freezing | rare | own act | `sp.iceshockwave` | CONTENT, Towers |
+| Ice Shockwave cast | A ring grows over the whole board, freezing | rare | loop | `loop.iceshockwave` | CONTENT, Towers |
 
 ### Obelisk
 
@@ -312,8 +312,8 @@ Lives are given only where the documents state them.
 
 ## 5. Bosses
 
-Phase changes that are not a move of their own share `boss.phase`, and most bosses' falls share `boss.down`; the type bosses
-also share one arrival. Each level boss has its own arrival. The twins keep the first set's ids. A standstill falls on
+The last phase of every boss shares `boss.phase`. **Each boss is to have an entrance and a fall of its own** (the owner, 2026-12-25: by its lore,
+as the twins have them), so the shared `boss.type.arrive` below is out, and `boss.down` holds only until a boss has its own. The twins keep the first set's ids. A standstill falls on
 a phase change or the end of the fight, so it has no sound of its own.
 
 ### What holds for every boss

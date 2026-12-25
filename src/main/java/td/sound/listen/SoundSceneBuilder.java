@@ -32,6 +32,8 @@ public final class SoundSceneBuilder {
             new TowerSoundings(this.world.waves().clock(), heard).list(this.world.towers().all());
             new ZoneSoundings(this.world.zones(), this.ground, heard).list();
             new TowerActSoundings(this.world.towers(), this.world.waves().clock(), this.spells, heard).list();
+            new LevelSpellSoundings(this.world.spells(), heard).list();
+            new BossSoundings(this.world.enemies(), heard).list();
         }
         new EnemySoundings(this.world.enemies(), this.voices, sight.round(), heard).list();
         TwinsFightReader twins = new TwinsFightReader(this.world.enemies(), this.world.phaseTurn(), heard);

@@ -73,6 +73,9 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **A click for every button** (`ui.click`): left out since keys bypass the buttons. Idea only.
 - **A crowd that grows louder instead of being dropped, and a loop that grows with the number of its sources**: today
   a crowd sound past its limit is dropped and a loop sounds once a kind. Idea only.
+- **An entrance and a fall of its own for each boss** (the owner, 2026-12-25: by its lore, as the twins
+  have them): seven bosses of the levels and thirteen of the types; until then the entrance is silent and `boss.down` serves all but the
+  twins. Each boss has a `BodyArchetype` of its own to know it by.
 - **A sound for a refused building place**: by the request's Q13 sound is never the only signal, so it needs a sign on
   the board first. Idea only.
 - **Shots and hits that differ from tower to tower**: the first set treats all towers alike in what a shot and a hit
@@ -615,6 +618,14 @@ it needs, about ten seconds of one core at the lowest priority, which nobody has
   stores its block figures as the harness stores its sheet, so a run says what moved. One play of a full round
   with sound on, then the log: the line of late blocks, and the collector's longest pause against the line's
   reserve. If a pause passes it, load what every level needs as the window opens.
+
+### The board of a boss's standstill paints over its budget
+
+On the frozen board of a boss's turn the harness's "Held (2x)" is at about 8 ms (p50), its limit, and "Held build" about a third slower
+than the stored base; the sound has no part in it, since the code before round 7 of the sounds gave the same.
+
+- **Where:** `PerformanceHarness`, the rows "Held"; what the board draws in a standstill (`td.ui.enemy`, `td.ui.board`).
+- **Approach:** store a base at the commit of the old one and at today's in one sitting, bisect between them, then profile the held frames.
 
 ### The header in a narrow window, and a tooltip over the sound panel
 

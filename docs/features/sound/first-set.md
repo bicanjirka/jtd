@@ -253,7 +253,8 @@ two seconds, the shadow's five, the stream's two pulses a second) is not a round
 ### Round 7: what the owner's review asked for, every boss, and the Rift's spells
 
 From the review of 2026-12-25 (`verdicts/2026-12-25-review.json`) and the sounds every boss shares. Levels are section 4's by class, but
-for the two loops that lasted too short and too loud: their rows give them.
+for the two loops that lasted too short and too loud: their rows give them. All are kept and shipped (`verdicts/2026-12-25.json`) but `boss.come`:
+every boss gets an entrance of its own instead.
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|

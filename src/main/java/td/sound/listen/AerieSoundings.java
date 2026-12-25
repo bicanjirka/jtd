@@ -5,10 +5,11 @@ import td.sound.scene.SoundSource;
 import td.tower.TowerPosition;
 import td.tower.aerie.AerieTower;
 import td.tower.aerie.MissileHit;
+import td.tower.aerie.RingMark;
 
 import java.util.OptionalInt;
 
-/** An Aerie's missiles as they leave, those of one tick as one, and as they hit, its Release, and its ice as it bursts. */
+/** An Aerie's missiles as they leave, those of one tick as one, and as they hit, its Release, its rings of ice while they grow, and its ice as it bursts. */
 final class AerieSoundings {
 
     private final ShatterSoundings shatters;
@@ -31,6 +32,9 @@ final class AerieSoundings {
         }
         for (MissileHit hit : aerie.recentHits()) {
             this.heard.addRecent(Cue.TW_AERIE_HIT, source, hit.tick(), hit.at().x());
+        }
+        for (RingMark ring : aerie.spellMarks().rings()) {
+            this.heard.addStanding(Cue.LOOP_ICESHOCKWAVE, source, ring.center().x());
         }
         this.shatters.list(source, aerie.shatterMarks());
     }

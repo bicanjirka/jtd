@@ -1,0 +1,217 @@
+{
+ "read": "2026-12-25, what was answered after the file before: round 7, from the catalogue artifact's store",
+ "ratings": [
+  {
+   "id": "boss.down_model_r7",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.down",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 7,
+    "saved_at": "2026-12-25T21:42:37.444Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.phase_code_r7",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.phase",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 7,
+    "saved_at": "2026-12-25T21:42:28.911Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "loop.backlash_code--one_r7",
+   "data": {
+    "gain_db": 0,
+    "id": "loop.backlash",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 7,
+    "saved_at": "2026-12-25T21:44:29.727Z",
+    "verdict": "keep",
+    "way": "code, one"
+   }
+  },
+  {
+   "id": "loop.iceshockwave_code_r7",
+   "data": {
+    "gain_db": 0,
+    "id": "loop.iceshockwave",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 7,
+    "saved_at": "2026-12-25T21:44:17.308Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sp.breach.return_code_r7",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.breach.return",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 7,
+    "saved_at": "2026-12-25T21:43:23.060Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sp.breach_code_r7",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.breach",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 7,
+    "saved_at": "2026-12-25T21:43:11.897Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sp.morale_code_r7",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.morale",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 7,
+    "saved_at": "2026-12-25T21:43:02.136Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.resumed_code_r7",
+   "data": {
+    "gain_db": 0,
+    "id": "tw.resumed",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 7,
+    "saved_at": "2026-12-25T21:42:50.653Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "ui.spell.ready.breach_code_r7",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.breach",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 7,
+    "saved_at": "2026-12-25T21:44:51.354Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "id": "boss.come_code--steps-r7_code-r7",
+   "data": {
+    "best": "none",
+    "blind_best": "none",
+    "id": "boss.come",
+    "listening_on": "headphones",
+    "note": "every boss gets its own entrance, by its lore, as the twins have",
+    "saved_at": "2026-12-25T21:39:26.296Z",
+    "ways": [
+     {
+      "round": 7,
+      "shown_as": "A",
+      "way": "code"
+     },
+     {
+      "round": 7,
+      "shown_as": "B",
+      "way": "code, steps"
+     }
+    ]
+   }
+  },
+  {
+   "id": "boss.down_code-r7_model-r7",
+   "data": {
+    "best": "model",
+    "blind_best": "model",
+    "id": "boss.down",
+    "listening_on": "headphones",
+    "note": "A is better; every boss should have sounds of its own",
+    "saved_at": "2026-12-25T21:40:08.341Z",
+    "ways": [
+     {
+      "round": 7,
+      "shown_as": "A",
+      "way": "model"
+     },
+     {
+      "round": 7,
+      "shown_as": "B",
+      "way": "code"
+     }
+    ]
+   }
+  },
+  {
+   "id": "loop.backlash_code--one-r7_code-r7",
+   "data": {
+    "best": "code, one",
+    "blind_best": "code, one",
+    "id": "loop.backlash",
+    "listening_on": "headphones",
+    "note": "no difference heard",
+    "saved_at": "2026-12-25T21:41:35.449Z",
+    "ways": [
+     {
+      "round": 7,
+      "shown_as": "A",
+      "way": "code, one"
+     },
+     {
+      "round": 7,
+      "shown_as": "B",
+      "way": "code"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sp.breach_code-r7_model-r7",
+   "data": {
+    "best": "code",
+    "blind_best": "code",
+    "id": "sp.breach",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-25T21:42:02.610Z",
+    "ways": [
+     {
+      "round": 7,
+      "shown_as": "A",
+      "way": "code"
+     },
+     {
+      "round": 7,
+      "shown_as": "B",
+      "way": "model"
+     }
+    ]
+   }
+  }
+ ],
+ "notes": []
+}

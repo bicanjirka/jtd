@@ -116,6 +116,12 @@ public interface Tower extends TowerPosition, TowerIdentity, UpgradeHolder, Upgr
     /** Whether an enemy froze it, so that it neither turns nor acts now. */
     boolean isFrozen();
 
+    /**
+     * Ticks since the last turn it began jammed, blinded or frozen, 0 for this one, if that was no more than
+     * {@code window} ticks before {@code gameTime}.
+     */
+    OptionalInt ticksSinceHeld(int gameTime, int window);
+
     // The moments of its growth the board draws, each stamped with the tick of the tower's turn that saw it. A tower
     // a save brought back was neither placed nor bought anything now.
 

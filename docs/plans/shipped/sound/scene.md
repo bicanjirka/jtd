@@ -234,11 +234,9 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 - **Two different spells ready at once are both heard**, since each cue has its own gap and cap. Two towers ready with the same spell within the
   gap are one sound.
 - A spell that casts itself, such as Snap Shot or Thunderstrike, is never announced as ready.
-- **The level's own spells.** The Storm Ridge has none. The Rift's two (Morale and the Breach) are read from
-  `spells().bar()`: a slot of the level with `ready()` above 0, its source the slot's `source().word()`, with no number. Their two cues come with that level.
+- **The level's own spells** are read apart from the towers': see "Round 7" below.
 - **A ready spell is the tick its charge filled** (`AbilityCharge.readySince`), not the bar's count. So a tower that thaws is
-  silent, since its tick is the old one. A level's spell whose stock grows by one with each round won would be silent too: the level's spells
-  count only as they become ready. A charge that a wave starts with has no tick, and is silent.
+  silent, since its tick is the old one. A charge that a wave starts with has no tick, and is silent.
 - Building and selling a tower on one cell within one pulse would be missed. No hand does that.
 
 ## The rest The Storm Ridge can play: 46 more
@@ -249,9 +247,9 @@ same archive), written before the code; where the code reads otherwise, this sec
 
 | Tier | Ids |
 |---|---|
-| Own act (the player's spells) | `sp.longshot.shot`, `sp.stormcloud`, `sp.effigy`, `sp.airstrike`, `sp.soulhunt`, `sp.dragonflight`, `sp.whiteout`, `sp.eagles`, `sp.iceshockwave`, `sp.menhir` |
+| Own act (the player's spells) | `sp.longshot.shot`, `sp.stormcloud`, `sp.effigy`, `sp.airstrike`, `sp.soulhunt`, `sp.dragonflight`, `sp.whiteout`, `sp.eagles`, `sp.menhir` |
 | Announcement | `tw.stopped` |
-| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.aerie.release`, `tw.burst.doombite`, `tw.burst.backlash`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.cast`, `tw.obelisk.rune`, `en.shield.break` |
+| Crowd, every few seconds | `tw.sniper.ricochet`, `tw.sniper.execute`, `tw.sniper.snap`, `tw.aerie.release`, `tw.burst.doombite`, `tw.shatter`, `tw.scorcher.leap`, `tw.obelisk.knell`, `tw.obelisk.yesterday`, `sp.shockwave`, `sp.hex`, `sp.whiteout.roar`, `sp.menhir.end`, `en.split`, `en.call`, `en.dodge`, `en.cast`, `tw.obelisk.rune`, `en.shield.break` |
 | Loop | `sp.longshot.aim`, `loop.stormcloud`, `loop.scorcher.frost`, `loop.zone.fire`, `loop.zone.frost`, `loop.zone.fallout`, `loop.zone.flare`, `loop.blind`, `loop.zone.heal`, `loop.zone.haste`, `loop.zone.tar`, `loop.jam`, `loop.enemy.aura` |
 
 - **A player's cast is kept once, and heard from there.** `AbilityBars.payForPlayerCast` is the one place a player's spell is paid for (the Checkstyle rule `castPayment` keeps the charge's own
@@ -273,7 +271,7 @@ same archive), written before the code; where the code reads otherwise, this sec
   (`EnemyVoices.jamsAloud`). **`loop.enemy.aura`** stands for each enemy that works on its allies near it, whichever aura the board rings.
   Daylight silences both, as it takes the aura.
 - **`en.shield.break`** is a shield broken by a hit, never one whose time ran out.
-- **Five more marks are kept past a wave's end** (Q21): those of `tw.burst.doombite` and `tw.burst.backlash` (`BurstHexes`), `tw.shatter`
+- **Five more marks are kept past a wave's end** (Q21): those of `tw.burst.doombite` and `loop.backlash` (`BurstHexes`), `tw.shatter`
   (`ShatterBurst`, with `AerieIce` and `ScorcherIce`) and `tw.obelisk.knell` (`ObeliskTower`, whose
   `ticksSinceKnell` answers an `OptionalInt`). Each is forgotten by `MomentMemory`'s time; the board draws each by a shorter length of its own.
 - **`tw.burst.arc` also reads the bolts of the kinds `ARC` and `CLOUD`.** A Static discharge and a Soulbrand burst are not heard as such:
@@ -295,3 +293,31 @@ same archive), written before the code; where the code reads otherwise, this sec
 - An own act of this table is a cast that a tick has already landed: a pause cannot delay it further.
 
 **A cue with no stamp anywhere** gets one more kept mark by `MomentMemory`, in the class that makes it happen, never a call to sound.
+
+## Round 7: every boss, the Rift's spells, and three that changed
+
+| Id | Reads | Source | Number | Listed | Tier |
+|---|---|---|---|---|---|
+| `boss.phase` | a living body of a boss's own fight with `phase().turnShare()` below 1: the standstill itself | game, since the pieces of one boss share a standstill | its `PHASE_BEGAN` tick | while the game stands still | always |
+| `boss.down` | a body of a boss's own fight, `KILLED`, whose fight does not go on in others | the body | its `DEATH` tick | while it is listed | always |
+| `sp.morale` | `spells().moraleMarks()` | the enemy or the tower | the mark's `from()` | while it holds | own act |
+| `sp.breach` | `spells().breaches()` | game | the mark's `from()` | until half a second after they are back | own act |
+| `sp.breach.return` | the same mark once `until()` has come, if it took anyone; placed where the first walks in | game | `until()` | half a second | crowd, few |
+| `ui.spell.ready.breach` | the Breach's slot on the bar, once it is not `LOCKED` | the slot | - | from then on | announce |
+| `tw.resumed` | `Tower.ticksSinceHeld`, once the tower has been free for 0.2 s | the tower | the last tick it was held | a second | announce |
+| `loop.iceshockwave` | `spellMarks().rings()` | the tower | - | while a ring grows, past the wave's end too | loop |
+| `loop.backlash` | a Burst's `recentBacklashStrikes()` of the last second | the tower | - | while they come | loop |
+
+- **The two bosses' sounds go by the fight, never by the rank**, which the bodies a boss calls take from it. The twins have their own reader.
+  A phase that begins in play is silent. `boss.down` takes the place of `en.death.big`: `BossSoundings.endsAFight` is asked by both readers,
+  so it is never both and never neither. The Colossus keeps the big death, since the Core rises from it.
+- **`boss.come` was refused:** every boss is to have an entrance of its own, by its lore. So the arrival is silent until each has its own,
+  and `boss.down` was kept with the same wish.
+- **A half of a boss that breaks apart is unborn until the break**, so there `boss.phase` begins in the middle of the standstill.
+- **Morale has no ready sound:** it would come with nearly every wave's clear. The Breach's is told once a level, as the level opens it, and not with each
+  round that renews it.
+- **`tw.resumed` also ends a stop that the wave's end ends.** What holds a tower between two waves is no news, and neither is its end: so ice that
+  outlasts the wave thaws unheard. The 0.2 s keep an
+  aura's edge from telling it again and again.
+- **The two loops took the place of `sp.iceshockwave` and `tw.burst.backlash`**, which were over long before what they told of, or came many times a second.
+  A loop has one voice a kind, so a second Ice Shockwave cast while a ring still grows adds no sound of its own: accepted.

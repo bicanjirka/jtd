@@ -54,7 +54,7 @@ final class TwinsFightReader {
         List<DefinedEnemyMob> twins = new ArrayList<>();
         for (EnemyMob enemy : enemies.getEnemies()) {
             DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
-            if ((isThunder(mob) || isLightning(mob)) && EnemySoundings.isShown(mob)) {
+            if (isTwin(mob) && EnemySoundings.isShown(mob)) {
                 twins.add(mob);
             }
         }
@@ -198,6 +198,11 @@ final class TwinsFightReader {
 
     private static SoundSource sourceOf(DefinedEnemyMob twin) {
         return new SoundSource.Enemy(twin.id());
+    }
+
+    /** Whether {@code mob} is one of them, whose fight is told here alone. */
+    static boolean isTwin(DefinedEnemyMob mob) {
+        return isThunder(mob) || isLightning(mob);
     }
 
     private static boolean isThunder(DefinedEnemyMob mob) {

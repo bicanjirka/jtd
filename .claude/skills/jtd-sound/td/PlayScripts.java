@@ -70,7 +70,11 @@ final class PlayScripts implements SceneScripts.Script {
 
     /** The level every play is of. */
     static LevelDefinition level() {
-        return new BuiltInLevelCatalog().levels().stream().filter(each -> each.name().equals(LEVEL)).findFirst().orElseThrow();
+        return level(LEVEL);
+    }
+
+    static LevelDefinition level(String name) {
+        return new BuiltInLevelCatalog().levels().stream().filter(each -> each.name().equals(name)).findFirst().orElseThrow();
     }
 
     @Override

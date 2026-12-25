@@ -78,6 +78,9 @@ final class EnemySoundings {
     }
 
     private void listDeath(DefinedEnemyMob mob, long tick) {
+        if (BossSoundings.endsAFight(mob)) {
+            return;
+        }
         Optional<Cue> death = this.voices.deathOf(bodyOf(mob), mob.getRank());
         if (death.isPresent() && this.round.ending() != Ending.LOST) {
             this.heard.addRecent(death.get(), sourceOf(mob), tick, mob.getX());

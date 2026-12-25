@@ -64,7 +64,7 @@ final class SoundingList {
     }
 
     /** Whether {@code tick} has come, and no longer ago than one of many alike stays listed. */
-    private boolean isRecent(long tick) {
+    boolean isRecent(long tick) {
         return tick <= this.time && this.time - tick <= CROWD_TICKS;
     }
 

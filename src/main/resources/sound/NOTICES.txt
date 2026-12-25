@@ -10,6 +10,7 @@ Every audio file in this folder is under the Apache License 2.0, as the code is,
 -------------------------------------------
 
 amb.thunder.far
+boss.down
 boss.end
 boss.thunder.clap
 boss.thunder.rumble
@@ -109,8 +110,10 @@ amb.wind.1.ogg  f795fcf669255fe25ab47590e0affac902075dd81250b63f6cec652f2ff76e18
 boss.thunder.rumble.1.ogg  87ac6516a5f59c46bc981ac3688c6b3a117cbec8e56fca37ede9103345f1659e
 boss.thunder.rumble.2.ogg  64df466da4af85c1891e235a5deaeebafb25001d2cd6fac00f277960f632f053
 boss.thunder.rumble.3.ogg  72e8f21fdfbb50e27c97af2bd05221b1e3d5dd909100441f6be62e79a2b51e55
+loop.backlash.1.ogg  62ac98fa14b4807e0281a3baf8a3f5578df1283384e85975fce35a8e01923692
 loop.blind.1.ogg  70d9f20cdbccb9d1d2e5130e022dc7795bb7917ffc107cfe2c02e003fa47d2cb
 loop.enemy.aura.1.ogg  a18e0e84586992c7b46adb18aceb0fdbcea16728209a1e1e1c568877a5bc1e9f
+loop.iceshockwave.1.ogg  f9130634bfb1a45b1300b768aac98f3e6870b5cbaaceefa8bad5ee6edd7c4540
 loop.jam.1.ogg  44b21edaf0df47a755fbc9d9bbcb8ae49ba123c5591722cc96bce63a240e7d1f
 loop.scorcher.frost.1.ogg  8e69818ab4c73a596b7b69353afedfb1a96b568f14663c390ff6497fe2e87b0c
 loop.stormcloud.1.ogg  4fdf8b558ce1e8f10b5b93291aa234836431d2932a8ada53c98d0feebf524955

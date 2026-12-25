@@ -37,6 +37,7 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     // differs from tower to tower and so keeps the compiler from inlining the fold.
     private final BuffEmitter emitter;
     private volatile boolean frozen;
+    private volatile OptionalInt heldAt = OptionalInt.empty();
 
     /** A tower of {@code blueprint} at cell {@code cellX}, {@code cellY}, bought for {@code paid}. */
     public ComposedTower(TowerBlueprint<K> blueprint, GameWorld context, int cellX, int cellY, int paid) {
@@ -256,6 +257,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
+    public OptionalInt ticksSinceHeld(int gameTime, int window) {
+        return MomentMemory.ticksSince(this.heldAt, gameTime, window);
+    }
+
+    @Override
     public Optional<NodeBought> nodeBought() {
         return this.made.growth().nodeBought();
     }
@@ -288,6 +294,9 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
         boolean wasFrozen = this.frozen;
         boolean dark = this.emitsBuffs() && this.context.towerFreezes().blackouts().isDark(this.origin, x, y, gameTime);
         this.frozen = dark || this.context.towerFreezes().isFrozen(this.origin, x, y, gameTime);
+        if (this.frozen || this.isJammed() || this.isBlinded()) {
+            this.heldAt = OptionalInt.of(gameTime);
+        }
         return republished || this.frozen != wasFrozen;
     }
 

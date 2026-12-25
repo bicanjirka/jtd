@@ -46,7 +46,10 @@ final class BurstSoundings {
             this.heard.addRecent(Cue.TW_BURST_DOOMBITE, source, bite.tick(), bite.enemy().getX());
         }
         for (BacklashStrike strike : scene.recentBacklashStrikes()) {
-            this.heard.addRecent(Cue.TW_BURST_BACKLASH, source, strike.tick(), strike.enemy().getX());
+            // Many a second for as long as the hex holds: told as one that goes on, and not each.
+            if (this.heard.isRecent(strike.tick())) {
+                this.heard.addStanding(Cue.LOOP_BACKLASH, source, strike.enemy().getX());
+            }
         }
     }
 

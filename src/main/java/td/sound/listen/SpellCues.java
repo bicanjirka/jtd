@@ -29,7 +29,7 @@ final class SpellCues {
                 entry(TowerTerm.DRAGON_FLIGHT, Row.silentAsCast(Cue.UI_SPELL_READY_DRAGONFLIGHT)),
                 entry(TowerTerm.WHITEOUT, Row.silentAsCast(Cue.UI_SPELL_READY_WHITEOUT)),
                 entry(TowerTerm.EAGLES, new Row(Cue.UI_SPELL_READY_EAGLES, Cue.SP_EAGLES)),
-                entry(TowerTerm.ICE_SHOCKWAVE, new Row(Cue.UI_SPELL_READY_ICESHOCKWAVE, Cue.SP_ICESHOCKWAVE)),
+                entry(TowerTerm.ICE_SHOCKWAVE, Row.silentAsCast(Cue.UI_SPELL_READY_ICESHOCKWAVE)),
                 entry(TowerTerm.MENHIR, Row.silentAsCast(Cue.UI_SPELL_READY_MENHIR)),
                 entry(TowerTerm.LIGHTFALL, new Row(Cue.UI_SPELL_READY_LIGHTFALL, Cue.SP_LIGHTFALL))));
     }

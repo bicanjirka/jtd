@@ -1,17 +1,27 @@
 package td;
 
 import td.damage.Damage;
+import td.damage.DamageUnits;
 import td.enemy.BodyArchetype;
+import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
+import td.level.LevelDefinition;
 import td.path.Point;
+import td.path.Vec2;
 import td.sound.mix.Sample;
 import td.sound.scene.SoundScene;
+import td.spell.AimInput;
+import td.spell.CastRequest;
+import td.spell.LevelSpell;
+import td.spell.LevelSpellSet;
+import td.spell.SpellSource;
 import td.tower.Tower;
 import td.tower.TowerFactory.Type;
 import td.ui.render.RenderFrame;
 import td.util.TickSpeed;
 import td.wave.RoundDefinition;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -40,11 +50,25 @@ public abstract class PlayedTowers implements SceneScripts.Script {
      * @param lanes  what comes, a wave script a lane
      */
     protected PlayedTowers(TickSpeed speed, double overAt, String... lanes) {
-        this.engine = HarnessLoadout.funded(PlayScripts.level().withRounds(List.of(RoundDefinition.of(lanes))));
+        this(speed, overAt, PlayScripts.level().withRounds(List.of(RoundDefinition.of(lanes))));
+    }
+
+    /** @param overAt when it ends, in seconds */
+    protected PlayedTowers(TickSpeed speed, double overAt, LevelDefinition level) {
+        this.engine = HarnessLoadout.funded(level);
         this.game = new PulsedGame(this.engine, speed, () -> {
         });
         this.overAt = overAt;
         this.engine.getGameWorld().playtestHooks().add(_ -> this.beforeTowersAct());
+    }
+
+    /**
+     * The Rift with a round for each of {@code spirals}, which come on its first lane alone, and its Breach open after
+     * {@code opensAfter} of them.
+     */
+    protected static LevelDefinition rift(int opensAfter, String... spirals) {
+        return PlayScripts.level("The Rift").withSpells(LevelSpellSet.basic(LevelSpell.MORALE).withAdvanced(LevelSpell.BREACH, opensAfter))
+                .withRounds(Stream.of(spirals).map(spiral -> RoundDefinition.of(spiral, "", "")).toList());
     }
 
     private void beforeTowersAct() {
@@ -118,6 +142,37 @@ public abstract class PlayedTowers implements SceneScripts.Script {
         this.acts.plan(at, "every " + body + " falls", () -> Stream.of(this.engine.getGameWorld().enemies().getEnemies())
                 .filter(mob -> !mob.isDead() && mob.accept(EnemyMobVisitor.AS_DEFINED).definition().archetype() == body)
                 .forEach(mob -> mob.doDamage(Damage.magic(Integer.MAX_VALUE / 2))));
+    }
+
+    /** Hurts every living enemy of the kind {@code body} until less than {@code share} of its health is left. */
+    protected final void hurt(double at, BodyArchetype body, double share) {
+        this.acts.plan(at, "every " + body + " is hurt below " + share + " of its health", () -> this.living()
+                .filter(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED).definition().archetype() == body)
+                .forEach(mob -> {
+                    while (mob.getHealthFraction() >= share) {
+                        mob.doDamage(Damage.magic(Math.max(1, mob.getMaxHealthPoints() * DamageUnits.PER_POINT / 20)));
+                    }
+                }));
+    }
+
+    /** Has the player cast {@code spell} of the level's on the living enemy that is furthest along. */
+    protected final void castOnTheFirst(double at, LevelSpell spell) {
+        this.acts.plan(at, "the player casts " + spell, () -> this.living().min(Comparator.comparingDouble(EnemyMob::distanceToExit))
+                .ifPresent(mob -> this.engine.getGameWorld().spells().request(
+                        new CastRequest(new SpellSource.OfLevel(spell), 0, new AimInput.AtPoint(mob.position())))));
+    }
+
+    /** Has the player cast {@code spell} of the level's on the tower built first. */
+    protected final void castOnATower(double at, LevelSpell spell) {
+        this.acts.plan(at, "the player casts " + spell + " on a tower", () -> {
+            Tower tower = this.engine.getTowers().getFirst();
+            this.engine.getGameWorld().spells().request(new CastRequest(new SpellSource.OfLevel(spell), 0,
+                    new AimInput.AtPoint(new Vec2(tower.getX(), tower.getY()))));
+        });
+    }
+
+    private Stream<EnemyMob> living() {
+        return Stream.of(this.engine.getGameWorld().enemies().getEnemies()).filter(EnemyMob::validTarget);
     }
 
     /** Takes every enemy off the board, which ends the wave. */
