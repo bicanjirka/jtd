@@ -114,6 +114,11 @@ beside a Tier IV team.
 | Lightfall | 35 s, a guess | | a lit tower 1 s, once; it waits for the Beacon's rework |
 | Menhir | 60 s | 52 s | a day with an enemy in the field 1 s |
 
+**A round starts half way through every tower spell's cooldown** (the owner's choice, 2026-12-25; it was the whole). Of 67 rounds of five levels'
+best plays 17 end within 60 s, six of them in the later half of their level, so the slow spells often came too late or never. What casting every
+spell adds to the Tier IV team on nine late rounds (12 seeds, error about 2 points): +54% from the whole, +63% from half, +57% ready at once,
+which the house caster wastes on a thin crowd. A spell bought or switched in while a round is out starts whole, or selling and buying it again would cast it sooner.
+
 The Storm Cloud was refused at 12 s (a bolt every 0.6, 0.5 or 0.4 s): +6 to +17% every 25 s, against +15 to +20% with 15 s and 0.5 s.
 
 The Effigy's share is the owner's choice (2026-12-25), from what the doll adds to a Tier IV team when cast every 30 s (`RoundBench`, 24 seeds, the

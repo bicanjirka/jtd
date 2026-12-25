@@ -319,8 +319,9 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
 
     private void settle(int gameTime) {
         this.made.parts().clock().start(gameTime);
-        this.made.parts().cooldowns().run(this.made.kind().cooldownCutSeconds());
+        // Its kind first: a mechanic just renewed may take its cooldown up only there, and must have it as the round opens.
         this.made.kind().settle(gameTime);
+        this.made.parts().cooldowns().run(this.made.kind().cooldownCutSeconds());
     }
 
     /**
@@ -333,6 +334,7 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
         parts.arming().endWave();
         parts.published().forgetJam();
         this.made.kind().ownedMechanics().renew();
+        parts.cooldowns().endWave();
         this.made.kind().endFight();
         parts.statuses().clear();
     }

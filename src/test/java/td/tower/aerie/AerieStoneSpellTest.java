@@ -79,11 +79,15 @@ class AerieStoneSpellTest {
     @Test
     void eachEnemyItsMissilesFreezeShortensTheCooldownAndOneFrozenAlreadyDoesNot() {
         ComposedTower<AerieTower> tower = this.tower();
+        // With no enemy out yet, it stands where it will start.
+        tower.beginTick(this.tick);
+        tower.doTick(this.tick++);
+        int left = CooldownFixtures.of(tower).remainingTicks();
         int freezes = 3;
         for (int i = 0; i < freezes; i++) {
             this.landOn(tower, this.fresh(tower));
         }
-        int afterNew = CooldownFixtures.workedOff(tower, this.tick - 1);
+        int afterNew = CooldownFixtures.workedOff(tower, left, this.tick - 2);
         FakeEnemyMob frozen = this.fresh(tower);
         frozen.applyEffect(Effect.freeze(100_000, DamageSink.none()));
 
@@ -91,7 +95,7 @@ class AerieStoneSpellTest {
 
         assertThat(afterNew).isEqualTo(freezes * Cooldown.ticksOf(AerieSpells.FREEZE_SECONDS_OFF));
         assertThat(frozen.hits()).isNotEmpty();
-        assertThat(CooldownFixtures.workedOff(tower, this.tick - 1)).isEqualTo(afterNew);
+        assertThat(CooldownFixtures.workedOff(tower, left, this.tick - 2)).isEqualTo(afterNew);
     }
 
     @Test

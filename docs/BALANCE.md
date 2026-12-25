@@ -393,7 +393,7 @@ the scenarios teams fight and against a real boss at its own health.
 - `--each-node` measures the build again less each of its nodes, alone and in the team: what a node is worth to a team.
 - `--scenarios hidden,mending` and `--bosses ghost,yeti` choose other fights (a Knight without it).
 - `--spells` has the house caster cast each tower's player's spell, at its own aim, as soon as its cooldown is over; without it nobody
-  casts. Every fight starts on the whole cooldown, as a round does, so a fight shorter than it shows no cast.
+  casts. Every fight starts half way through the cooldown, as a round does, so a fight shorter than that shows no cast.
 - `--first-seed 6` fights the scenarios on seeds 6 to 10 in place of 1 to 5: a second reading of a build picked as the best of many.
 
 **Real rounds.** `RoundBench` measures a build where crowds are: a whole Tier IV team stands on a level's own board, each

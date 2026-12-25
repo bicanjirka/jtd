@@ -27,14 +27,19 @@ public final class CooldownFixtures {
     }
 
     /**
-     * How many ticks something other than time took off {@code tower}'s cooldown, which started on the first of
+     * How many ticks something other than time took off {@code tower}'s cooldown, which started whole on the first of
      * {@code ticksPlayed} and still runs.
      */
     public static int workedOff(Tower tower, int ticksPlayed) {
+        return workedOff(tower, of(tower).totalTicks(), ticksPlayed);
+    }
+
+    /** {@link #workedOff(Tower, int)} for a cooldown that started with {@code left} ticks left. */
+    public static int workedOff(Tower tower, int left, int ticksPlayed) {
         AbilityState.Cooling now = of(tower);
         if (now.isReady()) {
             throw new AssertionError("Over already, so what was taken off it is not known: " + now);
         }
-        return now.totalTicks() - now.remainingTicks() - (ticksPlayed - 1);
+        return left - now.remainingTicks() - (ticksPlayed - 1);
     }
 }

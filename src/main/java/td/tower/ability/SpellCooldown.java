@@ -5,14 +5,20 @@ import td.util.ThreadConfined;
 /**
  * One cooldown running. It lives with the mechanic that brought the spell, so a mechanic renewed for a new wave starts it
  * over: no cooldown outlives a wave, so a round never opens with a spell another round earned, and a save holds none.
- * It stands at its whole length until it is run for the first time, and again after a cast.
+ * It stands until it is run for the first time: part way down for a round that opens, so a short round sees its spell too,
+ * and else at its whole length, as after a cast, so buying its node again in a round brings no cast sooner.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class SpellCooldown {
 
+    /** The share of its length left as a round opens. */
+    private static final float LEFT_AS_A_ROUND_OPENS = 0.5f;
+
     private final Cooldown cooldown;
     private AbilityState.Cooling state;
     private boolean started;
+    private boolean opensRound;
+    private boolean castBefore;
 
     public SpellCooldown(Cooldown cooldown) {
         this.cooldown = cooldown;
@@ -34,11 +40,20 @@ public final class SpellCooldown {
         return this.state.readySince();
     }
 
-    /** A tick on which nothing runs: one not started stands at the length it would start with, {@code cutTicks} less. */
+    /** It is held as a round opens: not started and never cast yet, it starts part way down. */
+    public void openRound() {
+        this.opensRound = !this.castBefore;
+    }
+
+    /** A tick on which nothing runs: one not started stands where it would start, its length {@code cutTicks} less. */
     public void stand(int cutTicks) {
+        if (this.started) {
+            return;
+        }
         int total = Math.max(1, this.cooldown.ticks() - cutTicks);
-        if (!this.started && this.state.totalTicks() != total) {
-            this.state = new AbilityState.Cooling(this.cooldown, total, total, 0);
+        int left = this.opensRound ? Math.max(1, Math.round(total * LEFT_AS_A_ROUND_OPENS)) : total;
+        if (this.state.totalTicks() != total || this.state.remainingTicks() != left) {
+            this.state = new AbilityState.Cooling(this.cooldown, total, left, 0);
         }
     }
 
@@ -77,6 +92,8 @@ public final class SpellCooldown {
      */
     public void castTook() {
         this.started = false;
+        this.opensRound = false;
+        this.castBefore = true;
         this.state = new AbilityState.Cooling(this.cooldown, this.cooldown.ticks(), this.cooldown.ticks(), 0);
     }
 

@@ -197,7 +197,8 @@ or Souls. Such a spell casts once its bar holds its cost and it has a target. A 
 full with Full Bars. With Feedback a crit of an Arc earns Sparks, and the Static an Arc's jumps and a Storm Cloud's bolts
 leave earns Sparks when it discharges.
 
-What the player casts has a cooldown, and the tower never casts it by itself. Every round starts on the whole of it; it
+What the player casts has a cooldown, and the tower never casts it by itself. Every round starts half way through it, so a short
+round sees the spell too; after a cast the whole of it runs. It
 runs down by itself while there is an enemy on the board, its tower iced over or not, and the tower's work takes time off:
 
 | Spell | Cooldown | What takes time off |
@@ -210,7 +211,8 @@ runs down by itself while there is an enemy on the board, its tower iced over or
 | Lightfall | 35 s | each tower in the Beacon's own light, itself too: 1 s, taken once as the cooldown starts |
 | Menhir | 60 s | each day of the sundial (5 s) on which an enemy stood in the Obelisk's field: 1 s, as the next begins |
 
-A switch of a Scorcher's captive or of an Aerie's stone starts the new spell's cooldown whole. A
+A switch of a Scorcher's captive or of an Aerie's stone starts the new spell's cooldown whole while a round
+is out, as does a spell bought then. A
 Scorcher sets one captive loose at a time, and an Aerie casts again only once its eagles are home or its ring has
 crossed the board. A ring still growing as the round ends rolls on, but strikes nobody and holds up no cast. A spell
 already cast goes on while its tower is frozen.

@@ -32,6 +32,7 @@ public final class SpellCooldowns {
     private final BooleanSupplier running;
     private final BooleanSupplier waived;
     private volatile Optional<CastMark> lastPlayerCast = Optional.empty();
+    private boolean roundOpens;
 
     /**
      * @param running whether time counts now: there are enemies to cast on and the level is not over
@@ -49,13 +50,24 @@ public final class SpellCooldowns {
     void run(float cutSeconds) {
         int cut = Cooldown.ticksOf(cutSeconds);
         int gameTime = this.now.getAsInt();
+        boolean runs = this.running.getAsBoolean();
+        this.roundOpens |= !runs;
+        if (this.roundOpens) {
+            this.each(SpellCooldown::openRound);
+        }
+        this.roundOpens = !runs;
         if (this.waived.getAsBoolean()) {
             this.each(cooldown -> cooldown.end(gameTime));
-        } else if (this.running.getAsBoolean()) {
+        } else if (runs) {
             this.each(cooldown -> cooldown.run(cut, gameTime));
         } else {
             this.each(cooldown -> cooldown.stand(cut));
         }
+    }
+
+    /** The wave is over: the next may be sent before a tick passes on which no cooldown runs. */
+    void endWave() {
+        this.roundOpens = true;
     }
 
     /** The tower's work takes {@code seconds} off every cooldown that runs. */

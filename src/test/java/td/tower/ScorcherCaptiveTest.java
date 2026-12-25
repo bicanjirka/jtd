@@ -326,6 +326,7 @@ class ScorcherCaptiveTest {
         ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
         // The first tick tells Unchained whom it holds.
         tickThrough(tower, 1, 1);
+        int left = CooldownFixtures.of(tower).remainingTicks();
         CooldownFixtures.letRunWith(this.board, FakeEnemyMob.at(150, 112));
         List<Integer> streams = new ArrayList<>();
         int t = 2;
@@ -337,7 +338,7 @@ class ScorcherCaptiveTest {
 
         int wholeSeconds = streams.stream().mapToInt(Integer::intValue).sum() / SECOND;
         assertThat(wholeSeconds).isGreaterThan(streams.stream().mapToInt(ticks -> ticks / SECOND).sum());
-        assertThat(CooldownFixtures.workedOff(tower, t - 2))
+        assertThat(CooldownFixtures.workedOff(tower, left, t - 2))
                 .isEqualTo(wholeSeconds * Cooldown.ticksOf(UnchainedMechanic.FLAME_SECONDS_OFF));
     }
 
@@ -780,7 +781,20 @@ class ScorcherCaptiveTest {
     }
 
     @Test
-    void aCaptiveSwitchedInStartsOnTheWholeOfItsOwnCooldown() {
+    void aCaptivesSpellOpensARoundPartWayDownItsCooldown() {
+        ComposedTower<ScorcherTower> tower = this.tower(DAEMON, LOOSE);
+        CooldownFixtures.letRunWith(this.board);
+
+        tower.readyForWave();
+        tickThrough(tower, 1, 1);
+
+        AbilityState.Cooling opened = CooldownFixtures.of(tower);
+        assertThat(opened.remainingTicks()).isPositive().isLessThan(opened.cooldown().ticks());
+    }
+
+    @Test
+    void aCaptiveSwitchedInWhileAWaveIsOutStartsOnTheWholeOfItsOwnCooldown() {
+        CooldownFixtures.letRunWith(this.board);
         ComposedTower<ScorcherTower> tower = this.tower(DAEMON, DRAGON, LOOSE);
         tickThrough(tower, 1, 1);
         Term before = CooldownFixtures.of(tower).term();

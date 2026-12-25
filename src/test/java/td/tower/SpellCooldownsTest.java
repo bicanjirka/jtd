@@ -5,6 +5,7 @@ import td.fixtures.CooldownFixtures;
 import td.fixtures.FakeSpellMechanic;
 import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
+import td.path.Vec2;
 import td.stat.TowerFreeze;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
@@ -42,30 +43,57 @@ class SpellCooldownsTest {
     }
 
     @Test
-    void everyWaveStartsOnTheWholeCooldownThoughTheLastEndedWithTheSpellReady() {
+    void everyWaveStartsPartWayDownThoughTheLastEndedWithTheSpellReady() {
         ComposedTower<FakeTower> tower = this.caster();
         CooldownFixtures.letRunWith(this.world);
         play(tower, 1, LENGTH + 1);
         boolean ready = CooldownFixtures.of(tower).isReady();
 
-        tower.endWave();
-        int betweenWaves = left(tower);
         tower.readyForWave();
-        play(tower, LENGTH + 2, LENGTH + 4);
+        play(tower, LENGTH + 2, LENGTH + 2);
 
         assertThat(ready).isTrue();
-        assertThat(betweenWaves).isEqualTo(LENGTH);
-        assertThat(left(tower)).isEqualTo(LENGTH - 2);
+        assertThat(left(tower)).isPositive().isLessThan(LENGTH);
+    }
+
+    @Test
+    void afterACastInTheWaveItRunsItsWholeLength() {
+        ComposedTower<FakeTower> tower = this.caster();
+        tower.readyForWave();
+        CooldownFixtures.letRunWith(this.world);
+        play(tower, 1, LENGTH);
+        SpellCooldowns cooldowns = tower.parts().cooldowns();
+
+        cooldowns.startOver(cooldowns.first().orElseThrow(), new Vec2(0, 0));
+        play(tower, LENGTH + 1, LENGTH + 1);
+
+        assertThat(left(tower)).isEqualTo(LENGTH);
+    }
+
+    @Test
+    void boughtWhileAWaveIsOutItStartsOnItsWholeLengthHoweverOftenItIsBought() {
+        ComposedTower<FakeTower> tower = this.caster();
+        tower.readyForWave();
+        CooldownFixtures.letRunWith(this.world);
+        play(tower, 1, 5);
+
+        tower.downgrade(NODE);
+        tower.buyUpgrade(NODE);
+        play(tower, 6, 6);
+
+        assertThat(left(tower)).isEqualTo(LENGTH);
     }
 
     @Test
     void itStandsWithNoWaveOutAndNoEnemyOnTheBoard() {
         ComposedTower<FakeTower> tower = this.caster();
 
-        play(tower, 1, 5);
+        play(tower, 1, 1);
+        int before = left(tower);
+        play(tower, 2, 5);
         tower.parts().cooldowns().shorten(1f);
 
-        assertThat(left(tower)).isEqualTo(LENGTH);
+        assertThat(left(tower)).isEqualTo(before);
     }
 
     @Test
