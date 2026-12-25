@@ -29,7 +29,7 @@ java -cp "target/classes;target/balance-book;$(cat target/runtime-classpath.txt)
 `WavePowerReport` takes `--levels rift,hive` or `--full`; `TowerBench` takes `--towers sniper,burst` or `--full`, with the
 first `--nodes burst.arc` (only the builds that own one of them) and `--teams` (the pairs and the teams too), and
 `--scenarios stream,group`, which prints and stores nothing; `BuildBench` takes `--builds sniper=strategy:crit,beacon=full:4`
-(below, "Named builds"); `TowerReport` reads what the bench stored, and with `--tower <it>` prints only that tower's rows
+(below, "Named builds"), and `RoundBench` in the same words ("Real rounds"); `TowerReport` reads what the bench stored, and with `--tower <it>` prints only that tower's rows
 (it still stores and publishes every tower); `PlayCheck` takes `--level rift` and one of `--replay`,
 `--players best,mortar` or `--full` (every player), and `--seed 7`, `--ahead 1` and `--verbose`; it and `BossCheck` say on
 the error stream, with the time, each round or power they have played, so send that to a file to follow a long run. `BossCheck` takes
@@ -53,7 +53,7 @@ Run the narrowest one that can answer the question, and the long ones once, when
 | A price only | nothing: a price moves no power, so the stored worth still holds | `TowerBench --towers <it>`, `TowerReport` |
 | A tower or a node | `TowerBench --towers <it> --nodes <ids>`, then `TowerReport --tower <it>`: under a minute, stored; without `--nodes` when a base stat changed: a minute | `TowerBench --towers <it> --teams`, `TowerReport`: four minutes |
 | Which of two builds, or what a node is worth to a team | `BuildBench --builds <tower>=<build>`, with `--each-node` for every node of it: half a minute a build | nothing more |
-| A spell's number (a tower's spell, its cooldown or what shortens it) | `BuildBench --builds <it>=<build> --spells`, and once without `--spells`, keeping the first run's `named-builds.tsv`, which the second overwrites: half a minute a build each | `BossCheck` or `PlayCheck`, where the house caster casts it at its own aim |
+| A spell's number (a tower's spell, its cooldown or what shortens it) | `RoundBench --builds <it>=<build> --spells`: a minute or two; a spell for a boss, the same with `--rounds iron/15,ridge/12,hive/16` | `BossCheck` or `PlayCheck`, where the house caster casts it at its own aim |
 | A level's own spell (the Rift's Morale and Breach) | `PlayCheck --level <it> --replay`: seconds | `PlayCheck --level <it> --players best` |
 | An enemy | `EnemyPowerReport --kinds <it>`: seconds | `EnemyPowerReport`; nothing after it unless the owner asks |
 | A wave or a level's pay | `WavePowerReport --levels <it>`: half a minute; then `PlayCheck --level <it> --replay`: seconds | `WavePowerReport --full`: six minutes; then `PlayCheck --level <it> --players best`: twenty minutes, more than an hour where the best player leaks and goes back for another way |
@@ -81,7 +81,7 @@ Run the narrowest one that can answer the question, and the long ones once, when
 Balance is settled in a fixed order, each stage reading what the one before it stored in `target/balance/`:
 enemies, then towers, then waves, then the play check: a level's economy is set against what towers hold. The order
 is for a whole rebalance; a single change runs only what the table above names. No player casts in a measured play.
-The tower bench casts no player's spell at all, nor does `BuildBench` unless `--spells` asks it to: a spell's node is owned
+The tower bench casts no player's spell at all, nor do `BuildBench` and `RoundBench` unless asked to: a spell's node is owned
 and paid for and does nothing by its spell, so a tower is weighed without it. Every tool that plays a level or a boss
 turns on the playtest rule by which each tower casts its player's spell itself, at its own aim, as soon as its cooldown is over
 (`GameEngine.housePlayed`), the floor of what a player makes of it; in play the rule is off, and only the player casts.
@@ -394,6 +394,20 @@ the scenarios teams fight and against a real boss at its own health.
 - `--spells` has the house caster cast each tower's player's spell, at its own aim, as soon as its cooldown is over; without it nobody
   casts. Every fight starts on the whole cooldown, as a round does, so a fight shorter than it shows no cast.
 - `--first-seed 6` fights the scenarios on seeds 6 to 10 in place of 1 to 5: a second reading of a build picked as the best of many.
+
+**Real rounds.** `RoundBench` measures a build where crowds are: a whole Tier IV team stands on a level's own board, each
+tower on the free cell that sees most path, and holds one late round of it. It raises every enemy's health until more than a
+few leak, and compares. The bench above sends a dozen enemies at most down a short lane, so what works on a crowd looks weak there.
+
+- `--builds` names builds as `BuildBench` takes them; each stands in the team in place of the tower of its kind. The gain is over
+  the team as it is, averaged over the rounds so that each counts alike. The error beside it is the dice's; the choice of rounds is not in it.
+- `--spells` also casts each named build's own spell: that gain is over the same team without the cast. `--everyone` casts every
+  tower's. A cast comes up to some seconds after the spell is ready, by the seed, since a caster on the tick meets a round's
+  crowds, or misses them, every time alike.
+- `--rounds hive/14,ridge/11` fights others; `--seeds` takes more dice, `--first-seed` others. A round with a level's own boss
+  (`iron/15,ridge/12,hive/16`) is lost as soon as the boss gets out: run those by themselves, for a spell meant for a boss. A round whose
+  paths a single team can't all see (the Rift's) tells nothing.
+- It costs no credits and builds nothing up: a team is judged as it stands. What a level's money buys is `PlayCheck`'s to say.
 
 It stores `named-builds.tsv`, each run anew, and the report does not read it.
 

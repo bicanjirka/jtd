@@ -1,5 +1,7 @@
 package td.balance;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.DoublePredicate;
 import java.util.function.LongFunction;
 
@@ -51,7 +53,12 @@ record CapacitySearch(long first, int seeds, double tolerance) {
      * @param guess   a health to try first
      */
     double over(LongFunction<DoublePredicate> holdsAt, double guess) {
-        double sum = 0;
+        return this.edges(holdsAt, guess).stream().mapToDouble(edge -> edge).sum() / this.seeds;
+    }
+
+    /** The edge of each seed, in their order. */
+    List<Double> edges(LongFunction<DoublePredicate> holdsAt, double guess) {
+        List<Double> edges = new ArrayList<>();
         double from = guess;
         double step = STEP;
         for (long seed = this.first; seed < this.first + this.seeds; seed++) {
@@ -60,9 +67,9 @@ record CapacitySearch(long first, int seeds, double tolerance) {
                 from = edge;
                 step = STEP_FROM_A_SEED;
             }
-            sum += edge;
+            edges.add(edge);
         }
-        return sum / this.seeds;
+        return List.copyOf(edges);
     }
 
     private double edge(DoublePredicate holds, double guess, double step) {

@@ -155,7 +155,7 @@ final class BenchLane {
     }
 
     /** {@code lane} with {@code stands} on it from before its first tick. */
-    private static GameEngine defended(LevelDefinition lane, List<Stand> stands, long seed, HouseCaster caster) {
+    static GameEngine defended(LevelDefinition lane, List<Stand> stands, long seed, HouseCaster caster) {
         GameEngine engine = engine(lane, seed);
         engine.getGameWorld().playtestRules().setSpellsCastThemselves(caster == HouseCaster.ON);
         for (Stand stand : stands) {

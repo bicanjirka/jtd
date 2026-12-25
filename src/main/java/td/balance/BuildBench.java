@@ -106,7 +106,7 @@ public final class BuildBench {
                 ReportPage.FOLDER.resolve(SHEET + ".tsv")));
     }
 
-    private static List<Member> membersOf(String words) {
+    static List<Member> membersOf(String words) {
         return Arrays.stream(words.toLowerCase(Locale.ROOT).split(",")).map(word -> {
             String[] sides = word.split("=", 2);
             TowerFactory.Type type = Arrays.stream(TowerFactory.Type.values())
