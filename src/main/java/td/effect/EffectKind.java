@@ -44,7 +44,7 @@ public enum EffectKind implements Term {
             .perStack(EnemyStat.AGILITY, -25f).perStack(EnemyStat.RESILIENCE, -25f)),
     /** Takes extra damage from every tower, and single-target towers aim at it. */
     PRIORITY("Priority", EffectRule.of(EffectCategory.SPOTTED)
-            .perStack(EnemyStat.PHYSICAL_DAMAGE_TAKEN, 0.15f).perStack(EnemyStat.MAGIC_DAMAGE_TAKEN, 0.15f)),
+            .perStack(EnemyStat.PHYSICAL_DAMAGE_TAKEN, 0.3f).perStack(EnemyStat.MAGIC_DAMAGE_TAKEN, 0.3f)),
     /** Stops the enemy and its abilities, like a freeze. */
     DAZED("Daze", EffectRule.of(EffectCategory.HARD_CC).perStack(EnemyStat.MOVE_SPEED, StatModifier.setTo(0f))
             .perStack(EnemyStat.AGILITY, StatModifier.capAtShareOfBase(0f)).tagged(EffectTag.STOPS)),

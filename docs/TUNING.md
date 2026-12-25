@@ -197,5 +197,16 @@ only between rounds.
 - **A Spotlight that picks its own enemy lowers the team**, so the player points it out (the owner's choice, 2026-12-25). On nine late rounds
   (`RoundBench`, the Tier IV team, error about 1 point) a Beacon with Glare, Sanctuary, Afterglow, Prism and the Watchman adds 21%; with the beam on
   the strongest enemy it took 9% away, on the one nearest its exit 0%, on the one that leads 4%: the Aerie aims at the marked enemy even while it is
-  frozen, so its ice stays on one. No tool clicks an enemy, so none of them sees the Spotlight. Alone, Prism adds 19%, Glare 10%, the Watchman 6%
+  frozen, so its ice stays on one. No tool clicks an enemy, so none of them sees the Spotlight.
+  Priority gives +30% damage taken for 10 credits, the owner's choice of 2026-12-25; +15% for 5 was too little to feel for a click. The Rift's
+  Morale gives the same Priority. What clicking adds to a Tier IV team with a Beacon, by a scratch player that clicks for it (error about 2 points;
+  three boss rounds, 16 seeds; five crowd rounds, 8 seeds, few of which hold a Champion):
+
+  | Priority | Bosses and Champions clicked, boss rounds, with an Aerie / without | The strongest in the light always clicked, crowd rounds, with / without |
+  |---|---|---|
+  | +15% | +12% / +11% | -26% / -1% |
+  | +30%, in the game | +18% / +17% | -22% / +3% |
+  | +45% | +26% / +22% | -21% / +3% |
+
+  So the beam is for a boss, and one kept on a crowd costs a team with an Aerie a fifth of its strength at any number. Alone, Prism adds 19%, Glare 10%, the Watchman 6%
   and a bare Beacon 9%.

@@ -22,7 +22,7 @@ public final class BeaconUpgrades {
     private static final UpgradeNode AFTERGLOW = UpgradeNode.of("beacon.afterglow", "Afterglow", 5)
             .withModifiers(TowerModifiers.revealTime(AFTERGLOW_TICKS));
 
-    private static final UpgradeNode SPOTLIGHT = UpgradeNode.of("beacon.spotlight", "Spotlight", 5).inTier(1);
+    private static final UpgradeNode SPOTLIGHT = UpgradeNode.of("beacon.spotlight", "Spotlight", 10).inTier(1);
     private static final UpgradeNode MENTOR = UpgradeNode.of("beacon.mentor", "Mentor", 5).inTier(1);
     private static final UpgradeNode BREAKTHROUGH = UpgradeNode.of("beacon.breakthrough", "Breakthrough", 5).inTier(1);
 
