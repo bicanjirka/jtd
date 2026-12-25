@@ -192,6 +192,12 @@ SHATTER = shot("tw.shatter", "TrackType: SFX. A thin sheet of ice shatters, brit
 
 # A prompt names the source, what it does and for how long, and the recording, as the model's prompt guide asks, with the tag
 # that guide gives for effects. The model takes no "not": what must be absent is left unsaid or put as its opposite.
+BLOW = kernel.sound(
+    "boss.down.blow",
+    kernel.layer("crack", kernel.noise("pink"), above=450, below=[(0, 5200), (0.1, 1600)], fall=0.25, gain=3),
+    kernel.layer("low", kernel.tone([(0, 130), (0.12, kernel.note("D2"))]), attack=0.004, hold=0.08, fall=0.5, gain=0, drive=7),
+    heard="r", level="big", seconds=0.6, air=-18)
+
 CUES = [
     loop("amb.rain", "TrackType: SFX. Steady rain falling on bare rock on an open mountain ridge, dense even drops on wet stone, "
          "continuous and calm. Outdoor field recording, dark and soft, stereo ambience.",
@@ -348,6 +354,15 @@ CUES = [
          6.5, heard="r", level="loop", cross=1.5, unlined=True, seeds=(2,), tamed=(0.3, 1.5),
          parts=[sparks("crackle", 1), sparks("second crackle", 3, turned=3.25)],
          listen_for="Beside boss.thunder.rumble: the same storm, and smaller? Is a crackle heard inside the rumble?"),
+    shot("boss.down", "TrackType: SFX. A giant stone colossus is struck down, one huge heavy blow, then its massive body crashes to the ground and "
+         "rubble falls. Close dry outdoor recording, powerful, fading out.",
+         2.8, heard="r", level="big", rendered=5, unlined=True, reach=0.02, fade=0.6, drive=5, below=7000, seeds=(2,), added=BLOW, adds="the blow itself", over=0,
+         # In none of four seeds did the blow lead: what falls after it was as loud.
+         listen_for="Is this the end of something far greater than en.death.big, the blow first and the falling after it? Does it fit every boss?"),
+    shot("sp.breach", "TrackType: SFX. The ground tears open, earth and rock rip apart with a deep rumble and loose soil pours down into the hole. "
+         "Close dry outdoor recording, short.",
+         1.35, heard="r", level="signal", rendered=3, unlined=True, reach=0.05, fade=0.6, drive=4, below=6000, seeds=(1, 3),
+         listen_for="Does the ground tear open and swallow? Is it told from sp.menhir.end, where a stone breaks up?"),
     FIRE,
     FIRE | dict(version="flames", parts=FIRE["parts"] + [flames("flames", 2), flames("more flames", 3, turned=3.0)],
         listen_for="Beside the plain version: a low flutter lies under the same crackle. Is it more of a fire, or too large a one?"),
@@ -645,8 +660,7 @@ def event(cue, x):
 
 
 def edge(cue, name, loop, wave):
-    """What leads into a loop, or away from it: the loop's own stream opening or closing under an event of the model's. The
-    start ends where the loop begins; the end begins where the loop has just ended."""
+    """What leads into a loop, or away from it: the loop's own stream opening or closing under an event of the model's."""
     asked = cue[name]
     n = round(asked["seconds"] * kernel.RATE)
     way = np.arange(n) / n
@@ -660,7 +674,7 @@ def edge(cue, name, loop, wave):
     ramp = min(round(asked["blend"] * kernel.RATE), len(x))
     x[:ramp] *= (np.sin(np.pi / 2 * np.arange(ramp) / ramp) ** 2)[:, None]
     bed[:len(x)] += x
-    return bed
+    return kernel.eased(bed, name)
 
 
 def joined(x, layer, level, at=0.0):

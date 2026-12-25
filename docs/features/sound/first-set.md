@@ -250,6 +250,24 @@ two seconds, the shadow's five, the stream's two pulses a second) is not a round
 | `loop.zone.heal` | Ground that heals the enemies on it: a soft warm swell, the enemies' side | while it lies | loop, 5.3 s | 1 | code | 5 |
 | `loop.zone.haste` | Ground that speeds the enemies over it: a light quick flutter | until the wave ends | loop, 4.3 s | 1 | code | 5 |
 
+### Round 7: what the owner's review asked for, every boss, and the Rift's spells
+
+From the review of 2026-12-25 (`verdicts/2026-12-25-review.json`) and the sounds every boss shares. Levels are section 4's by class, but
+for the two loops that lasted too short and too loud: their rows give them.
+
+| Id | What it must say | Heard | Kind | Var | Way | R |
+|---|---|---|---|---|---|---|
+| `loop.iceshockwave` | A ring of ice grows over the whole board for five to seven seconds: it begins with the frost's blow, cracks on as it spreads, and sets at the end. Takes the place of `sp.iceshockwave`; told from `sp.eagles` | while the ring grows | loop, 5.7 s, with a start and an end; -24 LUFS | 1 | code | 7 |
+| `loop.backlash` | What would have helped a hexed enemy hurts it, for as long as that goes on: a kindness that turns, then gnaws quietly. Takes the place of `tw.burst.backlash` | while it goes on | loop, 4.7 s, with a start and an end; -31 LUFS | 1 | code | 7 |
+| `tw.resumed` | A tower held until now works again: `tw.stopped` turned round, rising and shorter | n | one-shot, under 0.35 s | 3 | code | 7 |
+| `boss.come` | A boss is on the board, whichever it is: something great steps on. Not for the twins, who have `boss.arrive` | r | one-shot, under 3 s | 1 | code | 7 |
+| `boss.phase` | The board stands still 2.4 s and the boss breaks out at 1.2 s: a breath drawn, then the burst | r | one-shot, 2.4 s | 1 | code | 7 |
+| `boss.down` | A boss is beaten: the blow first, then its fall | r | one-shot, under 3 s | 1 | code and model | 7 |
+| `sp.morale` | Morale: an enemy's will is broken, or a tower's lifted | r | one-shot, under 1.2 s | 2 | code | 7 |
+| `sp.breach` | The Breach: the ground opens and swallows those on it | r | one-shot, under 1.4 s | 2 | code and model | 7 |
+| `sp.breach.return` | Those the Breach took walk in again: up out of the same ground, a warning | r | one-shot, under 0.65 s | 2 | code | 7 |
+| `ui.spell.ready.breach` | The Breach can be cast: the ready chime, and the ground that gives | n | one-shot, under 0.5 s | 1 | code | 7 |
+
 Silent on purpose in this set: damage over time, a status put on or worn off, a heal, an enemy's steps, the
 money of a kill, hover, selection.
 

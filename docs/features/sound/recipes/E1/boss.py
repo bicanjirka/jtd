@@ -102,4 +102,53 @@ ARRIVE = sound(
     heard="r", level="big", seconds=3.9, air=-16, drive=3,
     listen_for="Is the unpleasant high sound gone? Is the quick twin still heard to follow the slow one in, now as soft flashes?")
 
-SOUNDS = [THUNDER_CLAP, THUNDER_CLAP_HEAVIER, TWIN_FALLS, BOND_COUNT, REBORN, SPRINT, ARRIVE]
+# What every boss but the twins shares. None of the three has thunder's surges, which are the twins', nor a tune of its own: a boss may be
+# of stone, iron, amber or shade. What makes them one family is the low stroke on D and the dull skin noise over it.
+COME = sound(
+    "boss.come",
+    layer("stroke", tone([(0, 118), (0.09, note("D2"))]), attack=0.004, hold=0.08, fall=1.1, gain=0, drive=7),
+    layer("skin", noise("pink"), around=[(0, 520), (0.2, 240)], q=0.7, below=1600, attack=0.003, hold=0.02, fall=0.4, gain=1, drive=3),
+    layer("answer", tone([(0, 104), (0.09, note("D2"))]), at=0.75, attack=0.005, hold=0.1, fall=1.5, gain=1, drive=7),
+    layer("skin2", noise("pink"), at=0.75, around=[(0, 640), (0.25, 260)], q=0.7, below=1900, attack=0.003, hold=0.03, fall=0.5, gain=3, drive=3),
+    layer("call", tone(note("D3"), "saw"), at=0.8, below=[(0, 260), (0.5, 1100), (1.9, 300)], level=[(0, -24), (0.45, 0), (0.9, -4), (2.0, -60)],
+          gain=-3, drive=2),
+    layer("fifth", tone(note("A2"), "saw"), at=0.8, below=[(0, 260), (0.6, 800), (1.9, 260)], level=[(0, -24), (0.55, 0), (1.0, -4), (2.0, -60)],
+          gain=-4),
+    heard="r", level="big", seconds=2.9, air=-16, drive=3,
+    listen_for="Something great steps onto the board: two heavy steps, then its call. Does it fit any boss, of stone, iron or shade? Is it told "
+               "from boss.arrive, which is the twins' own?")
+
+COME_STEPS = version(
+    COME, "steps", call=None, fifth=None,
+    listen_for="Against the first take, which calls after its two steps: only the steps. Which one is a boss?")
+
+# The board stands still for 2.4 s and the boss breaks out half way: so it draws in for 1.2 s and bursts at that moment.
+PHASE = sound(
+    "boss.phase",
+    layer("draw", noise("pink"), around=[(0, 240), (1.17, 1500)], q=1.0, below=3200, level=[(0, -26), (0.6, -10), (1.14, 0), (1.19, -60)],
+          attack=0.03, gain=-16),
+    layer("strain", tone([(0, note("D2")), (0.5, note("D2")), (1.18, note("A2"))], "saw"), below=[(0, 200), (1.17, 1000)],
+          level=[(0, -20), (1.14, 0), (1.19, -60)], attack=0.03, gain=-11, drive=3),
+    layer("crack", noise("pink"), at=1.2, above=500, below=[(0, 6000), (0.12, 1800)], fall=0.3, gain=1),
+    layer("burst", noise(CLAP), at=1.2, below=[(0, 4500), (0.5, 420)], attack=0.003, hold=0.07, fall=0.8, gain=2, drive=5),
+    layer("low", tone([(0, 125), (0.1, note("D2"))]), at=1.2, attack=0.004, hold=0.12, fall=0.9, gain=-1, drive=7),
+    layer("shards", grains([(0, 70), (0.3, 30), (0.9, 5), (1.1, 0)], hz=(420, 1800), fall=(0.01, 0.05), spread=16), at=1.24, below=2600, fall=3.0,
+          gain=-7),
+    heard="r", level="big", seconds=2.4, air=-17, drive=3,
+    listen_for="The board stands still: is a breath drawn, and does the boss then burst out? In the game the burst falls on the moment it is seen.")
+
+# The blow first: the body may be gone before the tail is.
+DOWN = sound(
+    "boss.down",
+    layer("crack", noise("pink"), above=450, below=[(0, 5200), (0.08, 1400)], fall=0.1, gain=-7),
+    layer("blow", noise(CLAP), below=[(0, 3000), (0.6, 220)], attack=0.003, hold=0.06, fall=0.8, gain=0, drive=4),
+    layer("low", tone([(0, 130), (0.12, note("D2")), (1.4, note("A1"))]), attack=0.004, hold=0.15, fall=1.7, gain=-1, drive=7),
+    layer("sinks", tone([(0, note("D3")), (0.35, note("D3")), (1.6, note("A2"))], "saw"), at=0.12, below=[(0, 900), (1.6, 200)],
+          level=[(0, -14), (0.15, 0), (0.7, -5), (1.9, -60)], gain=-9),
+    layer("falls", grains([(0, 40), (0.35, 55), (0.9, 20), (1.7, 3), (1.9, 0)], hz=(180, 900), fall=(0.03, 0.16), spread=16, rise=0.004), at=0.18,
+          below=1500, fall=4.5, gain=-6),
+    layer("ground", noise("brown"), at=0.62, above=45, below=170, attack=0.012, hold=0.06, fall=0.8, gain=-3, drive=6),
+    heard="r", level="big", seconds=2.8, air=-15, drive=3,
+    listen_for="Is this the end of something far greater than en.death.big, the blow first and the falling after it? Does it fit every boss?")
+
+SOUNDS = [THUNDER_CLAP, THUNDER_CLAP_HEAVIER, TWIN_FALLS, BOND_COUNT, REBORN, SPRINT, ARRIVE, COME, COME_STEPS, PHASE, DOWN]

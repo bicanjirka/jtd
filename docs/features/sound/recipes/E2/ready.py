@@ -91,4 +91,11 @@ SOUNDS = [
           layer("ground", noise("brown"), at=0.05, above=60, below=240, attack=0.004, hold=0.03, fall=0.22, gain=0, drive=5),
           layer("grit", grains([(0, 90), (0.25, 20)], hz=(350, 1300), fall=(0.006, 0.02), spread=14), at=0.1, below=1700, fall=0.6, gain=-9),
           listen_for="A heavy stone set down: is it told from a tower being built?"),
+    # The ground gives, and something is drawn down.
+    ready(
+          "breach",
+          layer("crack", grains([(0, 130), (0.1, 60), (0.25, 0)], hz=(300, 1300), fall=(0.008, 0.03), spread=14), at=0.02, below=1900, fall=0.6, gain=-4),
+          layer("pull", tone([(0, note("D3")), (0.3, note("D2"))], "triangle"), at=0.03, level=[(0, -14), (0.12, 0), (0.42, -60)], attack=0.02, gain=1, drive=4),
+          layer("breath", noise("pink"), at=0.04, around=[(0, 900), (0.36, 220)], q=1.6, level=[(0, -18), (0.12, 0), (0.42, -60)], attack=0.02, gain=-6),
+          listen_for="The chime of every ready spell, and under it the ground that gives: is it told from the Menhir's?"),
 ]

@@ -215,4 +215,51 @@ HASTE = sound(
     standing={"PULSE": "its row asks for a quick flutter; each beat is up to 55 % longer or shorter than the middle one"},
     listen_for="Is it light and quick, as small wings? Is it told from loop.jam, which is broken too but dull? Does it tire?")
 
-SOUNDS = [AIM, AIM_ENDLESS, FROST, SUNDIAL, ZONE_FROST, FALLOUT, JAM, JAM_GROWL, BLIND, BLIND_HOLLOW, AURA, HEAL, HASTE]
+# The owner on sp.iceshockwave, which was over in two seconds while its ring grew for seven: it starts well, wants to
+# sound for as long as the ring grows, and is too like the eagles. So its thump and snow begin it, its swept noise, which is
+# what the eagles' wings are made of too, is gone, and what goes on is ice that cracks as it spreads: many small, a few great.
+CREEPS = [(0, -4), (0.7, 0), (1.5, -5), (2.3, -1), (3.0, -6), (3.9, 0), (4.6, -5), (5.7, -4)]
+ICE_RING = sound(
+    "loop.iceshockwave",
+    layer("creep", grains(wander(90, 240, (0.2, 0.8)), hz=(900, 3400), fall=(0.004, 0.016), spread=18), above=600, below=4200, level=CREEPS, gain=0),
+    layer("cracks", grains(wander(5, 13, (0.3, 1.0)), hz=(320, 1100), fall=(0.03, 0.12), spread=12), below=2200, gain=1, drive=4),
+    layer("groan", tone(wander(82, 128, (0.3, 1.1)), fm=(0.5, wander(1.2, 3.2, (0.3, 0.9)))), above=70, below=wander(260, 620, (0.4, 1.2)),
+          level=wander(-10, 0, (0.4, 1.3)), gain=-5, drive=4),
+    layer("frozen", noise("pink"), above=700, below=2600, level=CREEPS, gain=-12),
+    heard="r", level=("I", -24), loop=5.7, air=None,
+    start=(1.0, [layer("thump", tone([(0, 230), (0.07, 82)]), attack=0.003, hold=0.03, fall=0.34, gain=14, drive=7),
+                 layer("snow", grains([(0, 1000), (0.09, 600), (0.2, 0)], hz=(500, 2400), fall=(0.005, 0.018), spread=14), below=2800, attack=0.003,
+                       fall=0.26, gain=13),
+                 layer("first", grains([(0, 90), (0.25, 40), (0.7, 8), (0.8, 0)], hz=(420, 1500), fall=(0.02, 0.09), spread=12), at=0.06, below=2600,
+                       fall=2.0, gain=9, drive=3)]),
+    end=(0.95, [layer("last", grains([(0, 260), (0.3, 90), (0.8, 14), (1.0, 0)], hz=(900, 3000), fall=(0.004, 0.016), spread=16), below=[(0, 3600), (1, 1500)],
+                     fall=2.2, gain=2),
+               layer("sets", grains([(0, 14), (0.3, 5), (0.5, 0)], hz=(300, 900), fall=(0.04, 0.14), spread=8), below=1600, fall=1.6, gain=1)]),
+    listen_for="The start, then the loop for as long as the ring grows, then the end: does ice spread over the whole board? Is it now told from "
+               "sp.eagles? Does the loop hold for seven seconds without tiring?")
+
+# The owner on tw.burst.backlash: it must be easy on the ear in numbers, so quieter, less pronounced and
+# drawn out, with a start and an end of its own. The kind note that turns now does so once, as
+# it starts; what goes on is the sour pair low down, breathing; as it ends the note comes to rest on D.
+SOURS = [(0, -3), (0.9, 0), (1.9, -2.5), (2.8, -0.5), (3.7, -3.5), (4.7, -3)]
+BACKLASH_LASTS = sound(
+    "loop.backlash",
+    layer("sour", tone(held("F3", 0.005, (0.3, 1.1)), "triangle"), level=SOURS, attack=0.0, gain=0),
+    layer("rub", tone(wander(note("E3") * 0.985, note("E3") * 1.012, (0.4, 1.3))), level=wander(-14, -2, (0.5, 1.6)), gain=-5),
+    layer("breath", noise("pink"), around=wander(420, 800, (0.4, 1.3)), q=1.6, below=1500, level=SOURS, gain=-3),
+    layer("gnaws", grains(wander(8, 24, (0.3, 0.9)), hz=(260, 800), fall=(0.02, 0.07), spread=14, rise=0.006), below=1300, gain=-9),
+    heard="n", level=("I", -31), loop=4.7, air=None,
+    start=(0.42, [layer("kind", tone([(0, note("A4")), (0.1, note("A4")), (0.2, note("F4"))], "triangle"), attack=0.02,
+                        level=[(0, -5), (0.1, 0), (0.2, -2), (0.4, -60)], gain=4),
+                  layer("turns", noise("pink"), at=0.12, around=[(0, 900), (0.15, 420)], q=1.0, attack=0.012, hold=0.02, fall=0.3, gain=0)]),
+    end=(0.6, [layer("rests", tone([(0, note("F3")), (0.12, note("F3")), (0.3, note("D3"))], "triangle"), attack=0.03, level=[(0, -4), (0.2, 0), (0.58, -60)],
+                     gain=3),
+               layer("lets", noise("pink"), around=[(0, 620), (0.4, 300)], q=1.2, attack=0.02, fall=0.6, gain=-3)]),
+    listen_for="The start, the loop, the end: a kindness that turns, gnaws on for a while and lets go. Is it quiet enough to stand for half a minute?")
+
+BACKLASH_LASTS_ONE = version(
+    BACKLASH_LASTS, "one", rub=None,
+    listen_for="The other take holds two notes, this one holds one. Which of them could go on for half a minute under a wave, and is still a kindness "
+               "that has turned?")
+
+SOUNDS = [AIM, AIM_ENDLESS, FROST, SUNDIAL, ZONE_FROST, FALLOUT, JAM, JAM_GROWL, BLIND, BLIND_HOLLOW, AURA, HEAL, HASTE, ICE_RING, BACKLASH_LASTS, BACKLASH_LASTS_ONE]

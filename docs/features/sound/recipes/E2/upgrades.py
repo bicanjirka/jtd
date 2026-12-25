@@ -176,4 +176,17 @@ STOPPED = sound(
     heard="n", level="few", seconds=0.45, variants=3, air=-21, drive=3, vary=dict(pitch=80, gain=1, time=5, colour=16),
     listen_for="Right after ui.refuse, then alone: are the two told apart? Does it say that a tower stopped, without scolding?")
 
-SOUNDS = [RICOCHET, EXECUTE, EXECUTE_CLOSED, SNAP, DOOMBITE, BACKLASH, LEAP, SHADOW, RUNE, KNELL, YESTERDAY, YESTERDAY_WHEEL, STOPPED]
+# The owner asked for a device that comes back on, shorter and rising. tw.stopped's parts in the other order: the hold
+# lets go, and what had run down runs up again. 2 dB under its class, as it is good news and may come from several towers at once.
+RESUMED = sound(
+    "tw.resumed",
+    layer("frees", tone([(0, 122), (0.04, 172)]), attack=0.005, hold=0.008, fall=0.11, gain=-3, drive=6),
+    layer("lets", noise("pink"), around=[(0, 300), (0.05, 560)], q=0.9, below=1200, attack=0.003, hold=0.006, fall=0.08, gain=-7),
+    layer("fast", tone([(0, 165), (0.2, 370)], "saw"), at=0.03, below=[(0, 420), (0.2, 1350)], level=[(0, -12), (0.14, 0), (0.18, -6), (0.25, -60)],
+          attack=0.012, gain=0),
+    layer("run", grains([(0, 70), (0.12, 220), (0.2, 430), (0.24, 0)], hz=(300, 1200), fall=(0.008, 0.022), spread=12), at=0.03, below=1800,
+          level=[(0, -10), (0.15, 0), (0.23, -60)], attack=0.01, gain=-8),
+    heard="n", level="few", trim=-2, seconds=0.345, variants=3, air=-24, drive=3, vary=dict(pitch=80, gain=1, time=5, colour=16),
+    listen_for="Right after tw.stopped: is it the same device, turned back on? Is it shorter and smaller than the stop?")
+
+SOUNDS = [RICOCHET, EXECUTE, EXECUTE_CLOSED, SNAP, DOOMBITE, BACKLASH, LEAP, SHADOW, RUNE, KNELL, YESTERDAY, YESTERDAY_WHEEL, STOPPED, RESUMED]

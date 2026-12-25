@@ -213,14 +213,19 @@ const Engine = (() => {
   function hold(files, loaded, {when = now() + 0.02, gain = 1, to = master, offset = 0, crew = null} = {}) {
     const part = name => files.find(file => file.part === name), body = files.find(file => !file.part);
     const first = part('start'), last = part('end');
-    const begins = first ? when + first.seconds : when;
     const voices = first ? [voice(loaded.get(first.src), {when, gain, to, crew})] : [];
-    if (body) voices.push(voice(loaded.get(body.src), {when: begins, offset, gain, to, crew, loopSeconds: body.seconds}));
+    // As the game does it: the start lies over the loop, which comes in under it.
+    const under = first ? bus(0, to) : to;
+    if (first) {
+      under.gain.setValueAtTime(0, when);
+      under.gain.linearRampToValueAtTime(1, when + 0.3);
+    }
+    if (body) voices.push(voice(loaded.get(body.src), {when, offset, gain, to: under, crew, loopSeconds: body.seconds}));
     return {
-      begins,
+      begins: when,
       level: value => voices.forEach(v => glide(v.level, value)),
       stop(at = now()) {
-        voices.forEach(v => v.stop(at, last ? 0.06 : 0.03));
+        voices.forEach(v => v.stop(at, last ? 0.15 : 0.03));
         if (last) voices.push(voice(loaded.get(last.src), {when: Math.max(at, now()), gain, to, crew}));
       }
     };

@@ -476,15 +476,26 @@ def rendered(spec, variant):
         n = round(seconds * RATE)
         way = np.arange(n) / n
         if edge == "start":
-            # The loop's last seconds, so that its first sample follows on.
             bed = loop[-n:] * (np.sin(np.pi / 2 * way) ** 2)[:, None]
         else:
             bed = filtered(loop[:n], "below", 14000 * (300 / 14000) ** way, 0.7, False)
             bed = bed * silenced(SILENCE ** way)[:, None]
         extra = mixed(spec, extras, variant, n, False) if extras else np.zeros_like(bed)
         extra[-441:] *= np.linspace(1, 0, 441)[:, None]
-        parts[edge] = bed + extra
+        parts[edge] = eased(bed + extra, edge)
     return parts, None
+
+
+def eased(x, edge):
+    """The game lays the start over the loop's own first seconds and the end over its fading: so the one goes and the other comes by
+    itself, or each is a click there."""
+    size = round((0.06 if edge == "start" else 0.008) * RATE)
+    ramp = np.sin(np.pi / 2 * np.arange(size) / size)[:, None] ** 2
+    if edge == "start":
+        x[-size:] *= ramp[::-1]
+    else:
+        x[:size] *= ramp
+    return x
 
 
 def level_of(x, measure, looped):
