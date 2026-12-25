@@ -131,9 +131,9 @@ public enum ShellKind {
         return this == NUKE;
     }
 
-    /** Whether, landing, it takes time off the Air Strike's cooldown, whoever sent it: a Normal. */
+    /** Whether, landing, it takes time off the Air Strike's cooldown, whoever sent it: a Normal, and a Flare, which is one. */
     boolean hastensTheStrike() {
-        return this == NORMAL;
+        return this == NORMAL || this == FLARE;
     }
 
     /** Whether, landing, it calls shells onto the mark it leaves with Fire for Effect. */

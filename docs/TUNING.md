@@ -108,7 +108,7 @@ beside a Tier IV team.
 | Effigy | 40 s, a guess | 35 s | a soul 0.1 s |
 | Soul Hunt, Whiteout | 25 s | 22 s | a second of flame 0.3 s |
 | Dragon's Flight | 35 s | 30 s | the same |
-| Air Strike | 25 s | 23 s | a Normal shell landed 0.4 s, whoever sent it; Normals alone is the owner's rule |
+| Air Strike | 25 s | 23 s | a Normal shell landed 0.4 s, a Flare too, whoever sent it; Normals alone is the owner's rule |
 | Eagles | 50 s | 43 s | a freeze 0.1 s |
 | Ice Shockwave | 35 s | 31 s | the same |
 | Lightfall | 35 s, a guess | | a lit tower 1 s, once; it waits for the Beacon's rework |

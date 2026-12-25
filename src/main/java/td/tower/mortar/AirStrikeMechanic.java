@@ -14,13 +14,13 @@ import java.util.Optional;
 public final class AirStrikeMechanic implements MortarMechanic {
 
     static final float COOLDOWN_SECONDS = 25f;
-    /** What each Normal shell takes off the cooldown as it lands, whoever sent it. */
+    /** What each Normal shell, a Flare too, takes off the cooldown as it lands, whoever sent it. */
     static final float NORMAL_SECONDS_OFF = 0.4f;
     /** How far the last shell lands from the first, however many fall between them. */
     static final float SPREAD_CELLS = 4f;
 
     private static final Cooldown COOLDOWN = Cooldown.of(TowerTerm.AIR_STRIKE, COOLDOWN_SECONDS,
-            TermText.of("each Normal shell that lands takes " + TermNumbers.seconds(NORMAL_SECONDS_OFF) + " off"));
+            TermText.of("each Normal shell that lands, a ").plus(TowerTerm.FLARE).plus(" too, takes " + TermNumbers.seconds(NORMAL_SECONDS_OFF) + " off"));
 
     // Asked for every tick: one kept, so asking builds nothing.
     private final Optional<SpellCooldown> cooldown = Optional.of(new SpellCooldown(COOLDOWN));

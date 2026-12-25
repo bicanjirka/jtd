@@ -211,7 +211,7 @@ class AirStrikeTest {
     }
 
     @Test
-    void theNormalsAStrikeDropsAndTheOnesItsFlareCalledShortenTheCooldownAsTheMortarsOwn() {
+    void theNormalsAndTheFlareAStrikeDropsAndTheNormalsThatFlareCalledShortenTheCooldownAsTheMortarsOwn() {
         ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE, FLARE, RICH_MIX, FIRE_FOR_EFFECT);
         Vec2 pressed = cell(16, 16);
         CooldownFixtures.letRunWith(this.world, FakeEnemyMob.at(pressed.x(), pressed.y()));
@@ -219,7 +219,8 @@ class AirStrikeTest {
         this.strike(tower, pressed, cell(16, 2));
         this.play(tower, WATCH_TICKS);
 
-        long normals = this.launched.stream().filter(shell -> shell.look() == ShellLook.NORMAL).count();
+        long normals = this.launched.stream().filter(shell -> shell.look() == ShellLook.NORMAL || shell.look() == ShellLook.FLARE)
+                .count();
         assertThat(this.dropped(tower)).anyMatch(shell -> shell.look() == ShellLook.NORMAL);
         assertThat(normals).isGreaterThan(CALLED_SHELLS);
         assertThat(CooldownFixtures.workedOff(tower, WATCH_TICKS))
@@ -228,12 +229,12 @@ class AirStrikeTest {
 
     static Stream<Arguments> firedShells() {
         return Stream.of(Arguments.of(ShellKind.NORMAL, 1), Arguments.of(ShellKind.HEAVY, 0),
-                Arguments.of(ShellKind.FLARE, CALLED_SHELLS));
+                Arguments.of(ShellKind.FLARE, 1 + CALLED_SHELLS));
     }
 
     @ParameterizedTest
     @MethodSource("firedShells")
-    void eachNormalShortensTheCooldownAsItLandsThoughItHurtsNobodyAndNoOtherKindDoes(ShellKind fired, int normals) {
+    void eachNormalAndFlareShortensTheCooldownAsItLandsThoughItHurtsNobodyAndNoOtherKindDoes(ShellKind fired, int normals) {
         ComposedTower<MortarTower> tower = this.mortar(AIR_STRIKE, FLARE, FIRE_FOR_EFFECT);
         MortarTower.loadMagazine(tower, MagazineFixtures.frontedBy(fired));
         CooldownFixtures.letRunWith(this.world, FakeEnemyMob.at(tower.getX() + 3 * SCALE, tower.getY()));
