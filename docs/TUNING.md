@@ -35,7 +35,8 @@ and their sources are in [`plans/shipped/tier-four/values.md`](plans/shipped/tie
 | Number | For | Evidence | Refused |
 | --- | --- | --- | --- |
 | Napalm 26 a pulse | leading late only | | 30 led every stage; 36 with a weaker Cryo turned the payload order round (2026-12-23) |
-| Fire for Effect calls 3 | | 3 held 2,602, 5 held 2,808 in the team (tier-four plan) | |
+| Fire for Effect calls 2 extra Normals, price 10 | the Normal build most | on real waves +9% with Normals, -1% with Rich Mix, within 4 points | the magazine's next 3 (tier-four plan), dearer with every Heavy |
+| Long Shot deals 9 shots | lone strong enemies | how much tougher Champions the team stops, one cast every 25 s and 40 s: +18% and +11% (6 shots +11% and +8%); crowds hardly feel it, +10% against +7% every 15 s, since most of a big shot is wasted on them (2026-12-25) | three shots in a row, each unused one giving back a third of the cooldown: as strong as one shot of the same sum, and only 9 of 630 casts at the healthiest enemy gave any back |
 
 ## Measured on 2026-12-24, not in the game yet
 

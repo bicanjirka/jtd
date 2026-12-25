@@ -46,7 +46,7 @@ public final class SniperUpgrades {
     private static final int LONG_SHOT_COST = 5;
     private static final float LONG_SHOT_AIM_SECONDS = 2f;
     /** What a Long Shot deals, in shots. */
-    private static final float LONG_SHOT_DAMAGE = 6f;
+    private static final float LONG_SHOT_DAMAGE = 9f;
     /** What every other enemy near a Long Shot's line takes, a share of the shot. */
     private static final float LONG_SHOT_LINE_SHARE = 0.5f;
     private static final float LONG_SHOT_WIDTH_CELLS = 0.3f;
