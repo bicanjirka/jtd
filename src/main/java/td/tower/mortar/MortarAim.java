@@ -14,6 +14,7 @@ import td.tower.targeting.PreferringSelector;
 import td.tower.targeting.TargetSelector;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -48,9 +49,10 @@ final class MortarAim {
         return PreferringSelector.priority(own).selectFrom(inReach);
     }
 
-    /** The visible enemy in its reach under {@code spec} furthest along, whatever its targeting node picks. */
-    Optional<EnemyMob> furthestInReach(MortarSpec spec) {
-        return new FurthestAlongPathSelector().selectFrom(spec.reach().matching(this.enemies));
+    /** Where every visible enemy on the board will stand in {@code ticks}. */
+    List<Vec2> visibleAfter(int ticks) {
+        return Arrays.stream(this.enemies.getEnemies()).filter(EnemyMob::canBeTargeted)
+                .map(enemy -> enemy.positionAfter(ticks)).toList();
     }
 
     /**

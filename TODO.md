@@ -1044,8 +1044,8 @@ playtest rule, and a cooldown took the place of the bar each filled.
 - **Where:** `docs/plans/shipped/player-spells/values.md` lists each number, its source and the constant it lives in,
   but for the cooldowns, which `docs/TUNING.md` lists.
 - **Approach:** a tower's spell through `RoundBench --spells`, as `docs/BALANCE.md`, "Which run a change needs",
-  says for a spell's number; the Rift's two through `PlayCheck` on the Rift. Weigh what the bench cannot: the player's
-  aim, against the house caster's.
+  says for a spell's number; the Rift's two through `PlayCheck` on the Rift. What is left to weigh is a spell held for
+  the right moment, which the house caster never does.
 
 ### The Daemon's and the Yeti's Unchained add little to a team
 

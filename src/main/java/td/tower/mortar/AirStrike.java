@@ -112,12 +112,8 @@ final class AirStrike {
     }
 
     /** How far off its middle the first of {@code count} shells lands, in pixels. */
-    double halfRun(int count) {
+    private double halfRun(int count) {
         return count > 1 ? AirStrikeMechanic.SPREAD_CELLS * this.site.cellPixels() / 2 : 0;
-    }
-
-    float cellPixels() {
-        return this.site.cellPixels();
     }
 
     /** Whether a plane is in the air. */

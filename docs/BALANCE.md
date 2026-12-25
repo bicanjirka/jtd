@@ -84,7 +84,8 @@ is for a whole rebalance; a single change runs only what the table above names. 
 The tower bench casts no player's spell at all, nor do `BuildBench` and `RoundBench` unless asked to: a spell's node is owned
 and paid for and does nothing by its spell, so a tower is weighed without it. Every tool that plays a level or a boss
 turns on the playtest rule by which each tower casts its player's spell itself, at its own aim, as soon as its cooldown is over
-(`GameEngine.housePlayed`), the floor of what a player makes of it; in play the rule is off, and only the player casts.
+(`GameEngine.housePlayed`). The aim reads the whole board as a player does (the thickest crowd, the line or way that meets the most), but never
+waits for a fuller moment nor saves a spell for the boss; the dev panel's "Spells cast themselves" shows it at work. In play the rule is off, and only the player casts.
 A stage stores a tab-separated sheet for the next stage and an HTML page for a person (`ReportPage` writes both).
 
 | Stage | Tool | Stores | Page |
@@ -402,7 +403,7 @@ few leak, and compares. The bench above sends a dozen enemies at most down a sho
 - `--builds` names builds as `BuildBench` takes them; each stands in the team in place of the tower of its kind. The gain is over
   the team as it is, averaged over the rounds so that each counts alike. The error beside it is the dice's; the choice of rounds is not in it.
 - `--spells` also casts each named build's own spell: that gain is over the same team without the cast. `--everyone` casts every
-  tower's. A cast comes up to some seconds after the spell is ready, by the seed, since a caster on the tick meets a round's
+  tower's. A cast comes up to a second after the spell is ready, by the seed, since a caster on the tick meets a round's
   crowds, or misses them, every time alike.
 - `--rounds hive/14,ridge/11` fights others; `--seeds` takes more dice, `--first-seed` others. A round with a level's own boss
   (`iron/15,ridge/12,hive/16`) is lost as soon as the boss gets out: run those by themselves, for a spell meant for a boss. A round whose

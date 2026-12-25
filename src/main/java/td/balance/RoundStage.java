@@ -29,7 +29,7 @@ final class RoundStage {
             TowerFactory.Type.BEACON);
     /** A few leaks end no level, and the first of a round is mostly luck. */
     private static final int LEAKS_HELD = 3;
-    private static final int LONGEST_WAIT_TICKS = Math.round(5 * TickRate.TICKS_PER_SECOND);
+    private static final int LONGEST_WAIT_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     private static final int TICK_BUDGET = 27_000;
     private static final int LIVES = 1_000;
     private static final long HAND_SEED_SALT = 0x5DEECE66DL;

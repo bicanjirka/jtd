@@ -14,10 +14,13 @@ import td.tower.spell.SpellAim;
 import td.tower.spell.SpellCaster;
 import td.tower.spell.SpellOffer;
 import td.tower.targeting.FurthestAlongPathSelector;
+import td.tower.targeting.InRangeTargetQuery;
+import td.tower.targeting.MostNeighboursSelector;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,12 +65,17 @@ final class ObeliskSpellCaster implements SpellCaster {
         return this.menhir.drop(aim.at());
     }
 
-    /** One cell ahead of where the visible enemy in its field furthest along will be as the stone lands, so the crowd behind it waits in the field. */
+    /**
+     * One cell ahead of where the first of the thickest visible crowd on the board will be as the stone lands, so all of it
+     * waits behind.
+     */
     @Override
     public Optional<SpellAim> ownAim() {
-        List<EnemyMob> inside = this.menhir.field().reach().matching(this.enemies).stream()
-                .filter(EnemyMob::canBeTargeted).toList();
-        return new FurthestAlongPathSelector().selectFrom(inside).map(enemy -> {
+        List<EnemyMob> visible = Arrays.stream(this.enemies.getEnemies()).filter(EnemyMob::canBeTargeted).toList();
+        float crowd = MenhirMechanic.SPREAD_CELLS * this.site.cellPixels();
+        Optional<EnemyMob> first = new MostNeighboursSelector(crowd).selectFrom(visible).flatMap(thickest ->
+                new FurthestAlongPathSelector().selectFrom(InRangeTargetQuery.visible(thickest.position(), crowd).matching(this.enemies)));
+        return first.map(enemy -> {
             Vec2 at = enemy.positionAfter(MenhirMechanic.FALL_TICKS);
             Vec2 ahead = enemy.positionAfter(MenhirMechanic.FALL_TICKS + Math.round(TickRate.TICKS_PER_SECOND));
             double length = Math.hypot(ahead.x() - at.x(), ahead.y() - at.y());

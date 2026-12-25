@@ -16,6 +16,8 @@ import td.tower.targeting.TargetSelector;
 import td.util.ThreadConfined;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -74,13 +76,37 @@ final class LooseCaptives {
     }
 
     /**
-     * Where the tower's own aim breaks {@code breakout} loose: on the biggest crowd on the board, the Daemon on
-     * its weakest enemy; empty while there is none.
+     * Where the tower's own aim breaks {@code breakout} loose: the Yeti on the biggest crowd on the board, the Daemon on
+     * its weakest enemy, the Dragon the way that passes the most; empty while there is none.
      */
     Optional<SpellAim> ownAim(Breakout breakout) {
-        return this.biggestCrowd().map(crowd -> breakout == Breakout.DAEMON
-                ? SpellAim.on(WEAKEST.selectFrom(this.visibleRound(crowd.position())).orElseThrow())
-                : SpellAim.at(crowd.position()));
+        return switch (breakout) {
+            case DAEMON -> this.biggestCrowd()
+                    .map(crowd -> SpellAim.on(WEAKEST.selectFrom(this.visibleRound(crowd.position())).orElseThrow()));
+            case DRAGON -> this.fullestWay().map(SpellAim::at);
+            case YETI -> this.biggestCrowd().map(crowd -> SpellAim.at(crowd.position()));
+        };
+    }
+
+    /** Where, of the places visible enemies will stand as a Dragon comes past, one flown over has the most near its line. */
+    private Optional<Vec2> fullestWay() {
+        Vec2 nest = new Vec2(this.site.centerX(), this.site.centerY());
+        float perTick = this.site.pixelsPerTick(DragonFlight.CELLS_PER_SECOND);
+        List<Vec2> met = Arrays.stream(this.enemies.getEnemies()).filter(EnemyMob::canBeTargeted)
+                .map(enemy -> enemy.positionAfter(Math.round((float) distance(nest, enemy.position()) / perTick))).toList();
+        return met.stream().max(Comparator.comparingLong(over -> this.passedOver(nest, over, met)));
+    }
+
+    /** How many of {@code met} a flight through {@code nest} and {@code over} burns. */
+    private long passedOver(Vec2 nest, Vec2 over, List<Vec2> met) {
+        double along = distance(nest, over);
+        double width = DragonFlight.WIDTH_CELLS * this.site.cellPixels();
+        return met.stream().filter(at -> Math.abs((over.x() - nest.x()) * (at.y() - nest.y())
+                - (over.y() - nest.y()) * (at.x() - nest.x())) <= width * along).count();
+    }
+
+    private static double distance(Vec2 from, Vec2 to) {
+        return Math.hypot(to.x() - from.x(), to.y() - from.y());
     }
 
     /** How {@code breakout} shows on its way to where it is cast. */

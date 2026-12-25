@@ -15,8 +15,11 @@ import td.util.ThreadConfined;
 import td.util.TickRate;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * The Mortar's Air Strike as the player casts it: a line drawn freely, the shells landing evenly along it with
@@ -24,6 +27,13 @@ import java.util.Optional;
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MortarSpellCaster implements SpellCaster {
+
+    /** About what passes between the cast and its shells' landing. */
+    private static final int MEETS_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
+    /** The headings its own aim weighs, over half a turn. */
+    private static final int WAYS = 8;
+    /** Long enough on any board to give a heading. */
+    private static final double LINE_PIXELS = 1_000;
 
     private final MortarRules rules;
     private final TowerStatPublisher published;
@@ -96,23 +106,31 @@ final class MortarSpellCaster implements SpellCaster {
         return cooldown.isPresent();
     }
 
-    /** From the visible enemy in its reach furthest along, back along its lane, so the shells fall on those behind it. */
+    /** Over one of the visible enemies on the board, the way on which its shells catch the most of them. */
     @Override
     public Optional<SpellAim> ownAim() {
-        MortarSpec spec = this.rules.now();
-        return this.aim.furthestInReach(spec).map(enemy -> {
-            Vec2 at = enemy.position();
-            Vec2 ahead = enemy.positionAfter(Math.round(TickRate.TICKS_PER_SECOND));
-            double length = Math.hypot(ahead.x() - at.x(), ahead.y() - at.y());
-            if (length == 0) {
-                return SpellAim.drawn(at, at);
-            }
-            // The first shell on the enemy, so the middle lies half the run behind it.
-            double half = this.strike.halfRun(AirStrike.load(spec).size()) / length;
-            Vec2 middle = new Vec2(at.x() - (ahead.x() - at.x()) * half, at.y() - (ahead.y() - at.y()) * half);
-            double cell = this.strike.cellPixels() / length;
-            return SpellAim.drawn(middle, new Vec2(middle.x() - (ahead.x() - at.x()) * cell,
-                    middle.y() - (ahead.y() - at.y()) * cell));
-        });
+        List<Vec2> met = this.aim.visibleAfter(MEETS_TICKS);
+        List<FiredShell> load = AirStrike.load(this.rules.now()).stream()
+                .map(shell -> FiredShell.of(shell, this.published.stats())).toList();
+        return met.stream().flatMap(MortarSpellCaster::waysOver)
+                .max(Comparator.comparingLong(way -> this.caught(this.runOf(way, load.size()), load, met)));
+    }
+
+    private static Stream<SpellAim> waysOver(Vec2 at) {
+        // Either end of a line gives the same shells but for their order.
+        return IntStream.range(0, WAYS).mapToDouble(way -> Math.PI * way / WAYS)
+                .mapToObj(heading -> SpellAim.drawn(at, new Vec2(at.x() + LINE_PIXELS * Math.cos(heading),
+                        at.y() + LINE_PIXELS * Math.sin(heading))));
+    }
+
+    /** How often a shell of {@code load} dropped on {@code run} catches one of {@code met}. */
+    private long caught(AirStrike.Run run, List<FiredShell> load, List<Vec2> met) {
+        long caught = 0;
+        for (int i = 0; i < load.size(); i++) {
+            Vec2 lands = run.landings().get(i);
+            float edge = this.shells.blastOf(load.get(i)).edge();
+            caught += met.stream().filter(at -> Math.hypot(at.x() - lands.x(), at.y() - lands.y()) <= edge).count();
+        }
+        return caught;
     }
 }
