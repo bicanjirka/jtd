@@ -6,11 +6,14 @@
   never dealt, so it charges and is credited nowhere. With Full Bars a wave's end gives a whole bar. Each that lands
   shortens the player's spell's cooldown by the same, whatever it carries (`WispYield.WISP_SECONDS_OFF`).
 - A cast goes through `CastActions`, never a tower method a mechanic calls itself.
-- Every ability of a Burst, its own casts and the player's alike, is a spell and marks as one. A stone is never a spell.
+- Every ability of a Burst, its own casts and the player's alike, is a spell and marks as one, but the Effigy, which
+  marks nobody. A stone is never a spell.
 - A spell's damage (an Arc's jump, a cast's bolt, a hex's poison) is a flat number of points its mechanic holds, never
   a share of the tower's damage.
 - A hex is an effect of `EffectCategory.HEX`, and those kinds are exactly the ones `HexRoster`'s hexes put on: every
-  hex rule asks one of the two, never a list of kinds. The Effigy is a spell of its own, on neither side.
+  hex rule asks one of the two, never a list of kinds. The Effigy's own effect is on neither side.
+- An Effigy lays every hex of `HexRoster` as `HexSpec.bare()` and has a `HexKeeper` of its own: no node changes them, and
+  they take no place among those the Hexer may hold. An enemy's Doom is paid out once, by the keeper that laid it first.
 - A spell that picks by a crowd counts only enemies a tower may see (`InRangeTargetQuery.visible`).
 - A Burst has one Storm Cloud at a time: a cast while one stands is refused.
 - A hex's enemy effect is its only timer: what it pays out and where it jumps is settled by its `HexKeeper` at the start

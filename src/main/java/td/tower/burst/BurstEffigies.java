@@ -24,8 +24,8 @@ import java.util.Optional;
 
 /**
  * The Hexer's Effigies: each binds one enemy, which then loses a share of the health every other enemy round it loses,
- * whoever took it, as true damage. What an Effigy passes on is tallied on the enemy it reaches, so no Effigy passes it
- * on again; an enemy carries one Effigy, and a binding ends with its own. An Effigy goes on while its tower is frozen.
+ * whoever took it, as true damage; as it is bound, it and all round it are laid under every hex. What an Effigy passes on
+ * is tallied on the enemy it reaches, so no Effigy passes it on again; an enemy carries one Effigy, and a binding ends with its own. An Effigy goes on while its tower is frozen.
  * What is bound is fight state, which {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -38,13 +38,16 @@ final class BurstEffigies {
     private final EnemyRegistry enemies;
     private final TowerStatPublisher published;
     private final TowerHits hits;
+    private final BurstHexes hexes;
     private List<Binding> bindings = new ArrayList<>();
 
-    BurstEffigies(TowerSite site, EnemyRegistry enemies, TowerStatPublisher published, TowerHits hits) {
+    BurstEffigies(TowerSite site, EnemyRegistry enemies, TowerStatPublisher published, TowerHits hits,
+                  BurstHexes hexes) {
         this.site = site;
         this.enemies = enemies;
         this.published = published;
         this.hits = hits;
+        this.hexes = hexes;
     }
 
     /**
@@ -77,9 +80,10 @@ final class BurstEffigies {
 
     /**
      * Binds {@code enemy} as {@code spell} says, if it is {@link #bindable}: it loses its share of what those round it
-     * lose; {@code marks} as a spell. Tells whether it bound it: not when the enemy kept the effect off.
+     * lose, and every enemy a tower may see within the same radius, itself too, is laid under every hex. Tells whether it
+     * bound it: not when the enemy kept the effect off.
      */
-    boolean bind(EnemyMob enemy, BurstSpell.Effigy spell, boolean marks) {
+    boolean bind(EnemyMob enemy, BurstSpell.Effigy spell) {
         if (!bindable(enemy)) {
             return false;
         }
@@ -89,9 +93,8 @@ final class BurstEffigies {
         Optional<Effect> taken = enemy.activeEffect(EffectKind.EFFIGY);
         taken.ifPresent(effigy -> {
             this.bindings.add(new Binding(enemy, effigy.sink(), spell.share(), radius, ticks));
-            if (marks) {
-                this.hits.apply(enemy, sink -> Effect.vulnerable(1, ticks, sink));
-            }
+            // Copied: the hexes' own damage may change who is on the board.
+            this.hexes.layBare(List.copyOf(InRangeTargetQuery.visible(enemy.position(), radius).matching(this.enemies)));
         });
         return taken.isPresent();
     }

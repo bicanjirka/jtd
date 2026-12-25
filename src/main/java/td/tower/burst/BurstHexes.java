@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
  * The Hexer's hexes: the curses a cast sends and a Blight Cloud forks, each laid as it arrives, and the
@@ -62,11 +63,28 @@ final class BurstHexes {
         this.bites.removeIf(bite -> MomentMemory.forgets(bite.tick(), this.clock.now()));
         this.strikes.removeIf(strike -> MomentMemory.forgets(strike.tick(), this.clock.now()));
         this.cursing.hexKeeper.doTick(hexes);
+        this.cursing.effigyKeeper.doTick(HexSpec.bare());
     }
 
-    /** Each hex it holds on a living enemy, as strong as {@code hexes} make it. */
+    /**
+     * Lays every hex on each of {@code enemies} at once, as its node gives it and no other changes it: an Effigy's, kept
+     * apart from those its Hexer casts, so they mark nobody and take no place among the ones it may hold.
+     */
+    void layBare(List<EnemyMob> enemies) {
+        for (EnemyMob enemy : enemies) {
+            HexRoster.ALL.forEach(hex -> this.lay(hex, enemy, Dose.cast(ticksOf(hex), false), this.cursing.effigyKeeper));
+        }
+    }
+
+    private static int ticksOf(Hex hex) {
+        return Math.round(hex.seconds() * TickRate.TICKS_PER_SECOND);
+    }
+
+    /** Each hex it holds on a living enemy, as strong as {@code hexes} make it, its Effigies' as strong as they are bare. */
     List<HexHold> held(HexSpec hexes) {
-        return this.cursing.hexKeeper.held(hexes);
+        List<HexHold> own = this.cursing.hexKeeper.held(hexes);
+        List<HexHold> ofEffigies = this.cursing.effigyKeeper.held(HexSpec.bare());
+        return ofEffigies.isEmpty() ? own : Stream.concat(own.stream(), ofEffigies.stream()).toList();
     }
 
     /** The Dooms that paid out in the last moments. */
@@ -97,8 +115,7 @@ final class BurstHexes {
             left.remove(target.get());
         }
         Vec2 from = BurstFlight.centerOf(this.site);
-        int ticks = Math.round(hex.seconds() * TickRate.TICKS_PER_SECOND);
-        cursed.forEach(target -> this.sendCurse(hex, from, target, Dose.cast(ticks, marks)));
+        cursed.forEach(target -> this.sendCurse(hex, from, target, Dose.cast(ticksOf(hex), marks)));
         return !cursed.isEmpty();
     }
 
@@ -171,23 +188,27 @@ final class BurstHexes {
         if (!target.validTarget()) {
             return;
         }
-        Hex hex = pending.hex();
         int ticks = pending.dose().ticks();
-        hex.lay(target, ticks, pending.dose().grownSlow(), new Laying());
-        if (!target.hasEffect(hex.kind())) {
-            return;
-        }
-        if (pending.dose().jumped()) {
-            this.cursing.hexKeeper.recordJump(target, hex.kind(), ticks, pending.dose().stored());
-        } else {
-            this.cursing.hexKeeper.record(target, hex.kind(), ticks);
-        }
-        if (pending.dose().marks()) {
-            this.hits.apply(target, sink -> Effect.vulnerable(1, ticks, sink));
-        }
-        if (hexes.choking()) {
+        if (this.lay(pending.hex(), target, pending.dose(), this.cursing.hexKeeper) && hexes.choking()) {
             this.hits.apply(target, sink -> Effect.silenced(ticks, sink));
         }
+    }
+
+    /** Puts {@code hex} on {@code target} for {@code keeper} to watch; tells whether it took hold. */
+    private boolean lay(Hex hex, EnemyMob target, Dose dose, HexKeeper keeper) {
+        boolean anothers = keeper.anothersDoom(target, hex.kind());
+        int ticks = dose.ticks();
+        hex.lay(target, ticks, dose.grownSlow(), new Laying());
+        if (!target.hasEffect(hex.kind())) {
+            return false;
+        }
+        if (!anothers) {
+            dose.record(keeper, target, hex.kind());
+        }
+        if (dose.marks()) {
+            this.hits.apply(target, sink -> Effect.vulnerable(1, ticks, sink));
+        }
+        return true;
     }
 
     /** The curses on their way. */
@@ -295,18 +316,29 @@ final class BurstHexes {
         static Dose jumped(int ticks, float grownSlow, long stored, boolean marks) {
             return new Dose(ticks, grownSlow, true, stored, marks);
         }
+
+        void record(HexKeeper keeper, EnemyMob target, EffectKind kind) {
+            if (this.jumped) {
+                keeper.recordJump(target, kind, this.ticks, this.stored);
+            } else {
+                keeper.record(target, kind, this.ticks);
+            }
+        }
     }
 
     /**
-     * The curses on their way and the keeper of the hexes laid; a wave's end replaces it whole.
+     * The curses on their way, the keeper of the hexes they laid and that of the ones its Effigies laid; a wave's end
+     * replaces it whole.
      */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class Cursing {
         private final List<PendingCurse> curses = new ArrayList<>();
         private final HexKeeper hexKeeper;
+        private final HexKeeper effigyKeeper;
 
         private Cursing(HexCaster caster) {
             this.hexKeeper = new HexKeeper(caster);
+            this.effigyKeeper = new HexKeeper(caster);
         }
     }
 }

@@ -104,10 +104,10 @@ final class BurstSpellCaster {
             if (!this.preview(aim).valid()) {
                 return false;
             }
-            boolean marks = BurstSpellCaster.this.spec.get().spellsMark();
             Optional<Vec2> shown = switch (this.spell) {
-                case BurstSpell.Cloud cloud -> BurstSpellCaster.this.clouds.formAt(aim.at(), cloudTakes(aim), cloud, marks);
-                case BurstSpell.Effigy effigy -> aim.enemy().flatMap(enemy -> BurstSpellCaster.this.effigies.bind(enemy, effigy, marks)
+                case BurstSpell.Cloud cloud -> BurstSpellCaster.this.clouds.formAt(aim.at(), cloudTakes(aim), cloud,
+                        BurstSpellCaster.this.spec.get().spellsMark());
+                case BurstSpell.Effigy effigy -> aim.enemy().flatMap(enemy -> BurstSpellCaster.this.effigies.bind(enemy, effigy)
                         ? Optional.of(enemy.position()) : Optional.empty());
             };
             shown.ifPresent(at -> {

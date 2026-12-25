@@ -32,7 +32,7 @@ public final class BurstFactory {
                 lightning);
         BurstHexes hexes = new BurstHexes(parts.site(), parts.clock(), enemies, parts.published(), hits, specs::now);
         BurstClouds clouds = new BurstClouds(parts.site(), parts.clock(), enemies, parts.published(), lightning);
-        BurstEffigies effigies = new BurstEffigies(parts.site(), enemies, parts.published(), hits);
+        BurstEffigies effigies = new BurstEffigies(parts.site(), enemies, parts.published(), hits, hexes);
         BurstCasts casts = new BurstCasts(parts.clock(), parts.published(), statuses, bars, lightning, hexes);
         return new BurstTower(mechanics, parts.published(), enemies, PreferringSelector.priority(new RandomSelector(random)),
                 specs, blasts, lightning, passive, hexes, clouds, effigies, casts,

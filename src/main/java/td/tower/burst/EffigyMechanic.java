@@ -10,10 +10,12 @@ import td.tower.ability.SpellCooldown;
 
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
- * Effigy: the Hexer binds the enemy the player casts it on, which then loses a share of all the health the others round
- * it lose. A spell of its own, no hex.
+ * Effigy: the Hexer throws a doll at the enemy the player casts it on, which binds it: it and the others round it are laid
+ * under every hex, and it loses a share of all the health those others lose. No other node changes what the doll does.
  */
 public final class EffigyMechanic implements BurstMechanic {
 
@@ -50,16 +52,18 @@ public final class EffigyMechanic implements BurstMechanic {
 
     @Override
     public Set<Term> applies() {
-        return Set.of(EffectKind.EFFIGY);
+        return Stream.concat(Stream.of(EffectKind.EFFIGY), HexRoster.ALL.stream().flatMap(hex -> hex.applies().stream()))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override
     public TermText describe() {
-        return TermText.of("binds the enemy it is cast on, anywhere in"
-                        + " sight, for " + TermNumbers.seconds(this.seconds) + ": it also loses "
-                        + TermNumbers.percent(this.share) + " of the health every other enemy within "
-                        + TermNumbers.cells(this.radiusCells) + " of it loses, as magic ")
+        return TermText.of("puts ").plus(EffectKind.DOOM).plus(", ").plus(EffectKind.BLIGHT).plus(" and ").plus(EffectKind.BACKLASH)
+                .plus(" on the enemy it is cast on, anywhere in sight, and on every enemy within " + TermNumbers.cells(this.radiusCells)
+                        + " of it, each as its own node gives it, whatever else the tower owns; and it binds the first for "
+                        + TermNumbers.seconds(this.seconds) + ": that one also loses "
+                        + TermNumbers.percent(this.share) + " of the health every other enemy round it loses, as magic ")
                 .plus(TowerTerm.TRUE_DAMAGE).plus(" that goes past ").plus(EffectKind.SHIELD)
-                .plus("; an enemy carries one ").plus(EffectKind.EFFIGY).plus(" at a time, and it is no ").plus(TowerTerm.HEX).plus("; ").plus(COOLDOWN.words());
+                .plus("; an enemy carries one ").plus(EffectKind.EFFIGY).plus(" at a time, and it leaves nobody ").plus(EffectKind.VULNERABLE).plus("; ").plus(COOLDOWN.words());
     }
 }

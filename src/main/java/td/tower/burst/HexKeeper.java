@@ -39,6 +39,15 @@ final class HexKeeper {
         this.ledger.recordJump(enemy, kind, castTicks, stored);
     }
 
+    /**
+     * Whether {@code enemy} carries a Doom another caster laid. That one alone pays it out: a second Doom landing there
+     * may lengthen it, and records nothing of its own.
+     */
+    boolean anothersDoom(EnemyMob enemy, EffectKind kind) {
+        return kind == EffectKind.DOOM && enemy.hasEffect(kind)
+                && this.ledger.watched().stream().noneMatch(watched -> watched.enemy() == enemy && watched.kind() == kind);
+    }
+
     /** Pays out what happened to the hexes since the last tick, as {@code spec} has them bite. */
     public void doTick(HexSpec spec) {
         if (this.ledger.isEmpty()) {

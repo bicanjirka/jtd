@@ -10,6 +10,7 @@ import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.DamageSink;
 import td.effect.Effect;
+import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.Rank;
@@ -144,6 +145,9 @@ class BurstTowerTest {
     /** What an enemy beside a bound one loses in a test, and the share of it the test's Effigy passes on. */
     private static final int LOSS = 10_000;
     private static final Damage PASSED = Damage.trueDamage(DamageType.MAGIC, 4_000);
+    /** Every kind that is a hex. */
+    private static final List<EffectKind> HEXES = Stream.of(EffectKind.values())
+            .filter(kind -> kind.category() == EffectCategory.HEX).toList();
     private static final Damage CLOUD_BOLT = Damage.magic(DamageUnits.ofPoints(CLOUD_BOLT_POINTS));
     /** Tier I opens a mechanic of its own, as a Burst's does; no tier gives a bonus. */
     private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open(), UpgradeTier.gated(60).withMechanics(),
@@ -809,17 +813,16 @@ class BurstTowerTest {
         assertThat(tower.kind().scene().cursesInFlight()).extracting(Curse::target).containsExactlyInAnyOrder(first, second);
     }
 
-    @ParameterizedTest
-    @CsvSource({"Hex of Doom, DOOM", "Effigy, EFFIGY"})
-    void spellMarkMakesAHexOrAnEffigyLeaveItsEnemyVulnerableForAsLongAsItLasts(String spell, EffectKind lasting) {
-        ComposedTower<BurstTower> tower = atTierOne(this.withSpellReady(spell));
-        FakeEnemyMob enemy = near(tower, 1, 0).ranked(Rank.CHAMPION);
-        this.enemies(enemy, near(tower, 1, EFFIGY_RADIUS_CELLS / 2));
+    @Test
+    void spellMarkMakesAHexLeaveItsEnemyVulnerableForAsLongAsItLasts() {
+        ComposedTower<BurstTower> tower = atTierOne(this.casting("Hex of Doom"));
+        FakeEnemyMob enemy = near(tower, 1, 0);
+        this.enemies(enemy);
 
-        this.runUntil(tower, () -> enemy.hasEffect(lasting));
+        this.runUntil(tower, () -> enemy.hasEffect(EffectKind.DOOM));
 
         assertThat(remainingTicks(enemy, EffectKind.VULNERABLE)).isNotEmpty()
-                .isEqualTo(remainingTicks(enemy, lasting));
+                .isEqualTo(remainingTicks(enemy, EffectKind.DOOM));
     }
 
     @ParameterizedTest
@@ -1304,6 +1307,82 @@ class BurstTowerTest {
         this.run(tower, SETTLE);
 
         assertThat(bound.hits().subList(before, bound.hits().size())).containsExactly(Damage.physical(LOSS), PASSED);
+    }
+
+    @Test
+    void anEffigyLaysEveryHexOnAllItsAreaAndNothingElseItsTowerOwnsAddsToThem() {
+        ComposedTower<BurstTower> tower = atTierOne(this.tower("Effigy", "Choking Hexes"));
+        FakeEnemyMob bound = FakeEnemyMob.at(pastRange(tower, 6), tower.getY());
+        FakeEnemyMob inTheArea = FakeEnemyMob.at(bound.getX() + EFFIGY_RADIUS_CELLS / 2 * S, bound.getY());
+        FakeEnemyMob outside = FakeEnemyMob.at(bound.getX() + EFFIGY_RADIUS_CELLS * 1.5 * S, bound.getY());
+        this.enemies(bound, inTheArea, outside);
+
+        this.readied(tower).cast(SpellAim.on(bound));
+
+        assertThat(List.of(bound, inTheArea)).allSatisfy(enemy -> assertThat(HEXES).allMatch(enemy::hasEffect));
+        assertThat(HEXES).noneMatch(outside::hasEffect);
+        assertThat(List.of(bound, inTheArea)).noneMatch(enemy -> enemy.hasEffect(EffectKind.VULNERABLE)
+                || enemy.hasEffect(EffectKind.SILENCED));
+    }
+
+    @Test
+    void anEffigysDoomPaysTheShareOfAHexNoNodeChangedAndMovesOnFromNobody() {
+        ComposedTower<BurstTower> tower = this.tower("Effigy", "Reckoning", "Contagion");
+        FakeEnemyMob bound = FakeEnemyMob.at(pastRange(tower, 6), tower.getY());
+        FakeEnemyMob dying = FakeEnemyMob.at(bound.getX() + EFFIGY_RADIUS_CELLS / 2 * S, bound.getY());
+        FakeEnemyMob unhexed = ghostBeside(dying, HexSpec.SPREAD_CELLS / 2);
+        this.enemies(bound, dying, unhexed);
+        this.readied(tower).cast(SpellAim.on(bound));
+
+        bound.doDamage(Damage.physical(LOSS), AttackProfile.none());
+        int hitsBeforeEnd = bound.hits().size();
+        bound.expire(EffectKind.DOOM);
+        dying.dieOnAnyHit();
+        dying.doDamage(Damage.physical(1), AttackProfile.none());
+        this.run(tower, PATIENCE);
+
+        assertThat(bound.hits().get(hitsBeforeEnd)).isEqualTo(Damage.trueDamage(DamageType.MAGIC, Math.round(LOSS * HexSpec.DOOM_SHARE)));
+        assertThat(HEXES).noneMatch(unhexed::hasEffect);
+    }
+
+    @Test
+    void anEffigysDoomsLeaveItsTowerFreeToCurseAnotherEnemy() {
+        ComposedTower<BurstTower> tower = this.casting("Effigy", "Hex of Doom");
+        FakeEnemyMob bound = FakeEnemyMob.at(pastRange(tower, 6), tower.getY());
+        FakeEnemyMob inReach = near(tower, 1, 0);
+        this.enemies(bound, inReach);
+        this.readied(tower).cast(SpellAim.on(bound));
+
+        this.runUntil(tower, () -> inReach.hasEffect(EffectKind.DOOM));
+
+        assertThat(inReach.hasEffect(EffectKind.DOOM)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void aDoomThatLandsWhereAnEffigyLaidOneFirstPaysNothingOfItsOwn(boolean fromAnotherHexer) {
+        ComposedTower<BurstTower> cursing = TowerFixtures.buffed(burstAt(this.context, 3, "Effigy", "Hex of Doom"),
+                this.context, TowerModifiers.damageTimes(1000f));
+        ComposedTower<BurstTower> throwing = fromAnotherHexer ? burstAt(this.context, 4, "Effigy") : cursing;
+        FakeEnemyMob enemy = near(cursing, 2, 0);
+        this.enemies(enemy);
+        List<ComposedTower<BurstTower>> hexers = Stream.of(cursing, throwing).distinct().toList();
+        for (int t = 0; t < PATIENCE && cursing.kind().scene().cursesInFlight().isEmpty(); t++) {
+            this.runAll(1, List.of(cursing));
+        }
+        this.readied(throwing).cast(SpellAim.on(enemy));
+        for (int t = 0; t < PATIENCE && !cursing.kind().scene().cursesInFlight().isEmpty(); t++) {
+            this.runAll(1, hexers);
+        }
+        moveOutOfRange(throwing, enemy);
+        this.runAll(SETTLE, hexers);
+        enemy.doDamage(Damage.physical(LOSS), AttackProfile.none());
+
+        enemy.expire(EffectKind.DOOM);
+        this.runAll(1, hexers);
+
+        assertThat(cursing.kind().scene().recentDoomBites().size() + (fromAnotherHexer ? throwing.kind().scene().recentDoomBites().size() : 0))
+                .isEqualTo(1);
     }
 
     @Test
