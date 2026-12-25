@@ -93,6 +93,11 @@ public final class DevControls {
         this.world.playtestRules().setSpellsCastThemselves(on);
     }
 
+    /** Has every tower's player spell ready again at once; turned off, one that is ready stays so until it is cast. */
+    public void setSpellsWithoutCooldown(boolean on) {
+        this.world.playtestRules().setSpellsWithoutCooldown(on);
+    }
+
     public void setFreeBuild(boolean on) {
         this.world.economy().setFreeBuild(on);
     }

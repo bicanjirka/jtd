@@ -39,7 +39,8 @@ final class TowerAssembly<K extends TowerKind> {
         this.growth = new TowerGrowth(owner, context, this.experience, mechanics, entriesBeforeBuilt);
         ShotArming arming = new ShotArming(this.upgrades, published, statuses, hits);
         SpellCooldowns cooldowns = new SpellCooldowns(mechanics, clock::now, () -> !context.economy().isClosed()
-                && (context.waves().clock().out() || context.enemies().aliveCount() > 0));
+                && (context.waves().clock().out() || context.enemies().aliveCount() > 0),
+                context.playtestRules()::spellsWithoutCooldown);
         this.parts = new TowerParts(site, clock, published, hits, statuses, arming,
                 new AbilityBars(mechanics), cooldowns, blueprint.tree());
         this.kind = blueprint.kind().apply(this.parts);

@@ -30,20 +30,28 @@ public final class SpellCooldowns {
     private final Supplier<OwnedMechanics<? extends Mechanic>> mechanics;
     private final IntSupplier now;
     private final BooleanSupplier running;
+    private final BooleanSupplier waived;
     private volatile Optional<CastMark> lastPlayerCast = Optional.empty();
 
-    /** @param running whether time counts now: there are enemies to cast on and the level is not over */
-    SpellCooldowns(Supplier<OwnedMechanics<? extends Mechanic>> mechanics, IntSupplier now, BooleanSupplier running) {
+    /**
+     * @param running whether time counts now: there are enemies to cast on and the level is not over
+     * @param waived  whether a playtest has every cooldown over as soon as it stands
+     */
+    SpellCooldowns(Supplier<OwnedMechanics<? extends Mechanic>> mechanics, IntSupplier now, BooleanSupplier running,
+                   BooleanSupplier waived) {
         this.mechanics = mechanics;
         this.now = now;
         this.running = running;
+        this.waived = waived;
     }
 
     /** Each tick, whatever the tower does: a cooldown that starts now is {@code cutSeconds} shorter. */
     void run(float cutSeconds) {
         int cut = Cooldown.ticksOf(cutSeconds);
         int gameTime = this.now.getAsInt();
-        if (this.running.getAsBoolean()) {
+        if (this.waived.getAsBoolean()) {
+            this.each(cooldown -> cooldown.end(gameTime));
+        } else if (this.running.getAsBoolean()) {
             this.each(cooldown -> cooldown.run(cut, gameTime));
         } else {
             this.each(cooldown -> cooldown.stand(cut));

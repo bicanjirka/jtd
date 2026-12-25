@@ -85,7 +85,7 @@ The tower bench casts no player's spell at all, nor do `BuildBench` and `RoundBe
 and paid for and does nothing by its spell, so a tower is weighed without it. Every tool that plays a level or a boss
 turns on the playtest rule by which each tower casts its player's spell itself, at its own aim, as soon as its cooldown is over
 (`GameEngine.housePlayed`). The aim reads the whole board as a player does (the thickest crowd, the line or way that meets the most), but never
-waits for a fuller moment nor saves a spell for the boss; the dev panel's "Spells cast themselves" shows it at work. In play the rule is off, and only the player casts.
+waits for a fuller moment nor saves a spell for the boss; the dev panel's "Auto cast" shows it at work. In play the rule is off, and only the player casts.
 A stage stores a tab-separated sheet for the next stage and an HTML page for a person (`ReportPage` writes both).
 
 | Stage | Tool | Stores | Page |

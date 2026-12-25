@@ -15,6 +15,7 @@ public final class PlaytestRules {
     private volatile boolean tiersGranted;
     private volatile boolean livesUnlimited;
     private volatile int enemyHealthPercent = 100;
+    private volatile boolean spellsWithoutCooldown;
     private volatile boolean spellsCastThemselves = SPELLS_CAST_THEMSELVES_AT_START;
 
     /** Whether a tower may buy an offered node without its XP or gate condition. */
@@ -49,6 +50,15 @@ public final class PlaytestRules {
 
     public void setSpellsCastThemselves(boolean themselves) {
         this.spellsCastThemselves = themselves;
+    }
+
+    /** Whether every tower's player spell is ready again at once, whatever its cooldown, with or without enemies out. */
+    public boolean spellsWithoutCooldown() {
+        return this.spellsWithoutCooldown;
+    }
+
+    public void setSpellsWithoutCooldown(boolean without) {
+        this.spellsWithoutCooldown = without;
     }
 
     /** Whether a leak takes no lives. It still costs its score. */

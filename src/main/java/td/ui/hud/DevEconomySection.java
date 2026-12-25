@@ -24,8 +24,8 @@ import static td.ui.hud.DevShortcuts.alt;
 import static td.ui.hud.DevShortcuts.altShift;
 
 /**
- * The dev panel's Economy row: the credits and lives to set, the toggles that lift a rule of the economy, and the one
- * that has every tower cast its player's spell itself.
+ * The dev panel's Economy row: the credits and lives to set, the toggles that lift a rule of the economy, and the two
+ * for the player's spells: towers cast them themselves, and they are ready again at once.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class DevEconomySection {
@@ -47,11 +47,13 @@ final class DevEconomySection {
         freeBuild.addActionListener(_ -> dev.get().setFreeBuild(freeBuild.isSelected()));
         HudToggleButton ignoreGates = toggle("Ignore gates");
         ignoreGates.addActionListener(_ -> dev.get().setUpgradeGatesIgnored(ignoreGates.isSelected()));
-        HudToggleButton selfCast = toggle("Spells cast themselves");
+        HudToggleButton selfCast = toggle("Auto cast");
         selfCast.setSelected(PlaytestRules.SPELLS_CAST_THEMSELVES_AT_START);
         selfCast.addActionListener(_ -> dev.get().setSpellsCastThemselves(selfCast.isSelected()));
+        HudToggleButton noCooldown = toggle("No cooldown");
+        noCooldown.addActionListener(_ -> dev.get().setSpellsWithoutCooldown(noCooldown.isSelected()));
         this.component = row(label("Credits"), this.credits, setCredits, gap(),
-                label("Lives"), this.lives, setLives, gap(), infiniteLives, freeBuild, ignoreGates, selfCast);
+                label("Lives"), this.lives, setLives, gap(), infiniteLives, freeBuild, ignoreGates, selfCast, noCooldown);
 
         shortcuts.releaseFocusOnEscape(this.credits);
         shortcuts.releaseFocusOnEscape(this.lives);
@@ -62,7 +64,8 @@ final class DevEconomySection {
         shortcuts.bind("Economy", alt(KeyEvent.VK_I), "infinite lives", infiniteLives);
         shortcuts.bind("Economy", alt(KeyEvent.VK_B), "free build", freeBuild);
         shortcuts.bind("Economy", alt(KeyEvent.VK_U), "ignore upgrade gates", ignoreGates);
-        shortcuts.bind("Economy", altShift(KeyEvent.VK_C), "spells cast themselves", selfCast);
+        shortcuts.bind("Economy", altShift(KeyEvent.VK_C), "auto cast of the player's spells", selfCast);
+        shortcuts.bind("Economy", altShift(KeyEvent.VK_N), "no cooldown on the player's spells", noCooldown);
     }
 
     JComponent component() {
