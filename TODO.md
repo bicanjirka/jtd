@@ -14,6 +14,8 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
   Request written; the towers are built.
+- **Wave panel** (`docs/features/FEATURE-wave-panel.md`): a dev panel to balance each round by hand in the running game,
+  with the waves in text files and one number for what a round should pay. Request written, the pay rule proved.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
 - **The host's eyes** (`docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md`, "The board's mood"): the eyes of the
   host whose hood the dark of a boss's phase is, waiting for how the bosses look. Idea only.
@@ -680,6 +682,13 @@ the limit of known types.
   (`docs/DESIGN.md` §1). Where callers need many queries of one part the actor is made of, it hands that part out
   as a read-only view, as `GameWorld` hands out its collaborators (§3, "Fan-out and forwarding"): the forwards go,
   and so do those lines of the whole. What uses one view then takes that view.
+
+### An enemy that turns into several is counted as one
+
+The round ends while the extra bodies are still alive. No level has such an enemy: every hatch today is one for one.
+
+- **Where:** `EnemyRoster.replace`, called once per body by `MobBirths.spawn`.
+- **Approach:** the first body takes the caster's place, the others are added as born, so each counts.
 
 ### `PathMotion` keeps a carry as four fields of its own
 
