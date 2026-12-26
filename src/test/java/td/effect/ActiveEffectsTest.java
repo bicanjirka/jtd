@@ -147,6 +147,24 @@ class ActiveEffectsTest {
     }
 
     @Test
+    void aGrowingSlowAppliedAgainKeepsWhatItHadGrownToWhileItStartsOver() {
+        ActiveEffects effects = new ActiveEffects();
+        effects.apply(Effect.blight(100, 0.01f, 0f, 0f, DamageSink.none()));
+        for (int i = 0; i < 30; i++) {
+            effects.tick();
+        }
+
+        float grown = effects.find(EffectKind.BLIGHT).orElseThrow().grownSlow();
+        effects.apply(Effect.blight(100, 0.01f, 0f, grown, DamageSink.none()));
+
+        assertThat(effects.slowNow(EffectKind.BLIGHT)).isCloseTo(0.3f, within(0.001f));
+        for (int i = 0; i < 40; i++) {
+            effects.tick();
+        }
+        assertThat(effects.slowNow(EffectKind.BLIGHT)).isCloseTo(0.4f, within(0.001f));
+    }
+
+    @Test
     void aRefreshedSlowStaysFull() {
         ActiveEffects effects = new ActiveEffects();
         for (int i = 0; i < 3 * ActiveEffects.SLOW_FADE_TICKS; i++) {

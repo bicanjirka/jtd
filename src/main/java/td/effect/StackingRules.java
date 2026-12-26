@@ -11,11 +11,15 @@ final class StackingRules {
 
     /**
      * A timed kind applied again: one that is not renewed only takes the stronger ice, of two slows the stronger holds,
-     * and anything else keeps the stronger and the longer time, so a weak top-up never cuts short a strong effect.
+     * a growing slow starts over from what it had grown to, and anything else keeps the stronger and the longer time, so
+     * a weak top-up never cuts short a strong effect.
      */
     static Effect timed(Effect held, Effect incoming) {
         if (incoming.kind().isNotRenewed()) {
             return encased(held, incoming);
+        }
+        if (incoming.grownSlow() > 0f && incoming.grownSlow() >= held.grownSlow()) {
+            return incoming.withRemainingTicks(Math.max(held.remainingTicks(), incoming.remainingTicks()));
         }
         return incoming.slowStrength() > 0f ? strongerSlowOf(held, incoming) : strongerOf(held, incoming);
     }
