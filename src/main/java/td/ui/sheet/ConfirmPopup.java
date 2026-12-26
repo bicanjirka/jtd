@@ -45,6 +45,7 @@ public final class ConfirmPopup extends JPanel {
 
     private static final Color BACKGROUND = Hud.RAISED;
 
+    private final TooltipPanel content;
     private final transient JLayeredPane layer;
     private final transient Runnable onConfirm;
     private final transient Runnable onCancel;
@@ -52,8 +53,7 @@ public final class ConfirmPopup extends JPanel {
     private final transient KeyEventDispatcher keys = this::keyPressed;
     private boolean open = true;
 
-    private ConfirmPopup(JLayeredPane layer, GlyphPainter glyphs, InfoSheet sheet, String confirm, Color confirmColor,
-                         Runnable onConfirm, Runnable onCancel) {
+    private ConfirmPopup(JLayeredPane layer, GlyphPainter glyphs, String confirm, Color confirmColor, Runnable onConfirm, Runnable onCancel) {
         super(new BorderLayout(0, 6));
         this.layer = layer;
         this.onConfirm = onConfirm;
@@ -61,10 +61,9 @@ public final class ConfirmPopup extends JPanel {
         this.setBackground(BACKGROUND);
         this.setBorder(BorderFactory.createCompoundBorder(HudControls.outlineBorder(), new EmptyBorder(
                 TooltipPanel.PADDING_Y, TooltipPanel.PADDING_X, TooltipPanel.PADDING_Y, TooltipPanel.PADDING_X)));
-        TooltipPanel content = new TooltipPanel(glyphs);
-        content.setBorder(new EmptyBorder(0, 0, 0, 0));
-        content.show(sheet);
-        this.add(content, BorderLayout.CENTER);
+        this.content = new TooltipPanel(glyphs);
+        this.content.setBorder(new EmptyBorder(0, 0, 0, 0));
+        this.add(this.content, BorderLayout.CENTER);
         HudButton yes = new HudButton(confirm);
         yes.setForeground(confirmColor);
         yes.setFace(ControlFace.button().withChip(GameKey.CONFIRM.chip()));
@@ -77,7 +76,6 @@ public final class ConfirmPopup extends JPanel {
         buttons.add(yes, BorderLayout.CENTER);
         buttons.add(no, BorderLayout.EAST);
         this.add(buttons, BorderLayout.SOUTH);
-        this.setSize(this.getPreferredSize());
     }
 
     /**
@@ -87,8 +85,11 @@ public final class ConfirmPopup extends JPanel {
      */
     public static ConfirmPopup open(JLayeredPane layer, GlyphPainter glyphs, Rectangle anchor, InfoSheet sheet,
                                     String confirm, Color confirmColor, Runnable onConfirm, Runnable onCancel) {
-        ConfirmPopup popup = new ConfirmPopup(layer, glyphs, sheet, confirm, confirmColor, onConfirm, onCancel);
+        ConfirmPopup popup = new ConfirmPopup(layer, glyphs, confirm, confirmColor, onConfirm, onCancel);
         layer.add(popup, JLayeredPane.POPUP_LAYER, 0);
+        // Only in a window is text measured as the screen writes it: narrower, a last word would be cut off.
+        popup.content.show(sheet);
+        popup.setSize(popup.getPreferredSize());
         popup.setLocation(TooltipPlacement.place(anchor, popup.getSize(),
                 new Rectangle(0, 0, layer.getWidth(), layer.getHeight())));
         popup.validate();
