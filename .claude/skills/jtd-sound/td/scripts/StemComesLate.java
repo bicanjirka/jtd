@@ -8,6 +8,7 @@ import td.sound.mix.SoundBank;
 import td.sound.scene.Situation;
 import td.sound.scene.SoundScene;
 
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -47,6 +48,11 @@ public final class StemComesLate implements SceneScripts.Script {
                 } else {
                     loader.want(name);
                 }
+            }
+
+            @Override
+            public void forget(Collection<String> names) {
+                loader.forget(names);
             }
 
             @Override

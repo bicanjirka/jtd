@@ -9,6 +9,7 @@ import td.util.Threads;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -19,7 +20,7 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 
 /**
- * Decodes the sounds that are wanted, name by name in the order they are asked for, and keeps them all. The executor does
+ * Decodes the sounds that are wanted, name by name in the order they are asked for, and keeps them until it is told to forget them. The executor does
  * the work, one task at a time; whoever asks never waits.
  */
 public final class SampleLoader implements SampleSource {
@@ -29,7 +30,7 @@ public final class SampleLoader implements SampleSource {
 
     private final SoundFiles files;
     private final Executor executor;
-    /** Every name asked for so far; it stays with the thread that asks. */
+    /** Every name asked for so far and not forgotten; it stays with the thread that asks. */
     private final Set<String> asked = new LinkedHashSet<>();
     /** Published by the executor's tasks alone. */
     private volatile SoundBank bank = SoundBank.empty();
@@ -55,6 +56,20 @@ public final class SampleLoader implements SampleSource {
         if (this.asked.add(name)) {
             this.executor.execute(() -> this.load(List.of(name)));
         }
+    }
+
+    @Override
+    public void forget(Collection<String> names) {
+        List<String> known = names.stream().filter(this.asked::remove).toList();
+        if (!known.isEmpty()) {
+            this.executor.execute(() -> this.drop(known));
+        }
+    }
+
+    private void drop(List<String> names) {
+        SoundBank next = this.bank.without(names);
+        this.bank = next;
+        LOG.debug("Forgot {}; {} MB in all", names, megabytes(next.bytes()));
     }
 
     @Override

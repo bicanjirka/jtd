@@ -13,6 +13,7 @@ import td.sound.scene.Rewind;
 import td.sound.scene.Situation;
 import td.sound.scene.WaveStage;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -169,6 +170,11 @@ class MusicPlayerTest {
         @Override
         public void want(String name) {
             // It is there already.
+        }
+
+        @Override
+        public void forget(Collection<String> names) {
+            // All of it stays.
         }
 
         @Override

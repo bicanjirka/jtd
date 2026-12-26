@@ -1,5 +1,6 @@
 package td.sound.mix;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,13 @@ public final class SoundBank {
         Map<String, List<Sample>> all = new HashMap<>(this.takes);
         loaded.forEach((name, samples) -> all.put(name, List.copyOf(samples)));
         return new SoundBank(Map.copyOf(all));
+    }
+
+    /** This bank but for the takes of {@code names}. */
+    public SoundBank without(Collection<String> names) {
+        Map<String, List<Sample>> left = new HashMap<>(this.takes);
+        left.keySet().removeAll(names);
+        return new SoundBank(Map.copyOf(left));
     }
 
     /** The takes of {@code name}; none where it is not loaded, or has no file that can be read. */

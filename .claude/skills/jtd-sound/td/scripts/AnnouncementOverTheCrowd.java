@@ -12,6 +12,7 @@ import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
 import td.sound.scene.WaveStage;
 
+import java.util.Collection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -96,6 +97,11 @@ public final class AnnouncementOverTheCrowd implements SceneScripts.Script {
         @Override
         public void want(String name) {
             this.loader.want(name);
+        }
+
+        @Override
+        public void forget(Collection<String> names) {
+            this.loader.forget(names);
         }
 
         @Override

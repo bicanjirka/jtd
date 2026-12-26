@@ -1,5 +1,6 @@
 package td.sound.mix;
 
+import td.board.GroundMotif;
 import td.sound.scene.Cue;
 import td.sound.scene.CueKind;
 import td.sound.scene.Situation;
@@ -41,6 +42,8 @@ public final class SoundDesk {
     private final HushValley valley;
     /** What is to start with the next block. */
     private final List<Sounding> starts = new ArrayList<>(STARTS_AT_MOST);
+    /** The last level's. */
+    private GroundMotif place = GroundMotif.NONE;
     private long frame;
 
     public SoundDesk(SampleSource samples, SoundLog log) {
@@ -69,7 +72,7 @@ public final class SoundDesk {
     /**
      * Makes the next block, of {@link #BLOCK_BYTES}. In this order, each step a statement of its own: what was asked for
      * since the last block is in the starts already; the scene adds to them; as another game begins, what still plays once
-     * is let go, but for the music; what is scattered falls; those that are to be heard are left; they start; the loops
+     * is let go, but for the music; as another level begins, the long sounds of the last are forgotten; what is scattered falls; those that are to be heard are left; they start; the loops
      * follow; the music follows, which lets go of its own, and ends where no scene comes any more; the gains are set; the
      * voices are summed.
      *
@@ -80,6 +83,7 @@ public final class SoundDesk {
         SoundBank bank = this.samples.bank();
         this.follower.follow(scene, BLOCK_FRAMES, this.starts);
         this.leaveOtherGame();
+        this.leaveOtherPlace(scene.situation().place());
         this.scatter.follow(this.starts, scene, bank, this.frame);
         this.admission.admit(this.starts, scene, bank, this.frame);
         this.start(bank);
@@ -113,6 +117,16 @@ public final class SoundDesk {
         if (this.follower.isAnotherGame()) {
             this.mixer.letGoOfOnce(OTHER_GAME_FRAMES);
         }
+    }
+
+    /** A level's music and ambience are long, so only one level's are kept; the menu, which has none, leaves them for a return. */
+    private void leaveOtherPlace(GroundMotif next) {
+        if (next == GroundMotif.NONE || next == this.place) {
+            return;
+        }
+        this.place = next;
+        this.samples.forget(this.music.filesOfOthersThan(next));
+        this.samples.forget(this.loops.filesOfAmbienceElsewhere());
     }
 
     private void start(SoundBank bank) {

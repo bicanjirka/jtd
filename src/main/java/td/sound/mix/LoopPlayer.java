@@ -8,6 +8,7 @@ import td.util.ThreadConfined;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 /** Has each loop sound for as long as the scenes list it: one voice a loop, with the start and the end that belong to it. */
 @ThreadConfined(value = ThreadConfined.Owner.SOUND)
@@ -68,6 +69,12 @@ final class LoopPlayer {
                 this.want(loop);
             }
         }
+    }
+
+    /** The files of the ambience the follower's scene does not list. */
+    List<String> filesOfAmbienceElsewhere() {
+        return Arrays.stream(this.loops).filter(loop -> loop.rule.bus() == SoundBus.AMBIENCE && this.follower.firstOf(loop.cue) == null)
+                .flatMap(loop -> Stream.of(loop.cue.startId(), loop.cue.endId(), loop.cue.id())).toList();
     }
 
     /**

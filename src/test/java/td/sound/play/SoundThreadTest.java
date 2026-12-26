@@ -12,6 +12,7 @@ import td.sound.mix.SoundLog;
 import td.sound.mix.SoundOutput;
 import td.sound.scene.SoundScene;
 
+import java.util.Collection;
 import java.util.OptionalLong;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
@@ -118,6 +119,11 @@ class SoundThreadTest {
 
         @Override
         public void want(String name) {
+            // Nothing is ever loaded.
+        }
+
+        @Override
+        public void forget(Collection<String> names) {
             // Nothing is ever loaded.
         }
 

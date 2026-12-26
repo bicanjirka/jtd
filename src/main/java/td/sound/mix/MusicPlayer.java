@@ -7,6 +7,7 @@ import td.sound.scene.SoundSource;
 import td.sound.scene.WaveStage;
 import td.util.ThreadConfined;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -251,6 +252,11 @@ final class MusicPlayer {
             return MusicDirector.CALM_AFTER;
         }
         return now.wave() == WaveStage.RUNNING ? 0 : Math.min(this.sinceWave + SoundDesk.BLOCK_FRAMES, MusicDirector.CALM_AFTER);
+    }
+
+    /** The files of every set that is not of {@code place}. */
+    List<String> filesOfOthersThan(GroundMotif place) {
+        return Arrays.stream(this.parts).filter(part -> part.place != place).flatMap(part -> Arrays.stream(part.stems)).map(stem -> stem.file).toList();
     }
 
     private void wantMissing(Part part, SoundBank bank) {
