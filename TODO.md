@@ -649,14 +649,24 @@ playing line keeps Windows from putting an idle machine to sleep, as a running a
 
 ### Decoded sound is never released
 
-Every sound a run has asked for stays decoded in memory, the menu included: all that ships today comes to 116 MB, 67 MB
-of it The Storm Ridge's music and weather and 25 MB the Keeper's fight. Each further level with its own music adds up to as much
-as the first, so the second from now passes the 200 MB at which the plan asks the question again.
+Every sound a run has asked for stays decoded in memory, the menu included: all that ships today comes to 155 MB if one
+run hears it all. 62 MB of it are the effects and the bosses' own sounds, 67 MB The Storm Ridge's music and weather, 25 MB
+the Keeper's fight. The Last Hour's own music and weather, as long as the Ridge's, bring it to about 194 MB, just under the
+200 MB at which the plan asks the question again; each level after it adds 65 to 95 MB.
 
 - **Where:** `SampleLoader`, `SoundBank`, `SampleSource` (`td.sound.play`, `td.sound.mix`).
 - **Approach:** watch "MB in all" in the loader's log as levels get their sound. Past the mark: the source drops the
   music and weather of the place that is left as another loads, and forgets that they were asked for, so they load
   again on return.
+  To be built together with The Last Hour's music.
+
+### The audio in the repository has a budget
+
+36 MiB are committed. All six levels and their nine boss fights at today's lengths come to about 72 MiB, and the twelve bosses no
+level sends yet to 31 more. The owner's budget is 80 MiB (2026-12-26; it was 40), replaced versions not counted.
+
+- **Where:** `src/main/resources/sound`, written by `docs/features/sound/tools/ship.py`, which prints the sum.
+- **Approach:** ship only what the owner has kept. The twelve share two or three fights' music instead of one each.
 
 ### A Static discharge and a Soulbrand burst are not heard as such
 
