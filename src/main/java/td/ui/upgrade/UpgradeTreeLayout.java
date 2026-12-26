@@ -45,6 +45,7 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
     /** The height the panel asks for before it knows its tree: five one-row tiers fit it. */
     static final int HEIGHT = 320;
     static final float NODE = BuyTileLook.SIZE;
+    /** From a cluster's member to the next. */
     static final float PITCH = 49f;
     static final float ROW = 56f;
     static final float BAND_X = 8f;
@@ -60,7 +61,6 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
     private static final float GATE_DROP = 2f;
     /** From a row's top up to the channel its links run along. */
     private static final float CHANNEL_RISE = 1f;
-    private static final float FIRST_SLOT = BODY_X + 5f + NODE / 2;
     /** From a row's top to its nodes' centre: the channel a link runs in sits above the nodes. */
     private static final float NODE_DROP = 30f;
     /** A frame's name, over its top edge, that an outgoing link keeps clear of: roughly its width per letter. */
@@ -363,7 +363,7 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
         private void placeRow(int tier, UpgradeTreePlan.Row row, float rowTop) {
             float centre = rowTop + NODE_DROP;
             for (UpgradeTreePlan.Slot slot : row.slots()) {
-                float x = Math.round(FIRST_SLOT + slot.at() * PITCH);
+                float x = slot.x();
                 if (!slot.cluster()) {
                     this.nodeOf(slot.key(), tier).ifPresent(node -> {
                         if (this.tree.clusterOf(node).isPresent()) {
@@ -473,7 +473,8 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
                 float clear = from.left() + cluster.name().length() * LABEL_LETTER + LABEL_PAD;
                 return Math.clamp(to.x(), Math.min(clear, from.right() - 8f), from.right() - 8f);
             }).orElse(from.x());
-            if (Math.abs(x - to.x()) < 0.5f) {
+            // The middle of a cluster of two falls between two pixels, where no node stands.
+            if (Math.abs(x - to.x()) < 1f) {
                 return List.of(new Point(x, from.top()), new Point(x, to.bottom()));
             }
             float channel = from.rowTop() - CHANNEL_RISE;

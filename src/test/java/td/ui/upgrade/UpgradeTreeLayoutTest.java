@@ -40,9 +40,9 @@ class UpgradeTreeLayoutTest {
     private static final UpgradeTree TREE = UpgradeTree.of(LEFT, RIGHT, SOLO, EITHER, TWIN_A, TWIN_B, FAR)
             .withCluster(PAIR).withCluster(TWINS);
     private static final UpgradeTreePlan PLAN = UpgradeTreePlan.of(
-            tier(row(cluster("Pair", 0f), node("solo", 3f))),
-            tier(row(node("either", 0.5f), cluster("Twins", 3f))),
-            tier(row(node("far", 3f))),
+            tier(row(cluster("Pair", 55f), node("solo", 202f))),
+            tier(row(node("either", 80f), cluster("Twins", 202f))),
+            tier(row(node("far", 202f))),
             tier(),
             tier());
 
@@ -84,10 +84,10 @@ class UpgradeTreeLayoutTest {
 
     @Test
     void aPlanThatLeavesANodeOutOrPlacesAMemberAloneIsRejected() {
-        UpgradeTreePlan missing = UpgradeTreePlan.of(tier(row(cluster("Pair", 0f), node("solo", 3f))),
-                tier(row(cluster("Twins", 3f))), tier(row(node("far", 3f))), tier(), tier());
-        UpgradeTreePlan alone = UpgradeTreePlan.of(tier(row(node("left", 0f), node("right", 1f), node("solo", 3f))),
-                tier(row(node("either", 0.5f), cluster("Twins", 3f))), tier(row(node("far", 3f))), tier(), tier());
+        UpgradeTreePlan missing = UpgradeTreePlan.of(tier(row(cluster("Pair", 55f), node("solo", 202f))),
+                tier(row(cluster("Twins", 202f))), tier(row(node("far", 202f))), tier(), tier());
+        UpgradeTreePlan alone = UpgradeTreePlan.of(tier(row(node("left", 55f), node("right", 104f), node("solo", 202f))),
+                tier(row(node("either", 80f), cluster("Twins", 202f))), tier(row(node("far", 202f))), tier(), tier());
 
         assertThatThrownBy(() -> UpgradeTreeLayout.of(TREE, missing)).hasMessageContaining("either");
         assertThatThrownBy(() -> UpgradeTreeLayout.of(TREE, alone)).hasMessageContaining("left");
@@ -142,8 +142,8 @@ class UpgradeTreeLayoutTest {
     @Test
     void nodesBehindDifferentMembersOfOneClusterShareASlotThatShowsThePickedOrHoveredSide() {
         UpgradeTreeLayout layout = UpgradeTreeLayout.of(SIDES, UpgradeTreePlan.of(
-                tier(row(cluster("Pair", 0f), node("solo", 3f))),
-                tier(row(node("by.left", 1f), node("by.right", 1f))), tier(), tier(), tier()));
+                tier(row(cluster("Pair", 55f), node("solo", 202f))),
+                tier(row(node("by.left", 104f), node("by.right", 104f))), tier(), tier(), tier()));
 
         UpgradeTreeLayout.Showing none = layout.showing(_ -> false, Optional.empty());
         UpgradeTreeLayout.Showing picked = layout.showing(RIGHT::equals, Optional.empty());
@@ -161,8 +161,8 @@ class UpgradeTreeLayoutTest {
     void theMembersOfAFollowUpClusterMayStandApartInOneSlotThatShowsOnlyThePickedSidesMember() {
         UpgradeTree tree = SIDES.withCluster(UpgradeCluster.of("Follow", BY_LEFT, BY_RIGHT));
         UpgradeTreeLayout layout = UpgradeTreeLayout.of(tree, UpgradeTreePlan.of(
-                tier(row(cluster("Pair", 0f), node("solo", 3f))),
-                tier(row(node("by.left", 1f), node("by.right", 1f))), tier(), tier(), tier()));
+                tier(row(cluster("Pair", 55f), node("solo", 202f))),
+                tier(row(node("by.left", 104f), node("by.right", 104f))), tier(), tier(), tier()));
 
         UpgradeTreeLayout.Showing picked = layout.showing(LEFT::equals, Optional.empty());
 
@@ -173,8 +173,8 @@ class UpgradeTreeLayoutTest {
 
     @Test
     void nodesNotBehindDifferentMembersOfOneClusterMayNotShareASlot() {
-        UpgradeTreePlan onAMember = UpgradeTreePlan.of(tier(row(cluster("Pair", 0f), node("solo", 0f))),
-                tier(row(node("by.left", 1f), node("by.right", 2f))), tier(), tier(), tier());
+        UpgradeTreePlan onAMember = UpgradeTreePlan.of(tier(row(cluster("Pair", 55f), node("solo", 55f))),
+                tier(row(node("by.left", 104f), node("by.right", 153f))), tier(), tier(), tier());
 
         assertThatThrownBy(() -> UpgradeTreeLayout.of(SIDES, onAMember)).hasMessageContaining("share a slot");
     }

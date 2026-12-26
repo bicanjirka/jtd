@@ -83,7 +83,7 @@ public final class AerieUpgrades {
                     RUBY, SHADE, HIGH_PERCH, FEEDING,
                     ICE_WAKE, SHATTER, RICH_BROOD, DEEP_FREEZE_2, QUICK_BROOD, SHARP_STING_2,
                     MOONSTONE, BLOODSTONE),
-            List.of(UpgradeCluster.of("Second missile", RUBY, SHADE),
+            List.of(UpgradeCluster.of("Missile", RUBY, SHADE),
                     UpgradeCluster.of("Around the ice", ICE_WAKE, SHATTER),
                     UpgradeCluster.of("Apex", QUICK_BROOD, SHARP_STING_2),
                     UpgradeCluster.of("Gem", MOONSTONE, BLOODSTONE)));
