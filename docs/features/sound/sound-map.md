@@ -301,7 +301,7 @@ Lives are given only where the documents state them.
 |---|---|---|---|---|---|
 | Amber Hive ambience | The comb | continuous | loop | `amb.hive` | CONTENT, Levels |
 | Labyrinth ambience | The maze | continuous | loop | `amb.labyrinth` | CONTENT, Levels |
-| Last Hour ambience | Sand and wind | continuous | loop | `amb.sand` | CONTENT, Levels |
+| Last Hour ambience | None: the owner left it out, as nothing on the board asks for it (`verdicts/2026-12-26-hour.json`) | - | - | - | CONTENT, Levels |
 | Storm Ridge rain | Steady rain on rock | continuous | loop | `amb.rain` * | first-set, 5 |
 | Storm Ridge wind | Gusts come and go | continuous | loop | `amb.wind` * | first-set, 5 |
 | Storm Ridge far thunder | Weather thunder, silent while the twins live | rare, at random | loop | `amb.thunder.far` * | first-set, 5 |

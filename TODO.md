@@ -66,11 +66,13 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   players mix them up. Idea only.
 - **A frozen bonus for the Yeti's cold**: the Yeti's Breath hurts a frozen enemy no more, where the Mortar's frost
   ground hurts it three times as hard. Idea only.
-- **Sound for the other five levels** (`docs/features/shipped/FEATURE-sound.md`, Q1): each level's own music, ambience
-  and its boss's fight, as The Storm Ridge has them (The Last Hour has its boss's fight already); what it costs is in `docs/plans/shipped/sound.md`, "What the next
+- **Sound for the other four levels** (`docs/features/shipped/FEATURE-sound.md`, Q1): each level's own music and its
+  boss's fight, as The Storm Ridge and The Last Hour have them, and an ambience where the place asks for one; what it costs is in `docs/plans/shipped/sound.md`, "What the next
   change costs". Idea only.
 - **Music for the Caldera's fight**: the owner likes the beat of `boss.caldera.opens` and could imagine it as
   the music of its fight (`docs/features/sound/verdicts/2026-12-26.json`). Idea only.
+- **No trumpet as a boss's fight begins**: it disturbs the owner there, who may drop it one day; most likely it is
+  `sig.wave.start`, the call of every wave, so it could stay silent in a boss's round alone. Idea only.
 - **Music in the menu** (Q9): the menu is silent today. Idea only.
 - **A click for every button** (`ui.click`): left out since keys bypass the buttons. Idea only.
 - **A crowd that grows louder instead of being dropped, and a loop that grows with the number of its sources**: today
@@ -649,7 +651,7 @@ playing line keeps Windows from putting an idle machine to sleep, as a running a
 
 ### The audio in the repository has a budget
 
-36 MiB are committed. All six levels and their nine boss fights at today's lengths come to about 72 MiB, and the twelve bosses no
+38 MiB are committed. All six levels and their nine boss fights at today's lengths come to about 72 MiB, and the twelve bosses no
 level sends yet to 31 more. The owner's budget is 80 MiB (2026-12-26; it was 40), replaced versions not counted.
 
 - **Where:** `src/main/resources/sound`, written by `docs/features/sound/tools/ship.py`, which prints the sum.

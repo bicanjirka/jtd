@@ -71,11 +71,16 @@ public final class MusicSets {
     public static MusicSets inGame() {
         return of(
                 row(GroundMotif.RAIN,
-                        MusicSet.of("mus.ridge", 60, 4,
-                                in(MusicState.CALM, COMES_NEAR, stem("bed", 0)),
-                                in(MusicState.BACK, STEPS_BACK, stem("bed", FAR_BACK))),
+                        betweenWaves("mus.ridge"),
                         twins()),
-                row(GroundMotif.DUNES, keeper(), keepersLast()));
+                row(GroundMotif.DUNES, betweenWaves("mus.hour"), keeper(), keepersLast()));
+    }
+
+    /** A level's own: near while the player builds, and far back in a wave. */
+    private static MusicSet betweenWaves(String name) {
+        return MusicSet.of(name, 60, 4,
+                in(MusicState.CALM, COMES_NEAR, stem("bed", 0)),
+                in(MusicState.BACK, STEPS_BACK, stem("bed", FAR_BACK)));
     }
 
     private static MusicSet twins() {

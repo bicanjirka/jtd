@@ -1,5 +1,5 @@
 {
- "read": "2026-12-26, round 15, the sketches of The Last Hour's calm music, said in the session",
+ "read": "2026-12-26, rounds 15 and 16, The Last Hour's calm music, its air and its sand, said in the session",
  "ratings": [],
  "comparisons": [],
  "notes": [
@@ -7,6 +7,21 @@
    "id": "mus.hour",
    "where": "said in the session, on round 15, the four sketches for The Last Hour",
    "note": "memory is the best of the four"
+  },
+  {
+   "id": "mus.hour",
+   "where": "said in the session, on round 16, asked whether to put the piece into the game without any background sound",
+   "note": "memory ships, without a background sound"
+  },
+  {
+   "id": "mus.hour",
+   "where": "said in the session, after playing the level in the game with the piece in it",
+   "note": "the piece works in the level; its silent first 1.5 s are fine"
+  },
+  {
+   "id": "sig.wave.start",
+   "where": "said in the session, after playing the level a second time; they named no sound, and this rising call is the likeliest",
+   "note": "the music comes back late after a wave; the change to the boss is right; the rising call before the fight disturbs, may go later"
   }
  ]
 }
