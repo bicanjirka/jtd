@@ -1,0 +1,69 @@
+# The Amber Hive: its starting credits and its rounds. docs/WAVE-SCRIPTS.md, "Wave files".
+credits 80
+
+# 1 - opening: the starting credits are to be sized to it; the level is not yet retuned on the team
+#     yardstick (TODO.md)
+round
+column 8 drone 2 e column 6 drone
+
+# 2
+round
+soldier (3 larva 2 e column 6 drone e 3 larva)
+
+# 3
+round
+w12 soldier (column 6 drone e hiveGuard e column 6 drone e hiveGuard)
+
+# 4
+round
+w12 soldier (broodNurse column 8 drone 2 e broodNurse column 8 drone e 3 hiveGuard)
+
+# 5 - gate: a Veteran larva rush; a larva left alive spins a cocoon that hatches a Hornet
+round
+veteran (drip 6 larva e swarm 12 mite e drip 4 larva)
+
+# 6
+round
+w12 veteran (2 taunting hiveGuard broodNurse 2 hiveGuard 2 e column 8 drone)
+
+# 7
+round
+w12 veteran (line 4 hornet 2 e column 10 drone 2 e line 4 hornet e swarm 12 mite)
+
+# 8
+round
+w12 veteran (6 larva e 3 hiveGuard broodNurse e 6 larva e swarm 12 mite e 4 hornet)
+
+# 9 - gate: swarms round an Elite Brood Nurse
+round
+veteran (swarm 12 mite e column 10 drone e swarm 12 mite e elite broodNurse column 10 drone)
+
+# 10
+round
+w12 veteran (2 elite hiveGuard 2 broodNurse e column 10 drone e 6 hornet e swarm 12 mite e elite column 6 drone)
+
+# 11
+round
+veteran (drip 8 larva e elite broodNurse elite column 6 drone e column 8 drone e drip 6 larva e 4 elite larva e elite line 3 hornet)
+
+# 12 - gate: Elite Hive Guards and Elite drones
+round pays 264
+w12 veteran (column 12 drone e 3 elite hiveGuard elite broodNurse e elite column 6 drone e 6 hornet e elite line 3 hornet)
+
+# 13
+round
+w12 veteran (line 4 hornet e elite line 4 hornet e 2 elite hornet e swarm 12 mite e line 4 hornet e elite line 4 hornet)
+
+# 14
+round
+w12 elite (column 3 hiveGuard 2 broodNurse e column 12 drone e drip 8 larva e line 4 hornet)
+
+# 15 - a Champion Brood Nurse, commanding, heals and wards its escort
+round
+w12 elite (column 12 drone e champion commanding broodNurse 2 hiveGuard e 8 hornet e drip 8 larva e swarm 12 mite)
+
+# 16 - gate and boss: the Warden, in five phases, with the Nurses she calls herself; the round stands far
+#     under the level's line and the players in code lose it: flagged, not fixed, played by hand; its numbers
+#     are estimates (TODO.md)
+round
+elite (warden 8 e column 10 drone 6 e column 10 drone 8 e column 8 drone 6 e column 8 drone)

@@ -1,17 +1,19 @@
 package td.level;
 
+import td.util.GameStartupException;
+
 import java.util.List;
 
 /**
- * The levels defined in Java code, each in its own package-private class so editing one level touches one file; an
- * enemy only that level uses lives in its class too. The order is the
- * level-select screen's: the card colours run round the hue wheel, and difficulty is tuned to fit it, not the reverse.
+ * The game's own levels: each in a package-private class of its own, so editing one level touches one file, with an enemy
+ * only that level uses beside it, and its waves in a file ({@link LevelWaveFiles}), read anew by every call.
  */
 public class BuiltInLevelCatalog implements LevelCatalog {
 
     @Override
     public List<LevelDefinition> levels() {
-        return List.of(AmberHiveLevel.DEFINITION, LabyrinthLevel.DEFINITION, LastHourLevel.DEFINITION,
-                StormRidgeLevel.DEFINITION, RiftLevel.DEFINITION, IronCrossingLevel.DEFINITION);
+        LevelWaveFiles files = LevelWaveFiles.builtIn();
+        return files.names().stream().map(files::read)
+                .map(written -> written.level().orElseThrow(() -> new GameStartupException(written.problem()))).toList();
     }
 }

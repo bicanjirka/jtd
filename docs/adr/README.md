@@ -119,6 +119,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0056](0056-the-aims-lock-closes-on-the-wall-clock.md) | The aim's lock closes on the wall clock, kept by the frame build |
 | [0057](0057-a-count-rule-asks-for-an-answer.md) | A count rule asks for an answer, not for a split |
 | [0058](0058-a-tower-kind-is-put-together-by-its-factory.md) | A tower kind is put together by its factory |
+| [0059](0059-a-levels-waves-are-a-text-file.md) | A level's waves are a text file, read from the sources wherever there are any |
 
 Superseded and retired (history; these statuses never change again):
 

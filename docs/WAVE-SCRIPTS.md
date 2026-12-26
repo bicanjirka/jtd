@@ -1,8 +1,41 @@
 # Wave scripts
 
 What a wave script can write: the order of its words, counts, ranks, spawn shapes, brackets, spacing, affixes, enemy
-ids, and what a load refuses. What a rank means is in [`GAMEPLAY.md`](GAMEPLAY.md#rank), the enemies themselves in
+ids, and what a load refuses; and the files the levels' scripts stand in. What a rank means is in [`GAMEPLAY.md`](GAMEPLAY.md#rank), the enemies themselves in
 [`CONTENT.md`](CONTENT.md#enemies).
+
+## Wave files
+
+Each level's starting credits and rounds are a text file, `src/main/resources/td/level/<id>.waves`, with the id
+`amber-hive`, `labyrinth`, `last-hour`, `storm-ridge`, `rift` or `iron-crossing`. The rest of a level is in its class
+(`td.level`).
+
+```
+# The Rift: its starting credits and its rounds.
+credits 150
+
+# 7 - gate: anti sustain check - first path elite juggernaut
+round pays 198
+soldier (2 mirage 2 e huge magma 2 e eclipse elite dark shielded juggernaut)
+soldier (2 drip 2 herald 2 (2 runner e) veteran tough rotting blinding mirage)
+soldier huge (2 yeti e golem)
+```
+
+- **Comments** are lines that begin with `#`. They and blank lines may stand anywhere and mean nothing to the game; a `#`
+  later in a line begins none.
+- **`credits <n>`** is the first line that is no comment, and stands once: a whole number from 0 to 1,000,000.
+- **A round** is a head line, `round` or `round pays <n>`, then one line per lane in the lanes' order, each a whole wave
+  script. A lane that sends nothing is `e`, never an empty line. A line that opens with the word `round` is always a head.
+- **`pays <n>`** is what the round pays in all if nothing leaks, from 0 to 1,000,000; without it every kill pays its price
+  ([`GAMEPLAY.md`](GAMEPLAY.md)). The last round pays nothing and takes no number.
+- **Rounds** count from 1 in the order they are written; the number in a comment is only a note.
+- The file is UTF-8. A byte order mark and either kind of line break are kept.
+
+A game, test or tool that runs from a checkout's `target/classes` reads that checkout's source files, whatever folder it
+is started in, and reads them anew each time it asks for the levels: a change needs no build. A packaged game reads its own
+copy and can't edit it. A file that breaks a rule above stops the start, naming the file, the round and the reason; a
+script's own fault shows when its level is loaded (below). A round added or taken out in an editor is taken up when the
+level is started anew, not in the game that is running.
 
 ## How a script reads
 

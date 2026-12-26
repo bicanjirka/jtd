@@ -248,7 +248,7 @@ stand at 1.3 to 2.6 early and 2.4 to 7.3 late (`TODO.md`, "The late game is over
 
 ### The gates
 
-Each level's `ROUNDS` table notes its gates and boss rounds above them; a change to this table changes those notes.
+Each level's wave file notes its gates and boss rounds above them; a change to this table changes those notes.
 
 | Level | Gates (round: what it checks) |
 | --- | --- |

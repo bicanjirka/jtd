@@ -180,5 +180,6 @@ scoped to that level only; The Last Hour's Sandling, Timekeeper, Glass Sentinel,
 and Warden and The Storm Ridge's Raincloud, Raindrop, Gale and twins and Iron Crossing's Colossus, Molten Core and Embers and The Rift's Mirage, Herald, Eclipse and Monolith and The Labyrinth's Bronze Bull, Talos and Minotaur (see the Enemies table)
 are the built-in ones.
 
-Levels are defined as Java constants in `td.level.BuiltInLevelCatalog`, so adding one today
-means a code change and a rebuild. See `TODO.md` for the planned file-based catalog.
+A level's starting credits and rounds are a text file ([`WAVE-SCRIPTS.md`](WAVE-SCRIPTS.md#wave-files)); its lanes, enemies,
+lives and looks are a class in `td.level`, listed in `LevelWaveFiles.builtIn`, so adding a level still means a code change
+and a rebuild (`TODO.md`, "Only a level's waves are a file").

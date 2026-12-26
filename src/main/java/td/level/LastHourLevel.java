@@ -36,7 +36,6 @@ import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
-import td.wave.RoundDefinition;
 
 import java.util.List;
 
@@ -48,10 +47,11 @@ import java.util.List;
  */
 final class LastHourLevel {
 
+    /** What its wave file is called. */
+    static final String WAVES = "last-hour";
     private static final String LEVEL_NAME = "The Last Hour";
     private static final String LEVEL_DESCRIPTION = "Sand falls through the waist of the glass, and the hour runs out "
             + "with it. Hold the sand still - and never let the Keeper turn it back.";
-    private static final int STARTING_CREDITS = 120;
     private static final int STARTING_LIVES = 4;
 
     /**
@@ -186,85 +186,23 @@ final class LastHourLevel {
                             new Point(2, 9), new Point(9, 9)), SMOOTHING)
             .withColor(DUSK_COLOR);
 
-    /** One wave script per lane, in path order: dusk, glass, sand. Each round is headed by its number. */
-    private static final List<RoundDefinition> ROUNDS = List.of(
-            // 1 - opening: the starting credits are to be sized to it; the level is not yet retuned on the team
-            //     yardstick (TODO.md)
-            RoundDefinition.of(
-                    "3 sandling",
-                    "swarm 8 sandling e 4 walker",
-                    "6 walker e swarm 6 sandling"),
-            // 2
-            RoundDefinition.of(
-                    "swarm 6 sandling",
-                    "column 4 knight e swarm 8 sandling",
-                    "glassSentinel e 4 walker"),
-            // 3
-            RoundDefinition.of(
-                    "sandReaver",
-                    "timekeeper column 5 walker e swarm 8 sandling",
-                    "swarm 10 sandling e 2 runner").paying(46),
-            // 4 - gate: Soldiers on three lanes
-            RoundDefinition.of(
-                    "soldier (swarm 10 sandling e sandReaver)",
-                    "soldier (glassSentinel e column 6 walker)",
-                    "soldier (timekeeper column 4 walker)").paying(84),
-            // 5
-            RoundDefinition.of(
-                    "soldier (2 sandReaver)",
-                    "soldier (swarm 12 sandling e timekeeper 4 runner)",
-                    "soldier (3 glassSentinel e swarm 8 sandling)"),
-            // 6
-            RoundDefinition.of(
-                    "soldier (timekeeper swarm 10 sandling e sandReaver)",
-                    "soldier (timekeeper 2 glassSentinel e column 6 knight)",
-                    "soldier (drip 4 courier e swarm 12 sandling)"),
-            // 7
-            RoundDefinition.of(
-                    "veteran (soldier sandReaver e swarm 10 sandling)",
-                    "veteran (swarm 12 sandling e swarm 12 sandling)",
-                    "veteran (timekeeper column 6 walker e glassSentinel)").paying(119),
-            // 8 - gate: Timekeepers on every lane
-            RoundDefinition.of(
-                    "veteran (soldier sandReaver timekeeper)",
-                    "veteran (shielded glassSentinel glassSentinel timekeeper e 3 runner)",
-                    "veteran (timekeeper column 6 knight)").paying(201),
-            // 9
-            RoundDefinition.of(
-                    "veteran (2 sandReaver e swarm 12 sandling)",
-                    "veteran (elite timekeeper column 6 walker e swarm 12 sandling)",
-                    "veteran (swarm 12 sandling e 2 glassSentinel)").paying(190),
-            // 10
-            RoundDefinition.of(
-                    "veteran (timekeeper column 4 knight)",
-                    "veteran (drip 6 courier e 2 timekeeper 2 glassSentinel)",
-                    "veteran (elite glassSentinel e swarm 12 sandling)").paying(264),
-            // 11 - gate: an Elite on every lane
-            RoundDefinition.of(
-                    "veteran (elite sandReaver e swarm 12 sandling)",
-                    "veteran (swarm 12 sandling e elite timekeeper column 6 knight)",
-                    "veteran (elite glassSentinel 2 glassSentinel e timekeeper swarm 12 sandling)").paying(261),
-            // 12 - gate and boss: the Keeper of Hours down the dusk lane; its Rewind turns every other enemy back,
-            //     killed ones included; past half it stands at a crossing and a horde pours out onto both lanes there,
-            //     and from its last third every lane runs the other way
-            RoundDefinition.of(
-                    "keeperOfHours e 2 elite timekeeper",
-                    "veteran (6 e elite timekeeper swarm 12 sandling e 2 elite glassSentinel)",
-                    "veteran (8 e swarm 12 sandling e elite timekeeper 4 knight)"));
-
-    static final LevelDefinition DEFINITION = LevelDefinition
-            .of(LEVEL_NAME, 9, 15, List.of(DUSK_PATH, GLASS_PATH, SAND_PATH), ROUNDS)
-            .withDescription(LEVEL_DESCRIPTION)
-            .withStartingCredits(STARTING_CREDITS)
-            .withStartingLives(STARTING_LIVES)
-            .withCardColor(GLASS_COLOR)
-            .withGround(BoardGround.of(0x131F21, GroundMotif.DUNES, 0x1A282A)
-                    .withLight(BoardLight.of(0xFFC890, 0x10203A, 0x4E6A70)).withHaze(0.2f)
-                    .withSign(GroundSign.SAND, "keeperOfHours"))
-            // What the Reaver and the Keeper call, before them.
-            .withCustomRankedEnemies(List.of(SANDLING, TIMEKEEPER, GLASS_SENTINEL, REAVER, KeeperEnemy.keeper()));
+    /** What the Reaver and the Keeper call, before them. */
+    private static final List<RankedEnemy> ENEMIES = List.of(SANDLING, TIMEKEEPER, GLASS_SENTINEL, REAVER, KeeperEnemy.keeper());
 
     private LastHourLevel() {
+    }
+
+    /** The level with the waves its file holds. */
+    static LevelDefinition of(LevelWaves written) {
+        return LevelDefinition.of(LEVEL_NAME, 9, 15, List.of(DUSK_PATH, GLASS_PATH, SAND_PATH), written.rounds())
+                .withDescription(LEVEL_DESCRIPTION)
+                .withStartingCredits(written.startingCredits())
+                .withStartingLives(STARTING_LIVES)
+                .withCardColor(GLASS_COLOR)
+                .withGround(BoardGround.of(0x131F21, GroundMotif.DUNES, 0x1A282A)
+                        .withLight(BoardLight.of(0xFFC890, 0x10203A, 0x4E6A70)).withHaze(0.2f)
+                        .withSign(GroundSign.SAND, "keeperOfHours"))
+                .withCustomRankedEnemies(ENEMIES);
     }
 
     /** Loses {@code pointsPerSecond} health a second, replacing what an earlier rank lost. */

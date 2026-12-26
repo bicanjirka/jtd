@@ -14,7 +14,6 @@ import td.path.PathColor;
 import td.path.Point;
 import td.stat.EnemyStat;
 import td.wave.PathDefinition;
-import td.wave.RoundDefinition;
 import td.wave.ShortcutDefinition;
 
 import java.util.List;
@@ -27,10 +26,11 @@ import java.util.List;
  */
 final class LabyrinthLevel {
 
+    /** What its wave file is called. */
+    static final String WAVES = "labyrinth";
     private static final String LEVEL_NAME = "The Labyrinth";
     private static final String LEVEL_DESCRIPTION = "Every cell is corridor but the nine at its heart. Build there - "
             + "and choose well, for something waits at the end of the maze.";
-    private static final int STARTING_CREDITS = 75;
     private static final int STARTING_LIVES = 5;
 
     /** A Runner in bronze: fireproof, plated and hard to hold back, so it asks for more than a Scorcher. */
@@ -70,41 +70,19 @@ final class LabyrinthLevel {
                     new ShortcutDefinition(new Point(0, 5), new Point(0, 4)),
                     new ShortcutDefinition(new Point(1, 1), new Point(0, 1))));
 
-    /** The waves down the one lane, round by round. Each round is headed by its number. */
-    private static final List<RoundDefinition> ROUNDS = List.of(
-            // 1 - Grunt to Elite in one long march; it pays while it runs and the report counts pay only once a round
-            //     is over, so its room means little: proved in play
-            RoundDefinition.of(
-                    "10 walker 3 knight 8 walker 4 runner " +
-                            "3 e 2 soldier column 3 poor walker 3 soldier column 3 poor knight 2 soldier templar 4 soldier swarm 4 walker soldier yeti soldier golem " +
-                            "4 e 5 soldier column 5 poor knight " +
-                            "4 e 4 soldier runner 6 veteran walker 3 veteran knight veteran taunting exalted golem " +
-                            "e veteran exalted mender 2 veteran swarm 3 templar veteran templar veteran column 2 juggernaut " +
-                            "2 e 4 veteran armored25 walker veteran unstoppable yeti veteran golem " +
-                            "e 4 veteran runner veteran healing magma 6 veteran regenerating50 shielded walker 2 veteran knight " +
-                            "e 4 elite walker elite golem elite knight 3 elite walker " +
-                            "e 2 elite unstoppable templar " +
-                            "8 e elite exalted regenerating50 magma"),
-            // 2 - Elite, with Talos: a shield to strip, pierce, block or turn; its fall brings down the cracked wall
-            //     nearest it, a shortcut for everything after
-            RoundDefinition.of(
-                    "w100 elite (2 armored25 magma 3 warding golem 4 agile25 rich bronzeBull " +
-                            "e talos e " +
-                            "exalted rich bronzeBull unstoppable bronzeBull exalted rich bronzeBull unstoppable bronzeBull " +
-                            "2 regenerating50 huge golem commanding golem 2 screaming magma)"),
-            // 3 - boss: the Minotaur, first in its round, charges every cracked wall still standing and skips a loop
-            //     through each it breaks; the rest of the round takes its holes
-            RoundDefinition.of("elite (minotaur 20 e 4 unstoppable bronzeBull e golem 3 e 4 screaming exalted bronzeBull)"));
-
-    static final LevelDefinition DEFINITION = LevelDefinition
-            .of(LEVEL_NAME, 9, 9, List.of(MAZE_PATH), ROUNDS)
-            .withDescription(LEVEL_DESCRIPTION)
-            .withStartingCredits(STARTING_CREDITS)
-            .withStartingLives(STARTING_LIVES)
-            .withGround(BoardGround.of(0x201C14, GroundMotif.FLAGSTONES, 0x29241B)
-                    .withLight(BoardLight.of(0xFFF0D0, 0x141A28, 0x6E6656)).withHaze(0.16f))
-            .withCustomRankedEnemies(List.of(BRONZE_BULL, TalosEnemy.talos(), MinotaurEnemy.minotaur()));
+    private static final List<RankedEnemy> ENEMIES = List.of(BRONZE_BULL, TalosEnemy.talos(), MinotaurEnemy.minotaur());
 
     private LabyrinthLevel() {
+    }
+
+    /** The level with the waves its file holds. */
+    static LevelDefinition of(LevelWaves written) {
+        return LevelDefinition.of(LEVEL_NAME, 9, 9, List.of(MAZE_PATH), written.rounds())
+                .withDescription(LEVEL_DESCRIPTION)
+                .withStartingCredits(written.startingCredits())
+                .withStartingLives(STARTING_LIVES)
+                .withGround(BoardGround.of(0x201C14, GroundMotif.FLAGSTONES, 0x29241B)
+                        .withLight(BoardLight.of(0xFFF0D0, 0x141A28, 0x6E6656)).withHaze(0.16f))
+                .withCustomRankedEnemies(ENEMIES);
     }
 }

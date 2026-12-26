@@ -911,8 +911,7 @@ Iron Crossing starts on 80 credits and its rounds 1 to 8 stand at rooms 1.2 to 1
 check's best effort clears the level with no leak. The other five levels were tuned against the paper reference
 tower: they open at 1.3 to 2.6 and end at 2.4 to 7.3, and their bosses' rounds were never played by the check.
 
-- **Where:** the wave scripts, starting credits and what rounds are set to pay in `td.level.*Level` other than
-  `IronCrossingLevel`; `WardenEnemy`, `StormTwinsEnemy`, `KeeperEnemy` and the other bosses' numbers.
+- **Where:** the wave files (`src/main/resources/td/level/*.waves`) other than `iron-crossing.waves`; `WardenEnemy`, `StormTwinsEnemy`, `KeeperEnemy` and the other bosses' numbers.
 - **Approach:** after the steps above it in "the order of work". Per level, `WavePowerReport --levels <it>` and the
   targets in `docs/BALANCE.md`: set the starting credits to about 1.4 times the first round's need, raise ranks in
   place of counts until room follows 1.4 down to 1.0, drop the set pay the line no longer needs; then
@@ -951,17 +950,15 @@ name, description and stats; a seventh level would make each card too narrow for
 - **Approach:** past six, page the row with `HudButton` arrows (and the digit keys moving the page), or switch to a
   list of one-line rows - preview thumbnail, name, stats - with the description in the hovered row only.
 
-### Only a Java-code level catalog exists
+### Only a level's waves are a file
 
-`LevelCatalog` is the abstraction levels are meant to be sourced through, but `BuiltInLevelCatalog` (levels defined as
-Java code, e.g. `LevelDefinition` constants built from a hand-authored `List<Point>` of corners) is the only
-implementation. There is no way to add or edit a level without a code change and a rebuild.
+A level's starting credits and rounds are read from its wave file (`docs/WAVE-SCRIPTS.md`, "Wave files"). Its paths, its
+own enemies, its lives and its looks are still Java, so a level can't be added, nor a lane moved, without a code change
+and a rebuild.
 
-- **Where:** `td.level.LevelCatalog`, `td.level.BuiltInLevelCatalog`
-- **Approach:** add a `FileLevelCatalog implements LevelCatalog` that parses level files (format TBD — JSON is the
-  obvious choice given `LevelDefinition`'s shape) from a resources or config directory into `LevelDefinition`s. A
-  malformed level file should throw `td.util.GameStartupException`, which `Main` already catches as the one
-  fatal-startup boundary, rather than adding a second error-handling path.
+- **Where:** the `td.level.*Level` classes, `td.level.LevelWaveFiles.builtIn`, `td.level.WaveFileText`
+- **Approach:** paths and lives first, as more kinds of line in the same file, read and patched by `WaveFileText` like the
+  credits. A level's own enemies are abilities and mechanics in code; leave them there and let the file name them.
 
 ## Tower features
 
@@ -1062,7 +1059,7 @@ Its health is the sum of the three bodies it replaced, and its price a first gue
 The Ghost's boss ends the Rift's last round. The other twelve are reachable only from the dev panel, so how they meet a
 round has not been played: one with an escort, one whose company gets through with lives to spare, two at once.
 
-- **Where:** the wave scripts of the levels under `td.level`; the feature request's "Still open"
+- **Where:** the wave files (`src/main/resources/td/level/*.waves`); the feature request's "Still open"
   (`docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md`).
 - **Approach:** the Relay's boss goes only to levels whose defences use Beacons; the owner picks the rest. Each placement gets a boss power of its own (`boss140 walker`, as
   `docs/WAVE-SCRIPTS.md` says), and its level is played again with `PlayCheck`.

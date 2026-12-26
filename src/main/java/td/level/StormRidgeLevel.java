@@ -24,7 +24,6 @@ import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
-import td.wave.RoundDefinition;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -36,10 +35,11 @@ import java.util.stream.Stream;
  */
 final class StormRidgeLevel {
 
+    /** What its wave file is called. */
+    static final String WAVES = "storm-ridge";
     private static final String LEVEL_NAME = "The Storm Ridge";
     private static final String LEVEL_DESCRIPTION = "Two lanes cross the ridge as the storm breaks. Lightning strikes "
             + "and thunder follows - and whichever falls first, the other calls back.";
-    private static final int STARTING_CREDITS = 135;
     private static final int STARTING_LIVES = 4;
 
     /** What a cloud bursts into: tiny, quick and a little nimble. */
@@ -115,70 +115,21 @@ final class StormRidgeLevel {
                             new Point(3, 2), new Point(3, -1)), SMOOTHING)
             .withColor(LIGHTNING_COLOR);
 
-    /** One wave script per lane, in path order: thunder, lightning. Each round is headed by its number. */
-    private static final List<RoundDefinition> ROUNDS = List.of(
-            // 1 - opening: the starting credits are to be sized to it; the level is not yet retuned on the team
-            //     yardstick (TODO.md)
-            RoundDefinition.of(
-                    "6 raincloud e 4 walker",
-                    "2 runner e swarm 6 raindrop"),
-            // 2
-            RoundDefinition.of(
-                    "column 4 knight e 2 raincloud e 4 walker",
-                    "drip 3 courier e 4 runner e skirmisher"),
-            // 3
-            RoundDefinition.of(
-                    "gale column 5 walker 2 e gale column 5 walker",
-                    "soldier (swarm 8 raindrop e gale 4 runner e skirmisher)"),
-            // 4
-            RoundDefinition.of(
-                    "soldier (3 raincloud e relay e 3 raincloud)",
-                    "soldier (drip 4 courier e raincloud e 3 runner)"),
-            // 5
-            RoundDefinition.of(
-                    "soldier (gale column 6 knight e 4 raincloud e yeti)",
-                    "soldier (line 4 skirmisher e swarm 10 raindrop e 2 runner)"),
-            // 6 - gate: the first jamming Raincloud
-            RoundDefinition.of(
-                    "soldier (jamming raincloud 4 raincloud e gale column 6 walker)",
-                    "veteran (gale 4 runner e drip 3 courier)"),
-            // 7
-            RoundDefinition.of(
-                    "veteran (2 yeti e gale column 6 knight e 3 raincloud)",
-                    "veteran (swarm 12 raindrop e gale e swarm 12 raindrop e 3 runner)").paying(160),
-            // 8 - gate: a healing cloud over a column
-            RoundDefinition.of(
-                    "w30 veteran (healing raincloud 4 raincloud e gale column 6 walker)",
-                    "veteran (line 3 skirmisher e 2 raincloud e drip 4 courier)"),
-            // 9
-            RoundDefinition.of(
-                    "veteran (juggernaut gale e column 6 knight e 4 raincloud e relay)",
-                    "veteran (gale 4 runner e gale 4 agile25 runner)"),
-            // 10 - gate: an Elite cloud and Gale-pushed Knights
-            RoundDefinition.of(
-                    "veteran (elite huge raincloud 3 raincloud e 2 gale column 8 knight)",
-                    "veteran (drip 5 courier e swarm 12 raindrop e line 3 skirmisher)"),
-            // 11
-            RoundDefinition.of(
-                    "veteran (elite gale column 8 knight e elite jamming raincloud 4 raincloud e golem)",
-                    "veteran (elite runner e gale 4 courier e swarm 12 mite e line 3 skirmisher)"),
-            // 12 - gate and boss: the twins, Thunder down the road and Lightning down the lane; the survivor calls the
-            //     fallen one back unless it falls soon after, so they must fall close together
-            RoundDefinition.of(
-                    "veteran (thunder e column 6 knight e elite gale e 4 raincloud)",
-                    "veteran (24 e lightning e swarm 10 raindrop)"));
-
-    static final LevelDefinition DEFINITION = LevelDefinition
-            .of(LEVEL_NAME, 16, 11, List.of(THUNDER_ROAD, LIGHTNING_LANE), ROUNDS)
-            .withDescription(LEVEL_DESCRIPTION)
-            .withStartingCredits(STARTING_CREDITS)
-            .withStartingLives(STARTING_LIVES)
-            .withGround(BoardGround.of(0x161D2B, GroundMotif.RAIN, 0x1D2535)
-                    .withLight(BoardLight.of(0xC8D8FF, 0x0A0E1C, 0x4A5670)).withHaze(0.22f)
-                    .withSign(GroundSign.STARS, "thunder"))
-            .withCustomRankedEnemies(Stream.concat(Stream.of(RAINDROP, RAINCLOUD, GALE), StormTwinsEnemy.pair().stream()).toList());
+    private static final List<RankedEnemy> ENEMIES = Stream.concat(Stream.of(RAINDROP, RAINCLOUD, GALE), StormTwinsEnemy.pair().stream()).toList();
 
     private StormRidgeLevel() {
+    }
+
+    /** The level with the waves its file holds. */
+    static LevelDefinition of(LevelWaves written) {
+        return LevelDefinition.of(LEVEL_NAME, 16, 11, List.of(THUNDER_ROAD, LIGHTNING_LANE), written.rounds())
+                .withDescription(LEVEL_DESCRIPTION)
+                .withStartingCredits(written.startingCredits())
+                .withStartingLives(STARTING_LIVES)
+                .withGround(BoardGround.of(0x161D2B, GroundMotif.RAIN, 0x1D2535)
+                        .withLight(BoardLight.of(0xC8D8FF, 0x0A0E1C, 0x4A5670)).withHaze(0.22f)
+                        .withSign(GroundSign.STARS, "thunder"))
+                .withCustomRankedEnemies(ENEMIES);
     }
 
     /** When it dies, it bursts into {@code drops} raindrops. */

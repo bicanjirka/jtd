@@ -16,8 +16,8 @@ import java.util.List;
  * <p>
  * <strong>Every round names one wave script per path</strong>, in path order: round {@code N} spawns all of them at
  * once, and clears once all of them are gone.
- * A definition that breaks a rule throws {@link IllegalArgumentException}: a level is authored code, not loaded
- * content.
+ * A definition that breaks a rule throws {@link IllegalArgumentException}: a level is put together by code, and what a wave
+ * file holds is checked by {@link LevelWaveFiles} before it gets here.
  * <p>
  * {@code spells} are the spells the level itself gives the player; most levels give none.
  * <p>
