@@ -6,7 +6,7 @@ import java.util.function.IntConsumer;
 
 /**
  * Playtest work the engine runs every tick, after the zones and before the towers: what the dev panel keeps going on
- * the board by itself. Nothing in normal play adds one.
+ * the board by itself, and what measures a round for the wave panel. Nothing in normal play adds one.
  */
 public final class PlaytestHooks {
 

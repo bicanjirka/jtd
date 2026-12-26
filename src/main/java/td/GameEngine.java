@@ -15,6 +15,7 @@ import td.result.LevelResult;
 import td.save.GameSave;
 import td.tower.Tower;
 import td.tower.TowerFactory;
+import td.util.GameStartupException;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
 import td.wave.RoundPay;
@@ -106,6 +107,11 @@ public class GameEngine {
         return this.round.wave();
     }
 
+    /** How many rounds came before the one out, or before the one that waits while none is; any thread. */
+    public int roundsBefore() {
+        return this.round.roundsBefore();
+    }
+
     public int getWaveCount() {
         return this.gameWorld.level().waveCount();
     }
@@ -160,13 +166,15 @@ public class GameEngine {
 
     /**
      * Turns a level into live engine state. Idempotent: safe from any prior state, since returning
-     * to the menu and picking another level calls it again.
+     * to the menu and picking another level calls it again. A level that can't be loaded leaves the one in play as it is.
+     *
+     * @throws td.util.GameStartupException when the level can't be built, as {@link LevelBuilder#build} says
      */
     public void loadLevel(LevelDefinition level) {
+        LoadedLevel built = LevelBuilder.build(level, this.gameWorld);
         unloadCurrentLevel();
         this.tickTime = 0;
         this.gameWorld.enemySelection().requestClear();
-        LoadedLevel built = LevelBuilder.build(level, this.gameWorld);
 
         this.levelName = level.name();
         this.gameSeed = this.gameWorld.newGameSeed();
@@ -177,6 +185,37 @@ public class GameEngine {
                 level.name(), level.width(), level.height(), built.pathCount(),
                 built.waveCount(),
                 level.startingCredits(), level.startingLives());
+    }
+
+    /**
+     * Has the level in play send {@code written}'s rounds from its next wave on: whole, or not at all. The board, the
+     * towers, the money, the round reached and the checkpoint stay. Like {@link #restore}, it writes the level the game
+     * loop reads, so no tick may run meanwhile. While a round is out, call it only to put a game back right after: a round
+     * takes the bonus it pays from the level as its last enemy falls.
+     *
+     * @return why nothing changed; empty once the rounds are in play
+     */
+    public Optional<String> changeRounds(LevelDefinition written) {
+        LoadedLevel installed = this.gameWorld.level();
+        if (!installed.isLoaded() || !written.name().equals(this.levelName)) {
+            return Optional.of("The rounds are of " + written.name() + ": load that level first");
+        }
+        if (written.paths().size() != installed.pathCount()) {
+            return Optional.of("The level is written with " + written.paths().size() + " lanes now and played with "
+                    + installed.pathCount() + ": restart the level");
+        }
+        if (written.rounds().size() != installed.waveCount()) {
+            return Optional.of("The level is written with " + written.rounds().size() + " rounds now and played with "
+                    + installed.waveCount() + ": restart the level");
+        }
+        try {
+            this.gameWorld.installLevel(installed.withWaves(LevelBuilder.waves(written, this.gameWorld, installed)));
+        } catch (GameStartupException e) {
+            // Typed content: reported to whoever wrote it, not fatal.
+            return Optional.of(e.getMessage());
+        }
+        LOG.info("Rounds changed: {}", written.name());
+        return Optional.empty();
     }
 
     /**
@@ -457,10 +496,27 @@ public class GameEngine {
      * thread; on the game loop as a wave is sent.
      */
     public Optional<GameSave> save() {
-        if (!this.isWaveReady() || !this.gameWorld.level().isLoaded()) {
+        if (!this.isBetweenRounds()) {
             return Optional.empty();
         }
         return Optional.of(this.restorer.save(this.levelName, this.round, this.gameSeed));
+    }
+
+    /**
+     * The game as the break stands, made as a wave's checkpoint is: every tower ready and the board clear, so what a
+     * purchase since the last tick still owed it is in the save. It touches the towers, so no tick may run meanwhile.
+     * Empty, and nothing touched, when {@link #save} would be.
+     */
+    public Optional<GameSave> breakSave() {
+        if (this.isBetweenRounds()) {
+            this.clearBoard();
+        }
+        return this.save();
+    }
+
+    /** Whether a round waits on a clear board, which is when a game can be saved. */
+    private boolean isBetweenRounds() {
+        return this.isWaveReady() && this.gameWorld.level().isLoaded();
     }
 
     /**

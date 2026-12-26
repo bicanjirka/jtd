@@ -431,8 +431,9 @@ parses it a second time.
 - Validate where data enters (parsing, loading, construction). Invariants go in constructors.
 - Bad built-in content fails at start-up with `GameStartupException`, which names what is wrong and
   where; a wave file is read as a value that carries its problem (`LevelWaveFiles.Written`), and the catalog makes that
-  problem the exception. It never fails mid-game. Only `Main` catches it, except two tools that probe content on
-  purpose: the dev panel's wave-script check and `BossMechanicWeigher`, which loads a fight with one part taken away. One fault is found
+  problem the exception. It never fails mid-game. Only `Main` catches it, except where content is probed on
+  purpose or typed while the game runs, and the fault is reported: the dev panel's wave-script check, `LevelBuilder.faultOf`,
+  `GameEngine.changeRounds`, and `BossMechanicWeigher`, which loads a fight with one part taken away. One fault is found
   later: a sound file is there at start-up but decoded only on the loader, and one that cannot be is logged once and its
   sound is silent.
 - Prefer a check the compiler or class loading makes (an exhaustive switch, a table checked complete

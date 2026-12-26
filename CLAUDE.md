@@ -91,8 +91,8 @@ frame build reads them.
 - In play only the game loop changes a lane (`GameWorld.changeLane`, every lane at once `GameWorld.changeEveryLane`;
   ADR 0044, 0048).
 - An EDT command that changes game state is a request the next tick consumes
-  (`requestNextWave`), never a write into engine state. A rebuild of the level (load, restart) is the
-  exception: it stops the loop through `LevelLifecycle.rebuildThen`, since it writes the cells (ADR 0022).
+  (`requestNextWave`), never a write into engine state. A rebuild of the level (load, restart) or
+  of its rounds is the exception: it stops the loop through `LevelLifecycle.rebuildThen` (ADR 0022, 0059).
 - `Threads.assertEventDispatchThread()` / `assertNotEventDispatchThread()` at thread-sensitive
   entry points.
 - `GameLoop.stop()` joins without bound: never call it on the EDT. Level teardown goes through

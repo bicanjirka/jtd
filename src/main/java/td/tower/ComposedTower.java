@@ -168,6 +168,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
+    public int cost() {
+        return this.made.upgrades().cost();
+    }
+
+    @Override
     public Refund sellRefund() {
         return this.made.upgrades().sellRefund();
     }

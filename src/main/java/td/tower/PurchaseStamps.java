@@ -19,8 +19,6 @@ import java.util.stream.Collectors;
  */
 record PurchaseStamps(OptionalLong tower, Map<String, Long> nodes) {
 
-    private static final TowerUse UNUSED_TOWER = new TowerUse(false, Set.of());
-
     PurchaseStamps {
         nodes = Map.copyOf(nodes);
     }
@@ -64,7 +62,7 @@ record PurchaseStamps(OptionalLong tower, Map<String, Long> nodes) {
     /** What is unused once {@code started} waves have started: what was bought in the break after the last one. */
     TowerUse useAfter(long started) {
         if (this.tower.isPresent() && this.tower.getAsLong() == started) {
-            return UNUSED_TOWER;
+            return TowerUse.unused();
         }
         // Asked for every tower in every frame: builds nothing while nothing is unused.
         Set<String> unused = null;

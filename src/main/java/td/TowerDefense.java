@@ -96,7 +96,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setFocusable(true);
         this.engine = new GameEngine(this);
         this.gameWorld = this.engine.getGameWorld();
-        this.devControls = new DevControls(this.gameWorld, this.engine::cellHighlight);
+        this.devControls = new DevControls(this.gameWorld, this.engine::cellHighlight, this.engine::roundsBefore);
         this.gameWorld.economy().addEconomyListener(this);
         this.gameWorld.playtestHooks().add(this.devControls::doTick);
         this.gameBoard = new GameBoard(this.gameWorld);

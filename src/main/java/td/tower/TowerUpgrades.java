@@ -119,6 +119,11 @@ final class TowerUpgrades implements InspectedUpgrades {
         this.world.towers().recalculateAllStats();
     }
 
+    /** What was paid for it: the tower at the price it was bought for, and every node it owns. */
+    int cost() {
+        return this.purchases.cost(this.upgrades().owned());
+    }
+
     /** What selling it pays back of everything paid: the tower at the price it was bought for, and every node it owns. */
     Refund sellRefund() {
         return this.purchases.sellRefund(this.upgrades().owned());

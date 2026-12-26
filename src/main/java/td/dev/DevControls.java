@@ -25,14 +25,17 @@ import td.wave.WaveScript;
 import td.wave.WaveScriptSuggestions;
 import td.world.GameWorld;
 import td.world.LoadedLevel;
+import td.world.PlaytestRules;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * The dev panel's playtesting cheats, built from the world's public API. Anything that touches
@@ -49,6 +52,7 @@ public final class DevControls {
     private final AttackProfile attack = AttackProfile.none().asPeriodic().withOrigin(this.origin);
     private final TowerlessHexCaster hexCaster;
     private final DevJammer jammer;
+    private final EarlierRoundsXp earlierRoundsXp;
     private final Queue<Runnable> pending = new ConcurrentLinkedQueue<>();
 
     private volatile DevSelection selection = DevSelection.none();
@@ -56,19 +60,25 @@ public final class DevControls {
     private volatile long spawnSeed;
     private volatile boolean observeSpawns;
 
-    /** Register it with the world's {@link GameWorld#playtestHooks() playtest hooks}. */
-    public DevControls(GameWorld world, Supplier<CellHighlight> highlight) {
+    /**
+     * Register it with the world's {@link GameWorld#playtestHooks() playtest hooks}.
+     *
+     * @param roundsBefore how many rounds came before the one out, or before the one that waits while none is
+     */
+    public DevControls(GameWorld world, Supplier<CellHighlight> highlight, IntSupplier roundsBefore) {
         this.world = world;
         this.highlight = highlight;
         this.hexCaster = new TowerlessHexCaster(world.enemies(), () -> world.getBoard().scale(), this.attack);
         this.jammer = new DevJammer(world);
+        this.earlierRoundsXp = new EarlierRoundsXp(world, roundsBefore);
         world.enemyObservation().name(this.origin, "dev:effect");
     }
 
-    /** What the panel keeps going on the board by itself, every tick: its hexes' payouts and its jams. */
+    /** What the panel keeps going on the board by itself, every tick: its hexes' payouts, its jams and the towers' XP. */
     public void doTick(int time) {
         this.hexCaster.doTick();
         this.jammer.doTick();
+        this.earlierRoundsXp.doTick();
     }
 
     /** Each hex the panel holds on a living enemy, and how strong it is now. Game-loop thread only. */
@@ -100,6 +110,46 @@ public final class DevControls {
 
     public void setFreeBuild(boolean on) {
         this.world.economy().setFreeBuild(on);
+    }
+
+    /** Has selling and downgrading pay back all that was paid, used or not. */
+    public void setRefundsInFull(boolean on) {
+        this.world.economy().setRefundsInFull(on);
+    }
+
+    /** The switch that has every tower know what the earlier rounds would have taught it. */
+    public EarlierRoundsXp earlierRoundsXp() {
+        return this.earlierRoundsXp;
+    }
+
+    /** What is on that makes the game other than a player's, in words; refunds in full are not named. */
+    public List<String> cheatsOn() {
+        PlaytestRules rules = this.world.playtestRules();
+        int health = rules.enemyHealthPercent();
+        return Stream.of(
+                named("free build", this.world.economy().freeBuild()),
+                named("infinite lives", rules.livesUnlimited()),
+                named("upgrade gates ignored", rules.upgradeGatesIgnored()),
+                named("spells cast themselves", rules.spellsCastThemselves()),
+                named("spells without cooldown", rules.spellsWithoutCooldown()),
+                named("enemy health " + health + "%", health != PlaytestRules.FULL_HEALTH_PERCENT),
+                named("earlier rounds' XP", this.earlierRoundsXp.isOn())).flatMap(Optional::stream).toList();
+    }
+
+    private static Optional<String> named(String cheat, boolean on) {
+        return Optional.of(cheat).filter(_ -> on);
+    }
+
+    /** Puts every rule {@link #cheatsOn} names back to a player's, and refunds to their share. */
+    public void endCheats() {
+        this.setFreeBuild(false);
+        this.setInfiniteLives(false);
+        this.setUpgradeGatesIgnored(false);
+        this.setSpellsCastThemselves(false);
+        this.setSpellsWithoutCooldown(false);
+        this.setEnemyHealthPercent(PlaytestRules.FULL_HEALTH_PERCENT);
+        this.earlierRoundsXp.setOn(false);
+        this.setRefundsInFull(false);
     }
 
     /**
@@ -391,6 +441,8 @@ public final class DevControls {
         for (Runnable change = this.pending.poll(); change != null; change = this.pending.poll()) {
             change.run();
         }
+        // Here too, for a tower built while the game is paused.
+        this.earlierRoundsXp.doTick();
         this.selection = this.currentSelection();
     }
 

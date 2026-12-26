@@ -100,6 +100,20 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime>
                 this.catalog, this.ground, this.startingLives, this.spells);
     }
 
+    /**
+     * This level sending other waves down the same lanes, which stay as a fight left them.
+     *
+     * @param byLane each lane's waves, one per round and as many for each lane
+     */
+    public LoadedLevel withWaves(List<List<Wave>> byLane) {
+        if (byLane.size() != this.paths.size()) {
+            throw new IllegalArgumentException("Waves for " + byLane.size() + " lanes, not " + this.paths.size());
+        }
+        return new LoadedLevel(this.cells, this.board,
+                IntStream.range(0, byLane.size()).mapToObj(lane -> this.paths.get(lane).withWaves(byLane.get(lane))).toList(),
+                this.catalog, this.ground, this.startingLives, this.spells);
+    }
+
     /** This level with lane {@code pathIndex} running as {@code lane} does; this one if it already does. */
     public LoadedLevel withLane(int pathIndex, Lane lane) {
         if (this.paths.get(pathIndex).lane() == lane) {

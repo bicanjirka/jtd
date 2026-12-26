@@ -42,7 +42,7 @@ class DevControlsTest {
 
     private final GameEngine engine = FakeGameHost.newBoundEngine();
     private final GameWorld world = this.engine.getGameWorld();
-    private final DevControls dev = new DevControls(this.world, this.engine::cellHighlight);
+    private final DevControls dev = new DevControls(this.world, this.engine::cellHighlight, this.engine::roundsBefore);
 
     DevControlsTest() {
         this.world.playtestHooks().add(this.dev::doTick);
@@ -310,6 +310,30 @@ class DevControlsTest {
         assertThat(tower.getRangeReal()).isEqualTo(bare + cell);
         assertThat(tower.experience().xp()).isEqualTo(60);
         assertThat(tower.upgrades().owned()).containsExactly(paid);
+    }
+
+    @Test
+    void everyCheatIsNamedWhileItIsOnAndEndingThemPutsEveryRuleBack() {
+        List<String> atStart = this.dev.cheatsOn();
+        this.dev.setFreeBuild(true);
+        this.dev.setInfiniteLives(true);
+        this.dev.setUpgradeGatesIgnored(true);
+        this.dev.setSpellsCastThemselves(true);
+        this.dev.setSpellsWithoutCooldown(true);
+        this.dev.setEnemyHealthPercent(50);
+        this.dev.earlierRoundsXp().setOn(true);
+        this.dev.setRefundsInFull(true);
+        this.dev.runPending();
+        List<String> all = this.dev.cheatsOn();
+
+        this.dev.endCheats();
+        this.dev.runPending();
+
+        assertThat(atStart).isEmpty();
+        assertThat(all).hasSize(7);
+        assertThat(this.dev.cheatsOn()).isEmpty();
+        assertThat(this.world.playtestRules().tiersGranted()).isFalse();
+        assertThat(this.world.economy().refundsInFull()).isFalse();
     }
 
     @Test

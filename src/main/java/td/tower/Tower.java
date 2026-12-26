@@ -77,7 +77,10 @@ public interface Tower extends TowerPosition, TowerIdentity, UpgradeHolder, Upgr
      */
     boolean switchTo(UpgradeNode member);
 
-    // What it pays back: sold whole, or for the nodes a downgrade or a switch takes away.
+    // What it cost, and what it pays back: sold whole, or for the nodes a downgrade or a switch takes away.
+
+    /** What was paid for it and for the upgrades it owns: what a refund gives back a part of. */
+    int cost();
 
     /** What selling it pays back now. */
     Refund sellRefund();

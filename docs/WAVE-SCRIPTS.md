@@ -269,7 +269,7 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 
 ## What a load refuses
 
-A script that breaks a rule fails its level's load, naming the level, path and wave; the dev panel's script check
+A script that breaks a rule fails its level's load, naming the level, round and lane; the dev panel's script check
 reports it as the script is typed. The message marks the word the script broke on and ends with the grammar above. A load
 refuses:
 

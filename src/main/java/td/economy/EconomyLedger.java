@@ -22,6 +22,7 @@ public class EconomyLedger {
 
     private volatile EconomyState economy = EconomyState.startingWith(0, 5);
     private volatile boolean freeBuild;
+    private volatile boolean refundsInFull;
     private volatile boolean closed;
 
     /**
@@ -36,6 +37,20 @@ public class EconomyLedger {
 
     public boolean freeBuild() {
         return this.freeBuild;
+    }
+
+    /**
+     * While on, whatever is sold or given up pays back all that was paid for it, used or not. A level starting or loading
+     * leaves it as it is.
+     */
+    public void setRefundsInFull(boolean on) {
+        this.refundsInFull = on;
+        LOG.debug("Refunds in full {}", on);
+        this.fireEconomyChangedEvent(this.economy);
+    }
+
+    public boolean refundsInFull() {
+        return this.refundsInFull;
     }
 
     /** What is really paid back of {@code owed}: all of it, or nothing during free build. */

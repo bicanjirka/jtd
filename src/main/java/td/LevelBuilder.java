@@ -8,7 +8,6 @@ import td.enemy.StandRule;
 import td.level.LevelDefinition;
 import td.path.ArcLengthPath;
 import td.path.Lane;
-import td.path.Path;
 import td.path.PathBuilder;
 import td.path.PathCoverage;
 import td.path.Point;
@@ -16,7 +15,6 @@ import td.path.Vec2;
 import td.util.GameStartupException;
 import td.wave.PathDefinition;
 import td.wave.PayShares;
-import td.wave.RoundDefinition;
 import td.wave.ShortcutDefinition;
 import td.wave.Wave;
 import td.wave.WaveContent;
@@ -54,52 +52,85 @@ final class LevelBuilder {
         level.customEnemies().forEach(catalog::register);
         level.customRankedEnemies().forEach(catalog::register);
 
-        List<PathRuntime> pathRuntimes = new ArrayList<>();
-        List<PathDefinition> pathDefinitions = level.paths();
-        List<RoundDefinition> rounds = level.rounds();
-        int lastRound = rounds.size() - 1;
-        List<List<WaveContent>> contents = contents(level, catalog);
-        for (int pathIndex = 0; pathIndex < pathDefinitions.size(); pathIndex++) {
-            PathDefinition pathDefinition = pathDefinitions.get(pathIndex);
-            Path path = PathBuilder.build(pathDefinition.corners(), pathDefinition.smoothing(), scale);
-            List<Wave> pathWaves = new ArrayList<>();
-            for (int round = 0; round < rounds.size(); round++) {
-                RoundDefinition rd = rounds.get(round);
-                // Deterministic per level, path and round across runs and JVMs: String.hashCode is
-                // specified by the JLS.
-                long scatterSeed = ((long) level.name().hashCode() * 31L + pathIndex) * 31L + round;
-                float speedMultiplier = pathDefinition.speedMultiplier();
-                List<WaveContent> lanes = contents.get(round);
-                int worth = lanes.stream().mapToInt(WaveContent::bounty).sum();
-                int before = lanes.subList(0, pathIndex).stream().mapToInt(WaveContent::bounty).sum();
-                // Nothing is left to buy once the last round is sent, so its kills pay nothing; they still score.
-                Optional<PayShares> shares = round == lastRound ? Optional.of(PayShares.of(0, worth)) : rd.shares(worth);
-                // The round's bonus rides on its first lane's wave: a round pays what its waves add up to.
-                int clearBonus = pathIndex == 0 ? shares.map(PayShares::clearBonus).orElse(0) : 0;
-                Wave wave = new Wave(world, lanes.get(pathIndex), scatterSeed).withPath(pathIndex, speedMultiplier)
-                        .withClearBonus(clearBonus);
-                pathWaves.add(shares.map(all -> wave.sharing(all.after(before))).orElse(wave));
-            }
-            Lane lane = withShortcuts(Lane.of(path), pathDefinition.shortcuts(), scale, pathName(level, pathIndex));
-            checkStands(lane, pathWaves, scale, pathName(level, pathIndex));
-            pathRuntimes.add(new PathRuntime(lane, pathWaves, pathDefinition.color(), pathDefinition.speedMultiplier()));
+        List<PathRuntime> lanes = new ArrayList<>();
+        for (int lane = 0; lane < level.paths().size(); lane++) {
+            PathDefinition path = level.paths().get(lane);
+            Lane walled = withShortcuts(Lane.of(PathBuilder.build(path.corners(), path.smoothing(), scale)), path.shortcuts(), scale,
+                    "Level '" + level.name() + "', lane " + (lane + 1));
+            lanes.add(new PathRuntime(walled, List.of(), path.color(), path.speedMultiplier()));
         }
-        markUnbuildableCells(grid, pathRuntimes, scale);
-        return new LoadedLevel(grid, BoardGeometry.of(scale, width, height), pathRuntimes, catalog)
+        markUnbuildableCells(grid, lanes, scale);
+        LoadedLevel unsent = new LoadedLevel(grid, BoardGeometry.of(scale, width, height), lanes, catalog)
                 .withGround(level.ground()).withStartingLives(level.startingLives()).withSpells(level.spells());
+        return unsent.withWaves(waves(level, world, unsent));
+    }
+
+    /**
+     * Why {@code level} could not be loaded, naming the round and the lane where a script is at fault; empty if it could.
+     * Nothing in play changes: rounds typed or edited while the game runs are asked about here first.
+     */
+    static Optional<String> faultOf(LevelDefinition level, GameWorld world) {
+        try {
+            build(level, world);
+            return Optional.empty();
+        } catch (GameStartupException e) {
+            return Optional.of(e.getMessage());
+        }
+    }
+
+    /**
+     * The waves {@code level}'s rounds send down the lanes of {@code installed}, as many of them as the level has: lane by
+     * lane, each lane's in the order of the rounds. Its enemies are {@code installed}'s; what a fight has done to the lanes
+     * plays no part.
+     *
+     * @throws GameStartupException when a script does not parse or an enemy is to stand where its lane does not run, naming
+     *     the level, round and lane
+     */
+    static List<List<Wave>> waves(LevelDefinition level, GameWorld world, LoadedLevel installed) {
+        List<List<WaveContent>> contents = contents(level, installed);
+        List<List<Wave>> byLane = new ArrayList<>();
+        for (int lane = 0; lane < level.paths().size(); lane++) {
+            List<Wave> waves = new ArrayList<>();
+            for (int round = 0; round < contents.size(); round++) {
+                waves.add(wave(level, world, contents.get(round), round, lane));
+            }
+            byLane.add(waves);
+        }
+        return byLane;
+    }
+
+    /** What round {@code round} sends down lane {@code lane}, of all its {@code lanes} hold. */
+    private static Wave wave(LevelDefinition level, GameWorld world, List<WaveContent> lanes, int round, int lane) {
+        // Deterministic per level, lane and round across runs and JVMs: String.hashCode is
+        // specified by the JLS.
+        long scatterSeed = ((long) level.name().hashCode() * 31L + lane) * 31L + round;
+        int worth = lanes.stream().mapToInt(WaveContent::bounty).sum();
+        int before = lanes.subList(0, lane).stream().mapToInt(WaveContent::bounty).sum();
+        // Nothing is left to buy once the last round is sent, so its kills pay nothing; they still score.
+        Optional<PayShares> shares = round == level.rounds().size() - 1 ? Optional.of(PayShares.of(0, worth))
+                : level.rounds().get(round).shares(worth);
+        // The round's bonus rides on its first lane's wave: a round pays what its waves add up to.
+        int clearBonus = lane == 0 ? shares.map(PayShares::clearBonus).orElse(0) : 0;
+        Wave wave = new Wave(world, lanes.get(lane), scatterSeed).withPath(lane, level.paths().get(lane).speedMultiplier())
+                .withClearBonus(clearBonus);
+        return shares.map(all -> wave.sharing(all.after(before))).orElse(wave);
     }
 
     /**
      * Every round's wave scripts parsed, one per lane in the order of the lanes: what a round's enemies are worth is known
      * before any of its waves is built.
      */
-    private static List<List<WaveContent>> contents(LevelDefinition level, EnemyCatalog catalog) {
+    private static List<List<WaveContent>> contents(LevelDefinition level, LoadedLevel installed) {
+        int scale = installed.board().scale();
+        List<Optional<ArcLengthPath>> authored = installed.paths().stream().map(path -> path.lane().whole().forward().course()).toList();
         List<List<WaveContent>> rounds = new ArrayList<>();
         for (int round = 0; round < level.rounds().size(); round++) {
             List<WaveContent> lanes = new ArrayList<>();
             for (int lane = 0; lane < level.paths().size(); lane++) {
                 try {
-                    lanes.add(WaveScript.parse(level.rounds().get(round).lane(lane), catalog));
+                    WaveContent content = WaveScript.parse(level.rounds().get(round).lane(lane), installed.catalog());
+                    authored.get(lane).ifPresent(course -> checkStands(content, course, scale));
+                    lanes.add(content);
                 } catch (GameStartupException e) {
                     throw new GameStartupException(
                             "Level '" + level.name() + "', round " + (round + 1) + ", lane " + (lane + 1) + ": "
@@ -111,20 +142,13 @@ final class LevelBuilder {
         return rounds;
     }
 
-    private static String pathName(LevelDefinition level, int pathIndex) {
-        return "Level '" + level.name() + "', path " + (pathIndex + 1);
-    }
-
-    /** An enemy sent down {@code lane} that stands somewhere on it has to come through there. */
-    private static void checkStands(Lane lane, List<Wave> waves, int scale, String name) {
-        for (Wave wave : waves) {
-            for (EnemyDefinition enemy : wave.enemySet()) {
-                enemy.fight().mechanic(StandRule.class)
-                        .flatMap(stand -> lane.course().flatMap(course -> stand.placeOff(course, scale)))
-                        .ifPresent(place -> {
-                            throw new GameStartupException(name + ": " + enemy.id() + " is to stand at " + place + ", which is not on it");
-                        });
-            }
+    /** An enemy sent down a lane that stands somewhere on it has to come through there. */
+    private static void checkStands(WaveContent sent, ArcLengthPath lane, int scale) {
+        for (EnemyDefinition enemy : sent.enemySet()) {
+            enemy.fight().mechanic(StandRule.class).flatMap(stand -> stand.placeOff(lane, scale)).ifPresent(place -> {
+                throw new GameStartupException("'" + enemy.id() + "' is to stand at cell " + place.x() + ", " + place.y()
+                        + ", which this lane does not run through");
+            });
         }
     }
 

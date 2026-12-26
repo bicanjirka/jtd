@@ -304,8 +304,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.birth;
     }
 
-    /** Passed on by an ability spawn so the new mob stays on its parent's path. */
-    int pathIndex() {
+    /** The lane it came down; passed on by an ability spawn, so the new mob stays on its parent's. */
+    public int pathIndex() {
         return this.pathIndex;
     }
 

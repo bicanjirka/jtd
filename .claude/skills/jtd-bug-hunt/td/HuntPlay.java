@@ -117,7 +117,7 @@ final class HuntPlay {
         GameHost host = (x, y) -> holder[0].clearCell(x, y);
         this.engine = new GameEngine(host, this.luck);
         holder[0] = this.engine;
-        this.dev = new DevControls(this.engine.getGameWorld(), this.engine::cellHighlight);
+        this.dev = new DevControls(this.engine.getGameWorld(), this.engine::cellHighlight, this.engine::roundsBefore);
         this.engine.getGameWorld().playtestHooks().add(this.dev::doTick);
         this.renderer = new BoardRenderer(this.engine.getGameWorld(), this.engine::cellHighlight, () -> this.aiming,
                 this.dev::heldHexes, this.engine::getCurrentWaveIndex);

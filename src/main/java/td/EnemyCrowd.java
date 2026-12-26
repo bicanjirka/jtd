@@ -55,7 +55,7 @@ record EnemyCrowd(List<RankedEnemy> ladders) {
     HarnessPlay sent(GameEngine engine) {
         EnemyCatalog catalog = engine.getGameWorld().getEnemyCatalog();
         this.ladders.stream().filter(ladder -> !catalog.contains(ladder.id())).forEach(catalog::register);
-        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
+        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight, engine::roundsBefore);
         String script = "w" + SPACING + " " + String.join(" ", this.slots(dev));
         List<PathRuntime> lanes = engine.getGameWorld().level().paths();
         IntStream.range(0, lanes.size()).forEach(lane -> dev.spawnWave(script, Rank.GRUNT, lane));

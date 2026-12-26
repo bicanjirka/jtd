@@ -44,6 +44,7 @@ import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
 import td.enemy.SendInPlaceAction;
 import td.enemy.SpawnEnemiesAction;
+import td.enemy.StandRule;
 import td.fixtures.BoardFixtures;
 import td.fixtures.CapturedLog;
 import td.fixtures.EnemyFixtures;
@@ -789,7 +790,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of(round, RoundDefinition.of("e", "e")))
                 .withCustomEnemies(List.of(WEAKLING)));
-        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
+        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight, engine::roundsBefore);
         engine.nextWave();
         dev.killAll();
         dev.runPending();
@@ -1181,6 +1182,95 @@ class GameEngineTest {
                 .hasMessageStartingWith("Level '" + level.name() + "', round 2, lane 2: ");
     }
 
+    @Test
+    void aLevelThatCannotBeLoadedLeavesTheOneInPlayAsItIs() {
+        GameEngine engine = engineAfterAWave(7);
+        GameSave before = engine.save().orElseThrow();
+        LoadedLevel inPlay = engine.getGameWorld().level();
+        List<Tower> towers = engine.getTowers();
+
+        assertThatThrownBy(() -> engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("nonsense")), 1)))
+                .isInstanceOf(GameStartupException.class);
+
+        assertThat(engine.getGameWorld().level()).isSameAs(inPlay);
+        assertThat(engine.getTowers()).isEqualTo(towers);
+        assertThat(engine.save()).contains(before);
+        assertThat(engine.checkpoint()).isPresent();
+        assertThat(engine.nextWave()).isTrue();
+    }
+
+    @Test
+    void roundsChangedInABreakAreSentFromTheNextWaveOnAndTheGameStandsAsItIs() {
+        LevelDefinition level = walledLevelWith(List.of(RoundDefinition.of("weakling"), RoundDefinition.of("weakling"), RoundDefinition.of("e")))
+                .withCustomEnemies(List.of(WEAKLING)).withStartingCredits(1_000);
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(level);
+        placeSniper(engine, 0, 2);
+        engine.nextWave();
+        engine.doTick(1);
+        EnemyMob breaker = engine.getGameWorld().enemies().getEnemies()[0];
+        LaneBreaks.open(engine.getGameWorld(), breaker.accept(mob -> mob),
+                engine.getGameWorld().level().laneAt(0).shortcuts().getFirst());
+        breaker.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+        engine.doTick(2);
+        GameSave before = engine.save().orElseThrow();
+        Optional<GameSave> checkpoint = engine.checkpoint();
+
+        Optional<String> problem = engine.changeRounds(level.withRounds(List.of(RoundDefinition.of("e"),
+                RoundDefinition.of("3 weakling").paying(50), RoundDefinition.of("weakling"))));
+        Optional<GameSave> after = engine.save();
+        engine.nextWave();
+
+        assertThat(problem).isEmpty();
+        assertThat(after).contains(before);
+        assertThat(before.breaches()).hasSize(1);
+        assertThat(checkpoint).isPresent();
+        assertThat(engine.getGameWorld().enemies().getEnemies()).hasSize(3);
+        assertThat(engine.getGameWorld().level().clearBonusAt(1)).isEqualTo(50 - 3 * WEAKLING.price());
+    }
+
+    /** An id nobody has, brackets left open, a wave that would never come, and an enemy that stands beside its lane. */
+    @ParameterizedTest
+    @ValueSource(strings = {"nonsense", "3 (weakling", "w99999999999999999999999999999999999999999 weakling", "boss bystander"})
+    void roundsWithAScriptThatCannotBeSentAreRefusedByRoundAndLaneAndChangeNothing(String script) {
+        EnemyDefinition bystander = EnemyFixtures.simpleDefinition("bystander")
+                .withMechanics(List.of(new StandRule(1, List.of(new Point(2, 2)), 0.5f)))
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm()));
+        LevelDefinition level = LevelFixtures.twoPathLevelWith(List.of(RoundDefinition.of("weakling", "e"), RoundDefinition.of("weakling", "e")))
+                .withCustomEnemies(List.of(WEAKLING)).withCustomRankedEnemies(List.of(RankedEnemy.unique(bystander, 1)));
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(level);
+        LoadedLevel inPlay = engine.getGameWorld().level();
+        LevelDefinition written = level.withRounds(List.of(RoundDefinition.of("3 weakling", "e"), RoundDefinition.of("weakling", script)));
+
+        Optional<String> fault = LevelBuilder.faultOf(written, engine.getGameWorld());
+        Optional<String> refusal = engine.changeRounds(written);
+
+        assertThat(fault).hasValueSatisfying(problem ->
+                assertThat(problem).startsWith("Level '" + level.name() + "', round 2, lane 2: "));
+        assertThat(refusal).isEqualTo(fault);
+        assertThat(engine.getGameWorld().level()).isSameAs(inPlay);
+    }
+
+    @Test
+    void roundsThatDoNotFitTheLevelInPlayAreRefusedAndChangeNothing() {
+        List<RoundDefinition> rounds = List.of(RoundDefinition.of("weakling"), RoundDefinition.of("weakling"));
+        LevelDefinition level = LevelFixtures.levelWith(rounds, 100).withCustomEnemies(List.of(WEAKLING));
+        LevelDefinition elsewhere = LevelFixtures.biggerLevelWith(rounds, 100).withCustomEnemies(List.of(WEAKLING));
+        LevelDefinition oneMoreLane = LevelDefinition.of(level.name(), 5, 7,
+                LevelFixtures.twoPathLevelWith(List.of()).paths(), List.of(RoundDefinition.of("e", "e"), RoundDefinition.of("e", "e")));
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        Optional<String> beforeAnyLevel = engine.changeRounds(level);
+        engine.loadLevel(level);
+        LoadedLevel inPlay = engine.getGameWorld().level();
+
+        assertThat(beforeAnyLevel).isPresent();
+        assertThat(engine.changeRounds(level.withRounds(rounds.subList(0, 1)))).isPresent();
+        assertThat(engine.changeRounds(oneMoreLane)).isPresent();
+        assertThat(engine.changeRounds(elsewhere)).isPresent();
+        assertThat(engine.getGameWorld().level()).isSameAs(inPlay);
+    }
+
     /** A cell the level's smoothed curve covers and its raw corners do not. */
     private static Point aCellOnlyTheSmoothedCurveCovers(LevelDefinition level) {
         PathDefinition path = level.paths().getFirst();
@@ -1424,6 +1514,43 @@ class GameEngineTest {
         assertThat(problem).isEmpty();
         assertThat(wentOn).hasSizeGreaterThan(10);
         assertThat(replayed).containsExactlyElementsOf(wentOn);
+    }
+
+    @Test
+    void aBreakKeptRightAfterAPurchasePlaysItsWaveTickForTickAsTheGameThatWentOn() {
+        GameEngine played = engineAfterAWave(7);
+        buyWhatTheMortarIsOffered(played);
+        GameEngine left = engineAfterAWave(7);
+        buyWhatTheMortarIsOffered(left);
+        GameSave stillOwed = left.save().orElseThrow();
+
+        GameSave kept = left.breakSave().orElseThrow();
+        left.restore(GameSaveText.read(GameSaveText.write(kept)).save().orElseThrow());
+        List<String> wentOn = playedWave(played, 3001);
+        List<String> replayed = playedWave(left, 50);
+
+        assertThat(kept).isNotEqualTo(stillOwed);
+        assertThat(played.checkpoint()).contains(kept);
+        assertThat(wentOn).hasSizeGreaterThan(10);
+        assertThat(replayed).containsExactlyElementsOf(wentOn);
+    }
+
+    /** Its nodes change what it loads, which its next tick would see to. */
+    private static void buyWhatTheMortarIsOffered(GameEngine engine) {
+        Tower mortar = engine.getTowers().stream().filter(tower -> MortarTower.magazineOf(tower).isPresent()).findFirst().orElseThrow();
+        mortar.earnXp(mortar.upgradeTree().tiers().getLast().xp());
+        mortar.upgradeTree().nodes().forEach(mortar::buyUpgrade);
+    }
+
+    @Test
+    void thereIsNoBreakToKeepWhileARoundIsOutAndAskingLeavesItsClockRunning() {
+        GameEngine engine = engineAfterAWave(7);
+        engine.nextWave();
+
+        Optional<GameSave> kept = engine.breakSave();
+
+        assertThat(kept).isEmpty();
+        assertThat(engine.getGameWorld().waves().betweenWaves()).isFalse();
     }
 
     @Test
@@ -2015,7 +2142,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100)
                 .withCustomEnemies(List.of(post)));
-        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
+        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight, engine::roundsBefore);
         dev.spawnWave("post", Rank.GRUNT, 0);
 
         dev.runPending();
@@ -2034,7 +2161,7 @@ class GameEngineTest {
     void anEnemyFromTheSpawnBoxThatLeaksCostsNoLife() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker")), 100));
-        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
+        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight, engine::roundsBefore);
         int initialLives = engine.getGameWorld().economy().getLives();
         dev.spawnWave("walker", Rank.GRUNT, 0);
 
@@ -2570,7 +2697,7 @@ class GameEngineTest {
                 List.of(new Ability(AbilityTerm.HATCH, new OnceTrigger(5), new SpawnEnemiesAction("hatchling", 1, true))));
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100).withCustomEnemies(List.of(egg, hatchling)));
-        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
+        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight, engine::roundsBefore);
         dev.setObserveSpawns(true);
         dev.spawnWave("egg", Rank.GRUNT, 0);
 

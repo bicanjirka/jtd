@@ -50,6 +50,14 @@ record RoundState(int wave, Phase phase, Set<Integer> leaked, long leaksAtStart,
         return this.phase == Phase.READY;
     }
 
+    /** How many rounds came before the one played or waited for now; every round once the level is won. */
+    int roundsBefore() {
+        return switch (this.phase) {
+            case READY, OCCUPIED, WON -> this.wave;
+            case RUNNING, LOST -> Math.max(0, this.wave - 1);
+        };
+    }
+
     LevelOutcome outcome() {
         return switch (this.phase) {
             case WON -> LevelOutcome.WON;

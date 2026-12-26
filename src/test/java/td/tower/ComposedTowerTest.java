@@ -16,6 +16,7 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeAbilityMechanic;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.FakeTower;
+import td.fixtures.TierTrees;
 import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
@@ -117,6 +118,32 @@ class ComposedTowerTest {
 
         assertThat(this.context.economy().getCredits() - before).isEqualTo(fresh.price());
         assertThat(tower.use().anyUnused()).isFalse();
+    }
+
+    @Test
+    void withRefundsInFullAUsedTowerAndItsUpgradesPayBackAllTheyCostAndOnlyTheirShareOnceItIsOff() {
+        this.context.economy().startEconomy(1000, 5);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(TierTrees.A1, TierTrees.LONE));
+        tower.buyUpgrade(TierTrees.A1);
+        tower.buyUpgrade(TierTrees.LONE);
+        WorldFixtures.passAWave(this.context);
+        int cost = tower.cost();
+        int share = tower.getSellPrice();
+        this.context.economy().setRefundsInFull(true);
+        int inFull = tower.getSellPrice();
+        int before = this.context.economy().getCredits();
+
+        tower.downgrade(TierTrees.LONE);
+        int back = this.context.economy().getCredits() - before;
+        int left = tower.cost();
+        this.context.economy().setRefundsInFull(false);
+
+        assertThat(cost).isEqualTo(TowerFactory.Type.SNIPER.priceFor(0) + TierTrees.A1.price() + TierTrees.LONE.price());
+        assertThat(inFull).isEqualTo(cost);
+        assertThat(share).isEqualTo(Math.round(0.75f * cost));
+        assertThat(back).isEqualTo(TierTrees.LONE.price());
+        assertThat(left).isEqualTo(cost - TierTrees.LONE.price());
+        assertThat(tower.getSellPrice()).isEqualTo(Math.round(0.75f * left));
     }
 
     @Test

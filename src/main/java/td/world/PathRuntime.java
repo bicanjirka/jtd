@@ -28,6 +28,10 @@ public record PathRuntime(Lane lane, List<Wave> waves, PathColor color, float pa
         return this.lane.path();
     }
 
+    PathRuntime withWaves(List<Wave> waves) {
+        return new PathRuntime(this.lane, waves, this.color, this.pace);
+    }
+
     PathRuntime withLane(Lane lane) {
         return new PathRuntime(lane, this.waves, this.color, this.pace);
     }

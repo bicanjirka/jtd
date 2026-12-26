@@ -9,12 +9,13 @@ public final class PlaytestRules {
     /** Whether towers cast their players' spells themselves in a game just started, as the dev panel first shows. */
     public static final boolean SPELLS_CAST_THEMSELVES_AT_START = false;
 
-    private static final float PERCENT = 100f;
+    /** The enemy health of a normal game. */
+    public static final int FULL_HEALTH_PERCENT = 100;
 
     private volatile boolean upgradeGatesIgnored;
     private volatile boolean tiersGranted;
     private volatile boolean livesUnlimited;
-    private volatile int enemyHealthPercent = 100;
+    private volatile int enemyHealthPercent = FULL_HEALTH_PERCENT;
     private volatile boolean spellsWithoutCooldown;
     private volatile boolean spellsCastThemselves = SPELLS_CAST_THEMSELVES_AT_START;
 
@@ -72,7 +73,12 @@ public final class PlaytestRules {
 
     /** Every enemy's health as a share of what it is authored with, spawns included; 1 normally. */
     public float enemyHealthScale() {
-        return this.enemyHealthPercent / PERCENT;
+        return this.enemyHealthPercent / (float) FULL_HEALTH_PERCENT;
+    }
+
+    /** {@link #enemyHealthScale} in percent. */
+    public int enemyHealthPercent() {
+        return this.enemyHealthPercent;
     }
 
     /** Enemies built from now on get {@code percent} of their authored health. */

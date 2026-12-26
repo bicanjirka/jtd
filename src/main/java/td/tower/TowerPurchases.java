@@ -12,7 +12,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * What was paid for a tower and for each node it owns, and in which break between waves: so what selling any of it
- * gives back. What was bought in the break still running is unused and sells back in full.
+ * gives back. What was bought in the break still running is unused and sells back in full, as everything does while the
+ * ledger's refunds are in full.
  */
 final class TowerPurchases {
 
@@ -34,21 +35,24 @@ final class TowerPurchases {
      * {@code use} says has been used, and all of what has not.
      */
     static Refund shareOf(int paid, List<UpgradeNode> owned, TowerUse use) {
-        int usedPaid = use.towerUsed() ? paid : 0;
-        int unusedPaid = use.towerUsed() ? 0 : paid;
-        for (UpgradeNode node : owned) {
-            if (use.isUnused(node)) {
-                unusedPaid += node.price();
-            } else {
-                usedPaid += node.price();
-            }
-        }
-        return Refund.of(unusedPaid, usedPaid);
+        int unusedPaid = (use.towerUsed() ? 0 : paid)
+                + owned.stream().filter(use::isUnused).mapToInt(UpgradeNode::price).sum();
+        return Refund.of(unusedPaid, costOf(paid, owned) - unusedPaid);
+    }
+
+    /** What was paid in all for a tower bought for {@code paid} that owns {@code owned}. */
+    private static int costOf(int paid, List<UpgradeNode> owned) {
+        return paid + owned.stream().mapToInt(UpgradeNode::price).sum();
     }
 
     /** What the tower itself was bought for. */
     int paid() {
         return this.paid;
+    }
+
+    /** What was paid in all for the tower with {@code owned}: what is shared out when it is sold. */
+    int cost(List<UpgradeNode> owned) {
+        return costOf(this.paid, owned);
     }
 
     /** What of it has been used, and so what sells back in full. */
@@ -58,13 +62,18 @@ final class TowerPurchases {
 
     /** What selling the tower with {@code owned} pays back now; nothing during free build. */
     Refund sellRefund(List<UpgradeNode> owned) {
-        return this.economy.refundOf(shareOf(this.paid, owned, this.use()));
+        return this.economy.refundOf(shareOf(this.paid, owned, this.refundedUse()));
     }
 
     /** What giving up all of {@code owned} but {@code kept} pays back now: what selling would pay less afterwards. */
     Refund refundFor(List<UpgradeNode> owned, List<UpgradeNode> kept) {
-        TowerUse now = this.use();
+        TowerUse now = this.refundedUse();
         return this.economy.refundOf(shareOf(this.paid, owned, now).minus(shareOf(this.paid, kept, now)));
+    }
+
+    /** What a refund goes by: what has been used, or nothing of it while refunds are in full. */
+    private TowerUse refundedUse() {
+        return this.economy.refundsInFull() ? TowerUse.unused() : this.use();
     }
 
     /** {@code node} was just bought. */

@@ -50,7 +50,7 @@ interface HarnessPlay {
 
     /** Between rounds, the enemy {@code id} as a Boss and whatever it brings, sent as the dev panel sends it. */
     static HarnessPlay alone(GameEngine engine, String id) {
-        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
+        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight, engine::roundsBefore);
         dev.spawnWave(Rank.BOSS.name().toLowerCase(Locale.ROOT) + " " + id, Rank.BOSS, 0);
         dev.runPending();
         return new HarnessPlay() {

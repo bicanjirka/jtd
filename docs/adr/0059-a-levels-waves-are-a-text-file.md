@@ -24,6 +24,10 @@ several worktrees of the repository are at work at once.
   the catalog throws it as `GameStartupException`.
 - **A write replaces the lines of its edit and no other character,** only if the file still says there what the edit began
   from, and puts the whole file in place at one stroke.
+- **The running game takes the rounds only while its loop is stopped,** and takes them anew from the file at every stop: a
+  level's start, a restart, going back, an edit. `GameEngine.changeRounds` builds the waves of the level as written and
+  installs them in the level that stands, whole or not at all. This is a rebuild as in ADR 0022, not a request as in
+  ADR 0019.
 
 ## Consequences
 - Editing a round by hand needs no build, and a diff of a level's balance shows scripts and notes alone.
@@ -32,7 +36,10 @@ several worktrees of the repository are at work at once.
 - A tool that runs for minutes reads the files again when it asks for the levels again: don't edit a level while it is
   being measured. Classes copied elsewhere, as for the bug hunt, play the copy made with them.
 - The catalog finds a fault of the file at the start. A script's words are checked by the level build, which knows the
-  enemies, when the level is loaded.
+  enemies, when the level is loaded or its rounds change. `LevelBuilder.faultOf` asks it without changing the game, and a
+  fault found once the game runs is a text naming the round and the lane.
+- An edit stops the game for a few milliseconds. The board, the towers, the money and the wave's checkpoint stay; another
+  number of rounds or lanes needs the level restarted.
 
 ## Rejected
 - *A path from the working folder* (`src/main/resources/...`), as `TowerPriceWriter` has: started from another folder, a
@@ -42,4 +49,8 @@ several worktrees of the repository are at work at once.
 - *JSON*: no comments, a parser to add, and scripts in quotes; the owner reads and writes these files by hand.
 - *Writing the whole file from what was read*: it loses the notes, the spacing and the line breaks, or needs a model of
   them all.
+- *An edit as a request the next tick applies* (ADR 0019): a restore clears the requests and keeps the waves installed, so
+  an edit queued before it would be lost, and the stopped path is needed anyway.
+- *Saving, loading the level and restoring the save for an edit*: it builds every tower again and loses the wave's
+  checkpoint.
 - *Every level in one file*: two levels tuned in two worktrees would meet in it.

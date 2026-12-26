@@ -15,6 +15,7 @@ import java.util.Set;
 public record TowerUse(boolean towerUsed, Set<String> unusedNodes) {
 
     private static final TowerUse USED = new TowerUse(true, Set.of());
+    private static final TowerUse UNUSED = new TowerUse(false, Set.of());
 
     public TowerUse {
         unusedNodes = towerUsed ? Set.copyOf(unusedNodes) : Set.of();
@@ -23,6 +24,11 @@ public record TowerUse(boolean towerUsed, Set<String> unusedNodes) {
     /** A tower and everything it owns through a wave. */
     public static TowerUse used() {
         return USED;
+    }
+
+    /** A tower no wave has run with, whatever it owns. */
+    static TowerUse unused() {
+        return UNUSED;
     }
 
     public boolean isUnused(UpgradeNode node) {
