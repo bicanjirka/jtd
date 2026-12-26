@@ -59,6 +59,7 @@ public final class DevControls {
     private volatile Report report = new Report(0L, "");
     private volatile long spawnSeed;
     private volatile boolean observeSpawns;
+    private volatile long boardChanges;
 
     /**
      * Register it with the world's {@link GameWorld#playtestHooks() playtest hooks}.
@@ -222,6 +223,7 @@ public final class DevControls {
         WaveScriptCheck check = this.checkWaveScript(script, defaultRank, pathIndex);
         boolean observed = this.observeSpawns;
         check.wave().ifPresent(wave -> this.pending.add(() -> {
+            this.noteBoardChange();
             for (EnemyMob mob : wave.spawn()) {
                 this.world.enemies().add(mob);
                 if (observed) {
@@ -247,11 +249,25 @@ public final class DevControls {
     /** Removes every enemy, waiting ones included, paying nothing. A running wave counts as cleared. */
     public void clearAll() {
         this.pending.add(() -> {
+            this.noteBoardChange();
             for (EnemyMob mob : this.world.enemies().getEnemies()) {
                 this.world.enemyObservation().end(mob.accept(EnemyMobVisitor.AS_DEFINED), "removed");
             }
             this.world.enemies().clear();
         });
+    }
+
+    /** Game-loop thread only, the one writer. */
+    private void noteBoardChange() {
+        this.boardChanges++;
+    }
+
+    /**
+     * How often the panel has put enemies on the board or taken some off it: a round during which this grew went otherwise
+     * than its scripts say. Any thread.
+     */
+    public long boardChanges() {
+        return this.boardChanges;
     }
 
     /** Enemies the spawn box spawns from now on are observed from their first tick. */
@@ -332,6 +348,7 @@ public final class DevControls {
     /** Takes it off the board and pays nothing. */
     public String removeSelectedEnemy() {
         return this.onSelectedEnemy("Removed it", mob -> {
+            this.noteBoardChange();
             this.world.enemyObservation().end(mob, "removed");
             this.world.enemies().remove(mob);
         });

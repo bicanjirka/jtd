@@ -1,0 +1,426 @@
+package td;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import td.damage.Damage;
+import td.damage.DamageType;
+import td.dev.DevControls;
+import td.dev.WaveSheet;
+import td.dev.WaveSheet.Mode;
+import td.dev.WaveSheet.Result;
+import td.dev.WaveSheet.Row;
+import td.dev.WaveSheet.Unspent;
+import td.economy.EconomyDelta;
+import td.enemy.EnemyDefinition;
+import td.enemy.EnemyMob;
+import td.enemy.Rank;
+import td.fixtures.EnemyFixtures;
+import td.fixtures.FakeGameHost;
+import td.fixtures.LevelFixtures;
+import td.level.LevelDefinition;
+import td.level.LevelOutcome;
+import td.level.LevelWaveFiles;
+import td.level.LevelWaves;
+import td.level.WaveFileFixtures;
+import td.wave.RoundDefinition;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** One lane, no tower: what the test does not kill leaks. A stop of the loop is on its way until the test lets it come. */
+class WaveSessionTest {
+
+    private static final EnemyDefinition GRUB = EnemyFixtures.simpleDefinition("grub").withHealthAndPrice(1_000, 7).withBaseSpeed(1f);
+    private static final String LEVEL = "Test Level";
+    private static final int CREDITS = 100;
+    private static final int FIRST_PAYS = 20;
+    private static final String TEXT = "credits " + CREDITS + "\nround pays " + FIRST_PAYS + "\ngrub\nround\n2 grub\nround\ngrub\n";
+    private static final RoundDefinition THREE_GRUBS = RoundDefinition.of("3 grub");
+
+    @TempDir
+    private Path folder;
+    private Path file;
+    private Path rounds;
+    private final GameEngine engine = FakeGameHost.newBoundEngine();
+    private final DevControls devControls = new DevControls(this.engine.getGameWorld(), this.engine::cellHighlight, this.engine::roundsBefore);
+    private final FakeLoop loop = new FakeLoop();
+    private WaveSession session;
+    private int time;
+
+    /** The loop as {@link LevelLifecycle} stops it: a later stop takes the place of one still on its way. */
+    private static final class FakeLoop {
+
+        private boolean running;
+        private Runnable stopped = () -> { };
+
+        private void stop(Supplier<Optional<String>> rebuild, Consumer<Optional<String>> then) {
+            this.running = false;
+            this.stopped = () -> {
+                Optional<String> problem = rebuild.get();
+                this.running = true;
+                then.accept(problem);
+            };
+        }
+
+        private void comeToAStop() {
+            Runnable next = this.stopped;
+            this.stopped = () -> { };
+            next.run();
+        }
+    }
+
+    private static LevelDefinition level(LevelWaves written) {
+        return LevelFixtures.levelWith(written.rounds(), written.startingCredits()).withCustomEnemies(List.of(GRUB)).withStartingLives(4);
+    }
+
+    @BeforeEach
+    void aGameOfThreeRounds() throws IOException {
+        this.file = this.folder.resolve("test.waves");
+        this.rounds = this.folder.resolve("rounds");
+        Files.writeString(this.file, TEXT);
+        this.session = this.newSession();
+        this.start(true);
+    }
+
+    private WaveSession newSession() {
+        LevelWaveFiles files = WaveFileFixtures.filesIn(this.folder, "test", WaveSessionTest::level);
+        return new WaveSession(this.engine, this.devControls, files, new RoundNotebook(this.rounds),
+                new WaveSession.Loop(() -> this.loop.running, this.loop::stop, this.loop::stop));
+    }
+
+    private void start(boolean dev) {
+        this.session.setDev(dev);
+        assertThat(this.session.open(LEVEL)).isEmpty();
+        this.session.load();
+        this.loop.running = true;
+    }
+
+    private void frame() {
+        this.devControls.runPending();
+        this.session.doFrame();
+        this.session.pulse();
+    }
+
+    private void tick(int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            this.time++;
+            this.engine.doTick(this.time);
+            this.frame();
+        }
+    }
+
+    private void send() {
+        this.session.sendRound();
+        this.tick(1);
+        assertThat(this.engine.isWaveReady()).isFalse();
+    }
+
+    private void clearWithNoLeak() {
+        for (int i = 0; i < 5_000 && !this.engine.isWaveReady(); i++) {
+            for (EnemyMob mob : this.engine.getGameWorld().enemies().getEnemies()) {
+                mob.doDamage(Damage.lethal(DamageType.PHYSICAL));
+            }
+            this.tick(1);
+        }
+        assertThat(this.engine.isWaveReady()).isTrue();
+    }
+
+    private int enemiesOut() {
+        return this.engine.getGameWorld().enemies().getEnemies().length;
+    }
+
+    private int credits() {
+        return this.engine.getGameWorld().economy().getCredits();
+    }
+
+    private Row row(int round) {
+        return this.session.sheet().table().rows().get(round - 1);
+    }
+
+    private WaveSheet.Note note() {
+        return this.session.sheet().stage().note();
+    }
+
+    @Test
+    void withDevOffNothingIsKeptAndTheFileIsReadOnlyAsTheLevelStarts() throws IOException {
+        this.start(false);
+        this.send();
+        this.clearWithNoLeak();
+        Files.writeString(this.file, TEXT.replace("2 grub", "3 grub"));
+
+        this.session.restartRound();
+        this.loop.comeToAStop();
+        this.send();
+        this.clearWithNoLeak();
+        this.send();
+        int asStarted = this.enemiesOut();
+        this.start(false);
+        this.send();
+        this.clearWithNoLeak();
+        this.send();
+
+        assertThat(asStarted).isEqualTo(2);
+        assertThat(this.enemiesOut()).isEqualTo(3);
+        assertThat(this.session.sheet()).isSameAs(WaveSheet.none());
+        assertThat(this.devControls.cheatsOn()).isEmpty();
+        assertThat(this.rounds).doesNotExist();
+    }
+
+    @Test
+    void twoEditsInABreakAreBothWrittenAndPlayedThoughTheRoundIsSentBeforeTheLoopStopped() throws IOException {
+        this.session.applyRound(1, THREE_GRUBS.paying(FIRST_PAYS));
+        this.session.applyRound(2, RoundDefinition.of("4 grub"));
+        this.session.sendRound();
+        boolean sentTooEarly = !this.engine.isWaveReady();
+
+        this.loop.comeToAStop();
+        this.tick(1);
+        int first = this.enemiesOut();
+        this.clearWithNoLeak();
+        this.send();
+
+        assertThat(sentTooEarly).isFalse();
+        assertThat(first).isEqualTo(3);
+        assertThat(this.enemiesOut()).isEqualTo(4);
+        assertThat(Files.readString(this.file)).isEqualTo(TEXT.replace("2 grub", "4 grub").replace("0\ngrub", "0\n3 grub"));
+    }
+
+    @Test
+    void anEditWhileARoundIsOutIsWrittenAtOnceAndPlayedOnceTheRoundHasPaidWhatItWasSentWith() throws IOException {
+        this.send();
+
+        this.session.applyRound(1, RoundDefinition.of("grub").paying(50));
+        this.session.applyRound(2, THREE_GRUBS);
+        boolean stoppedForIt = !this.loop.running;
+        boolean waits = this.session.sheet().stage().editsWait();
+        this.clearWithNoLeak();
+        this.loop.comeToAStop();
+        this.send();
+
+        assertThat(Files.readString(this.file)).contains("pays 50", "3 grub");
+        assertThat(stoppedForIt).isFalse();
+        assertThat(waits).isTrue();
+        assertThat(this.credits()).isEqualTo(CREDITS + FIRST_PAYS);
+        assertThat(this.enemiesOut()).isEqualTo(3);
+        assertThat(this.session.sheet().stage().editsWait()).isFalse();
+    }
+
+    @Test
+    void anEditWhileARoundIsOutIsPlayedByTheRoundPutBack() {
+        this.send();
+        this.session.applyRound(1, THREE_GRUBS.paying(FIRST_PAYS));
+
+        this.session.restartRound();
+        this.loop.comeToAStop();
+        this.send();
+
+        assertThat(this.enemiesOut()).isEqualTo(3);
+    }
+
+    @Test
+    void anEditDoesNotWriteOverWhatAnEditorMadeOfTheRoundSinceTheTypingBegan() throws IOException {
+        this.session.typed(2, RoundDefinition.of("3 gru"));
+        String elsewhere = TEXT.replace("2 grub", "4 grub");
+        Files.writeString(this.file, elsewhere);
+
+        this.session.applyRound(2, THREE_GRUBS);
+        WaveSheet.Note said = this.note();
+        this.loop.comeToAStop();
+        this.send();
+        this.clearWithNoLeak();
+        this.send();
+
+        assertThat(Files.readString(this.file)).isEqualTo(elsewhere);
+        assertThat(this.enemiesOut()).isEqualTo(4);
+        assertThat(said.problem()).isTrue();
+        assertThat(said.text()).contains("round 2");
+    }
+
+    @Test
+    void anEditOfAFileThatHasAnotherNumberOfRoundsByNowIsRefused() throws IOException {
+        this.session.typed(2, THREE_GRUBS);
+        Files.writeString(this.file, TEXT + "round\ngrub\n");
+
+        this.session.settle();
+
+        assertThat(this.note().problem()).isTrue();
+        assertThat(this.note().text()).contains("round 2", "4 rounds");
+        assertThat(Files.readString(this.file)).isEqualTo(TEXT + "round\ngrub\n");
+        assertThat(this.session.sheet().table().rows()).hasSize(3);
+    }
+
+    @Test
+    void aFaultyEditChangesNothingAndStaysOpenUntilItIsMended() throws IOException {
+        boolean settled = this.session.applyRound(2, RoundDefinition.of("3 nobody"));
+        String unchanged = Files.readString(this.file);
+        boolean problem = this.note().problem();
+        this.session.typed(2, THREE_GRUBS);
+
+        this.session.settle();
+
+        assertThat(settled).isFalse();
+        assertThat(unchanged).isEqualTo(TEXT);
+        assertThat(problem).isTrue();
+        assertThat(Files.readString(this.file)).isEqualTo(TEXT.replace("2 grub", "3 grub"));
+    }
+
+    @Test
+    void aNumberOnTheLastRoundIsAFaultLikeAnyOther() throws IOException {
+        boolean settled = this.session.applyRound(3, RoundDefinition.of("grub").paying(5));
+
+        assertThat(settled).isFalse();
+        assertThat(this.note().problem()).isTrue();
+        assertThat(Files.readString(this.file)).isEqualTo(TEXT);
+    }
+
+    @Test
+    void leavingTheLevelWritesAnOpenEditAndTellsOfOneThatCannotBe() throws IOException {
+        this.session.typed(2, THREE_GRUBS);
+        Optional<String> nothingLost = this.session.close();
+        String written = Files.readString(this.file);
+        this.start(true);
+        this.session.typed(1, RoundDefinition.of("nobody"));
+
+        Optional<String> lost = this.session.close();
+
+        assertThat(nothingLost).isEmpty();
+        assertThat(written).isEqualTo(TEXT.replace("2 grub", "3 grub"));
+        assertThat(Files.readString(this.file)).isEqualTo(written);
+        assertThat(lost.orElseThrow()).contains("round 1");
+    }
+
+    @Test
+    void aLevelWhoseFileIsFaultyDoesNotStartAndTheGameInPlayGoesOn() throws IOException {
+        Files.writeString(this.file, TEXT.replace("2 grub", "2 nobody"));
+
+        Optional<String> problem = this.session.open(LEVEL);
+        this.send();
+
+        assertThat(problem.orElseThrow()).contains("nobody");
+        assertThat(this.enemiesOut()).isEqualTo(1);
+    }
+
+    @Test
+    void undoingPutsBackWhatTheFileSaidAsTheLevelWasFirstRead() throws IOException {
+        this.session.applyRound(2, THREE_GRUBS);
+        this.loop.comeToAStop();
+        this.start(true);
+        boolean edited = this.row(2).edited();
+
+        this.session.undo(2);
+
+        assertThat(edited).isTrue();
+        assertThat(this.row(2).edited()).isFalse();
+        assertThat(Files.readString(this.file)).isEqualTo(TEXT);
+    }
+
+    @Test
+    void goingBackKeepsTheBreakLeftAndPutsBackTheGameThatWasSentThoughTheProgramWasClosedMeanwhile() {
+        this.send();
+        this.clearWithNoLeak();
+        this.engine.getGameWorld().economy().apply(EconomyDelta.credits(-15));
+        this.session.typed(1, THREE_GRUBS.paying(FIRST_PAYS));
+
+        this.session.goBack(1);
+        this.loop.comeToAStop();
+        int atTheFirst = this.credits();
+        this.session.close();
+        this.session = this.newSession();
+        this.start(true);
+        this.session.goBack(2);
+        this.loop.comeToAStop();
+
+        assertThat(atTheFirst).isEqualTo(CREDITS);
+        assertThat(this.credits()).isEqualTo(CREDITS + FIRST_PAYS - 15);
+        assertThat(this.session.sheet().stage().round()).isEqualTo(2);
+        assertThat(this.row(2).kept().unspent()).contains(new Unspent(CREDITS + FIRST_PAYS - 15, true));
+        assertThat(this.row(1).kept().unspent()).contains(new Unspent(CREDITS, false));
+        assertThat(this.row(1).kept().result()).contains(new Result(this.row(1).kept().result().orElseThrow().closest(), 0, true));
+        assertThat(this.row(3).kept().goBack().possible()).isFalse();
+    }
+
+    /** The field loses the focus to the click, so the edit's stop is still on its way as the click is taken. */
+    @Test
+    void goingBackRightAfterAnEditDoesBoth() {
+        this.send();
+        this.clearWithNoLeak();
+        this.session.applyRound(1, THREE_GRUBS.paying(FIRST_PAYS));
+
+        this.session.goBack(1);
+        this.loop.comeToAStop();
+        this.send();
+
+        assertThat(this.enemiesOut()).isEqualTo(3);
+    }
+
+    @Test
+    void aRoundPutBackHasNoResultUntilItIsPlayedToItsEnd() {
+        this.send();
+        this.session.restartRound();
+        this.loop.comeToAStop();
+        this.tick(3);
+        boolean measuredAsGivenUp = this.row(1).kept().result().isPresent();
+        this.send();
+
+        this.clearWithNoLeak();
+        this.tick(1);
+
+        assertThat(measuredAsGivenUp).isFalse();
+        assertThat(this.row(1).kept().result().orElseThrow().leaks()).isZero();
+        assertThat(this.row(1).pays().credits()).isEqualTo(FIRST_PAYS);
+    }
+
+    /** A lost game pauses itself: no tick comes after the one that lost it. */
+    @Test
+    void aLostRoundIsMeasuredThoughNoTickFollows() {
+        this.session.applyRound(1, RoundDefinition.of("6 grub"));
+        this.loop.comeToAStop();
+        this.send();
+        for (int i = 0; i < 5_000 && this.engine.outcome() == LevelOutcome.PLAYING; i++) {
+            this.tick(1);
+        }
+
+        assertThat(this.engine.outcome()).isEqualTo(LevelOutcome.LOST);
+        assertThat(this.session.sheet().stage().mode()).isEqualTo(Mode.OVER);
+        assertThat(this.row(1).kept().result().orElseThrow().furthest()).isEqualTo(1_000);
+        assertThat(this.row(1).kept().result().orElseThrow().leaks()).isPositive();
+    }
+
+    @Test
+    void aRoundTheDevPanelPutEnemiesIntoIsNotMeasured() {
+        this.send();
+        this.devControls.spawnWave("grub", Rank.GRUNT, 0);
+        this.tick(1);
+
+        this.clearWithNoLeak();
+        this.tick(1);
+
+        assertThat(this.row(1).kept().result()).isEmpty();
+        assertThat(this.note().problem()).isTrue();
+    }
+
+    @Test
+    void theMoneyOfAGameWithNoLeakIsWhatItCouldHaveBeenInTheBreakAndWhileARoundIsOut() {
+        this.send();
+        this.clearWithNoLeak();
+        WaveSheet inTheBreak = this.session.sheet();
+        this.send();
+        this.engine.getGameWorld().enemies().getEnemies()[0].doDamage(Damage.lethal(DamageType.PHYSICAL));
+        this.tick(1);
+        WaveSheet underWay = this.session.sheet();
+
+        assertThat(inTheBreak.money().could()).isEqualTo(CREDITS + FIRST_PAYS);
+        assertThat(inTheBreak.money().difference()).isZero();
+        assertThat(underWay.money().could()).isGreaterThan(inTheBreak.money().could());
+        assertThat(underWay.money().difference()).isZero();
+        assertThat(this.session.sheet()).isSameAs(underWay);
+    }
+}

@@ -106,6 +106,11 @@ public final class LevelWaveFiles {
         return this.levels.stream().map(LevelSource::name).toList();
     }
 
+    /** What the level's wave file is called without its ending, and what else is kept of the level by that name. */
+    public String id(String levelName) {
+        return this.named(levelName).id();
+    }
+
     /** The level as its file says now. */
     public Written read(String levelName) {
         return this.read(this.named(levelName));

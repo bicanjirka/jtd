@@ -24,8 +24,8 @@ several worktrees of the repository are at work at once.
   the catalog throws it as `GameStartupException`.
 - **A write replaces the lines of its edit and no other character,** only if the file still says there what the edit began
   from, and puts the whole file in place at one stroke.
-- **The running game takes the rounds only while its loop is stopped,** and takes them anew from the file at every stop: a
-  level's start, a restart, going back, an edit. `GameEngine.changeRounds` builds the waves of the level as written and
+- **The running game takes the rounds only while its loop is stopped,** and takes them anew from the file at a level's start
+  and restart; with Dev on at every stop, so at going back and at an edit too. A player's game keeps the rounds it started with. `GameEngine.changeRounds` builds the waves of the level as written and
   installs them in the level that stands, whole or not at all. This is a rebuild as in ADR 0022, not a request as in
   ADR 0019.
 

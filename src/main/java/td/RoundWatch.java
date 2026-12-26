@@ -1,0 +1,143 @@
+package td;
+
+import td.dev.DevControls;
+import td.dev.LiveRound;
+import td.dev.LiveRoundMeter;
+import td.dev.RoundBasis;
+import td.dev.WrittenRounds;
+import td.save.GameSave;
+import td.save.RoundLog.Played;
+import td.save.RoundLog.Sent;
+import td.util.ThreadConfined;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.stream.Stream;
+
+/**
+ * Sees when a round is sent and when it ends, and has the notebook keep the state it was sent with and how it went. What it
+ * went by is noted as it is sent: the rounds may be others by the time its end is told.
+ * <p>
+ * A round given up, or one the dev panel put enemies into or took some from, has no result: its figures would not be the
+ * round's.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
+final class RoundWatch {
+
+    private static final int THOUSANDTHS = 1_000;
+
+    private final GameEngine engine;
+    private final DevControls devControls;
+    private final LiveRoundMeter meter;
+    private final RoundNotebook notebook;
+
+    private Optional<GameSave> seenSent = Optional.empty();
+    private LiveRound seenOver = LiveRound.none();
+    /** The round sent last and the one before it, whose end may be told only after the next is out. */
+    private List<Out> sent = List.of();
+    /** How many waves had started as the last round was given up: the plays up to that one count no more. */
+    private long givenUp;
+    /** The game as it was put in play, which is not worth keeping while it stands so. */
+    private Optional<GameSave> arrived = Optional.empty();
+
+    /** A round sent, and what it went by. */
+    private record Out(int round, String through, String alone, long boardChanges) {
+    }
+
+    /**
+     * What came to light.
+     *
+     * @param sent     the round just sent, if one was
+     * @param problems what could not be kept or measured, and why
+     */
+    record News(OptionalInt sent, List<String> problems) {
+    }
+
+    RoundWatch(GameEngine engine, DevControls devControls, LiveRoundMeter meter, RoundNotebook notebook) {
+        this.engine = engine;
+        this.devControls = devControls;
+        this.meter = meter;
+        this.notebook = notebook;
+    }
+
+    /** Whether a round was sent or ended since the last {@link #note}. */
+    boolean hasNews() {
+        return this.engine.checkpoint() != this.seenSent || this.meter.finished() != this.seenOver;
+    }
+
+    /** Has what is new kept; {@code played} are the rounds the game plays, with the credits it started from. */
+    News note(WrittenRounds played) {
+        LiveRound over = this.meter.finished();
+        Optional<GameSave> checkpoint = this.engine.checkpoint();
+        Optional<GameSave> newlySent = checkpoint.filter(_ -> checkpoint != this.seenSent);
+        List<String> problems = new ArrayList<>();
+        newlySent.flatMap(state -> this.keepSent(state, played)).ifPresent(problems::add);
+        if (over != this.seenOver) {
+            this.keepResult(over).ifPresent(problems::add);
+        }
+        this.seenSent = checkpoint;
+        this.seenOver = over;
+        return new News(newlySent.stream().mapToInt(GameSave::nextWave).findFirst(), problems);
+    }
+
+    /**
+     * Keeps the break as it stands, if a round waits and anything was done since the game was put in play. No tick may run
+     * meanwhile.
+     *
+     * @return why it is not kept, if it had to be
+     */
+    Optional<String> keepBreak(WrittenRounds played) {
+        if (this.engine.round().phase() == RoundState.Phase.OCCUPIED) {
+            return Optional.of("The break left is not kept: enemies from the dev panel stood on the board");
+        }
+        return this.engine.breakSave().filter(state -> !this.arrived.equals(Optional.of(state)))
+                .flatMap(state -> this.notebook.keep(state.nextWave(), state, sentOf(state, played)));
+    }
+
+    /** Another game was put in play: the round out in the one before is given up. No tick may run meanwhile. */
+    void startOver() {
+        this.giveUp();
+        this.seenSent = this.engine.checkpoint();
+        this.seenOver = this.meter.finished();
+        this.arrived = this.engine.save();
+    }
+
+    /** The round out, if one is, comes to no result of its own: it is skipped or left. */
+    void giveUp() {
+        this.givenUp = this.engine.getGameWorld().waves().started();
+        this.sent = List.of();
+    }
+
+    /** What the kills of the round out paid so far; 0 until it is measured. */
+    int paidByRoundOut() {
+        LiveRound live = this.meter.live();
+        return live.sent() > this.givenUp && live.round() == this.engine.getCurrentWaveIndex() ? live.paid() : 0;
+    }
+
+    private Optional<String> keepSent(GameSave state, WrittenRounds played) {
+        int round = state.nextWave();
+        Out out = new Out(round, RoundBasis.through(played.startingCredits(), played.rounds(), round),
+                RoundBasis.of(played.rounds().get(round - 1)), this.devControls.boardChanges());
+        this.sent = Stream.concat(this.sent.stream().skip(Math.max(0, this.sent.size() - 1)), Stream.of(out)).toList();
+        return this.notebook.keep(round, state, sentOf(state, played));
+    }
+
+    private static Sent sentOf(GameSave state, WrittenRounds played) {
+        return new Sent(RoundBasis.before(played.startingCredits(), played.rounds(), state.nextWave()), state.economy().credits());
+    }
+
+    private Optional<String> keepResult(LiveRound over) {
+        return this.sent.stream().filter(out -> out.round() == over.round() && over.sent() > this.givenUp).findFirst()
+                .flatMap(out -> out.boardChanges() == this.devControls.boardChanges()
+                        ? this.notebook.played(over.round(), this.resultOf(over, out))
+                        : Optional.of("Round " + over.round() + " is not measured: the dev panel added or removed enemies"));
+    }
+
+    private Played resultOf(LiveRound over, Out out) {
+        int bonus = this.engine.round().bonusesPaid().getOrDefault(over.round() - 1, 0);
+        return Played.of(out.through(), out.alone(), over.closest().stream().map(share -> (int) (share * THOUSANDTHS)).toList())
+                .withLeaks(over.leaks()).withPaid(over.paid(), bonus);
+    }
+}

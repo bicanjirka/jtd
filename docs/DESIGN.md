@@ -89,7 +89,7 @@ What each package hides today:
 | `board` | the board's scale and cell↔pixel math, and the ground it is painted on |
 | `wave` | the wave-script language, and what a round sends |
 | `level` | each built-in level's content |
-| `save` | the save text |
+| `save` | the save text, and the text of what was measured of a level's rounds |
 | `result` | what is told of a level once it is over |
 | `term` | the game's vocabulary and the text that mentions it |
 | `ui.render` | what a frame contains (AWT-free) |
@@ -112,7 +112,7 @@ What each package hides today:
 | `key` | the game's keys as values, apart from the keyboard events that carry them |
 | `world` | which collaborators exist, and the level they are loaded with |
 | `balance` | how a headless player plays and how numbers are judged |
-| `dev` | what the dev panel's cheats do to the world |
+| `dev` | what the dev panel's cheats do to the world, and what a round written and played comes to: its pay, the bank, how it went |
 | `td` | how a game is run: the engine, its loop, and the frame that wires them to the UI |
 
 A new package adds its row here, and its block in `checkstyle-imports.xml`, in the same commit.

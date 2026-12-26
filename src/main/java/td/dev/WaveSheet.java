@@ -1,0 +1,168 @@
+package td.dev;
+
+import td.wave.RoundDefinition;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * All the wave panel shows, as one value: the same object as long as nothing of it changed.
+ *
+ * @param table what is written in the level's file, and what was measured of each round
+ * @param money what the player has beside what they could have had
+ * @param stage where the game is, and what became of what was last asked
+ */
+public record WaveSheet(Level level, Table table, MoneyCheck money, Stage stage) {
+
+    private static final WaveSheet NONE = new WaveSheet(new Level("", 0, false, false), Table.none(), MoneyCheck.none(),
+            Stage.none());
+
+    /** With no level in play, or with Dev off. */
+    public static WaveSheet none() {
+        return NONE;
+    }
+
+    /** What the game is doing: a field takes input in {@code BREAK} alone. */
+    public enum Mode {
+        /** There is no game. */
+        NONE,
+        /** A round waits to be sent. */
+        BREAK,
+        /** A round is out. */
+        RUNNING,
+        /** The level is won or lost. */
+        OVER
+    }
+
+    /**
+     * The level as its file says now.
+     *
+     * @param creditsEdited whether it starts with other credits than when the program started
+     * @param editable      whether the file can be written: false in a packaged game
+     */
+    public record Level(String name, int startingCredits, boolean creditsEdited, boolean editable) {
+    }
+
+    /**
+     * @param rows one for each round, in their order
+     * @param open the round opened to read and edit; empty with no level
+     */
+    public record Table(List<Row> rows, Optional<OpenRound> open) {
+
+        private static final Table NONE = new Table(List.of(), Optional.empty());
+
+        public Table {
+            rows = List.copyOf(rows);
+        }
+
+        static Table none() {
+            return NONE;
+        }
+    }
+
+    /**
+     * One round of the table.
+     *
+     * @param round  its number, from 1
+     * @param bank   the most a player can have before it
+     * @param pays   what it pays with no leak; nothing for the last
+     * @param edited whether it is written otherwise than when the program started
+     */
+    public record Row(int round, RoundMoney bank, RoundMoney pays, Kept kept, boolean edited) {
+
+        static Row of(int round, RoundMoney bank, RoundMoney pays, Kept kept) {
+            return new Row(round, bank, pays, kept, false);
+        }
+
+        Row withEdited(boolean edited) {
+            return new Row(this.round, this.bank, this.pays, this.kept, edited);
+        }
+    }
+
+    /**
+     * What is kept of a round's last play.
+     *
+     * @param unspent the cash left as it was sent; empty if it never was
+     * @param result  how it went; empty if it was never played to its end
+     */
+    public record Kept(Optional<Unspent> unspent, Optional<Result> result, GoBack goBack) {
+    }
+
+    /** @param stale whether an earlier round or the starting credits were changed since */
+    public record Unspent(int credits, boolean stale) {
+    }
+
+    /**
+     * How a round went.
+     *
+     * @param closest for each lane, how far along it the furthest enemy came, in thousandths
+     * @param stale   whether the round, an earlier one or the starting credits were changed since
+     */
+    public record Result(List<Integer> closest, int leaks, boolean stale) {
+
+        public Result {
+            closest = List.copyOf(closest);
+        }
+
+        /** How far the furthest enemy of all lanes came, in thousandths. */
+        public int furthest() {
+            return this.closest.stream().mapToInt(Integer::intValue).max().orElse(0);
+        }
+    }
+
+    /**
+     * Whether the game can go back to a round.
+     *
+     * @param stale whether what is kept is of a game before an earlier round or the starting credits were changed
+     * @param why   why it can't, or what is to be known of what is kept; empty where there is nothing to say
+     */
+    public record GoBack(boolean possible, boolean stale, String why) {
+    }
+
+    /**
+     * The round opened.
+     *
+     * @param written the round as the file says now, which an edit begins from
+     */
+    public record OpenRound(int round, RoundDefinition written, RoundSplit split) {
+    }
+
+    /**
+     * @param round       the round out or, while none is, the one that waits; the last once the level is won
+     * @param editsWait   whether the file holds rounds the game does not play yet: it takes them up once the round out is
+     *                    over, or as a game is put back or the level restarted
+     * @param xpOfEarlier whether towers have earlier rounds' XP
+     */
+    public record Stage(Mode mode, int round, boolean editsWait, boolean xpOfEarlier, Note note) {
+
+        private static Stage none() {
+            return new Stage(Mode.NONE, 0, false, false, Note.none());
+        }
+    }
+
+    /** One line on what became of what was asked. */
+    public record Note(String text, boolean problem) {
+
+        private static final Note NONE = new Note("", false);
+
+        public static Note none() {
+            return NONE;
+        }
+
+        public static Note said(String text) {
+            return new Note(text, false);
+        }
+
+        public static Note problem(String text) {
+            return new Note(text, true);
+        }
+
+        /** Both, this one first; a problem if either is. */
+        public Note and(Note next) {
+            if (this.text.isEmpty() || next.text.isEmpty()) {
+                return this.text.isEmpty() ? next : this;
+            }
+            return new Note(this.text + ". " + next.text, this.problem || next.problem);
+        }
+    }
+}

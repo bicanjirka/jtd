@@ -26,7 +26,6 @@ import java.util.function.Consumer;
 final class DevSession {
 
     private static final Logger LOG = LoggerFactory.getLogger(DevSession.class);
-    private static final String SAVE_DIRECTORY = "saves";
 
     private final GameEngine engine;
     private final DevControls devControls;
@@ -122,6 +121,6 @@ final class DevSession {
 
     /** Where the level's one saved game lives. */
     private static Path saveFile(String levelName) {
-        return Path.of(SAVE_DIRECTORY, levelName + ".save");
+        return Path.of(PlayerSettings.SAVE_FOLDER, levelName + ".save");
     }
 }

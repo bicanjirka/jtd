@@ -18,7 +18,8 @@ import java.util.stream.IntStream;
  * the world's playtest hooks and as a listener of the enemies' walks. Off, it measures nothing; a round already out as it
  * is turned on is passed over, since its beginning was missed.
  * <p>
- * It learns that a round is over on the tick after, for the game settles a round at the very end of a tick.
+ * It learns that a round is over on the frame after its last tick, or on the tick after if that comes first, for the game
+ * settles a round at the very end of a tick.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class LiveRoundMeter implements WalkEndListener {
@@ -94,7 +95,7 @@ public final class LiveRoundMeter implements WalkEndListener {
         if (!this.isMeasuring()) {
             return;
         }
-        if (!clock.out() || this.world.economy().isClosed()) {
+        if (this.isRoundOver(clock)) {
             this.finish();
             return;
         }
@@ -104,6 +105,21 @@ public final class LiveRoundMeter implements WalkEndListener {
             this.closest[mob.pathIndex()] = Math.max(this.closest[mob.pathIndex()], reached);
         }
         this.live = this.measured();
+    }
+
+    /**
+     * Once a frame, on the game loop or while it is stopped: tells that the round is over where no tick comes to tell it, as
+     * in a lost game, which pauses itself.
+     */
+    public void doFrame() {
+        if (this.on && this.isMeasuring() && this.isRoundOver(this.world.waves().clock())) {
+            this.finish();
+        }
+    }
+
+    /** Whether nothing more of the round measured counts, given that no other is out. */
+    private boolean isRoundOver(WaveClock clock) {
+        return !clock.out() || this.world.economy().isClosed();
     }
 
     /** Turns to the round out if it is another than the one measured so far, which then is over. */

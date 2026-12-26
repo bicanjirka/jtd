@@ -283,10 +283,28 @@ A builder and the painter of what it describes sit in one package and meet only 
   restored run forward again. One enemy may fly a straight cut of its lane (`Lane.cut`), on a course of
   its own, Airborne, and land back on its lane's course where the cut ends (`PathMotion.flyTo`).
 - **Rounds.** Every path has the same wave count, and round *N* spawns every path's wave *N*.
+- **The rounds' files.** A level's starting credits and rounds are a text file (`LevelWaveFiles`), and the file is the truth.
+  `WaveSession` reads it as a level starts or restarts and hands the level to the engine; a faulty one leaves the menu, or
+  the game in play, as it was. With Dev on (the `dev` key of `PlayerSettings`) it is read again each time the loop
+  is stopped, and an edit goes this way, all on the EDT:
+
+  ```
+  WaveSession.applyRound       LevelBuilder.faultOf: a fault changes nothing and leaves the edit open
+    -> LevelEdit.write         the file, if it still says what the edit began from
+    -> LevelLifecycle          stops the loop; while a round is out, only once it is over or put back
+    -> GameEngine.changeRounds the rounds as the file says then
+  ```
+
+  Whatever leaves an edit behind (going back, sending, the menu, closing the window) settles it first.
+- **What is kept of the rounds,** with Dev on only. `LiveRoundMeter` measures the round out on the game loop. `RoundWatch`
+  sees at the render pulse that a round was sent or is over, and `RoundNotebook` keeps the state it was sent with and what
+  was measured, in `saves/rounds/<level>/`. Each line names by a hash what it was measured of (`RoundBasis`), so an edit
+  makes figures stale with nothing to mark. `WaveSheetComposer` makes one `WaveSheet` of all this for the panel.
 - Records: [0005](adr/0005-level-load-tears-down-first.md),
   [0006](adr/0006-paths-are-pixel-geometry.md),
   [0044](adr/0044-a-lane-changes-by-handing-out-courses.md),
-  [0048](adr/0048-a-lane-turned-over-is-a-fights-and-never-saved.md).
+  [0048](adr/0048-a-lane-turned-over-is-a-fights-and-never-saved.md),
+  [0059](adr/0059-a-levels-waves-are-a-text-file.md).
 
 ## 7. Stats, effects and hits
 

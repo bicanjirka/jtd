@@ -449,7 +449,7 @@
             </file>
         </subpackage>
     </subpackage>
-    <file name="GameEngine|LevelBuilder|RoundState" regex="true">
+    <file name="GameEngine|LevelBuilder|RoundState|WaveSession" regex="true">
         <allow pkg="td.level"/>
     </file>
     <file name="LoopDriver">

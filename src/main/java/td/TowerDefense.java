@@ -8,6 +8,7 @@ import td.economy.EconomyState;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
+import td.level.LevelWaveFiles;
 import td.save.GameSave;
 import td.ui.board.BoardRenderer;
 import td.ui.board.Java2DFrameRenderer;
@@ -35,7 +36,10 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.Serial;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -76,13 +80,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final LoopDriver<RenderFrame> driver;
     private final GameSound sound;
     private final LevelLifecycle lifecycle;
+    private final WaveSession session;
     private final GameScreen screen;
     private final BoardPointer pointer;
     private final LevelQuestions questions;
     private final KeyCommandRunner keys;
     private boolean painting = false;
-
-    private Optional<LevelDefinition> currentLevel = Optional.empty();
 
     /**
      * Builds the component tree on the EDT. The frame is shown last, so it is never realized before
@@ -113,7 +116,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         // The dump builds through a renderer of its own, so its frames at second zero move none of the board's clocks.
         BoardRenderer dumped = new BoardRenderer(this.gameWorld, this.engine::cellHighlight, Optional::empty,
                 this.devControls::heldHexes, this.engine::getCurrentWaveIndex);
-        this.driver = new LoopDriver<>(this.engine, this.devControls::runPending,
+        this.driver = new LoopDriver<>(this.engine, this::runDevChanges,
                 new RenderPulse<>(this.engine, this.boardRenderer::buildFrame, RenderFrame::askedMood, TurnLengths::seconds),
                 time -> asciiBoard.render(dumped.buildFrame(time, 0.0, 0.0)), SwingUtilities::invokeLater,
                 new LoopDriver.Reactions(this::showNewWave, this::showRoundChange,
@@ -124,8 +127,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         PlayerSettings settings = PlayerSettings.inSaveFolder();
         this.sound = new GameSound(this.driver::scene, settings);
         this.lifecycle = new LevelLifecycle(this.driver.loop(), SwingUtilities::invokeLater);
+        this.session = new WaveSession(this.engine, this.devControls, LevelWaveFiles.builtIn(),
+                new RoundNotebook(Path.of(PlayerSettings.SAVE_FOLDER, "rounds")),
+                new WaveSession.Loop(this.lifecycle::isLevelLoaded, this::changeThen, this::putBackThen));
+        this.session.setDev(settings.isOn(PlayerSettings.DEV));
         this.transport = new TransportControl(this::showPace, this.driver.loop()::requestStep,
-                this.engine::isWaveReady, this.engine::requestNextWave, this.gameWorld.phaseTurn()::skip,
+                this.engine::isWaveReady, this.session::sendRound, this.gameWorld.phaseTurn()::skip,
                 this.driver::skipToResults);
         this.devSession = new DevSession(this.engine, this.devControls, this.screen.dev(), this::unSelectTower,
                 this.screen.console()::selectTower, this::restoreGame);
@@ -172,14 +179,20 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.toolbar().shop().onShowSheet(this::showInfoSheet);
         this.screen.toolbar().shop().setTooltips(this.screen.tooltips());
         this.screen.dev().setGameWorld(this.gameWorld, this.devControls);
-        this.screen.dev().onSkipWave(this.devSession::skipWave);
-        this.screen.dev().onJumpToWave(this.devSession::jumpToWave);
+        this.screen.dev().onSkipWave(() -> {
+            this.session.giveUpRound();
+            this.devSession.skipWave();
+        });
+        this.screen.dev().onJumpToWave(number -> {
+            this.session.giveUpRound();
+            this.devSession.jumpToWave(number);
+        });
         this.screen.dev().onRestart(this::restartLevel);
         this.screen.dev().onStep(this.transport::stepOneTick);
         this.screen.dev().onNudgeSpeed(this.transport::nudge);
         this.screen.dev().onResetTower(this.devSession::rebuildSelectedTower);
-        this.screen.dev().onSaveGame(() -> this.currentLevel.ifPresent(level -> this.devSession.save(level.name())));
-        this.screen.dev().onLoadGame(() -> this.currentLevel.ifPresent(level -> this.devSession.load(level.name())));
+        this.screen.dev().onSaveGame(() -> this.devSession.save(this.session.level().name()));
+        this.screen.dev().onLoadGame(() -> this.devSession.load(this.session.level().name()));
         this.screen.dev().onCellGrid(this.boardRenderer::setCellGridShown);
         this.screen.dev().onNumbersTuning(this.boardRenderer.damageNumbers()::setTuning);
         this.screen.dev().setSounds(GameSound.names(), this.sound::heard, this.sound::lateBlocks);
@@ -196,6 +209,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 (key, phase, offer) -> this.keys.run(KeyInterpreter.shortcut(key, phase, this.isFocused(),
                         this.screen.dev().isShowing()), offer),
                 this.screen.dev()::runShortcut).listenOn(this);
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent evt) {
+                TowerDefense.this.session.settle();
+            }
+        });
         this.screen.placeBoard(this.gameBoard);
         this.screen.sizeForMenu();
         this.setLocationRelativeTo(null);
@@ -214,11 +233,18 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 ctrl+shift+d - dev panel""";
     }
 
+    /** Game-loop thread, once a frame. */
+    private void runDevChanges() {
+        this.devControls.runPending();
+        this.session.doFrame();
+    }
+
     /**
      * Repaints from the last published frame and refreshes the side panel's live tower stats,
      * skipping the repaint while one is still in flight.
      */
     private void repaintPublishedFrame() {
+        this.session.pulse();
         this.screen.console().refreshSelected();
         this.updateInfo();
         this.screen.header().pulse();
@@ -237,14 +263,18 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     /**
-     * The level-select callback. Safe to run any number of times and from a dirty state, including
-     * a fast double-click.
+     * The level-select callback: starts the level as its wave file says now, or stays in the menu and says why not. Safe to
+     * run any number of times and from a dirty state, including a fast double-click.
      */
-    private void startSelectedLevel(LevelDefinition level) {
-        this.lifecycle.stopLoopThen(() -> {
-            this.installLevel(level);
-            this.openGameWindow();
-        });
+    private void startSelectedLevel(LevelDefinition card) {
+        Optional<String> problem = this.session.open(card.name());
+        this.screen.levelSelect().showProblem(problem.orElse(""));
+        if (problem.isEmpty()) {
+            this.lifecycle.stopLoopThen(() -> {
+                this.installLevel();
+                this.openGameWindow();
+            });
+        }
     }
 
     /** Sizes the window for the level just installed, which {@link #restartLevel} leaves as the player has it. */
@@ -255,9 +285,10 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setLocationRelativeTo(null);
     }
 
-    private void installLevel(LevelDefinition level) {
+    /** Puts the level the session opened in play from its first wave. */
+    private void installLevel() {
+        LevelDefinition level = this.session.level();
         this.screen.tooltips().closeAll();
-        this.currentLevel = Optional.of(level);
         this.screen.console().setLevelEnded(false);
         this.screen.results().reset();
         this.unSelectTower();
@@ -266,7 +297,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.driver.reset();
         this.screen.header().reset();
         this.screen.showVoiceOf(level);
-        this.engine.loadLevel(level);
+        this.session.load();
         this.screen.showGameCard();
         this.gameBoard.recalculateBoard(level.width(), level.height());
         this.screen.dev().refresh();
@@ -298,6 +329,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     private void showMenu() {
+        this.screen.levelSelect().showProblem(this.session.close().orElse(""));
         // The loop is stopped, and the board left behind ends every trace on it.
         this.gameWorld.enemyObservation().endAll("level-ended");
         this.driver.reset();
@@ -319,38 +351,44 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     /**
      * Puts the last wave sent back as it was sent, if one was. Asks first while the level is still in progress, unless
-     * something else is asking.
+     * something else is asking or the player is a developer at work.
      */
     private void requestRestartWave() {
         if (!this.lifecycle.isLevelLoaded()) {
             return;
         }
         OptionalInt sent = this.lastWaveSent();
-        if (this.engine.outcome().isOver()) {
-            sent.ifPresent(_ -> this.restartWave(this.transport.playSpeed()));
-        } else if (!this.questions.isOpen()) {
-            sent.ifPresent(wave -> this.questions.askToRestartWave(wave, this::restartWave));
+        if (this.questions.isOpen()) {
+            return;
+        }
+        if (this.engine.outcome().isOver() || this.session.isDev()) {
+            sent.ifPresent(_ -> this.session.restartRound());
+        } else {
+            sent.ifPresent(wave -> this.questions.askToRestartWave(wave, _ -> this.session.restartRound()));
         }
     }
 
-    /** Puts the last wave sent back, then plays on at {@code speed}, or at the last speed played if paused. */
-    private void restartWave(TickSpeed speed) {
-        this.rebuildThen(this.engine::restartWave, problem -> {
-            this.transport.resumeAt(speed);
-            problem.ifPresent(this.screen.dev()::showMessage);
+    /**
+     * Has {@code rebuild} put a game back with no tick running meanwhile, then shows that game, plays it at the player's
+     * speed and hands {@code then} what of it is missing.
+     */
+    private void putBackThen(Supplier<Optional<String>> rebuild, Consumer<Optional<String>> then) {
+        this.lifecycle.rebuildThen(rebuild, this::clearBoardUi, missing -> {
+            this.showNewWave();
+            if (!this.engine.outcome().isOver()) {
+                // Not the speed now: a question paused the game, and so did a lost one's end.
+                this.transport.setSpeed(this.transport.playSpeed());
+            }
+            missing.ifPresent(this.screen.dev()::showMessage);
+            then.accept(missing);
         });
     }
 
-    /**
-     * Has {@code rebuild} put a game back with no tick running meanwhile, then shows the game it put back and hands
-     * {@code report} what of it is missing.
-     */
-    private void rebuildThen(Supplier<Optional<String>> rebuild, Consumer<Optional<String>> report) {
-        this.lifecycle.rebuildThen(rebuild, this::clearBoardUi, problem -> {
-            this.setWavePreview();
-            this.updateInfo();
-            this.syncTransportButtons();
-            report.accept(problem);
+    /** Has {@code rebuild} change the rounds with no tick running meanwhile; the board, its selection and the speed stay. */
+    private void changeThen(Supplier<Optional<String>> rebuild, Consumer<Optional<String>> then) {
+        this.lifecycle.rebuildThen(rebuild, () -> { }, problem -> {
+            this.showNewWave();
+            then.accept(problem);
         });
     }
 
@@ -383,18 +421,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     private void restoreGame(GameSave save) {
-        this.rebuildThen(() -> this.restoreInPlay(save),
-                problem -> this.screen.dev().showMessage(problem.orElse("Loaded: wave " + save.nextWave() + " is next")));
-    }
-
-    /** Restores {@code save}; a game that is over plays on at the player's speed, not at the one its end set. */
-    private Optional<String> restoreInPlay(GameSave save) {
-        boolean wasOver = this.engine.outcome().isOver();
-        Optional<String> problem = this.engine.restore(save);
-        if (wasOver && !this.engine.outcome().isOver()) {
-            this.transport.setSpeed(this.transport.playSpeed());
-        }
-        return problem;
+        this.session.restore(save,
+                missing -> this.screen.dev().showMessage(missing.orElse("Loaded: wave " + save.nextWave() + " is next")));
     }
 
     /** Opens or closes the dev panel. The cell grid shows only while the panel is open. */
@@ -413,9 +441,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.devPlacement().fit();
     }
 
-    /** Puts the level back to its first wave, in the window as it is. */
+    /** Puts the level back to its first wave, as its wave file says now, in the window as it is; else plays on and says why. */
     private void restartLevel() {
-        this.currentLevel.ifPresent(level -> this.lifecycle.stopLoopThen(() -> this.installLevel(level)));
+        if (this.session.isOpen()) {
+            this.session.open(this.session.level().name()).ifPresentOrElse(this::setInfoText,
+                    () -> this.lifecycle.stopLoopThen(this::installLevel));
+        }
     }
 
     private void updateInfo() {
@@ -454,8 +485,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     private void showResults() {
-        this.currentLevel.ifPresent(level -> this.engine.result().ifPresent(result ->
-                this.screen.showResults(result, level.name(), this.gameWorld.level(), this.lastWaveSent())));
+        this.engine.result().ifPresent(result ->
+                this.screen.showResults(result, this.session.level().name(), this.gameWorld.level(), this.lastWaveSent()));
     }
 
     /** The wave a restart puts back: the last one sent, if the checkpoint still holds it. */

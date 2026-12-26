@@ -84,6 +84,7 @@ public class PanelLevelSelect extends JPanel {
     private final transient MenuBackdrop backdrop;
     private final transient TitleArt title = new TitleArt(NAME);
     private final JPanel cards;
+    private final JTextArea problem = wrappingText("", Hud.BODY_FONT, Hud.SHORT);
     private final Timer frames = new Timer(FRAME_MILLIS, _ -> this.showNextFrame());
     private long frameAt;
 
@@ -101,6 +102,12 @@ public class PanelLevelSelect extends JPanel {
             this.cards.add(this.buildCard(levels.get(i), i));
         }
         this.add(this.cards, BorderLayout.CENTER);
+
+        this.problem.setBorder(new EmptyBorder(16, 0, 0, 0));
+        this.problem.setCursor(Cursor.getDefaultCursor());
+        this.problem.setVisible(false);
+        this.add(this.problem, BorderLayout.SOUTH);
+
         this.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentHidden(ComponentEvent e) {
@@ -108,6 +115,13 @@ public class PanelLevelSelect extends JPanel {
                 PanelLevelSelect.this.backdrop.clear();
             }
         });
+    }
+
+    /** Shows {@code text}, why a level could not start or what of it was lost, below the cards; nothing if it is empty. */
+    public void showProblem(String text) {
+        this.problem.setText(text);
+        this.problem.setVisible(!text.isEmpty());
+        this.revalidate();
     }
 
     @Override

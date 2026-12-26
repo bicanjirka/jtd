@@ -75,16 +75,6 @@ class TransportControlTest {
     }
 
     @Test
-    void resumingAtAPausedSpeedPlaysAtTheLastSpeedPlayed() {
-        this.transport.setSpeed(TickSpeed.FAST);
-        this.transport.setSpeed(TickSpeed.PAUSED);
-
-        this.transport.resumeAt(TickSpeed.PAUSED);
-
-        assertThat(this.transport.speed()).isEqualTo(TickSpeed.FAST);
-    }
-
-    @Test
     void theEndingOfAWonLevelRunsAtNormalSpeedAndPlayResumesAtItsOwn() {
         this.transport.setSpeed(TickSpeed.SUPER_FAST);
 

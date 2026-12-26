@@ -97,11 +97,6 @@ final class TransportControl {
         }
     }
 
-    /** Plays on at {@code speed}, or at the last speed played if that is paused. */
-    void resumeAt(TickSpeed speed) {
-        this.setSpeed(speed.isPaused() ? this.lastPlaySpeed : speed);
-    }
-
     /** Pauses if needed, then has the loop run exactly one tick; a game a boss holds still is let go instead. */
     void stepOneTick() {
         if (!this.speed.isPaused()) {
