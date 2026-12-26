@@ -29,6 +29,7 @@ RENDERS = ROOT / "target/sound"
 SITE = ROOT / "target/sound-review"
 AT_ONCE = 8
 RENDER_SECONDS = 600
+MOST_BYTES = 256 * catalogue.MIB  # of one version of the page
 # Long files, one by one. The rest go in one file a group, since a publish takes few files.
 SINGLY = {"music", "ambience"}
 # What sounds while the board shows nothing of it.
@@ -77,6 +78,8 @@ def main():
     print(f"{len(moments)} moments of {sum(each['seconds'] for each in moments) / 60:.0f} min, {sum(bool(each['film']) for each in moments)} of them "
           f"filmed, and {len(sounds)} sounds, {sum(bool(each['clip']) for each in sounds)} of them with a clip, "
           f"{size / catalogue.MIB:.1f} MiB in {SITE}")
+    if size > MOST_BYTES:
+        problems.append(f"room on the page: it may hold {MOST_BYTES / catalogue.MIB:.0f} MiB")
     for problem in problems:
         print("MISSING:", problem)
     return 1 if problems else 0
@@ -151,16 +154,17 @@ def clipped(sound, moments, problems):
 
 
 def packed(moment, problems):
-    """The moment as an MP3 and the list of what was heard in it: [second, sound, 1 as it begins and 0 as a loop ends]."""
+    """The moment as its film, or as an MP3 where it has none, and the list of what was heard in it: [second, sound, 1 as it begins and 0 as a loop ends]."""
     master = wave_of(moment)
     if not master.exists():
         problems.append(f"{moment['id']} has no render")
         return None
-    target = SITE / "moments" / f"{moment['id']}.mp3"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", master, "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "192k", target], check=True)
     film = film_of(moment).exists()
+    target = SITE / "moments" / f"{moment['id']}.{'mp4' if film else 'mp3'}"
     if film:
-        joined(moment, target.with_suffix(".mp4"))
+        joined(moment, target)
+    else:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", master, "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "192k", target], check=True)
     lines, left_out = [], 0
     for line in master.with_suffix(".cues.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         seconds, _, name, _, outcome = line.split("\t")
@@ -169,7 +173,7 @@ def packed(moment, problems):
         else:
             left_out += 1
     return {"id": moment["id"], "group": moment["group"], "name": moment["name"], "shows": moment["shows"], "ask": moment["ask"],
-            "src": f"moments/{target.name}", "film": f"moments/{moment['id']}.mp4" if film else "", "args": moment["args"], "seconds": round((master.stat().st_size - 44) / 4 / 44100, 2),
+            "src": f"moments/{target.name}", "film": f"moments/{target.name}" if film else "", "args": moment["args"], "seconds": round((master.stat().st_size - 44) / 4 / 44100, 2),
             "version": digest([master]), "left_out": left_out, "lines": lines}
 
 
