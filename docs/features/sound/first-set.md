@@ -210,6 +210,7 @@ section 4's by class; a sound heard **n** takes the class of **f**.
 | `en.dodge` | An aimed shot misses an agile enemy: a quick soft whiff | f | one-shot, under 0.2 s | 4 | code | 4 |
 | `en.shield.break` | A shield that held until now gives way. The shield is a layer of power round an enemy: the power lets go and scatters, and nothing breaks as a thing of nature breaks (round 6) | f | one-shot, under 0.4 s | 4 | code | 4 |
 | `en.cast` | An enemy winds up a cast: a short rising warning | f | one-shot, under 0.6 s | 3 | code | 4 |
+| `en.unveil` | An enemy that hid can be aimed at again, shown by a tower or its hiding run out: a cover of air is drawn off, there it is | f | one-shot, under 0.4 s | 3 | code | 9 |
 | `sp.longshot.shot` | The Long Shot: `tw.sniper.shot` grown huge, one hit with a long tail | r | one-shot, under 1.5 s | 2 | code | 4 |
 | `sp.stormcloud` | A storm cloud is thrown over the crowd: air gathering, a low crackle inside | r | one-shot, under 1.5 s | 2 | model | 4 |
 | `sp.effigy` | A doll binds the strongest enemy in reach: a cord pulled tight, a hollow whisper | r | one-shot, under 1.2 s | 2 | code | 4 |

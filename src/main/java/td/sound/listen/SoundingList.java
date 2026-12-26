@@ -52,7 +52,9 @@ final class SoundingList {
 
     /**
      * Adds what happened on the board's pixel column {@code x}, for as long as the game keeps its mark or it goes on.
-     * {@code number} is higher for the next happening, as its tick is, or a count of them.
+     * {@code number} is higher for the next happening, as its tick is, or a count of them. One that picks a take instead may
+     * be lower for the next, which is then heard only if this one was gone from the list for some pulses between the two: what
+     * lies between two such happenings must be well longer than either stays listed.
      */
     void addKept(Cue cue, SoundSource source, long number, double x) {
         this.add(Sounding.happened(cue, source, number).at(this.across(x)));

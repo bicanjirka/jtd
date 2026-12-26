@@ -11,15 +11,19 @@ import td.spell.MoraleMark;
 import td.spell.PlayerSpells;
 import td.spell.SpellBar;
 import td.tower.Tower;
+import td.wave.WaveClock;
 
 /** What the spells a level gives let be heard: Morale as it is cast, and the Breach as the level opens it, as it is cast and as those it took are back. */
 final class LevelSpellSoundings {
 
     private final PlayerSpells spells;
+    /** Whether what opened with the end of the last round waits. */
+    private final boolean holdsOpened;
     private final SoundingList heard;
 
-    LevelSpellSoundings(PlayerSpells spells, SoundingList heard) {
+    LevelSpellSoundings(PlayerSpells spells, WaveClock waves, FallWait falls, SoundingList heard) {
         this.spells = spells;
+        this.holdsOpened = spells.lastRoundOpenedAdvanced() && falls.holds(waves.endTick());
         this.heard = heard;
     }
 
@@ -54,9 +58,9 @@ final class LevelSpellSoundings {
         }
     }
 
-    /** Told once a level, as it is first the player's: that a round sent renews it is no news. */
+    /** Told once a level, as it is first the player's: that a round sent renews it is no news. Opened as a boss fell, it waits. */
     private void listOpened(SpellBar.Slot slot) {
-        if (slot.state() != SpellBar.State.LOCKED && slot.offering().isPresent() && slot.offering().get().spell() == LevelSpell.BREACH) {
+        if (!this.holdsOpened && slot.state() != SpellBar.State.LOCKED && slot.offering().isPresent() && slot.offering().get().spell() == LevelSpell.BREACH) {
             this.heard.add(Sounding.stands(Cue.UI_SPELL_READY_BREACH, new SoundSource.Slot(slot.source().word())));
         }
     }

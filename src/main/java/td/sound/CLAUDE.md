@@ -15,3 +15,14 @@
   - a field that outlives the pulse: a reader is made anew for each;
   - an accessor that is not the game loop's to read. The import map lets a reader see the whole world.
 - An enemy that has not entered, or is unborn, gives no entry: sound tells no more than the board shows.
+
+### A boss's own sounds
+
+- What every boss has (its arrival, a phase by its number, its end) is a line in `BossCues`. What only one has is a line in a
+  `BossReader` of its own, named in `BossReaders` for each body it reads. No boss is named in `BossSoundings`
+  but the one whose fight goes on in another body. The rows of every table stand by the alphabet.
+- What they replace falls silent in that body's row of `EnemyVoices`, in the same commit: a moment is told once.
+- A wind-up is a loop that stands while the cast is wound up, so that it stops as the cast is broken.
+- A mark told while the game may turn into the next phase is told for the phase that shows: `MobPhase.reached()` is ahead of the
+  board until the break.
+- Its moments are brought about by a script of its own over `PlayedBoss` (the skill `jtd-sound`), and its list is read cue by cue.

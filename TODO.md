@@ -69,13 +69,12 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   change costs". Idea only.
 - **Sound that runs backwards, and music that grows as a boss's health falls** (the request's Q18): both come with The
   Last Hour. Idea only.
+- **Music for the Caldera's fight**: the owner likes the beat of `boss.caldera.opens` and could imagine it as
+  the music of its fight (`docs/features/sound/verdicts/2026-12-26.json`). Idea only.
 - **Music in the menu** (Q9): the menu is silent today. Idea only.
 - **A click for every button** (`ui.click`): left out since keys bypass the buttons. Idea only.
 - **A crowd that grows louder instead of being dropped, and a loop that grows with the number of its sources**: today
   a crowd sound past its limit is dropped and a loop sounds once a kind. Idea only.
-- **An entrance and a fall of its own for each boss** (the owner, 2026-12-25: by its lore, as the twins
-  have them): seven bosses of the levels and thirteen of the types; until then the entrance is silent and `boss.down` serves all but the
-  twins. Each boss has a `BodyArchetype` of its own to know it by.
 - **A sound for a refused building place**: by the request's Q13 sound is never the only signal, so it needs a sign on
   the board first. Idea only.
 - **Shots and hits that differ from tower to tower**: the first set treats all towers alike in what a shot and a hit
@@ -83,8 +82,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **A sound for a hit that armour absorbs**: no state holds such a hit; it would take one kept mark in
   `td.enemy.MobMoments`, written where the hit's reduction is known, and one read in `EnemySoundings`. Idea only.
 - **A sound for a downgrade**: selling back a node is silent. Idea only.
-- **An order for the victory sound and a boss's end**, which can start together: if they clash to the ear, one figure
-  more in `CueRule` ("waits for the end of") and its read in `CueAdmission`. Idea only.
 
 ## The board's look
 

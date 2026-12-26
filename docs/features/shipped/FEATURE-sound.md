@@ -91,6 +91,19 @@ And then: "every release means every missile leaving the tower, not the ability"
 - **The saved mix** of the try-out of a busy wave, ambience and effects 30 dB under the music, was "just listening". The game starts from the levels each sound was made at.
 - **Not rated:** the two other ways for the level's music to give way, slowing down and stopping. The quiet one was chosen.
 
+### The bosses, asked for after the first set
+
+Asked for by the owner on 2026-12-25: an entrance, phases, moments and effects of its own for each boss, by its lore, as the twins have
+them. It had no request of its own. Rounds 8 and 9 made a family of sounds for each of the 20 bosses, all kept but one:
+
+| Where | What it says |
+|---|---|
+| `docs/features/sound/bosses.md` | the brief: what each boss is made of, what each of its sounds must say, what tells it from the others |
+| `docs/plans/shipped/sound/scene.md`, "Round 8" | how it is built: what the game reads for each sound |
+| `docs/features/sound/verdicts/2026-12-26.json` | the owner's ratings and notes |
+
+**Dropped, and why:** the Keeper's clock, since the owner wants no background sound from a boss beside its music.
+
 ### The rounds
 
 | Step | Who | What happens |

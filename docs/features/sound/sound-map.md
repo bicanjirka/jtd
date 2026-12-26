@@ -229,6 +229,7 @@ Only the Ghost is said to float and be Airborne; nothing else is said to fly, ex
 | Relay calls Walkers | Walkers appear when it is hurt or frozen | now and then | crowd | `en.call` | CONTENT, Enemies |
 | Champion Knight calls Squires | Three Squires | every 3 s | crowd | `en.call` | CONTENT, Enemies |
 | Mirror Image (Mirage) | A copy is left at each dodge | every few seconds | crowd | `en.call` | CONTENT, Enemies |
+| Unveiled | An enemy that hid can be aimed at again | every few seconds | crowd | `en.unveil` | CONTENT, Enemies |
 | Dodge | An aimed shot misses an agile enemy | every few seconds | crowd | `en.dodge` | GAMEPLAY, Crits and dodges |
 | Sprint, haste and speed when hurt | Runner, Courier, Skirmisher, Hornet and others run faster | every few seconds | silent | — | GAMEPLAY, Status effects (a status) |
 | Mender's heal, regeneration, Hunker, Molt | Health comes back; debuffs are shed | every second | silent | — | CONTENT, Enemies |
@@ -313,7 +314,7 @@ Lives are given only where the documents state them.
 ## 5. Bosses
 
 Every boss has a family of sounds of its own: `bosses.md` says what each is made of, which of its moments speak, at which second, and what stays silent and why. Here stands only what
-all share, and the storm's twins, who keep the first set's ids. `boss.phase` and `boss.down` hold only until a boss's own sound is kept.
+all share, and the storm's twins, who keep the first set's ids. `boss.phase` and `boss.down` are for a boss to come that has no sound of its own yet; every boss of today has.
 
 ### What holds for every boss
 

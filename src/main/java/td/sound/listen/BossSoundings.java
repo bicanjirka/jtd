@@ -5,34 +5,64 @@ import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection.Fate;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
-import td.enemy.EnemyRegistry;
 import td.enemy.MobMoments.Moment;
+import td.enemy.MobPhase;
 import td.sound.scene.Cue;
 import td.sound.scene.SoundSource;
+import td.util.TickRate;
 
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * What the fight of every boss lets be heard alike: a phase the game stands still for, and its end. The storm's twins have
- * a reader of their own.
+ * What the bosses let be heard: what the fight of every boss has, its arrival, its phases and its end, by the boss's own
+ * cues or by those for all, and what only one has, by its own reader. The storm's twins have a reader of their own.
  */
 final class BossSoundings {
 
-    private final EnemyRegistry enemies;
+    /** For how long before it enters one that is heard to come near is. */
+    private static final int APPROACH_TICKS = Math.round(TickRate.TICKS_PER_SECOND * 2.7f);
+
+    private final EnemyMob[] enemies;
+    private final BossCues cues;
+    private final BossReaders readers;
     private final SoundingList heard;
 
-    BossSoundings(EnemyRegistry enemies, SoundingList heard) {
+    BossSoundings(EnemyMob[] enemies, BossCues cues, BossReaders readers, SoundingList heard) {
         this.enemies = enemies;
+        this.cues = cues;
+        this.readers = readers;
         this.heard = heard;
     }
 
     void list() {
-        for (EnemyMob enemy : this.enemies.getEnemies()) {
+        for (EnemyMob enemy : this.enemies) {
             DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
-            if (isToldHere(mob) && EnemySoundings.isShown(mob)) {
-                this.listPhase(mob);
-                this.listEnd(mob);
+            if (EnemySoundings.isShown(mob)) {
+                this.list(mob);
+            } else if (mob.entersWithin(APPROACH_TICKS) && isToldHere(mob)) {
+                this.listApproach(mob);
             }
+        }
+    }
+
+    private void list(DefinedEnemyMob mob) {
+        if (isToldHere(mob)) {
+            this.listArrival(mob);
+            this.listPhase(mob);
+            this.listEnd(mob);
+        }
+        Optional<BossReader> own = this.readers.of(mob.definition().archetype());
+        if (own.isPresent()) {
+            own.get().list(mob, this.heard);
+        }
+    }
+
+    /** The one thing heard of a body that the board does not show yet: the player has seen it in the wave to come. */
+    private void listApproach(DefinedEnemyMob mob) {
+        Optional<Cue> own = this.ownCue(mob, BossMoment.APPROACH);
+        if (own.isPresent()) {
+            this.heard.addStanding(own.get(), new SoundSource.Enemy(mob.id()), mob.getX());
         }
     }
 
@@ -51,25 +81,62 @@ final class BossSoundings {
     }
 
     /**
-     * Only while the game stands still for it: a phase that begins in play is not told. It is the game's own sound, since
-     * the pieces a boss breaks into share one standstill.
+     * Stands for as long as it lives, wherever it is meanwhile, so that it is heard once. What broke off a boss was there
+     * all along.
+     */
+    private void listArrival(DefinedEnemyMob mob) {
+        Optional<Cue> own = this.ownCue(mob, BossMoment.ARRIVAL);
+        if (own.isPresent() && !mob.isDead() && mob.appearance().fight().brokeOffAt().isEmpty()) {
+            this.heard.addStanding(own.get(), new SoundSource.Enemy(mob.id()), mob.getX());
+        }
+    }
+
+    /**
+     * Numbered by the phase, so that each is heard once. One the game stands still for is the game's own sound, since the
+     * pieces a boss breaks into share one standstill, and is heard for every boss; one that begins in play only by its own cue.
      */
     private void listPhase(DefinedEnemyMob mob) {
-        if (!mob.isDead() && mob.appearance().phase().turnShare() < 1f) {
-            this.listMoment(Cue.BOSS_PHASE, SoundSource.game(), mob, Moment.PHASE_BEGAN);
+        MobPhase phase = mob.appearance().phase();
+        if (mob.isDead() || phase.reached() == 0) {
+            return;
         }
+        Optional<Cue> own = this.ownCue(mob, BossMoment.phase(phase.reached()));
+        if (phase.turnShare() < 1f) {
+            this.heard.addKept(own.orElse(Cue.BOSS_PHASE), SoundSource.game(), phase.reached(), mob.getX());
+        } else if (own.isPresent() && this.beganInPlay(mob)) {
+            this.heard.addKept(own.get(), new SoundSource.Enemy(mob.id()), phase.reached(), mob.getX());
+        }
+    }
+
+    /** Whether the phase it has come to began lately and shows, and the game did not stand still for it. */
+    private boolean beganInPlay(DefinedEnemyMob mob) {
+        MobPhase phase = mob.appearance().phase();
+        OptionalInt since = mob.moments().ticksSince(Moment.PHASE_BEGAN, this.heard.time());
+        return since.isPresent() && this.heard.isRecent(this.heard.tickOf(since.getAsInt()))
+                && phase.shown() == phase.reached() && (phase.brokeInPlay() || phase.cameQuietly());
     }
 
     private void listEnd(DefinedEnemyMob mob) {
-        if (endsAFight(mob)) {
-            this.listMoment(Cue.BOSS_DOWN, new SoundSource.Enemy(mob.id()), mob, Moment.DEATH);
+        OptionalInt since = mob.moments().ticksSince(Moment.DEATH, this.heard.time());
+        if (since.isPresent() && endsAFight(mob)) {
+            this.heard.addKept(this.ownCue(mob, BossMoment.END).orElse(Cue.BOSS_DOWN), new SoundSource.Enemy(mob.id()),
+                    this.heard.tickOf(since.getAsInt()), mob.getX());
         }
     }
 
-    private void listMoment(Cue cue, SoundSource source, DefinedEnemyMob mob, Moment moment) {
+    /** Whether a phase of {@code mob} began at {@code tick}, or its fight ended with it then, that has a cue of its own. */
+    boolean hasItsOwnMomentAt(DefinedEnemyMob mob, long tick) {
+        return isToldHere(mob) && (this.came(mob, Moment.PHASE_BEGAN, tick)
+                && this.ownCue(mob, BossMoment.phase(mob.appearance().phase().reached())).isPresent()
+                || endsAFight(mob) && this.came(mob, Moment.DEATH, tick) && this.ownCue(mob, BossMoment.END).isPresent());
+    }
+
+    private boolean came(DefinedEnemyMob mob, Moment moment, long tick) {
         OptionalInt since = mob.moments().ticksSince(moment, this.heard.time());
-        if (since.isPresent()) {
-            this.heard.addKept(cue, source, this.heard.tickOf(since.getAsInt()), mob.getX());
-        }
+        return since.isPresent() && this.heard.tickOf(since.getAsInt()) == tick;
+    }
+
+    private Optional<Cue> ownCue(DefinedEnemyMob mob, BossMoment moment) {
+        return this.cues.of(mob.definition().archetype(), moment);
     }
 }

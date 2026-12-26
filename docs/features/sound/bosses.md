@@ -4,9 +4,8 @@ The brief of round 8. The owner asked for it on 2026-12-25: every boss gets an e
 effects of its own, by its lore and identity, as the twins have them. The storm's twins are the
 measure and keep the sounds they have (`first-set.md`, section 5). Levels, formats and the key are section 4's there. The catalogue reads the tables below.
 
-**Until a boss's own sound is kept** the game plays what it plays today: `boss.phase` in the last phase's standstill, `boss.down` at the end, nothing else.
-The cues of all of them are written and wait on the branch `boss-sounds`: a cue without its file stops the game's start, so the branch lands with the kept
-sounds, without the cues of the dropped ones.
+**All of them are kept and in the game** since 2026-12-26 (`verdicts/2026-12-26.json`) but the Keeper's clock. **A boss to come** plays `boss.phase` in a
+standstill and `boss.down` at its end until it has its own, and nothing else.
 
 ## What holds for all
 
@@ -16,13 +15,13 @@ sounds, without the cues of the dropped ones.
   story its lore tells; it is never a mere explosion, and seldom a triumph.
 - **Time 0 of a file is the tick of the change.** Where the picture's blow comes later, the file holds it at the time given ("blow at 1.2 s"). A one-shot answers at
   once all the same: something is heard within 0.1 s of a kill.
-- **An entrance** begins as the boss goes live, up to a cell outside the board: it swells first and has its blow at the time given, on the peak of the entrance wave drawn round it, which reaches the board before the body does.
+- **An entrance** begins as the boss goes live, up to a cell outside the board: and the picture bursts at that moment: a new entrance has its blow at 0 s. The ones that swell first and have it at the time given were kept so by the owner in round 8.
 - **A standstill** (the last phase 2.4 s, an ending 3.6 s) stops every loop and lowers the music by 24 dB, so its sound stands alone and carries it. In the last
   phase the boss gathers for 1.2 s and breaks out at 1.2 s; in an ending it falls at 1.8 s. The player may skip it, so nothing new begins after the blow.
 - **The round's signals wait for a fall.** `sig.wave.clear`, `sig.victory` and a spell's ready chime begin as an ending's standstill is over, and 3 s after a fall in play. What a fall in play still has to say after 3 s is soft enough to lie
   under them.
 - **The towers' stops wait for the blow.** Where a boss stops towers at the break of a standstill, `tw.stopped` is heard at the break and not as it begins.
-- **A jamming boss keeps `loop.jam`**, the owner's one scheme for every jammer; its own loop lies over it and does not say "jammed" a second time.
+- **A jamming boss keeps `loop.jam`**, the owner's one scheme for every jammer; its own loop lies over it and does not say "jammed" a second time. Not the Minotaur: under its low bellow the jam's growl is heard as a crackle (the owner, round 8).
 - **A phase that begins in play** breaks out at once: its blow is at 0 s, under the towers' fire.
 - **A wind-up is a loop** in its kind though it is heard once: it must stop as the cast is broken. It rises through its whole length, which is a little longer than the cast,
   and is never heard to come round. It has no start and no end file. Its flag at the wrap stands, with that reason.
@@ -89,7 +88,7 @@ clock's brass, sand through a narrow waist, thick glass, a mainspring. Turning b
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
 | `boss.keeper.arrive` | The hour strikes, once and exactly, and sand begins to run: something has come to collect. A clock's strike: the hammer and the works are heard, the note short and dry, never a toll | r | one-shot, under 4 s; the stroke at 0.55 s | 1 | code | 8 |
-| `boss.keeper.clock` | A clock that does not hurry: dry sand through a narrow waist, small brass ticks at uneven places so that nothing is counted | while it walks | loop, 13.9 s; three ticks in it at the most | 1 | code | 8 |
+| `boss.keeper.clock` | Dropped, and not in the game: the owner wants no background sound from a boss beside its music. It was: a clock that does not hurry: single grains of dry sand through a narrow waist, slow enough to be told apart, never a wind, small brass ticks at uneven places so that nothing is counted | while it walks | loop, 13.9 s; three ticks in it at the most, whose level sets the file's: the grains lie under them, and the whole under its class | 1 | code | 8 |
 | `boss.keeper.winds` | The sand runs up, a mainspring is wound: stop it now | every 15 s | loop, 1.7 s, a wind-up of 1.5 s; level `signal` | 1 | code | 8 |
 | `boss.keeper.turns` | What you did is undone: three seconds run backward and end on one clean tick. Sand and clockwork only, no tone of stone: `tw.obelisk.yesterday` is the player's own way back | every 15 s | one-shot, 1.5 s; level `signal` | 1 | code | 8 |
 | `boss.keeper.hour` | It skips the time between here and there, and then the whole hour pours back: hands whirl to 0.8 s, it lands on brass at 2.03 s, a pane shuts at 2.79 s, the board runs back to 4.5 s | r | one-shot, 4.6 s | 1 | code | 8 |
@@ -108,7 +107,7 @@ iron, rivets, a bolt and a door, a fire that is near or behind a wall. It is not
 | `boss.colossus.opens` | The bolt draws, the door swings, the fire inhales: strike now | n | one-shot, under 1.4 s; open by 0.5 s; level `signal` | 1 | model | 8 |
 | `boss.colossus.furnace` | You can see right in: a furnace that roars with its door open | 8 s at each crossing | loop, 5.1 s; level -22 LUFS integrated | 1 | model | 8 |
 | `boss.colossus.slams` | Iron on iron, and the roar is behind a wall again: the chance is over | n; not when it shuts because it is emptied | one-shot, under 1 s; blow at 0.25 s; level `signal` | 1 | model | 8 |
-| `boss.colossus.emptied` | The fire inside gutters; at 1.2 s plates drop off one after another, and what stands there is an empty suit of armour | r | one-shot, 2.4 s | 1 | code and model | 8 |
+| `boss.colossus.emptied` | What was forged into it breaks free: a living molten fire strains against the steel, at 1.2 s the plates are torn off, and it grows into `boss.core.arrive`, which begins at 2.45 s | r | one-shot, 3 s | 1 | code and model | 8 |
 
 ### The Molten Core (Iron Crossing)
 
@@ -118,7 +117,7 @@ The Colossus's burning heart, loose at last: small, bare, fast, desperate. **Thi
 |---|---|---|---|---|---|---|
 | `boss.core.arrive` | The empty armour splits, and what it was built to keep in is out, white hot and alive: relief that turns to alarm | r | one-shot, under 2.6 s; blow at 0 s | 1 | code and model | 8 |
 | `boss.core.runs` | A naked flame on the run, spitting | while it lives, over a minute | loop, 4.9 s | 1 | model | 8 |
-| `boss.core.embers` | It bleeds: a gout of metal is thrown off, and three sparks start to run | n; never on the tick it dies | one-shot, under 0.9 s; level `few` | 2 | code and model | 8 |
+| `boss.core.embers` | It bleeds: a gout of metal is thrown off, and three sparks start to run | n; never on the tick it dies | one-shot, under 1.2 s; level `few` | 2 | code and model | 8 |
 | `boss.core.fall` | The light is drawn back into the heart; at 1.8 s it bursts, its metal rains down, hisses, crusts and ticks as it cools | r | one-shot, under 5 s | 1 | code and model | 8 |
 
 ### The Monolith (The Rift)
@@ -142,9 +141,10 @@ plates, struck dull and short, stone passages round them, ichor that is poured o
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
-| `boss.talos.arrive` | A hollow bronze colossus sets its foot down in a stone passage: it is whole, and nothing you have will mark it | r | one-shot, under 4 s; the step at 1.9 s | 1 | code and model | 8 |
+| `boss.talos.steps` | He comes up the passage behind the wall: three heavy steps, each nearer | the last 2.7 s before he is on the board | loop, 3.8 s, level `signal`, a run-up that is never heard to come round; steps at 0.3, 1.1 and 1.9 s, so that his kick is the fourth; nothing that matters before 0.3 s, where a loop fades in | 1 | code | 9 |
+| `boss.talos.arrive` | The wall at the lane's mouth is kicked in, stone and no metal; then a hollow bronze colossus sets its foot down inside: it is whole, and nothing you have will mark it | r | one-shot, under 3.5 s; the wall at 0 s, the step at 1.1 s | 1 | code and model | 8 |
 | `boss.talos.raises` | It raises its fists and the plates begin to slide | every 12 s | loop, 1.2 s, a wind-up of 1 s; level `few` | 1 | code | 8 |
-| `boss.talos.shell` | The plates lock shut round it, the last one seats: too late, wait again | every 12 s | one-shot, under 1 s; level `signal`; carries on from `raises` | 2 | code | 8 |
+| `boss.talos.shell` | Heavy bronze plates lock shut round it, a shield that rings short and hums: too late, wait again | every 12 s | one-shot, under 1 s; level `signal`; carries on from `raises` | 2 | code and model | 8 |
 | `boss.talos.bare` | The unbreakable breaks: under strain to 1.2 s, then plates of bronze fly apart and fall on flagstones, and light comes in. Good news, unlike any other boss's phase | r | one-shot, 2.4 s | 1 | code and model | 8 |
 | `boss.talos.breaks` | The same bronze gives way again: now | every 12 s at the most | one-shot, under 0.9 s; level `signal` | 2 | code and model | 8 |
 | `boss.talos.fall` | A knee of bronze on stone at 0.45 s, a nail is drawn, something is poured out to the last drop by 0.9 s, and a heavy disc is thrown; from 1.5 s only its flight | r | one-shot, 1.8 s; no blow at its end | 1 | code | 8 |
@@ -163,10 +163,10 @@ flagstones, horn, leather, a chain; the maze's stone is `boss.talos.wall`'s.
 | `boss.minotaur.charge` | The full gallop held, on stone, its breath in time: it is at full speed | what is left of a run after its first 3 s | loop, 1.6 s, taking over where `gathers` is at 3 s; level `signal` | 1 | code and model | 8 |
 | `boss.minotaur.hide` | Leather and stitching rip and hooves slip: it is bare, stop it | six times at the most; not in the half second before `wall` | one-shot, under 0.9 s; level `signal` | 1 | model | 8 |
 | `boss.minotaur.stopped` | A horn snaps, and the weight goes down short of the wall: small, dry, satisfying | six times at the most | one-shot, under 1.2 s; level `signal` | 1 | model | 8 |
-| `boss.minotaur.wall` | A body goes through masonry: the wall bulges, bursts at 0.24 s, and its stones roll | six times at the most | one-shot, under 2.2 s; level `big` | 1 | model | 8 |
+| `boss.minotaur.wall` | A body goes through masonry: the wall bursts at 0 s, and its stones fall and roll | six times at the most | one-shot, under 2.2 s; level `big` | 1 | model | 8 |
 | `boss.minotaur.rage` | The cloak is flung off and lands heavy, a hoof stamps, and a snort that is more anger than pain. No rip: that is `hide` | r | one-shot, under 1.6 s; blow at 0 s | 1 | model | 8 |
 | `boss.minotaur.last` | A chain is pulled tight in the drawn breath and snaps at 1.2 s: nothing holds it now | r | one-shot, 2.4 s | 1 | code and model | 8 |
-| `boss.minotaur.fall` | It goes down on its knees with a last breath; at 1.8 s stone sinks everywhere from the middle out, and one taut thread plucked once, low and clear, with a body under it, is what stays | r | one-shot, under 5 s | 1 | code and model | 8 |
+| `boss.minotaur.fall` | The same beast goes down, its weight, horn and chain with a last breath; from 1.8 s the walls of its maze sink into the ground one after another, each softer. Nothing of `wall` in it: that says a stop failed | r | one-shot, under 4 s | 1 | code and model | 8 |
 
 ### The Haunting (The Ghost's boss, closes The Rift)
 
@@ -208,9 +208,9 @@ A runner who cannot stop, hunting the shadow of his own last lap: each lap less 
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
-| `boss.runner.arrive` | Quick light feet, a cloak flapping, a breath already short: it does not come to fight, it comes to run | r | one-shot, under 2.6 s; passing nearest at 0.9 s | 1 | model | 8 |
-| `boss.runner.lap` | Round again: the line crossed, the cloak left lying, and ahead of it a second set of feet, its own. It did not get through | once, as its first lap ends | one-shot, under 2 s; begins as it leaves the board, back at 0.5 s | 1 | code and model | 8 |
-| `boss.runner.last` | Its step changes from two beats to a low quick patter; at 1.2 s the fuse takes along its spine. No breath any more, only speed | r | one-shot, 2.4 s | 1 | code and model | 8 |
+| `boss.runner.arrive` | Out of the gate in a burst: a cloak that cracks like a sail, speed with mass behind it: it does not come to fight, it comes to run | r | one-shot, under 2.6 s; the burst at 0 s, passing nearest at 0.9 s | 1 | code and model | 8 |
+| `boss.runner.lap` | Round again: he runs through his own lit line at 0.5 s, it snaps and flares, and one stroke tells the lap. He did not get through | once, as its first lap ends | one-shot, under 2 s; begins as it leaves the board, back at 0.5 s | 1 | code and model | 8 |
+| `boss.runner.last` | Its step gathers to a low quick patter with weight; at 1.2 s the fuse takes along its spine and it is off. No voice, nothing that growls, only speed | r | one-shot, 2.4 s | 1 | code and model | 8 |
 | `boss.runner.gains` | Two sets of feet draw together: slow it now, or it heals | while it is close behind its shadow | loop, 3.7 s; level `signal` | 1 | code and model | 8 |
 | `boss.runner.catch` | Two sets of feet fall into one, and it draws one full breath: it has healed | twice at the most | one-shot, under 1.4 s; blow at 0 s; level `signal` | 1 | code and model | 8 |
 | `boss.runner.lost` | The other feet run out of hearing: there is nothing to catch, you won this lap | twice at the most | one-shot, under 1.4 s; level `signal` | 1 | code and model | 8 |
@@ -230,7 +230,7 @@ the Obelisk's rune as "wood knocked on wood": ivory and weight, never a wooden k
 | `boss.king.leaves` | He makes his move: he is gone from the square, and others run for him. A decision, not a flight | n | one-shot, under 1.2 s; level `signal` | 1 | code | 8 |
 | `boss.king.returns` | He is back and has learned how you fight: squares click shut into a wall | n | one-shot, under 1.4 s; level `signal` | 1 | code | 8 |
 | `boss.king.last` | The game is played over the whole board now: he gathers it, and at 1.2 s the squares run outward | r | one-shot, 2.4 s | 1 | code | 8 |
-| `boss.king.fall` | Checkmate: a heavy piece tips, strikes the board at 0.85 s, rolls and lies still | r | one-shot, under 3.6 s | 1 | code | 8 |
+| `boss.king.fall` | Checkmate: a heavy piece tips, strikes the board at 0.84 s, once more at 1.26 s, and lies still | r | one-shot, under 3 s | 1 | code | 8 |
 
 ### The Blackout (the Relay's boss)
 
@@ -252,8 +252,8 @@ A walking keep under siege: a wall goes up three times, and each wall broken giv
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
-| `boss.citadel.arrive` | A fortress is walking: one tread that breaks the lane, stone grinding on stone, and a second tread | r | one-shot, under 4.5 s; treads at 0.9 and 3.4 s | 1 | code and model | 8 |
-| `boss.citadel.bulwark` | Masonry is thrust up out of the ground and locks round it at 1 s. Two takes in order: a parapet, a wall | twice | one-shot, under 1.8 s | 2, in order | code and model | 8 |
+| `boss.citadel.arrive` | A fortress is walking: one tread that breaks the lane, stone grinding on stone, and a second tread | r | one-shot, under 3.6 s; treads at 0 s, as the lane's mouth bursts, and 2.5 s | 1 | code and model | 8 |
+| `boss.citadel.bulwark` | The old rampart bursts at 0 s; masonry is thrust up out of the ground and is whole at 1 s, weaker than the burst. Two takes in order: a parapet, a wall | twice | one-shot, under 1.8 s | 2, in order | code and model | 8 |
 | `boss.citadel.breach` | The wall is through: a blow, blocks thrown out, and the keep staggers. The player's triumph | up to three times | one-shot, under 2 s; blow at 0 s; level `big` | 1 | model | 8 |
 | `boss.citadel.reels` | Rubble settles and the fire roars low through the gap, with no step: strike while it stands | 5 to 9 s after a breach | loop, 4.5 s, with an end of under 0.8 s in which it gathers itself; level -22 LUFS integrated | 1 | model | 8 |
 | `boss.citadel.last` | The plan of a spired rampart is drawn on the ground to 1.2 s; then it is thrust up, with fire behind it, and locks at 2.2 s | r | one-shot, 2.6 s | 1 | code and model | 8 |
@@ -267,7 +267,8 @@ A healer of white porcelain that never strikes and does not notice you: never le
 |---|---|---|---|---|---|---|
 | `boss.immaculate.arrive` | Something pure comes and does not notice you: one slow unfolding of large feathers, no beat, and one soft dry tap on a glazed bowl. That there is no threat in it is the threat | r | one-shot, under 3.6 s; the tap at 0.9 s | 1 | code and model | 8 |
 | `boss.immaculate.wash` | Your stain held: clear water over porcelain, a petal gone. The ordinary beat of this fight, against which `heals` is heard | every 4 s | one-shot, under 0.9 s; level `many` | 3 | model | 8 |
-| `boss.immaculate.heals` | It was clean and is made whole: water rises and closes a crack. Told from `wash` by its direction, and never good news | every 4 s at the most, in place of `wash` | one-shot, under 1.4 s; level `signal` | 2 | code | 8 |
+| `boss.immaculate.draws` | It would find too little to wash off, and gathers the heal: water rises. A debuff laid on it in time is heard to stop it | through a wind-up of 1 s, every 4 s at the most | loop, 1.2 s; at its height at 1 s; level `big`, so that it leads into `heals` | 1 | code | 9 |
+| `boss.immaculate.heals` | It was clean and is made whole: a crack closes at 0 s and is sealed. Told from `wash` without thinking, and never good news | every 4 s at the most, in place of `wash` | one-shot, under 0.6 s; level `signal`; carries on from `draws` | 2 | code | 8 |
 | `boss.immaculate.opens` | Another ring of petals and another pair of arms unfold | r | one-shot, under 1.8 s; blow at 0 s | 1 | code | 8 |
 | `boss.immaculate.last` | The same for good and in gold: every petal closes to 1.2 s, then all of them open | r | one-shot, 2.4 s | 1 | code | 8 |
 | `boss.immaculate.fall` | Every petal comes home by 0.9 s; then the porcelain bursts into petals that rain for a long while | r | one-shot, under 5 s | 1 | code and model | 8 |
@@ -279,7 +280,7 @@ stained glass in lead, plate on mail, one sword.
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
-| `boss.vigil.arrive` | A knight comes to keep watch: plate, a slow step, a sword set upright, six wicks unlit. Solemn, not evil | r | one-shot, under 3.6 s; the sword at 1.4 s | 1 | code and model | 8 |
+| `boss.vigil.arrive` | A knight comes to keep watch: plate, a slow step, a sword set upright, six wicks unlit. Solemn, not evil | r | one-shot, under 3 s; the sword at 0 s | 1 | code and model | 8 |
 | `boss.vigil.candle` | A wick takes: one more of your weaknesses has become his prayer. Five takes in order, each a step higher | every 2 s at the most | one-shot, under 0.5 s; level `many` | 5, in order | code | 8 |
 | `boss.vigil.absolve` | All six flare as one, and everything you laid on him is gone: light through a coloured window, a breath let go | every 16 s at the most | one-shot, under 2 s; blow at 0 s; level `signal` | 1 | code | 8 |
 | `boss.vigil.panes` | The same, and panes of stained glass stand up round him by 1 s | every 16 s at the most, in place of `absolve` | one-shot, under 2.2 s; level `signal` | 1 | code | 8 |
@@ -297,7 +298,7 @@ yeti has the roar and the thin bright ice; this one has neither.
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
-| `boss.winter.arrive` | The first frost of a winter that will not end has come over the hill, and something huge breathes in it | r | one-shot, under 4.5 s; a step in deep snow at 1.6 s | 1 | model | 8 |
+| `boss.winter.arrive` | The first frost of a winter that will not end has come over the hill, and something huge breathes in it | r | one-shot, under 4.5 s; a step in deep snow at 0 s, then the breath | 1 | model | 8 |
 | `boss.winter.stands` | You stand in its winter: a low wind with dry snow in it, and thick ice creaking under a great weight. No breath: that is `inhales` and `breath` | while it walks near towers | loop, 8.3 s | 1 | model | 8 |
 | `boss.winter.inhales` | It lifts its head and draws the cold in: a breath is coming | every 8 s | loop, 1.2 s, a wind-up of 1 s; level `few` | 1 | code and model | 8 |
 | `boss.winter.breath` | It breathes out: a long cold breath from a big chest. No roar; the ice that shuts the towers is their own `tw.stopped` | every 8 s | one-shot, under 1.8 s; blow at 0 s; level `signal` | 2 | model | 8 |
@@ -311,7 +312,7 @@ A walking volcano shut in its crust; cold is the only key, and each time it open
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
-| `boss.caldera.arrive` | A mountain has got up and is coming: rock grinding on rock with heat under it, one tortoise-slow step | r | one-shot, under 4.5 s; the step at 1.8 s | 1 | code and model | 8 |
+| `boss.caldera.arrive` | A mountain has got up and is coming: rock grinding on rock with heat under it, one tortoise-slow step | r | one-shot, under 4.5 s; the step at 0 s | 1 | code and model | 8 |
 | `boss.caldera.opens` | Hot stone hit by cold splits with one hard crack, heavy plates fall outward, and for a moment there is a furnace: strike now | f | one-shot, under 1.3 s; open by 0.3 s; level `signal` | 4 | model | 8 |
 | `boss.caldera.shuts` | Slabs of basalt fall together, dull and final, and the heat is behind stone again: too late, it is closed | f | one-shot, under 0.9 s; blow at 0 s, which is the slam and not the thaw; level `signal` | 4 | model | 8 |
 | `boss.caldera.erupts` | The mountain strains to 1.2 s, then what it held in comes out all at once: the burst, fire in a column, stones raining after it, a long falling breath | r | one-shot, under 4.5 s | 1 | code and model | 8 |
@@ -325,7 +326,7 @@ A sleeping mountain made of eight golems. The player breaks it down to each of t
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
-| `boss.landslide.arrive` | That hill was not a hill: a whole hillside shifts in its sleep, with roots and pebbles running down it | r | one-shot, under 4.5 s; it settles at 1.8 s | 1 | model | 8 |
+| `boss.landslide.arrive` | That hill was not a hill: a whole hillside shifts in its sleep, with roots and pebbles running down it | r | one-shot, under 4.5 s; the slope gives at 0 s and runs down until it settles | 1 | model | 8 |
 | `boss.landslide.sunder` | The mountain comes apart and both halves get up: stones creak and lift to 1.2 s, one tearing crack through bedrock, the slide, and two great weights land at 2 s | r | one-shot, under 3.8 s | 1 | code and model | 8 |
 | `boss.landslide.breaks` | Smaller, and more of them: one boulder splits in two, and both halves drop at 0.55 s | six times | one-shot, under 1.3 s; blow at 0 s; level `signal` | 3 | model | 8 |
 | `boss.landslide.cairn` | This one sleeps now: a few stones are set one upon another, and at 0.8 s a small lamp is lit. Quiet and close | seven times | one-shot, under 1.6 s; level `few` | 2 | code and model | 8 |
@@ -338,7 +339,7 @@ The towers' dodges are airy swishes many times a second, so these have steel in 
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
-| `boss.duellist.arrive` | Your opponent has come and greets you: a long blade leaves its scabbard unhurried, one clean cut through air at 0.9 s, a cape settles | r | one-shot, under 3 s | 1 | code and model | 8 |
+| `boss.duellist.arrive` | Your opponent has come and greets you: one clean cut through air at 0 s, the long blade rings out unhurried, a cape settles | r | one-shot, under 3 s | 1 | code and model | 8 |
 | `boss.duellist.stance` | A boot is set down and a blade is raised slowly, steel along the scabbard's mouth, rising: less than a second to stop it | every 8 s | loop, 0.95 s, a wind-up of 0.75 s; level `few` | 1 | code | 8 |
 | `boss.duellist.ready` | And now there is one more of him: a single light ring of steel | every 8 s | one-shot, under 0.6 s; level `few` | 2 | code | 8 |
 | `boss.duellist.broken` | You made him falter: the blade is knocked aside, dull, with no ring | n | one-shot, under 0.6 s; level `signal` | 2 | code | 8 |
@@ -352,9 +353,9 @@ Life without measure: every wound makes it grow, and what is cut off it feeds it
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
-| `boss.regrowth.arrive` | Something that heals too well has come out of the wet: a big low body dragged through leaves, small shoots pushing up behind it | r | one-shot, under 4 s; nearest at 1.2 s | 1 | model | 8 |
-| `boss.regrowth.sheds` | It lets go of a part of itself, and the part lives: hide tears, something heavy and wet lands at 0.55 s and goes on moving | twice | one-shot, under 1.6 s; blow at 0 s | 1 | model | 8 |
-| `boss.regrowth.outbreak` | It no longer grows back, it only grows: tendrils creep in to 1.2 s, then roots and flesh burst out of the ground everywhere, creaking and wet | r | one-shot, 2.6 s | 1 | code and model | 8 |
+| `boss.regrowth.arrive` | Something that heals too well has come out of the wet: a big low body dragged through leaves, small shoots pushing up behind it | r | one-shot, under 4 s; its body at 0 s | 1 | code and model | 8 |
+| `boss.regrowth.sheds` | It lets go of a part of itself, and the part lives: flesh stretches and gives, something heavy and wet lands at 0.55 s and goes on moving | twice | one-shot, under 1.6 s; blow at 0 s | 1 | code and model | 8 |
+| `boss.regrowth.outbreak` | It no longer grows back, it only grows: tendrils creep in to 1.2 s, then roots and flesh burst out of the ground everywhere, swelling and wet | r | one-shot, 2.6 s | 1 | code and model | 8 |
 | `boss.regrowth.feeds` | It is drinking: a slow swallowing pulse along a sinew, a little sickening. Kill that tail | while a tail feeds it | loop, 5.2 s; level -22 LUFS integrated | 1 | code and model | 8 |
 | `boss.regrowth.snaps` | That mouth is shut: a tight sinew is cut through, a short slap, and quiet | three times at the most | one-shot, under 0.8 s; blow at 0 s; level `signal` | 2 | model | 8 |
 | `boss.regrowth.fall` | It thrashes, then all that growth dries out in one breath, dry leaves running away along the lane; at 4.2 s one bud opens. A question, not a triumph | r | one-shot, under 5.5 s; blow at 0 s | 1 | model | 8 |

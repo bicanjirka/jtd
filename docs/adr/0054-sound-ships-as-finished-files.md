@@ -26,7 +26,8 @@ from scores played by sampled instruments, and some sounds from a local model th
 - **The committed file is the original** for every sound the model made and for every Ogg. It is never encoded or made anew
   from its recipe unless the owner kept a new take. `NOTICES.txt` keeps the checksum of each Ogg's source for that.
 - **What sounds once is WAV**, 16 bit and mono, byte for byte the take that was approved. **Loops, ambience and music are Ogg
-  Vorbis** at quality 5, and so is a long stereo sound that plays once, such as far thunder.
+  Vorbis** at quality 5, and so are a long stereo sound that plays once, such as far thunder, and a boss's own sound of more
+  than 2 s: the owner heard and kept those as that same Ogg.
 - **Takes are found by name**, `<name>.<take>.<wav or ogg>`, numbered from 1 without a gap. No count stands in Java.
 - **Not all audio is plain Apache-2.0.** `NOTICES.txt` beside the files names the model's sounds and the sampled instruments
   with their terms; `NOTICE` and `README.md` point to it. `ship.py` refuses a licence it has no notice for.

@@ -3,6 +3,7 @@ package td;
 import td.damage.Damage;
 import td.damage.DamageUnits;
 import td.enemy.BodyArchetype;
+import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
 import td.level.LevelDefinition;
@@ -36,6 +37,9 @@ import java.util.stream.Stream;
  * between waves too, and not what is to be heard of it. The spells and the money are given.
  */
 public abstract class PlayedTowers implements SceneScripts.Script {
+
+    /** More than it takes to bring any enemy down whose health nothing holds. */
+    private static final int MOST_BLOWS = 1000;
 
     private final GameEngine engine;
     private final PulsedGame game;
@@ -139,20 +143,33 @@ public abstract class PlayedTowers implements SceneScripts.Script {
 
     /** Brings down every living enemy of the kind {@code body}. */
     protected final void fell(double at, BodyArchetype body) {
-        this.acts.plan(at, "every " + body + " falls", () -> Stream.of(this.engine.getGameWorld().enemies().getEnemies())
-                .filter(mob -> !mob.isDead() && mob.accept(EnemyMobVisitor.AS_DEFINED).definition().archetype() == body)
-                .forEach(mob -> mob.doDamage(Damage.magic(Integer.MAX_VALUE / 2))));
+        this.plan(at, "every " + body + " falls", () -> this.listed()
+                .filter(mob -> !mob.isDead() && mob.definition().archetype() == body).forEach(PlayedTowers::bringDown));
+    }
+
+    static void bringDown(EnemyMob mob) {
+        mob.doDamage(Damage.magic(Integer.MAX_VALUE / 2));
     }
 
     /** Hurts every living enemy of the kind {@code body} until less than {@code share} of its health is left. */
     protected final void hurt(double at, BodyArchetype body, double share) {
-        this.acts.plan(at, "every " + body + " is hurt below " + share + " of its health", () -> this.living()
-                .filter(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED).definition().archetype() == body)
-                .forEach(mob -> {
-                    while (mob.getHealthFraction() >= share) {
-                        mob.doDamage(Damage.magic(Math.max(1, mob.getMaxHealthPoints() * DamageUnits.PER_POINT / 20)));
-                    }
-                }));
+        this.plan(at, "every " + body + " is hurt below " + share + " of its health",
+                () -> this.living(body).forEach(mob -> this.hurtBelow(mob, share)));
+    }
+
+    /** Gives up, and says so, where something holds its health up. */
+    final void hurtBelow(EnemyMob mob, double share) {
+        for (int blow = 0; blow < MOST_BLOWS && mob.getHealthFraction() >= share; blow++) {
+            mob.doDamage(Damage.magic(Math.max(1, mob.getMaxHealthPoints() * DamageUnits.PER_POINT / 20)));
+        }
+        if (mob.getHealthFraction() >= share) {
+            this.tell("  its health is held at " + mob.getHealthFraction());
+        }
+    }
+
+    /** Plans {@code does} for {@code at} seconds in, in the order of time, and prints {@code words} as it comes. */
+    final void plan(double at, String words, Runnable does) {
+        this.acts.plan(at, words, does);
     }
 
     /** Has the player cast {@code spell} of the level's on the living enemy that is furthest along. */
@@ -171,8 +188,21 @@ public abstract class PlayedTowers implements SceneScripts.Script {
         });
     }
 
-    private Stream<EnemyMob> living() {
-        return Stream.of(this.engine.getGameWorld().enemies().getEnemies()).filter(EnemyMob::validTarget);
+    private Stream<DefinedEnemyMob> living() {
+        return this.listed().filter(EnemyMob::validTarget);
+    }
+
+    final Stream<DefinedEnemyMob> living(BodyArchetype body) {
+        return this.living().filter(mob -> mob.definition().archetype() == body);
+    }
+
+    /** Every enemy of the round, dead ones and those yet to come too. */
+    final Stream<DefinedEnemyMob> listed() {
+        return Stream.of(this.engine.getGameWorld().enemies().getEnemies()).map((EnemyMob mob) -> mob.accept(EnemyMobVisitor.AS_DEFINED));
+    }
+
+    final boolean standsStill() {
+        return this.engine.getGameWorld().phaseTurn().isOn();
     }
 
     /** Takes every enemy off the board, which ends the wave. */
@@ -190,7 +220,12 @@ public abstract class PlayedTowers implements SceneScripts.Script {
         for (Tower tower : this.engine.getTowers()) {
             this.tellStopped(tower);
         }
+        this.tellMore();
         return scene;
+    }
+
+    /** Prints what else changed since the scene before; asked at each scene. */
+    protected void tellMore() {
     }
 
     private void tellStopped(Tower tower) {
@@ -208,7 +243,7 @@ public abstract class PlayedTowers implements SceneScripts.Script {
         return tower.getBoardX() / scale + "," + tower.getBoardY() / scale;
     }
 
-    private void tell(String words) {
+    final void tell(String words) {
         System.out.printf(Locale.ROOT, "%6.2f  tick %d  %s%n", this.game.seconds(), this.game.time(), words);
     }
 

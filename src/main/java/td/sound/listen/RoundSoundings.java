@@ -8,6 +8,8 @@ import td.spell.SpellBar;
 import td.wave.WaveClock;
 import td.world.GameWorld;
 
+import java.util.OptionalInt;
+
 /**
  * What the round and the level as a whole let be heard: the waves, the clear bonus, the casts refused, the last life and
  * the end.
@@ -16,11 +18,13 @@ final class RoundSoundings {
 
     private final GameWorld world;
     private final RoundSight round;
+    private final FallWait falls;
     private final SoundingList heard;
 
-    RoundSoundings(GameWorld world, RoundSight round, SoundingList heard) {
+    RoundSoundings(GameWorld world, RoundSight round, FallWait falls, SoundingList heard) {
         this.world = world;
         this.round = round;
+        this.falls = falls;
         this.heard = heard;
     }
 
@@ -38,7 +42,7 @@ final class RoundSoundings {
     private void listWave(WaveClock clock) {
         if (clock.out()) {
             this.heard.add(Sounding.happened(Cue.SIG_WAVE_START, SoundSource.game(), clock.started()));
-        } else if (clock.endTick() > 0 && this.round.ending() == Ending.NONE) {
+        } else if (clock.endTick() > 0 && this.round.ending() == Ending.NONE && !this.falls.holds(clock.endTick())) {
             this.heard.add(Sounding.happened(Cue.SIG_WAVE_CLEAR, SoundSource.game(), clock.started()));
         }
     }
@@ -67,8 +71,15 @@ final class RoundSoundings {
         switch (this.round.ending()) {
             case NONE -> {
             }
-            case WON -> this.heard.add(Sounding.stands(Cue.SIG_VICTORY, SoundSource.game()));
+            case WON -> this.listVictory();
             case LOST -> this.heard.add(Sounding.stands(Cue.SIG_DEFEAT, SoundSource.game()));
+        }
+    }
+
+    private void listVictory() {
+        OptionalInt decidedAt = this.round.decidedAt();
+        if (decidedAt.isEmpty() || !this.falls.holds(decidedAt.getAsInt())) {
+            this.heard.add(Sounding.stands(Cue.SIG_VICTORY, SoundSource.game()));
         }
     }
 }

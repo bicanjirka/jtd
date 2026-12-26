@@ -10,10 +10,98 @@ Every audio file in this folder is under the Apache License 2.0, as the code is,
 -------------------------------------------
 
 amb.thunder.far
+boss.blackout.fall
+boss.caldera.arrive
+boss.caldera.erupts
+boss.caldera.fall
+boss.caldera.lava
+boss.caldera.opens
+boss.caldera.shuts
+boss.citadel.arrive
+boss.citadel.breach
+boss.citadel.bulwark
+boss.citadel.fall
+boss.citadel.last
+boss.citadel.reels
+boss.colossus.arrive
+boss.colossus.emptied
+boss.colossus.furnace
+boss.colossus.opens
+boss.colossus.slams
+boss.core.arrive
+boss.core.embers
+boss.core.fall
+boss.core.runs
 boss.down
+boss.duellist.arrive
+boss.duellist.cut
 boss.end
+boss.haunting.arrive
+boss.haunting.back
+boss.haunting.fall
+boss.haunting.last
+boss.haunting.mist
+boss.haunting.passes
+boss.immaculate.arrive
+boss.immaculate.fall
+boss.immaculate.wash
+boss.keeper.fall
+boss.keeper.glass
+boss.keeper.horde
+boss.king.shield
+boss.landslide.arrive
+boss.landslide.breaks
+boss.landslide.cairn
+boss.landslide.fall
+boss.landslide.sunder
+boss.minotaur.arrive
+boss.minotaur.bellow
+boss.minotaur.fall
+boss.minotaur.hide
+boss.minotaur.last
+boss.minotaur.rage
+boss.minotaur.stopped
+boss.minotaur.wall
+boss.monolith.breaks
+boss.monolith.skin
+boss.pilgrim.arrive
+boss.pilgrim.fall
+boss.pilgrim.last
+boss.pilgrim.runs
+boss.regrowth.arrive
+boss.regrowth.fall
+boss.regrowth.feeds
+boss.regrowth.outbreak
+boss.regrowth.sheds
+boss.regrowth.snaps
+boss.runner.arrive
+boss.runner.catch
+boss.runner.fall
+boss.runner.lap
+boss.runner.last
+boss.runner.lost
+boss.talos.arrive
+boss.talos.bare
+boss.talos.breaks
+boss.talos.shell
+boss.talos.wall
 boss.thunder.clap
 boss.thunder.rumble
+boss.vigil.arrive
+boss.vigil.martyr
+boss.vigil.second
+boss.vigil.shield
+boss.warden.arrive
+boss.warden.fall
+boss.warden.hatch
+boss.warden.seal
+boss.warden.shell
+boss.winter.arrive
+boss.winter.breath
+boss.winter.deepens
+boss.winter.fall
+boss.winter.stands
+boss.winter.whiteout
 en.death.big
 en.raincloud.burst
 en.raindrop.death
@@ -107,9 +195,92 @@ amb.thunder.far.1.ogg  da21af7dd3d2b4783781e74a4c2a980b038410537463ee32014fec117
 amb.thunder.far.2.ogg  926929a798adbc2a24c44eee6fdcf18acd84c69ef209acf50ca73e1cd0f90bbc
 amb.thunder.far.3.ogg  ebb9f5747edb8e2ed68fb03b59dfa36a3c7ec274cdb99d1a33e830a8714c3e50
 amb.wind.1.ogg  f795fcf669255fe25ab47590e0affac902075dd81250b63f6cec652f2ff76e18
+boss.blackout.arrive.1.ogg  c56c2ea0a529961005caa677bd792c80faacf533f12f4513c9a995f289db7ca5
+boss.blackout.fall.1.ogg  ff3a5795455bd4cbc416179330605fa52899c3476b6638107e9a08ffa8cb868d
+boss.blackout.last.1.ogg  3d08cd41f730973e09ab12bde296afd0ddc4264fd598f2b3404660f088c0bf87
+boss.blackout.signal.1.ogg  16d72424134bf55ba9a7782bafdd81679a433e9f663707ba84ffcc67f77bc919
+boss.caldera.arrive.1.ogg  5309040eda266b1229b87cc29033807727c0135358720f1822ff999439252acb
+boss.caldera.erupts.1.ogg  605b09acf8bdc2b69bed89ba03e972d5e5f265908c7e5b58fac8d21826eb4840
+boss.caldera.fall.1.ogg  949773bf2097ead681b49de52fea041108c5d6acf2ef09525e1660e86ed40d61
+boss.caldera.lava.1.ogg  931cde81faf1b6032db63307e3b0496d37920f54631cf1826a22c4b6c1e4ea20
+boss.citadel.arrive.1.ogg  e6f0fb9b60f35c85edaf1fd4ced042aac400b6dbaf8c38e7c085e18c5d27bb35
+boss.citadel.fall.1.ogg  245582aba9c45ab213efbc92f604b1c74288f54d7f6f487c6ec5d05526e70681
+boss.citadel.last.1.ogg  57fd8f2e977c5ce5eb8fc69fed50f5b001dd0f3537f3f26cdec486ea86ac56c8
+boss.citadel.reels.1.ogg  f27174c103bdf04f91647c2551bdd01ad97d6c382a6b1b63720d5c4d8a214753
+boss.colossus.arrive.1.ogg  b2c5d6e6888f640f84f3bcf726da030f496ca834002a7ca558abaefd654bb33c
+boss.colossus.emptied.1.ogg  319d35a0d24fb5a9c219ca9a809d5b07d4d90af7d01777cfec263db7c128dbe5
+boss.colossus.furnace.1.ogg  7845eb65c0d0c3619f3e9159f7d2c76d00cd5a00c6a6d51cca6e66bc14b15ab9
+boss.core.arrive.1.ogg  9dfaa7a38d7426b63abc08ea9f08875570913ff229d62d932958aeea47fc45be
+boss.core.fall.1.ogg  986ded9e78af75af7d261113a04deb00ba2e88355098c949805f1b89d0f3e466
+boss.core.runs.1.ogg  f82235cc768c9f67eac746db4dcdff063a4f62690113f11145a22502fba3bac2
+boss.duellist.cut.1.ogg  5a78b70a57485ed7d6f53040ab1653c83d432e5932cb36492dd8600051f34945
+boss.duellist.fall.1.ogg  67cddee597b2b043c10c231ad171972735559449b7edd9615743724e9fb07194
+boss.duellist.stance.1.ogg  df2ae6bee2df85c7bb14ec5b4ddef3b954191a3f78d20bb426abac35e904a44b
+boss.haunting.arrive.1.ogg  23c66dc0a919552ba82ae2350aac153ec69b575a7df25337db0aecbcd741afe5
+boss.haunting.empty.1.ogg  5b1e872c3bcef104b3dbcff18f7de970336719cabda3031599a2b07f15ebc4a3
+boss.haunting.fall.1.ogg  184c16e51e1a9bfeb3debed336f62873d36ea6ca4f92a6483fd828d576e71e0e
+boss.haunting.last.1.ogg  3adb7224300b30b2285c385a31396d6b1dc1ab9cbf917b373f71f43a0b008c2e
+boss.haunting.shades.2.ogg  9323c737273c2f2d9ab687bb32a9adb633c923af060472de04c9b373caa72f39
+boss.immaculate.arrive.1.ogg  8b4b3dd6709bcdd3331ee8aaa6a63fe308cc26a6b25f2d3bd98a370ec060ecfb
+boss.immaculate.draws.1.ogg  d28da4d60c80f56dfcbcc1ae169c712acb6196baf3bb23c2c8b49265842c9c1a
+boss.immaculate.fall.1.ogg  5ff06cd60a63cc44659d39de72a5e8600b701e2fbc69b5fae04f80adee3305c0
+boss.immaculate.last.1.ogg  b622f3dfa96102a0b5fefe602e99c7d183bd2f197e189d476c51df2a1c2ad3e2
+boss.keeper.arrive.1.ogg  c634ba31accc1c6a447ba933165744fe2afb934bb1ecded29a23a647f806f909
+boss.keeper.fall.1.ogg  547b6dde846ec2d4c205428995935c0cd8fbaa647a4323e79a7b4757e198231d
+boss.keeper.glass.1.ogg  199d9fafca771e59a27d9be10bd3abb82afb32dbd881f8fc336986b1c14ee2e6
+boss.keeper.hour.1.ogg  29748750752b887423c2a6a70d83469cb369a71cf6c00945d47829ec0e9ba163
+boss.keeper.winds.1.ogg  82afb3dee3ac08a5f78ec0378513ce75ec7f52e7289f12695c81cc23a13a851b
+boss.king.arrive.1.ogg  8376a492bd1a148063c0722cb4c57d8bb34509907a42437f2535f43a38c1c095
+boss.king.fall.1.ogg  fd3b9498325b7426d6d80fe4edf15dd443c7dd015923c00b6762d62a94cf225c
+boss.king.last.1.ogg  21fd23f22577431b19fac0374986d7016490fadd9797e8edfdf4f1be44afd283
+boss.landslide.arrive.1.ogg  591a440f9a68689b7ae985ecf7761330e38c37826b85ab9f02b7af9aed21e042
+boss.landslide.fall.1.ogg  2389ec0b8ebbb737d779a392f92396e526e63eb13e3e2edcbe8c190615d24b07
+boss.landslide.sunder.1.ogg  3315b3658e83551ee77ba5299be592a0f091ca242a51081c71aa29aae7f4b586
+boss.minotaur.arrive.1.ogg  433ee943bc3361c850f22861887e1cfe6f5e04d3b10d94cbad559a6d36783fbd
+boss.minotaur.bellow.1.ogg  70bef0408f3b2b9cb07cf052e98af25da3b0e3b75963022deeafd0e38865eeb7
+boss.minotaur.charge.1.ogg  8fba84fb6aac837720bd96fc40666db0ec8b9e7ce784fb3686456cceea0c8eae
+boss.minotaur.fall.1.ogg  056d3eacfaeba52451110f53f0f95b5379bf4580ea6020594c8d53f151463e16
+boss.minotaur.gathers.1.ogg  be5462e022b486b48905ad5277b3bf5fb0cd4833302c25e3af487d3b935cbf22
+boss.monolith.arrive.1.ogg  a3f8a9bdae02a01131c1b07eed4e6ca038a591b77f5812bf359cf1304f4dc216
+boss.monolith.fall.1.ogg  b502533aa10e8677dc32f33d3d833434309942b82d21f44d0162b2c4445a27f1
+boss.monolith.opens.1.ogg  2a6ac109f3da9a0aba3ce00d0fdde6864f7ab6e8175574ed69c4cd2446a407a8
+boss.monolith.tear.1.ogg  fb113de94e70e195be66b6d8318808ddec08bc51c8b47aca1fb7919e682e33dd
+boss.pilgrim.arrive.1.ogg  6914b216254d9cbe652a659bb8ddb1209cd98bf3ce416263c06d08aa1de5d400
+boss.pilgrim.fall.1.ogg  29840ba513120c05b097206a63224cd26bea493c159f1808429cd97b40707a53
+boss.pilgrim.last.1.ogg  35ee3163ad04232862f5e28e89bc8f79ad27f6e18b4bb53979323b7d1ff7265d
+boss.pilgrim.march.1.ogg  f1a692f7566c1a699383dbede2b03beb712c6a0acd4b6da5930bcddae3cc10dd
+boss.pilgrim.runs.1.ogg  ab203b29d28a30efc797dfa90441a5333db28459c460da1a2b4a93395ef5e2b4
+boss.regrowth.arrive.1.ogg  a76f131c178b4ea589188cfdd1347930d10ce4fc4830623e47088dd5b93259e5
+boss.regrowth.fall.1.ogg  5791d53f3ff29cbcaa583d71853865793192c755955963bc9f63397d9439e249
+boss.regrowth.feeds.1.ogg  577e992094eaf2831473dbbe40b5f8355c5182b00174ea5f0e68109f363b540d
+boss.regrowth.outbreak.1.ogg  f18d493471f9b78b90f237f7852905f378798a2c27e1f970c61c07f5ab526280
+boss.runner.arrive.1.ogg  19f2a404e4e80aa3ebdeef484620a26fc26e72a0f87785970bda637a5f7bd94a
+boss.runner.fall.1.ogg  a18e1ebbf7931ec40987b7f8a45a188238e3013a489df8208ef45938b6abda44
+boss.runner.gains.1.ogg  5263bac4100cdeece43497dc6ba4539de748dc29a9611db9b9f8025da661e8a0
+boss.runner.last.1.ogg  18280caa3dbb3e13e10c74b9a2dde0b488a5b31bb7b4abc8edd2c2a60cea2654
+boss.talos.arrive.1.ogg  e42086c338a38dd2f8e97dc8c158ec7a16be057001a597aae2429ba3821dd0d8
+boss.talos.bare.1.ogg  10fd4b3ebe98fa15c5be2889002124fc023bc392de94d9659cd29e3a057c6bdc
+boss.talos.raises.1.ogg  d8e496c524962b6d47ceef65289a5c3dc71b422b79824b5855306e474dce096d
+boss.talos.steps.1.ogg  3b3658e2dff14bf0a4067f4f3a152dd8c42b005c9f234e4ccaead523a71fa6ff
+boss.talos.wall.1.ogg  62972c7ef4d800001ed31373eceb541f4cacf37bbe8e538042c8175a9c3db026
 boss.thunder.rumble.1.ogg  87ac6516a5f59c46bc981ac3688c6b3a117cbec8e56fca37ede9103345f1659e
 boss.thunder.rumble.2.ogg  64df466da4af85c1891e235a5deaeebafb25001d2cd6fac00f277960f632f053
 boss.thunder.rumble.3.ogg  72e8f21fdfbb50e27c97af2bd05221b1e3d5dd909100441f6be62e79a2b51e55
+boss.vigil.arrive.1.ogg  5bbbcdb0414ca96e0a4ef4d9c70371e952121ffb6efd5ae0299f275df8a45fb4
+boss.vigil.fall.1.ogg  db820ad9284aec273cb78dd0841512b57072a9bceb86b6ccb4b08bc67445a3bf
+boss.vigil.kneel.1.ogg  257b0cd469b454d4e77a1ed17e15cd8c495269d7b7c5edf5f0422499264bf080
+boss.vigil.martyr.1.ogg  234c99ffcd8d62280e4e5f279abb1c5f28ed94064459af2b0e6072bdac619ffc
+boss.warden.arrive.1.ogg  3c26ba1fe55644e6da38421571466fc56c9db54aa4f1751dbc9ec6ee838787ab
+boss.warden.fall.1.ogg  6aef0214d440890004c55ce72f0159b23eb0f0ef8d514b4d605544c724a67a27
+boss.warden.frenzy.1.ogg  8f9ae52878e32db4aef0868442955b7de95ab7d8481eb47f7439adaefd7ccac6
+boss.warden.sealed.1.ogg  7f585dd285efd25042dd96bc10ce7d5ab338363d6b4ffe9a0705510e50486ce5
+boss.warden.wings.1.ogg  ee4f515d04ba355cbfb3d3b455d65863ed8fa3d3d0e3829d7ef8b486d27557bc
+boss.winter.arrive.1.ogg  de9117b5fa0de844500efaab0c3654a63220d4540cb773423fcdfb6b13ea58e6
+boss.winter.deepens.1.ogg  368a88685d7e9bfcc79db2c5d7baf6832a714ec4418dc8b2201ab33c9dfc4ba6
+boss.winter.fall.1.ogg  4733c9e0e2604ca954252d84a25636be86affe63d5de10ec1a625d837d1a55e7
+boss.winter.inhales.1.ogg  901be72dec19d2448906c7e80329cfca8177f9819823f3ad653e15319794d329
+boss.winter.stands.1.ogg  aaa329d65fe73494a18528f1188ab9827f5e1eafca4d064e9834fc253744f104
+boss.winter.whiteout.1.ogg  3d058bf212095bedb3690619c1482e94c1c8f061027f57104b5a7f74384e85ae
 loop.backlash.1.ogg  62ac98fa14b4807e0281a3baf8a3f5578df1283384e85975fce35a8e01923692
 loop.blind.1.ogg  70d9f20cdbccb9d1d2e5130e022dc7795bb7917ffc107cfe2c02e003fa47d2cb
 loop.enemy.aura.1.ogg  a18e0e84586992c7b46adb18aceb0fdbcea16728209a1e1e1c568877a5bc1e9f

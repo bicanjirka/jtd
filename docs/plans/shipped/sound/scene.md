@@ -32,20 +32,24 @@ flowchart TD
     b --> t[TowerSoundings: hands each tower on]
     b --> z[ZoneSoundings: the ground, a loop a kind]
     t --> k[a reader per tower kind]
-    b --> a[TowerActSoundings: built, bought, tier, sold, ready, a spell cast, stopped]
+    b --> a[TowerActSoundings: built, bought, tier, sold, ready, a spell cast]
+    b --> h[TowerStopSoundings: stopped, works again]
+    b --> o[BossSoundings: arrival, phases, end, and a reader per boss]
     b --> e[EnemySoundings: one look at each enemy]
     b --> w[TwinsFightReader: at every pulse, and lists nothing while no twin is shown]
     b --> s[SituationReader]
     r --> l[SoundingList]
     k --> l
     a --> l
+    h --> l
+    o --> l
     e --> l
     w --> l
     l --> scene[(SoundScene)]
     s --> scene
 ```
 
-The builder asks them in this order: round, place, towers, zones, tower acts, enemies, twins, situation. The order is part of the scene's list and so of the
+The builder asks them in this order: round, place, towers, zones, tower acts, tower stops, level spells, bosses, enemies, twins, situation. The order is part of the scene's list and so of the
 preview's bytes; no rule of the mixer leans on it.
 
 **What the world does not hold** comes in `PulseSight(int game, int time, double speed, RoundSight round)`, with
@@ -268,8 +272,9 @@ same archive), written before the code; where the code reads otherwise, this sec
   `RuneStriker.strikeDue` says whether the rune struck and `ObeliskTower` keeps the tick. A knell's strikes are not counted, since the
   knell has its own sound. It sounds from the stone, though the rune may go off under a shadow or at a Menhir.
 - **`loop.jam`** stands for each enemy that jams towers and for the jamming field on the ground; Thunder's jamming is `boss.thunder.rumble`
-  (`EnemyVoices.jamsAloud`). **`loop.enemy.aura`** stands for each enemy that works on its allies near it, whichever aura the board rings.
+  and the Minotaur's its bellow (`EnemyVoices.jamsAloud`). **`loop.enemy.aura`** stands for each enemy that works on its allies near it, whichever aura the board rings.
   Daylight silences both, as it takes the aura.
+- **`en.unveil`** is `UNHIDDEN`, stamped as an enemy that was hidden at the end of its last tick no longer is, whatever showed it.
 - **`en.shield.break`** is a shield broken by a hit, never one whose time ran out.
 - **Five more marks are kept past a wave's end** (Q21): those of `tw.burst.doombite` and `loop.backlash` (`BurstHexes`), `tw.shatter`
   (`ShatterBurst`, with `AerieIce` and `ScorcherIce`) and `tw.obelisk.knell` (`ObeliskTower`, whose
@@ -309,9 +314,9 @@ same archive), written before the code; where the code reads otherwise, this sec
 | `loop.backlash` | a Burst's `recentBacklashStrikes()` of the last second | the tower | - | while they come | loop |
 
 - **The two bosses' sounds go by the fight, never by the rank**, which the bodies a boss calls take from it. The twins have their own reader.
-  A phase that begins in play is silent. `boss.down` takes the place of `en.death.big`: `BossSoundings.endsAFight` is asked by both readers,
+  A phase that begins in play is silent where the boss has no sound of its own for it (Round 8). `boss.down` takes the place of `en.death.big`: `BossSoundings.endsAFight` is asked by both readers,
   so it is never both and never neither. The Colossus keeps the big death, since the Core rises from it.
-- **`boss.come` was refused:** every boss is to have an entrance of its own, by its lore. So the arrival is silent until each has its own,
+- **`boss.come` was refused:** every boss is to have an entrance of its own, by its lore. So a boss's arrival is silent until it has its own (Round 8),
   and `boss.down` was kept with the same wish.
 - **A half of a boss that breaks apart is unborn until the break**, so there `boss.phase` begins in the middle of the standstill.
 - **Morale has no ready sound:** it would come with nearly every wave's clear. The Breach's is told once a level, as the level opens it, and not with each
@@ -321,3 +326,212 @@ same archive), written before the code; where the code reads otherwise, this sec
   aura's edge from telling it again and again.
 - **The two loops took the place of `sp.iceshockwave` and `tw.burst.backlash`**, which were over long before what they told of, or came many times a second.
   A loop has one voice a kind, so a second Ice Shockwave cast while a ring still grows adds no sound of its own: accepted.
+
+## Round 8: each boss by its own sounds
+
+What each says is in `docs/features/sound/bosses.md`; every boss has its own, and for one to come without a line round 7's table holds.
+
+| Id | Reads | Source | Number | Listed | Tier |
+|---|---|---|---|---|---|
+| a boss's arrival | a living body of its own fight that broke off no other | the body | - | while it lives, wherever it is | always |
+| a phase that begins in play, or without a sign | `PHASE_BEGAN`, once the phase shows | the body | the phase | a second | by its row |
+| a phase the game stands still for | `phase().turnShare()` below 1 | game | the phase | while the game stands still | always |
+| a boss's end | as `boss.down` | the body | its `DEATH` tick | while it is listed | always |
+
+- **`BossCues` is the table of these, `BossReaders` of who reads what one boss alone has** (`KeeperSoundings` and its like); `EnemyVoices` says what falls
+  silent for it. The number of a phase is its own and no tick, so a break in the middle of a standstill starts nothing again, and it can pick a take.
+- **`MobPhase.reached()` is public for this:** in a standstill the phase that shows is the one before until the break, and a boss in ice has come to a
+  phase that it has yet to show, while its last one would be told again by the newer tick.
+- **What falls with its caller is unheard** (`DefinedEnemyMob.fellWithItsCaller`), whoever calls: it is part of that one's end.
+- **A shield that breaks on the tick a boss's own phase or fall is told is unheard** (`BossSoundings.hasItsOwnMomentAt`): one blow did both.
+- **The round's signals wait for a fall** (`FallWait`): `sig.wave.clear`, `sig.victory` and the ready chimes are not listed while an ending holds the game
+  still, or for 60 ticks after a fall in play, if they came with it or after it. What was told before the fall stays listed, or it would sound again. The wait is in ticks,
+  since a reader knows no other time: at a faster speed it is shorter. `sig.bonus` does not wait: it is a count, and says of no one bonus when it was paid.
+- **`tw.stopped` waits for the break** where a freeze was laid as the standstill began, and is not told of a Beacon that only a Blackout keeps dark, whenever it was
+  built, nor `tw.resumed` of one it gave back.
+- **`sig.life.lost` asks `livesOnLeak()`**: a tail that gets through costs none.
+
+### The Keeper of Hours
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.keeper.winds` | the cast it winds up turns time | - | while so | loop |
+| `boss.keeper.turns` | `TURNED_BACK`, unless the same tick is `STOOD`'s or `TURNED_ABOUT`'s: those turns are part of a phase | the tick | a second | announced |
+| `boss.keeper.hour`, `.glass` | phases 1 and 2 | the phase | as every phase | always |
+| `boss.keeper.horde` | `MobHorde.broughtAt()`, at the first mouth | the tick | a second | few |
+
+### The Vigil
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.vigil.candle` | a lit candle's `since` | how many burn, which is the take | a second | few, its pitch steady: a crowd's voice is varied by up to a semitone, which would undo the steps |
+| `boss.vigil.absolve`, `.panes` | `CANDLES_LIT` before its second phase, and from it on | the tick | a second | announced |
+| `boss.vigil.shield` | `SHIELD_BROKEN` of a shield laid from phase 1 on; an ally's laid then is not told apart from its own | the tick | a second | announced |
+| `boss.vigil.second`, `.martyr` | phases 1 and 2 | the phase | as every phase | always |
+| `boss.vigil.kneel` | `KNEELING`, once no standstill holds it | - | while so | loop |
+| `boss.vigil.rises` | `KNEELING` lost, and it lives | the tick | a second | always |
+
+### The Regrowth
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.regrowth.sheds`, `.outbreak` | phases 1 and 2, and 3 | the phase | as every phase | always |
+| `boss.regrowth.feeds` | a tail that nothing keeps from healing a body on the board, from the break on | - | while so | loop, one for all tails |
+| `boss.regrowth.snaps` | a tail's `DEATH` as `KILLED`, unless it fell with its body | the tick | a second | announced |
+
+### The Immaculate
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.immaculate.draws` | it winds a cast up and `PurgeRule.wouldHeal` | - | while so | loop |
+| `boss.immaculate.wash`, `.heals` | the last of `MobPurges`: `heals` as soon as it missed one, also where it lifted another | the tick | a second | few, announced |
+| `boss.immaculate.opens`, `.last` | phases 1 and 2 | the phase | as every phase | always |
+
+### The Long Winter
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.winter.stands` | on the board and out of daylight, as `loop.jam` | - | while so | loop, -4 dB, over `loop.jam` |
+| `boss.winter.inhales` | the cast it winds up | - | while so | loop |
+| `boss.winter.breath` | its last cast is of the family FROST; the Whiteout is none | the tick | a second | announced |
+| `boss.winter.deepens`, `.whiteout` | phases 1 and 2, and 3 | the phase | as every phase | always |
+
+### The Caldera
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.caldera.opens` | a freeze with `CALM_TICKS` free of ice before it, among the ticks `hadEffect` remembers | the tick | a second | announced |
+| `boss.caldera.shuts` | `SHUT_AFTER_TICKS` after a thaw, or `AT_REST_AFTER_TICKS` where it is chilled then, if no freeze came since | the tick of the slam | a second | announced |
+| `boss.caldera.erupts` | phase 1 | the phase | as every phase | always |
+| `boss.caldera.lava` | it shows its last phase | - | while it lives | loop, -4 dB |
+
+- **How the plates fall is `td.enemy.CrustFall`'s,** which `CalderaSwing` and the reader both go by: the sound may not ask the look. What the eruption throws off is no thaw: `hadEffect` forgets what was before the phase.
+
+### The Landslide
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.landslide.sunder` | the whole's `DEATH` as `KILLED`, and phase 1 of its halves | 1, from the game itself | from the standstill's start to a second after it | always |
+| `boss.landslide.breaks` | `DEATH` of a half or a quarter | the tick | a second | always, two voices |
+| `boss.landslide.cairn` | `DEATH` of an eighth that does not end the fight | the tick | a second | few |
+
+- **The sunder is read twice as one entry:** the halves carry the phase but are unborn until the break, and the sound begins with the standstill.
+- **`en.shield.break` is silent for all its bodies:** nothing tells of the shields it raises, and the blow that kills one would lay it on the cairn and on the first moment of the fall.
+
+### The Untouchable
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.duellist.stance` | the cast it winds up | - | while so | loop |
+| `boss.duellist.ready` | its last cast gave EN_GARDE | the tick | a second | few |
+| `boss.duellist.broken` | its last cast ended BROKEN | the tick | a second | announced |
+| `boss.duellist.guard`, `.cut` | phases 1 and 2 | the phase | as every phase | always |
+
+### The Warden
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.warden.seal`, `.hatch`, `.frenzy` | phases 1 and 3, 2, and 4 | the phase | as every phase | always |
+| `boss.warden.sealed` | something is left of the shell she lies in (`MobSeal.shellLeft`) | - | while so | loop |
+| `boss.warden.shell` | the last seal's `brokenAt` | the tick | a second | always: twice at most |
+| `boss.warden.wings` | her last phase shows and no standstill holds it | - | while so | loop, -4 dB |
+
+### The Iron Colossus and the Molten Core
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.colossus.opens` | it stands `Open` (`MobCrossingStops`) | since when | a second | always: three times at most |
+| `boss.colossus.furnace` | it stands `Open` | - | while so | loop |
+| `boss.colossus.slams` | `shutAt`, once it walks on: emptied, it shuts too, which that phase tells | the tick | a second | announced |
+| `boss.colossus.emptied` | phase 1 | the phase | as every phase | always |
+| `boss.core.runs` | it lives | - | while so | loop, -4 dB |
+| `boss.core.embers` | `MobShedding.shedAt`, while it lives | the tick | a second | few |
+
+- **The Colossus has no end of its own:** its fight goes on in the Core, whose arrival is heard for it. An Ember, held at a high rank, dies as a small one.
+
+### The Monolith
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.monolith.breaks`, `.opens` | phases 1 and 2 | the phase | as every phase | always |
+| `boss.monolith.tear` | it lives | - | while so | loop, -4 dB |
+| `boss.monolith.skin` | its last cast is a `WARD` | the tick | a second | always: twice at most |
+| `en.cast` | it winds up a `HEAL`, the one wind-up its row in `EnemyVoices` leaves | - | while so | few |
+
+### Talos
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.talos.bare` | phase 1 | the phase | as every phase | always |
+| `boss.talos.steps` | `entersWithin` 2.7 s: `BossMoment.APPROACH`, the one thing heard of a body the board does not show yet | - | while so | loop |
+| `boss.talos.raises` | it winds a cast up | - | while so | loop |
+| `boss.talos.shell` | a cast was wound up and `RELEASED`: the shell he comes in had no wind-up | the tick | a second | announced |
+| `boss.talos.breaks` | `SHIELD_BROKEN` later than `PHASE_BEGAN`, from phase 1 on | the tick | a second | announced |
+| `boss.talos.wall` | he is dead and `MobWallBreak.broke()`; at the wall | the tick after his `DEATH` | a second | always |
+
+### The Minotaur
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.minotaur.rage`, `.last` | phases 1 and 2 | the phase | as every phase | always |
+| `boss.minotaur.bellow` | it jams towers and runs at no wall | - | while so | loop, -4 dB, in place of `loop.jam` |
+| `boss.minotaur.gathers` | it runs at a wall (`MobWallCharge`) and its `ChargeSpeedTrait` still gathers speed | - | while so | loop |
+| `boss.minotaur.charge` | the same at its full speed | - | while so | loop |
+| `boss.minotaur.hide` | `hideBroke()`, unless the wall is half a second away or less | the tick | a second | announced |
+| `boss.minotaur.stopped`, `.wall` | the last of `ended()` | the tick | a second | announced, always |
+
+- **The run is two loops and no loop with a start:** the mixer plays a start over its loop and to its end, so the gallop would be heard from the first
+  step, and the trot after the run was stopped. Neither is listed while it stumbles, so that the run begins anew as the hide breaks, nor in a standstill.
+
+### The Haunting
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.haunting.passes`, `.mist` | `CROSSED`, by the mark of the stretch it left, at that stretch's end | the tick | a second | few, announced |
+| `boss.haunting.back`, `.wail` | `CAME_BACK`; the wail where it struck on that tick. Not as its last phase begins | the tick | a second | few, announced |
+| `boss.haunting.opens` | phase 1 | the phase | as every phase | always |
+| `boss.haunting.shades` | phase 2 while it waits for those it sent | 1 for one Shade, 2 for more, which is the take | a second | always |
+| `boss.haunting.empty` | it waits for those it sent | - | while so | loop, -4 dB |
+
+### The Pilgrimage
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.pilgrim.toll` | its last cast of any kind, a tick late, unless that call brought on a phase | the tick | a second | many, its pitch steady |
+| `boss.pilgrim.march`, `.elites` | phases 1 and 2 | the phase | as every phase | always |
+| `boss.pilgrim.bare` | as many of its called killed as strip its faith | - | while so | always |
+| `boss.pilgrim.runs` | its last phase, once no standstill holds it | - | while so | loop, -4 dB |
+
+### The Last Lap
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.runner.lap` | `CROSSED` onto the second lap; the last lap is told by its phase | the tick | a second | always |
+| `boss.runner.gains` | its shadow less than `RunShadow.NEAR_CELLS` ahead, as the board shows it | - | while so | loop |
+| `boss.runner.catch`, `.lost` | `SHADOW_CAUGHT`, `SHADOW_LOST` | the tick | a second | announced |
+
+### The Grandmaster
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.king.order`, `.leaves` | `ABILITY_SPAWN` of the first of his guards, and of the first of those he sent | the tick | a second | announced |
+| `boss.king.taken` | the newest `DEATH` as `KILLED` in the set he brought last, while any of it stands or once he is dead: the last one he answers himself | the tick | a second | few, one for all of a tick |
+| `boss.king.returns` | `CAME_BACK`, not as his last phase begins | the tick | a second | announced |
+| `boss.king.shield` | phase 1 | the phase | as every phase | always |
+
+### The Blackout
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.blackout.signal` | it winds a signal up | - | while so | loop, -3 dB |
+| `boss.blackout.sent` | `MobSignals.last()` | the lamp, and by the tick one of three for the last lamp, which is the take | a second | few, -3 dB; the last lamp's takes are softer in their files, for its last phase |
+| `boss.blackout.cut` | a cast that ended `BROKEN`, not with the lamp as a phase began | the tick | a second | announced |
+| `boss.blackout.lamp` | phases 1 and 2 | the phase | as every phase | always |
+
+### The Citadel
+
+| Id | Reads | Number | Listed | Tier |
+|---|---|---|---|---|
+| `boss.citadel.bulwark` | phases 1 and 2 | the phase, which is the take | as every phase | always |
+| `boss.citadel.breach` | the mending cast with which it begins to reel | the tick | a second, while it reels | always |
+| `boss.citadel.reels` | the Daze that began with that cast, not a tower's | - | while so | loop, with an `.end` |

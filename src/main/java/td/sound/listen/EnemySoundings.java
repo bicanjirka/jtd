@@ -2,35 +2,44 @@ package td.sound.listen;
 
 import td.enemy.AbilityCast;
 import td.enemy.BodyArchetype;
+import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
-import td.enemy.EnemyRegistry;
 import td.enemy.MobMoments;
 import td.sound.scene.Cue;
 import td.sound.scene.Ending;
 import td.sound.scene.SoundSource;
+import td.util.ThreadConfined;
 
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 
-/** What the enemies let be heard, in one look at each: its end, its casts, the hit it dodged, the shield it lost and the auras it carries. */
+/** What the enemies let be heard, in one look at each: its end, its casts, the hit it dodged, that it hides no longer, the shield it lost and the auras it carries. */
+@ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class EnemySoundings {
 
-    private final EnemyRegistry enemies;
+    private final EnemyMob[] enemies;
     private final EnemyVoices voices;
+    private final BossSoundings bosses;
     private final RoundSight round;
     private final SoundingList heard;
+    /** The ids of those that tell the deaths of whom they called; empty until one asks. */
+    private Optional<Set<Long>> tellers = Optional.empty();
 
-    EnemySoundings(EnemyRegistry enemies, EnemyVoices voices, RoundSight round, SoundingList heard) {
+    /** @param bosses whose own cues some of what these enemies do is part of */
+    EnemySoundings(EnemyMob[] enemies, EnemyVoices voices, BossSoundings bosses, RoundSight round, SoundingList heard) {
         this.enemies = enemies;
         this.voices = voices;
+        this.bosses = bosses;
         this.round = round;
         this.heard = heard;
     }
 
     void list() {
-        for (EnemyMob enemy : this.enemies.getEnemies()) {
+        for (EnemyMob enemy : this.enemies) {
             DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
             if (isShown(mob)) {
                 this.list(mob);
@@ -50,6 +59,7 @@ final class EnemySoundings {
             this.listCast(mob);
             this.listWindUp(mob);
             this.listDodge(mob);
+            this.listUnhiding(mob);
             this.listShieldBreak(mob);
             this.listAuras(mob);
         }
@@ -69,22 +79,45 @@ final class EnemySoundings {
         }
     }
 
-    /** One that gets through once the level is decided costs no life. */
+    /** Some cost no life, and none does once the level is decided. */
     private void listLeak(DefinedEnemyMob mob, long tick) {
         OptionalInt decidedAt = this.round.decidedAt();
-        if (decidedAt.isEmpty() || tick <= decidedAt.getAsInt()) {
+        if (mob.livesOnLeak() > 0 && (decidedAt.isEmpty() || tick <= decidedAt.getAsInt())) {
             this.heard.addKept(Cue.SIG_LIFE_LOST, sourceOf(mob), tick, mob.getX());
         }
     }
 
+    /** What falls with its caller is part of that one's end. */
     private void listDeath(DefinedEnemyMob mob, long tick) {
-        if (BossSoundings.endsAFight(mob)) {
+        if (BossSoundings.endsAFight(mob) || mob.fellWithItsCaller()) {
             return;
         }
         Optional<Cue> death = this.voices.deathOf(bodyOf(mob), mob.getRank());
-        if (death.isPresent() && this.round.ending() != Ending.LOST) {
-            this.heard.addRecent(death.get(), sourceOf(mob), tick, mob.getX());
+        if (death.isPresent() && this.round.ending() != Ending.LOST && this.heard.isRecent(tick) && !this.isToldByItsCaller(mob)) {
+            this.heard.addKept(death.get(), sourceOf(mob), tick, mob.getX());
         }
+    }
+
+    /** Asked only for one that died lately: the first that somebody called has whoever tells such deaths looked for among all. */
+    private boolean isToldByItsCaller(DefinedEnemyMob mob) {
+        if (mob.caller().isEmpty()) {
+            return false;
+        }
+        if (this.tellers.isEmpty()) {
+            this.tellers = Optional.of(this.thoseThatTellOfTheirCalled());
+        }
+        return this.tellers.get().contains(mob.caller().getAsLong());
+    }
+
+    private Set<Long> thoseThatTellOfTheirCalled() {
+        Set<Long> ids = new HashSet<>();
+        for (EnemyMob enemy : this.enemies) {
+            DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
+            if (!this.voices.letsItsCalledDieAloud(bodyOf(mob))) {
+                ids.add(mob.id());
+            }
+        }
+        return ids;
     }
 
     private void listCast(DefinedEnemyMob mob) {
@@ -106,10 +139,11 @@ final class EnemySoundings {
     }
 
     private void listWindUp(DefinedEnemyMob mob) {
-        if (mob.moments().casting().windUp().isEmpty()) {
+        Optional<CastWindUp> windUp = mob.moments().casting().windUp();
+        if (windUp.isEmpty()) {
             return;
         }
-        Optional<Cue> voice = this.voices.windUpOf(bodyOf(mob));
+        Optional<Cue> voice = this.voices.windUpOf(bodyOf(mob), windUp.get().family());
         if (voice.isPresent()) {
             this.heard.addStanding(voice.get(), sourceOf(mob), mob.getX());
         }
@@ -122,10 +156,22 @@ final class EnemySoundings {
         }
     }
 
+    private void listUnhiding(DefinedEnemyMob mob) {
+        OptionalInt since = mob.moments().ticksSince(MobMoments.Moment.UNHIDDEN, this.heard.time());
+        if (since.isPresent() && !mob.isDead()) {
+            this.heard.addRecent(Cue.EN_UNVEIL, sourceOf(mob), this.heard.tickOf(since.getAsInt()), mob.getX());
+        }
+    }
+
+    /** Not of a shield that broke on the tick of a boss's own phase or end: the blow that did both is told by that. */
     private void listShieldBreak(DefinedEnemyMob mob) {
         OptionalInt since = mob.moments().ticksSince(MobMoments.Moment.SHIELD_BROKEN, this.heard.time());
-        if (since.isPresent()) {
-            this.heard.addRecent(Cue.EN_SHIELD_BREAK, sourceOf(mob), this.heard.tickOf(since.getAsInt()), mob.getX());
+        if (since.isEmpty() || !this.voices.breaksShieldsAloud(bodyOf(mob))) {
+            return;
+        }
+        long tick = this.heard.tickOf(since.getAsInt());
+        if (!this.bosses.hasItsOwnMomentAt(mob, tick)) {
+            this.heard.addRecent(Cue.EN_SHIELD_BREAK, sourceOf(mob), tick, mob.getX());
         }
     }
 

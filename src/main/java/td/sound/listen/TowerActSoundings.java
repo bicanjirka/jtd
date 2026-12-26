@@ -9,27 +9,21 @@ import td.tower.Tower;
 import td.tower.TowerRoster;
 import td.tower.spell.SpellCaster;
 import td.tower.spell.SpellOffer;
-import td.util.TickRate;
-import td.wave.WaveClock;
 
 import java.util.Optional;
-import java.util.OptionalInt;
 
-/** What every kind of tower lets be heard alike: that it was built, bought for or sold, opened a tier, has its spell ready, cast it, is stopped, or works again. */
+/** What every kind of tower lets be heard alike of what the player does with it: that it was built, bought for or sold, opened a tier, has its spell ready, or cast it. */
 final class TowerActSoundings {
 
-    /** How long a tower must have been free before that is told. */
-    private static final int FREE_TICKS = Math.round(TickRate.TICKS_PER_SECOND * 0.2f);
-
     private final TowerRoster towers;
-    private final WaveClock waves;
     private final SpellCues spells;
+    private final FallWait falls;
     private final SoundingList heard;
 
-    TowerActSoundings(TowerRoster towers, WaveClock waves, SpellCues spells, SoundingList heard) {
+    TowerActSoundings(TowerRoster towers, SpellCues spells, FallWait falls, SoundingList heard) {
         this.towers = towers;
-        this.waves = waves;
         this.spells = spells;
+        this.falls = falls;
         this.heard = heard;
     }
 
@@ -54,10 +48,6 @@ final class TowerActSoundings {
         if (!rise.equals(TierRise.none())) {
             this.heard.addKept(Cue.UI_TIER, source, rise.atTick(), x);
         }
-        if (this.isStopped(tower)) {
-            this.heard.addStanding(Cue.TW_STOPPED, source, x);
-        }
-        this.listResumed(tower, source, x);
         Optional<SpellCaster> caster = tower.spellCaster();
         if (caster.isPresent()) {
             this.listReady(caster.get().offer(), source, x);
@@ -68,30 +58,12 @@ final class TowerActSoundings {
         }
     }
 
-    /** A field that fades out after a wave's end hinders a tower once more, which is no news. */
-    private boolean isStopped(Tower tower) {
-        return tower.isFrozen() || this.waves.out() && (tower.isJammed() || tower.isBlinded());
-    }
-
-    /** Told once it has been free a moment: at the edge of an aura a tower is held and let go again and again. */
-    private void listResumed(Tower tower, SoundSource source, double x) {
-        OptionalInt since = tower.ticksSinceHeld(this.heard.time(), SoundingList.CROWD_TICKS);
-        if (since.isPresent() && since.getAsInt() >= FREE_TICKS && this.wasInAWave(this.heard.tickOf(since.getAsInt()))) {
-            this.heard.addRecent(Cue.TW_RESUMED, source, this.heard.tickOf(since.getAsInt()), x);
-        }
-    }
-
-    /** What held a tower between two waves was no news, so its end is none. */
-    private boolean wasInAWave(long tick) {
-        return tick <= this.waves.endTick() || this.waves.out() && tick >= this.waves.startTick();
-    }
-
     /**
      * Goes by the tick the cooldown was over and not by whether it can be cast now: so the entry stands through a freeze, and
-     * its end is no news. A spell on no cooldown has no tick.
+     * its end is no news. A spell on no cooldown has no tick. One that filled as a boss fell waits for that to be heard out.
      */
     private void listReady(SpellOffer offer, SoundSource source, double x) {
-        if (offer.readySince() <= 0) {
+        if (offer.readySince() <= 0 || this.falls.holds(offer.readySince())) {
             return;
         }
         Optional<SpellCues.Row> row = this.spells.of(offer.spell());

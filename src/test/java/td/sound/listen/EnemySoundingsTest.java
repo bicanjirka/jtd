@@ -1,11 +1,16 @@
 package td.sound.listen;
 
 import org.junit.jupiter.api.Test;
+import td.effect.DamageSink;
+import td.effect.Effect;
 import td.enemy.Ability;
 import td.enemy.AbilitySpawnShape;
 import td.enemy.AbilityTerm;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
+import td.enemy.EnemyInspection;
+import td.enemy.EnemyMob;
+import td.enemy.LeakCost;
 import td.enemy.OnceTrigger;
 import td.enemy.SpawnEnemiesAction;
 import td.fixtures.EnemyClock;
@@ -18,6 +23,7 @@ import td.sound.scene.Sounding;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,9 +51,46 @@ class EnemySoundingsTest {
         assertThat(this.heard()).extracting(Sounding::source).doesNotContain(sourceOf(heirs.getLast()));
     }
 
+    @Test
+    void aLifeIsHeardToBeLostOnlyForAnEnemyThatCostsOne() {
+        DefinedEnemyMob costly = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("costly"));
+        DefinedEnemyMob free = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("free").withLeakCost(LeakCost.NOTHING));
+
+        for (int tick = 0; tick < 100_000 && !(costly.isDead() && free.isDead()); tick++) {
+            this.clock.tick(1);
+        }
+        this.clock.tick(1);
+
+        assertThat(List.of(costly.fate(), free.fate())).containsOnly(EnemyInspection.Fate.LEAKED);
+        assertThat(this.heard()).filteredOn(Sounding::cue, Cue.SIG_LIFE_LOST).extracting(Sounding::source).containsExactly(sourceOf(costly));
+    }
+
+    @Test
+    void anEnemyThatHidIsHeardOnceItCanBeAimedAtWhetherItIsShownOrItsHidingRunsOut() {
+        DefinedEnemyMob runsOut = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("runsOut"));
+        DefinedEnemyMob shown = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("shown"));
+        DefinedEnemyMob hidden = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("hidden"));
+        EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("neverHid"));
+        runsOut.applyEffect(Effect.invisible(3, DamageSink.none()));
+        shown.applyEffect(Effect.invisible(50, DamageSink.none()));
+        hidden.applyEffect(Effect.invisible(50, DamageSink.none()));
+
+        this.clock.tick(1);
+        List<Sounding> whileAllHide = this.heard();
+        shown.applyEffect(Effect.revealed(50, DamageSink.none()));
+        this.clock.tick(5);
+
+        assertThat(whileAllHide).isEmpty();
+        assertThat(this.heard()).filteredOn(Sounding::cue, Cue.EN_UNVEIL).extracting(Sounding::source)
+                .containsExactlyInAnyOrder(sourceOf(runsOut), sourceOf(shown));
+        assertThat(hidden.isHidden()).isTrue();
+    }
+
     private List<Sounding> heard() {
         SoundingList heard = new SoundingList(this.clock.now(), this.world.getBoard());
-        new EnemySoundings(this.world.enemies(), EnemyVoices.builtIn(), new RoundSight(Ending.NONE, OptionalInt.empty(), 0), heard).list();
+        EnemyMob[] enemies = this.world.enemies().getEnemies();
+        BossSoundings bosses = new BossSoundings(enemies, BossCues.of(Map.of()), BossReaders.of(Map.of()), heard);
+        new EnemySoundings(enemies, EnemyVoices.builtIn(), bosses, new RoundSight(Ending.NONE, OptionalInt.empty(), 0), heard).list();
         return heard.all();
     }
 
