@@ -13,13 +13,13 @@ import java.util.OptionalInt;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import static td.ui.hud.DevParts.button;
-import static td.ui.hud.DevParts.label;
-import static td.ui.hud.DevParts.parsed;
-import static td.ui.hud.DevParts.row;
-import static td.ui.hud.DevParts.rows;
 import static td.ui.hud.DevShortcuts.alt;
 import static td.ui.hud.DevShortcuts.altShift;
+import static td.ui.hud.PanelParts.button;
+import static td.ui.hud.PanelParts.label;
+import static td.ui.hud.PanelParts.parsed;
+import static td.ui.hud.PanelParts.row;
+import static td.ui.hud.PanelParts.rows;
 
 /**
  * The dev panel's Economy section: the credits and lives to set, the toggles that lift a rule of the economy, and the two

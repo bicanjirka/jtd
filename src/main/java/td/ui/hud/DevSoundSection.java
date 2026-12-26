@@ -23,11 +23,11 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
-import static td.ui.hud.DevParts.button;
-import static td.ui.hud.DevParts.label;
-import static td.ui.hud.DevParts.row;
-import static td.ui.hud.DevParts.rows;
 import static td.ui.hud.DevShortcuts.altShift;
+import static td.ui.hud.PanelParts.button;
+import static td.ui.hud.PanelParts.label;
+import static td.ui.hud.PanelParts.row;
+import static td.ui.hud.PanelParts.rows;
 
 /**
  * The dev panel's Sound section: any sound asked for by its name, the sounds' files read again, and what was heard last or
@@ -172,7 +172,7 @@ final class DevSoundSection {
                 String name = HudControls.fitted(sound.name(), room, metrics);
                 g2.setColor(Hud.FOREGROUND);
                 g2.drawString(name, 0, baseline);
-                g2.setColor(DevParts.MUTED);
+                g2.setColor(PanelParts.MUTED);
                 g2.drawString(sound.outcome(), metrics.stringWidth(name) + NAME_GAP, baseline);
             }
             g2.dispose();

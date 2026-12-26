@@ -50,9 +50,9 @@ final class RoundEditor {
     private final TypedField.Acts field;
     private final CreditsField pays;
     private final JLabel title = new JLabel();
-    private final JLabel count = DevParts.label("");
-    private final JLabel paysLabel = DevParts.label("Round should pay");
-    private final JLabel split = DevParts.label(" ");
+    private final JLabel count = PanelParts.label("");
+    private final JLabel paysLabel = PanelParts.label("Round should pay");
+    private final JLabel split = PanelParts.label(" ");
     private final JPanel head = new JPanel(new BorderLayout());
     private final Lanes lanes = new Lanes();
     private final JScrollPane scroll = HudScroll.around(this.lanes);
@@ -82,8 +82,8 @@ final class RoundEditor {
         this.split.setForeground(Hud.TEXT_DIM);
         this.split.setHorizontalAlignment(JLabel.RIGHT);
         this.head.setOpaque(false);
-        this.head.add(DevParts.line(this.title, this.count), BorderLayout.WEST);
-        this.head.add(DevParts.line(this.paysLabel, this.pays.component()), BorderLayout.EAST);
+        this.head.add(PanelParts.line(this.title, this.count), BorderLayout.WEST);
+        this.head.add(PanelParts.line(this.paysLabel, this.pays.component()), BorderLayout.EAST);
         this.head.add(this.split, BorderLayout.SOUTH);
         // The last round has no number: its line stays as tall as the others'.
         this.head.setPreferredSize(new Dimension(width, this.head.getPreferredSize().height));
@@ -108,7 +108,7 @@ final class RoundEditor {
     void setTooltips(TooltipLayer layer) {
         this.tooltips = Optional.of(layer);
         this.editors.forEach(editor -> editor.setTooltips(layer));
-        layer.watchSpots(this.paysLabel, _ -> Optional.of(DevParts.spot(this.paysLabel, NamedTooltip.of("Round should pay",
+        layer.watchSpots(this.paysLabel, _ -> Optional.of(PanelParts.spot(this.paysLabel, NamedTooltip.of("Round should pay",
                 "What the round pays in all if nothing leaks, up to " + RoundDefinition.MOST_PAY + ". Above what its scripts are worth the"
                         + " rest is paid if nothing leaks; below it every kill pays less. Empty: every kill pays its price, those of"
                         + " enemies the fight brings too."))));

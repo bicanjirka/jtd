@@ -55,7 +55,7 @@ final class MoneyLines extends JComponent {
         if (!this.money.cheats().isEmpty()) {
             said.add("Cheats of the dev panel that are on: " + String.join(", ", this.money.cheats()) + ".");
         }
-        return DevParts.spot(this, NamedTooltip.of("Money", said));
+        return PanelParts.spot(this, NamedTooltip.of("Money", said));
     }
 
     @Override

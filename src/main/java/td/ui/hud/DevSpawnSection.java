@@ -31,11 +31,11 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
-import static td.ui.hud.DevParts.button;
-import static td.ui.hud.DevParts.row;
-import static td.ui.hud.DevParts.rows;
 import static td.ui.hud.DevShortcuts.alt;
 import static td.ui.hud.DevShortcuts.altShift;
+import static td.ui.hud.PanelParts.button;
+import static td.ui.hud.PanelParts.row;
+import static td.ui.hud.PanelParts.rows;
 
 /**
  * The dev panel's Spawn section: a wave script under the enemies it sends as it is typed, or under its problem, the rank and

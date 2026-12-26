@@ -27,6 +27,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.LayoutManager;
+import java.awt.Point;
 import java.io.Serial;
 import java.util.Arrays;
 import java.util.List;
@@ -36,8 +37,8 @@ import java.util.OptionalInt;
 /**
  * The strip across the top of the game: the menu and restart buttons, the status icons centred between them and the
  * speed buttons, and the speed buttons above the console. The speed buttons are a radio showing the speed it is told;
- * a click only reports, so what a click does and which one is selected stay with the owner. Beside them, the switches
- * of what is shown and heard. It shows the numbers it is given.
+ * a click only reports, so what a click does and which one is selected stay with the owner. Beside them, the button of
+ * the settings. It shows the numbers it is given.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class PanelHeader extends JPanel {
@@ -47,9 +48,10 @@ public class PanelHeader extends JPanel {
 
     private static final int STRIP_HEIGHT = 40;
     private static final int ICON_GAP = 10;
-    /** What sets the switches apart from the speed radio, so they read as neighbours, not a fifth speed. */
-    private static final int SWITCHES_GAP = 8;
+    /** What sets the settings apart from the speed radio, so they read as a neighbour, not a fifth speed. */
+    private static final int SETTINGS_GAP = 8;
     private static final int STRIP_GAP = 2;
+    private static final int POPUP_SHIFT = 330;
 
     private final List<StatusIcon> icons = Arrays.stream(StatusTerm.values()).map(StatusIcon::new).toList();
     private final StatusFlash flash = new StatusFlash();
@@ -59,7 +61,7 @@ public class PanelHeader extends JPanel {
     private final HudToggleButton superFast = speedButton("▶▶▶", GameKey.SUPER_FAST);
     private final HudButton menu = new HudButton("Menu");
     private final HudButton restart = new HudButton("↺");
-    private final ViewSwitches switches = new ViewSwitches();
+    private final HudButton settings = new HudButton("Settings");
 
     private TooltipLayer tooltips = null;
     private StatusReadout readout = StatusReadout.empty();
@@ -190,12 +192,8 @@ public class PanelHeader extends JPanel {
         at.gridx = 4;
         at.weightx = 0;
         at.fill = GridBagConstraints.NONE;
-        at.insets = new Insets(0, SWITCHES_GAP, 0, 0);
-        for (HudButton button : this.switches.buttons()) {
-            buttons.add(button, at);
-            at.gridx++;
-            at.insets = new Insets(0, STRIP_GAP, 0, 0);
-        }
+        at.insets = new Insets(0, SETTINGS_GAP, 0, 0);
+        buttons.add(this.settings, at);
         // Wider than the console below: narrower, the key chips would cover the glyphs beside them.
         buttons.setPreferredSize(new Dimension(buttons.getPreferredSize().width, STRIP_HEIGHT));
         return buttons;
@@ -216,7 +214,6 @@ public class PanelHeader extends JPanel {
         tooltips.watchButton(this.fast, () -> tooltip("Fast", "Fast speed. Sends the next wave if it is waiting."));
         tooltips.watchButton(this.superFast, () -> tooltip("Super fast",
                 "The fastest speed. Sends the next wave if it is waiting."));
-        this.switches.watch(tooltips, PanelHeader::tooltip);
         tooltips.watchBelow(this.menu, () -> tooltip("Menu",
                 "Back to the level select. Asks first while the level is still being played."));
         tooltips.watchBelow(this.restart, () -> this.restartWave.stream()
@@ -294,9 +291,8 @@ public class PanelHeader extends JPanel {
         return System.nanoTime() / 1_000_000L;
     }
 
-    /** The loaded level's colour on the selected speed button and on what the switches light. */
+    /** The loaded level's colour on the selected speed button. */
     public void setVoice(Color voice) {
-        this.switches.setVoice(voice);
         List.of(this.pause, this.play, this.fast, this.superFast)
                 .forEach(button -> button.setFace(button.face().withSelectedColor(voice)));
     }
@@ -322,9 +318,10 @@ public class PanelHeader extends JPanel {
         this.restart.setEnabled(wave.isPresent());
     }
 
-    /** The switches beside the speed buttons. */
-    public ViewSwitches switches() {
-        return this.switches;
+    /** Has the settings button open {@code panel}. */
+    void opens(SettingsPanel panel) {
+        this.settings.addActionListener(_ -> panel.toggle(new PopupPanel.Spot(this.settings,
+                new Point(this.settings.getWidth() - POPUP_SHIFT, STRIP_HEIGHT))));
     }
 
     public void onRestart(Runnable r) {

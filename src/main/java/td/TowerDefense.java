@@ -139,8 +139,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.keys = new KeyCommandRunner(this.engine, this.lifecycle, this.transport,
                 new KeyCommandRunner.LevelKeys(this.screen.levelSelect()::startByKey, this::requestReturnToMenu,
                         this::requestRestartWave, new KeyCommandRunner.SwitchKeys(
-                                this.screen.header().switches().damageNumbers()::cycle,
-                                this.screen.header().switches().boardReadouts()::cycle, this.sound::toggleMuted)),
+                                this.screen.settings().damageNumbers()::cycle,
+                                this.screen.settings().boardReadouts()::cycle, this.sound::toggleMuted)),
                 new KeyCommandRunner.DevKeys(this.column::toggleDev, this.column::toggleWaves, this.screen.column().dev()::revealChips),
                 new KeyCommandRunner.ShopKeys(this.screen.console()::buySingles,
                         type -> this.screen.toolbar().shop().doPlace(type.ordinal()), this::cancelPlacing,
@@ -148,8 +148,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 new KeyCommandRunner.EndKeys(this.screen.results()::haveCome, this.driver::skipToResults,
                         this.screen.results()::toggle, this::restartLevel), this.pointer.spells());
         this.screen.console().setGameWorld(this.gameWorld);
-        new HeaderWiring(this.screen.header(), this.transport, this.boardRenderer, this.sound, settings,
-                this::requestReturnToMenu, this::requestRestartWave, this::requestFocusInWindow);
+        new ControlsWiring(this.screen.header(), this.screen.settings(), this.transport, this.boardRenderer, this.sound,
+                settings, this::requestReturnToMenu, this::requestRestartWave, this::requestFocusInWindow);
         this.screen.results().onPlayAgain(this::requestRestartWave);
         this.screen.results().onRestartLevel(this::restartLevel);
         this.screen.results().onBackToMenu(this::requestReturnToMenu);
@@ -523,9 +523,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         if (!this.lifecycle.isLevelLoaded()) {
             return;
         }
-        // Not away from a developer's field, whose text it would eat mid-typing, nor from the sound panel: it would close.
-        if (!this.screen.column().holdsFocus()
-                && !this.screen.header().switches().sound().isOpen()) {
+        // Not away from a developer's field, whose text it would eat mid-typing, nor from the settings: they would close.
+        if (!this.screen.column().holdsFocus() && !this.screen.settings().isOpen()) {
             this.requestFocusInWindow();
         }
         this.pointer.move(boardPixel.x, boardPixel.y);

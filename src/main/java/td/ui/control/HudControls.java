@@ -100,7 +100,7 @@ public final class HudControls {
         ButtonModel model = button.getModel();
         boolean enabled = button.isEnabled();
 
-        g2.setColor(Hud.BACKGROUND);
+        g2.setColor(button.getBackground());
         g2.fillRect(0, 0, width, height);
         float stroke = enabled && model.isSelected() ? Hud.STROKE_STRONG : Hud.STROKE;
         int body = face.isTile() ? height - BuyTileLook.tagOverhang() : height;

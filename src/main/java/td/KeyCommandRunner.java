@@ -42,7 +42,7 @@ final class KeyCommandRunner {
      * What a key asks of the menu and of the level around play.
      *
      * @param startLevel starts the level a card's key names, and answers whether one did
-     * @param switches   what the keys of the header's switches do
+     * @param switches   what the keys of the settings do
      */
     record LevelKeys(Predicate<Character> startLevel, Runnable returnToMenu, Runnable restartWave,
             SwitchKeys switches) {

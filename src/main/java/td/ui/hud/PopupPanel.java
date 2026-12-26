@@ -29,33 +29,47 @@ import java.awt.event.HierarchyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.Serial;
+import java.util.Optional;
 
 /**
- * A small panel of controls that a button opens under itself, on the window's popup layer. It has the keys while it is
+ * A small panel of controls that a button opens beside itself, on the window's popup layer. It has the keys while it is
  * open, and Tab goes round its own controls. Enter, Esc, a press anywhere else and the focus going elsewhere take it
  * down.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-final class SoundPanel extends JPanel {
+final class PopupPanel extends JPanel {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private static final int GAP = 4;
     /** What stays free between the panel and the window's edge. */
     private static final int MARGIN = 6;
-    private static final int PADDING = 8;
+    private static final int PADDING = 14;
 
-    private final JComponent anchor;
+    private final transient HierarchyBoundsAdapter anchorMoves = new HierarchyBoundsAdapter() {
+        @Override
+        public void ancestorMoved(HierarchyEvent evt) {
+            PopupPanel.this.place();
+        }
+    };
     private final transient AWTEventListener outsidePress = this::outsidePress;
     private final transient FocusWatch focus = new FocusWatch();
     private transient Runnable onReleaseFocus = () -> {
     };
+    private transient Optional<Spot> open = Optional.empty();
+
+    /**
+     * Where the panel opens.
+     *
+     * @param button what opens it, and takes it down by itself, so a press on it is no press elsewhere
+     * @param corner the panel's top left corner, from the button's
+     */
+    record Spot(JComponent button, Point corner) {
+    }
 
     /** Its controls are added to it as to any panel, by a grid bag's constraints. */
-    SoundPanel(JComponent anchor) {
+    PopupPanel() {
         super(new GridBagLayout());
-        this.anchor = anchor;
         this.setBackground(Hud.RAISED);
         this.setBorder(BorderFactory.createCompoundBorder(HudControls.outlineBorder(),
                 new EmptyBorder(PADDING, PADDING, PADDING, PADDING)));
@@ -67,14 +81,6 @@ final class SoundPanel extends JPanel {
         });
         KeyBinder.bind(this, WHEN_ANCESTOR_OF_FOCUSED_COMPONENT, GameKey.CONFIRM, this::takeDown);
         KeyBinder.bind(this, WHEN_ANCESTOR_OF_FOCUSED_COMPONENT, GameKey.CANCEL, this::takeDown);
-        anchor.addHierarchyBoundsListener(new HierarchyBoundsAdapter() {
-            @Override
-            public void ancestorMoved(HierarchyEvent evt) {
-                if (SoundPanel.this.isOpen()) {
-                    SoundPanel.this.place();
-                }
-            }
-        });
     }
 
     /** Called when it is taken down while it has the keys, so they go back to the board. */
@@ -86,33 +92,39 @@ final class SoundPanel extends JPanel {
         return this.getParent() != null;
     }
 
-    /** What its button does. */
-    void toggle() {
+    /** What the button of {@code spot} does. */
+    void toggle(Spot spot) {
         if (this.isOpen()) {
             this.takeDown();
         } else {
-            this.open();
+            this.openAt(spot);
         }
     }
 
-    private void open() {
-        SwingUtilities.getRootPane(this.anchor).getLayeredPane().add(this, JLayeredPane.POPUP_LAYER, 0);
+    private void openAt(Spot spot) {
+        this.open = Optional.of(spot);
+        spot.button().addHierarchyBoundsListener(this.anchorMoves);
+        SwingUtilities.getRootPane(spot.button()).getLayeredPane().add(this, JLayeredPane.POPUP_LAYER, 0);
         this.place();
         Toolkit.getDefaultToolkit().addAWTEventListener(this.outsidePress, AWTEvent.MOUSE_EVENT_MASK);
         this.requestFocusInWindow();
     }
 
-    /** Under its button, their right edges in line where the window's edge leaves room. */
+    /** At its spot, or as near as the window's edges leave room for. */
     private void place() {
-        Container layers = this.getParent();
-        Point corner = SwingUtilities.convertPoint(this.anchor, this.anchor.getWidth(), this.anchor.getHeight(), layers);
-        Dimension size = this.getPreferredSize();
-        this.setBounds(Math.min(corner.x, layers.getWidth() - MARGIN) - size.width, corner.y + GAP, size.width, size.height);
-        this.validate();
-        layers.repaint();
+        this.open.ifPresent(spot -> {
+            Container layers = this.getParent();
+            Point corner = SwingUtilities.convertPoint(spot.button(), spot.corner(), layers);
+            Dimension size = this.getPreferredSize();
+            this.setBounds(Math.max(0, Math.min(corner.x, layers.getWidth() - MARGIN - size.width)),
+                    Math.max(0, Math.min(corner.y, layers.getHeight() - MARGIN - size.height)), size.width, size.height);
+            this.validate();
+            layers.repaint();
+        });
     }
 
-    private void takeDown() {
+    /** Closes it, if it is open. */
+    void takeDown() {
         if (!this.isOpen()) {
             return;
         }
@@ -120,6 +132,8 @@ final class SoundPanel extends JPanel {
         Toolkit.getDefaultToolkit().removeAWTEventListener(this.outsidePress);
         Container layers = this.getParent();
         layers.remove(this);
+        this.open.ifPresent(spot -> spot.button().removeHierarchyBoundsListener(this.anchorMoves));
+        this.open = Optional.empty();
         layers.repaint();
         if (hadFocus) {
             this.onReleaseFocus.run();
@@ -129,9 +143,13 @@ final class SoundPanel extends JPanel {
     /** Listens to mouse events only, so every event is one. Its button takes it down by itself. */
     private void outsidePress(AWTEvent event) {
         MouseEvent mouse = (MouseEvent) event;
-        if (mouse.getID() == MouseEvent.MOUSE_PRESSED && mouse.getComponent() != this.anchor && !this.holds(mouse.getComponent())) {
+        if (mouse.getID() == MouseEvent.MOUSE_PRESSED && !this.isOnItsButton(mouse) && !this.holds(mouse.getComponent())) {
             this.takeDown();
         }
+    }
+
+    private boolean isOnItsButton(MouseEvent mouse) {
+        return this.open.filter(spot -> spot.button() == mouse.getComponent()).isPresent();
     }
 
     private boolean holds(Component component) {
@@ -151,13 +169,13 @@ final class SoundPanel extends JPanel {
         /** The focus comes from the window's cycle, which goes on until told: Shift+Tab would step out of the panel. */
         @Override
         public void focusGained(FocusEvent evt) {
-            KeyboardFocusManager.getCurrentKeyboardFocusManager().setGlobalCurrentFocusCycleRoot(SoundPanel.this);
+            KeyboardFocusManager.getCurrentKeyboardFocusManager().setGlobalCurrentFocusCycleRoot(PopupPanel.this);
         }
 
         @Override
         public void focusLost(FocusEvent evt) {
-            if (!evt.isTemporary() && !SoundPanel.this.holds(evt.getOppositeComponent())) {
-                SoundPanel.this.takeDown();
+            if (!evt.isTemporary() && !PopupPanel.this.holds(evt.getOppositeComponent())) {
+                PopupPanel.this.takeDown();
             }
         }
     }

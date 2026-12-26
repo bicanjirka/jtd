@@ -9,10 +9,10 @@ import javax.swing.JLabel;
 
 import java.awt.event.KeyEvent;
 
-import static td.ui.hud.DevParts.label;
-import static td.ui.hud.DevParts.row;
-import static td.ui.hud.DevParts.toggle;
 import static td.ui.hud.DevShortcuts.alt;
+import static td.ui.hud.PanelParts.label;
+import static td.ui.hud.PanelParts.row;
+import static td.ui.hud.PanelParts.toggle;
 
 /** The dev panel's Board section: the cell grid, the cell under the pointer and the one last clicked. */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
@@ -31,7 +31,7 @@ final class DevBoardSection implements CellReadout {
 
     DevBoardSection(DevShortcuts shortcuts) {
         this.cellGridToggle.addActionListener(_ -> this.onCellGrid.run());
-        this.cells.setForeground(DevParts.MUTED);
+        this.cells.setForeground(PanelParts.MUTED);
         this.showCells();
         this.component = row(this.cellGridToggle, this.cells);
 

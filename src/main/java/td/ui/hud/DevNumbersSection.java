@@ -13,11 +13,11 @@ import javax.swing.event.DocumentListener;
 import java.awt.event.KeyEvent;
 import java.util.function.Consumer;
 
-import static td.ui.hud.DevParts.button;
-import static td.ui.hud.DevParts.row;
-import static td.ui.hud.DevParts.rows;
 import static td.ui.hud.DevShortcuts.alt;
 import static td.ui.hud.DevShortcuts.altShift;
+import static td.ui.hud.PanelParts.button;
+import static td.ui.hud.PanelParts.row;
+import static td.ui.hud.PanelParts.rows;
 
 /**
  * The dev panel's Damage numbers section: the damage numbers' density and look as typed knobs, {@code enemy=2 region=5}, for the

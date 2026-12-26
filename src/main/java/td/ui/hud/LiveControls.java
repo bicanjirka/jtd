@@ -22,7 +22,7 @@ final class LiveControls {
 
     /** A toggle that is lit while {@code isOn}; a click asks for the other. */
     HudToggleButton toggle(String text, BooleanSupplier isOn, Consumer<Boolean> ask) {
-        HudToggleButton toggle = DevParts.toggle(text);
+        HudToggleButton toggle = PanelParts.toggle(text);
         Runnable reading = () -> toggle.setSelected(isOn.getAsBoolean());
         toggle.addActionListener(_ -> {
             ask.accept(toggle.isSelected());

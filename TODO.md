@@ -624,28 +624,25 @@ than the stored base; the sound has no part in it, since the code before round 7
 - **Where:** `PerformanceHarness`, the rows "Held"; what the board draws in a standstill (`td.ui.enemy`, `td.ui.board`).
 - **Approach:** store a base at the commit of the old one and at today's in one sitting, bisect between them, then profile the held frames.
 
-### The header in a narrow window, and a tooltip over the sound panel
+### The header in a narrow window
 
-The window has a least height and no least width. Since the Sound button the header's right part is wider, so a
-window made narrower loses its credits sooner than it did; at the width it opens with everything fits. And with
-the sound panel open, the tooltip of the button left of Sound lies over the panel's left edge.
+The window has a least height and no least width, so a window made narrow enough loses its credits; at the width it
+opens with everything fits.
 
-- **Where:** `PanelHeader`, `GameScreen` (`td.ui.hud`); `SoundSwitches`, `TooltipLayer`.
+- **Where:** `PanelHeader`, `GameScreen` (`td.ui.hud`).
 - **Approach:** a least width for the window, taken from what the header needs for the level with the most to
-  show; or the header gives up its captions before its figures. The tooltip: open it on the side away from an open
-  panel, or not at all while a panel that covers its place is open.
+  show; or the header gives up its captions before its figures.
 
 ### Controls that do the same come in several families
 
-A setting that is on or off has four looks: a toggle button that stays lit (the dev panel, the side column's icons, Mute),
-a button whose words change and that never lights up (`ModeSwitch`: the header's Dmg and Signs), a button that opens a
-panel and says "Off" in its words (the header's Sound), and a knob in a track before a sentence (`HudSwitch`: the wave
-panel's XP). So the look does not say what a click will do, nor whether something is on. The owner wants the families
+A setting that is on or off has two looks: a toggle button that stays lit (the dev panel, the side column's icons) and a
+knob in a track before its words (`HudSwitch`: the settings, the wave panel's XP). One of several is a row of toggle buttons in
+the settings (`ModeSwitch`) and a list that opens in the dev panel. So the look does not say what a click will do, nor whether something is on. The owner wants the families
 unified, buttons first, then the other controls: the pickers of one of several (the dev panel's rank and path), the
 text fields, the sliders, the clickable rows and tiles that are painted by hand.
 
 - **Where:** `td.ui.control` (`HudButton`, `HudToggleButton`, `HudSwitch`, `ControlFace`, `HudTextField`, `HudTextArea`,
-  `HudSlider`); `ModeSwitch`, `ViewSwitches`, `SoundSwitches`, `SideColumn`, `RoundTable`, the dev panel's sections
+  `HudSlider`); `ModeSwitch`, `SettingsPanel`, `SideColumn`, `RoundTable`, the dev panel's sections
   (`td.ui.hud`); `docs/UI.md`, "Controls".
 - **Approach:** first a sheet of every control in every state, as `PreviewIcons` makes of the icons, for the owner to
   judge. Then one look for each thing a control does: a command, on or off, one of several, a value, something to buy.

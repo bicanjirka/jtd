@@ -51,7 +51,7 @@ final class NoteLines extends JComponent {
     }
 
     void setTooltips(TooltipLayer tooltips) {
-        tooltips.watchSpots(this, _ -> this.tooltip().map(tooltip -> DevParts.spot(this, tooltip)));
+        tooltips.watchSpots(this, _ -> this.tooltip().map(tooltip -> PanelParts.spot(this, tooltip)));
     }
 
     /** All there is to say, where the lines don't hold it. */

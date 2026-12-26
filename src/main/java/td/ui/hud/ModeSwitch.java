@@ -1,28 +1,36 @@
 package td.ui.hud;
 
 import td.ui.control.ControlFace;
-import td.ui.control.HudButton;
+import td.ui.control.HudToggleButton;
+import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 
-import java.awt.Dimension;
+import javax.swing.JComponent;
+import javax.swing.JPanel;
+
+import java.awt.Color;
+import java.awt.GridLayout;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * A header button for a setting of a few modes: it shows the mode and, clicked or by its key, goes to the next one,
- * reporting each choice. What a choice does, and where it is kept, stays with the owner.
+ * A setting of a few modes: a button for each side by side, the chosen one lit, and a key that goes to the next one. It
+ * reports each choice. What a choice does, and where it is kept, stays with the owner.
  *
  * @param <M> the setting's modes
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class ModeSwitch<M> {
 
-    private final HudButton button = new HudButton("");
-    private final List<M> modes;
+    private static final int GAP = 2;
+
+    private final JPanel component = new JPanel(new GridLayout(1, 0, GAP, 0));
+    private final Map<M, HudToggleButton> buttons = new LinkedHashMap<>();
     private final M first;
-    private final Function<M, String> text;
     private final Function<String, Optional<M>> named;
 
     private M mode;
@@ -30,35 +38,36 @@ public final class ModeSwitch<M> {
     };
 
     /**
-     * Steps through {@code modes} in order, from {@code first}, which is also what a word naming no mode restores;
-     * {@code text} is what the button reads in a mode, {@code named} the mode a kept word names, {@code face} how it looks.
+     * Shows {@code modes} in order, {@code first} chosen, which is also what a word naming no mode restores; {@code text}
+     * is what a mode's button reads, {@code named} the mode a kept word names.
      */
-    ModeSwitch(ControlFace face, List<M> modes, M first, Function<M, String> text, Function<String, Optional<M>> named) {
-        this.modes = List.copyOf(modes);
+    ModeSwitch(List<M> modes, M first, Function<M, String> text, Function<String, Optional<M>> named) {
         this.first = first;
-        this.text = text;
         this.named = named;
         this.mode = first;
-        this.button.setFace(face);
-        this.holdWidestText();
-        this.button.addActionListener(_ -> this.cycle());
-    }
-
-    /** Fixes the button's width to its widest text, so the row never moves as the mode changes. */
-    private void holdWidestText() {
-        int widest = 0;
-        for (M each : this.modes) {
-            this.button.setText(this.text.apply(each));
-            widest = Math.max(widest, this.button.getPreferredSize().width);
+        this.component.setOpaque(false);
+        for (M each : modes) {
+            HudToggleButton button = PanelParts.toggle(text.apply(each));
+            button.setBackground(Hud.RAISED);
+            button.setSelected(each.equals(first));
+            button.addActionListener(_ -> this.show(each));
+            this.buttons.put(each, button);
+            this.component.add(button);
         }
-        this.button.setText(this.text.apply(this.mode));
-        Dimension size = new Dimension(widest, this.button.getPreferredSize().height);
-        this.button.setPreferredSize(size);
-        this.button.setMinimumSize(size);
     }
 
-    HudButton button() {
-        return this.button;
+    JComponent component() {
+        return this.component;
+    }
+
+    /** The buttons, in the order of the modes. */
+    List<HudToggleButton> buttons() {
+        return List.copyOf(this.buttons.values());
+    }
+
+    /** The colour the chosen mode is lit in. */
+    void setVoice(Color voice) {
+        this.buttons.values().forEach(button -> button.setFace(ControlFace.button().withSelectedColor(voice)));
     }
 
     /** Called with the mode the setting is switched to. */
@@ -66,9 +75,10 @@ public final class ModeSwitch<M> {
         this.onChoice = listener;
     }
 
-    /** The next mode: what the button and its key do. */
+    /** The next mode: what the setting's key does. */
     public void cycle() {
-        this.show(this.modes.get((this.modes.indexOf(this.mode) + 1) % this.modes.size()));
+        List<M> modes = List.copyOf(this.buttons.keySet());
+        this.show(modes.get((modes.indexOf(this.mode) + 1) % modes.size()));
     }
 
     /** Shows and reports the choice kept from an earlier run; none kept, or a word that names none, is the first. */
@@ -78,7 +88,7 @@ public final class ModeSwitch<M> {
 
     private void show(M chosen) {
         this.mode = chosen;
-        this.button.setText(this.text.apply(chosen));
+        this.buttons.forEach((each, button) -> button.setSelected(each.equals(chosen)));
         this.onChoice.accept(chosen);
     }
 }

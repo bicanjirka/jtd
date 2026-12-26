@@ -66,7 +66,7 @@ public class PanelLevelSelect extends JPanel {
     private final transient MenuBackdrop backdrop;
     private final transient TitleArt title = new TitleArt(NAME);
     private final JPanel cards;
-    private final HudToggleButton dev = DevParts.toggle("Dev");
+    private final HudToggleButton dev = PanelParts.toggle("Dev");
     private final JTextArea problem = LevelCard.wrappingText("", Hud.BODY_FONT, Hud.SHORT);
     private final Timer frames = new Timer(FRAME_MILLIS, _ -> this.showNextFrame());
     private long frameAt;

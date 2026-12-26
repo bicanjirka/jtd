@@ -66,7 +66,7 @@ Every button that has a key shows it on a chip in its top-left corner.
 | `x`                             | Once the level is over: restart it from its first wave                                               |
 | `Enter`                         | Confirm a question                                                                                   |
 | `n`                             | Damage numbers: Off, Auto, All, and round again                                                      |
-| `b`                             | Board readouts: On, Selected only, Off (the belts at enemies' feet and the gauges at towers')        |
+| `b`                             | Bars and gauges: On, Selected only, Off (the belts at enemies' feet and the gauges at towers')       |
 | `v`                             | Sound off, or on again                                                                               |
 | `1`–`9` on the menu             | Start that level                                                                                     |
 | `Ctrl`+`Shift`+`D`              | With Dev on: open or close the dev panel (playtesting controls; hold `Alt` to see their keys)        |
@@ -644,6 +644,13 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 An Airborne enemy is not reached by burning ground, tar, frost ground or fallout; every other zone, shot and effect
 still reaches it. One flying is Airborne until it lands: the Warden's Nurses fly straight to her as she seals. A Sure-footed one takes tar's and frost ground's damage but is neither slowed nor frozen by them.
 
+## Settings
+
+The Settings button opens a panel over the board: the sound, the damage numbers, and the bars and gauges. The game goes on
+behind it, so each choice is seen as it is made, and is kept for the next run. In the panel `Tab` goes from one volume to the
+other, `←` and `→` move it, `Home` and `End` take it to its ends; the keys its chips name work there and the game's other keys
+rest. `Enter`, `Esc`, the button or a click anywhere else closes it.
+
 ## Damage numbers
 
 A hit's damage rises from the enemy it struck, in the tint of its type (orange physical, blue magic): what it took
@@ -654,24 +661,21 @@ enemy, clear of its lane, that adds up while it keeps burning and stays a moment
 A hit that kills outright, whatever health is left (the Sniper's execution, a dev panel kill), shows the word `LETHAL`
 in its type's tint, as large as a crit's.
 
-The header's damage numbers button and `n` switch them between Off, Auto and All. All shows every hit up to a fixed
+The settings and `n` switch them between Off, Auto and All. All shows every hit up to a fixed
 ceiling on screen. Auto starts as All and shows fewer as the board fills, crits and kills first, the largest hits
 next; a number is only ever left out at birth, never cut short. The choice is kept for the next run.
 
-## Board readouts
+## Bars and gauges
 
-The header's Signs button beside it and `b` switch the belts at enemies' feet and the gauges at towers' together:
+The settings and `b` switch the belts at enemies' feet and the gauges at towers' together:
 On shows them all, Selected only only the selected tower's and the inspected enemy's, Off none. The info panes show
 the same in every mode, and the towers' own art is never hidden. The choice is kept for the next run.
 
 ## Sound
 
-The game is heard from its first start on. The header's Sound button opens a small panel with the mute and two volumes,
-the music's and that of everything else; the button reads Sound Off while the sound is off, and `v` switches it, with the panel
-open too. A volume can be set while the sound is off. In the panel `Tab` goes from one volume to the other, `←` and
-`→` move it, `Home` and `End` take it to its ends, and the game's other keys rest; `Enter`, `Esc`, the button or a click
-anywhere else closes it. What you set is kept for the next run. While another window is in front the game is silent, and
-the sound comes back with the game's own.
+The game is heard from its first start on. The settings hold its switch and two volumes, the music's and that of everything
+else; `v` switches it too. A volume can be set while the sound is off. What you set is kept for the next run. While another
+window is in front the game is silent, and the sound comes back with the game's own.
 
 Towers, enemies, spells, the round's signals and what you build, buy and sell are heard on every level. The Storm Ridge
 and The Last Hour have music between the rounds, which steps far back while a wave is out, and music of its own for the

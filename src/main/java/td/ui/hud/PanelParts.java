@@ -7,11 +7,13 @@ import td.ui.paint.Hud;
 import td.ui.render.SheetTooltip;
 import td.ui.sheet.TooltipSpot;
 
+import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -24,15 +26,16 @@ import java.awt.Rectangle;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
 
-/** The small parts the dev panel's sections and the wave panel are laid out from. */
-final class DevParts {
+/** The small parts the panels beside and over the board are laid out from. */
+final class PanelParts {
 
-    /** The room left free at either side of a panel of the column. */
+    /** The room left free between a panel's edge and what it shows. */
     static final int MARGIN = 10;
     private static final int LINE_GAP = 6;
+    private static final int CAPTION_GAP = 2;
     static final Color MUTED = Hud.TEXT_PROSE;
 
-    private DevParts() {
+    private PanelParts() {
     }
 
     /** Controls one after another from the left, each at its own size however wide the row is. */
@@ -77,6 +80,22 @@ final class DevParts {
         label.setFont(Hud.LABEL_FONT);
         label.setForeground(Hud.FOREGROUND);
         return label;
+    }
+
+    /** A caption over a faint line, {@code beside} at its right. */
+    static JComponent captionLine(String text, JComponent beside) {
+        JLabel name = new JLabel(text);
+        name.setFont(Hud.CAPTION_FONT);
+        name.setForeground(Hud.TEXT_DIM);
+        // Smoothed text can be wider than it measures.
+        name.setBorder(new EmptyBorder(0, 0, 0, CAPTION_GAP));
+        JPanel line = new JPanel(new BorderLayout(LINE_GAP, 0));
+        line.setOpaque(false);
+        line.add(name, BorderLayout.WEST);
+        line.add(beside, BorderLayout.CENTER);
+        line.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Hud.BORDER_DISABLED),
+                new EmptyBorder(0, 0, CAPTION_GAP, 0)));
+        return line;
     }
 
     static HudButton button(String text, Runnable action) {

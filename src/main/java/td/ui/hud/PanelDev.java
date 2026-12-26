@@ -71,7 +71,7 @@ public class PanelDev extends JPanel implements CellReadout {
         this.status = new DevStatusSection(this.shortcuts, this::showSounds);
         this.sound = new DevSoundSection(this.shortcuts, says, this.status::showSounds);
         Insets frame = this.getInsets();
-        this.sections = new SectionColumn(SideColumn.PANEL_WIDTH - frame.left - frame.right - 2 * DevParts.MARGIN);
+        this.sections = new SectionColumn(SideColumn.PANEL_WIDTH - frame.left - frame.right - 2 * PanelParts.MARGIN);
         this.sections.add("Economy", this.economy.component());
         this.sections.add("Level", this.level.component());
         this.sections.add("Speed", this.speed.component());

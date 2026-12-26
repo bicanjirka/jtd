@@ -48,14 +48,14 @@ public final class PanelWaves extends JPanel {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private static final int MARGIN = DevParts.MARGIN;
+    private static final int MARGIN = PanelParts.MARGIN;
     private static final int GAP = 6;
 
-    private final JLabel level = DevParts.label("");
-    private final JLabel creditsLabel = DevParts.label("Start credits");
+    private final JLabel level = PanelParts.label("");
+    private final JLabel creditsLabel = PanelParts.label("Start credits");
     private final CreditsField credits;
-    private final JLabel creditsEdited = DevParts.label("•");
-    private final JLabel locked = DevParts.label("");
+    private final JLabel creditsEdited = PanelParts.label("•");
+    private final JLabel locked = PanelParts.label("");
     private final RoundTable table = new RoundTable();
     private final RoundPane round;
     private final HudSwitch earlierXp = new HudSwitch("Towers have earlier rounds' XP");
@@ -102,7 +102,7 @@ public final class PanelWaves extends JPanel {
     }
 
     private JComponent title() {
-        JPanel left = DevParts.line(this.level, this.creditsLabel, this.credits.component(), this.creditsEdited);
+        JPanel left = PanelParts.line(this.level, this.creditsLabel, this.credits.component(), this.creditsEdited);
         JPanel line = line(left, this.locked);
         // As tall with no field in it.
         line.setPreferredSize(new Dimension(0, line.getPreferredSize().height));
@@ -209,11 +209,11 @@ public final class PanelWaves extends JPanel {
         tooltips.watchSpots(this.table, this.table::spotAt);
         tooltips.watchSpots(this.money, _ -> Optional.of(this.money.spot()));
         this.told.setTooltips(tooltips);
-        tooltips.watchSpots(this.creditsLabel, _ -> Optional.of(DevParts.spot(this.creditsLabel, NamedTooltip.of("Start credits",
+        tooltips.watchSpots(this.creditsLabel, _ -> Optional.of(PanelParts.spot(this.creditsLabel, NamedTooltip.of("Start credits",
                 "What the level starts with, from its next start on. A dot after it: it was changed since the game was started."))));
         tooltips.watchSpots(this.locked, _ -> Optional.of(this.sheet.level()).filter(now -> !now.editable())
-                .map(_ -> DevParts.spot(this.locked, NamedTooltip.of("Read only", WavePanelText.WHY_READ_ONLY))));
-        tooltips.watchSpots(this.earlierXp, _ -> Optional.of(DevParts.spot(this.earlierXp, NamedTooltip.of("Earlier rounds' XP",
+                .map(_ -> PanelParts.spot(this.locked, NamedTooltip.of("Read only", WavePanelText.WHY_READ_ONLY))));
+        tooltips.watchSpots(this.earlierXp, _ -> Optional.of(PanelParts.spot(this.earlierXp, NamedTooltip.of("Earlier rounds' XP",
                 "Every tower has at least the XP it would have earned standing where it stands from the first round on. Each round"
                         + " brings it up again."))));
         this.actions.setTooltips(tooltips);

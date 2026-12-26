@@ -16,12 +16,12 @@ import java.awt.BorderLayout;
 import java.awt.event.KeyEvent;
 import java.util.function.Consumer;
 
-import static td.ui.hud.DevParts.button;
-import static td.ui.hud.DevParts.row;
-import static td.ui.hud.DevParts.rows;
-import static td.ui.hud.DevParts.toggle;
 import static td.ui.hud.DevShortcuts.alt;
 import static td.ui.hud.DevShortcuts.altShift;
+import static td.ui.hud.PanelParts.button;
+import static td.ui.hud.PanelParts.row;
+import static td.ui.hud.PanelParts.rows;
+import static td.ui.hud.PanelParts.toggle;
 
 /**
  * The foot of the dev panel, always in view: what every control answers, whether the Sound section shows, and the help.
@@ -47,7 +47,7 @@ final class DevStatusSection {
         content.setBorder(HudControls.ruleAboveBorder(0));
         this.component = new JPanel(new BorderLayout());
         this.component.setOpaque(false);
-        this.component.setBorder(new EmptyBorder(0, DevParts.MARGIN, BOTTOM, DevParts.MARGIN));
+        this.component.setBorder(new EmptyBorder(0, PanelParts.MARGIN, BOTTOM, PanelParts.MARGIN));
         this.component.add(content, BorderLayout.CENTER);
 
         shortcuts.bind("Panel", altShift(KeyEvent.VK_O), "show or hide the Sound section", this.soundToggle);

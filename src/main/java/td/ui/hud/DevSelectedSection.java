@@ -29,14 +29,14 @@ import java.util.OptionalInt;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import static td.ui.hud.DevParts.button;
-import static td.ui.hud.DevParts.label;
-import static td.ui.hud.DevParts.name;
-import static td.ui.hud.DevParts.parsed;
-import static td.ui.hud.DevParts.row;
-import static td.ui.hud.DevParts.rows;
 import static td.ui.hud.DevShortcuts.alt;
 import static td.ui.hud.DevShortcuts.altShift;
+import static td.ui.hud.PanelParts.button;
+import static td.ui.hud.PanelParts.label;
+import static td.ui.hud.PanelParts.name;
+import static td.ui.hud.PanelParts.parsed;
+import static td.ui.hud.PanelParts.row;
+import static td.ui.hud.PanelParts.rows;
 
 /**
  * The dev panel's Selected section: what can be done to the tower or the enemy selected on the board. It shows the card
@@ -97,7 +97,7 @@ final class DevSelectedSection {
                 _ -> status.accept(dev.get().toggleObserveSelected()));
         this.selectionArea.setOpaque(false);
         JLabel nothing = label("Select a tower or an enemy on the board first.");
-        nothing.setForeground(DevParts.MUTED);
+        nothing.setForeground(PanelParts.MUTED);
         this.card(CARD_NOTHING, nothing);
         this.card(CARD_TOWER, row(label("XP"), this.xp, grant, readyAbilities, reset),
                 row(this.buffChoice.component(), applyBuff), row(this.buffFields.component()));

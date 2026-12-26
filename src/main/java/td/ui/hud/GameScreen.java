@@ -44,6 +44,7 @@ public final class GameScreen {
     private static final int LEAST_GAME_HEIGHT = 740;
 
     private final PanelHeader header = new PanelHeader();
+    private final SettingsPanel settings = new SettingsPanel();
     private final PanelGameConsole console = new PanelGameConsole();
     private final ResultsOverlay results = new ResultsOverlay();
     private final JFrame window;
@@ -142,6 +143,8 @@ public final class GameScreen {
         this.tooltips = new TooltipLayer(window.getLayeredPane(), TooltipDelays.standard());
         this.console.setTooltips(this.tooltips);
         this.header.setTooltips(this.tooltips);
+        this.header.opens(this.settings);
+        this.settings.setTooltips(this.tooltips);
         this.toolbar.spells().setTooltips(this.tooltips);
         this.levelSelect.setTooltips(this.tooltips);
         this.column.setTooltips(this.tooltips);
@@ -188,6 +191,11 @@ public final class GameScreen {
 
     public PanelHeader header() {
         return this.header;
+    }
+
+    /** What the player sets of what is seen and heard. */
+    public SettingsPanel settings() {
+        return this.settings;
     }
 
     public PanelGameConsole console() {
@@ -274,6 +282,7 @@ public final class GameScreen {
     public void showVoiceOf(LevelDefinition level) {
         Color voice = Hud.voiceOf(level.cardColor());
         this.header.setVoice(voice);
+        this.settings.setVoice(voice);
         this.console.setVoice(voice);
         HudControls.setPanelTitleColor(this.toolbar, voice);
         this.column.setVoice(voice);

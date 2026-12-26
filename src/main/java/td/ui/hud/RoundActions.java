@@ -38,11 +38,11 @@ final class RoundActions extends JPanel {
     private static final ControlFace SENDS = ControlFace.button().withChip(GameKey.PAUSE.chip());
     private static final ControlFace AGAIN = ControlFace.button().withChip(GameKey.RESTART.chip());
 
-    private final HudButton back = DevParts.button(BACK, () -> this.onGoBack.accept(this.open));
-    private final HudButton jump = DevParts.button(JUMP, () -> this.onJump.accept(this.open));
-    private final HudButton undo = DevParts.button(UNDO, () -> this.onUndo.accept(this.open));
-    private final HudButton send = DevParts.button("", this::send);
-    private final JPanel ofTheRound = DevParts.line(this.back, this.jump, this.undo);
+    private final HudButton back = PanelParts.button(BACK, () -> this.onGoBack.accept(this.open));
+    private final HudButton jump = PanelParts.button(JUMP, () -> this.onJump.accept(this.open));
+    private final HudButton undo = PanelParts.button(UNDO, () -> this.onUndo.accept(this.open));
+    private final HudButton send = PanelParts.button("", this::send);
+    private final JPanel ofTheRound = PanelParts.line(this.back, this.jump, this.undo);
     /** The round opened, from 1. */
     private int open;
     /** Whether the round that would be sent is out or over already. */

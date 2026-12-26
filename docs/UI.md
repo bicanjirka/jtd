@@ -82,12 +82,12 @@ vectors (a `Pictogram`, or a `PaintedIcon`) so it stays sharp at every HiDPI sca
 Info pane show the tower's flat mark (`TowerMarks`), in three tones of its colour: its board picture is too fine there.
 
 **A slider** (`HudSlider`) shows a value picked along a track: its knob and the track up to it take the accent it is given, the level's
-voice in the header. It has no border at rest, so a border on it always means that it has the keys; hover lightens
+voice in the settings. It has no border at rest, so a border on it always means that it has the keys; hover lightens
 its accent instead. For a value that has no effect at the moment it is dimmed, not disabled: it can still be set, and keeps
 the focus. A drag is followed as it goes and kept once it ends. Whoever holds it owns Enter, Esc and Tab.
 
 **A switch** (`HudSwitch`) is for a setting said by a whole sentence: a knob in a track before the words, on the voice while
-on. A setting that fits on a button is a toggle button or steps through its modes (`ModeSwitch`).
+on. A setting of a few modes is a button for each side by side, the chosen one lit (`ModeSwitch`).
 
 **A field for a long line** (`HudTextArea`) wraps on words and grows with them, and completes words as a single-line field
 does. What is wrong with it is underlined in Problem at the word itself. A field that takes no input now keeps its text and its
@@ -131,9 +131,12 @@ its controls. It fits the window at the height a game opens at, and scrolls wher
   shows a rule's figure, but for what is being typed in it. A click only asks.
 - A field or a picker reached by its key scrolls into sight first.
 
-**Sound is never the only signal.** Whatever is heard is seen as well, and the game can be played with the sound off. The
-header's Sound button says when it is off; the mute and the volumes open under it, in a panel on Raised that goes with a press
-anywhere else.
+**Sound is never the only signal.** Whatever is heard is seen as well, and the game can be played with the sound off.
+
+**The settings** (`SettingsPanel`) are one panel on Raised for all that the player sets: a caption over a faint line, then a line a
+setting, its name at the left, its key's chip, its control at the right. Every choice of a setting is in sight, so none has to
+be clicked through to be found. It opens over the board and never pauses the game or resizes the window, stays clear of the
+header, whose figures play goes on by, and goes with a press anywhere else.
 
 **The spell bar.** One panel, "Spells & Towers", holds the spell tiles and, right of them, the tower tiles; the width they
 leave is three equal gaps: left of, between and right of the two groups. The bar is gone while it has no tile, so the tower
