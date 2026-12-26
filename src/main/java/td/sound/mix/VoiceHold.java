@@ -39,6 +39,20 @@ final class VoiceHold {
         }
     }
 
+    /** Lets it fade gently, to be over within {@code frames}. Nothing once it is over. */
+    void fadeAway(int frames) {
+        if (this.isMine()) {
+            this.voice.fadeAway(frames);
+        }
+    }
+
+    /** Has it run the other way through its sample from where it is. Nothing once it is over. */
+    void turnAbout() {
+        if (this.isMine()) {
+            this.voice.turnAbout();
+        }
+    }
+
     /** Has it be heard from {@code across} the board. Nothing once it is over. */
     void placeAt(double across) {
         if (this.isMine()) {

@@ -50,7 +50,7 @@ final class PulsedGame {
     static RenderPulse<RenderFrame> pulseOf(GameEngine engine) {
         BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, Optional::empty, List::of,
                 engine::getCurrentWaveIndex);
-        return new RenderPulse<>(engine, renderer::buildFrame, RenderFrame::askedMood);
+        return new RenderPulse<>(engine, renderer::buildFrame, RenderFrame::askedMood, TurnLengths::seconds);
     }
 
     /** {@code scene}, described after tick {@code time}, unless its pulse failed to make one. */

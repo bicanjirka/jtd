@@ -67,13 +67,13 @@ final class SoundMixer {
 
     /**
      * Plays {@code sample} on and on for {@code hold}, from its frame {@code from}: silent at first and at {@code gain}
-     * after {@code fadeIn} frames.
+     * after {@code fadeIn} frames. What {@code hold} had, if it fades, fades on without it.
      *
-     * @return {@code false} where no voice is free, or {@code hold} still has one: nothing changes then
+     * @return {@code false} where no voice is free, or what {@code hold} has still sounds: nothing changes then
      */
     boolean loop(VoiceHold hold, Sample sample, SoundBus bus, float gain, double across, int from, int fadeIn) {
         int free = this.firstFree();
-        if (free == VOICES || hold.state() != Voice.State.OVER) {
+        if (free == VOICES || hold.state() == Voice.State.SOUNDS) {
             return false;
         }
         this.voices[free].loop(sample, bus, gain, across, from, fadeIn);

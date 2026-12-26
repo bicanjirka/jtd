@@ -1,20 +1,32 @@
 package td.sound.mix;
 
 import td.board.GroundMotif;
+import td.sound.scene.Rewind;
 import td.sound.scene.Situation;
 import td.sound.scene.SoundSource;
 import td.sound.scene.WaveStage;
 import td.util.ThreadConfined;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Plays the music of the place: keeps each set's clock and has every stem as loud as the state asks, and as who still
  * fights. A clock that has started runs on whatever is heard, so a stem that comes late, or comes back, joins where the
  * others are. What plays once has its own beginning, and one that is not there then is left out: late, it would be wrong.
+ *
+ * <p>While time is turned back the music runs backward, counted here and not by the scenes, whose pulses are too coarse
+ * for a beat, and no state is changed. Where the turn leads on, it comes to a bar line just as it ends: so what the fight
+ * goes on with begins on the beat that led there.
  */
 @ThreadConfined(value = ThreadConfined.Owner.SOUND)
 final class MusicPlayer {
+
+    /** What a jump in the music takes from the one place to the other. */
+    private static final int JUMP_FRAMES = Sample.framesIn(0.03);
+    /** How much sooner than its time a turn may be gone from the scenes, which come by pulses, and still not be cut short. */
+    private static final int EARLY_FRAMES = Sample.framesIn(0.1);
+    private static final int NO_TURN = -1;
 
     private final MusicDirector director;
     private final SoundMixer mixer;
@@ -29,6 +41,14 @@ final class MusicPlayer {
     /** What the director asked for last; until {@link #due} it is waited for. */
     private MusicState asked = MusicState.SILENT;
     private long due;
+    /** The turn of time that is followed, or was last. */
+    private int turn = NO_TURN;
+    /** Whether that one leads on. */
+    private boolean leadsOn;
+    /** The frame the music goes forward again. */
+    private long forwardAt;
+    /** Whether the fight's end has the music fade to nothing. */
+    private boolean leaving;
     /**
      * How many frames ago the last wave ended, counted no further than anyone asks. While the music is silent it counts as
      * long ago, a wave that runs too: silence ends what the wave began.
@@ -54,8 +74,10 @@ final class MusicPlayer {
         /** Whether its clock starts anew as a state is left, by the state's ordinal. */
         private final boolean[] startsAnewAfter;
         private boolean started;
-        /** The frame its clock counts from, once it has started. */
-        private long start;
+        /** Where it is, once it has started. */
+        private MusicClock clock = MusicClock.from(0);
+        /** The frame it went on from another place. */
+        private long jumpedAt = -1;
 
         Part(GroundMotif place, MusicSet set) {
             this.place = place;
@@ -85,12 +107,30 @@ final class MusicPlayer {
 
         private void startAnew(long frame) {
             this.started = true;
-            this.start = frame;
+            this.clock = MusicClock.from(frame);
+        }
+
+        void turnBack(long frame, long length, boolean toBar) {
+            this.goBy(toBar ? this.clock.turnedBackToBar(frame, length, this.barFrames) : this.clock.turnedBack(frame, length), frame);
+        }
+
+        /** Has it go forward before its time: at {@code toBar} from where it would have come to. */
+        void turnForward(long frame, boolean toBar) {
+            if (this.clock.isBackwardAt(frame)) {
+                this.goBy(toBar ? this.clock.arrived(frame) : this.clock.released(frame), frame);
+            }
+        }
+
+        private void goBy(MusicClock next, long frame) {
+            if (next.placeAt(frame) != this.clock.placeAt(frame)) {
+                this.jumpedAt = frame;
+            }
+            this.clock = next;
         }
 
         /** How many frames after {@code frame} the bar line number {@code bars} comes; one that falls on it is the first. */
         long framesTo(int bars, long frame) {
-            long into = (frame - this.start) % this.barFrames;
+            long into = Math.floorMod(this.clock.placeAt(frame), this.barFrames);
             return (bars - 1L) * this.barFrames + (into == 0 ? 0 : this.barFrames - into);
         }
     }
@@ -104,6 +144,8 @@ final class MusicPlayer {
         /** How loud it is in each state, by the state's ordinal. */
         private final float[] gains;
         private final VoiceHold voice = new VoiceHold();
+        /** Whether that voice runs backward. */
+        private boolean backward;
         /** Whether it was told that no voice is free for it, which is told once and not at every block. */
         private boolean waits;
 
@@ -116,6 +158,14 @@ final class MusicPlayer {
         /** How loud it is in {@code state}: 0 where it is off, and where the one whose part it is has none any more. */
         float gainIn(MusicState state, Situation now) {
             return this.plays.isHeardIn(now.fight()) ? this.gains[state.ordinal()] : 0;
+        }
+
+        /** Has its voice run {@code back} or forward. */
+        void run(boolean back) {
+            if (this.backward != back) {
+                this.voice.turnAbout();
+                this.backward = back;
+            }
         }
 
         /** Whether it plays on where it is no longer asked for: an ending of its own level leaves it, and nothing else does. */
@@ -132,11 +182,68 @@ final class MusicPlayer {
                 this.wantMissing(part, bank);
             }
         }
-        this.move(this.director.next(this.state, now, this.sinceWave), now.place(), frame);
+        this.followTurn(now, frame);
+        if (frame >= this.forwardAt) {
+            this.move(this.director.next(this.state, now, this.sinceWave), now.place(), frame);
+        }
+        this.leaving = this.isLeavingIn(now);
         for (Part part : this.parts) {
             this.sound(part, now, bank, frame);
         }
         this.sinceWave = this.sinceWaveAfter(now);
+    }
+
+    /** Whether the music fades to nothing as a fight ends, which must not be heard as a cut: it gives way to no sound then. */
+    boolean isLeaving() {
+        return this.leaving;
+    }
+
+    /** From the fight's end on, and through the silence of the level's, which may come at once. */
+    private boolean isLeavingIn(Situation now) {
+        return (this.state == MusicState.FIGHT_OVER || this.leaving && this.state == MusicState.SILENT) && !this.isAsked(now);
+    }
+
+    /** Whether the state asks for any stem of the place. */
+    private boolean isAsked(Situation now) {
+        for (Part part : this.parts) {
+            for (Stem stem : part.stems) {
+                if (part.place == now.place() && stem.gainIn(this.state, now) > 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // Asked at every block, which makes nothing: what is read here is not mapped.
+    private void followTurn(Situation now, long frame) {
+        Optional<Rewind> rewind = now.rewind();
+        if (rewind.isPresent()) {
+            if (rewind.get().turn() != this.turn) {
+                this.beginTurn(rewind.get(), now.place(), frame);
+            }
+            return;
+        }
+        this.turn = NO_TURN;
+        if (frame < this.forwardAt - EARLY_FRAMES) {
+            this.forwardAt = frame;
+            for (Part part : this.parts) {
+                part.turnForward(frame, this.leadsOn);
+            }
+        }
+    }
+
+    /** In whole blocks, so that what follows it begins with one. */
+    private void beginTurn(Rewind rewind, GroundMotif place, long frame) {
+        long length = Math.round(rewind.seconds() * Sample.FRAMES_PER_SECOND / SoundDesk.BLOCK_FRAMES) * SoundDesk.BLOCK_FRAMES;
+        this.turn = rewind.turn();
+        this.leadsOn = rewind.leadsOn();
+        this.forwardAt = frame + length;
+        for (Part part : this.parts) {
+            if (part.place == place) {
+                part.turnBack(frame, length, rewind.leadsOn());
+            }
+        }
     }
 
     private int sinceWaveAfter(Situation now) {
@@ -190,16 +297,22 @@ final class MusicPlayer {
             } else if (stem.plays.playsOnce()) {
                 this.playAsStateBegins(stem, bank, gain, frame);
             } else {
-                this.loop(stem, bank, gain, fade, frame - part.start, frame);
+                this.loop(stem, part, bank, gain, fade, frame);
             }
         }
     }
 
-    private void loop(Stem stem, SoundBank bank, float gain, int fade, long clock, long frame) {
+    private void loop(Stem stem, Part part, SoundBank bank, float gain, int fade, long frame) {
         if (stem.voice.state() == Voice.State.OVER) {
-            this.join(stem, bank, gain, fade, clock, frame);
+            this.join(stem, part.clock, bank, gain, fade, frame);
             return;
         }
+        if (part.jumpedAt == frame) {
+            stem.voice.letGo(JUMP_FRAMES);
+            this.join(stem, part.clock, bank, gain, JUMP_FRAMES, frame);
+            return;
+        }
+        stem.run(part.clock.isBackwardAt(frame));
         if (stem.voice.state() == Voice.State.FADES) {
             this.log.tell(frame, stem.file, SoundSource.game(), SoundLog.Outcome.PLAYED);
         }
@@ -209,7 +322,11 @@ final class MusicPlayer {
     private void silence(Stem stem, boolean ringsOut, int fade, long frame) {
         stem.waits = false;
         if (stem.voice.state() == Voice.State.SOUNDS && !ringsOut) {
-            stem.voice.letGo(fade);
+            if (this.leaving) {
+                stem.voice.fadeAway(fade);
+            } else {
+                stem.voice.letGo(fade);
+            }
             this.log.tell(frame, stem.file, SoundSource.game(), SoundLog.Outcome.ENDED);
         }
     }
@@ -227,18 +344,22 @@ final class MusicPlayer {
         this.log.tell(frame, stem.file, SoundSource.game(), outcome);
     }
 
-    /** Begins where the set's clock stands. Without a sample or a free voice it is tried again at the next block. */
-    private void join(Stem stem, SoundBank bank, float gain, int fade, long clock, long frame) {
+    /** Begins where {@code clock} stands, and runs as it does. Without a sample or a free voice it is tried again at the next block. */
+    private void join(Stem stem, MusicClock clock, SoundBank bank, float gain, int fade, long frame) {
         List<Sample> loaded = bank.takes(stem.file);
         if (loaded.isEmpty()) {
             return;
         }
         Sample sample = loaded.getFirst();
-        int from = (int) (clock % sample.length());
+        int from = Math.floorMod(clock.placeAt(frame), sample.length());
         boolean joined = this.mixer.loop(stem.voice, sample, SoundBus.MUSIC, gain, Voice.MIDDLE, from, fade);
         if (joined || !stem.waits) {
             this.log.tell(frame, stem.file, SoundSource.game(), joined ? SoundLog.Outcome.PLAYED : SoundLog.Outcome.NO_VOICE);
         }
         stem.waits = !joined;
+        if (joined) {
+            stem.backward = false;
+            stem.run(clock.isBackwardAt(frame));
+        }
     }
 }

@@ -642,8 +642,9 @@ open too. A volume can be set while the sound is off. In the panel `Tab` goes fr
 anywhere else closes it. What you set is kept for the next run. While another window is in front the game is silent, and
 the sound comes back with the game's own.
 
-Towers, enemies, spells, the round's signals and what you build, buy and sell are heard on every level. Music, weather
-and a boss's fight have their own sound on The Storm Ridge only, so far. Nothing is told by sound alone: whatever is
+Towers, enemies, spells, the round's signals and what you build, buy and sell are heard on every level. Weather and
+music between the rounds are on The Storm Ridge only, so far; its boss's fight has music of its own, and so has the Keeper of Hours' on
+The Last Hour, which runs backward while he turns time back. Nothing is told by sound alone: whatever is
 heard is on the screen too.
 
 ## Crits and dodges

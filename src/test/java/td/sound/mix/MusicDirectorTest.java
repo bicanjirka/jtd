@@ -62,10 +62,10 @@ class MusicDirectorTest {
     @CsvSource({
             "STANDS,     WON,  FIGHT_OVER",
             "COUNTS,     WON,  FIGHT_OVER",
-            "REBORN,     WON,  FIGHT_OVER",
+            "HARDER,     WON,  FIGHT_OVER",
             "FIGHT_OVER, WON,  SILENT",
             "SILENT,     WON,  SILENT",
-            "REBORN,     LOST, SILENT",
+            "HARDER,     LOST, SILENT",
             "FIGHT_OVER, LOST, SILENT"})
     void aFightWhoseEndWinsTheLevelIsToldToBeOverBeforeTheSilence(MusicState last, Ending ending, MusicState next) {
         Situation over = LEVEL.withFight(Optional.of(new Fight(FightStage.OVER, 0, Set.of()))).withEnding(ending);
@@ -92,15 +92,16 @@ class MusicDirectorTest {
             "STANDS,     COUNTS, 0, COUNTS,     0",
             "HELD,       COUNTS, 0, COUNTS,     0",
             "COUNTS,     COUNTS, 0, COUNTS,     0",
-            "BACK,       STANDS, 1, REBORN,     0",
-            "INTRO,      STANDS, 1, REBORN,     0",
-            "COUNTS,     STANDS, 1, REBORN,     0",
-            "REBORN,     STANDS, 1, REBORN,     0",
+            "BACK,       STANDS, 1, HARDER,     0",
+            "INTRO,      STANDS, 1, HARDER,     0",
+            "COUNTS,     STANDS, 1, HARDER,     0",
+            "HARDER,     STANDS, 1, HARDER,     0",
+            "HARDER,     STANDS, 2, HARDEST,    0",
             "BACK,       OVER,   0, FIGHT_OVER, 0",
             "INTRO,      OVER,   0, FIGHT_OVER, 0",
             "STANDS,     OVER,   0, FIGHT_OVER, 0",
             "COUNTS,     OVER,   0, FIGHT_OVER, 0",
-            "REBORN,     OVER,   1, FIGHT_OVER, 0",
+            "HARDER,     OVER,   1, FIGHT_OVER, 0",
             "FIGHT_OVER, OVER,   1, FIGHT_OVER, 0"})
     void whereAFightStandsDecidesAndOnlyWhatFollowsItsIntroWaitsForABar(MusicState last, FightStage stage, int force,
                                                                        MusicState next, int bars) {
@@ -110,7 +111,7 @@ class MusicDirectorTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = MusicState.class, names = {"INTRO", "STANDS", "HELD", "COUNTS", "REBORN", "FIGHT_OVER"})
+    @EnumSource(value = MusicState.class, names = {"INTRO", "STANDS", "HELD", "COUNTS", "HARDER", "HARDEST", "FIGHT_OVER"})
     void aFightThatIsGoneLeavesTheMusicOfTheLevel(MusicState last) {
         assertThat(this.director.next(last, LEVEL, LONG_AGO - 1)).isEqualTo(new Change(MusicState.BACK, 0));
         assertThat(this.director.next(last, LEVEL, LONG_AGO)).isEqualTo(new Change(MusicState.CALM, 0));

@@ -37,7 +37,7 @@ public final class SoundDesk {
     private final ScatterClock scatter;
     private final LoopPlayer loops;
     private final MusicPlayer music;
-    private final BusLevels buses = new BusLevels(this.mixer);
+    private final BusLevels buses;
     private final HushValley valley;
     /** What is to start with the next block. */
     private final List<Sounding> starts = new ArrayList<>(STARTS_AT_MOST);
@@ -51,6 +51,7 @@ public final class SoundDesk {
         this.scatter = new ScatterClock(this.rules, this.follower, this.admission, samples, log);
         this.loops = new LoopPlayer(this.rules, this.follower, this.takes, this.mixer, samples, log);
         this.music = new MusicPlayer(MusicSets.inGame(), this.mixer, samples, log);
+        this.buses = new BusLevels(this.mixer, this.music);
     }
 
     /** Takes in a request, for the next block. */

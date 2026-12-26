@@ -9,6 +9,7 @@ import td.board.GroundMotif;
 import td.sound.scene.Ending;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
+import td.sound.scene.Rewind;
 import td.sound.scene.Situation;
 import td.sound.scene.WaveStage;
 
@@ -112,6 +113,32 @@ class MusicPlayerTest {
         assertThat(afterTheEnding).isEqualTo(MusicState.SILENT.id());
         assertThat(underTheEnding).containsExactly(SoundLog.Outcome.PLAYED);
         assertThat(this.outcomesOf("fight.end")).containsExactly(SoundLog.Outcome.PLAYED, SoundLog.Outcome.ENDED);
+    }
+
+    @Test
+    void aHarderFightsMusicWaitsForTheEndOfTheTurnOfTimeThatLeadsToIt() {
+        int blocks = 20;
+        Situation harder = WAVE.withFight(Optional.of(new Fight(FightStage.STANDS, 1, Set.of())));
+        Situation turning = harder.withRewind(Optional.of(new Rewind(1, (double) blocks * BLOCK / Sample.FRAMES_PER_SECOND, true)));
+        this.follow(WAVE, 1);
+
+        this.follow(turning, blocks);
+        String whileItTurns = this.latestState();
+        this.follow(turning, 1);
+
+        assertThat(whileItTurns).isEqualTo(MusicState.BACK.id());
+        assertThat(this.latestState()).as("though the scenes still tell of the turn").isEqualTo(MusicState.HARDER.id());
+    }
+
+    @Test
+    void aTurnOfTimeThatIsSkippedLetsTheMusicGoOnAtOnce() {
+        Situation harder = WAVE.withFight(Optional.of(new Fight(FightStage.STANDS, 1, Set.of())));
+        this.follow(WAVE, 1);
+        this.follow(harder.withRewind(Optional.of(new Rewind(1, 5, true))), 3);
+
+        this.follow(harder, 1);
+
+        assertThat(this.latestState()).isEqualTo(MusicState.HARDER.id());
     }
 
     private void follow(Situation situation, int blocks) {

@@ -38,7 +38,7 @@ public final class Standstill {
         if (this.carried != this.turn.begun()) {
             this.carried = this.turn.begun();
             this.since = nowSeconds;
-            this.length = this.turn.occasions().stream().mapToDouble(this.seconds).reduce(0, Math::max);
+            this.length = this.turn.lastsFor(this.seconds);
         }
         this.turn.reach((float) Math.min(1, (nowSeconds - this.since) / this.length));
     }

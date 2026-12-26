@@ -96,6 +96,12 @@ clock's brass, sand through a narrow waist, thick glass, a mainspring. Turning b
 | `boss.keeper.glass` | A glass as large as the board is grasped, hangs full on its axle from 2.16 to 2.88 s, tips, and all its sand falls the other way until 4.8 s | r | one-shot, 4.8 s, dry by then | 1 | code and model | 8 |
 | `boss.keeper.fall` | The last hour runs out: the works race and stop, the glass breaks with its brass, sand pours, and the clock is quiet | r | one-shot, under 5 s; blow at 1.8 s | 1 | code and model | 8 |
 
+**His music** (`mus.keeper`, D minor, 80 BPM; `recipes/M3/keeper.py`; the owner's words in `verdicts/2026-12-26-keeper.json`) is one song in three
+states: `walk`, `stand` with a techno beat at 120 BPM under it and no louder, and `turned`, its bars and tune in the opposite order, 2 dB louder.
+All of it runs backward at its own pitch while he turns time back. Each state begins with a plain cut on a bar line, and the turn of time before it leads there: as that begins
+the music jumps, by half a bar at most, to where it comes to the bar line just as the turn ends. A turn of 1.5 s sets the song back by one bar exactly,
+one of 4.5 s by three: **who changes the tempo or `TurnLengths` breaks that.** As he falls it fades for the whole standstill, and gives way to no sound then.
+
 ### The Iron Colossus (Iron Crossing)
 
 A guard cast to hold this crossing, its furnace relit by the wrong side: at each crossing it stops and holds, with its door open. What hits it then need not be done to its heart. **Things:** cast

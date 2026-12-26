@@ -43,6 +43,20 @@ class SoundMixerTest {
         assertThat(render(joined)).isEqualTo(render(writtenOut));
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 100, LENGTH - 1})
+    void aLoopThatIsTurnedAboutIsHeardBackwardAndOverItsJoin(int at) {
+        Sample stem = stem(LENGTH);
+        SoundMixer turned = mixer();
+        VoiceHold hold = new VoiceHold();
+        turned.loop(hold, stem, SoundBus.MUSIC, 1, Voice.MIDDLE, at, 0);
+        hold.turnAbout();
+        SoundMixer reversed = mixer();
+        reversed.loop(new VoiceHold(), reversed(stem), SoundBus.MUSIC, 1, Voice.MIDDLE, LENGTH - 1 - at, 0);
+
+        assertThat(render(turned)).isEqualTo(render(reversed));
+    }
+
     @Test
     void aGainMovesInOneStraightLineAcrossBlocks() {
         int frames = 200;
@@ -123,6 +137,16 @@ class SoundMixerTest {
         short[] frames = new short[BLOCK * BLOCKS * 2];
         for (int i = 0; i < frames.length; i++) {
             frames[i] = loop.frames()[(i + 2 * from) % loop.frames().length];
+        }
+        return new Sample(frames, 2);
+    }
+
+    /** {@code loop} with its last frame first. */
+    private static Sample reversed(Sample loop) {
+        short[] frames = new short[loop.frames().length];
+        for (int i = 0; i < loop.length(); i++) {
+            frames[2 * i] = loop.frames()[2 * (loop.length() - 1 - i)];
+            frames[2 * i + 1] = loop.frames()[2 * (loop.length() - 1 - i) + 1];
         }
         return new Sample(frames, 2);
     }

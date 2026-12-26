@@ -2,7 +2,7 @@ package td.sound.mix;
 
 import td.util.ThreadConfined;
 
-/** A gain, at rest or on its way to another in a straight line, sample by sample. */
+/** A gain, at rest or on its way to another, sample by sample: in a straight line, or gently at both ends. */
 @ThreadConfined(value = ThreadConfined.Owner.SOUND)
 final class GainRamp {
 
@@ -10,6 +10,7 @@ final class GainRamp {
     private float target;
     private int length;
     private int done;
+    private boolean gently;
 
     /** At rest at {@code gain}. */
     void set(float gain) {
@@ -27,10 +28,20 @@ final class GainRamp {
         if (gain == this.target && this.length - this.done <= frames) {
             return;
         }
+        this.setOut(gain, frames, false);
+    }
+
+    /** Sets out for {@code gain}, to be there after {@code frames}: slowly at first, and slowly again as it comes there. */
+    void easeTo(float gain, int frames) {
+        this.setOut(gain, frames, true);
+    }
+
+    private void setOut(float gain, int frames, boolean gentle) {
         this.from = this.now();
         this.target = gain;
         this.length = frames;
         this.done = 0;
+        this.gently = gentle;
     }
 
     /** The gain of this sample; the next call is the next sample's. */
@@ -47,6 +58,10 @@ final class GainRamp {
     }
 
     private float now() {
-        return this.isAtRest() ? this.target : this.from + (this.target - this.from) * ((float) this.done / this.length);
+        if (this.isAtRest()) {
+            return this.target;
+        }
+        float way = (float) this.done / this.length;
+        return this.from + (this.target - this.from) * (this.gently ? (float) (1 - Math.cos(Math.PI * way)) / 2 : way);
     }
 }

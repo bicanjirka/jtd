@@ -14,8 +14,10 @@ enum MusicState {
     HELD("mus.held"),
     /** The time runs in which the fallen one can still be kept down. */
     COUNTS("mus.counts"),
-    /** The fallen one was called back, and the fight is harder. */
-    REBORN("mus.reborn"),
+    /** The fight is harder than it began. */
+    HARDER("mus.harder"),
+    /** It is harder once more. */
+    HARDEST("mus.hardest"),
     FIGHT_OVER("mus.fight.over"),
     SILENT("mus.silent");
 

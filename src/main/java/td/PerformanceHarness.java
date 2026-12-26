@@ -183,7 +183,7 @@ public final class PerformanceHarness {
         GameEngine engine = HarnessLoadout.newGame();
         BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, Optional::empty, List::of, engine::getCurrentWaveIndex);
         renderer.damageNumbers().setMode(this.flags.numbers());
-        RenderPulse<RenderFrame> pulse = new RenderPulse<>(engine, renderer::buildFrame, RenderFrame::askedMood);
+        RenderPulse<RenderFrame> pulse = new RenderPulse<>(engine, renderer::buildFrame, RenderFrame::askedMood, TurnLengths::seconds);
         HarnessPlay play = this.loadout.begin(engine);
         this.panels.begin(engine.getGameWorld());
         measured.towers = engine.getTowers().size();

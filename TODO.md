@@ -67,10 +67,8 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **A frozen bonus for the Yeti's cold**: the Yeti's Breath hurts a frozen enemy no more, where the Mortar's frost
   ground hurts it three times as hard. Idea only.
 - **Sound for the other five levels** (`docs/features/shipped/FEATURE-sound.md`, Q1): each level's own music, ambience
-  and its boss's fight, as The Storm Ridge has them; what it costs is in `docs/plans/shipped/sound.md`, "What the next
+  and its boss's fight, as The Storm Ridge has them (The Last Hour has its boss's fight already); what it costs is in `docs/plans/shipped/sound.md`, "What the next
   change costs". Idea only.
-- **Sound that runs backwards, and music that grows as a boss's health falls** (the request's Q18): both come with The
-  Last Hour. Idea only.
 - **Music for the Caldera's fight**: the owner likes the beat of `boss.caldera.opens` and could imagine it as
   the music of its fight (`docs/features/sound/verdicts/2026-12-26.json`). Idea only.
 - **Music in the menu** (Q9): the menu is silent today. Idea only.
@@ -651,9 +649,9 @@ playing line keeps Windows from putting an idle machine to sleep, as a running a
 
 ### Decoded sound is never released
 
-Every sound a run has asked for stays decoded in memory, the menu included: all that ships today comes to 91 MB, 67 MB
-of it one level's music and weather. Each further level with its own music adds about as much, so the third passes
-the 200 MB at which the plan asks the question again.
+Every sound a run has asked for stays decoded in memory, the menu included: all that ships today comes to 116 MB, 67 MB
+of it The Storm Ridge's music and weather and 25 MB the Keeper's fight. Each further level with its own music adds up to as much
+as the first, so the second from now passes the 200 MB at which the plan asks the question again.
 
 - **Where:** `SampleLoader`, `SoundBank`, `SampleSource` (`td.sound.play`, `td.sound.mix`).
 - **Approach:** watch "MB in all" in the loader's log as levels get their sound. Past the mark: the source drops the

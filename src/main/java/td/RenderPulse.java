@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import td.board.BoardMood;
 import td.enemy.EnemyInspection;
+import td.enemy.PhaseTurn;
 import td.result.LevelResult;
 import td.sound.listen.PulseSight;
 import td.sound.listen.RoundSight;
@@ -15,6 +16,7 @@ import td.util.ThreadConfined;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 /**
  * One render pulse, whole: what the world has to note before it is shown, then the frame of type {@code F}, then what
@@ -29,14 +31,20 @@ final class RenderPulse<F> {
     private final GameEngine engine;
     private final FrameSource<F> frames;
     private final Function<F, BoardMood> mood;
+    private final ToDoubleFunction<PhaseTurn.Occasion> standstillSeconds;
     private final SoundSceneBuilder scenes;
     private OptionalInt failedGame = OptionalInt.empty();
 
-    /** @param mood what a frame shows of the board's mood, so that what is heard of it is what is seen */
-    RenderPulse(GameEngine engine, FrameSource<F> frames, Function<F, BoardMood> mood) {
+    /**
+     * @param mood              what a frame shows of the board's mood, so that what is heard of it is what is seen
+     * @param standstillSeconds how long the game stands still for an occasion
+     */
+    RenderPulse(GameEngine engine, FrameSource<F> frames, Function<F, BoardMood> mood,
+                ToDoubleFunction<PhaseTurn.Occasion> standstillSeconds) {
         this.engine = engine;
         this.frames = frames;
         this.mood = mood;
+        this.standstillSeconds = standstillSeconds;
         this.scenes = new SoundSceneBuilder(engine.getGameWorld());
     }
 
@@ -77,7 +85,8 @@ final class RenderPulse<F> {
             return SoundScene.silent(game);
         }
         try {
-            return this.scenes.build(new PulseSight(game, time, speed, this.round()), this.mood.apply(frame));
+            double standstill = this.engine.getGameWorld().phaseTurn().lastsFor(this.standstillSeconds);
+            return this.scenes.build(PulseSight.at(game, time, this.round()).withSpeed(speed).withStandstill(standstill), this.mood.apply(frame));
         } catch (RuntimeException e) {
             this.failedGame = OptionalInt.of(game);
             LOG.error("The sound scene failed, so nothing is heard for the rest of this game", e);

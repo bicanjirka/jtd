@@ -36,6 +36,7 @@ final class Voice {
     private int uses;
     /** Where in the sample the next frame is heard; between two of its frames where the pitch is not its own. */
     private double place;
+    /** How far it goes on at each frame: less than nothing where a loop runs backward. */
     private double rate;
 
     /** Plays {@code heard} once, {@code faster} times as fast as it was made, from {@code across} the board. */
@@ -80,6 +81,19 @@ final class Voice {
             this.state = State.FADES;
             this.gain.moveTo(0, frames);
         }
+    }
+
+    /** The same, but it goes slowly at first and slowly as it ends, as music leaves. */
+    void fadeAway(int frames) {
+        if (this.state == State.SOUNDS) {
+            this.state = State.FADES;
+            this.gain.easeTo(0, frames);
+        }
+    }
+
+    /** Has it run the other way through its sample from where it is. */
+    void turnAbout() {
+        this.rate = -this.rate;
     }
 
     /** Has it be heard from {@code across} the board. */
@@ -135,6 +149,9 @@ final class Voice {
 
     private void advance() {
         this.place += this.rate;
+        if (this.place < 0) {
+            this.place += this.sample.length();
+        }
         if (this.place >= this.sample.length()) {
             if (this.loops) {
                 this.place -= this.sample.length();

@@ -26,8 +26,12 @@ public final class MusicSets {
     private static final double FALLS_STILL = 0.15;
     private static final double COUNTS = 0.5;
     private static final double TURNS = 0.05;
+    /** As long as the game stands still for his fall. */
+    private static final double KEEPER_FADES = 3.6;
     /** How far back the voice of the one that stands is while the time runs, in decibels. */
     private static final double UNDER_THE_COUNT = -12;
+
+    private static final String KEEPER = "mus.keeper";
 
     private final Map<GroundMotif, List<MusicSet>> rows;
 
@@ -70,7 +74,8 @@ public final class MusicSets {
                         MusicSet.of("mus.ridge", 60, 4,
                                 in(MusicState.CALM, COMES_NEAR, stem("bed", 0)),
                                 in(MusicState.BACK, STEPS_BACK, stem("bed", FAR_BACK))),
-                        twins()));
+                        twins()),
+                row(GroundMotif.DUNES, keeper(), keepersLast()));
     }
 
     private static MusicSet twins() {
@@ -80,9 +85,26 @@ public final class MusicSets {
                 in(MusicState.STANDS, BEGINS, stem("base", 0), thunder.at(0), lightning.at(0)),
                 in(MusicState.HELD, FALLS_STILL, stem("hold", 0)),
                 in(MusicState.COUNTS, COUNTS, stem("hold", 0), thunder.at(UNDER_THE_COUNT), lightning.at(UNDER_THE_COUNT)),
-                in(MusicState.REBORN, TURNS, stem("base", 0), stem("fury", 0), thunder.at(0), lightning.at(0)),
+                in(MusicState.HARDER, TURNS, stem("base", 0), stem("fury", 0), thunder.at(0), lightning.at(0)),
                 in(MusicState.FIGHT_OVER, TURNS, Stem.onceToItsEnd("end").at(0)))
                 .withIntro(4, BEGINS, Stem.once("intro").at(0))
+                .withClock(MusicSet.Clock.OF_ITS_OWN);
+    }
+
+    /** Until his glass turns: his walk, and his stand, which goes on where the walk was. */
+    private static MusicSet keeper() {
+        return MusicSet.of(KEEPER, 80, 4,
+                in(MusicState.STANDS, BEGINS, stem("walk", 0)),
+                in(MusicState.HARDER, BEGINS, stem("stand", 0)),
+                in(MusicState.HARDEST, BEGINS))
+                .withClock(MusicSet.Clock.OF_ITS_OWN);
+    }
+
+    /** A set of its own, so that it begins at its beginning. */
+    private static MusicSet keepersLast() {
+        return MusicSet.of(KEEPER, 80, 4,
+                in(MusicState.HARDEST, BEGINS, stem("turned", 0)),
+                in(MusicState.FIGHT_OVER, KEEPER_FADES))
                 .withClock(MusicSet.Clock.OF_ITS_OWN);
     }
 

@@ -73,7 +73,7 @@ class RenderPulseTest {
         GameEngine shown = defended();
         BoardRenderer renderer = new BoardRenderer(shown.getGameWorld(), shown::cellHighlight, Optional::empty, List::of,
                 shown::getCurrentWaveIndex);
-        RenderPulse<RenderFrame> pulse = new RenderPulse<>(shown, renderer::buildFrame, RenderFrame::askedMood);
+        RenderPulse<RenderFrame> pulse = new RenderPulse<>(shown, renderer::buildFrame, RenderFrame::askedMood, _ -> 1);
 
         Played unseen = playedOut(alone, _ -> {
         });
@@ -91,7 +91,7 @@ class RenderPulseTest {
         GameEngine engine = loaded(1);
         engine.nextWave();
         engine.doTick(1);
-        RenderPulse<Integer> pulse = new RenderPulse<>(engine, (time, _, _, _) -> time, RenderPulseTest::moodFailingAtTwo);
+        RenderPulse<Integer> pulse = new RenderPulse<>(engine, (time, _, _, _) -> time, RenderPulseTest::moodFailingAtTwo, _ -> 1);
 
         try (CapturedLog log = new CapturedLog(RenderPulse.class)) {
             RenderPulse.Described<Integer> before = pulse.run(GAME, 1, 0, 0, 1);
@@ -284,7 +284,7 @@ class RenderPulseTest {
 
     /** What the pulse after {@code tick} lists. */
     private static List<Sounding> heard(GameEngine engine, int tick) {
-        SoundScene scene = new RenderPulse<>(engine, (_, _, _, _) -> tick, _ -> BoardMood.calm()).run(GAME, tick, 0, 0, 1).scene();
+        SoundScene scene = new RenderPulse<>(engine, (_, _, _, _) -> tick, _ -> BoardMood.calm(), _ -> 1).run(GAME, tick, 0, 0, 1).scene();
         return scene.soundings();
     }
 

@@ -7,6 +7,7 @@ import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.ToDoubleFunction;
 
 /**
  * The standstill a boss's fight makes of the game as a later phase begins, perhaps as it ends, and at an event of its
@@ -108,6 +109,11 @@ public final class PhaseTurn {
     /** What the game stands still for now: all that began since it last played. */
     public Set<Occasion> occasions() {
         return Set.copyOf(this.occasions);
+    }
+
+    /** How long it lasts where each occasion takes {@code length}: as long as the longest it is for, and 0 while there is none. */
+    public double lastsFor(ToDoubleFunction<Occasion> length) {
+        return this.occasions.stream().mapToDouble(length).reduce(0, Math::max);
     }
 
     /** How far it has got, 0 to 1; 1 while there is none. */

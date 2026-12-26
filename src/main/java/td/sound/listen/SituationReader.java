@@ -1,36 +1,56 @@
 package td.sound.listen;
 
+import td.enemy.EnemyMob;
+import td.enemy.PhaseTurn;
 import td.projectile.CannonballProjectile;
 import td.projectile.MissileProjectile;
 import td.projectile.Projectile;
 import td.projectile.ShellLook;
 import td.sound.scene.Approach;
 import td.sound.scene.Cue;
+import td.sound.scene.Rewind;
 import td.sound.scene.Situation;
 import td.sound.scene.WaveStage;
 import td.world.GameWorld;
 
 import java.util.Optional;
+import java.util.Set;
 
 /** Reads where the game stands. */
 final class SituationReader {
 
     private final GameWorld world;
+    private final EnemyMob[] enemies;
     private final TwinsFightReader twins;
 
-    SituationReader(GameWorld world, TwinsFightReader twins) {
+    /** @param enemies those of {@code world}, which whoever describes a pulse asks for once */
+    SituationReader(GameWorld world, EnemyMob[] enemies, TwinsFightReader twins) {
         this.world = world;
+        this.enemies = enemies;
         this.twins = twins;
     }
 
     Situation read(PulseSight sight) {
         return Situation.at(this.world.level().ground().motif())
                 .withWave(this.world.waves().clock().out() ? WaveStage.RUNNING : WaveStage.BUILDING)
-                .withFight(this.twins.fight())
+                .withFight(this.twins.fight().or(() -> KeeperFightReader.fightIn(this.enemies, sight.time())))
                 .withStandstill(this.world.phaseTurn().isOn())
+                .withRewind(this.rewind(sight.standstill()))
                 .withSpeed(sight.speed())
                 .withEnding(sight.round().ending())
                 .withApproach(this.nextNuke());
+    }
+
+    /** Two that begin at once are one, and lead on if either does. */
+    private Optional<Rewind> rewind(double seconds) {
+        PhaseTurn turn = this.world.phaseTurn();
+        if (!turn.isOn()) {
+            return Optional.empty();
+        }
+        Set<PhaseTurn.Occasion> occasions = turn.occasions();
+        boolean leadsOn = occasions.contains(PhaseTurn.Occasion.TIME_TURNED) || occasions.contains(PhaseTurn.Occasion.GLASS_TURNED);
+        return leadsOn || occasions.contains(PhaseTurn.Occasion.TIME_REWOUND)
+                ? Optional.of(new Rewind(turn.begun(), seconds, leadsOn)) : Optional.empty();
     }
 
     /** The Nuke that lands first of those in the air. */

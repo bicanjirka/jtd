@@ -22,6 +22,8 @@ final class BusLevels {
     private static final float MASTER = CueRule.gain(-6);
     /** What music and ambience are lowered to under what the player should not miss. */
     private static final float DUCKED = CueRule.gain(-8);
+    /** What music is lowered to instead while it runs backward: what calls then is the turn of time, which the music tells too. */
+    private static final float DUCKED_IN_REWIND = CueRule.gain(-3);
     private static final float LOWERED_IN_PAUSE = CueRule.gain(-6);
     /** What music that does not belong to the fight is lowered to while the fight holds the game still. */
     private static final float OTHER_MUSIC_HELD = CueRule.gain(-24);
@@ -89,17 +91,20 @@ final class BusLevels {
     }
 
     private final SoundMixer mixer;
+    private final MusicPlayer music;
     /** The player's volume of each bus, by its ordinal. */
     private final float[] volumes = new float[BUSES.length];
     private float duck;
+    private float musicDuck;
     private float otherMusic;
     /** How far the pause is there: 0 not at all, 1 wholly. */
     private float pause;
     private boolean hushed;
     private boolean begun;
 
-    BusLevels(SoundMixer mixer) {
+    BusLevels(SoundMixer mixer, MusicPlayer music) {
         this.mixer = mixer;
+        this.music = music;
     }
 
     /**
@@ -112,7 +117,10 @@ final class BusLevels {
     void follow(Situation situation, SoundLevels levels, boolean called, boolean hush, HushValley valley) {
         Course course = Course.of(situation);
         boolean lowersMusic = course == Course.HELD && situation.fight().isEmpty();
-        this.duck = this.moved(this.duck, called ? DUCKED : 1, 1 - DUCKED, called ? DUCK_FRAMES : RETURN_FROM_DUCK_FRAMES);
+        this.duck = this.ducked(this.duck, called ? DUCKED : 1);
+        if (!this.music.isLeaving()) {
+            this.musicDuck = this.ducked(this.musicDuck, situation.rewind().isPresent() ? DUCKED_IN_REWIND : called ? DUCKED : 1);
+        }
         this.otherMusic = this.moved(this.otherMusic, lowersMusic ? OTHER_MUSIC_HELD : 1, 1 - OTHER_MUSIC_HELD, STANDSTILL_FRAMES);
         this.pause = this.moved(this.pause, course == Course.PAUSED ? 1 : 0, 1, PAUSE_FRAMES);
         int frames = this.begun ? SoundDesk.BLOCK_FRAMES : 0;
@@ -130,7 +138,7 @@ final class BusLevels {
     private float shareOf(SoundBus bus) {
         float inPause = 1 - (1 - LOWERED_IN_PAUSE) * this.pause;
         return switch (bus) {
-            case MUSIC -> this.duck * this.otherMusic * inPause;
+            case MUSIC -> this.musicDuck * this.otherMusic * inPause;
             case AMBIENCE -> this.duck * inPause;
             case EFFECTS, SIGNALS -> inPause;
             case OWN -> 1;
@@ -145,6 +153,10 @@ final class BusLevels {
             this.mixer.setMaster(silent ? 0 : MASTER, this.hushed || !this.begun ? 0 : LEVEL_FRAMES);
         }
         this.hushed = hush;
+    }
+
+    private float ducked(float now, float target) {
+        return this.moved(now, target, 1 - DUCKED, target < now ? DUCK_FRAMES : RETURN_FROM_DUCK_FRAMES);
     }
 
     /** Where {@code now} is a block later on its way to {@code target}, at the pace that takes it over {@code way} in {@code frames}. */
