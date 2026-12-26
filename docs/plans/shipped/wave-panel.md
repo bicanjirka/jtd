@@ -1,6 +1,9 @@
 # Plan: Wave panel
 
-> Builds `docs/features/FEATURE-wave-panel.md` whole: steps 1a, 1b, 1c, 2 and 3. Branch `wave-panel`, from `main` at
+> **Status: built, 2026-12-26**, but for step 5 of "The end", the bug hunt, which the owner postponed (`TODO.md`).
+> The branch `wave-pay-proof` it names is gone.
+>
+> Builds `docs/features/shipped/FEATURE-wave-panel.md` whole: steps 1a, 1b, 1c, 2 and 3. Branch `wave-panel`, from `main` at
 > `0ccbb343e`. Written for one coordinator and one Opus builder at a time, each with a fresh context.
 
 | You are | Read |

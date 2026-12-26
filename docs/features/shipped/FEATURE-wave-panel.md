@@ -1,7 +1,8 @@
 # Feature Request: Wave panel
 
-**Status: agreed with the owner on 2026-12-26, not built.** Reviewed twice before it was written; the pay rule is proved in
-running code (see "The pay rule is proved").
+**Status: built, 2026-12-26.** How is in [the plan](../../plans/shipped/wave-panel.md). Added on the way: a jump also gives
+Morale the casts of the rounds skipped, and the menu's Dev button is a toggle that lights up. The bug hunt has not been run
+over it: the owner postponed that (`TODO.md`).
 
 ## Summary
 
@@ -122,12 +123,8 @@ copying a level as text.
 
 ## The pay rule is proved
 
-The branch `wave-pay-proof` (local, 9f6376da5, from `main` at 191c46fc6) holds a prototype of the rule and the tool that
-proved it: every built-in round and 495 made-up ones, killed in eight ways through the real engine. All 35,113 clean rounds
+A prototype of the rule, no longer kept, proved it with a tool of its own: every built-in round and 495 made-up ones, killed in eight ways through the real engine. All 35,113 clean rounds
 with a number set paid exactly it; rounds without one, XP and the course of play did not change. `mvn verify` passed.
-
-It is where step 1a starts, not something to merge. Its 12 numbers are kills plus bonus, not the ones above; the
-wave files, docs and the decision record are missing.
 
 What it taught, and what a rewrite must keep:
 

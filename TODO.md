@@ -709,6 +709,32 @@ as four fields that must agree, beside the walk's own state, where a flight is o
 - **Where:** `PathMotion` (`carryBack`, `holdUp`, `isCarried`, the carried step of `advance`).
 - **Approach:** a carry is one value with its own transitions, held as the flight is (`docs/DESIGN.md` §7).
 
+### `WaveSession` keeps the way of an edit as four fields
+
+How far an edit is on its way from the wave file to the engine is told by four fields that must agree by hand: the rounds
+last offered to the engine, whether others wait for it, whether the loop is being stopped for them, and whether a round is
+to be sent once it has. `load`, `close`, `putBackWhileStopped`, `changeWhileStopped` and `takeUpFile` each set some of them.
+
+- **Where:** `td.WaveSession` (`offered`, `waiting`, `changing`, `sendAfterChange`).
+- **Approach:** one immutable value with pure transitions (`docs/DESIGN.md` §7, "One state, one value"): in step, waiting,
+  or being taken up with or without a round to send, each with the rounds the engine holds. The transitions are tested
+  without the session, which only asks the value whether to stop the loop. The file stands near its limit of statements,
+  so this comes before the next thing the session learns.
+
+### The bug hunt does not know the wave panel's rules
+
+The hunt plays rounds as the built-in levels write them, with no number of what they pay, no edit, no state but the last one
+gone back to, and none of what Dev turns on. The owner postponed teaching it (2026-12-26). So a set number together with
+random selling, casting and loading is proved by nothing yet.
+
+- **Where:** `.claude/skills/jtd-bug-hunt/td` (`HuntSetup`, its commands, its money rule and its profiles);
+  `td.GameEngine` (`changeRounds`, `breakSave`, `restore`), `td.WaveSession.jumpTo`.
+- **Approach:** the table in `docs/plans/shipped/wave-panel.md`, "The end", step 5: a round's number, edited rounds, going back, Dev,
+  each new check seen to fail on a build with the defect it is for. And one more rule: `breakSave` must not change the game
+  that plays on, since a jump calls it and goes on with the same towers, so the game after it is compared with one that never
+  called it. Ask the owner first about a tower built during free build and sold after it was turned off: it pays its whole
+  price, which may be wanted or not, and the money rule has to know.
+
 ### `FakeEnemyMob` is one fake for every role
 
 **Where:** `td.fixtures.FakeEnemyMob` (462 lines) implements all of `EnemyMob`. The seven tower tests, `ZoneRosterTest`

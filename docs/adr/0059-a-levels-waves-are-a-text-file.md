@@ -6,7 +6,7 @@
 ## Context
 A level's rounds were lists in its Java class, with the owner's design notes as comments between them. Balancing by hand
 means changing a script, playing the round and changing it again; each change was an edit of Java, a build and a restart,
-or a copy by hand between the source and the dev panel. The wave panel (`docs/features/FEATURE-wave-panel.md`) edits the
+or a copy by hand between the source and the dev panel. The wave panel (`docs/features/shipped/FEATURE-wave-panel.md`) edits the
 rounds in the running game and has to put them where the source is.
 
 A program that rewrites Java it did not write is fragile, and the notes are worth as much as the scripts. The game, the
