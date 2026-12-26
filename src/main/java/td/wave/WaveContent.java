@@ -82,7 +82,7 @@ public record WaveContent(List<WaveSlot> spawnSequence, float delayTicksPerSlot)
         return highest;
     }
 
-    /** What every enemy the slots spawn pays when killed, before anything they spawn in play. */
+    /** The prices of every enemy the slots spawn together, before anything they spawn in play. */
     public int bounty() {
         int bounty = 0;
         for (WaveSlot slot : this.spawnSequence) {

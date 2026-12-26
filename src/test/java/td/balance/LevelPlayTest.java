@@ -56,22 +56,22 @@ class LevelPlayTest {
         return BoardSurvey.of(level);
     }
 
-    /** One round of one Walker against all the towers the credits buy, paying {@code bonus} for a clean clear. */
-    private static BoardSurvey oneCleanRound(int bonus) {
+    /** A round of one Walker against all the towers the credits buy, paying {@code pay} in all for a clean clear. */
+    private static BoardSurvey oneCleanRound(int pay) {
         return BoardSurvey.of(LevelDefinition.of("One Round", 16, 11, List.of(
                 PathDefinition.smoothed(List.of(new Point(-1, 5), new Point(16, 5)), SMOOTHING)),
-                List.of(RoundDefinition.of("walker").withClearBonus(bonus)))
+                List.of(RoundDefinition.of("walker").paying(pay), RoundDefinition.of("e")))
                 .withStartingCredits(2_000)
                 .withStartingLives(3));
     }
 
     @Test
     void aCleanRoundRecordsItsClearBonusApartFromItsBounty() {
-        PlayRecord play = LevelPlay.play(oneCleanRound(5), NaivePlayer.spec(), SEED, LevelPlay.Pacing.standard());
+        PlayRecord play = LevelPlay.play(oneCleanRound(500), NaivePlayer.spec(), SEED, LevelPlay.Pacing.standard());
 
         PlayRecord.Income income = play.rounds().getFirst().economy().income();
-        assertThat(income.clearBonus()).isEqualTo(5);
-        assertThat(income.total()).isEqualTo(income.bounty() + income.clearBonus());
+        assertThat(income.clearBonus()).isPositive();
+        assertThat(income.bounty() + income.clearBonus()).isEqualTo(500);
     }
 
     @Test

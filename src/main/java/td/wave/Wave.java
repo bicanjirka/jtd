@@ -3,6 +3,7 @@ package td.wave;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
+import td.enemy.KillPay;
 import td.enemy.Rank;
 import td.enemy.SpawnParameters;
 import td.path.PathCoverage;
@@ -12,6 +13,7 @@ import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -38,40 +40,43 @@ public class Wave {
     private final int pathIndex;
     private final float speedMultiplier;
     private final int clearBonus;
-    private final float pay;
+    private final Optional<PayShares> shares;
 
-    /** On path 0 at normal speed, with no clear bonus, paying every bounty in full. */
+    /** On path 0 at normal speed, with no clear bonus, every kill paying its price. */
     public Wave(GameWorld gameWorld, WaveContent content, long scatterSeed) {
-        this(gameWorld, content, scatterSeed, 0, 1f, 0, 1f);
+        this(gameWorld, content, scatterSeed, 0, 1f, 0, Optional.empty());
     }
 
     private Wave(GameWorld gameWorld, WaveContent content, long scatterSeed, int pathIndex, float speedMultiplier,
-                 int clearBonus, float pay) {
+                 int clearBonus, Optional<PayShares> shares) {
         this.gameWorld = gameWorld;
         this.content = content;
         this.scatterSeed = scatterSeed;
         this.pathIndex = pathIndex;
         this.speedMultiplier = speedMultiplier;
         this.clearBonus = clearBonus;
-        this.pay = pay;
+        this.shares = shares;
     }
 
     /** This wave on path {@code pathIndex}, its enemies' speed times {@code speedMultiplier}. */
     public Wave withPath(int pathIndex, float speedMultiplier) {
         return new Wave(this.gameWorld, this.content, this.scatterSeed, pathIndex, speedMultiplier, this.clearBonus,
-                this.pay);
+                this.shares);
     }
 
     /** This wave paying {@code bonus} credits when its round clears with no enemy leaked. */
     public Wave withClearBonus(int bonus) {
         return new Wave(this.gameWorld, this.content, this.scatterSeed, this.pathIndex, this.speedMultiplier, bonus,
-                this.pay);
+                this.shares);
     }
 
-    /** This wave's kills paying {@code pay} of their bounty in credits, its enemies' spawns included. */
-    public Wave withPay(float pay) {
+    /**
+     * This wave's enemies taking their shares of what their round pays, from {@code from} on; what they bring in play
+     * then pays nothing.
+     */
+    public Wave sharing(PayShares from) {
         return new Wave(this.gameWorld, this.content, this.scatterSeed, this.pathIndex, this.speedMultiplier,
-                this.clearBonus, pay);
+                this.clearBonus, Optional.of(from));
     }
 
     /**
@@ -85,11 +90,15 @@ public class Wave {
         double startTicks = 0;
         float previousSpeed = 1f;
         int slotIndex = 0;
+        Optional<PayShares> from = this.shares;
         for (WaveSlot slot : this.content.spawnSequence()) {
             previousSpeed = switch (slot) {
                 case EnemySlot enemySlot -> {
                     float speed = walkingSpeed(enemySlot, this.speedMultiplier);
-                    enemies.addAll(this.spawnShaped(enemySlot, slotIndex, startTicks, delayTicksPerSlot / speed));
+                    List<EnemyMob> members = this.spawnShaped(enemySlot, slotIndex, startTicks, delayTicksPerSlot / speed, from);
+                    enemies.addAll(members);
+                    int worth = members.stream().mapToInt(EnemyMob::getBounty).sum();
+                    from = from.map(shares -> shares.after(worth));
                     yield speed;
                 }
                 case EmptySlot _ -> previousSpeed;
@@ -113,23 +122,30 @@ public class Wave {
      * <p>
      * Formation offsets draw from a random source seeded by the wave and slot, not the world's,
      * which tower targeting also uses - otherwise a formation would depend on firing order.
+     *
+     * @param from the shares of its round's pay its members take, the first of them next; empty where a kill pays its price
      */
-    private List<EnemyMob> spawnShaped(EnemySlot enemySlot, int slotIndex, double startTicks, double ticksPerSlot) {
+    private List<EnemyMob> spawnShaped(EnemySlot enemySlot, int slotIndex, double startTicks, double ticksPerSlot,
+                                       Optional<PayShares> from) {
         EnemyDefinition definition = enemySlot.definition();
         Rank rank = enemySlot.rank();
         SpawnShape shape = enemySlot.shape();
         int health = Math.max(1, Math.round(definition.baseHealth() * shape.healthMultiplier()));
-        int[] bountyShares = shape.bountyShares(definition.bounty());
+        int[] prices = shape.bountyShares(definition.bounty());
         double maxRadius = this.gameWorld.getBoard().scale() * PathCoverage.PATH_WIDTH_CELLS / 2.0 * PATH_WIDTH_MARGIN_FRACTION;
         RandomSource scatter = RandomSource.seeded(this.scatterSeed * 31 + slotIndex);
         List<EnemyMob> members = new ArrayList<>(shape.members());
+        Optional<PayShares> next = from;
         for (int i = 0; i < shape.members(); i++) {
+            int price = prices[i];
             double delayTicks = startTicks + i * shape.delaySpacingSlots() * ticksPerSlot;
             Vec2 localOffset = shape.spread().offsetFor(i, shape.members(), maxRadius, scatter);
-            SpawnParameters spawnParameters = SpawnParameters.afterTicks(delayTicks, health, bountyShares[i],
+            SpawnParameters spawnParameters = SpawnParameters.afterTicks(delayTicks, health, price,
                     shape.sizeMultiplier() * definition.sizeMultiplier(), shape.speedMultiplier() * this.speedMultiplier,
-                    localOffset, this.pathIndex).withPay(this.pay);
+                    localOffset, this.pathIndex)
+                    .withPay(next.map(shares -> KillPay.of(shares.share(price))).orElseGet(KillPay::price));
             members.add(new DefinedEnemyMob(definition, this.gameWorld, spawnParameters, rank));
+            next = next.map(shares -> shares.after(price));
         }
         return List.copyOf(members);
     }
@@ -155,9 +171,14 @@ public class Wave {
         return this.content.highestRank();
     }
 
+    /** The prices of every enemy of this wave's script together, whatever its round is set to pay. */
+    public int worth() {
+        return this.content.bounty();
+    }
+
     /** The credits every enemy of this wave's script pays when killed, before anything they spawn in play. */
     public int bounty() {
-        return Math.round(this.content.bounty() * this.pay);
+        return this.shares.map(from -> from.share(this.worth())).orElseGet(this::worth);
     }
 
     /**

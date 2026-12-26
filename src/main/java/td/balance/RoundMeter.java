@@ -4,6 +4,7 @@ import td.damage.DamageMix;
 import td.enemy.Rank;
 import td.level.LevelDefinition;
 import td.util.TickRate;
+import td.wave.RoundPay;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -89,7 +90,8 @@ final class RoundMeter {
      *
      * @param script  the wave as written
      * @param walkers its strength
-     * @param bounty  what its kills pay, and so what a tower that reaches all of the lane earns of it
+     * @param bounty  what its kills are worth, whatever the round is set to pay, and so what a tower that reaches all of
+     *                the lane earns of it
      */
     record LanePower(String script, double walkers, int bounty) {
     }
@@ -108,7 +110,8 @@ final class RoundMeter {
     record RoundPower(int round, List<LanePower> lanes, double walkers, Map<String, Double> answers, int bounty,
                       int bonus, double need) {
 
-        static RoundPower of(LevelDefinition level, int round, Bench bench, DefencePricer.Ground ground) {
+        /** @param said what the round says it pays */
+        static RoundPower of(LevelDefinition level, int round, RoundPay said, Bench bench, DefencePricer.Ground ground) {
             int last = level.rounds().size() - 1;
             float hits = 1f + (LAST_HIT_SCALE - 1f) * round / Math.max(1, last);
             DoubleFunction<ProbeRig.Loadout> mixAt = scale -> bench.mix().scaledBy(scale).hitting(hits);
@@ -132,10 +135,10 @@ final class RoundMeter {
                 Bench.leansOf(whole, mixAt, mix)
                         .forEach((part, lean) -> answers.put(part, lean / bench.leans().get(part)));
             }
-            int bounty = Double.isInfinite(mix) ? 0
-                    : PowerBench.run(whole, mixAt.apply(mix * PAY_HEADROOM), DamageMix.none(), PAY_SEED).credits();
-            int bonus = level.rounds().get(round).clearBonus();
-            return new RoundPower(round + 1, lanes, walkers, answers, bounty, bonus, ground.cost(lanes));
+            // Only a round that is not set what to pay is paid for what its fight brings, which only a run can tell.
+            int bounty = level.rounds().get(round).pays().map(_ -> said.bounty()).orElseGet(() -> Double.isInfinite(mix) ? 0
+                    : PowerBench.run(whole, mixAt.apply(mix * PAY_HEADROOM), DamageMix.none(), PAY_SEED).credits());
+            return new RoundPower(round + 1, lanes, walkers, answers, bounty, said.clearBonus(), ground.cost(lanes));
         }
     }
 }

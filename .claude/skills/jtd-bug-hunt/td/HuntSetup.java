@@ -14,6 +14,7 @@ import td.world.GameHost;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -96,7 +97,9 @@ record HuntSetup(long seed, int level, int waves, int credits, int lives, boolea
             for (int lane = 0; lane < level.paths().size(); lane++) {
                 lanes.add(script(random, catalog, 1 + random.nextInt(7)));
             }
-            rounds.add(new RoundDefinition(lanes, random.nextInt(30)));
+            int pay = random.nextInt(30);
+            // The last round is set no pay, and a third of the others none either.
+            rounds.add(new RoundDefinition(lanes, round + 1 < this.waves && pay % 3 != 0 ? Optional.of(pay * 20) : Optional.empty()));
         }
         return rounds;
     }

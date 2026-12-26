@@ -161,7 +161,7 @@ final class RiftLevel {
                     "soldier (2 mirage 2 e huge magma 2 e eclipse elite dark shielded juggernaut)",
                     "soldier (2 drip 2 herald 2 (2 runner e) veteran tough rotting blinding mirage)",
                     "soldier huge (2 yeti e golem)")
-                    .withClearBonus(90),
+                    .paying(198),
             // 8 - boss: the Monolith walks the return lane alone, back into the tear, while the other lanes send
             //     nothing; letting it through ends the level. Its health stays: the fight is the strategy's to win
             RoundDefinition.of(
@@ -178,13 +178,13 @@ final class RiftLevel {
                     "veteran agile50 (line 3 mirage e eclipse column 4 knight e magma e relay)",
                     "veteran slippery (mirage e eclipse 3 runner)",
                     "veteran (juggernaut e warding stone templar 3 e invisible mender)")
-                    .withClearBonus(120),
+                    .paying(261),
             // 11
             RoundDefinition.of(
                     "w30 champion (2 dark poor (eclipse ghost 2 yeti 2 e) 2 e holy golem e huge taunting juggernaut)",
                     "2 e veteran agile (screaming (drip 5 herald e runner) e 2 swarm 6 mite)",
                     "veteran (eclipse column 2 ghost e 2 warding juggernaut commanding armored knight 6 e huge exalted golem 6 e 3 elite invisible (column 3 walker 2 e))")
-                    .withClearBonus(120),
+                    .paying(531),
             // 12 - gate: a Boss Ghost behind two Elite lanes
             RoundDefinition.of(
                     "w1000 e boss120 ghost",

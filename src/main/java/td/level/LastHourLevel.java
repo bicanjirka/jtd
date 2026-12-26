@@ -203,12 +203,12 @@ final class LastHourLevel {
             RoundDefinition.of(
                     "sandReaver",
                     "timekeeper column 5 walker e swarm 8 sandling",
-                    "swarm 10 sandling e 2 runner").withClearBonus(15),
+                    "swarm 10 sandling e 2 runner").paying(46),
             // 4 - gate: Soldiers on three lanes
             RoundDefinition.of(
                     "soldier (swarm 10 sandling e sandReaver)",
                     "soldier (glassSentinel e column 6 walker)",
-                    "soldier (timekeeper column 4 walker)").withClearBonus(30),
+                    "soldier (timekeeper column 4 walker)").paying(84),
             // 5
             RoundDefinition.of(
                     "soldier (2 sandReaver)",
@@ -223,27 +223,27 @@ final class LastHourLevel {
             RoundDefinition.of(
                     "veteran (soldier sandReaver e swarm 10 sandling)",
                     "veteran (swarm 12 sandling e swarm 12 sandling)",
-                    "veteran (timekeeper column 6 walker e glassSentinel)").withClearBonus(40),
+                    "veteran (timekeeper column 6 walker e glassSentinel)").paying(119),
             // 8 - gate: Timekeepers on every lane
             RoundDefinition.of(
                     "veteran (soldier sandReaver timekeeper)",
                     "veteran (shielded glassSentinel glassSentinel timekeeper e 3 runner)",
-                    "veteran (timekeeper column 6 knight)").withClearBonus(75),
+                    "veteran (timekeeper column 6 knight)").paying(201),
             // 9
             RoundDefinition.of(
                     "veteran (2 sandReaver e swarm 12 sandling)",
                     "veteran (elite timekeeper column 6 walker e swarm 12 sandling)",
-                    "veteran (swarm 12 sandling e 2 glassSentinel)").withClearBonus(60),
+                    "veteran (swarm 12 sandling e 2 glassSentinel)").paying(190),
             // 10
             RoundDefinition.of(
                     "veteran (timekeeper column 4 knight)",
                     "veteran (drip 6 courier e 2 timekeeper 2 glassSentinel)",
-                    "veteran (elite glassSentinel e swarm 12 sandling)").withClearBonus(100),
+                    "veteran (elite glassSentinel e swarm 12 sandling)").paying(264),
             // 11 - gate: an Elite on every lane
             RoundDefinition.of(
                     "veteran (elite sandReaver e swarm 12 sandling)",
                     "veteran (swarm 12 sandling e elite timekeeper column 6 knight)",
-                    "veteran (elite glassSentinel 2 glassSentinel e timekeeper swarm 12 sandling)").withClearBonus(95),
+                    "veteran (elite glassSentinel 2 glassSentinel e timekeeper swarm 12 sandling)").paying(261),
             // 12 - gate and boss: the Keeper of Hours down the dusk lane; its Rewind turns every other enemy back,
             //     killed ones included; past half it stands at a crossing and a horde pours out onto both lanes there,
             //     and from its last third every lane runs the other way

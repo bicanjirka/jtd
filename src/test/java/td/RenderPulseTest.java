@@ -133,8 +133,9 @@ class RenderPulseTest {
     @Test
     void aClearBonusIsListedOnceItIsPaidWithHowManyWere() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        RoundDefinition paying = RoundDefinition.of("plain").withClearBonus(5);
-        engine.loadLevel(LevelFixtures.levelWith(List.of(paying, paying, paying), 100).withCustomEnemies(List.of(PLAIN)));
+        RoundDefinition paying = RoundDefinition.of("plain").paying(500);
+        engine.loadLevel(LevelFixtures.levelWith(List.of(paying, paying, RoundDefinition.of("plain")), 100)
+                .withCustomEnemies(List.of(PLAIN)));
 
         clearAWave(engine, 1);
         List<Sounding> afterOne = heard(engine, 1);

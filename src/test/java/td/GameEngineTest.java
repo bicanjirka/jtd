@@ -3,6 +3,8 @@ package td;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import td.board.BoardMood;
 import td.cell.CellHighlight;
 import td.damage.AttackOrigin;
@@ -712,9 +714,9 @@ class GameEngineTest {
     }
 
     @Test
-    void aRoundClearedWithNoLeakOnAnyPathPaysItsClearBonusAsCreditsAndScore() {
+    void aRoundSetToPayMoreThanItsEnemiesAreWorthPaysTheRestAsCreditsAndScoreOnceClearedWithNoLeakOnAnyPath() {
         GameEngine plain = clearedFirstRound(RoundDefinition.of("weakling", "weakling"));
-        GameEngine rewarded = clearedFirstRound(RoundDefinition.of("weakling", "weakling").withClearBonus(7));
+        GameEngine rewarded = clearedFirstRound(RoundDefinition.of("weakling", "weakling").paying(2 * 7 + 7));
 
         EconomyLedger paid = rewarded.getGameWorld().economy();
         EconomyLedger unpaid = plain.getGameWorld().economy();
@@ -727,7 +729,7 @@ class GameEngineTest {
     void aRoundReportsWhatItsEnemiesOnEveryPathPayAndWhatItOffersBeforeItStarts() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.twoPathLevelWith(
-                List.of(RoundDefinition.of("weakling", "2 weakling").withClearBonus(7), RoundDefinition.of("e", "e")))
+                List.of(RoundDefinition.of("weakling", "2 weakling").paying(3 * 7 + 7), RoundDefinition.of("e", "e")))
                 .withCustomEnemies(List.of(WEAKLING)));
 
         RoundPay pay = engine.waveProgress().rounds().getFirst().pay();
@@ -739,15 +741,15 @@ class GameEngineTest {
 
     @Test
     void aRoundReportsTheClearBonusItPaid() {
-        GameEngine engine = clearedFirstRound(RoundDefinition.of("weakling", "weakling").withClearBonus(7));
+        GameEngine engine = clearedFirstRound(RoundDefinition.of("weakling", "weakling").paying(2 * 7 + 7));
 
-        assertThat(engine.waveProgress().rounds()).extracting(RoundSummary::bonusPaid).containsExactly(7);
+        assertThat(engine.waveProgress().rounds()).extracting(RoundSummary::bonusPaid).containsExactly(7, 0);
     }
 
     @Test
     void aRoundAnEnemyEscapedReportsNoClearBonusPaid() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker").withClearBonus(5),
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker").paying(500),
                 RoundDefinition.of("walker")), 100));
 
         engine.nextWave();
@@ -759,7 +761,7 @@ class GameEngineTest {
     @Test
     void aRoundAnEnemyEscapedPaysNoClearBonus() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker").withClearBonus(5),
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker").paying(500),
                 RoundDefinition.of("walker")), 100));
 
         engine.nextWave();
@@ -772,7 +774,7 @@ class GameEngineTest {
     @Test
     void aDebugSkippedRoundPaysNoClearBonus() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker").withClearBonus(5),
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker").paying(500),
                 RoundDefinition.of("walker")), 100));
         engine.nextWave();
 
@@ -782,10 +784,11 @@ class GameEngineTest {
         assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(100);
     }
 
-    /** An engine whose only round, on two paths, every enemy killed, has just cleared. */
+    /** An engine whose first round of two, on two paths, every enemy killed, has just cleared. */
     private static GameEngine clearedFirstRound(RoundDefinition round) {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of(round)).withCustomEnemies(List.of(WEAKLING)));
+        engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of(round, RoundDefinition.of("e", "e")))
+                .withCustomEnemies(List.of(WEAKLING)));
         DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
         engine.nextWave();
         dev.killAll();
@@ -1022,6 +1025,56 @@ class GameEngineTest {
         assertThat(economy.getCredits()).isEqualTo(creditsBefore);
         assertThat(economy.getScore())
                 .isEqualTo(scoreBefore + Rank.GRUNT.scoreFor(7) + Rank.GRUNT.scoreFor(5));
+    }
+
+    /** Below, at and above what its one scripted enemy is worth. */
+    @ParameterizedTest
+    @ValueSource(ints = {3, 7, 20})
+    void aRoundSetWhatToPayPaysExactlyThatWhateverItsEnemiesBringAndTheyScoreAndTeachByTheirPrices(int pay) {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        EnemyDefinition mother = EnemyDefinition.of("mother", "Mother", 1, 7, 1.28f, BodyArchetype.CIRCLE)
+                .withAbilities(EnemyFixtures.definitionThatSpawns("mother", "child").abilities());
+        EnemyDefinition child = EnemyDefinition.of("child", "Child", 1, 5, 1.28f, BodyArchetype.CIRCLE);
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("mother").paying(pay), RoundDefinition.of("e")), 100)
+                .withCustomEnemies(List.of(mother, child)));
+        engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
+        engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
+        EconomyLedger economy = engine.getGameWorld().economy();
+        int creditsBefore = economy.getCredits();
+        int scoreBefore = economy.getScore();
+
+        engine.nextWave();
+        for (int t = 1; t <= 600 && !engine.isWaveReady(); t++) {
+            engine.doTick(t);
+        }
+
+        assertThat(engine.isWaveReady()).isTrue();
+        assertThat(economy.getCredits()).isEqualTo(creditsBefore + pay);
+        assertThat(economy.getScore())
+                .isEqualTo(scoreBefore + Rank.GRUNT.scoreFor(7) + Rank.GRUNT.scoreFor(5) + Math.max(0, pay - 7));
+        assertThat(engine.getTowers().getFirst().experience().xp()).isEqualTo(7 + 5);
+    }
+
+    @Test
+    void anEnemyThatTurnsIntoAnotherPaysItsShareOfWhatItsRoundIsSetToPayOnceAsThatOneIsKilled() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        EnemyDefinition grub = EnemyDefinition.of("grub", "Grub", 100_000, 7, 0f, BodyArchetype.CIRCLE)
+                .withAbilities(List.of(new Ability(AbilityTerm.HATCH, new OnceTrigger(5), new SpawnEnemiesAction("moth", 1, true))));
+        EnemyDefinition moth = EnemyDefinition.of("moth", "Moth", 1, 5, 1.28f, BodyArchetype.CIRCLE);
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("3 grub").paying(10), RoundDefinition.of("e")), 100)
+                .withCustomEnemies(List.of(grub, moth)));
+        engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
+        engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
+        EconomyLedger economy = engine.getGameWorld().economy();
+        int creditsBefore = economy.getCredits();
+
+        engine.nextWave();
+        for (int t = 1; t <= 2000 && !engine.isWaveReady(); t++) {
+            engine.doTick(t);
+        }
+
+        assertThat(engine.isWaveReady()).isTrue();
+        assertThat(economy.getCredits()).isEqualTo(creditsBefore + 10);
     }
 
     @Test

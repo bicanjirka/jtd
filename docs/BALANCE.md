@@ -201,7 +201,8 @@ loss from every hit, so a heavy hit goes through them; magic resist takes a shar
 
 - **walkers**: the round's strength: the single-shot damage that holds it, times the seconds it is on the board,
   counted in Walkers of the lowest rank. It is the unit the tower bench counts what a tower holds in.
-- **bounty, bonus**: what its kills pay and what clearing it with no leak pays. **pays** is both per Walker of
+- **bounty, bonus**: what its kills pay and what clearing it with no leak adds. A round that is set what to pay
+  (`RoundDefinition.pays`) pays exactly that, both together; any other also pays for what its fight brings. **pays** is both per Walker of
   strength: the pace of the economy. A defence costs about four credits per Walker it holds and keeps holding, so
   a round that pays two has paid for half of itself; rounds of low ranks pay near three, rounds of Veterans and
   Elites near one.
@@ -218,8 +219,8 @@ loss from every hit, so a heavy hit goes through them; magic resist takes a shar
 - **even**: room over the line the level's own rooms follow from round to round. 1 is a round exactly as tight as
   its place in the level asks; under 0.92 the report calls it a gate; beyond 0.7 or 1.3 it warns.
 - **xp**: what a tower that has stood on each lane since the first round has earned before this one: a tower earns
-  the bounty of every enemy it reached that died. **opens** is the tier the richest lane's tower has opened at the
-  standard gates. It is the most a tower can have; it says by which round a gate can be passed at all.
+  the bounty of every enemy it reached that died, whatever the round is set to pay. **opens** is the tier the richest
+  lane's tower has opened at the standard gates. It is the most a tower can have; it says by which round a gate can be passed at all.
 - **asks for**: the part of a defence the round leans on more than Walkers do: how much more of the mix it takes
   once one kind of damage is removed, or how much less once enemies are revealed or held.
 
@@ -237,8 +238,8 @@ where they cross. Whether a level at these rooms is won and by whom is the play 
 - The economy is paced by **rank**, not by count: a round of many low-rank enemies pays for most of its own
   defence and the bank runs away from the waves. Low ranks open a level; by its middle a round is Veterans, and
   its strength grows by Elites.
-- A **clear bonus** is paid only where kills alone leave the next round short, and is never more than 0.6 of that
-  round's bounty. A level whose rooms hold the line on bounties has none.
+- A round is **set what to pay** above its enemies' worth only where kills alone leave the next round short, and the
+  bonus that makes is never more than 0.6 of that round's bounty. A level whose rooms hold the line on bounties has none.
 - A level's **last round pays nothing** (the level build's rule): no round is left to spend it on.
 
 Only Iron Crossing's opening is tuned to these on the team yardstick: 80 credits, rooms 1.2 to 1.6 through round
@@ -273,7 +274,7 @@ Room moves little with how many enemies a wave has, since more enemies pay more.
 - **rank**: a higher rank has more health per credit;
 - **how much arrives at once**: a group needs more than a stream of the same enemies;
 - **the lane**: a short lane is expensive to hold;
-- **the clear bonus and the starting credits**, which add credits and no strength.
+- **what a round is set to pay and the starting credits**, which move credits and no strength.
 
 Change a wave, run the report for that level (`--levels iron`, seconds), read `room` and `even`; a full run
 stores the sheet and the page.

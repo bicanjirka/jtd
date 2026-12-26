@@ -16,10 +16,23 @@ tower later: the side panel shows its stats and its own upgrade
 tree — five tiers, drawn whole as rows climbing from the bottom.
 Start each wave yourself when you are ready — waves do not auto-advance. Between waves the towers sleep: barrels hang,
 lights are low, birds perch. As a wave starts they wake, a ripple across the board, and they fall asleep again as it
-ends, so a glance tells whether a wave runs. A level may pay bonus credits, scored
-alike, for each round cleared with no enemy leaked: the Waves panel marks a round's bounty and bonus (`24+5`), and the
-cash icon flashes when the bonus pays. Hover that mark, or a round's skull in the Wave popup, for what each one means.
-A level's last round pays no credits for its kills, since nothing is left to buy; they still score.
+ends, so a glance tells whether a wave runs.
+
+Every kill pays its bounty, and some rounds pay a bonus, scored alike, once they are cleared with no enemy leaked. The
+Waves panel marks a round's bounty and bonus (`24+5`), and the cash icon flashes when the bonus pays. Hover that mark, or a
+round's skull in the Wave popup, for what each one means. A level's last round pays no credits for its kills, since
+nothing is left to buy; they still score.
+
+The bonus comes from what a level sets a round to pay in all when no enemy leaks:
+
+- **Set to more than the enemies it sends are worth:** each pays its price, and the rest is the bonus.
+- **Set to less:** those enemies share it out, so two of a kind may pay a credit apart, and there is no bonus.
+- **Either way,** what the fight brings pays nothing, be it a brood, a call, a copy or a fallen enemy raised again. What an
+  enemy turns into pays what that enemy would have.
+- **Not set:** every kill pays its price, what the fight brings too, and there is no bonus.
+
+XP and score go by the full price whatever a round is set to pay. A tower's bounty bonus, which no node gives today, would
+pay on top.
 
 The kill or leak that ends a level settles its result; what moves on after it changes nothing, and nothing more is built,
 upgraded or sold. A won level plays its last death out at normal speed before the results come; `Space` brings them at

@@ -16,6 +16,8 @@ import td.path.Vec2;
 import td.util.RandomSource;
 import td.wave.PathDefinition;
 import td.wave.RoundDefinition;
+import td.wave.RoundPay;
+import td.wave.RoundSummary;
 import td.world.GameHost;
 
 import java.util.ArrayList;
@@ -98,12 +100,19 @@ final class PowerBench {
 
     /**
      * {@code lanes}, paying as they do as round {@code round} of {@code level}: an empty round follows them unless it
-     * is the level's last, which pays nothing. Its clear bonus is counted apart.
+     * is the level's last, which pays nothing. What the round is set to pay is not in it ({@link #said}).
      */
     private static List<RoundDefinition> paidLike(LevelDefinition level, int round, List<String> lanes) {
         RoundDefinition alone = RoundDefinition.of(lanes.toArray(String[]::new));
         boolean last = round + 1 >= level.rounds().size();
         return last ? List.of(alone) : List.of(alone, RoundDefinition.of(Collections.nCopies(lanes.size(), NOTHING).toArray(String[]::new)));
+    }
+
+    /** What each round of {@code level} says it pays before it is played, in the order of the rounds. */
+    static List<RoundPay> said(LevelDefinition level) {
+        GameEngine engine = new GameEngine(GameHost.noOp());
+        engine.loadLevel(level);
+        return engine.waveProgress().rounds().stream().map(RoundSummary::pay).toList();
     }
 
     private static LevelDefinition rebuilt(LevelDefinition level, List<RoundDefinition> rounds) {

@@ -54,6 +54,9 @@ public record LevelDefinition(
                         + paths.size() + " lanes");
             }
         }
+        if (!rounds.isEmpty() && rounds.getLast().pays().isPresent()) {
+            throw new IllegalArgumentException("A level's last round pays nothing, so it can't be set to pay " + rounds.getLast().pays().get());
+        }
         if (paths.stream().noneMatch(path -> path.color().equals(cardColor))) {
             throw new IllegalArgumentException("A level's card colour must be one of its lanes', had " + cardColor);
         }

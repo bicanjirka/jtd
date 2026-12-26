@@ -191,7 +191,7 @@ final class AmberHiveLevel {
             // 11
             RoundDefinition.of("veteran (drip 8 larva e elite broodNurse elite column 6 drone e column 8 drone e drip 6 larva e 4 elite larva e elite line 3 hornet)"),
             // 12 - gate: Elite Hive Guards and Elite drones
-            RoundDefinition.of("w12 veteran (column 12 drone e 3 elite hiveGuard elite broodNurse e elite column 6 drone e 6 hornet e elite line 3 hornet)").withClearBonus(10),
+            RoundDefinition.of("w12 veteran (column 12 drone e 3 elite hiveGuard elite broodNurse e elite column 6 drone e 6 hornet e elite line 3 hornet)").paying(264),
             // 13
             RoundDefinition.of("w12 veteran (line 4 hornet e elite line 4 hornet e 2 elite hornet e swarm 12 mite e line 4 hornet e elite line 4 hornet)"),
             // 14

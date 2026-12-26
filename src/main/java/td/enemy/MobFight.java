@@ -21,6 +21,7 @@ public final class MobFight {
     private final long id;
     private final Optional<Origin> origin;
     private final boolean splits;
+    private final KillPay pay;
     private final int credits;
     private final Optional<BossScore> score;
     private final Course course;
@@ -51,12 +52,13 @@ public final class MobFight {
     private record Origin(long parent, Vec2 at) {
     }
 
-    private MobFight(EnemyRoster roster, long id, Optional<Origin> origin, boolean splits, int credits, Optional<BossScore> score,
-                     Course course) {
+    private MobFight(EnemyRoster roster, long id, Optional<Origin> origin, boolean splits, KillPay pay, int credits,
+                     Optional<BossScore> score, Course course) {
         this.roster = roster;
         this.id = id;
         this.origin = origin;
         this.splits = splits;
+        this.pay = pay;
         this.credits = credits;
         this.score = score;
         this.course = course;
@@ -66,13 +68,13 @@ public final class MobFight {
     static MobFight of(long id, EnemyDefinition definition, SpawnParameters spawn, EnemyRoster roster) {
         boolean splits = definition.abilities().stream().anyMatch(ability -> ability.action().breaksApart());
         return spawn.split().map(birth -> birth.parent().life().fight().goingOnIn(birth.parent(), splits))
-                .orElseGet(() -> new MobFight(roster, id, Optional.empty(), splits, Math.round(spawn.price() * spawn.pay()),
+                .orElseGet(() -> new MobFight(roster, id, Optional.empty(), splits, spawn.pay(), spawn.pay().credits(spawn.price()),
                         definition.fight().score(), new Course(definition.id())));
     }
 
     private MobFight goingOnIn(DefinedEnemyMob parent, boolean piecesSplit) {
-        return new MobFight(this.roster, this.id, Optional.of(new Origin(parent.id(), parent.position())), piecesSplit, this.credits,
-                this.score, this.course);
+        return new MobFight(this.roster, this.id, Optional.of(new Origin(parent.id(), parent.position())), piecesSplit, this.pay,
+                this.credits, this.score, this.course);
     }
 
     /** The same for every body of one fight. */
@@ -119,6 +121,11 @@ public final class MobFight {
     /** What killing it pays; what it paid once it is dead. */
     int credits() {
         return this.goesOn ? 0 : this.credits;
+    }
+
+    /** How a kill that ends it is paid, by which what its bodies bring and what one turns into are paid. */
+    KillPay pay() {
+        return this.pay;
     }
 
     /** A Boss's own score for its fight, the last of it at {@code share} of its path; empty for any other. */

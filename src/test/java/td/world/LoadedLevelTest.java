@@ -11,6 +11,7 @@ import td.path.Path;
 import td.path.PathColor;
 import td.path.Vec2;
 import td.wave.EnemySlot;
+import td.wave.PayShares;
 import td.wave.SpawnShape;
 import td.wave.Wave;
 import td.wave.WaveContent;
@@ -56,6 +57,16 @@ class LoadedLevelTest {
 
         assertThat(level.bountyAt(0)).isEqualTo(first.bounty() + second.bounty());
         assertThat(level.clearBonusAt(0)).isEqualTo(3 + 4);
+    }
+
+    @Test
+    void aRoundSetToPayLessIsStillWorthThePricesOfItsEnemies() {
+        Wave wave = this.waveOf(Rank.GRUNT, 0);
+        LoadedLevel level = levelOf(List.of(wave.sharing(PayShares.of(1, 2 * wave.worth()))),
+                List.of(wave.sharing(PayShares.of(1, 2 * wave.worth()).after(wave.worth()))));
+
+        assertThat(level.bountyAt(0)).isEqualTo(1);
+        assertThat(level.worthAt(0)).isEqualTo(2 * wave.worth());
     }
 
     @Test

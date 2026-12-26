@@ -15,6 +15,7 @@ import td.path.Point;
 import td.path.Vec2;
 import td.util.GameStartupException;
 import td.wave.PathDefinition;
+import td.wave.PayShares;
 import td.wave.RoundDefinition;
 import td.wave.ShortcutDefinition;
 import td.wave.Wave;
@@ -57,6 +58,7 @@ final class LevelBuilder {
         List<PathDefinition> pathDefinitions = level.paths();
         List<RoundDefinition> rounds = level.rounds();
         int lastRound = rounds.size() - 1;
+        List<List<WaveContent>> contents = contents(level, catalog);
         for (int pathIndex = 0; pathIndex < pathDefinitions.size(); pathIndex++) {
             PathDefinition pathDefinition = pathDefinitions.get(pathIndex);
             Path path = PathBuilder.build(pathDefinition.corners(), pathDefinition.smoothing(), scale);
@@ -67,20 +69,16 @@ final class LevelBuilder {
                 // specified by the JLS.
                 long scatterSeed = ((long) level.name().hashCode() * 31L + pathIndex) * 31L + round;
                 float speedMultiplier = pathDefinition.speedMultiplier();
-                WaveContent content;
-                try {
-                    content = WaveScript.parse(rd.lane(pathIndex), catalog);
-                } catch (GameStartupException e) {
-                    throw new GameStartupException(
-                            "Level '" + level.name() + "', round " + (round + 1) + ", lane " + (pathIndex + 1) + ": "
-                                    + e.getMessage(), e);
-                }
-                // The round's bonus rides on its first lane's wave: a round pays what its waves add up to.
-                int clearBonus = pathIndex == 0 ? rd.clearBonus() : 0;
-                Wave wave = new Wave(world, content, scatterSeed).withPath(pathIndex, speedMultiplier)
-                        .withClearBonus(clearBonus);
+                List<WaveContent> lanes = contents.get(round);
+                int worth = lanes.stream().mapToInt(WaveContent::bounty).sum();
+                int before = lanes.subList(0, pathIndex).stream().mapToInt(WaveContent::bounty).sum();
                 // Nothing is left to buy once the last round is sent, so its kills pay nothing; they still score.
-                pathWaves.add(round == lastRound ? wave.withPay(0f) : wave);
+                Optional<PayShares> shares = round == lastRound ? Optional.of(PayShares.of(0, worth)) : rd.shares(worth);
+                // The round's bonus rides on its first lane's wave: a round pays what its waves add up to.
+                int clearBonus = pathIndex == 0 ? shares.map(PayShares::clearBonus).orElse(0) : 0;
+                Wave wave = new Wave(world, lanes.get(pathIndex), scatterSeed).withPath(pathIndex, speedMultiplier)
+                        .withClearBonus(clearBonus);
+                pathWaves.add(shares.map(all -> wave.sharing(all.after(before))).orElse(wave));
             }
             Lane lane = withShortcuts(Lane.of(path), pathDefinition.shortcuts(), scale, pathName(level, pathIndex));
             checkStands(lane, pathWaves, scale, pathName(level, pathIndex));
@@ -89,6 +87,28 @@ final class LevelBuilder {
         markUnbuildableCells(grid, pathRuntimes, scale);
         return new LoadedLevel(grid, BoardGeometry.of(scale, width, height), pathRuntimes, catalog)
                 .withGround(level.ground()).withStartingLives(level.startingLives()).withSpells(level.spells());
+    }
+
+    /**
+     * Every round's wave scripts parsed, one per lane in the order of the lanes: what a round's enemies are worth is known
+     * before any of its waves is built.
+     */
+    private static List<List<WaveContent>> contents(LevelDefinition level, EnemyCatalog catalog) {
+        List<List<WaveContent>> rounds = new ArrayList<>();
+        for (int round = 0; round < level.rounds().size(); round++) {
+            List<WaveContent> lanes = new ArrayList<>();
+            for (int lane = 0; lane < level.paths().size(); lane++) {
+                try {
+                    lanes.add(WaveScript.parse(level.rounds().get(round).lane(lane), catalog));
+                } catch (GameStartupException e) {
+                    throw new GameStartupException(
+                            "Level '" + level.name() + "', round " + (round + 1) + ", lane " + (lane + 1) + ": "
+                                    + e.getMessage(), e);
+                }
+            }
+            rounds.add(lanes);
+        }
+        return rounds;
     }
 
     private static String pathName(LevelDefinition level, int pathIndex) {

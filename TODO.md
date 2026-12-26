@@ -911,11 +911,11 @@ Iron Crossing starts on 80 credits and its rounds 1 to 8 stand at rooms 1.2 to 1
 check's best effort clears the level with no leak. The other five levels were tuned against the paper reference
 tower: they open at 1.3 to 2.6 and end at 2.4 to 7.3, and their bosses' rounds were never played by the check.
 
-- **Where:** the wave scripts, starting credits and clear bonuses in `td.level.*Level` other than
+- **Where:** the wave scripts, starting credits and what rounds are set to pay in `td.level.*Level` other than
   `IronCrossingLevel`; `WardenEnemy`, `StormTwinsEnemy`, `KeeperEnemy` and the other bosses' numbers.
 - **Approach:** after the steps above it in "the order of work". Per level, `WavePowerReport --levels <it>` and the
   targets in `docs/BALANCE.md`: set the starting credits to about 1.4 times the first round's need, raise ranks in
-  place of counts until room follows 1.4 down to 1.0, drop the clear bonuses the line no longer needs; then
+  place of counts until room follows 1.4 down to 1.0, drop the set pay the line no longer needs; then
   `PlayCheck --level <it>`.
 
 ### Iron Crossing's rounds 8 to 15 pay several times what they ask

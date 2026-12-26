@@ -7,8 +7,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class RoundDefinitionTest {
 
     @Test
-    void aNegativeClearBonusIsRejected() {
-        assertThatThrownBy(() -> RoundDefinition.of("walker").withClearBonus(-1))
+    void aPayBelowNothingOrAboveTheMostIsRejected() {
+        assertThatThrownBy(() -> RoundDefinition.of("walker").paying(-1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> RoundDefinition.of("walker").paying(RoundDefinition.MOST_PAY + 1))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

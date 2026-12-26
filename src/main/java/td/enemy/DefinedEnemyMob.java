@@ -33,7 +33,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final EnemyDefinition definition;
     private final Rank rank;
     private final int price;
-    private final float pay;
     private final int pathIndex;
     private final float bodyScale;
     private final MobAbilities abilities;
@@ -59,7 +58,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.definition = definition;
         this.rank = rank;
         this.price = spawnParameters.price();
-        this.pay = spawnParameters.pay();
         int healthPoints = spawnParameters.healthPoints(definition, gameWorld.playtestRules().enemyHealthScale());
         this.pathIndex = spawnParameters.pathIndex();
         this.moments = new MobMoments(definition.fight().phases().isFight() ? MobPast.told() : MobPast.untold());
@@ -158,11 +156,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     public int score() {
         return this.life.fight().goesOn() ? 0 : this.life.fight().scoreAt(this.pathShare())
                 .orElseGet(() -> this.rank.scoreFor(this.price));
-    }
-
-    /** The share of its bounty a kill pays in credits, which what it spawns inherits. */
-    float pay() {
-        return this.pay;
     }
 
     @Override

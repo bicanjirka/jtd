@@ -38,6 +38,33 @@ and their sources are in [`plans/shipped/tier-four/values.md`](plans/shipped/tie
 | Fire for Effect calls 2 extra Normals, price 10 | the Normal build most | on real waves +9% with Normals, -1% with Rich Mix, within 4 points | the magazine's next 3 (tier-four plan), dearer with every Heavy |
 | Long Shot deals 9 shots | lone strong enemies | how much tougher Champions the team stops, one cast every 25 s and 40 s: +18% and +11% (6 shots +11% and +8%); crowds hardly feel it, +10% against +7% every 15 s, since most of a big shot is wasted on them (2026-12-25) | three shots in a row, each unused one giving back a third of the cooldown: as strong as one shot of the same sum, and only 9 of 630 casts at the healthiest enemy gave any back |
 
+## What a round is set to pay
+
+Twelve rounds had a clear bonus on top of their kills until a round could be set what it pays in all. Each was set to what it really paid when
+cleared with no leak, so that the change of rule moved no level's income (the owner, 2026-12-26). The bonus is now the number less what the
+scripted enemies are worth.
+
+| Level | Round | Worth | Set to pay | The clear bonus before |
+| --- | --- | --- | --- | --- |
+| The Amber Hive | 12 | 254 | 264 | 10 |
+| The Last Hour | 3 | 29 | 46 | 15 |
+| The Last Hour | 4 | 52 | 84 | 30 |
+| The Last Hour | 7 | 77 | 119 | 40 |
+| The Last Hour | 8 | 124 | 201 | 75 |
+| The Last Hour | 9 | 122 | 190 | 60 |
+| The Last Hour | 10 | 164 | 264 | 100 |
+| The Last Hour | 11 | 162 | 261 | 95 |
+| The Rift | 7 | 108 | 198 | 90 |
+| The Rift | 10 | 132 | 261 | 120 |
+| The Rift | 11 | 399 | 531 | 120 |
+| The Storm Ridge | 7 | 109 | 160 | 15 |
+
+Played on the build before the change and after it, the enemies killed in eight ways: every round paid its number each time, but The Rift's
+round 10 before. That one paid 252, or 261 when an enemy lived on after its first hit and called others; it is set to the 261 of ordinary play.
+
+Refused: the worth plus the bonus before. What a fight brings pays nothing in a round that is set what to pay, so nine of the twelve would have
+paid less than before: The Storm Ridge's round 7 124 for 160, The Rift's round 11 519 for 531, the others 2 to 9 less.
+
 ## What the final pass changed
 
 All of it is in the game since 2026-12-24, chosen pick against pick with everything else the same.

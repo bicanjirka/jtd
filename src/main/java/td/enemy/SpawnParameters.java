@@ -7,14 +7,14 @@ import java.util.OptionalLong;
 
 /**
  * A mob's birth parameters: spawn delay in ticks, health, bounty, size and speed multipliers,
- * formation offset, path index, the share of its bounty a kill pays in credits, whether its health is final or
+ * formation offset, path index, what a kill of it pays in credits, whether its health is final or
  * still to be scaled as any mob's is, for one that another broke into its birth, and for one that another called the
  * caller's id. {@link #atSlot(double, float, int, int)} is the plain form.
  * <p>
  * {@code localOffset} is relative to the spawn-point facing: {@code x} forward, {@code y} lateral.
  */
 public record SpawnParameters(int delayTicks, int health, int price, float sizeMultiplier, float speedMultiplier,
-                               Vec2 localOffset, int pathIndex, float pay,
+                               Vec2 localOffset, int pathIndex, KillPay pay,
                                boolean healthIsFinal, Optional<SplitBirth> split, OptionalLong caller) {
 
     /**
@@ -53,12 +53,12 @@ public record SpawnParameters(int delayTicks, int health, int price, float sizeM
     public static SpawnParameters afterTicks(double delayTicks, int health, int price, float sizeMultiplier,
                                              float speedMultiplier, Vec2 localOffset, int pathIndex) {
         int ticks = delayTicks <= 0 ? 0 : (int) Math.round(delayTicks);
-        return new SpawnParameters(ticks, health, price, sizeMultiplier, speedMultiplier, localOffset, pathIndex, 1f,
-                false, Optional.empty(), OptionalLong.empty());
+        return new SpawnParameters(ticks, health, price, sizeMultiplier, speedMultiplier, localOffset, pathIndex,
+                KillPay.price(), false, Optional.empty(), OptionalLong.empty());
     }
 
-    /** A kill paying {@code pay} of its bounty in credits. */
-    public SpawnParameters withPay(float pay) {
+    /** A kill of it paying {@code pay}. */
+    public SpawnParameters withPay(KillPay pay) {
         return new SpawnParameters(this.delayTicks, this.health, this.price, this.sizeMultiplier, this.speedMultiplier,
                 this.localOffset, this.pathIndex, pay, this.healthIsFinal, this.split, this.caller);
     }
@@ -77,10 +77,13 @@ public record SpawnParameters(int delayTicks, int health, int price, float sizeM
                 this.localOffset, this.pathIndex, this.pay, true, this.split, this.caller);
     }
 
-    /** The same birth again, at once and unpaid, with {@code points} of health exactly, called by the mob {@code caller}. */
+    /**
+     * The same birth again, at once and unpaid as whatever it brought is, with {@code points} of health exactly, called by
+     * the mob {@code caller}.
+     */
     SpawnParameters rising(long caller, int points) {
         return new SpawnParameters(0, points, 0, this.sizeMultiplier, this.speedMultiplier, this.localOffset, this.pathIndex,
-                this.pay, true, Optional.empty(), OptionalLong.of(caller));
+                this.pay.ofBrought(), true, Optional.empty(), OptionalLong.of(caller));
     }
 
     /** Called by the mob {@code id}. */
@@ -97,6 +100,6 @@ public record SpawnParameters(int delayTicks, int health, int price, float sizeM
     /** A body {@code sizeMultiplier} big that {@code birth}'s parent broke into, on path {@code pathIndex}. */
     static SpawnParameters splitOff(SplitBirth birth, float sizeMultiplier, int pathIndex) {
         return new SpawnParameters(0, birth.health(), 0, sizeMultiplier, 1f, new Vec2(0, 0), pathIndex,
-                birth.parent().pay(), true, Optional.of(birth), OptionalLong.empty());
+                birth.parent().life().fight().pay(), true, Optional.of(birth), OptionalLong.empty());
     }
 }

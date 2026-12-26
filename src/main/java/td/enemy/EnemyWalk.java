@@ -6,7 +6,7 @@ public interface EnemyWalk extends WalkReach {
     /** Its bounty, which weighs its score and a tower's experience, whether this walk ended in a kill or a leak. */
     int getBounty();
 
-    /** The credits a kill pays: its bounty, less where its wave pays only a share of it. */
+    /** The credits a kill pays: its bounty, or the sum its round fixed for it. */
     int credits();
 
     /** What a kill scores: its bounty weighed by its rank, or a Boss's own score, more the earlier it falls. */

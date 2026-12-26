@@ -89,6 +89,11 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime>
         return this.wavesAt(round).stream().mapToInt(Wave::bounty).sum();
     }
 
+    /** The prices of every enemy round {@code round} sends down any path together, whatever the round is set to pay. */
+    public int worthAt(int round) {
+        return this.wavesAt(round).stream().mapToInt(Wave::worth).sum();
+    }
+
     /** This level with one wave-less path replacing all others, for previews and tests. */
     public LoadedLevel withSinglePath(Path path) {
         return new LoadedLevel(this.cells, this.board, List.of(new PathRuntime(path, List.of(), PathColor.DEFAULT)),

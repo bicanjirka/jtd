@@ -145,7 +145,7 @@ final class StormRidgeLevel {
             // 7
             RoundDefinition.of(
                     "veteran (2 yeti e gale column 6 knight e 3 raincloud)",
-                    "veteran (swarm 12 raindrop e gale e swarm 12 raindrop e 3 runner)").withClearBonus(15),
+                    "veteran (swarm 12 raindrop e gale e swarm 12 raindrop e 3 runner)").paying(160),
             // 8 - gate: a healing cloud over a column
             RoundDefinition.of(
                     "w30 veteran (healing raincloud 4 raincloud e gale column 6 walker)",

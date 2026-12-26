@@ -141,7 +141,7 @@ final class BossTrial {
         List<String> lanes = new ArrayList<>(round.lanes());
         lanes.set(this.place.lane(), this.script.at(power));
         List<RoundDefinition> rounds = new ArrayList<>(level.rounds());
-        rounds.set(this.place.round() - 1, new RoundDefinition(lanes, round.clearBonus()));
+        rounds.set(this.place.round() - 1, new RoundDefinition(lanes, round.pays()));
         return level.withRounds(rounds);
     }
 }
