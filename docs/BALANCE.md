@@ -397,20 +397,23 @@ the scenarios teams fight and against a real boss at its own health.
 - `--first-seed 6` fights the scenarios on seeds 6 to 10 in place of 1 to 5: a second reading of a build picked as the best of many.
 
 **Real rounds.** `RoundBench` measures a build where crowds are: a whole Tier IV team stands on a level's own board, each
-tower on the free cell that sees most path, and holds one late round of it. It raises every enemy's health until more than a
-few leak, and compares. The bench above sends a dozen enemies at most down a short lane, so what works on a crowd looks weak there.
+tower on the free cell that sees most path, and holds one late round of it. It tries every enemy's health on a ladder of rungs a fifth apart (`HealthLadder`), counts the rungs at which
+no more than a few leak, and compares. The bench above sends a dozen enemies at most down a short lane, so what works on a crowd looks weak there.
 
 - `--builds` names builds as `BuildBench` takes them; each stands in the team in place of the tower of its kind. The gain is over
   the team as it is, averaged over the rounds so that each counts alike. The error beside it is the dice's; the choice of rounds is not in it.
 - `--spells` also casts each named build's own spell: that gain is over the same team without the cast. `--everyone` casts every
   tower's. A cast comes up to a second after the spell is ready, by the seed, since a caster on the tick meets a round's
   crowds, or misses them, every time alike.
+- `--tier 2` or `3` asks the same of a team bought to that tier, on the rounds at which a level's XP has just opened it.
 - `--rounds hive/14,ridge/11` fights others; `--seeds` takes more dice, `--first-seed` others. A round with a level's own boss
   (`iron/15,ridge/12,hive/16`) is lost as soon as the boss gets out: run those by themselves, for a spell meant for a boss. A round whose
   paths a single team can't all see (the Rift's) tells nothing.
+- Tougher enemies do not always leak more: Elite Golems that die at the exit leave Golemites that get out, and at more health they die elsewhere. A search for
+  one edge lands in either gap by luck (it read Cryo at -70% on `iron/14`), so figures measured before the ladder (2026-12-25) are not set beside newer ones.
 - It costs no credits and builds nothing up: a team is judged as it stands. What a level's money buys is `PlayCheck`'s to say.
 
-It stores `named-builds.tsv`, each run anew, and the report does not read it.
+It stores `round-builds.tsv`, as `BuildBench` stores `named-builds.tsv`: each run anew, and the report reads neither.
 
 ## What a tower is worth
 

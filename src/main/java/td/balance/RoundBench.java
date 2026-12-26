@@ -29,7 +29,8 @@ import java.util.stream.Stream;
  * A build is named as {@link BuildBench} takes it, and stands in the team in place of the tower of its kind; its gain is
  * over the team as it is. With {@code --spells} the gain is what casting the build's own spell adds to the same team.
  * {@code --everyone} casts the spell of every tower of the team. {@code --rounds hive/14,ridge/11} fights other rounds,
- * {@code --seeds} takes more dice, {@code --first-seed} others.
+ * {@code --seeds} takes more dice, {@code --first-seed} others. {@code --tier 2} asks the same of a team bought to that tier,
+ * on the rounds at which a level's XP has just opened it.
  */
 public final class RoundBench {
 
@@ -38,18 +39,22 @@ public final class RoundBench {
      * Late rounds whose towers have every tier open, none with a level's own boss, which alone would decide the round, and
      * none on a board whose paths one team can't all see: what leaks there tells nothing of the team.
      */
-    private static final String ROUNDS = "iron/12,iron/13,iron/14,hive/12,hive/14,hive/15,ridge/10,ridge/11,labyrinth/2";
-    private static final String TEAM = "obelisk=full:4,sniper=full:4:sniper.ricochet_on_crit,burst=full:burst.hexer:4,"
-            + "scorcher=full:4:scorcher.dragons_breath,aerie=full:4,mortar=full:4";
+    private static final Map<Integer, String> ROUNDS = Map.of(
+            2, "iron/7,iron/8,hive/4,hive/5,ridge/5,ridge/6",
+            3, "iron/9,iron/10,hive/6,hive/7,ridge/7,ridge/8",
+            4, "iron/12,iron/13,iron/14,hive/12,hive/14,hive/15,ridge/10,ridge/11,labyrinth/2");
+    /** The team, each tower whole to the tier written in for the {@code #}. */
+    private static final String TEAM = "obelisk=full:#,sniper=full:#:sniper.ricochet_on_crit,burst=full:burst.hexer:#,"
+            + "scorcher=full:#:scorcher.dragons_breath,aerie=full:#,mortar=full:#";
+    private static final int TOP_TIER = 4;
     private static final int SEEDS = 12;
-    private static final double TOLERANCE = 0.02;
     private static final double FIRST_GUESS = 700;
 
-    private final CapacitySearch search;
+    private final HealthLadder ladder;
     private final List<RoundStage> rounds;
 
-    private RoundBench(CapacitySearch search, List<RoundStage> rounds) {
-        this.search = search;
+    private RoundBench(HealthLadder ladder, List<RoundStage> rounds) {
+        this.ladder = ladder;
         this.rounds = rounds;
     }
 
@@ -60,15 +65,19 @@ public final class RoundBench {
     /** Measures what is asked for, prints it and stores the sheet. */
     public static void main(String[] args) {
         MeasuringRun.begin(RoundBench.class, Level.WARN, ReportPage::say);
-        ToolArguments given = ToolArguments.of(args, Set.of("--builds", "--rounds", "--seeds", "--first-seed"),
+        ToolArguments given = ToolArguments.of(args, Set.of("--builds", "--rounds", "--seeds", "--first-seed", "--tier"),
                 Set.of("--spells", "--everyone")).scopedBy("--builds", "--everyone");
-        CapacitySearch search = new CapacitySearch(given.value("--first-seed").map(Long::parseLong).orElse(CapacitySearch.FIRST_SEED),
-                given.value("--seeds").map(Integer::parseInt).orElse(SEEDS), TOLERANCE);
-        Collection<String> rounds = given.value("--rounds").isEmpty() ? List.of(ROUNDS.split(",")) : given.words("--rounds");
-        RoundBench bench = new RoundBench(search, rounds.stream().map(RoundStage::named).toList());
+        HealthLadder ladder = new HealthLadder(given.value("--first-seed").map(Long::parseLong).orElse(CapacitySearch.FIRST_SEED),
+                given.value("--seeds").map(Integer::parseInt).orElse(SEEDS));
+        int tier = given.value("--tier").map(Integer::parseInt).orElse(TOP_TIER);
+        if (!ROUNDS.containsKey(tier)) {
+            throw new IllegalArgumentException("A team is compared at the tiers " + ROUNDS.keySet().stream().sorted().toList() + ", not " + tier);
+        }
+        Collection<String> rounds = given.value("--rounds").isEmpty() ? List.of(ROUNDS.get(tier).split(",")) : given.words("--rounds");
+        RoundBench bench = new RoundBench(ladder, rounds.stream().map(RoundStage::named).toList());
         long started = System.nanoTime();
 
-        ReportPage.Table table = bench.table(cases(given.value("--builds").map(BuildBench::membersOf).orElse(List.of()),
+        ReportPage.Table table = bench.table(cases(BuildBench.membersOf(TEAM.replace("#", String.valueOf(tier))), given.value("--builds").map(BuildBench::membersOf).orElse(List.of()),
                 given.has("--spells"), given.has("--everyone")));
 
         ReportPage.store(SHEET, table);
@@ -77,8 +86,7 @@ public final class RoundBench {
                 ReportPage.FOLDER.resolve(SHEET + ".tsv")));
     }
 
-    private static List<Case> cases(List<Member> builds, boolean spells, boolean everyone) {
-        List<Member> anchor = BuildBench.membersOf(TEAM);
+    private static List<Case> cases(List<Member> anchor, List<Member> builds, boolean spells, boolean everyone) {
         List<Case> cases = new ArrayList<>(List.of(new Case("team", anchor, Set.of(), "team")));
         for (Member build : builds) {
             String name = build.type().displayName() + " " + build.build().label();
@@ -122,7 +130,7 @@ public final class RoundBench {
     /** The percent of its health {@code one} holds {@code round} at, by seed. */
     private List<Double> held(RoundStage round, Case one) {
         List<Stand> stands = round.standing(one.team());
-        return this.search.edges(seed -> percent -> round.holds(stands, one.casting(), percent, seed), FIRST_GUESS);
+        return this.ladder.held(seed -> percent -> round.holds(stands, one.casting(), percent, seed), FIRST_GUESS);
     }
 
     private static String signed(double percent) {
