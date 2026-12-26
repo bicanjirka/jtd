@@ -156,7 +156,7 @@ Tier IV at 350), the same on every level;
 every tower an enemy reached earns its bounty as XP when its walk ends,
 killed or leaked (a Beacon earns with the towers it lights). Once a tier is open its upgrades cost only credits, and
 every tier gives the tower stats, a perk or a mechanic of its own, free from the moment its XP opens it and never
-refunded: its tier node, first in the tier's row and drawn as a rhombus marked with what it gives, which no click buys
+refunded: its tier node, first in the tier's row and drawn as an octagon marked with what it gives, which no click buys
 or sells. Tier 0's is the tower's signature, held from the moment it is built: the Sniper's Steady Aim, the Burst's
 Splash, the Mortar's Heavy shells, the Scorcher's Oil, the Aerie's Freeze, the Obelisk's Drag and the Beacon's Lantern. In a
 tier an upgrade stands alone, follows one it needs (in the same tier or the one below), or belongs to a cluster:
@@ -173,7 +173,7 @@ its title line, each tier as a band with its numeral, and under a locked tier's 
 toward its gate. The Info pane shows the tier it has reached and, first of its bars, its XP toward the next. It shows a tier's free stats apart from the tower's base, as it shows an upgrade's.
 A tower that picks one target takes, in order: an enemy with Priority, frozen or not, one about to leak (most of the way along its
 path), one that taunts, then its own choice.
-A round node changes a number, a square one adds an ability and a rhombus is a tier's free node; where a tree holds two builds, one leans left and
+A round node changes a number, a square one adds an ability and an octagon is a tier's free node; where a tree holds two builds, one leans left and
 the other right. Where the builds are the two members of a cluster (the Burst's Stormcaller and Hexer), their
 nodes share slots: a slot shows the picked side's node, the hovered side's while you hover one, and a dashed `?`
 before either is picked. The members of a cluster that follows another may stand so too, one slot each: a follow-up

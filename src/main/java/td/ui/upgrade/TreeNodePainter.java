@@ -8,6 +8,7 @@ import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.control.BuyTileLook;
 import td.ui.paint.EffectLooks;
+import td.ui.paint.HandMarks;
 import td.ui.paint.Hud;
 import td.ui.paint.Stamps;
 import td.ui.paint.Symbols;
@@ -28,6 +29,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
@@ -37,7 +39,7 @@ import java.util.Optional;
 
 /**
  * Paints a node in the look of its state, with its price tag: a circle for one that changes a number, a square for
- * one that adds an ability, a rhombus for a tier's free node, marked with what it gives. Also a shared slot still
+ * one that adds an ability, a tower's eight-sided foot for a tier's free node, marked with what it gives. Also a shared slot still
  * empty, and the badge of a node another one needs. Glyphs take the tower's colour; prices stay neutral.
  */
 final class TreeNodePainter {
@@ -57,11 +59,9 @@ final class TreeNodePainter {
     private static final float HOVER_BORDER = 0.35f;
     private static final Font LINE_NUMERAL_FONT = Hud.font(Font.BOLD, Hud.MICRO);
     private static final float REFUND_COIN = 13f;
-    /** How far a rhombus's points reach past the half of a node's box: drawn as wide, it would look the smaller. */
-    private static final float RHOMBUS_REACH = 4f;
     /** A row glyph's size for its box's side: its shapes reach about this share of their box. */
     private static final float ROW_GLYPH_SHARE = 0.42f;
-    /** How far past its box a node's picture reaches: a rhombus's points, a hovered path's glow, the refund coin. */
+    /** How far past its box a node's picture reaches: a hovered path's glow, the refund coin. */
     private static final float STAMP_MARGIN = 14f;
 
     private final UpgradeTree tree;
@@ -83,7 +83,7 @@ final class TreeNodePainter {
         /** It adds an ability. */
         SQUARE,
         /** A tier's own node, free with the tier. */
-        RHOMBUS
+        EIGHT_SIDED
     }
 
     /**
@@ -121,7 +121,7 @@ final class TreeNodePainter {
         Look look = state.look();
         boolean hovered = highlight.hovered().filter(node::equals).isPresent();
         boolean free = this.tree.isGranted(node);
-        Outline outline = free ? Outline.RHOMBUS : state.ability() ? Outline.SQUARE : Outline.ROUND;
+        Outline outline = free ? Outline.EIGHT_SIDED : state.ability() ? Outline.SQUARE : Outline.ROUND;
         Shape box = shapeOf(spot, 0f, outline);
         Color fill = look == Look.OWNED ? Hud.mix(NODE_FILL, this.tower, Hud.SELECTED_TINT) : NODE_FILL;
         g.setColor(fill);
@@ -131,8 +131,7 @@ final class TreeNodePainter {
         }
         float inset = switch (outline) {
             case ROUND -> 8.5f;
-            case SQUARE -> 6f;
-            case RHOMBUS -> 10.5f;
+            case SQUARE, EIGHT_SIDED -> 6f;
         };
         float size = spot.size() - 2 * inset;
         Color ink = this.inkOf(look);
@@ -309,17 +308,8 @@ final class TreeNodePainter {
         return switch (outline) {
             case ROUND -> new Ellipse2D.Float(left, top, size, size);
             case SQUARE -> new RoundRectangle2D.Float(left, top, size, size, corner, corner);
-            case RHOMBUS -> {
-                // Grown along its sides' normals, as the other outlines are.
-                float reach = spot.size() / 2 + RHOMBUS_REACH + grow * (float) Math.sqrt(2);
-                Path2D.Float rhombus = new Path2D.Float();
-                rhombus.moveTo(spot.x(), spot.y() - reach);
-                rhombus.lineTo(spot.x() + reach, spot.y());
-                rhombus.lineTo(spot.x(), spot.y() + reach);
-                rhombus.lineTo(spot.x() - reach, spot.y());
-                rhombus.closePath();
-                yield rhombus;
-            }
+            case EIGHT_SIDED -> AffineTransform.getTranslateInstance(spot.x(), spot.y())
+                    .createTransformedShape(HandMarks.eightSided(size / 2 / Math.cos(Math.PI / 8)));
         };
     }
 

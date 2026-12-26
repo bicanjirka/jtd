@@ -140,7 +140,7 @@ nothing builds both are red and broken under the aim's X; where only the credits
 selected tower keeps its colour and wears a thin band of the hand's white round its outline, outside the enemies' band and
 broader where they hold it, its reach a ring in its own colour, paled.
 
-**Free nodes and the buy popup.** A tier's free node is a rhombus, not a tile, in every tier, Tier 0 too: it carries
+**Free nodes and the buy popup.** A tier's free node is an octagon, a tower's own foot (`HandMarks.eightSided`), not a tile, in every tier, Tier 0 too: it carries
 the glyph of what it gives (the pictogram of its mechanic or perk, the icon of its stat for a tier that gives only
 stats) and never a numeral. The numerals I to IV stand only in the tier band's strip, all one size and on one line. A
 tower tile's popup shows three groups of terms: **Free**, what the tower applies from the free nodes of every tier, read
