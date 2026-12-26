@@ -38,9 +38,8 @@ public record RoundLog(Map<Integer, Sent> sent, Map<Integer, Played> played) {
      * @param round     what it was itself, as a hash
      * @param closest   for each lane, how far along it the furthest enemy came, in thousandths
      * @param killsPaid the credits its kills paid
-     * @param bonusPaid the credits it paid for no leak
      */
-    public record Played(String basis, String round, List<Integer> closest, int leaks, int killsPaid, int bonusPaid) {
+    public record Played(String basis, String round, List<Integer> closest, int leaks, int killsPaid) {
 
         public Played {
             closest = List.copyOf(closest);
@@ -48,20 +47,20 @@ public record RoundLog(Map<Integer, Sent> sent, Map<Integer, Played> played) {
 
         /** A round nothing leaked in and that paid nothing. */
         public static Played of(String basis, String round, List<Integer> closest) {
-            return new Played(basis, round, closest, 0, 0, 0);
+            return new Played(basis, round, closest, 0, 0);
         }
 
         public Played withLeaks(int leaks) {
-            return new Played(this.basis, this.round, this.closest, leaks, this.killsPaid, this.bonusPaid);
+            return new Played(this.basis, this.round, this.closest, leaks, this.killsPaid);
         }
 
-        public Played withPaid(int byKills, int asBonus) {
-            return new Played(this.basis, this.round, this.closest, this.leaks, byKills, asBonus);
+        public Played withPaid(int byKills) {
+            return new Played(this.basis, this.round, this.closest, this.leaks, byKills);
         }
 
         /** This as the play of a game that is gone; what its kills paid hangs on the round alone and stays true. */
         private Played ofEarlierGame() {
-            return new Played(UNKNOWN_BASIS, this.round, this.closest, this.leaks, this.killsPaid, this.bonusPaid);
+            return new Played(UNKNOWN_BASIS, this.round, this.closest, this.leaks, this.killsPaid);
         }
     }
 

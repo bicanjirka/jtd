@@ -297,6 +297,8 @@ Text on the card uses the text tint, which `TextTint` computes: the lane colour 
 A card is a window on its level's place, a scene as large as the whole menu (`td.ui.menu`), keyed by its ground's motif. It
 stands still until the pointer is on the card; then it moves and spreads over the menu out of that card, with only the
 border drawn over it. A scene is dimmed under the card's words, and the dimming thins out before the edge, so no seam shows.
+Why a level could not start, or what of an edit was lost, stands in Problem below the cards on a strip of the plain dark
+ground, so that it reads over any scene: the level, the round, the lane and the word at fault, never all that could stand there.
 In play the tint is the level's voice, in these places and no others: the game title, the panel titles, the selected
 speed button, the XP bar of a selected tower, and in the sound panel a chosen mute and its sliders. Every panel stays
 Graphite.

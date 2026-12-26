@@ -44,6 +44,7 @@ import java.util.stream.IntStream;
 final class WaveSession {
 
     private static final Logger LOG = LoggerFactory.getLogger(WaveSession.class);
+    private static final String TYPED = "\nWhat was typed:\n";
 
     private final GameEngine engine;
     private final GameWorld world;
@@ -193,12 +194,13 @@ final class WaveSession {
     /**
      * Leaves the level for the menu. No tick may run meanwhile.
      *
-     * @return what of an edit still open could not be written, and why
+     * @return what of an edit still open could not be written, why, and what was typed, since no field holds it any more
      */
     Optional<String> close() {
+        Optional<OpenEdit> typed = this.open;
         this.begin();
         this.settleOpenEdit();
-        Optional<String> lost = Optional.of(this.note).filter(Note::problem).map(Note::text);
+        Optional<String> lost = typed.filter(_ -> this.note.problem()).map(edit -> this.note.text() + TYPED + edit.edit().typed());
         this.catchUp();
         this.written = Optional.empty();
         this.played = Optional.empty();
@@ -334,7 +336,7 @@ final class WaveSession {
     private void lose(OpenEdit edit, Note why) {
         String what = edit.edit().what();
         String lost = what.substring(0, 1).toUpperCase(Locale.ROOT) + what.substring(1) + " is not saved: ";
-        String whole = lost + why.whole() + "\nWhat was typed:\n" + edit.edit().typed();
+        String whole = lost + why.whole() + TYPED + edit.edit().typed();
         LOG.warn("{}: {}", edit.from().name(), whole);
         this.tell(Note.problem(lost + why.text(), whole));
     }

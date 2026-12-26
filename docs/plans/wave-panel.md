@@ -258,10 +258,11 @@ checkpoint: `clearBoard()`, then `save()`. It is called only while the loop is s
 ```
 format 1
 sent 7 basis 5d0c2a91 unspent 31
-played 7 basis 77aa01b3 round 3c10fe52 closest 812 640 925 leaks 0 kills 108 bonus 90
+played 7 basis 77aa01b3 round 3c10fe52 closest 812 640 925 leaks 0 kills 108
 ```
 
-`closest` is per lane in thousandths of the lane; `kills` is what the kills paid. A log of another format is ignored.
+`closest` is per lane in thousandths of the lane; `kills` is what the kills paid. Older logs end a
+`played` line in `bonus 90`, which is read over. A log of another format is ignored.
 A state that no longer loads (ADR 0023) leaves its row without "Go back" and says why on hover.
 
 | Moment | Seen by | Written |

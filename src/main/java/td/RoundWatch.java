@@ -178,8 +178,7 @@ final class RoundWatch {
     }
 
     private Played resultOf(LiveRound over, Out out) {
-        int bonus = this.engine.round().bonusesPaid().getOrDefault(over.round() - 1, 0);
         return Played.of(out.through(), out.alone(), over.closest().stream().map(RoundWatch::thousandths).toList())
-                .withLeaks(over.leaks()).withPaid(over.paid(), bonus);
+                .withLeaks(over.leaks()).withPaid(over.paid());
     }
 }

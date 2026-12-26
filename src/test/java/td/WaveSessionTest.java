@@ -348,14 +348,14 @@ class WaveSessionTest {
         Optional<String> nothingLost = this.session.close();
         String written = Files.readString(this.file);
         this.start(true);
-        this.session.typed(1, RoundDefinition.of("nobody"));
+        this.session.typed(1, RoundDefinition.of("5 grub nobody").paying(33));
 
         Optional<String> lost = this.session.close();
 
         assertThat(nothingLost).isEmpty();
         assertThat(written).isEqualTo(TEXT.replace("2 grub", "3 grub"));
         assertThat(Files.readString(this.file)).isEqualTo(written);
-        assertThat(lost.orElseThrow()).contains("Round 1");
+        assertThat(lost.orElseThrow()).contains("Round 1", "5 grub nobody", "33");
     }
 
     @Test

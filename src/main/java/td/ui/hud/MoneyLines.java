@@ -53,7 +53,7 @@ final class MoneyLines extends JComponent {
             said.add("~ is an estimate: a round without a number was not played with no leak yet.");
         }
         if (!this.money.cheats().isEmpty()) {
-            said.add("Cheats of the dev panel were on: " + String.join(", ", this.money.cheats()) + ".");
+            said.add("Cheats of the dev panel that are on: " + String.join(", ", this.money.cheats()) + ".");
         }
         return DevParts.spot(this, NamedTooltip.of("Money", said));
     }

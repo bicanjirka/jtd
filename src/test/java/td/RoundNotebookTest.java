@@ -21,7 +21,7 @@ class RoundNotebookTest {
     private static final String LEVEL = "Test Level";
     private static final int ROUNDS = 3;
     private static final Sent SENT = new Sent("aa", 31);
-    private static final Played PLAYED = new Played("bb", "cc", List.of(812), 0, 108, 90);
+    private static final Played PLAYED = new Played("bb", "cc", List.of(812), 0, 108);
 
     @TempDir
     private Path folder;

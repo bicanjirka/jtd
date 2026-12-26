@@ -50,6 +50,9 @@ public class PanelLevelSelect extends JPanel {
     private static final int MARGIN = 36;
     private static final int GAP = 28;
     private static final int HEADER_HEIGHT = 138;
+    /** Round the strip a problem stands on, and between its edge and the words. */
+    private static final int STRIP_GAP = 10;
+    private static final int STRIP_INSET = 8;
     private static final int TITLE_TOP = 40;
     private static final int TITLE_TALL = 50;
     private static final int KEYED_CARDS = 9;
@@ -72,14 +75,13 @@ public class PanelLevelSelect extends JPanel {
         this.levels = List.copyOf(levels);
         this.onLevelSelected = onLevelSelected;
         this.backdrop = MenuScenes.backdropOf(levels.stream().map(level -> level.ground().motif()).toList());
-        this.setLayout(new BorderLayout());
+        this.setLayout(new BorderLayout(0, STRIP_GAP));
         this.setBackground(Hud.BACKGROUND);
-        this.setBorder(new EmptyBorder(0, MARGIN, MARGIN, MARGIN));
 
         // The title is painted behind this strip.
         JPanel header = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, MARGIN));
         header.setOpaque(false);
-        header.setPreferredSize(new Dimension(0, HEADER_HEIGHT));
+        header.setPreferredSize(new Dimension(0, HEADER_HEIGHT - STRIP_GAP));
         header.add(this.dev);
         this.add(header, BorderLayout.NORTH);
 
@@ -90,10 +92,12 @@ public class PanelLevelSelect extends JPanel {
         }
         this.add(this.cards, BorderLayout.CENTER);
 
-        this.problem.setBorder(new EmptyBorder(16, 0, 0, 0));
+        this.problem.setBorder(new EmptyBorder(STRIP_INSET, STRIP_INSET, STRIP_INSET, STRIP_INSET));
         this.problem.setCursor(Cursor.getDefaultCursor());
-        this.problem.setVisible(false);
+        this.problem.setBackground(Hud.BACKGROUND);
+        this.problem.setOpaque(true);
         this.add(this.problem, BorderLayout.SOUTH);
+        this.showProblem("");
 
         this.addComponentListener(new ComponentAdapter() {
             @Override
@@ -120,10 +124,14 @@ public class PanelLevelSelect extends JPanel {
                 "Towers sell for all they cost, and Z starts a round again without asking."))));
     }
 
-    /** Shows {@code text}, why a level could not start or what of it was lost, below the cards; nothing if it is empty. */
+    /**
+     * Shows {@code text}, why a level could not start or what of it was lost, on a dark strip below the cards; nothing if it is
+     * empty. The strip takes the margin there first, so the cards give up little.
+     */
     public void showProblem(String text) {
         this.problem.setText(text);
         this.problem.setVisible(!text.isEmpty());
+        this.setBorder(new EmptyBorder(0, MARGIN, text.isEmpty() ? MARGIN : STRIP_GAP, MARGIN));
         this.revalidate();
     }
 

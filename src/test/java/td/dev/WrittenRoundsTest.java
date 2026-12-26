@@ -21,7 +21,7 @@ class WrittenRoundsTest {
     private static final WrittenRounds WRITTEN = new WrittenRounds(100, List.of(NUMBERED, SECOND, THIRD, LAST), List.of(25, 30, 35, 50));
 
     private static RoundLog played(int round, RoundDefinition as, int leaks, int killsPaid) {
-        return RoundLog.none().withPlayed(round, new Played("aa", RoundBasis.of(as), List.of(500), leaks, killsPaid, 0));
+        return RoundLog.none().withPlayed(round, new Played("aa", RoundBasis.of(as), List.of(500), leaks, killsPaid));
     }
 
     private static List<RoundMoney> pays(RoundLog log) {
@@ -68,7 +68,7 @@ class WrittenRoundsTest {
         RoundLog log = RoundLog.none();
         for (int round = 1; round <= WRITTEN.count(); round++) {
             log = log.withSent(round, new Sent(RoundBasis.before(100, WRITTEN.rounds(), round), 7)).withPlayed(round,
-                    new Played(RoundBasis.through(100, WRITTEN.rounds(), round), RoundBasis.of(WRITTEN.rounds().get(round - 1)), List.of(500), 0, 9, 0));
+                    new Played(RoundBasis.through(100, WRITTEN.rounds(), round), RoundBasis.of(WRITTEN.rounds().get(round - 1)), List.of(500), 0, 9));
         }
         WrittenRounds edited = new WrittenRounds(100, List.of(NUMBERED, SECOND.paying(60), THIRD, LAST), WRITTEN.worths());
 

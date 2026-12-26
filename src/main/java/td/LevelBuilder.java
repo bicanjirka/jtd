@@ -66,7 +66,8 @@ final class LevelBuilder {
     }
 
     /**
-     * Why {@code level} could not be loaded, naming the round and the lane where a script is at fault; empty if it could.
+     * Why {@code level} could not be loaded, in a few words, naming the round, the lane and the word where a script is at
+     * fault; empty if it could.
      * Nothing in play changes: rounds typed or edited while the game runs are asked about here first.
      */
     static Optional<String> faultOf(LevelDefinition level, GameWorld world) {
@@ -128,7 +129,7 @@ final class LevelBuilder {
             List<WaveContent> lanes = new ArrayList<>();
             for (int lane = 0; lane < level.paths().size(); lane++) {
                 try {
-                    WaveContent content = WaveScript.parse(level.rounds().get(round).lane(lane), installed.catalog());
+                    WaveContent content = content(level.rounds().get(round).lane(lane), installed.catalog());
                     authored.get(lane).ifPresent(course -> checkStands(content, course, scale));
                     lanes.add(content);
                 } catch (GameStartupException e) {
@@ -140,6 +141,18 @@ final class LevelBuilder {
             rounds.add(lanes);
         }
         return rounds;
+    }
+
+    private static WaveContent content(String script, EnemyCatalog catalog) {
+        WaveScript.Read read = WaveScript.read(script, catalog);
+        return read.content().orElseThrow(() -> unreadable(script, read.fault().orElseThrow()));
+    }
+
+    /** Says in a few words what is wrong with which word; its cause has the script and all that could stand there. */
+    private static GameStartupException unreadable(String script, WaveScript.Fault fault) {
+        String word = "'" + script.substring(fault.start(), fault.end()) + "'";
+        String at = fault.start() == fault.end() || fault.problem().contains(word) ? "" : "at " + word + ": ";
+        return new GameStartupException(at + fault.problem(), new GameStartupException(fault.whole()));
     }
 
     /** An enemy sent down a lane that stands somewhere on it has to come through there. */

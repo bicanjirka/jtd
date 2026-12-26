@@ -16,17 +16,18 @@ import java.util.stream.Stream;
  * <pre>
  * format 1
  * sent 7 basis 5d0c2a91 unspent 31
- * played 7 basis 77aa01b3 round 3c10fe52 closest 812 640 925 leaks 0 kills 108 bonus 90
+ * played 7 basis 77aa01b3 round 3c10fe52 closest 812 640 925 leaks 0 kills 108
  * </pre>
- * {@code closest} has a number for each lane. A text of another format, or with a line that says anything else, is refused
- * whole, so that no figure is taken for another.
+ * {@code closest} has a number for each lane. A play written by an older game ends in {@code bonus 90}, what the round paid
+ * for no leak, which is read over. A text of another format, or with a line that says anything else, is refused whole, so
+ * that no figure is taken for another.
  */
 public final class RoundLogText {
 
     private static final String FORMAT = "format 1";
     private static final Pattern SENT = Pattern.compile("sent (\\d+) basis (\\w+) unspent (-?\\d+)");
     private static final Pattern PLAYED = Pattern.compile(
-            "played (\\d+) basis (\\w+) round (\\w+) closest((?: \\d+)+) leaks (\\d+) kills (-?\\d+) bonus (\\d+)");
+            "played (\\d+) basis (\\w+) round (\\w+) closest((?: \\d+)+) leaks (\\d+) kills (-?\\d+)(?: bonus \\d+)?");
 
     private RoundLogText() {
     }
@@ -53,7 +54,7 @@ public final class RoundLogText {
     private static String line(int round, Played played) {
         return "played " + round + " basis " + played.basis() + " round " + played.round() + " closest "
                 + played.closest().stream().map(String::valueOf).collect(Collectors.joining(" "))
-                + " leaks " + played.leaks() + " kills " + played.killsPaid() + " bonus " + played.bonusPaid();
+                + " leaks " + played.leaks() + " kills " + played.killsPaid();
     }
 
     /** The log {@code text} describes, or what is wrong with it. */
@@ -85,6 +86,6 @@ public final class RoundLogText {
     private static Played played(Matcher line) {
         List<Integer> closest = Arrays.stream(line.group(4).strip().split(" ")).map(Integer::valueOf).toList();
         return Played.of(line.group(2), line.group(3), closest).withLeaks(Integer.parseInt(line.group(5)))
-                .withPaid(Integer.parseInt(line.group(6)), Integer.parseInt(line.group(7)));
+                .withPaid(Integer.parseInt(line.group(6)));
     }
 }
