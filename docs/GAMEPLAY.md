@@ -77,6 +77,12 @@ off ends every cheat.
 In a field of the wave panel `Enter` applies what is typed and gives the keys back to the board, and `Esc` drops it. Leaving
 the field applies it too, and so does whatever else would lose it, such as sending the round.
 
+**Jump here** in the wave panel makes a later round the next: the towers stay, the cash becomes what a player could have had
+by then less what the towers cost, never below 0, and every tower has at least the earlier rounds' XP from then on. Morale
+gains a cast for each round skipped, one that was out included, up to the most it can hold. Lives and score stay as they are.
+The break left is kept, and a round that is out ends with no result. **Go back** instead puts back the towers, the cash and
+the spells the round was last sent with; a later round played before offers both.
+
 Mouse: move to preview placement, click to place or to select a placed tower. With a spell in hand, a click casts it
 and a right-click puts it down. In the Upgrades panel,
 hovering a node shows what it does and what a click would do; a click buys it with every node it

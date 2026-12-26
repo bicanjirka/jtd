@@ -77,8 +77,10 @@ public final class HudTextArea extends JTextArea implements GhostText {
 
     /** How tall it is at {@code width}, all its lines in view. */
     public int heightAt(int width) {
-        if (getWidth() != width) {
-            setSize(width, Math.max(1, getHeight()));
+        // The look-and-feel wraps the text anew only where there is room for a line of it inside the border.
+        int least = getInsets().top + getInsets().bottom + 1;
+        if (getWidth() != width || getHeight() < least) {
+            setSize(width, Math.max(least, getHeight()));
         }
         return getPreferredSize().height;
     }

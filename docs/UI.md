@@ -98,7 +98,7 @@ open panel's icon lit in the voice. The window makes room for it at its left, so
 place and size as it opens; where the screen is too narrow the board gives up what is missing.
 
 **The wave panel** (`PanelWaves`) is a table of all rounds over the one that is open. It is quiet: colour is the voice (the
-open line, the arrow at the round the game is at), the lanes' own on their chevrons, and Problem. Every part keeps its
+open line, the arrow at the round the game is at), the lanes' own on their chevrons and bars, the towers' on theirs, and Problem. Every part keeps its
 place and its height whatever it says:
 
 - Only the lanes scroll. The money, the messages and the buttons stand at the bottom, a line for the cheats and two for a
@@ -109,7 +109,16 @@ place and its height whatever it says:
   still being typed it is no problem, and the pictures of before stay.
 - While nothing can be edited the reason stands at the top right, in place of the starting credits. A button that does
   nothing now is disabled, never gone.
-- The button that sends names the round it sends, since another may be open.
+- The button that sends names the round it sends, since another may be open. While a round is out, and once the level is
+  over, it starts that round again.
+- "Go back", "Jump here" and "Undo" stand side by side under every round, since a later round with a kept game offers both
+  ways to it. One that does nothing now says why on its hover.
+- While a round is out, how it goes stands in the place of its fields (`LiveRoundView`), and every other line of the table
+  stands back. Another line opened meanwhile shows its fields, to be read. The three buttons at the left are gone from the
+  round followed, for going back to it is starting it again.
+- A figure of the round out never moves as it grows: bars and percents have their columns, each bar's track is the whole
+  (the lane, all the towers' damage), and a type of tower stands in the shop's order from the round's start, at 0% until it
+  deals any. A leak is Problem, at the count and at its lane.
 
 **Sound is never the only signal.** Whatever is heard is seen as well, and the game can be played with the sound off. The
 header's Sound button says when it is off; the mute and the volumes open under it, in a panel on Raised that goes with a press

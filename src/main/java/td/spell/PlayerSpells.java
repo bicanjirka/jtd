@@ -244,6 +244,13 @@ public final class PlayerSpells {
         this.breach.roundsDone(this.roundsDone, this.levelSpells.get().advancedAfterWave());
     }
 
+    /** Debug: {@code rounds} rounds are passed over: Morale's stock is as if each was won. */
+    public void roundsSkipped(int rounds) {
+        for (int round = 0; round < rounds; round++) {
+            this.morale.roundWon();
+        }
+    }
+
     /** The board is cleared: what the level's spells hold lets go. */
     public void letGo() {
         this.morale.letGo();

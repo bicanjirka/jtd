@@ -15,6 +15,8 @@ final class WavePanelText {
 
     static final String WHY_READ_ONLY = "The game was not started from its sources, so there is no wave file to write.";
 
+    static final String AGAIN = "Start this round again";
+
     private static final String READ_ONLY = "Read only";
     private static final Note WAITING = Note.said("What was edited is played once this round is over or put back");
 
@@ -38,9 +40,14 @@ final class WavePanelText {
         return stage.note().text().isEmpty() && stage.edits().waiting() ? WAITING : stage.note();
     }
 
-    /** The button that sends: it names the round, which may be another than the one opened. */
-    static String send(Stage stage) {
-        return stage.round() == 0 ? "Send" : "Send round " + stage.round();
+    /** The button that sends the round that waits or starts the last one again: it names it, unless it is the one followed. */
+    static String send(WaveSheet sheet) {
+        int round = sheet.stage().round();
+        return switch (sheet.stage().mode()) {
+            case NONE -> "Send";
+            case BREAK -> "Send round " + round;
+            case RUNNING, OVER -> sheet.openLive().isPresent() ? AGAIN : "Start round " + round + " again";
+        };
     }
 
     /** How what a round pays splits up; {@code number} is what it is set to pay in all, if it is. */

@@ -3,6 +3,8 @@ package td;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import td.damage.Damage;
 import td.damage.DamageType;
 import td.dev.DevControls;
@@ -15,6 +17,7 @@ import td.economy.EconomyDelta;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
 import td.enemy.Rank;
+import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeGameHost;
 import td.fixtures.LevelFixtures;
@@ -23,6 +26,10 @@ import td.level.LevelOutcome;
 import td.level.LevelWaveFiles;
 import td.level.LevelWaves;
 import td.level.WaveFileFixtures;
+import td.save.GameSave;
+import td.spell.MoraleSpell;
+import td.tower.Tower;
+import td.tower.TowerFactory;
 import td.wave.RoundDefinition;
 
 import java.io.IOException;
@@ -135,6 +142,12 @@ class WaveSessionTest {
 
     private int enemiesOut() {
         return this.engine.getGameWorld().enemies().getEnemies().length;
+    }
+
+    /** Beside the lane, which it reaches. */
+    private Tower build(int cellX) {
+        this.engine.startPlacing(TowerFactory.Type.SNIPER, 0f);
+        return this.engine.mouseClicked(BoardFixtures.cellCenter(cellX), BoardFixtures.cellCenter(0)).orElseThrow();
     }
 
     private int credits() {
@@ -406,6 +419,70 @@ class WaveSessionTest {
 
         assertThat(this.row(1).kept().result()).isEmpty();
         assertThat(this.note().problem()).isTrue();
+    }
+
+    /** The first tick after the jump may send the round: what it is sent with must be right by then. */
+    @Test
+    void aJumpKeepsTheTowersAndHasTheMoneyAndTheXpOfTheRoundsBeforeOnItsFirstTick() throws IOException {
+        Tower tower = this.build(2);
+        this.session.typed(2, THREE_GRUBS);
+
+        this.session.jumpTo(3);
+        this.loop.comeToAStop();
+        this.session.sendRound();
+        this.time++;
+        this.engine.doTick(this.time);
+        GameSave sent = this.engine.checkpoint().orElseThrow();
+        WaveSheet underWay = this.session.sheet();
+        this.session.goBack(1);
+        this.loop.comeToAStop();
+
+        int threeGrubs = 3 * 7;
+        assertThat(Files.readString(this.file)).isEqualTo(TEXT.replace("2 grub", "3 grub"));
+        assertThat(sent.nextWave()).isEqualTo(3);
+        assertThat(sent.economy().credits()).isEqualTo(CREDITS + FIRST_PAYS + threeGrubs - tower.cost());
+        assertThat(sent.towers()).singleElement().satisfies(kept -> assertThat(kept.tally().xp()).isEqualTo(7 + threeGrubs));
+        assertThat(underWay.money().difference()).isZero();
+        assertThat(underWay.stage().round()).isEqualTo(3);
+        assertThat(this.credits()).isEqualTo(CREDITS - tower.cost());
+        assertThat(this.engine.getTowers()).hasSize(1);
+    }
+
+    /** Of the stock a round is sent with hangs how hard it is judged to be. */
+    @ParameterizedTest
+    @CsvSource({"false, 0, 2, 1", "false, 0, 3, 2", "true, 0, 2, 1", "true, 1, 3, 2"})
+    void aJumpGivesACastOfMoraleForEachRoundSkippedTheOneOutToo(boolean isOut, int held, int to, int skipped) {
+        if (isOut) {
+            this.send();
+        }
+        this.engine.getGameWorld().spells().restore(List.of(), held, 0);
+
+        this.session.jumpTo(to);
+        this.loop.comeToAStop();
+        this.send();
+
+        assertThat(this.engine.checkpoint().orElseThrow().spells().stock()).isEqualTo(Math.min(MoraleSpell.MOST_STOCK, held + skipped));
+    }
+
+    @Test
+    void aJumpOutOfARoundGivesItNoResultAndLeavesNoCashWhereTheTowersCostMoreThanThereCouldBe() {
+        this.devControls.setFreeBuild(true);
+        int inTowers = 0;
+        for (int x = 0; x < 5; x++) {
+            inTowers += this.build(x).cost();
+        }
+        this.send();
+
+        this.session.jumpTo(2);
+        this.loop.comeToAStop();
+        this.tick(3);
+
+        assertThat(inTowers).isGreaterThan(CREDITS + FIRST_PAYS);
+        assertThat(this.credits()).isZero();
+        assertThat(this.session.sheet().money().difference()).isEqualTo(inTowers - CREDITS - FIRST_PAYS);
+        assertThat(this.enemiesOut()).isZero();
+        assertThat(this.session.sheet().stage().mode()).isEqualTo(Mode.BREAK);
+        assertThat(this.row(1).kept().result()).isEmpty();
     }
 
     @Test

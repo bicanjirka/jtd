@@ -31,6 +31,7 @@ public final class LiveRoundMeter implements WalkEndListener {
     private volatile long missed;
     private volatile LiveRound live = LiveRound.none();
     private volatile LiveRound finished = LiveRound.none();
+    private volatile Standing standing = new Standing(LiveRound.none(), 0);
 
     private long sent;
     private int number;
@@ -39,6 +40,15 @@ public final class LiveRoundMeter implements WalkEndListener {
     private int paid;
     private float[] closest = new float[0];
     private boolean over = true;
+
+    /**
+     * The round out between two ticks, when what fell and what lives add up: a tower kills after a tick has told how the
+     * round goes.
+     *
+     * @param left its enemies still alive, those yet to walk in and those the fight brought too
+     */
+    public record Standing(LiveRound round, int left) {
+    }
 
     /** @param round the number of the round out, from 1 */
     public LiveRoundMeter(GameWorld world, IntSupplier round) {
@@ -54,9 +64,14 @@ public final class LiveRoundMeter implements WalkEndListener {
         this.on = on;
     }
 
-    /** The round out as of the last tick, or the last one measured; {@link LiveRound#none()} before any. Any thread. */
+    /** The round out as of the last tick or frame, or the last one measured; {@link LiveRound#none()} before any. Any thread. */
     public LiveRound live() {
         return this.live;
+    }
+
+    /** The round out as of the last frame, its enemies counted at the same moment. Any thread. */
+    public Standing standing() {
+        return this.standing;
     }
 
     /**
@@ -108,13 +123,19 @@ public final class LiveRoundMeter implements WalkEndListener {
     }
 
     /**
-     * Once a frame, on the game loop or while it is stopped: tells that the round is over where no tick comes to tell it, as
-     * in a lost game, which pauses itself.
+     * Once a frame, on the game loop or while it is stopped: tells how the round stands after the towers' turn, and that it is
+     * over where no tick comes to tell it, as in a lost game, which pauses itself.
      */
     public void doFrame() {
-        if (this.on && this.isMeasuring() && this.isRoundOver(this.world.waves().clock())) {
-            this.finish();
+        if (!this.on || !this.isMeasuring()) {
+            return;
         }
+        if (this.isRoundOver(this.world.waves().clock())) {
+            this.finish();
+        } else {
+            this.live = this.measured();
+        }
+        this.standing = new Standing(this.live, this.world.enemies().aliveCount());
     }
 
     /** Whether nothing more of the round measured counts, given that no other is out. */

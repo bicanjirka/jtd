@@ -113,7 +113,21 @@ final class RoundWatch {
     /** What the kills of the round out paid so far; 0 until it is measured. */
     int paidByRoundOut() {
         LiveRound live = this.meter.live();
-        return live.sent() > this.givenUp && live.round() == this.engine.getCurrentWaveIndex() ? live.paid() : 0;
+        return this.isOut(live) ? live.paid() : 0;
+    }
+
+    /** How the round out stands; empty until it is measured. */
+    Optional<LiveRoundMeter.Standing> standing() {
+        return Optional.of(this.meter.standing()).filter(now -> this.isOut(now.round()));
+    }
+
+    private boolean isOut(LiveRound measured) {
+        return measured.sent() > this.givenUp && measured.round() == this.engine.getCurrentWaveIndex();
+    }
+
+    /** {@code share} of a lane as the notebook and the panel hold it. */
+    static int thousandths(float share) {
+        return (int) (share * THOUSANDTHS);
     }
 
     private Optional<String> keepSent(GameSave state, WrittenRounds played) {
@@ -137,7 +151,7 @@ final class RoundWatch {
 
     private Played resultOf(LiveRound over, Out out) {
         int bonus = this.engine.round().bonusesPaid().getOrDefault(over.round() - 1, 0);
-        return Played.of(out.through(), out.alone(), over.closest().stream().map(share -> (int) (share * THOUSANDTHS)).toList())
+        return Played.of(out.through(), out.alone(), over.closest().stream().map(RoundWatch::thousandths).toList())
                 .withLeaks(over.leaks()).withPaid(over.paid(), bonus);
     }
 }

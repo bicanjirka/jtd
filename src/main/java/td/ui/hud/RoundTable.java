@@ -58,6 +58,8 @@ final class RoundTable extends JComponent {
     private int open;
     /** The round the game is at. */
     private int reached;
+    /** Whether a round is out: then every other round's figures stand back. */
+    private boolean quiet;
     private int pointed;
     private Color voice = Hud.FOREGROUND;
     private transient IntConsumer onOpen = _ -> {
@@ -93,13 +95,15 @@ final class RoundTable extends JComponent {
         List<Row> now = sheet.table().rows();
         int openNow = sheet.table().open().map(OpenRound::round).orElse(0);
         int reachedNow = sheet.stage().round();
-        if (now.equals(this.rows) && openNow == this.open && reachedNow == this.reached) {
+        boolean quietNow = sheet.live().isPresent();
+        if (now.equals(this.rows) && openNow == this.open && reachedNow == this.reached && quietNow == this.quiet) {
             return;
         }
         boolean resized = now.size() != this.rows.size();
         this.rows = now;
         this.open = openNow;
         this.reached = reachedNow;
+        this.quiet = quietNow;
         if (resized) {
             revalidate();
         }
@@ -187,7 +191,7 @@ final class RoundTable extends JComponent {
         FontMetrics metrics = g2.getFontMetrics();
         int baseline = top + this.baseline(metrics, this.line());
         for (Column column : Column.values()) {
-            g2.setColor(inkOf(column, row));
+            g2.setColor(this.inkOf(column, row));
             this.paintCell(g2, column, RoundTableText.cell(column, row), baseline);
         }
         float middle = top + this.line() / 2f;
@@ -207,9 +211,11 @@ final class RoundTable extends JComponent {
         }
     }
 
-    private static Color inkOf(Column column, Row row) {
+    private Color inkOf(Column column, Row row) {
         boolean leaked = column == Column.CLOSEST && row.kept().result().filter(result -> result.leaks() > 0).isPresent();
-        Color ink = leaked ? Hud.SHORT : Hud.FOREGROUND;
+        Color bright = leaked ? Hud.SHORT : Hud.FOREGROUND;
+        boolean standsBack = this.quiet && row.round() != this.open && row.round() != this.reached;
+        Color ink = standsBack ? Hud.mix(Hud.BACKGROUND, bright, 0.7f) : bright;
         return RoundTableText.isStale(column, row.kept()) ? Hud.mix(Hud.BACKGROUND, ink, 0.5f) : ink;
     }
 

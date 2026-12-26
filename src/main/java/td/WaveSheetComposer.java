@@ -1,12 +1,18 @@
 package td;
 
 import td.dev.DevControls;
+import td.dev.LiveRound;
+import td.dev.LiveRoundMeter.Standing;
 import td.dev.MoneyCheck;
+import td.dev.RoundDamage;
 import td.dev.RoundMoney;
 import td.dev.WaveSheet;
 import td.dev.WaveSheet.Edits;
+import td.dev.WaveSheet.Fallen;
+import td.dev.WaveSheet.Live;
 import td.dev.WaveSheet.Mode;
 import td.dev.WaveSheet.Note;
+import td.dev.WaveSheet.Paid;
 import td.dev.WaveSheet.Stage;
 import td.dev.WaveSheet.Typing;
 import td.dev.WrittenRounds;
@@ -15,6 +21,7 @@ import td.util.ThreadConfined;
 import td.wave.RoundDefinition;
 import td.world.GameWorld;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -57,16 +64,17 @@ final class WaveSheetComposer {
     /**
      * The sheet as of now; the one before if nothing of it changed.
      *
-     * @param startedWith the credits the game in play began with; the level's own may have been edited since
+     * @param played  what the game in play goes by: its rounds, and the credits it began with, though the file says others
      * @param typing  what the player is typing
      * @param waiting whether the game has edits yet to take up
      */
-    WaveSheet compose(WaveSheet.Level level, int startedWith, Typing typing, boolean waiting, Note note) {
+    WaveSheet compose(WaveSheet.Level level, WrittenRounds played, Typing typing, boolean waiting, Note note) {
         RoundState round = this.engine.round();
         Stage stage = new Stage(modeOf(round.phase()), Math.min(round.roundsBefore() + 1, this.pays.size()),
                 new Edits(typing, waiting),
                 this.devControls.earlierRoundsXp().isOn(), note);
-        WaveSheet now = new WaveSheet(level, this.table, this.money(startedWith, round), stage);
+        WaveSheet still = WaveSheet.of(level, this.table, this.money(played.startingCredits(), round), stage);
+        WaveSheet now = round.phase() == RoundState.Phase.RUNNING ? still.withLive(this.live(played, round.wave())) : still;
         if (!now.equals(this.sheet)) {
             this.sheet = now;
         }
@@ -79,9 +87,32 @@ final class WaveSheetComposer {
             case RUNNING, LOST -> this.watch.paidByRoundOut();
             case READY, OCCUPIED, WON -> 0;
         };
-        return new MoneyCheck(this.world.economy().getCredits(), this.world.towers().all().stream().mapToInt(Tower::cost).sum(),
+        return new MoneyCheck(this.world.economy().getCredits(), this.inTowers(),
                 MoneyCheck.bank(startedWith, this.pays, next) + paidNow, MoneyCheck.isBankEstimated(this.pays, next),
                 this.devControls.cheatsOn());
+    }
+
+    private int inTowers() {
+        return this.world.towers().all().stream().mapToInt(Tower::cost).sum();
+    }
+
+    /**
+     * The cash that, with the towers that stand, makes what a player of a game begun with {@code startedWith} credits could
+     * have had before round {@code round}.
+     */
+    int cashBefore(int startedWith, int round) {
+        return MoneyCheck.cashOf(MoneyCheck.bank(startedWith, this.pays, round), this.inTowers());
+    }
+
+    private Live live(WrittenRounds played, int round) {
+        // Its first tick may not have told of it yet: then none of its enemies has fallen.
+        Standing standing = this.watch.standing().orElseGet(() -> new Standing(LiveRound.none(), this.world.enemies().aliveCount()));
+        LiveRound so = standing.round();
+        List<Integer> closest = so.closest().isEmpty() ? Collections.nCopies(this.world.level().pathCount(), 0)
+                : so.closest().stream().map(RoundWatch::thousandths).toList();
+        return new Live(new Fallen(so.kills(), so.leaks(), standing.left()), closest,
+                new Paid(so.paid(), played.splitOfNumber(round)),
+                this.engine.checkpoint().map(sent -> RoundDamage.since(sent, this.world.towers().built())).orElseGet(List::of));
     }
 
     private static Mode modeOf(RoundState.Phase phase) {

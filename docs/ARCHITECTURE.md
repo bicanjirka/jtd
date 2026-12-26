@@ -301,7 +301,11 @@ A builder and the painter of what it describes sit in one package and meet only 
 - **What is kept of the rounds,** with Dev on only. `LiveRoundMeter` measures the round out on the game loop. `RoundWatch`
   sees at the render pulse that a round was sent or is over, and `RoundNotebook` keeps the state it was sent with and what
   was measured, in `saves/rounds/<level>/`. Each line names by a hash what it was measured of (`RoundBasis`), so an edit
-  makes figures stale with nothing to mark. `WaveSheetComposer` makes one `WaveSheet` of all this for the panel.
+  makes figures stale with nothing to mark. `WaveSheetComposer` makes one `WaveSheet` of all this for the panel, and while a
+  round is out adds how it goes: the meter's figures as of the last frame, and each tower type's damage as the towers'
+  totals less those in the round's checkpoint (`RoundDamage`).
+- **Jumping ahead** (`WaveSession.jumpTo`) takes the way of going back: the loop stops, the break is kept, and the round,
+  the cash, the towers' XP and Morale's stock are set before the next tick.
 - Records: [0005](adr/0005-level-load-tears-down-first.md),
   [0006](adr/0006-paths-are-pixel-geometry.md),
   [0044](adr/0044-a-lane-changes-by-handing-out-courses.md),

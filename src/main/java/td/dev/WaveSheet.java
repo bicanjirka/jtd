@@ -1,5 +1,6 @@
 package td.dev;
 
+import td.tower.TowerFactory;
 import td.wave.RoundDefinition;
 
 import java.util.List;
@@ -9,17 +10,31 @@ import java.util.Optional;
  * All the wave panel shows, as one value: the same object as long as nothing of it changed.
  *
  * @param table what is written in the level's file, and what was measured of each round
+ * @param live  how the round out goes; empty while none is
  * @param money what the player has beside what they could have had
  * @param stage where the game is, and what became of what was last asked
  */
-public record WaveSheet(Level level, Table table, MoneyCheck money, Stage stage) {
+public record WaveSheet(Level level, Table table, Optional<Live> live, MoneyCheck money, Stage stage) {
 
-    private static final WaveSheet NONE = new WaveSheet(new Level("", 0, false, false), Table.none(), MoneyCheck.none(),
-            Stage.none());
+    private static final WaveSheet NONE = WaveSheet.of(new Level("", 0, false, false), Table.none(), MoneyCheck.none(), Stage.none());
+
+    /** With no round out. */
+    public static WaveSheet of(Level level, Table table, MoneyCheck money, Stage stage) {
+        return new WaveSheet(level, table, Optional.empty(), money, stage);
+    }
+
+    public WaveSheet withLive(Live now) {
+        return new WaveSheet(this.level, this.table, Optional.of(now), this.money, this.stage);
+    }
 
     /** With no level in play, or with Dev off. */
     public static WaveSheet none() {
         return NONE;
+    }
+
+    /** How the round out goes, if that is the round opened: another one opened meanwhile is there to be read. */
+    public Optional<Live> openLive() {
+        return this.live.filter(_ -> this.table.open().filter(now -> now.round() == this.stage.round()).isPresent());
     }
 
     /** What the game is doing: a field takes input in {@code BREAK} alone. */
@@ -130,6 +145,51 @@ public record WaveSheet(Level level, Table table, MoneyCheck money, Stage stage)
      * @param written the round as the file says now, which an edit begins from
      */
     public record OpenRound(int round, RoundDefinition written, RoundSplit split) {
+    }
+
+    /**
+     * How the round out goes, by the rounds it was sent with.
+     *
+     * @param closest for each lane, how far along it the furthest enemy came so far, in thousandths; all of it once one leaked
+     * @param damage  what each type of tower dealt in it: every type that stands or dealt any, in the shop's order
+     */
+    public record Live(Fallen fallen, List<Integer> closest, Paid paid, List<Dealt> damage) {
+
+        public Live {
+            closest = List.copyOf(closest);
+            damage = List.copyOf(damage);
+        }
+
+        /** What all the towers dealt in it, in hundredths. */
+        public long dealt() {
+            return this.damage.stream().mapToLong(Dealt::damage).sum();
+        }
+    }
+
+    /**
+     * What became of the enemies of the round out.
+     *
+     * @param left those still alive, those yet to walk in too
+     */
+    public record Fallen(int kills, int leaks, int left) {
+
+        /** All of them so far: a fight may bring more than the scripts hold. */
+        public int all() {
+            return this.kills + this.leaks + this.left;
+        }
+    }
+
+    /**
+     * What the round out paid.
+     *
+     * @param soFar  what its kills paid
+     * @param number how the number it is set to pay splits up; empty where it has none
+     */
+    public record Paid(int soFar, Optional<RoundSplit> number) {
+    }
+
+    /** @param damage what the towers of {@code type} dealt, in hundredths */
+    public record Dealt(TowerFactory.Type type, long damage) {
     }
 
     /**

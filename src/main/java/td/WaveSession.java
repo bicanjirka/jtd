@@ -347,7 +347,7 @@ final class WaveSession {
         };
     }
 
-    // Going back, and what a round is sent through.
+    // Going back, jumping ahead, and what a round is sent through.
 
     /** Puts back the game round {@code round} was sent with and plays it as it is written now; the break left is kept. */
     void goBack(int round) {
@@ -356,11 +356,48 @@ final class WaveSession {
         }
         this.begin();
         GameSaveText.Read kept = this.notebook.state(round);
-        if (this.engine.round().phase() == RoundState.Phase.OCCUPIED) {
-            this.tell(Note.problem("Enemies from the dev panel stand on the board: clear it first, or what was bought in this break is lost"));
+        if (!this.canKeepBreak()) {
             return;
         }
         kept.save().ifPresentOrElse(state -> this.restore(state, _ -> { }), () -> this.tell(Note.problem(kept.problem())));
+    }
+
+    /**
+     * Has round {@code round} be the next, with the towers that stand and the cash a player could have had by then less what
+     * those cost, and the casts of Morale the rounds passed over would have given. From here on every tower has the earlier
+     * rounds' XP. The break left is kept, and a round out is given up.
+     */
+    void jumpTo(int round) {
+        if (!this.canEdit() || !this.canPutBack()) {
+            return;
+        }
+        this.begin();
+        if (this.canKeepBreak()) {
+            this.putBack(() -> this.jumpWhileStopped(round), "Jumped to round " + round, _ -> { });
+        }
+    }
+
+    /** Done to its end before a tick runs: the first one may send the round, whose checkpoint must have all of it. */
+    private Optional<String> jumpWhileStopped(int round) {
+        int skipped = round - 1 - this.engine.roundsBefore();
+        if (this.engine.requestJumpToWave(round) == 0) {
+            return Optional.of("The level is over: go back to a round first");
+        }
+        this.engine.applyRequests();
+        this.world.spells().roundsSkipped(skipped);
+        this.played.map(game -> this.composer.cashBefore(game.startingCredits(), round)).ifPresent(this.devControls::setCredits);
+        this.devControls.earlierRoundsXp().setOn(true);
+        this.devControls.earlierRoundsXp().doTick();
+        return Optional.empty();
+    }
+
+    /** Whether the break, if this is one, can be kept as it is left; tells why not. */
+    private boolean canKeepBreak() {
+        boolean occupied = this.engine.round().phase() == RoundState.Phase.OCCUPIED;
+        if (occupied) {
+            this.tell(Note.problem("Enemies from the dev panel stand on the board: clear it first, or what was bought in this break is lost"));
+        }
+        return !occupied;
     }
 
     /** Puts {@code state} in play, a game of the level open, and hands {@code then} what of it is missing. */
@@ -562,14 +599,14 @@ final class WaveSession {
         if (!this.dev || this.written.isEmpty()) {
             return WaveSheet.none();
         }
-        return this.played.map(game -> this.sheetOf(game.startingCredits())).orElseGet(WaveSheet::none);
+        return this.played.map(this::sheetOf).orElseGet(WaveSheet::none);
     }
 
-    private WaveSheet sheetOf(int startedWith) {
+    private WaveSheet sheetOf(WrittenRounds game) {
         LevelDefinition level = this.level();
         boolean creditsEdited = level.startingCredits() != this.first.get(level.name()).startingCredits();
         return this.composer.compose(new WaveSheet.Level(level.name(), level.startingCredits(), creditsEdited, this.files.editable()),
-                startedWith, this.typing(), this.waiting, this.note);
+                game, this.typing(), this.waiting, this.note);
     }
 
     private Typing typing() {

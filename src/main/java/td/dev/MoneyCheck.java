@@ -42,6 +42,11 @@ public record MoneyCheck(int cash, int inTowers, int could, boolean estimated, L
         return startingCredits + pays.stream().limit(round - 1).mapToInt(RoundMoney::credits).sum();
     }
 
+    /** The cash of a player who had {@code bank} in all and spent {@code inTowers} of it: none, where that is more. */
+    public static int cashOf(int bank, int inTowers) {
+        return Math.max(0, bank - inTowers);
+    }
+
     /** Whether {@link #bank} holds an estimate. */
     public static boolean isBankEstimated(List<RoundMoney> pays, int round) {
         return pays.stream().limit(round - 1).anyMatch(RoundMoney::estimated);

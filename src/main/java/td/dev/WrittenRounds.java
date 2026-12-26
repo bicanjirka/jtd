@@ -57,6 +57,11 @@ public record WrittenRounds(int startingCredits, List<RoundDefinition> rounds, L
                 Optional.of(new OpenRound(open, this.rounds.get(open - 1), this.split(open))));
     }
 
+    /** How the number round {@code round}, from 1, is set to pay splits up; empty where it has none. */
+    public Optional<RoundSplit> splitOfNumber(int round) {
+        return this.rounds.get(round - 1).pays().map(_ -> this.split(round));
+    }
+
     private boolean isEdited(List<RoundDefinition> first, int round) {
         return !first.get(round - 1).equals(this.rounds.get(round - 1));
     }

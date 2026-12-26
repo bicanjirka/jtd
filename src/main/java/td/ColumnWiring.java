@@ -23,15 +23,16 @@ final class ColumnWiring {
      * Wires the column of {@code screen} for as long as the window lives.
      *
      * @param toggleDevPanel opens or closes the dev panel
+     * @param startAgain     asks for the last wave sent to be put back
      * @param releaseFocus   gives the keys back to the board
      */
     ColumnWiring(GameScreen screen, WaveSession session, TransportControl transport, PlayerSettings settings,
-            Runnable toggleDevPanel, Runnable releaseFocus) {
+            Runnable toggleDevPanel, Runnable startAgain, Runnable releaseFocus) {
         this.column = screen.column();
         this.session = session;
         this.releaseFocus = releaseFocus;
         this.column.onIcons(toggleDevPanel, this::toggleWaves);
-        this.wire(this.column.waves(), transport);
+        this.wire(this.column.waves(), transport, startAgain);
         screen.levelSelect().dev().onChoice(mode -> {
             settings.keep(PlayerSettings.DEV, mode.word());
             session.setDev(mode == DevMode.ON);
@@ -40,7 +41,7 @@ final class ColumnWiring {
         screen.levelSelect().dev().restore(settings.kept(PlayerSettings.DEV));
     }
 
-    private void wire(PanelWaves waves, TransportControl transport) {
+    private void wire(PanelWaves waves, TransportControl transport, Runnable startAgain) {
         waves.onTypedRound(this.session::typed);
         waves.onTypedCredits(this.session::typedStartingCredits);
         waves.onApplyRound((round, to) -> {
@@ -59,6 +60,8 @@ final class ColumnWiring {
         });
         waves.onOpenRound(round -> this.done(() -> this.session.openRound(round)));
         waves.onGoBack(round -> this.done(() -> this.session.goBack(round)));
+        waves.onJump(round -> this.done(() -> this.session.jumpTo(round)));
+        waves.onStartAgain(() -> this.done(startAgain));
         waves.onUndo(round -> this.done(() -> this.session.undo(round)));
         waves.onSend(() -> this.done(() -> transport.playAt(transport.playSpeed())));
         waves.onReleaseFocus(this.releaseFocus);

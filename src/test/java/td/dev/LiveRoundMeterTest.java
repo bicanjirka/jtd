@@ -89,6 +89,22 @@ class LiveRoundMeterTest {
         assertThat(this.meter.live()).isEqualTo(over);
     }
 
+    /** The towers act after the round was told, and the enemies left are counted at any time. */
+    @Test
+    void betweenTwoTicksWhatFellAndWhatIsLeftAreAllThatCame() {
+        this.meter.setOn(true);
+        this.engine.requestNextWave();
+        this.tick(20);
+        kill(this.sent(0));
+
+        this.meter.doFrame();
+        LiveRoundMeter.Standing standing = this.meter.standing();
+
+        assertThat(standing.round().kills()).isEqualTo(1);
+        assertThat(standing.left()).isEqualTo(2);
+        assertThat(this.meter.live().paid()).isEqualTo(this.world.economy().getCredits() - 100);
+    }
+
     @Test
     void aRoundIsToldToItsEndThoughTheNextIsSentOnTheVeryNextTick() {
         this.meter.setOn(true);

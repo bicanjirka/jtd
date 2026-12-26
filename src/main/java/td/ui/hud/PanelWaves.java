@@ -36,7 +36,7 @@ import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 
 /**
- * The rounds of the level in play: a table of all of them, one opened to read and edit, and what the player has beside what
+ * The rounds of the level in play: a table of all of them, one opened to read and edit or, while it is out, to follow, and what the player has beside what
  * they could have. It shows a {@link WaveSheet} and says what the player asks for; only the switch of the towers' XP it
  * turns itself.
  * <p>
@@ -58,7 +58,7 @@ public final class PanelWaves extends JPanel {
     private final JLabel creditsEdited = DevParts.label("•");
     private final JLabel locked = DevParts.label("");
     private final RoundTable table = new RoundTable();
-    private final transient RoundEditor round;
+    private final RoundPane round;
     private final HudSwitch earlierXp = new HudSwitch("Towers have earlier rounds' XP");
     private final MoneyLines money = new MoneyLines();
     private final NoteLines told = new NoteLines(false);
@@ -87,20 +87,16 @@ public final class PanelWaves extends JPanel {
         int width = WIDTH - frame.left - frame.right - 2 * MARGIN;
         this.credits = new CreditsField("", new TypedField.Acts(this::creditsTyped, this::creditsEntered, this::applyCredits,
                 this::creditsDropped));
-        this.round = new RoundEditor(width, new RoundEditor.Acts((number, to) -> this.onTypedRound.accept(number, to),
+        this.round = new RoundPane(width, new RoundEditor.Acts((number, to) -> this.onTypedRound.accept(number, to),
                 (number, to) -> this.onApplyRound.test(number, to), () -> this.onDrop.run(), () -> this.onReleaseFocus.run()));
         this.level.setFont(Hud.font(Font.BOLD, Hud.BODY));
         this.locked.setForeground(Hud.TEXT_DIM);
         this.earlierXp.addActionListener(_ -> this.dev.ifPresent(controls ->
                 controls.earlierRoundsXp().setOn(this.earlierXp.isSelected())));
 
-        this.add(column(MARGIN, this.title(), Box.createVerticalStrut(2), this.table, Box.createVerticalStrut(GAP), this.round.head()),
-                BorderLayout.NORTH);
-        JPanel lanes = new JPanel(new BorderLayout());
-        lanes.setOpaque(false);
-        lanes.setBorder(new EmptyBorder(GAP, MARGIN, GAP, MARGIN - HudScroll.BAR_WIDTH));
-        lanes.add(this.round.lanes(), BorderLayout.CENTER);
-        this.add(lanes, BorderLayout.CENTER);
+        this.add(column(MARGIN, this.title(), Box.createVerticalStrut(2), this.table), BorderLayout.NORTH);
+        this.round.setBorder(new EmptyBorder(GAP, MARGIN, GAP, MARGIN - HudScroll.BAR_WIDTH));
+        this.add(this.round, BorderLayout.CENTER);
         this.add(column(MARGIN, line(this.earlierXp, new JLabel()), Box.createVerticalStrut(GAP), rule(), this.money, this.told,
                 Box.createVerticalStrut(GAP), this.actions, Box.createVerticalStrut(GAP)), BorderLayout.SOUTH);
         this.setPreferredSize(new Dimension(WIDTH, 0));
@@ -178,6 +174,16 @@ public final class PanelWaves extends JPanel {
     /** The game is to go back to before this round. */
     public void onGoBack(IntConsumer listener) {
         this.actions.onGoBack(listener);
+    }
+
+    /** The game is to go on before this round, not reached yet. */
+    public void onJump(IntConsumer listener) {
+        this.actions.onJump(listener);
+    }
+
+    /** The round sent last is to start again. */
+    public void onStartAgain(Runnable listener) {
+        this.actions.onStartAgain(listener);
     }
 
     /** The round is to be as it was when the program started. */
