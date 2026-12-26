@@ -16,11 +16,12 @@ import java.util.Optional;
  *
  * @param name      what the names of its stems' files begin with
  * @param introBars how many bars its intro lasts, which are over before the fight's own music comes; 0 where it has none
+ * @param turnBars how many bars it leads over for as the fight grows harder, each time; 0 where it goes there at once
  * @param outBars  how many bars after the start of its way out the music of the next place begins; 0 where it has none
  * @param clock     from when the stems that go on and on are counted
  * @param mixes     the states it is heard in; in any other it is off
  */
-record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int outBars, Clock clock,
+record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int turnBars, int outBars, Clock clock,
                 Map<MusicState, Mix> mixes) {
 
     private static final int SECONDS_A_MINUTE = 60;
@@ -30,12 +31,10 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int
     MusicSet {
         Map<MusicState, Mix> ordered = new EnumMap<>(MusicState.class);
         ordered.putAll(mixes);
-        if (ordered.containsKey(MusicState.INTRO) != introBars > 0) {
-            throw new GameStartupException("The intro of " + name + " and how many bars it lasts do not come together");
-        }
-        if (ordered.containsKey(MusicState.LEAVES) != outBars > 0) {
-            throw new GameStartupException("The way out of " + name + " and how many bars it lasts do not come together");
-        }
+        requireBars(name, ordered, MusicState.INTRO, introBars);
+        requireBars(name, ordered, MusicState.TURNS_HARDER, turnBars);
+        requireBars(name, ordered, MusicState.TURNS_HARDEST, turnBars);
+        requireBars(name, ordered, MusicState.LEAVES, outBars);
         ordered.forEach((state, mix) -> {
             if (mix.levels().stream().map(Level::stem).distinct().count() < mix.levels().size()) {
                 throw new GameStartupException("The mix of " + name + " for " + state + " names a stem twice");
@@ -46,6 +45,12 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int
             throw new GameStartupException("The mixes of " + name + " do not agree on how a stem plays");
         }
         mixes = Collections.unmodifiableMap(ordered);
+    }
+
+    private static void requireBars(String name, Map<MusicState, Mix> mixes, MusicState state, int bars) {
+        if (mixes.containsKey(state) != bars > 0) {
+            throw new GameStartupException("The mix of " + name + " for " + state + " and how many bars it lasts do not come together");
+        }
     }
 
     /** From when a set's clock counts. */
@@ -133,7 +138,7 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int
     record Row(MusicState state, Mix mix) {
     }
 
-    /** The set of {@code rows}, one a state at most, on the clock of its place, without an intro or a way out. */
+    /** The set of {@code rows}, one a state at most, on the clock of its place, without an intro, a turn or a way out. */
     static MusicSet of(String name, int beatsAMinute, int beatsABar, Row... rows) {
         Map<MusicState, Mix> mixes = new EnumMap<>(MusicState.class);
         for (Row row : rows) {
@@ -141,18 +146,27 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int
                 throw new GameStartupException("Two mixes of " + name + " for " + row.state());
             }
         }
-        return new MusicSet(name, beatsAMinute, beatsABar, 0, 0, Clock.OF_THE_PLACE, mixes);
+        return new MusicSet(name, beatsAMinute, beatsABar, 0, 0, 0, Clock.OF_THE_PLACE, mixes);
     }
 
     /** This set on {@code next}. */
     MusicSet withClock(Clock next) {
-        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, this.introBars, this.outBars, next, this.mixes);
+        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, this.introBars, this.turnBars, this.outBars, next, this.mixes);
     }
 
     /** This set, led in for {@code bars} bars by {@code levels}, which are there {@code seconds} after the intro begins. */
     MusicSet withIntro(int bars, double seconds, Level... levels) {
-        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, bars, this.outBars, this.clock,
+        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, bars, this.turnBars, this.outBars, this.clock,
                 this.mixesWith(in(MusicState.INTRO, seconds, levels)));
+    }
+
+    /**
+     * This set, which leads over for {@code bars} bars by {@code harder} as the fight grows harder, and by {@code hardest} as it
+     * does once more. Each begins on a bar line, and what else is heard is gone {@code seconds} later.
+     */
+    MusicSet withTurns(int bars, double seconds, Level harder, Level hardest) {
+        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, this.introBars, bars, this.outBars, this.clock,
+                this.mixesWith(in(MusicState.TURNS_HARDER, seconds, harder), in(MusicState.TURNS_HARDEST, seconds, hardest)));
     }
 
     /**
@@ -160,14 +174,16 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int
      * heard is gone {@code seconds} later, and the next music begins {@code bars} bars after them.
      */
     MusicSet withWayOut(int bars, double seconds, Level... levels) {
-        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, this.introBars, bars, this.clock,
+        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, this.introBars, this.turnBars, bars, this.clock,
                 this.mixesWith(in(MusicState.LEAVES, seconds, levels)));
     }
 
-    private Map<MusicState, Mix> mixesWith(Row row) {
+    private Map<MusicState, Mix> mixesWith(Row... rows) {
         Map<MusicState, Mix> all = new EnumMap<>(MusicState.class);
         all.putAll(this.mixes);
-        all.put(row.state(), row.mix());
+        for (Row row : rows) {
+            all.put(row.state(), row.mix());
+        }
         return all;
     }
 

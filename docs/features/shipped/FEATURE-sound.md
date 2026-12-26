@@ -15,7 +15,7 @@
 - ✅ **All 56 sounds of the first set are kept**, and with them the music of the level and of the twins.
 - **In the first pilot every tower has a shooting sound and a hitting sound**, all treated alike, as the owner asks. The table is under
   "What the player hears".
-- **The kept audio is in git** (`src/main/resources/sound`, 457 files, 41 MiB), put there by `ship.py` alone. Every take, kept or not, still lies in one ignored folder of one working copy.
+- **The kept audio is in git** (`src/main/resources/sound`, 465 files, 44 MiB), put there by `ship.py` alone. Every take, kept or not, still lies in one ignored folder of one working copy.
 - **What sound costs the codebase**, by the plan's count and estimate (`docs/plans/shipped/sound.md`, "Counts and sizes"):
 
   | | The first 56 sounds | All 102 that are built for The Storm Ridge |
@@ -267,7 +267,7 @@ A mute and two volumes, kept between runs: one for the music, one for the effect
 - Speech, and creatures' voices beyond stylised sounds.
 - **An idea for later** (the owner's)**:** a cue of its own for a hit that armour absorbs. The Sniper's round 2 sound would fit it, by the
   owner's ear. The game keeps no trace of such a hit that a sound could be read from, so it needs a small change first.
-- The other five levels' own music, ambience and bosses (Q1). They follow in rounds, The Last Hour first (Q15).
+- The other five levels' own music, ambience and bosses (Q1). They follow in rounds, The Last Hour first (Q15). The Last Hour's and The Rift's music came after that version.
 - A theme for the menu, by the default Q9. It came after that version: "Rise and Acid", which leads into the levels that have music.
 - Sound that changes what the game decides, or says more than the player may see.
 - Anything paid for.

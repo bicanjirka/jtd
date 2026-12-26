@@ -33,7 +33,7 @@ final class SituationReader {
     Situation read(PulseSight sight) {
         return Situation.at(this.world.level().ground().motif())
                 .withWave(this.world.waves().clock().out() ? WaveStage.RUNNING : WaveStage.BUILDING)
-                .withFight(this.twins.fight().or(() -> KeeperFightReader.fightIn(this.enemies, sight.time())))
+                .withFight(this.twins.fight().or(() -> LoneBossFightReader.fightIn(this.enemies, sight.time())))
                 .withStandstill(this.world.phaseTurn().isOn())
                 .withRewind(this.rewind(sight.standstill()))
                 .withSpeed(sight.speed())

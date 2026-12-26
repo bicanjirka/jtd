@@ -141,7 +141,15 @@ mus.keeper.turned
 mus.keeper.walk
 mus.menu.theme.bed
 mus.menu.theme.out.bed
+mus.monolith.breaks
+mus.monolith.broken
+mus.monolith.end
+mus.monolith.intro
+mus.monolith.open
+mus.monolith.opens
+mus.monolith.whole
 mus.ridge.bed
+mus.rift.bed
 mus.twins.base
 mus.twins.end
 mus.twins.fury
@@ -307,7 +315,15 @@ mus.keeper.turned.1.ogg  c4cdb81b89fd5f67a08a0c06070013c25bae23bbdbc8a34ea5c7b9d
 mus.keeper.walk.1.ogg  41b34ce63d415269316ec02d7816c6c9cad33d9229129f91b26b82b2ae380b29
 mus.menu.theme.bed.1.ogg  d47b3fc5787aa8a5568800822e356181e763fad73960354a368ec0d5b87794ab
 mus.menu.theme.out.bed.1.ogg  2e2a66b80fbce5474afbb0238503b091956631e1901f75cf3199a33f4dbafb60
+mus.monolith.breaks.1.ogg  5c1358389f5f6aabf63b17d220ac13ecc52152489e61c139c1821b85ee722ec2
+mus.monolith.broken.1.ogg  ad4c78eeba2d081fa4f1bed201a8348744145285a6de89fd7a854a1183189eb9
+mus.monolith.end.1.ogg  8f814f3762a9dfc2a68e51692c83e8a082e5ed09a668d020681922227e4fac9a
+mus.monolith.intro.1.ogg  aa34169b2ae753e724b24ea4d7a00081c57c49b1e49f32187f541a10c30aaa02
+mus.monolith.open.1.ogg  8cab1d82f58616c83ea85ea326d5d56f24d6101ac5abf39d7e8fe1ad34fcb854
+mus.monolith.opens.1.ogg  9fb22802dc0b2f1cf4ddc2408ea3a22a0409cdd1c6c759e378e85512c6f7e52e
+mus.monolith.whole.1.ogg  f833a79e5675b4d280f22112fc9bb9e97b4cf8f017879c038602cecebc1387bd
 mus.ridge.bed.1.ogg  133469e0160ac0520731c355b030c6c19036ddc2e621536db133fa5bdc9d8b8f
+mus.rift.bed.1.ogg  0a0deea8c8fe027865da5ff747486b98df0a85ef72a4bedf8c37dc22c7d07037
 mus.twins.base.1.ogg  dcef2d524a9869b36e5661aff6622086366199fbb1eebd075fee973ade38b69d
 mus.twins.end.1.ogg  3c63c10855d8430394696d47cee9515d9c42c178a8e38a1af4e7261e0d6a3b38
 mus.twins.fury.1.ogg  68e2cf99573ca1bba2b98b11bafc5aa72544dbda560a5912dd7db0516261878d

@@ -141,6 +141,34 @@ class MusicPlayerTest {
                         tuple("set.stem", SoundLog.Outcome.PLAYED, 1L + barsOut));
     }
 
+    @Test
+    void aHarderFightIsLedOverToFromABarLineAndItsMusicBeginsItsBarsAfterThat() {
+        int blocksABar = 60 * 100 / 120;
+        int turn = 3;
+        MusicSets led = MusicSets.of(MusicSets.row(GroundMotif.COMB, MusicSet.of("led", 120, 1,
+                        MusicSet.in(MusicState.STANDS, 0.01, MusicSet.stem("first", 0)),
+                        MusicSet.in(MusicState.HARDER, 0.01, MusicSet.stem("second", 0)))
+                .withTurns(turn, 0.01, MusicSet.Stem.once("over").at(0), MusicSet.Stem.once("further").at(0))
+                .withClock(MusicSet.Clock.OF_ITS_OWN)));
+        SoundBank all = SoundBank.empty().with(Map.of("led.first", List.of(new Sample(new short[BLOCK], 1)),
+                "led.second", List.of(new Sample(new short[BLOCK], 1)), "led.further", List.of(new Sample(new short[BLOCK], 1)),
+                "led.over", List.of(new Sample(new short[turn * blocksABar * BLOCK], 1))));
+        MusicPlayer leading = new MusicPlayer(led, this.mixer, new LoadedSamples(all), this.log);
+        Situation begun = WAVE.withFight(Optional.of(new Fight(FightStage.STANDS, 0, Set.of())));
+        Situation harder = WAVE.withFight(Optional.of(new Fight(FightStage.STANDS, 1, Set.of())));
+
+        // An intro of no bars is over with the block it begins in, so the fight's clock starts one block late.
+        for (int block = 0; block < 10 * blocksABar; block++) {
+            leading.follow(block < blocksABar * 3 / 2 ? begun : harder, all, (long) block * BLOCK);
+            this.mixer.mix(new byte[SoundDesk.BLOCK_BYTES]);
+        }
+        this.log.publish();
+
+        assertThat(this.log.entries()).filteredOn(entry -> !entry.name().startsWith("mus.") && entry.outcome() == SoundLog.Outcome.PLAYED)
+                .extracting(SoundLog.Entry::name, entry -> entry.frame() / BLOCK / blocksABar)
+                .containsExactly(tuple("led.first", 0L), tuple("led.over", 2L), tuple("led.second", 2L + turn));
+    }
+
     private void follow(Situation situation, int blocks) {
         for (int i = 0; i < blocks; i++) {
             this.player.follow(situation, this.bank, this.frame);

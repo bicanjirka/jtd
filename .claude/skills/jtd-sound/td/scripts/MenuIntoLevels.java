@@ -9,15 +9,15 @@ import td.sound.scene.SoundScene;
 import java.util.List;
 
 /**
- * From the menu into a level and back, three times: into the two levels that have music, each by the theme's way out, and
- * into one that has none, where the theme only fades. Each level begins with the silent scene the game publishes first.
+ * From the menu into a level and back, again and again: into each level that has music by the theme's way out, and into one
+ * that has none, where the theme only fades. Each level begins with the silent scene the game publishes first.
  */
 public final class MenuIntoLevels implements SceneScripts.Script {
 
     private static final double IN_MENU = 12;
     private static final double VISIT = 32;
     private static final double PULSE = 1.0 / 60;
-    private static final List<GroundMotif> LEVELS = List.of(GroundMotif.DUNES, GroundMotif.RAIN, GroundMotif.COMB);
+    private static final List<GroundMotif> LEVELS = List.of(GroundMotif.DUNES, GroundMotif.RAIN, GroundMotif.FISSURES, GroundMotif.COMB);
 
     @Override
     public SoundScene sceneAt(long frame) {

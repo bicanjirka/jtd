@@ -266,9 +266,9 @@ def acid(shut, wide, q=7.0, ms=240, rise_ms=14, release=0.07, drive=1.6):
     return play
 
 
-def overtones(low=4, high=13, rounds=3, narrow=0.8, strong=1.6):
+def overtones(low=4, high=13, rounds=3, narrow=0.8, strong=1.6, without=()):
     """One deep tone that sings its own overtones, one after the other, as a throat does. For a note as long as its loop, whose
-    end is its start: the song goes up and down `rounds` times in it."""
+    end is its start: the song goes up and down `rounds` times in it. `without` names partials it leaves out: the fifth is a major third."""
 
     def play(note, clock, rng):
         n = clock.at(note.length)
@@ -278,7 +278,7 @@ def overtones(low=4, high=13, rounds=3, narrow=0.8, strong=1.6):
         for side, apart in ((0, 0.0), (1, 0.5)):
             wave = 0.72 * np.sin(rounds * turn - np.pi / 2 + apart) + 0.28 * np.sin((2 * rounds + 1) * turn + apart * 2)
             sung = low + (high - low) * (0.5 + 0.5 * wave)
-            levels = [k**-1.25 * 0.5 + strong * np.exp(-(((k - sung) / narrow) ** 2)) * k**-0.75 for k in range(1, high + 4)]
+            levels = [k**-1.25 * 0.5 + strong * np.exp(-(((k - sung) / narrow) ** 2)) * k**-0.75 if k not in without else 0 for k in range(1, high + 4)]
             sound[:, side] = _harmonics(theta, levels)
         return sound * note.velocity * 0.4
 
@@ -326,6 +326,52 @@ def hat(ms=38, low=6500, high=12500):
         t = _time(ms * 3 / 1000, clock)
         sound = _noise(clock, rng, ms * 3 / 1000 + 0.01, low, high)[: len(t)] * np.exp(-t / (ms / 3000))
         return _release(_onset(sound * note.velocity**1.3 * 3, clock, 0.8), clock, ms * 2.5 / 1000, 0.05)
+
+    return play
+
+
+def zap(top=3800, ms=170, fall_ms=28):
+    """A tone that drops out of the sky onto its own pitch: the laser of psytrance."""
+
+    def play(note, clock, rng):
+        t = _time(ms * 1.6 / 1000, clock)
+        low = hertz(note.pitch)
+        phase = np.cumsum(low + (top - low) * np.exp(-t / (fall_ms / 1000))) / clock.rate
+        sound = np.sin(2 * np.pi * phase) + 0.3 * np.sin(4 * np.pi * phase)
+        return _release(_onset(sound * np.exp(-4 * t / (ms / 1000)) * note.velocity, clock, 1.5), clock, ms * 1.3 / 1000, 0.1)
+
+    return play
+
+
+def growl(ratio=1.41, index=6.0, ms=170, bend=-4, wobble=0.0, drive=1.6):
+    """One sine that shakes another by `ratio` of its pitch: a rough, dark sound that clears and sinks by `bend` semitones as it dies.
+    With a `wobble`, in beats, it is held for its note, and its roughness comes and goes."""
+
+    def play(note, clock, rng):
+        held = note.length * 60 / clock.bpm if wobble else ms / 1000
+        t = _time(held * 1.5 if not wobble else held + 0.4, clock)
+        share = t / held
+        phase = 2 * np.pi * np.cumsum(hertz(note.pitch) * 2 ** (bend * np.minimum(share, 1.5) / 12)) / clock.rate
+        if wobble:
+            rough = 0.25 + 0.75 * (0.5 - 0.5 * np.cos(2 * np.pi * t * clock.bpm / 60 / wobble)) ** 1.5
+            level = np.minimum(1, t / 0.03)
+        else:
+            rough, level = np.exp(-3.2 * share), np.exp(-3.6 * share)
+        sound = np.tanh(drive * np.sin(phase + index * (0.4 + 0.6 * note.velocity) * rough * np.sin(ratio * phase)))
+        return _release(_onset(sound * level * note.velocity, clock, 3), clock, held, 0.12)
+
+    return play
+
+
+def shaped(voice, gain):
+    """`voice` under a gain that follows the beat and not the note: `gain` takes beats of the piece and gives a factor each."""
+
+    def play(note, clock, rng):
+        sound = voice(note, clock, rng)
+        factor = gain(note.start + np.arange(len(sound)) / clock.beat)
+        soft = np.hanning(int(0.008 * clock.rate))
+        factor = np.convolve(np.pad(factor, len(soft), 'edge'), soft / soft.sum(), 'same')[len(soft) : -len(soft)]
+        return sound * (factor if sound.ndim == 1 else factor[:, None])
 
     return play
 

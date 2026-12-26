@@ -420,7 +420,7 @@ SoundThread, a block at a time                       on sound
   what the menu shows, from the place that moves there. From the choice of a level on, that scene names the level's ground.
 - The music is keyed by the ground a level lies on, and the menu, on none, is a place like the others. A place whose set has a way
   out (`MusicSet.withWayOut`) keeps the music until that is over, though the scenes are of the next place already: `MusicPlayer`
-  loads the next music meanwhile.
+  loads the next music meanwhile. A fight's set may lead over in the same way as the fight grows harder (`MusicSet.withTurns`).
 - What sounds once starts as it appears in a scene or as its number rises; what loops sounds while it is listed. So sound that is
   muted, or has no device, runs on underneath and never bursts when it comes back.
 - `GameSound` is what `TowerDefense` holds of it: it puts the machine's parts together, starts the sound thread before the rest of the window is made, so that the theme begins as it shows, and fades the sound

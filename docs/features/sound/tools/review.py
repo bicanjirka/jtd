@@ -213,7 +213,8 @@ def shipped(doubts, changed, problems):
                 packs.setdefault(group, []).append({"src": path.name, "data": base64.b64encode(path.read_bytes()).decode()})
         listed.append({"id": name, "group": group, "say": told.get("say", ""),
                        "when": told.get("when", ""), "heard": told.get("heard", ""), "music": music,
-                       "loop": name in loops or music and name not in ("mus.twins.intro", "mus.twins.end", "mus.menu.theme.out.bed"),
+                       "loop": name in loops or music and name not in ("mus.twins.intro", "mus.twins.end", "mus.menu.theme.out.bed", "mus.monolith.intro",
+                                                                              "mus.monolith.breaks", "mus.monolith.opens", "mus.monolith.end"),
                        "level": level, "master": float(master[1]) if master else 0.0, "doubt": doubts.get(name, ""), "changed": changed.get(name, ""),
                        "said": said.get(name, []), "version": f"{digest(path for path, _ in own)}{level:+g}",
                        "files": [{"src": path.name, "part": part} for path, part in own], "pack": group not in SINGLY})

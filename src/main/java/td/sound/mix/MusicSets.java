@@ -37,6 +37,9 @@ public final class MusicSets {
     /** How far back the voice of the one that stands is while the time runs, in decibels. */
     private static final double UNDER_THE_COUNT = -12;
 
+    /** How long the Monolith's music leads in, and over to each phase, in beats. */
+    private static final int MONOLITH_LEADS = 16;
+
     private static final String KEEPER = "mus.keeper";
 
     private final Map<GroundMotif, List<MusicSet>> rows;
@@ -55,6 +58,11 @@ public final class MusicSets {
         /** How many bars a fight here is led in for; 0 where no set has an intro. */
         int introBars() {
             return this.sets.stream().mapToInt(MusicSet::introBars).max().orElse(0);
+        }
+
+        /** How many bars a fight here leads over for as it grows harder; 0 where it goes there at once. */
+        int turnBars() {
+            return this.sets.stream().mapToInt(MusicSet::turnBars).max().orElse(0);
         }
 
         /** How many bars the way out of this place lasts; 0 where no set has one. */
@@ -83,9 +91,10 @@ public final class MusicSets {
         return of(
                 row(GroundMotif.NONE, theme()),
                 row(GroundMotif.RAIN,
-                        betweenWaves("mus.ridge"),
+                        betweenWaves("mus.ridge", 4),
                         twins()),
-                row(GroundMotif.DUNES, betweenWaves("mus.hour"), keeper(), keepersLast()));
+                row(GroundMotif.DUNES, betweenWaves("mus.hour", 4), keeper(), keepersLast()),
+                row(GroundMotif.FISSURES, betweenWaves("mus.rift", 1), monolith()));
     }
 
     /** The menu's. A bar of it is one beat here, for it is left on the next one whenever a level is chosen. */
@@ -96,9 +105,13 @@ public final class MusicSets {
                 .withWayOut(4, THEME_GIVES_WAY, Stem.onceIntoTheNext("out.bed").at(0));
     }
 
-    /** A level's own: near while the player builds, and far back in a wave. */
-    private static MusicSet betweenWaves(String name) {
-        return MusicSet.of(name, 60, 4,
+    /**
+     * A level's own: near while the player builds, and far back in a wave.
+     *
+     * @param beatsABar on how many beats its boss's fight waits at most to begin
+     */
+    private static MusicSet betweenWaves(String name, int beatsABar) {
+        return MusicSet.of(name, 60, beatsABar,
                 in(MusicState.CALM, COMES_NEAR, stem("bed", 0)),
                 in(MusicState.BACK, STEPS_BACK, stem("bed", FAR_BACK)));
     }
@@ -130,6 +143,18 @@ public final class MusicSets {
         return MusicSet.of(KEEPER, 80, 4,
                 in(MusicState.HARDEST, BEGINS, stem("turned", 0)),
                 in(MusicState.FIGHT_OVER, KEEPER_FADES))
+                .withClock(MusicSet.Clock.OF_ITS_OWN);
+    }
+
+    /** A bar of it is one beat here, so that a phase begins on the next one after the blow that opened it. */
+    private static MusicSet monolith() {
+        return MusicSet.of("mus.monolith", 150, 1,
+                in(MusicState.STANDS, BEGINS, stem("whole", 0)),
+                in(MusicState.HARDER, BEGINS, stem("broken", 0)),
+                in(MusicState.HARDEST, BEGINS, stem("open", 0)),
+                in(MusicState.FIGHT_OVER, TURNS, Stem.onceToItsEnd("end").at(0)))
+                .withIntro(MONOLITH_LEADS, BEGINS, Stem.once("intro").at(0))
+                .withTurns(MONOLITH_LEADS, TURNS, Stem.once("breaks").at(0), Stem.once("opens").at(0))
                 .withClock(MusicSet.Clock.OF_ITS_OWN);
     }
 

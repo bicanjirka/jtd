@@ -106,6 +106,28 @@ class MusicDirectorTest {
     }
 
     @ParameterizedTest
+    @CsvSource({
+            "STANDS,        1, TURNS_HARDER,  1",
+            "INTRO,         1, TURNS_HARDER,  1",
+            "BACK,          1, TURNS_HARDER,  0",
+            "SILENT,        1, TURNS_HARDER,  0",
+            "TURNS_HARDER,  1, HARDER,        4",
+            "HARDER,        1, HARDER,        0",
+            "HARDER,        2, TURNS_HARDEST, 1",
+            "TURNS_HARDER,  2, TURNS_HARDEST, 1",
+            "STANDS,        2, TURNS_HARDEST, 1",
+            "BACK,          2, TURNS_HARDEST, 0",
+            "TURNS_HARDEST, 2, HARDEST,       4",
+            "HARDEST,       2, HARDEST,       0"})
+    void whereTheMusicLeadsOverAFightGrowsHarderByATurnOfItsBars(MusicState last, int force, MusicState next, int bars) {
+        MusicDirector leading = new MusicDirector(MusicSets.of(MusicSets.row(WITH_MUSIC, MusicSet.of("fight", 90, 3)
+                .withTurns(4, 1, MusicSet.Stem.once("harder").at(0), MusicSet.Stem.once("hardest").at(0)))));
+        Situation fought = FIGHT.withFight(Optional.of(new Fight(FightStage.STANDS, force, Set.of())));
+
+        assertThat(leading.next(last, fought)).isEqualTo(new Change(next, bars));
+    }
+
+    @ParameterizedTest
     @EnumSource(value = MusicState.class, names = {"INTRO", "STANDS", "HELD", "COUNTS", "HARDER", "HARDEST", "FIGHT_OVER"})
     void aFightThatIsGoneLeavesTheMusicOfTheLevel(MusicState last) {
         assertThat(this.director.next(last, LEVEL)).isEqualTo(new Change(MusicState.CALM, 0));

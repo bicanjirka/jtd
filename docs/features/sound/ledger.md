@@ -305,3 +305,8 @@ ships (the owner, Dec 23, 2026); a model's outputs ship with a notice beside the
 | `set1/M5/r*/mus.menu.night*` | `recipes/M5/night_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M5/r*/mus.menu.riff*` | `recipes/M5/riff_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M5/r*/mus.menu.theme*` | `recipes/M5/menu_theme.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M6/r*/mus.rift.sketch*` | `recipes/M6/rift_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M6/r*/mus.monolith.sketch*` | `recipes/M6/monolith_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M6/r*/mus.rift.calls*` | `recipes/M6/rift_calls.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M6/r*/mus.monolith.dark*` | `recipes/M6/monolith_dark.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M6/r*/mus.monolith.*` but the sketches | `recipes/M6/monolith.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |

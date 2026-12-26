@@ -63,10 +63,11 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   players mix them up. Idea only.
 - **A frozen bonus for the Yeti's cold**: the Yeti's Breath hurts a frozen enemy no more, where the Mortar's frost
   ground hurts it three times as hard. Idea only.
-- **Sound for the other four levels** (`docs/features/shipped/FEATURE-sound.md`, Q1): each level's own music and its
-  boss's fight, as The Storm Ridge and The Last Hour have them, and an ambience where the place asks for one; what it costs is in `docs/plans/shipped/sound.md`, "What the next
+- **Sound for the other three levels** (`docs/features/shipped/FEATURE-sound.md`, Q1): each level's own music and its
+  boss's fight, as The Storm Ridge, The Last Hour and The Rift have them, and an ambience where the place asks for one; what it costs is in `docs/plans/shipped/sound.md`, "What the next
   change costs". The menu's theme leads into any level that has music by one bar in D: a level's music starts from
   there, or brings a way in of its own. Idea only.
+- **Music for the Haunting's fight**: it closes The Rift, and only the Monolith has music there. Idea only.
 - **Music for the Caldera's fight**: the owner likes the beat of `boss.caldera.opens` and could imagine it as
   the music of its fight (`docs/features/sound/verdicts/2026-12-26.json`). Idea only.
 - **No trumpet as a boss's fight begins**: it disturbs the owner there, who may drop it one day; most likely it is
@@ -652,7 +653,7 @@ playing line keeps Windows from putting an idle machine to sleep, as a running a
 
 ### The audio in the repository has a budget
 
-41 MiB are committed. All six levels and their nine boss fights at today's lengths come to about 72 MiB, and the twelve bosses no
+44 MiB are committed. All six levels and their nine boss fights at today's lengths come to about 72 MiB, and the twelve bosses no
 level sends yet to 31 more. The owner's budget is 80 MiB (2026-12-26; it was 40), replaced versions not counted.
 
 - **Where:** `src/main/resources/sound`, written by `docs/features/sound/tools/ship.py`, which prints the sum.

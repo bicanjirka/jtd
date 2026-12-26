@@ -11,6 +11,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * Says which state the music goes to and when, from the state it is in and where the game stands. It keeps nothing and
@@ -32,7 +33,7 @@ final class MusicDirector {
 
     MusicDirector(MusicSets sets) {
         for (MusicSets.Row place : sets.rows()) {
-            this.tables.put(place.place(), table(place.introBars()));
+            this.tables.put(place.place(), table(place.introBars(), place.turnBars()));
             if (place.outBars() > 0) {
                 this.arrivals.put(place.place(), Change.atBar(MusicState.CALM, place.outBars()));
             }
@@ -95,33 +96,52 @@ final class MusicDirector {
     }
 
     /**
-     * The table where a fight is led in for {@code introBars}. The first that holds is taken; where none does, it is calm.
+     * The table where a fight is led in for {@code introBars}, and leads over for {@code turnBars} as it grows harder. The first
+     * that holds is taken; where none does, it is calm.
      * Where a fight stands decides, and not what it came by: only one that has just begun is led in.
      */
-    private static List<Row> table(int introBars) {
+    private static List<Row> table(int introBars, int turnBars) {
+        return Stream.of(
+                List.of(new Row((last, now) -> isWonByFight(last, now), FIGHT_OVER),
+                        new Row((_, now) -> now.ending() != Ending.NONE, SILENCE),
+                        inFight(IS_OVER, FIGHT_OVER),
+                        inFight(fight -> fight.stage() == FightStage.HELD, Change.atOnce(MusicState.HELD)),
+                        inFight(fight -> fight.stage() == FightStage.COUNTS, Change.atOnce(MusicState.COUNTS))),
+                harder(fight -> fight.force() > 1, turnBars, MusicState.TURNS_HARDEST, MusicState.HARDEST),
+                harder(fight -> fight.force() > 0, turnBars, MusicState.TURNS_HARDER, MusicState.HARDER),
+                List.of(intoFight(MusicDirector::isOfLevel, Change.atBar(MusicState.INTRO, 1)),
+                        intoFight(last -> last == MusicState.SILENT, Change.atOnce(MusicState.INTRO)),
+                        intoFight(last -> last == MusicState.INTRO, Change.atBar(MusicState.STANDS, introBars)),
+                        inFight(_ -> true, Change.atOnce(MusicState.STANDS)),
+                        new Row((_, now) -> now.wave() == WaveStage.RUNNING, Change.atOnce(MusicState.BACK))))
+                .flatMap(List::stream).toList();
+    }
+
+    /** The rows for a fight that is as hard as {@code as} asks: to {@code there}, by {@code turns} where the place leads over. */
+    private static List<Row> harder(Predicate<Fight> as, int turnBars, MusicState turns, MusicState there) {
+        if (turnBars == 0) {
+            return List.of(inFight(as, Change.atOnce(there)));
+        }
         return List.of(
-                new Row((last, now) -> isWonByFight(last, now), FIGHT_OVER),
-                new Row((_, now) -> now.ending() != Ending.NONE, SILENCE),
-                inFight(IS_OVER, FIGHT_OVER),
-                inFight(fight -> fight.stage() == FightStage.HELD, Change.atOnce(MusicState.HELD)),
-                inFight(fight -> fight.stage() == FightStage.COUNTS, Change.atOnce(MusicState.COUNTS)),
-                inFight(fight -> fight.force() > 1, Change.atOnce(MusicState.HARDEST)),
-                inFight(fight -> fight.force() > 0, Change.atOnce(MusicState.HARDER)),
-                intoFight(MusicDirector::isOfLevel, Change.atBar(MusicState.INTRO, 1)),
-                intoFight(last -> last == MusicState.SILENT, Change.atOnce(MusicState.INTRO)),
-                intoFight(last -> last == MusicState.INTRO, Change.atBar(MusicState.STANDS, introBars)),
-                inFight(_ -> true, Change.atOnce(MusicState.STANDS)),
-                new Row((_, now) -> now.wave() == WaveStage.RUNNING, Change.atOnce(MusicState.BACK)));
+                inFight(last -> last == there, as, Change.atOnce(there)),
+                inFight(last -> last == turns, as, Change.atBar(there, turnBars)),
+                inFight(last -> isOfLevel(last) || last == MusicState.SILENT, as, Change.atOnce(turns)),
+                inFight(as, Change.atBar(turns, 1)));
     }
 
     /** The row for a fight that is as {@code as} asks. */
     private static Row inFight(Predicate<Fight> as, Change change) {
-        return new Row((_, now) -> now.fight().filter(as).isPresent(), change);
+        return inFight(_ -> true, as, change);
+    }
+
+    /** The same, while the music is in a state that is as {@code from} asks. */
+    private static Row inFight(Predicate<MusicState> from, Predicate<Fight> as, Change change) {
+        return new Row((last, now) -> from.test(last) && now.fight().filter(as).isPresent(), change);
     }
 
     /** The row for any fight, while the music is in a state that is as {@code from} asks. */
     private static Row intoFight(Predicate<MusicState> from, Change change) {
-        return new Row((last, now) -> now.fight().isPresent() && from.test(last), change);
+        return inFight(from, _ -> true, change);
     }
 
     /** Whether the fight's end, not told yet, is what won: both can come in one scene, and the fight's is told first. */

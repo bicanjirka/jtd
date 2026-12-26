@@ -140,6 +140,12 @@ old stone, low and resonant, and the light within, a wide soft chord on D that i
 | `boss.monolith.opens` | At 1.2 s the last leaf swings aside and what it carried hangs in the open: wide, gold, almost beautiful; behind it a gate rises. The chord hangs open and does not resolve; only the fall closes it | r | one-shot, 2.4 s | 1 | code | 8 |
 | `boss.monolith.fall` | Not a death: its stones hang in the air to 1 s, the rift breathes in to 2.4 s and shuts at 2.7 s; then three heavy stones are dragged home, and it is closed for good | r | one-shot, under 6.6 s; no beat after 2.7 s but a slow drag | 1 | code | 8 |
 
+**Its music** (`mus.monolith`, D, 150 BPM; `recipes/M6/monolith.py`; the owner's notes in `verdicts/2026-12-26-rift.json` and `verdicts/2026-12-27.json`) is dark full-on psytrance on the riff of
+the level's own (`mus.rift`). The bass has one sixteenth between two kicks, then two as it is broken, then three as it is open: `whole`, `broken` and `open`, 16 bars
+each. The cellos play low riffs there; a whole melody comes only in `breaks` and `opens`, four bars that lead over from the next beat after the blow. In `opens` no
+kick falls for six beats, which is as long as the game stands still: **who changes the tempo or that standstill breaks it.** `intro` and `end` frame the fight.
+The bass is to be felt: it sounds in two octaves, 37 and 73 Hz, the kick rings at 55 Hz between them, and the cellos and the acid line leave that range free.
+
 ### Talos (The Labyrinth)
 
 A bronze guardian, cast and hollow: no pain, no anger, only weight. Nothing gets through his shell; between two shells he can be bled; and his shell is the hammer that breaks the maze. **Things:** big bronze
