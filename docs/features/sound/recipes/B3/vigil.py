@@ -61,11 +61,11 @@ ARRIVE = shot(
                 layer("breath", noise("pink"), around=[(0, 260), (1.2, 480)], q=0.8, below=1200, level=[(0, -9), (1.1, -4), (1.35, -14), (2.6, -60)], attack=0.01, gain=-14),
                 layer("foot", tone([(0, 104), (0.06, 72)]), at=0.65, attack=0.012, hold=0.03, fall=0.2, gain=-9, drive=4),
                 layer("sole", noise("pink"), at=0.65, above=120, below=600, attack=0.01, hold=0.02, fall=0.1, gain=-12),
-                *sword("sword", 1.4, 2, 1.1, -9, 0.16), *light("vow", 1.45, (D3, A3), -13, 1.8, 0.25),
-                *pane("lead", 2.0, D3, -16, 0.6),
-                heard="r", level="big", seconds=3.5, air=-16, drive=2),
-    adds="a held breath, one light foot at 0.65 s, the sword set upright at 1.4 s and a fifth on D that stays", over=14,
-    listen_for="A knight comes to keep watch: do you hear plate, one slow and light step, and a sword set upright? Is it solemn, and not evil?")
+                *sword("sword", 0, 2, 1.1, -9, 0.16), *light("vow", 0.05, (D3, A3), -13, 1.8, 0.25),
+                *pane("lead", 1.3, D3, -16, 0.6),
+                heard="r", level="big", seconds=2.9, air=-16, drive=2),
+    adds="the sword set upright at 0 s and a fifth on D that stays, a held breath, and one light foot at 0.65 s", over=14,
+    listen_for="The sword is now set upright as the golden blades burst out; plate and one slow step follow it. Does it go with the picture? Is it still the watch you kept, solemn and not evil?")
 
 CANDLE = sequence(
     "boss.vigil.candle",

@@ -1,5 +1,5 @@
 """The Iron Colossus, cast to hold a crossing. Its things: cast iron, dull and thick, rivets, a bolt and a door, and a fire that is near or behind a wall."""
-from kernel import arc, grains, layer, noise, sound, strike, tone
+from kernel import arc, grains, layer, noise, note, sound, strike, tone, wander
 from model import bed, loop, part, shot
 
 IRON = (1, 1.37, 1.79, 2.23, 2.91, 3.67, 4.7, 6.1)
@@ -16,8 +16,13 @@ FURNACE = ("TrackType: SFX. A big furnace roars with its door wide open, a stron
            "constant, powerful.")
 SLAM = ("TrackType: SFX. A heavy cast iron furnace door slams shut, one dull thick iron clunk and the latch drops. Close dry recording, short, very "
         "fast decay.")
-GUTTERS = ("TrackType: SFX. A furnace fire gutters and dies, the roar breaks up into a few weak low gasps of flame and goes out. Close dry recording, "
-           "dark.")
+GROANS = ("TrackType: SFX. Thick cast iron plates bend slowly under a huge pressure from inside, one long low groan of heavy metal that grows stronger. "
+          "Close dry recording, deep, dark.")
+TEARS = ("TrackType: SFX. Thick riveted iron plates are torn off by a great burst of fire from inside, one deep heavy blast and a strong roar of flames after it. "
+         "Close dry recording, powerful, low.")
+# The words of boss.core.runs, whose renders are taken: the fire inside him is the Core.
+FLAME = ("TrackType: SFX. A bare strong flame rushes through the air like a running torch, fast fluttering fire that spits and never stops. Close dry "
+         "recording, constant.")
 PLATE = ("TrackType: SFX. One thick cast iron plate drops onto a stone floor, a single dull heavy clank. Close dry recording, short, very fast decay.")
 
 
@@ -70,18 +75,42 @@ SHUT = sound(
     shut_in("behind", [(0, -4), (0.1, 0), (0.6, -60)], -9, at=0.3),
     heard="n", level="signal", seconds=0.95, air=-20, drive=3)
 
-ARMOUR = sound(
-    "boss.colossus.emptied.armour",
-    shut_in("goes out", [(0, 0), (0.3, -3), (0.45, -14), (0.6, -4), (0.85, -18), (0.95, -9), (1.15, -60)], -4, below=420),
-    weight("first", at=1.2, gain=2, low=62, fall=0.5),
-    iron("first plate", 125, at=1.2, gain=1, fall=0.32),
-    layer("front", noise("pink"), at=1.2, above=150, below=[(0, 2400), (0.08, 700)], attack=0.002, hold=0.015, fall=0.2, gain=0, drive=4),
-    iron("second plate", 158, at=1.46, gain=-3, fall=0.26),
-    weight("second", at=1.46, gain=-3, low=70, fall=0.3),
-    iron("third plate", 141, at=1.68, gain=-5, fall=0.26),
-    iron("last plate", 187, at=1.97, gain=-7, fall=0.22),
-    layer("hollow", noise("pink"), at=1.24, around=190, q=5, attack=0.03, hold=0.2, fall=1.0, gain=-5),
-    heard="r", level="big", seconds=2.4, air=-18, drive=3)
+def alive(name, level, gain, at=0.0, low=300, high=700, below=2600):
+    """What it was built to keep in: boss.core.runs's flame, torn into flutters."""
+    return layer(name, noise({63: -8, 125: -2, 250: 0, 500: 0, 1000: -4, 2000: -11, 4000: -22}), at=at, around=wander(low, high, hold=(0.04, 0.13)), q=0.7,
+                 below=below, level=level, attack=0.01, gain=gain, drive=3)
+
+
+D2, A2, D3 = note("D2"), note("A2"), note("D3")
+
+# The fire once the plates are off, in seconds from there: it swells until the Core's own blow and is gone soon after it.
+GROWS = [(0, -20), (0.3, -13), (0.8, -4), (1.18, 0), (1.3, -2), (1.5, -4), (1.66, -9), (1.78, -60)]
+
+# It strains, bursts at 1.2 s and then only grows: boss.core.arrive begins at 2.45 s on the same flame and the same D, and this one goes out under it.
+FREED = sound(
+    "boss.colossus.emptied.freed",
+    weight("heaves", at=0.0, gain=-9, low=52, fall=0.5),
+    weight("heaves again", at=0.62, gain=-7, low=56, fall=0.5),
+    shut_in("behind steel", [(0, -12), (0.6, -6), (1.17, 0), (1.2, -60)], -5, below=[(0, 200), (0.4, 300), (1.17, 330)]),
+    layer("swells", tone([(0, D2), (0.5, D2), (1.17, A2)], "saw", voices=(-7, 6)), below=[(0, 160), (1.17, 340)], level=[(0, -20), (0.6, -9), (1.15, 0), (1.19, -60)],
+          attack=0.02, gain=-3, drive=4),
+    *[iron(f"rivet {i}", hz, at=at, gain=gain, fall=0.12, hard=0.6) for i, (hz, at, gain) in enumerate(
+        [(270, 0.0, -5), (250, 0.3, -8), (285, 0.55, -9), (265, 0.75, -9), (310, 0.9, -8), (290, 1.01, -8), (335, 1.09, -8)])],
+    alive("through the seams", [(0, 0), (0.2, 0), (0.45, -7), (1.17, -5), (1.2, -60)], -12, low=350, high=850),
+    layer("sparks", grains([(0, 45), (0.7, 45), (1.15, 90), (1.3, 40), (1.8, 0)], hz=(500, 1700), fall=(0.008, 0.03), spread=12), below=2400,
+          level=[(0, 0), (0.2, 0), (0.45, -7), (1.17, -7), (1.21, 0), (1.8, -60)], gain=-13),
+    weight("torn", at=1.2, gain=7, low=50, fall=1.1),
+    iron("torn plate", 104, at=1.2, gain=5, fall=0.5),
+    layer("front", noise("pink"), at=1.2, above=110, below=[(0, 3000), (0.1, 900), (0.5, 350)], attack=0.002, hold=0.03, fall=0.4, gain=8, drive=4),
+    iron("second plate", 141, at=1.47, gain=-6, fall=0.28),
+    iron("third plate", 125, at=1.7, gain=-9, fall=0.28),
+    alive("bare", GROWS, 4, at=1.22, low=420, high=1000),
+    layer("root", tone(D2, "triangle"), at=1.22, level=GROWS, attack=0.03, gain=-3, drive=6),
+    layer("white", tone(D3, "saw", voices=(-9, 8)), at=1.22, below=[(0, 500), (1.2, 1900), (1.75, 900)],
+          level=GROWS, attack=0.03, gain=-2, drive=3),
+    layer("fifth", tone(A2, "saw", voices=(-6, 7)), at=1.22, below=[(0, 400), (1.2, 1300), (1.75, 600)],
+          level=GROWS, attack=0.03, gain=-4, drive=3),
+    heard="r", level="big", seconds=3.0, air=-18, drive=3)
 
 CUES = [
     shot("boss.colossus.arrive", BEHIND, 3.8, heard="r", level="big", rendered=5, unlined=True, reach=3.4, attack=0.5, fade=0.4, below=900, drive=7, seeds=(1,),
@@ -101,11 +130,12 @@ CUES = [
          seeds=(1,), of="boss.colossus.furnace", added=SHUT, adds="the weight of the door, and the fire behind it", over=3,
          parts=[part("slam", SLAM, 0.7, at=0.24, over=2, rendered=3, seeds=(2,), reach=0.02, fade=0.6, below=3200)],
          listen_for="Meant as iron on iron at 0.25 s, with the roar cut off behind it: is it heard to be shut off, or gone before the door closes? Is there a ring in the iron?"),
-    shot("boss.colossus.emptied", GUTTERS, 1.3, heard="r", level="big", rendered=3, unlined=True, reach=0.4, attack=0.03, fade=0.35, below=1800, drive=4,
-         seeds=(1,), added=ARMOUR, adds="the last of the fire, and the weight of the plates", over=5,
-         parts=[part("plate", PLATE, 0.6, at=1.18, over=4, rendered=3, seeds=(1,), reach=0.02, fade=0.6, below=3200),
-                part("second plate", PLATE, 0.5, at=1.44, over=1, rendered=3, seeds=(2,), reach=0.02, fade=0.6, below=2800, of="boss.colossus.emptied.plate"),
-                part("third plate", PLATE, 0.5, at=1.66, over=-1, rendered=3, seeds=(3,), reach=0.02, fade=0.6, below=2600, of="boss.colossus.emptied.plate"),
-                part("last plate", PLATE, 0.24, at=1.95, over=-4, rendered=3, seeds=(1,), reach=0.02, fade=0.6, below=2200, of="boss.colossus.emptied.plate")],
-         listen_for="Meant as a fire that goes out and plates that drop off one by one: does an empty suit of armour stand there at the end? It must not promise "
-                    "a victory: does it?")]
+    shot("boss.colossus.emptied", FURNACE, 1.22, heard="r", level="big", rendered=9, unlined=True, reach=0.6, attack=0.9, fade=0.04, below=600, drive=4,
+         of="boss.colossus.furnace", seeds=(2,), added=FREED, adds="the heaves, the rivets, the weight of the burst, and the fire on D that grows after it", over=9,
+         parts=[part("groans", GROANS, 1.2, at=0.0, over=-1, rendered=4, seeds=(4,), reach=0.9, attack=0.4, fade=0.06, above=110, below=1800),
+                part("tears", TEARS, 1.0, at=1.195, over=10, rendered=4, seeds=(3,), reach=0.01, fade=0.8, above=60, below=3600),
+                part("plate", PLATE, 0.5, at=1.45, over=7, rendered=3, seeds=(2,), reach=0.02, fade=0.6, below=2600),
+                part("another plate", PLATE, 0.5, at=1.68, over=4, rendered=3, seeds=(3,), reach=0.02, fade=0.6, below=2400, of="boss.colossus.emptied.plate"),
+                part("flame", FLAME, 1.8, at=1.2, over=4, rendered=8, seeds=(3,), reach=1.4, attack=1.2, fade=0.24, above=180, below=3200, of="boss.core.runs")],
+         listen_for="Meant as a living flame that breaks out of the steel round it: does the iron strain and give, rivet by rivet? With boss.core.arrive 2.45 s after it: do the "
+                    "two run into each other as one event?")]

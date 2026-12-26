@@ -57,20 +57,26 @@ WASH = shot(
     adds="a soft touch of glaze and a petal that sinks", over=-5,
     listen_for="Clear water over porcelain, every four seconds: is it the calm beat of this fight, and does it tire? Beside heals: is it told at once?")
 
-# Everything in it climbs, and it ends shut: no major third and no bright top, or it would be good news.
+# Everything in it climbs, and it is cut where the crack closes: no major third and no bright top, or it would be good news.
+DRAWS = sound(
+    "boss.immaculate.draws",
+    *[layer(f"water {i + 1}", grains([(0, 50), (0.35, 75), (end, last)], hz=(low, low * 1.5), fall=(0.03, 0.08), spread=9, tonal=0.8, rise=0.004), at=0.2 * i, below=2600,
+            level=[(0, -60), (0.012, -3), (0.18, 0), (end, -12 if last == 0 else 0), (end + 0.01, -60)], attack=0.02, gain=(-9, -8, -5, -1)[i])
+      for i, (low, end, last) in enumerate(((330, 0.7, 0), (470, 0.6, 0), (680, 0.5, 0), (940, 0.59, 75)))],
+    layer("rises", noise("pink"), around=[(0, 260), (1.0, 1500), (1.2, 1500)], q=1.2, below=2600, level=[(0, -9), (0.3, -8), (1.0, 0), (1.2, 0)], gain=-2),
+    layer("draws", tone([(0, D3), (0.3, D3), (1.0, F3 * 2), (1.2, F3 * 2)], "triangle"), above=100, below=1500, level=[(0, -7), (0.3, -7), (1.0, 0), (1.2, 0)], gain=1, drive=3),
+    # Its height lies under the crack of heals by as much as when the two were one sound.
+    heard="f", level=("L200", -16), loop=1.2, air=None, drive=2,
+    standing={name: "a wind-up: it is cut at its height, before it could come round" for name in ("SEAM CLICK", "SEAM CHANGE")},
+    listen_for="Heard from the moment the lotus folds shut: does water rise with the rings, and do you know that you still have a moment to stop it?")
+
 HEALS = sound(
     "boss.immaculate.heals",
-    *[layer(f"water {i + 1}", grains([(0, 50), (0.3, 75), (0.42, 0)], hz=(low, low * 1.5), fall=(0.03, 0.08), spread=9, tonal=0.8, rise=0.004), at=0.17 * i, below=2600,
-            level=[(0, -8), (0.15, 0), (0.42, -14)], attack=0.02, gain=-6 + i) for i, low in enumerate((330, 470, 680, 940))],
-    layer("rises", noise("pink"), around=[(0, 260), (0.82, 1500)], q=1.2, below=2600, level=[(0, -16), (0.7, 0), (0.86, -60)], attack=0.01, gain=-5),
-    layer("draws", tone([(0, D3), (0.25, D3), (0.82, F3 * 2)], "triangle"), above=100, below=1500, level=[(0, -12), (0.7, 0), (0.86, -60)], attack=0.02, gain=-3, drive=3),
-    *tap("whole", 0.85, 3, D4, 0.22), *tap("and sealed", 0.93, -1, F4, 0.18),
-    *gold("stays", 0.86, -7, (D3, F3), 0.45, 0.03),
-    heard="f", level="signal", seconds=1.38, variants=2, air=-19, drive=2, vary=dict(pitch=0, gain=2, time=5, colour=10),
-    standing={"LONG": "its row gives the length", "LOUD": "its row gives the level: the one the player must notice",
-              "RINGS": "the note that is drawn up through it, meant"},
-    listen_for="It was clean and is made whole: does water rise, and does a crack close at its end? Is it heard as your mistake, and never as good news? "
-               "Is it told from wash without thinking?")
+    *tap("whole", 0, 3, D4, 0.22), *tap("and sealed", 0.08, -1, F4, 0.18),
+    *gold("stays", 0.01, -7, (D3, F3), 0.45, 0.03),
+    heard="f", level="signal", seconds=0.68, variants=2, air=-19, drive=2, vary=dict(pitch=0, gain=2, time=5, colour=10),
+    standing={"LOUD": "its row gives the level: the one the player must notice"},
+    listen_for="Right after boss.immaculate.draws: does the crack close in the moment the heal lands? Is it heard as your mistake, and never as good news?")
 
 OPENS = sound(
     "boss.immaculate.opens",
@@ -111,5 +117,5 @@ FALL = shot(
     adds="the draught that brings them home, the bowl's own burst at 0.9 s, a fifth that lets go, and petals that patter ever more thinly", over=11,
     listen_for="Every petal comes home, the porcelain bursts into petals, and they rain for a long while: is it petals more than shards? Is it gentle at its end?")
 
-SOUNDS = [HEALS, OPENS, LAST]
+SOUNDS = [DRAWS, HEALS, OPENS, LAST]
 CUES = [ARRIVE, WASH, FALL]

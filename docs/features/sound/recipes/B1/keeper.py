@@ -1,6 +1,6 @@
 """The Keeper of Hours, a walking hourglass. Its things: a tall clock's brass, sand through a narrow waist, thick glass, a mainspring. Turning back is
 one gesture in three sizes: everything runs backward, ever faster, and ends on one clean tick."""
-from kernel import arc, grains, layer, noise, note, sound, strike, tone, wander
+from kernel import arc, grains, layer, noise, note, sound, strike, tone
 from model import part, shot
 
 BRASS = (1, 1.51, 2.02, 2.74, 4.1)
@@ -59,17 +59,27 @@ ARRIVE = sound(
     listen_for="Meant as an hour that strikes once, by its works and its hammer, before sand begins to run: is it exact and calm? Beside "
                "boss.pilgrim.toll and the Obelisk: is it a clock's strike and no toll?")
 
+def trickle(*runs):
+    """Runs of (start, length, grains a second at its height): each comes on quickly and thins out."""
+    points = [(0, 0)]
+    for at, length, rate in runs:
+        points += [(at, 0), (at + 0.15 * length, rate), (at + length, 0)]
+    return points
+
+
 CLOCK = sound(
     "boss.keeper.clock",
-    layer("stream", noise({125: -16, 250: -7, 500: -3, 1000: 0, 2000: -3, 4000: -12, 8000: -26}), below=2300, level=wander(-3.5, 0, (0.7, 2.6), "waist"), gain=0),
-    layer("waist", noise("pink"), above=260, below=wander(520, 800, (0.9, 3)), level=wander(-4, 0, (0.6, 2.2)), gain=-3),
-    layer("grains", grains(120, hz=(600, 1900), fall=(0.004, 0.014), spread=14), below=2700, level=wander(-5, 0, (0.7, 2.6), "waist"), gain=-8),
-    tick("tick 1", at=1.9, gain=12, hz=520, fall=0.14),
-    tick("tick 2", at=5.35, gain=10, hz=430, fall=0.16),
-    tick("tick 3", at=11.6, gain=11, hz=585, fall=0.13),
-    heard="r", level="loop", loop=13.9, air=None,
-    listen_for="Meant as a clock that does not hurry: sand through a narrow waist, a small brass tick now and then. Do you begin to count, which it must "
-               "not make you do? Over loop.jam: do the two bear each other for a minute?")
+    layer("grains", grains(1.8, hz=(400, 1050), fall=(0.06, 0.11), spread=4, rise=0.003), below=1900, gain=-12, drive=12),
+    layer("runs", grains(trickle((0.3, 0.9, 11), (2.2, 0.7, 12), (3.1, 1.2, 10), (6.2, 0.9, 12), (7.4, 1.4, 11), (9.9, 1.2, 12), (12.0, 0.7, 10), (12.9, 0.8, 12)),
+                         hz=(520, 1400), fall=(0.045, 0.08), spread=5, rise=0.003), below=2200, gain=-12, drive=12),
+    tick("tick 1", at=1.9, gain=12.6, hz=520, fall=0.14),
+    tick("tick 2", at=5.35, gain=10.6, hz=430, fall=0.16),
+    tick("tick 3", at=11.6, gain=11.6, hz=585, fall=0.13),
+    # The ticks lead and set the level, by their crest: with only single grains under them the whole lies far below a loop's usual loudness.
+    heard="r", level=("peak", -12.8), loop=13.9, air=None,
+    standing={"PULSE": "single grains and three ticks: what is measured is how high they stand over the air between them; the runs begin at uneven distances, so that nothing is counted"},
+    listen_for="The wind is taken out, the ticks are as they were and lead: is it now sand that falls under them grain by grain, slowly, with air between? Or is "
+               "it something else that drips or crackles?")
 
 WINDS = sound(
     "boss.keeper.winds",

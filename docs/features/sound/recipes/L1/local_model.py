@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 SOUND = Path(__file__).resolve().parents[2]
-AUDITION = SOUND / "audition"
+AUDITION = Path(os.environ.get("JTD_AUDITION") or SOUND / "audition")
 CODE = AUDITION / "src" / "stable-audio-3"
 MODEL = AUDITION / "models" / "sa3-small-sfx"
 RAW = AUDITION / "set1" / "L1" / "raw"

@@ -49,12 +49,12 @@ def coded(name, seconds, *layers, drive=2):
 
 
 ARRIVE = shot(
-    "boss.caldera.arrive", GRIND, 1.95, heard="r", level="big", rendered=5, of="boss.caldera.grind", unlined=True, reach=1.74, attack=1.74, fade=0.1, above=90, below=1500, drive=3, seeds=(1,),
-    parts=[slam("step", 1.78, 4, (1,), most=0.9, below=2200), grind("drags on", 2.35, 1.9, -4, (3,), reach=0.8, attack=0.4, fade=0.5, below=1200)],
-    added=coded("boss.caldera.arrive.step", 4.4, *slab("step", 1.8, 0, 88, 0.6),
-                *heat("behind it", 0, [(0, -14), (1.7, -4), (2.0, 0), (3.0, -5), (4.3, -60)], -9, [(0, 220), (1.8, 380), (2.6, 230)])),
-    adds="the weight of the step, and a heat behind stone through all of it", over=6,
-    listen_for="Meant as rock that grinds on rock with a heat under it, and one very slow step: is it a mountain that has got up? Is the heat behind stone?")
+    "boss.caldera.arrive", SLAM, 0.9, heard="r", level="big", rendered=3, of="boss.caldera.slam", unlined=True, reach=0.008, fade=0.6, above=65, below=2200, drive=3, seeds=(1,),
+    parts=[grind("grinds", 0.2, 1.95, -4, (1,), reach=1.74, attack=0.6, fade=0.35, below=1500), grind("drags on", 1.1, 1.9, -8, (3,), reach=0.8, attack=0.4, fade=0.5, below=1200)],
+    added=coded("boss.caldera.arrive.step", 3.6, *slab("step", 0, 0, 88, 0.6),
+                *heat("behind it", 0, [(0, -4), (0.2, 0), (1.4, -5), (3.3, -60)], -9, [(0, 380), (0.8, 230)])),
+    adds="the weight of the step, and a heat behind stone through all of it", over=2,
+    listen_for="The slow step now falls as the glowing stones are thrown out; the grinding and the heat follow it. Does it go with the picture? Is it still a mountain that has got up?")
 
 OPENS = shot(
     "boss.caldera.opens", SPLIT, 0.85, heard="f", level="signal", rendered=3, of="boss.caldera.split", unlined=True, reach=0.012, fade=0.5, below=3000, drive=4,

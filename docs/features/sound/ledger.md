@@ -292,3 +292,7 @@ ships (the owner, Dec 23, 2026); a model's outputs ship with a notice beside the
 | `set1/B4/r*/boss.winter.whiteout*` | `recipes/B4/winter.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b); its coded layer Apache-2.0 | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
 | `set1/B4/r*/boss.winter.fall*` | `recipes/B4/winter.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b); its coded layer Apache-2.0 | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
 | `set1/B3/r*/boss.blackout.lamp*` | `recipes/B3/blackout.py` | Apache-2.0 | jTD |
+| `set1/B3/r*/boss.immaculate.draws*` | `recipes/B3/immaculate.py` | Apache-2.0 | jTD |
+| `set1/E2/r*/en.unveil*` | `recipes/E2/enemies.py` | Apache-2.0 | jTD |
+| `set1/B2/r*/boss.talos.steps*` | `recipes/B2/talos.py` | Apache-2.0 | jTD |
+| `set1/B2/r*/boss.talos.shell*` | `recipes/B2/talos.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b); its coded layer Apache-2.0 | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |

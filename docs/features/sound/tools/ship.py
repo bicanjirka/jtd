@@ -3,7 +3,8 @@ with NOTICES.txt beside them. It needs audition/, where the takes lie, and ffmpe
 
     python docs/features/sound/tools/ship.py
 
-What sounds once goes in as its WAV, byte for byte; loops, stems and what STREAMED names are encoded as Ogg Vorbis. A file whose
+What sounds once goes in as its WAV, byte for byte; loops, stems, what STREAMED names and the long sounds of the bosses are encoded
+as Ogg Vorbis. A file whose
 source has not changed is never written again. It writes nothing at all while anything is refused."""
 import hashlib
 import re
@@ -24,6 +25,8 @@ NOTICES = SHIPPED / "NOTICES.txt"
 RATE = 44100
 QUALITY = "5"
 STREAMED = ("amb.thunder.far",)  # sounds once, but long and in stereo
+BOSSES = ("B1", "B2", "B3", "B4")
+LONGEST_WAV_SECONDS = 2.0  # of a boss's sound: the catalogue served the longer ones as this same Ogg, so that is what the owner kept
 
 
 @dataclass(frozen=True)
@@ -61,7 +64,10 @@ EXCEPTIONS = (
     Row("loop.sundial", "the shadow's too: the same answer"),
     Row("tw.obelisk.yesterday", "kept in its take with the wheel", "code, wheel", 4, ".wheel"),
     Row("mus.ref.*", "a finished piece by a person, to compare with"),
-    Row("loop.zone.fire", "kept in the session after the round: the export's notes, session-2026-12-23; blind, no difference", "model", 5),
+    Row("boss.haunting.wail", "won blind in round 8", "code", 8),
+    Row("boss.pilgrim.toll", "won blind in round 8", "code, wood", 8, ".wood"),
+    Row("boss.regrowth.fall", "won blind in round 8", "model", 8),
+    Row("loop.zone.fire", "the owner in the session, 2026-12-26: Napalm keeps its burning ground; its drop meant Scorched Earth alone", "model", 5),
     Row("sp.longshot.shot", "kept in the session after the round: the export's notes, session-2026-12-23; blind, no difference", "code", 4),
 )
 
@@ -205,9 +211,10 @@ def shipments(id, take, drops, refused):
     for file in take["files"]:
         source = records.SET / take["package"] / file
         base, number = re.fullmatch(r"(.+?)(?:\.(\d+))?\.wav", source.name.replace(take["id"], id)).groups()
-        once = not lasts or (take["kind"] == "loop" and sounds.is_edge(source.name))
-        name = f"{base.replace(drops, '')}.{number or 1}.{'wav' if once else 'ogg'}"
         about = soundfile.info(source)
+        long = take["package"] in BOSSES and about.duration > LONGEST_WAV_SECONDS
+        once = not (lasts or long) or (take["kind"] == "loop" and sounds.is_edge(source.name))
+        name = f"{base.replace(drops, '')}.{number or 1}.{'wav' if once else 'ogg'}"
         if about.samplerate != RATE or about.subtype != "PCM_16":
             refused.append(f"{name}: its source is {about.samplerate} Hz, {about.subtype}")
         if once and about.channels != 1:

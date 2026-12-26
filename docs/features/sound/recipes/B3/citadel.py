@@ -30,8 +30,8 @@ def tread(name, at, over, seeds, **more):
     return part(name, TREAD, 1.1, at=at, over=over, rendered=3, seeds=seeds, of="boss.citadel.tread", reach=0.03, fade=0.6, **more)
 
 
-def seated(name, at, over, seeds, most=0.6, **more):
-    return part(name, SEATED, most, at=at, over=over, rendered=3, seeds=seeds, of="boss.citadel.seated", reach=0.02, fade=0.6, **more)
+def seated(name, at, over, seeds, most=0.6, first=0.02, **more):
+    return part(name, SEATED, most, at=at, over=over, rendered=3, seeds=seeds, of="boss.citadel.seated", reach=first, fade=0.6, **more)
 
 
 def cloth(name, at, over, seed):
@@ -56,23 +56,25 @@ def coded(name, seconds, *layers):
     return sound(name, *layers, heard="r", level="big", seconds=seconds, air=-18, drive=2)
 
 
+# The blocks at the mouth of the lane fly from the first moment, so the keep's foot is what a listener hears first.
 ARRIVE = shot(
-    "boss.citadel.arrive", DRAGGED, 2.0, heard="r", level="big", rendered=5, unlined=True, reach=0.1, attack=1.35, fade=0.2, below=2500, drive=3,
-    seeds=(3,), parts=[dragged("dragged on", 1.7, 1.8, 0, (1,), attack=0.35, fade=0.1, below=2500), tread("tread", 0.88, 8, (2,)), tread("second tread", 3.38, 7, (3,))],
-    added=coded("boss.citadel.arrive.weight", 4.4, *weight("first", 0.9), *weight("second", 3.4, -1), *locked("first", 1.05, -9), *locked("second", 3.55, -10),
-                layer("grinds", noise("brown"), above=70, below=500, level=[(0, -9), (0.8, 0), (0.95, -60)], attack=0.004, gain=-15)),
-    adds="the weight under both treads, a bolt that rattles home after each and the low grinding before the first", over=8,
-    listen_for="Is it a fortress that walks: a tread, stone dragged after it, a second tread? Is it built of blocks, or loose rock?")
+    "boss.citadel.arrive", TREAD, 1.1, heard="r", level="big", rendered=3, unlined=True, of="boss.citadel.tread", reach=0.006, fade=0.6, drive=3, seeds=(2,),
+    parts=[dragged("drags after it", 0.12, 1.6, -10, (3,), reach=0.1, attack=0.75, fade=0.4, below=2500), dragged("dragged on", 0.8, 1.8, -8, (1,), attack=0.35, fade=0.1, below=2500),
+           tread("second tread", 2.48, -1, (3,))],
+    added=coded("boss.citadel.arrive.weight", 3.5, *weight("first", 0), *weight("second", 2.5, -1), *locked("first", 0.15, -9), *locked("second", 2.65, -10),
+                layer("grinds", noise("brown"), at=1.55, above=70, below=500, level=[(0, -9), (0.8, 0), (0.95, -60)], attack=0.004, gain=-15)),
+    adds="the weight under both treads, a bolt that rattles home after each and the low grinding before the second", over=0,
+    listen_for="Now the first tread falls as the blocks at the mouth of the lane fly, and the drag comes after it: does it go with the picture? Is it still the sound you called great?")
 
 BULWARK = shot(
-    "boss.citadel.bulwark", DRAGGED, 1.05, heard="r", level="big", rendered=5, unlined=True, reach=1.0, fade=0.15, attack=0.01, below=3000, drive=3,
+    "boss.citadel.bulwark", DRAGGED, 1.05, heard="r", level="big", rendered=5, unlined=True, reach=1.0, fade=0.15, attack=0.01, below=3000, drive=4,
     of="boss.citadel.arrive", seeds=(1, 3), order="sequence",
-    parts=[seated("first course", 0.3, (-24, 1), (2, 1)), seated("second course", 0.64, (-24, 3), (2, 2)),
-           seated("shut", 0.98, 7, (1, 3), most=0.75)],
-    added=coded("boss.citadel.bulwark.lock", 1.7, layer("ground", noise("brown"), above=45, below=200, attack=0.02, hold=0.1, fall=0.8, gain=-7, drive=5),
-                *weight("shut", 1.0), *locked("shut", 1.0, -4)),
-    adds="the ground that gives as it comes up, the weight and the iron bolt as it locks", over=7,
-    listen_for="Two takes in order, a parapet and a wall: does masonry come up out of the ground and lock? Is the second one more of a wall?")
+    parts=[seated("blow", 0, 7, (1, 3), most=0.75, first=0.004), seated("first course", 0.3, (-24, -2), (2, 1)), seated("second course", 0.64, (-24, -3.5), (2, 2)),
+           seated("shut", 0.985, -2, (1, 3), most=0.7)],
+    added=coded("boss.citadel.bulwark.lock", 1.7, layer("ground", noise("brown"), above=45, below=200, attack=0.004, hold=0.1, fall=0.8, gain=-7, drive=5),
+                *weight("blow", 0), *locked("blow", 0, -4), *weight("shut", 1.0, -9, 0.5), *locked("shut", 1.0, -10)),
+    adds="the weight and the iron of the blow, the ground that gives under it, and a lighter bolt as the wall locks", over=7,
+    listen_for="Two takes in order, a parapet and a wall: is the blow there as the old ramparts burst, and does the wall build after it and close softer? Does it go with the picture now?")
 
 BREACH = shot(
     "boss.citadel.breach", BROKEN, 1.7, heard="n", level="big", rendered=4, unlined=True, reach=0.02, fade=0.5, below=5000, drive=5, seeds=(2,),

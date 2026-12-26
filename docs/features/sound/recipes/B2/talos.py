@@ -5,6 +5,10 @@ from model import part, shot
 BRONZE = (1, 1.47, 2.09, 2.56, 3.39, 4.08)  # a thick plate: in no simple ratio, so that it does not toll
 STRAIN = ("TrackType: SFX. A very heavy bronze door drags slowly over a stone floor, a long low metallic groan and scrape. Close dry "
           "recording, deep, dark, slow.")
+KICKED = ("TrackType: SFX. A thick wall of big sandstone blocks is kicked in with one massive blow, a deep dull stone thud, then heavy blocks tumble "
+          "and roll over a stone floor. Close dry recording, deep, powerful.")
+LOCKS = ("TrackType: SFX. Two thick heavy bronze shields slam together and lock, one hard dull metal clank with a very short ring. Close dry "
+         "recording, powerful, fast decay.")
 STEP = ("TrackType: SFX. A huge hollow bronze statue sets one heavy foot down on a stone floor, one single dull metallic thud in a stone "
         "corridor. Close recording, low, powerful, fast decay.")
 PLATES = ("TrackType: SFX. Several large thick bronze plates break loose and fall onto stone flagstones, heavy dull metal clanks one after "
@@ -46,22 +50,46 @@ def hollow(name, hz, seconds, level, at=0.0, gain=0.0):
     return [layer(f"{name} {i}", noise("pink"), at=at, around=hz * ratio, q=16, level=level, attack=0.04, gain=gain - 2 * i) for i, ratio in enumerate(BRONZE[:5])]
 
 
+def tread(name, at, gain, dark):
+    """One step in the passage behind the wall: weight, the flagstones, the grit it shakes loose; the bronze is only a hint in it."""
+    return [weight(f"{name} weight", at, gain=gain - 1, fall=0.6),
+            layer(f"{name} stone", noise({63: -6, 125: 0, 250: 0, 500: -3, 1000: -8, 2000: -16}), at=at, below=[(0, dark), (0.25, dark * 0.45)], attack=0.002,
+                  hold=0.012, fall=0.4, gain=gain + 2, drive=4),
+            layer(f"{name} bronze", strike(185, BRONZE, hard=0.45, damp=0.9), at=at + 0.01, attack=0.004, hold=0.03, fall=0.6, below=dark * 0.8, gain=gain - 11),
+            layer(f"{name} grit", grains([(0, 0), (0.08, 34), (0.55, 0)], hz=(300, 900), fall=(0.02, 0.07), spread=14), at=at, below=dark, gain=gain - 19),
+            *passage(f"{name} back", at, gain=gain - 8)]
+
+
+STEPS = sound(
+    "boss.talos.steps",
+    # The game fades every loop in, so nothing before the first step carries weight.
+    *[each | dict(fall=3) for each in slide("foot drawn up", 0.28, 180, 330, at=0.01, gain=-20)],
+    *tread("first", 0.3, -9, 560), *tread("second", 1.1, -4.5, 950), *tread("third", 1.9, 0, 1700),
+    layer("passage air", noise("pink"), around=[(0, 230), (2.7, 420), (3.8, 230)], q=0.8, below=1200, level=[(0, -14), (2.6, 0), (3.4, -20), (3.8, -14)], gain=-24),
+    heard="r", level="signal", loop=3.8, air=-16, drive=3,
+    standing={"PULSE": "three steps of a run-up that his arrival cuts off: it never comes round"},
+    listen_for="Three heavy steps behind the wall, each nearer, before anything is seen, and the kick of boss.talos.arrive falls as the fourth: do you "
+               "know that something is coming up the passage?")
+
 ARRIVE = shot(
-    "boss.talos.arrive", STRAIN, 1.95, heard="r", level="big", rendered=4, of="boss.talos.strain", unlined=True, reach=0.9, fade=0.25, attack=0.12,
-    below=1800, drive=3, seeds=(2,),
-    parts=[part("step", STEP, 1.9, at=1.89, over=11, rendered=3, seeds=(1,), reach=0.02, fade=0.6, of="boss.talos.step", below=4000)],
+    "boss.talos.arrive", KICKED, 1.5, heard="r", level="big", rendered=4, of="boss.talos.kicked", unlined=True, reach=0.006, fade=0.5, below=4000,
+    drive=5, seeds=(1,),
+    parts=[part("blocks", WALL, 1.15, at=0.0, over=-2, rendered=4, seeds=(1,), reach=0.006, fade=0.3, of="boss.talos.wall", below=4000),
+           part("more blocks", WALL, 1.1, at=0.0, over=-4, rendered=4, seeds=(2,), reach=0.006, fade=0.3, of="boss.talos.wall", below=3000),
+           part("step", STEP, 1.9, at=1.09, over=-3, rendered=3, seeds=(1,), reach=0.02, fade=0.6, of="boss.talos.step", below=4000)],
     added=sound(
         "boss.talos.arrive.code",
-        layer("hollow", tone([(0, note("D2")), (1.9, note("A2"))], "saw"), below=[(0, 220), (1.85, 620)],
-              level=[(0, -14), (1.0, -8), (1.8, -2), (1.9, -60)], attack=0.05, gain=-20),
-        *hollow("inside", 185, 1.9, [(0, -20), (0.9, -8), (1.8, 0), (1.89, -60)], gain=-8),
-        *plate("foot", 185, 1.9, gain=1, fall=0.6, hard=0.6), weight("ground", 1.9, gain=-6, fall=0.5),
-        layer("rings hollow", strike(263, BRONZE, hard=0.6, damp=0.5), at=1.9, attack=0.003, hold=0.03, fall=1.5, below=2600, gain=-2),
-        *hollow("rings inside", 185, 1.4, [(0, 0), (0.5, -10), (1.4, -60)], at=1.92, gain=-7),
-        *plate("settles", 330, 2.36, gain=-12, fall=0.3), *plate("settles again", 278, 2.62, gain=-16, fall=0.3), *passage("back", 1.9, gain=-9),
-        heard="r", level="big", seconds=3.7, air=-17, drive=2),
-    adds="a swell in the bronze's own partials, one hollow plate at 1.9 s that rings for a second, two that settle, and the passages' returns", over=14,
-    listen_for="Right after boss.colossus.arrive: do you know which one steps? Is this one hollow bronze, and still no bell?")
+        weight("kick", 0.0, gain=2, fall=0.8),
+        layer("kick stone", noise({63: -6, 125: 0, 250: 0, 500: -2, 1000: -8, 2000: -16, 4000: -28}), below=[(0, 3000), (0.4, 380)], attack=0.003,
+              hold=0.05, fall=1.0, gain=2, drive=4),
+        *plate("foot", 185, 1.1, gain=-3, fall=0.6, hard=0.6), weight("ground", 1.1, gain=-8, fall=0.5),
+        layer("rings hollow", strike(263, BRONZE, hard=0.6, damp=0.5), at=1.1, attack=0.003, hold=0.03, fall=1.5, below=2600, gain=-6),
+        *hollow("rings inside", 185, 1.4, [(0, 0), (0.5, -10), (1.4, -60)], at=1.12, gain=-11),
+        *plate("settles", 330, 1.56, gain=-16, fall=0.3), *plate("settles again", 278, 1.82, gain=-20, fall=0.3), *passage("back", 1.1, gain=-13),
+        heard="r", level="big", seconds=2.9, air=-17, drive=2),
+    adds="the kick's weight and stone at 0 s, and at 1.1 s the hollow plate, its ring and its settling as they were", over=4,
+    listen_for="After boss.talos.steps: a stone wall is kicked in at once, with no metal in the blow, and the bronze foot comes down inside at 1.1 s. Is "
+               "the thud stone now? Is he still hollow bronze?")
 
 RAISES = sound(
     "boss.talos.raises",
@@ -74,14 +102,31 @@ RAISES = sound(
               "PULSE": "a wind-up that rises once", "LONE BAND": "the vein's note, meant"},
     listen_for="With boss.talos.shell right after it: do big plates begin to slide, and do you know that they are about to shut?")
 
-SHELL = sound(
-    "boss.talos.shell",
-    *plate("first", 220, 0.0, gain=-6, fall=0.14), *plate("second", 185, 0.07, gain=-5, fall=0.14), *plate("third", 247, 0.15, gain=-7, fall=0.14),
-    *slide("home", 0.26, 380, 900, gain=-9),
-    *plate("last", note("D3"), 0.27, gain=0, fall=0.36),
-    layer("last seats", noise("pink"), at=0.27, around=420, q=0.7, below=1500, attack=0.002, hold=0.03, fall=0.24, gain=3), weight("seat", 0.27, gain=-2, fall=0.4), *passage("back", 0.27, gain=-14),
-    heard="f", level="signal", seconds=0.95, variants=2, vary=dict(pitch=60, gain=2, time=4, colour=12), air=-19, drive=3, standing=SIGNAL,
-    listen_for="On a laptop too: do you hear a last, heaviest plate, and does it say too late? Is it a door of bronze and not of the Colossus's iron?")
+def catches(name, hz, at, gain):
+    """A plate that only touches its seat: over before the next one comes."""
+    return [each | dict(hold=0.003, fall=0.045) for each in plate(name, hz, at, gain=gain, hard=0.7)]
+
+
+def locks(name, at, over, seeds, most=0.024, fade=0.6):
+    return part(name, LOCKS, most, at=at, over=over, rendered=3, seeds=seeds, reach=0.004, fade=fade, of="boss.talos.locks", above=180, below=3000)
+
+
+SHELL = shot(
+    "boss.talos.shell", LOCKS, 0.024, heard="f", level="signal", rendered=3, of="boss.talos.locks", unlined=True, reach=0.004, fade=0.6, above=180, below=3000,
+    drive=2, seeds=(1, 3),
+    parts=[locks("second lock", 0.034, -2, (3, 1)), locks("third lock", 0.066, -2, (1, 3)), locks("last lock", 0.1, 3, (3, 1), most=0.5, fade=0.6)],
+    added=sound(
+        "boss.talos.shell.code",
+        *catches("first", 415, 0.0, 2), *catches("second", 349, 0.034, 0), *catches("third", 392, 0.066, 0),
+        *plate("last", 294, 0.1, gain=0, fall=0.3, hard=0.65),
+        weight("seat", 0.1, gain=-12, fall=0.2),
+        *hollow("closed", 294, 0.85, [(0, -14), (0.08, 0), (0.3, -4), (0.85, -60)], at=0.1, gain=-12),
+        layer("vein", tone([(0, note("A2")), (0.12, note("D3")), (0.85, note("D3"))], "saw"), at=0.09, below=[(0, 600), (0.85, 300)],
+              level=[(0, -20), (0.1, 0), (0.35, -5), (0.85, -60)], attack=0.02, gain=-11.5, drive=2),
+        heard="f", level="signal", seconds=0.95, air=-19),
+    adds="four plates that seat one after another within 0.1 s, a small weight, and the hum of boss.talos.raises closed in behind them", over=1, standing=SIGNAL,
+    listen_for="After boss.talos.raises: do thick plates lock one after another at once, and is something charged and closed behind them? A shield now and no "
+               "drum? Is it told from boss.talos.breaks, which means the opposite?")
 
 BARE = shot(
     "boss.talos.bare", STRAIN, 1.2, heard="r", level="big", rendered=4, of="boss.talos.strain", unlined=True, reach=0.8, fade=0.05, attack=0.1,
@@ -142,5 +187,5 @@ FALLEN_WALL = shot(
     listen_for="Stone blocks on stone after one blow: is it a wall of a maze that comes down, and is it quiet afterwards? Beside "
                "boss.citadel.breach and sp.menhir.end: another stone?")
 
-SOUNDS = [RAISES, SHELL, FALL]
-CUES = [ARRIVE, BARE, BREAKS, FALLEN_WALL]
+SOUNDS = [STEPS, RAISES, FALL]
+CUES = [ARRIVE, SHELL, BARE, BREAKS, FALLEN_WALL]

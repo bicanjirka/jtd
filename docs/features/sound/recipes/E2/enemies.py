@@ -99,4 +99,17 @@ CAST = sound(
     standing={"LONG": "its brief gives the wind-up up to 0.6 s"},
     listen_for="Is it a warning that something is coming, soft enough for every few seconds? Is its rise ever unpleasant?")
 
-SOUNDS = [DEATH_SMALL, GALE_GUST, SPLIT, CALL, CALL_LOWER, DODGE, SHIELD_BREAK, CAST]
+# Air is drawn away upward and opens as it goes, where the dodge's shuts again; what it leaves is one small round touch that stands still. The
+# touch is on F and C, breathed on: on D and A it lay among the player's ready spells.
+UNVEIL = sound(
+    "en.unveil",
+    layer("cover", noise("pink"), around=[(0, 330), (0.13, 900), (0.26, 1250)], q=0.8, below=2600, level=[(0, -16), (0.04, -5), (0.09, 0), (0.145, -15), (0.24, -60)],
+          attack=0.015, gain=-4.2),
+    layer("touch", tone(note("F4"), fm=(2, [(0, 0.5), (0.08, 0.1)])), at=0.16, attack=0.006, hold=0.012, fall=0.2, below=2200, gain=1),
+    layer("breathed", noise({220: -60, 440: -24, 498: -3, 523: 0, 549: -3, 622: -24, 1250: -75}), at=0.158, attack=0.012, hold=0.02, fall=0.2, gain=-3),
+    layer("stands", tone(note("F3"), "triangle"), at=0.16, attack=0.008, hold=0.015, fall=0.2, below=1200, gain=-3),
+    heard="f", level="few", seconds=0.39, variants=3, air=-20, vary=dict(gain=0.7, time=5, colour=10),
+    listen_for="An enemy that was hidden can be seen: does it say there it is, and no more? Beside en.dodge and boss.haunting.back: is it told from both? Is it an enemy's, and "
+               "none of the player's ready spells? Does it bear a small crowd?")
+
+SOUNDS = [DEATH_SMALL, GALE_GUST, SPLIT, CALL, CALL_LOWER, DODGE, SHIELD_BREAK, CAST, UNVEIL]

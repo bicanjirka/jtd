@@ -1,5 +1,6 @@
 """Instruments from a soundfont: a part becomes a MIDI file and FluidSynth renders it, faster than time, to a file."""
 
+import os
 import struct
 import subprocess
 import tempfile
@@ -11,7 +12,7 @@ import soundfile
 
 from .clock import BEATS_PER_BAR
 
-AUDITION = Path(__file__).resolve().parents[2] / 'audition'
+AUDITION = Path(os.environ.get('JTD_AUDITION') or Path(__file__).resolve().parents[2] / 'audition')
 FLUIDSYNTH = AUDITION / 'tools/fluidsynth/fluidsynth-v2.6.4-win10-x64-cpp11/bin/fluidsynth.exe'
 SOUNDFONT = AUDITION / 'soundfonts/MuseScore_General/MuseScore_General.sf3'
 DIVISION = 960

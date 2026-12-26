@@ -25,15 +25,9 @@ def naked(name, level, gain, at=0.0, low=350, high=750, **shape):
                  level=level, gain=gain, drive=3, **shape)
 
 
-def drop(name, at, gain, hz=150):
-    """One heavy drop of metal: it lands thick and spits once."""
-    return [layer(name, tone([(0, hz * 1.9), (0.05, hz)]), at=at, attack=0.003, hold=0.01, fall=0.16, gain=gain, drive=5),
-            layer(f"{name} spits", noise("pink"), at=at, around=[(0, 1100), (0.12, 500)], q=0.8, below=2400, attack=0.002, fall=0.13, gain=gain - 4, drive=2)]
-
-
 def spark(name, at, over, *takes):
     """A small drop of the same metal that sets off by itself: the gout's own renders, cut to their first blow."""
-    return part(name, GOUT, 0.13, at=at, over=over, rendered=3, seeds=takes, reach=0.01, fade=0.8, of="boss.core.embers", above=220, below=2600)
+    return part(name, GOUT, 0.26, at=at, over=over, rendered=3, seeds=takes, reach=0.02, fade=0.8, of="boss.core.embers", slow=2, above=110, below=1300)
 
 
 def crust(name, level, gain, at=0.0, rate=7):
@@ -53,9 +47,10 @@ OUT = sound(
 
 THROWN = sound(
     "boss.core.embers.thrown",
-    *drop("gout", 0.0, 0, hz=120),
-    layer("hiss", noise("pink"), at=0.02, above=350, below=[(0, 2200), (0.5, 900)], attack=0.02, fall=0.6, gain=-15),
-    heard="n", level="few", seconds=0.85, air=-22, drive=3)
+    layer("gout", tone([(0, 135), (0.06, 66)]), attack=0.003, hold=0.02, fall=0.24, gain=-4, drive=5),
+    layer("gout body", noise("brown"), above=70, below=[(0, 900), (0.15, 300)], attack=0.003, hold=0.03, fall=0.3, gain=0, drive=3),
+    layer("hiss", noise("pink"), at=0.03, above=250, below=[(0, 1100), (0.9, 450)], attack=0.03, hold=0.15, fall=1.1, gain=-15),
+    heard="n", level="few", seconds=1.2, air=-22, drive=3)
 
 # What tells it from every other fire that burns on: it is torn as it runs, in gusts of no length.
 TORN = sound(
@@ -90,10 +85,10 @@ CUES = [
                 for name, seed, turned in (("spits", 4, 0), ("more spits", 3, 2.45))],
          listen_for="Meant as a naked flame on the run, torn into gusts: is it fast and small, and does it bear a minute? Beside boss.colossus.furnace: did the fire "
                     "get out of its wall? Beside loop.scorcher.frost and loop.zone.fire: does this one run?"),
-    shot("boss.core.embers", GOUT, 0.11, heard="n", level="few", rendered=3, unlined=True, reach=0.02, fade=0.5, below=3000, drive=4, seeds=(1, 2),
+    shot("boss.core.embers", GOUT, 0.22, heard="n", level="few", rendered=3, unlined=True, reach=0.02, fade=0.5, slow=2, below=1500, drive=4, seeds=(1, 2),
          added=THROWN, adds="the weight of the gout", over=0,
-         parts=[spark("first spark", (0.24, 0.2), -4, 3, 2), spark("second spark", (0.41, 0.31), -6, 1, 3), spark("third spark", (0.51, 0.49), -7, 2, 1)],
-         listen_for="Meant as a gout of metal and three sparks that start to run: are there three? Is it small enough for up to seven times?"),
+         parts=[spark("first spark", (0.36, 0.31), -4, 3, 2), spark("second spark", (0.63, 0.52), -6, 1, 3), spark("third spark", (0.86, 0.84), -7, 2, 1)],
+         listen_for="The same metal, now at half the speed and so an octave lower, with less of a note in its drop: is the pitch gone that you noticed, and is it long enough?"),
     shot("boss.core.fall", FLAME, 1.76, heard="r", level="big", rendered=8, unlined=True, reach=1.6, attack=0.05, fade=0.06, below=2400, drive=4, seeds=(2,),
          of="boss.core.runs", added=DRAWN, adds="the light drawn in, the weight of the burst and the ticking crust", over=6,
          parts=[part("burst", BURSTS, 2.0, at=1.785, over=6, rendered=4, seeds=(1,), reach=0.03, fade=0.6, below=3500),

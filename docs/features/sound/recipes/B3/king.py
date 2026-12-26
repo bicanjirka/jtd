@@ -121,20 +121,18 @@ LAST = sound(
 FALL = sound(
     "boss.king.fall",
     *square("struck", 0, -9, A3),
-    layer("tilts", noise("pink"), at=0.05, around=[(0, 300), (0.78, 520)], q=1.0, below=1500, level=[(0, -14), (0.25, -4), (0.4, -12), (0.62, 0), (0.79, -60)],
+    layer("tilts", noise("pink"), at=0.05, around=[(0, 300), (0.77, 520)], q=1.0, below=1500, level=[(0, -14), (0.25, -4), (0.4, -12), (0.62, 0), (0.78, -60)],
           attack=0.02, gain=-17, drive=3),
-    *piece("king", 0.85, 0, 1.35),
-    layer("cloak", noise("pink"), at=0.86, above=350, below=[(0, 2600), (0.2, 800)], attack=0.003, fall=0.4, gain=-9),
-    *piece("bounces", 1.12, -11, 0.6),
-    # It rolls on its round foot: a slow rocking, each time shorter and softer, that ends as it lies still.
-    layer("rolls", grains([(0, 130), (1.3, 60), (1.75, 0)], hz=(190, 800), fall=(0.02, 0.07), spread=10, rise=0.004), at=1.2, below=1300,
-          level=[(0, -16), (0.22, 0), (0.45, -14), (0.68, -4), (0.9, -17), (1.08, -8), (1.25, -20), (1.4, -13), (1.55, -26), (1.75, -60)], gain=-13, drive=3),
-    layer("under", noise("brown"), at=1.2, above=50, below=230,
-          level=[(0, -16), (0.22, 0), (0.45, -14), (0.68, -4), (0.9, -17), (1.08, -8), (1.25, -20), (1.4, -13), (1.55, -26), (1.75, -60)], gain=-8, drive=5),
-    *square("lies", 2.78, -17, D3),
-    layer("root", tone(note("D2"), "triangle"), at=0.9, attack=0.06, hold=0.2, fall=2.0, below=400, gain=-11, drive=4),
+    *piece("king", 0.84, 0, 1.35),
+    layer("cloak", noise("pink"), at=0.85, above=350, below=[(0, 2600), (0.2, 800)], attack=0.003, fall=0.4, gain=-9),
+    *piece("bounces", 1.26, -9, 0.6),
+    # What it has of a rolling is its foot that settles under it: after that nothing of it moves, and only the board rings.
+    layer("rolls", grains([(0, 130), (0.3, 60)], hz=(190, 800), fall=(0.02, 0.07), spread=10, rise=0.004), at=1.27, below=1300,
+          level=[(0, -24), (0.09, -2), (0.15, -13), (0.21, -7), (0.33, -60)], gain=-13, drive=3),
+    layer("under", noise("brown"), at=1.27, above=50, below=230, level=[(0, -24), (0.09, -2), (0.15, -13), (0.21, -7), (0.33, -60)], gain=-8, drive=5),
+    layer("root", tone(note("D2"), "triangle"), at=1.28, attack=0.25, fall=1.9, below=400, gain=-19, drive=4),
     heard="r", level="big", seconds=3.5, air=-17, drive=3,
-    listen_for="Checkmate: does a heavy piece tip, strike the board, roll and lie still? On the laptop, is the rolling heard? Is it an end, and not an explosion?")
+    listen_for="Checkmate, now without the rolling: does the strike fall as the king strikes the board, the second as he is down for good, and does he lie still after it?")
 
 SOUNDS = [ARRIVE, ORDER, TAKEN, LEAVES, RETURNS, LAST, FALL]
 CUES = [SHIELD]

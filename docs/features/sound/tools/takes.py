@@ -12,9 +12,9 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import soundfile
 
-from records import SET, SOUND
+from records import AUDITION, SET, SOUND
 
-TAKES = SOUND / "audition" / "takes"
+TAKES = AUDITION / "takes"
 
 
 def main():

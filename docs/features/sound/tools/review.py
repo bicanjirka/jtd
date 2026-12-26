@@ -28,7 +28,7 @@ CLASSES = ROOT / "target/sound-preview"
 RENDERS = ROOT / "target/sound"
 SITE = ROOT / "target/sound-review"
 AT_ONCE = 8
-RENDER_SECONDS = 170
+RENDER_SECONDS = 600
 # Long files, one by one. The rest go in one file a group, since a publish takes few files.
 SINGLY = {"music", "ambience"}
 # What sounds while the board shows nothing of it.

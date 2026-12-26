@@ -16,10 +16,8 @@ from collections import Counter
 from pathlib import Path
 
 import sounds
+from records import AUDITION, SET, SOUND
 
-SOUND = Path(__file__).resolve().parent.parent
-AUDITION = SOUND / "audition"
-SET = AUDITION / "set1"
 SOURCE = SOUND / "catalogue"
 SITE = AUDITION / "catalogue" / "site"
 FIXTURE = "fixture"
@@ -130,7 +128,7 @@ def newest_with_before(records, problems):
 def without_settled(pairs):
     """Of a sound the owner has judged in an earlier round, only the take that ships: its rivals and what stood before it have done their
     work, and the page has no room for them. One that does not ship at all stays only where a scene of the page plays it. The newest
-    round, the music and what is not judged yet stay whole."""
+    round and what is not judged yet stay whole."""
     import records
     import ship
     takes = [take for path in sorted(SET.glob("*/manifest.json")) if path.parent.name != FIXTURE for take in records.read(path)]
@@ -142,7 +140,7 @@ def without_settled(pairs):
     played = (SOURCE / "data" / "scenes.json").read_text(encoding="utf-8")
     latest = max((new["round"] for new, _ in pairs), default=0)
     for new, old in pairs:
-        if new["round"] == latest or new["id"].startswith("mus.") or new["id"] in unjudged:
+        if new["round"] == latest or new["id"] in unjudged:
             yield new, old
         elif new["id"] not in shipped:
             if f'"{new["id"]}"' in played:

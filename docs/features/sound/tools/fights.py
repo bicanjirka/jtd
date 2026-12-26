@@ -1,6 +1,6 @@
 """Films each boss's fight with the takes that wait for the owner's word: python docs/features/sound/tools/fights.py [--code <checkout>] [<script>...]
 
-A preview script of td/scripts/ plays the fight, and the newest takes of each boss.* sound are heard in the place of the game's own files. The films go into
+A preview script of td/scripts/ plays the fight, and the newest takes of each boss.* sound, and of all else the last round made, are heard in the place of the game's own files. The films go into
 audition/fights, from where catalogue.py lays them over the boss's sounds on its page. Needs a JDK, Maven and ffmpeg. --code names another checkout, for sounds whose code is on a branch.
 Exit code 1 means that a film is missing, or that a boss's sound is heard in none.
 """
@@ -53,14 +53,15 @@ def main():
 
 
 def lay_out(folder):
-    """The newest takes of every boss's sound, the first way where there are two, under the names the game asks for."""
+    """The newest takes of every boss's sound and of all else the last round made, the first way where there are two, under the names the game asks for."""
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir()
     chosen = {}
-    for manifest in sorted(catalogue.SET.glob("*/manifest.json")):
-        for record in json.loads(manifest.read_text(encoding="utf-8")):
-            if record["id"].startswith("boss.") and record["round"] > chosen.get(record["id"], (0,))[0]:
-                chosen[record["id"]] = record["round"], manifest.parent, record["files"]
+    takes = [(manifest.parent, record) for manifest in sorted(catalogue.SET.glob("*/manifest.json")) for record in json.loads(manifest.read_text(encoding="utf-8"))]
+    last = max(record["round"] for _, record in takes)
+    for package, record in takes:
+        if (record["id"].startswith("boss.") or record["round"] == last) and record["round"] > chosen.get(record["id"], (0,))[0]:
+            chosen[record["id"]] = record["round"], package, record["files"]
     for name, (_, package, files) in chosen.items():
         for part in ("", ".start", ".end"):
             own = [file for file in files if (found := re.search(r"\.(start|end)(\.\d+)?\.wav$", file)) and part == "." + found[1] or not found and not part]

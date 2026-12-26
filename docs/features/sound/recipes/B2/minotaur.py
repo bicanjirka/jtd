@@ -21,10 +21,8 @@ CHAIN = ("TrackType: SFX. A heavy iron chain is slowly pulled tight, thick links
          "low, dark.")
 SNAPS = ("TrackType: SFX. A thick iron chain bursts under tension, one heavy crack, then a few big links drop on a stone floor. Close dry "
          "recording, low, short, fast decay.")
-LAST_BREATH = ("TrackType: SFX. A huge bull breathes out slowly for the last time, one long deep tired breath through its nostrils that fades "
-               "away. Close dry recording, low, soft.")
-SINKS = ("TrackType: SFX. Massive stone walls sink into the ground, a deep heavy grinding of huge stone blocks that slowly moves away and fades "
-         "into silence. Low, dark recording.")
+SINKS = ("TrackType: SFX. Walls of huge stone blocks slide straight down into the ground one after another inside a stone hall, a heavy slow grind of "
+         "stone on stone, and each wall settles with one deep dull thud. Close dry recording, low, heavy.")
 WALL = ("TrackType: SFX. A thick wall of huge stone blocks collapses inside a stone hall, heavy blocks fall on flagstones, knock against each "
         "other and roll to rest. Close dry recording, deep, powerful.")
 
@@ -58,6 +56,13 @@ def puff(name, at, seconds, gain=0.0):
 
 def weight(name, at=0.0, gain=0.0, fall=0.6):
     return layer(name, tone([(0, 120), (0.09, 65)]), at=at, attack=0.004, hold=0.06, fall=fall, gain=gain, drive=7)
+
+
+def sinks(name, at, gain, dark):
+    """One wall of the maze that goes down into the ground: it seats itself, with no edge, and grinds on until it is level."""
+    return [layer(f"{name} seat", tone([(0, 88), (0.3, 50)]), at=at, attack=0.016, hold=0.09, fall=0.85, gain=gain, drive=6),
+            layer(f"{name} grind", grains([(0, 42), (0.35, 26), (1.05, 14)], hz=(150, 620), fall=(0.05, 0.16), spread=12, rise=0.012), at=at,
+                  below=[(0, dark), (1.05, dark * 0.45)], level=[(0, 0), (0.4, -6), (1.05, -60)], attack=0.012, gain=gain + 1, drive=3)]
 
 
 ARRIVE = shot(
@@ -130,21 +135,19 @@ STOPPED = shot(
     listen_for="A snap, then a weight that goes down: is the snap dry, or too sharp? Small and satisfying? Do you know that you won this one?")
 
 BROKEN_WALL = shot(
-    "boss.minotaur.wall", BODY, 0.24, heard="n", level="big", rendered=3, of="boss.minotaur.body", unlined=True, reach=0.02, fade=0.5, below=1500,
+    "boss.minotaur.wall", BODY, 0.24, heard="n", level="big", rendered=3, of="boss.minotaur.body", unlined=True, reach=0.006, fade=0.5, below=1500,
     drive=5, seeds=(1,),
     # The same render twice, in step: the second ends before a lone late stone, which is then left with the first's level alone.
-    parts=[part("stones", WALL, 1.9, at=0.24, over=-2.6, rendered=4, seeds=(1,), reach=0.02, fade=0.55, of="boss.talos.wall", below=5000),
-           part("stones near", WALL, 1.18, at=0.24, over=3.5, rendered=4, seeds=(1,), reach=0.02, fade=0.1, of="boss.talos.wall", below=5000)],
+    parts=[part("stones", WALL, 1.9, at=0, over=-2.6, rendered=4, seeds=(1,), reach=0.006, fade=0.55, of="boss.talos.wall", below=5000),
+           part("stones near", WALL, 1.18, at=0, over=3.5, rendered=4, seeds=(1,), reach=0.006, fade=0.1, of="boss.talos.wall", below=5000)],
     added=sound(
         "boss.minotaur.wall.code",
-        layer("bulge", grains([(0, 40), (0.22, 120), (0.24, 0)], hz=(200, 700), fall=(0.02, 0.06), spread=10), below=1100,
-              level=[(0, -9), (0.22, 0), (0.25, -60)], gain=-9),
-        weight("burst", 0.24, gain=0, fall=0.9),
-        layer("burst stone", noise({63: -8, 125: -1, 250: 0, 500: -3, 1000: -8, 2000: -16, 4000: -26}), at=0.24, below=[(0, 3500), (0.4, 420)],
+        weight("burst", 0, gain=0, fall=0.9),
+        layer("burst stone", noise({63: -8, 125: -1, 250: 0, 500: -3, 1000: -8, 2000: -16, 4000: -26}), below=[(0, 3500), (0.4, 420)],
               attack=0.003, hold=0.05, fall=0.7, gain=0, drive=4),
-        heard="n", level="big", seconds=1.6, air=-17, drive=2),
-    adds="stone that gives before the burst, and the burst's weight at 0.24 s", over=6,
-    listen_for="Beside boss.talos.wall, whose stone it is: here a body goes through it. Does the wall give first and then burst?")
+        heard="n", level="big", seconds=1.4, air=-17, drive=2),
+    adds="the burst's weight and its stone at 0 s", over=6,
+    listen_for="The wall now bursts at once and its stones fall after it: does it go with the picture? Is it still the sound you called good?")
 
 RAGE = shot(
     "boss.minotaur.rage", CLOAK, 0.6, heard="r", level="big", rendered=3, unlined=True, reach=0.02, fade=0.5, below=3500, drive=4, seeds=(3,),
@@ -172,20 +175,24 @@ LAST = shot(
     listen_for="A chain drawn tight, and at 1.2 s it snaps: does nothing hold it now?")
 
 FALL = shot(
-    "boss.minotaur.fall", LAST_BREATH, 1.76, heard="r", level="big", rendered=4, unlined=True, reach=0.5, fade=0.4, below=2400, drive=4, seeds=(2,),
-    parts=[body(0.5, -3, 2), part("sinks", SINKS, 2.6, at=1.8, over=6, rendered=5, seeds=(3,), reach=0.05, fade=0.75, above=70, below=1800)],
+    "boss.minotaur.fall", BODY, 0.8, heard="r", level="big", rendered=3, of="boss.minotaur.body", unlined=True, reach=0.006, fade=0.6, below=3000,
+    drive=6, seeds=(1,),
+    parts=[snort(0.08, -1, 3, most=0.5), body(0.62, -4, 2),
+           part("chain", SNAPS, 0.8, at=0.66, over=-7, rendered=3, seeds=(1,), reach=0.01, fade=0.6, of="boss.minotaur.last.snaps", below=2600),
+           part("last breath", SNORT, 0.85, at=0.92, over=-4, rendered=3, seeds=(2,), reach=0.3, fade=0.6, of="boss.minotaur.snort", below=2600),
+           *[part(f"wall {i}", SINKS, 0.5, at=at, over=over, rendered=4, seeds=(i,), reach=0.02, fade=0.5, of="boss.minotaur.sinks", below=dark)
+             for i, at, over, dark in ((1, 1.8, 4, 2600), (2, 2.2, -1, 1700), (3, 2.6, -6, 1100))]],
     added=sound(
         "boss.minotaur.fall.code",
-        layer("last breath", noise("pink"), around=[(0, 640), (1.75, 270)], q=0.9, below=1700,
-              level=[(0, -24), (0.4, 0), (1.3, -6), (1.6, -12), (1.78, -60)], attack=0.02, gain=-7), weight("knees", 0.5, gain=-9, fall=0.5), weight("maze", 1.8, gain=-4, fall=1.0),
-        layer("farther", grains([(0, 16), (0.8, 11), (1.8, 4), (2.4, 0)], hz=(180, 620), fall=(0.1, 0.4), spread=12, rise=0.01), at=1.8,
-              below=[(0, 900), (2.4, 250)], level=[(0, 0), (0.6, -4), (1.6, -14), (2.5, -60)], gain=-3),
-        layer("thread", strike(note("D3"), (1, 2, 3, 4, 5), hard=0.32, damp=0.5), at=1.8, attack=0.004, hold=0.05, fall=4.6, below=1300, gain=0),
-        layer("thread body", tone(note("D2"), "triangle"), at=1.8, attack=0.01, hold=0.1, fall=3.8, gain=-6, drive=4),
-        heard="r", level="big", seconds=4.8, air=-16),
-    adds="the air of the breath, the knees' weight, the maze's at 1.8 s, stones ever farther out, and one plucked string on D3 with its octave under it", over=6,
-    listen_for="Down on its knees, one last breath, then the stone sinks from the middle out. Is the one plucked thread what stays, and is it low "
-               "enough? If it is the level's last sound: does it end the story?")
+        weight("struck", gain=-1, fall=0.5), *hoof("hoof", 0.02, -1, hz=132), *hoof("knee", 0.62, -5, hz=128), weight("down", 0.62, gain=-4, fall=0.45),
+        *puff("breath", 0.95, 0.86, -8),
+        layer("tunnel", noise("pink"), at=0.02, around=[(0, 520), (1.78, 260), (3.4, 200)], q=0.8, below=1300,
+              level=[(0, -6), (0.5, -2), (1.7, 0), (1.78, -14), (2.4, -8), (3.6, -60)], attack=0.05, gain=-13),
+        *sinks("middle", 1.8, 0, 900), *sinks("farther", 2.2, -5, 620), *sinks("farthest", 2.6, -10, 420),
+        heard="r", level="big", seconds=3.7, air=-15, drive=2),
+    adds="the weight and the hoof that give way, the breath through the ring, and three walls that seat themselves in the ground, from 1.8 s on", over=5,
+    listen_for="Struck down, its chain, one last breath, then from 1.8 s the walls of its maze sink one after another: is it the same beast now? Is the end told from "
+               "boss.minotaur.wall, a wall it broke?")
 
 SOUNDS = [GATHERS, CHARGE]
 CUES = [ARRIVE, BELLOWS, HIDE, STOPPED, BROKEN_WALL, RAGE, LAST, FALL]

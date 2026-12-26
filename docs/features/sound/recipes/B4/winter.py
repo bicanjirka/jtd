@@ -60,16 +60,16 @@ def coded(name, seconds, *layers, drive=2):
 
 
 ARRIVE = shot(
-    "boss.winter.arrive", WIND, 4.3, heard="r", level="big", rendered=12, of="boss.winter.wind", unlined=True, reach=1.6, attack=0.2, fade=0.55, above=130, below=2600,
+    "boss.winter.arrive", WIND, 3.7, heard="r", level="big", rendered=12, of="boss.winter.wind", unlined=True, reach=1.6, attack=0.2, fade=0.55, above=130, below=2600,
     drive=6, seeds=(2,),
-    parts=[creak("ice", 0.55, 0.95, -4, (2,), fade=0.4, below=1500), part("step", STEP, 0.36, at=1.57, over=7, rendered=3, seeds=(1,), of="boss.winter.step", reach=0.03, below=3000),
-           exhale("breath", 2.3, 2.0, 1, (1,), reach=0.4, attack=0.25, fade=0.6, below=1000)],
-    added=coded("boss.winter.arrive.weight", 4.4, *snow("step", 1.6), *ice("under it", 1.72, -9),
-                chest("breath", 2.3, [(0, -30), (0.45, 0), (0.9, -4), (2.0, -60)], -8),
-                layer("breath air", noise("pink"), at=2.2, around=[(0, 620), (0.5, 480), (1.8, 260)], q=0.8, below=1700, level=[(0, -26), (0.35, 0), (0.8, -4), (1.95, -60)],
+    parts=[part("step", STEP, 0.36, at=0, over=7, rendered=3, seeds=(1,), of="boss.winter.step", reach=0.006, below=3000),
+           exhale("breath", 0.7, 2.0, 1, (1,), reach=0.4, attack=0.25, fade=0.6, below=1000), creak("ice", 2.25, 0.95, -4, (2,), fade=0.4, below=1500)],
+    added=coded("boss.winter.arrive.weight", 3.4, *snow("step", 0), *ice("under it", 0.12, -9),
+                chest("breath", 0.7, [(0, -30), (0.45, 0), (0.9, -4), (2.0, -60)], -8),
+                layer("breath air", noise("pink"), at=0.6, around=[(0, 620), (0.5, 480), (1.8, 260)], q=0.8, below=1700, level=[(0, -26), (0.35, 0), (0.8, -4), (1.95, -60)],
                       attack=0.05, gain=-4, drive=2)),
-    adds="the weight under the step, the ice that takes it and the chest and the air of the breath", over=6, standing={"LATE": "it swells out of nothing: the first of it is under 0.1 s"},
-    listen_for="Meant as a first frost that comes over a hill, one step in deep snow, and something huge that breathes: is it a season that comes, and not an "
+    adds="the weight under the step, the ice that takes it and the chest and the air of the breath", over=6,
+    listen_for="The step in deep snow now falls as the spikes of ice stand there; the huge breath and the creak of the ice follow it. Does it go with the picture? Is it still a season that comes, and not an "
                "animal in a rage?")
 
 STANDS = loop(

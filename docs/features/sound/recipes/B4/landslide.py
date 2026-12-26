@@ -62,13 +62,14 @@ def coded(name, seconds, *layers, drive=2, level="big"):
 
 
 ARRIVE = shot(
-    "boss.landslide.arrive", HILL, 2.6, heard="r", level="big", rendered=6, of="boss.landslide.hill", unlined=True, reach=1.8, attack=0.3, fade=0.4, above=120, below=2400, drive=3, seeds=(2,),
-    parts=[lands("settles", 1.78, 2, (3,), most=1.1, below=1800), pebbles("runs down", 0.5, 1.6, -3, (1,), attack=0.2, below=2800),
-           pebbles("runs out", 2.15, 2.2, -8, (3,), reach=0.3, attack=0.08, fade=0.5, below=2800)],
-    added=coded("boss.landslide.arrive.settles", 4.3, rubs("roots", 0.0, 1.75, -9, [(0, -9), (1.6, 0), (1.75, -60)]), *boulder("settles", 1.8, 0, 1.0),
-                rubs("sleeps on", 2.5, 1.1, -16, [(0, -10), (0.3, 0), (1.1, -60)])),
-    adds="roots that are drawn tight and the weight as it settles", over=4, standing={"LATE": "it swells out of nothing: the first of it is under 0.1 s"},
-    listen_for="Meant as a hillside that shifts in its sleep and settles, with pebbles after it: was that hill no hill? Is it cold earth, beside the Caldera's hot stone?")
+    "boss.landslide.arrive", LANDS, 1.1, heard="r", level="big", rendered=3, of="boss.landslide.lands", unlined=True, reach=0.008, fade=0.6, below=1800, drive=3, seeds=(3,),
+    parts=[hill("hillside", 0.02, 2.6, -2, (2,), reach=1.8, attack=0.8, fade=0.4, above=120, below=2400), pebbles("runs down", 0.5, 1.6, -5, (1,), attack=0.2, below=2800),
+           pebbles("runs out", 1.7, 2.2, -10, (3,), reach=0.3, attack=0.08, fade=0.5, below=2800)],
+    added=coded("boss.landslide.arrive.settles", 3.9, rubs("roots", 0.0, 1.75, -9, [(0, -9), (1.6, 0), (1.75, -60)]), *boulder("settles", 0, 0, 1.0),
+                layer("gives", noise("pink"), above=220, below=[(0, 1300), (0.12, 500)], attack=0.004, hold=0.03, fall=0.3, gain=2, drive=4),
+                rubs("sleeps on", 1.9, 1.1, -16, [(0, -10), (0.3, 0), (1.1, -60)])),
+    adds="roots that are drawn tight, the weight of the blow and the stone that is heard in it on small speakers", over=2,
+    listen_for="The slope now gives as the stones are thrown, and the hillside, roots and pebbles run down after it until they settle. Does it go with the picture? Is it still a hill that was no hill?")
 
 SUNDER = shot(
     "boss.landslide.sunder", HILL, 1.19, heard="r", level="big", rendered=6, of="boss.landslide.hill", unlined=True, reach=0.9, attack=0.9, fade=0.03, above=60, below=2000, drive=6, seeds=(3,),

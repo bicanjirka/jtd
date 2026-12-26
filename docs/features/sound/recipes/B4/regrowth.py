@@ -1,15 +1,20 @@
 """The Regrowth, life without measure: sinew, wet leaves, roots, torn hide. Everything in it is wet until it falls and dry after; nothing hums,
 nothing is warm."""
-from kernel import arc, grains, layer, noise, note, sound, tone, version
+from kernel import arc, grains, layer, noise, note, sound, tone, version, wander
 from model import bed, loop, part, shot
 
 DRAG = ("TrackType: SFX. The heavy wet body of a huge lizard drags itself slowly over wet leaves and mud, one long low slithering squelch. Close "
         "dry recording, low and wet.")
-TEAR = ("TrackType: SFX. A thick wet hide is torn apart, one slow strong rip of leather and sinew. Close dry recording, low, short.")
 FLOP = ("TrackType: SFX. A big heavy wet lump of meat falls on wet mud with a deep dull slap, then wriggles and squelches. Close dry recording, "
         "low.")
-ROOTS = ("TrackType: SFX. Thick roots burst out of wet ground, wood creaks and twists and wet earth is torn open. Close dry recording, low, "
-         "powerful.")
+HEAVES = ("TrackType: SFX. A huge fat wet animal heaves its body out of deep thick mud, wet skin slides over wet skin and the mud lets go slowly. Very "
+          "close dry recording, low, muffled, soft.")
+PEELS = ("TrackType: SFX. A big piece of raw meat is pulled slowly apart by hand, thick wet sinews stretch, slip and give way one after another, sticky "
+         "and soft. Very close dry recording, low, muffled.")
+SWELLS = ("TrackType: SFX. Thick wet flesh swells up under deep mud and breaks open all at once, heavy slime and mud pour out and go on sliding. Very "
+          "close dry recording, low, muffled, powerful.")
+SAPPY = ("TrackType: SFX. Big fresh wet leaves and thick juicy green stems are slowly pushed aside and bent, soft and damp. Very close dry "
+         "recording, low, quiet.")
 SWALLOW = ("TrackType: SFX. A huge animal swallows slowly, thick wet gulps deep in its throat one after another. Very close dry recording, low, "
            "muffled.")
 SINEW = ("TrackType: SFX. A tight thick tendon is cut and snaps back, one short wet slap. Close dry recording, low, very short, fast decay.")
@@ -19,8 +24,28 @@ THRASH = ("TrackType: SFX. A heavy animal thrashes about in wet leaves, its thic
           "recording, low.")
 
 
-def roots(name, at, most, over, seeds, **more):
-    return part(name, ROOTS, most, at=at, over=over, rendered=4, seeds=seeds, of="boss.regrowth.roots", **more)
+def drags(name, at, most, over, seeds, above=100, **more):
+    return part(name, DRAG, most, at=at, over=over, rendered=5, seeds=seeds, of="boss.regrowth.drag", above=above, **more)
+
+
+def heaves(name, at, most, over, seeds, above=90, **more):
+    return part(name, HEAVES, most, at=at, over=over, rendered=5, seeds=seeds, of="boss.regrowth.heaves", above=above, **more)
+
+
+def peels(name, at, most, over, seeds, **more):
+    return part(name, PEELS, most, at=at, over=over, rendered=4, seeds=seeds, of="boss.regrowth.peels", above=150, **more)
+
+
+def swells(name, at, most, over, seeds, **more):
+    return part(name, SWELLS, most, at=at, over=over, rendered=4, seeds=seeds, of="boss.regrowth.swells", slow=2, **more)
+
+
+def leaves(name, at, most, over, seeds, **more):
+    return part(name, SAPPY, most, at=at, over=over, rendered=4, seeds=seeds, of="boss.regrowth.sappy", slow=2, **more)
+
+
+def swallows(name, at, most, over, seeds, **more):
+    return part(name, SWALLOW, most, at=at, over=over, rendered=8, seeds=seeds, of="boss.regrowth.swallow", above=70, **more)
 
 
 def flop(name, at, most, over, seeds, **more):
@@ -46,10 +71,22 @@ def sinew(name, at, seconds, gain, level, low=95, high=165):
             layer(f"{name} cord", tone([(0, low), (seconds, high)], "saw"), at=at, below=520, level=level, attack=0.02, gain=gain - 6, drive=4)]
 
 
-def shoots(name, at, seconds, gain):
-    """Small shoots that push up through leaves, one here and one there."""
-    return layer(f"{name} shoots", grains([(0, 5), (seconds * 0.4, 13), (seconds, 2)], hz=(320, 1050), fall=(0.04, 0.11), spread=9, tonal=0.3, rise=0.02), at=at, below=1600, attack=0.05,
-                 hold=seconds * 0.6, fall=seconds * 0.5, gain=gain, drive=2)
+def gives(name, at, seconds, gain, level, rate=9):
+    """Skin and sinew that stretch and give a little at a time: soft, sticky, never at an even pace."""
+    return layer(f"{name} gives", grains(wander(rate * 0.4, rate * 2.2, (0.08, 0.35)), hz=(150, 520), fall=(0.05, 0.15), spread=10, tonal=0.25, rise=0.022), at=at, below=950, level=level,
+                 attack=0.02, gain=gain, drive=3)
+
+
+def body(name, at, gain=0.0, fall=0.7):
+    """A great soft weight that comes down and spreads: no knock in it, and no note."""
+    return [layer(f"{name} mass", noise("brown"), at=at, above=40, below=[(0, 420), (0.12, 170)], attack=0.005, hold=0.05, fall=fall, gain=gain, drive=5),
+            layer(f"{name} skin", noise("pink"), at=at, around=[(0, 470), (0.09, 260), (0.3, 180)], q=0.8, below=1100, attack=0.006, hold=0.03, fall=fall * 0.45, gain=gain - 1, drive=4)]
+
+
+def breath(name, at, seconds, gain):
+    """A breath through a wet throat, which carries over from one heave to the next."""
+    return layer(f"{name} breath", noise("pink"), at=at, around=[(0, 300), (seconds * 0.35, 520), (seconds, 260)], q=1.1, below=800,
+                 level=[(0, -14), (seconds * 0.3, 0), (seconds * 0.6, -6), (seconds, -60)], attack=0.04, gain=gain, drive=2)
 
 
 def gulp(name, at, gain=0.0, size=1.0):
@@ -66,34 +103,41 @@ def coded(name, seconds, *layers, drive=2):
 
 
 ARRIVE = shot(
-    "boss.regrowth.arrive", DRAG, 2.9, heard="r", level="big", rendered=5, of="boss.regrowth.drag", unlined=True, reach=1.15, attack=0.1, fade=0.5, above=60, below=2600, drive=3, seeds=(1,),
-    parts=[roots("push up", 1.9, 1.55, -9, (1,), reach=0.3, attack=0.1, fade=0.5, below=1800)],
-    added=coded("boss.regrowth.arrive.body", 3.9, layer("body", noise("brown"), above=45, below=220, level=[(0, -18), (1.15, 0), (1.5, -5), (2.8, -60)], attack=0.05, gain=-2, drive=5),
-                *slap("foot", 0.3, -11, 0.7), *slap("comes down", 1.2, 0, 1.0), *slap("foot too", 2.1, -10, 0.7), wet("under it", 0.1, 2.5, -8, [(0, -14), (1.1, 0), (2.5, -60)]),
-                shoots("behind", 1.8, 1.5, -7)),
-    adds="the weight of a low body, its feet, and small shoots behind it", over=2,
-    listen_for="Meant as a big low body that is dragged out of the wet, with small things that push up behind it: is it alive, and wrong? Does it come nearest at the second push?")
+    "boss.regrowth.arrive", FLOP, 0.9, heard="r", level="big", rendered=3, of="boss.regrowth.flop", unlined=True, reach=0.008, attack=0.004, fade=0.6, below=1500, drive=4, seeds=(1,),
+    parts=[drags("drags", 0.06, 2.2, -4, (1,), reach=0.45, attack=0.1, fade=0.7, above=130, below=700),
+           leaves("leaves", 0.08, 1.1, -6, (1,), reach=0.3, attack=0.08, fade=0.5, below=1100),
+           heaves("heaves", 0.3, 1.2, -7, (3,), reach=0.1, attack=0.08, fade=0.4, above=170, below=700),
+           heaves("heaves on", 0.72, 1.6, -9, (1,), reach=0.95, attack=0.2, fade=0.4, above=170, below=750), swallows("swallows", 1.05, 0.6, -6, (2,), reach=0.15, attack=0.05, below=1000),
+           leaves("push up", 1.35, 1.4, -13, (3,), reach=0.6, attack=0.25, fade=0.6, below=1000)],
+    added=coded("boss.regrowth.arrive.body", 3.8, *body("comes down", 0, 1, 0.45), wet("under it", 0.12, 1.9, -9, [(0, -5), (0.4, 0), (0.75, -5), (1.1, -1), (1.9, -60)], 24),
+                breath("draws", 0.38, 0.8, -12), breath("lets go", 1.22, 1.5, -11),
+                gives("behind", 1.35, 1.4, -10, [(0, -14), (0.4, 0), (0.8, -7), (1.1, -1), (1.6, -60)])),
+    adds="the mass of a soft body that comes down at 0 s, wet flesh that moves under it, a breath, and small shoots that give way behind it", over=1,
+    listen_for="Your word was more organic: now a wet body comes down as it appears, leaves full of sap give, and it breathes and heaves itself on without a stop. Is it flesh, and alive? Beside boss.regrowth.feeds, which you "
+               "called organic: is it the same being?")
 
 SHEDS = shot(
-    "boss.regrowth.sheds", TEAR, 0.62, heard="r", level="big", rendered=3, of="boss.regrowth.tear", unlined=True, slow=2, reach=0.012, attack=0.003, fade=0.4, below=2600, drive=4, seeds=(3,),
-    parts=[flop("lands", 0.53, 1.0, -1, (3,), fade=0.45, below=2600)],
-    added=coded("boss.regrowth.sheds.lands", 1.57, *sinew("tears", 0, 0.42, -3, [(0, 0), (0.3, -2), (0.42, -60)], 150, 85), *slap("off", 0, -3, 0.6), *slap("lands", 0.55, -2, 1.0),
-                wet("goes on", 0.72, 0.8, -7, [(0, -4), (0.15, 0), (0.3, -12), (0.45, -2), (0.8, -60)], 34)),
-    adds="sinew that gives, the weight that lands at 0.55 s, and what goes on moving", over=1,
-    listen_for="Under the towers' fire: does hide tear, and does something heavy land and go on moving? Does the part live?")
+    "boss.regrowth.sheds", PEELS, 0.5, heard="r", level="big", rendered=4, of="boss.regrowth.peels", above=150, unlined=True, reach=0.008, attack=0.004, fade=0.45, below=1600, drive=4, seeds=(4,),
+    parts=[flop("lands", 0.53, 1.0, -2, (3,), fade=0.45, below=1500),
+           drags("drags", 0.05, 1.35, -12, (2,), reach=0.3, attack=0.1, fade=0.4, below=1100),
+           heaves("moves", 0.7, 0.85, -5, (1,), reach=0.3, attack=0.1, fade=0.4, below=1200)],
+    added=coded("boss.regrowth.sheds.lands", 1.57, *body("tears off", 0, 0, 0.3), gives("sinews", 0.0, 0.52, -3, [(0, -4), (0.2, -1), (0.27, -6), (0.42, 0), (0.52, -60)], 22), *body("lands", 0.545, -3, 0.5),
+                wet("goes on", 0.74, 0.8, -8, [(0, -6), (0.12, 0), (0.3, -13), (0.47, -3), (0.6, -10), (0.8, -60)], 21)),
+    adds="the soft weight of the part that lets go, sinews that stretch and give, its landing at 0.55 s, and what goes on moving", over=1,
+    listen_for="More organic: does living flesh stretch and give, and does the part that lands go on moving by itself? Is it bad news, told from boss.regrowth.snaps, your reward?")
 
 OUTBREAK = shot(
-    "boss.regrowth.outbreak", DRAG, 1.19, heard="r", level="big", rendered=5, of="boss.regrowth.drag", unlined=True, reach=0.9, attack=0.15, fade=0.03, above=60, below=1500, drive=3, seeds=(3,),
-    parts=[roots("burst", 1.18, 0.95, 9, (3,), reach=0.02, fade=0.4, below=3800), roots("burst too", 1.3, 0.9, 5, (2,), reach=0.05, fade=0.5, below=3000)],
-    added=coded("boss.regrowth.outbreak.grows", 2.55, # Three tendrils that creep, take hold and let go, each nearer: no breath drawn, as every other boss draws one.
-                *sinew("first", 0.0, 0.36, -14, [(0, -12), (0.2, 0), (0.36, -60)], 80, 120), *sinew("second", 0.42, 0.34, -10, [(0, -12), (0.22, 0), (0.34, -60)], 90, 140),
-                *sinew("third", 0.8, 0.38, -7, [(0, -12), (0.3, 0), (0.38, -60)], 100, 175), wet("creeps", 0, 1.18, -14, [(0, 0), (1.1, 0), (1.18, -60)], 22),
-                layer("ground", noise("brown"), at=1.2, above=45, below=[(0, 700), (0.3, 200)], attack=0.004, hold=0.04, fall=0.45, gain=-4, drive=5),
-                *slap("breaks out", 1.2, -1, 0.7), layer("torn", grains([(0, 130), (0.2, 80), (0.8, 14), (1.1, 0)], hz=(190, 950), fall=(0.02, 0.09), spread=12, rise=0.003), at=1.2,
-                                                       below=[(0, 2800), (0.8, 900)], fall=1.7, gain=-1, drive=3),
-                *sinew("twist", 1.26, 1.25, 0, [(0, -6), (0.2, 0), (0.42, -9), (0.6, -2), (0.8, -12), (0.95, -5), (1.25, -60)], 170, 75)),
-    adds="tendrils that creep in and tighten, the ground that is torn open at 1.2 s, and cords that go on twisting", over=8,
-    listen_for="The board stands still: does something creep in, and do roots and flesh then break out of the ground everywhere? Beside boss.phase, which it replaces: is it roots, or the same burst again?")
+    "boss.regrowth.outbreak", DRAG, 1.45, heard="r", level="big", rendered=5, of="boss.regrowth.drag", unlined=True, reach=0.9, attack=0.03, fade=0.3, above=100, below=1100, drive=4, seeds=(1,),
+    parts=[peels("creeps", 0.1, 1.08, -5, (4,), reach=0.7, attack=0.25, fade=0.06, below=1200), swells("bursts", 1.19, 1.35, 8, (4,), reach=0.012, attack=0.006, fade=0.5, above=90, below=1300),
+           heaves("wells up", 1.3, 1.25, 4, (3,), reach=0.3, attack=0.05, fade=0.5, below=1300),
+           drags("goes on", 1.25, 1.3, 2, (3,), reach=0.3, attack=0.05, fade=0.7, below=1100), swallows("throat", 1.5, 0.5, 4, (1,), reach=0.12, attack=0.04, below=1100),
+           swallows("throat again", 1.88, 0.5, 1, (3,), reach=0.12, attack=0.04, below=1000), leaves("sprouts", 1.32, 1.2, -1, (3,), reach=0.3, attack=0.1, fade=0.5, below=1400)],
+    added=coded("boss.regrowth.outbreak.grows", 2.58, # Three tendrils that creep, take hold and let go, each nearer: no breath drawn, as every other boss draws one.
+                gives("first", 0.0, 0.4, -14, [(0, -5), (0.22, 0), (0.4, -60)], 14), gives("second", 0.37, 0.36, -11, [(0, -10), (0.2, 0), (0.36, -60)], 17),
+                gives("third", 0.79, 0.4, -8, [(0, -10), (0.32, 0), (0.4, -60)], 21),
+                *body("breaks out", 1.2, 0, 0.6), wet("pours", 1.24, 1.2, -5, [(0, 0), (0.25, -8), (0.42, -1), (0.7, -9), (0.86, -4), (1.2, -60)], 27)),
+    adds="tendrils that creep in and take hold, the mass that breaks out at 1.2 s, and flesh that wells up after it", over=8,
+    listen_for="The board stands still. More organic: does something creep in, and does flesh then well up out of the ground everywhere, wet and alive, with no timber in it? Beside boss.phase, which it replaces?")
 
 FEEDS = loop(
     "boss.regrowth.feeds", SWALLOW, 5.2, heard="r", level=("I", -22), cross=0.5, unlined=True, rendered=8, of="boss.regrowth.swallow", seeds=(1,), above=60, below=1500, apart=(5, 1), drive=7,

@@ -1,0 +1,2285 @@
+{
+ "read": "2026-12-26, rounds 8 and 9, the bosses, whole, and three sounds of earlier rounds, from the catalogue artifact's store",
+ "ratings": [
+  {
+   "id": "amb.rain_code_r1",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.rain",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 1,
+    "saved_at": "2026-12-26T07:58:20.024Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.blackout.arrive_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.blackout.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:23:24.111Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.blackout.cut_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.blackout.cut",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:23:55.879Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.blackout.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.blackout.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:24:06.080Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.blackout.lamp_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.blackout.lamp",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:24:15.455Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.blackout.last_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.blackout.last",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:24:00.883Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.blackout.sent_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.blackout.sent",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:23:48.628Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.blackout.signal_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.blackout.signal",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:23:36.703Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.caldera.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.caldera.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:54:42.426Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.caldera.arrive_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.caldera.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:21:34.753Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.caldera.erupts_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.caldera.erupts",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:55:20.738Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.caldera.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.caldera.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:56:18.194Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.caldera.lava_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.caldera.lava",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:55:30.666Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.caldera.opens_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.caldera.opens",
+    "listening_on": "headphones",
+    "note": "a good techno beat, could be the music of its fight",
+    "round": 8,
+    "saved_at": "2026-12-26T10:55:52.480Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.caldera.shuts_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.caldera.shuts",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:55:01.409Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.citadel.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.citadel.arrive",
+    "listening_on": "headphones",
+    "note": "good; not in time with the picture",
+    "round": 8,
+    "saved_at": "2026-12-26T10:27:48.054Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.citadel.arrive_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.citadel.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:19:41.086Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.citadel.breach_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.citadel.breach",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:30:52.958Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.citadel.bulwark_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.citadel.bulwark",
+    "listening_on": "headphones",
+    "note": "good; its strong part belongs at the beginning, as in the picture",
+    "round": 8,
+    "saved_at": "2026-12-26T10:29:15.319Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.citadel.bulwark_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.citadel.bulwark",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:19:41.989Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.citadel.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.citadel.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:31:11.474Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.citadel.last_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.citadel.last",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:31:08.071Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.citadel.reels_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.citadel.reels",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:30:57.210Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.colossus.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.colossus.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:23:14.768Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.colossus.emptied_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.colossus.emptied",
+    "listening_on": "headphones",
+    "note": "right direction; more majestic, molten fire breaking out of steel",
+    "round": 8,
+    "saved_at": "2026-12-26T08:25:05.550Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.colossus.emptied_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.colossus.emptied",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:10:19.205Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.colossus.furnace_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.colossus.furnace",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:23:27.496Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.colossus.opens_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.colossus.opens",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:23:20.751Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.colossus.slams_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.colossus.slams",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:23:35.001Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.core.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.core.arrive",
+    "listening_on": "headphones",
+    "note": "good; must blend with the breaking of the Colossus before it",
+    "round": 8,
+    "saved_at": "2026-12-26T08:33:15.805Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.core.embers_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.core.embers",
+    "listening_on": "headphones",
+    "note": "right direction; lower, a little longer",
+    "round": 8,
+    "saved_at": "2026-12-26T08:33:59.201Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.core.embers_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.core.embers",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:10:52.745Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.core.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.core.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:34:07.196Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.core.runs_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.core.runs",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:33:23.329Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.duellist.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.duellist.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:51:31.290Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.duellist.arrive_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.duellist.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:20:59.705Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.duellist.broken_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.duellist.broken",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:51:20.470Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.duellist.cut_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.duellist.cut",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:52:13.067Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.duellist.fall_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.duellist.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:51:27.362Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.duellist.guard_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.duellist.guard",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:51:23.598Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.duellist.ready_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.duellist.ready",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:51:16.354Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.duellist.stance_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.duellist.stance",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:51:10.647Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.haunting.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.haunting.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:37:00.893Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.haunting.back_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.haunting.back",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:37:33.892Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.haunting.empty_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.haunting.empty",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:36:53.812Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.haunting.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.haunting.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:38:01.108Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.haunting.last_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.haunting.last",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:37:47.069Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.haunting.mist_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.haunting.mist",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:37:17.519Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.haunting.opens_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.haunting.opens",
+    "listening_on": "headphones",
+    "note": "good; a revealed enemy and the end of an invisibility want a sound too",
+    "round": 8,
+    "saved_at": "2026-12-26T08:36:08.092Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.haunting.passes_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.haunting.passes",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:37:10.455Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.haunting.shades_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.haunting.shades",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:36:47.314Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.haunting.wail_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.haunting.wail",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:39:39.884Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.immaculate.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.immaculate.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:37:03.434Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.immaculate.draws_code_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.immaculate.draws",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:20:26.841Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.immaculate.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.immaculate.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:36:59.724Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.immaculate.heals_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.immaculate.heals",
+    "listening_on": "headphones",
+    "note": "good; the picture starts sooner, move the sound",
+    "round": 8,
+    "saved_at": "2026-12-26T10:35:39.226Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.immaculate.heals_code_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.immaculate.heals",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:20:25.948Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.immaculate.last_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.immaculate.last",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:36:46.834Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.immaculate.opens_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.immaculate.opens",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:36:35.535Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.immaculate.wash_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.immaculate.wash",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:36:53.247Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.keeper.arrive_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.keeper.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:02:29.277Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.keeper.clock_code_r8",
+   "data": {
+    "gain_db": -4,
+    "id": "boss.keeper.clock",
+    "listening_on": "headphones",
+    "note": "like fast wind: slower, other sand; the ticking is fine",
+    "round": 8,
+    "saved_at": "2026-12-26T08:04:58.773Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.keeper.clock_code_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.keeper.clock",
+    "listening_on": "headphones",
+    "note": "no background sound for a boss that walks, its music is enough",
+    "round": 9,
+    "saved_at": "2026-12-26T13:09:49.971Z",
+    "verdict": "drop",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.keeper.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.keeper.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:06:30.316Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.keeper.glass_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.keeper.glass",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:06:18.105Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.keeper.horde_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.keeper.horde",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:05:24.385Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.keeper.hour_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.keeper.hour",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:05:11.432Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.keeper.turns_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.keeper.turns",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:04:30.542Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.keeper.winds_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.keeper.winds",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:04:17.304Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.king.arrive_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.king.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:25:25.099Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.king.fall_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.king.fall",
+    "listening_on": "headphones",
+    "note": "very good; not in time with the picture, fix only that",
+    "round": 8,
+    "saved_at": "2026-12-26T10:26:32.667Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.king.fall_code_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.king.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:19:07.665Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.king.last_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.king.last",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T11:02:29.954Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.king.leaves_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.king.leaves",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:25:40.364Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.king.order_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.king.order",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:25:28.578Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.king.returns_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.king.returns",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:25:43.983Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.king.shield_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.king.shield",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:26:40.355Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.king.taken_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.king.taken",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:25:37.459Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.landslide.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.landslide.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:57:53.623Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.landslide.arrive_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.landslide.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:21:50.226Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.landslide.breaks_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.landslide.breaks",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:58:05.809Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.landslide.cairn_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.landslide.cairn",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:58:20.312Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.landslide.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.landslide.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:58:26.641Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.landslide.sunder_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.landslide.sunder",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:57:58.926Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.minotaur.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.minotaur.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T09:55:50.811Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.minotaur.bellow_model_r8",
+   "data": {
+    "gain_db": -4,
+    "id": "boss.minotaur.bellow",
+    "listening_on": "headphones",
+    "note": "very good alone; crackles in the mix",
+    "round": 8,
+    "saved_at": "2026-12-26T09:58:40.836Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.minotaur.charge_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.minotaur.charge",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T09:55:42.667Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.minotaur.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.minotaur.fall",
+    "listening_on": "headphones",
+    "note": "too unlike the others, again",
+    "round": 8,
+    "saved_at": "2026-12-26T09:59:33.568Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.minotaur.fall_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.minotaur.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:13:35.450Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.minotaur.gathers_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.minotaur.gathers",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T09:55:35.527Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.minotaur.hide_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.minotaur.hide",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T09:56:42.085Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.minotaur.last_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.minotaur.last",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T09:59:13.595Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.minotaur.rage_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.minotaur.rage",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T09:59:00.611Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.minotaur.stopped_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.minotaur.stopped",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T09:56:55.679Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.minotaur.wall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.minotaur.wall",
+    "listening_on": "headphones",
+    "note": "good; the hit must come at the beginning, as in the picture",
+    "round": 8,
+    "saved_at": "2026-12-26T09:57:25.859Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.minotaur.wall_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.minotaur.wall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:13:34.826Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.monolith.arrive_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.monolith.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:07:31.517Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.monolith.breaks_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.monolith.breaks",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:08:07.380Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.monolith.fall_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.monolith.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:08:00.284Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.monolith.opens_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.monolith.opens",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:07:51.729Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.monolith.skin_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.monolith.skin",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:08:20.720Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.monolith.tear_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.monolith.tear",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:07:36.804Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.pilgrim.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.pilgrim.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:02:06.979Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.pilgrim.bare_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.pilgrim.bare",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:02:03.460Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.pilgrim.elites_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.pilgrim.elites",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:01:59.555Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.pilgrim.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.pilgrim.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:02:31.351Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.pilgrim.last_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.pilgrim.last",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:02:24.879Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.pilgrim.march_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.pilgrim.march",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:01:56.317Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.pilgrim.runs_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.pilgrim.runs",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:02:50.661Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.pilgrim.toll_code--wood_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.pilgrim.toll",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:03:46.553Z",
+    "verdict": "keep",
+    "way": "code, wood"
+   }
+  },
+  {
+   "id": "boss.regrowth.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.regrowth.arrive",
+    "listening_on": "headphones",
+    "note": "more organic",
+    "round": 8,
+    "saved_at": "2026-12-26T11:00:17.697Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.regrowth.arrive_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.regrowth.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:23:29.210Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.regrowth.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.regrowth.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T11:01:57.286Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.regrowth.feeds_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.regrowth.feeds",
+    "listening_on": "headphones",
+    "note": "good, organic",
+    "round": 8,
+    "saved_at": "2026-12-26T11:00:45.601Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.regrowth.outbreak_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.regrowth.outbreak",
+    "listening_on": "headphones",
+    "note": "more organic",
+    "round": 8,
+    "saved_at": "2026-12-26T11:00:34.057Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.regrowth.outbreak_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.regrowth.outbreak",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:23:32.673Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.regrowth.sheds_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.regrowth.sheds",
+    "listening_on": "headphones",
+    "note": "more organic",
+    "round": 8,
+    "saved_at": "2026-12-26T11:00:26.246Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.regrowth.sheds_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.regrowth.sheds",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:23:30.077Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.regrowth.snaps_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.regrowth.snaps",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T11:00:57.258Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.runner.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.runner.arrive",
+    "listening_on": "headphones",
+    "note": "weak, wants to be more epic",
+    "round": 8,
+    "saved_at": "2026-12-26T10:10:40.341Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.runner.arrive_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.runner.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:15:51.386Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.runner.catch_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.runner.catch",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:10:50.007Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.runner.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.runner.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:11:16.979Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.runner.gains_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.runner.gains",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:06:46.231Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.runner.lap_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.runner.lap",
+    "listening_on": "headphones",
+    "note": "too like an earlier sound: more distinct, or the same one if it means the same",
+    "round": 8,
+    "saved_at": "2026-12-26T10:09:52.364Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.runner.lap_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.runner.lap",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:15:52.289Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.runner.last_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.runner.last",
+    "listening_on": "headphones",
+    "note": "weak; its roar misleads, its clapping is good; more epic",
+    "round": 8,
+    "saved_at": "2026-12-26T10:10:23.564Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.runner.last_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.runner.last",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:15:54.225Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.runner.lost_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.runner.lost",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:11:10.258Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.talos.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.talos.arrive",
+    "listening_on": "headphones",
+    "note": "start before it reaches the board; the wall is kicked in with a thud of stone, not of metal",
+    "round": 8,
+    "saved_at": "2026-12-26T10:19:27.151Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.talos.arrive_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.talos.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:17:07.313Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.talos.bare_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.talos.bare",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:21:48.691Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.talos.breaks_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.talos.breaks",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:21:56.812Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.talos.fall_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.talos.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:21:29.931Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.talos.raises_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.talos.raises",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:20:26.279Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.talos.shell_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.talos.shell",
+    "listening_on": "headphones",
+    "note": "more a shield, less a soft drum",
+    "round": 8,
+    "saved_at": "2026-12-26T10:20:57.900Z",
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.talos.shell_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.talos.shell",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:18:34.755Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.talos.steps_code_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.talos.steps",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:17:08.129Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.talos.wall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.talos.wall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:22:02.940Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.vigil.absolve_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.vigil.absolve",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:49:28.498Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.vigil.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.vigil.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:50:02.590Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.vigil.arrive_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.vigil.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:20:44.406Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.vigil.candle_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.vigil.candle",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:49:21.901Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.vigil.fall_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.vigil.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:49:50.149Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.vigil.kneel_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.vigil.kneel",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:49:40.637Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.vigil.martyr_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.vigil.martyr",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:50:15.129Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.vigil.panes_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.vigil.panes",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:49:34.046Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.vigil.rises_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.vigil.rises",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:49:44.854Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.vigil.second_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.vigil.second",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:50:11.506Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.vigil.shield_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.vigil.shield",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:50:06.970Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.warden.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.warden.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:09:56.880Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.warden.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.warden.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:10:41.285Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.warden.frenzy_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.warden.frenzy",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:09:40.492Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.warden.hatch_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.warden.hatch",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:10:35.632Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.warden.seal_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.warden.seal",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:10:04.108Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.warden.sealed_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.warden.sealed",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:09:32.821Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.warden.shell_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.warden.shell",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:10:09.344Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.warden.wings_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.warden.wings",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T08:09:47.049Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.winter.arrive_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.winter.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:53:23.234Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.winter.arrive_model_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.winter.arrive",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:21:18.365Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.winter.breath_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.winter.breath",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:53:35.221Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.winter.deepens_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.winter.deepens",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:53:39.991Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.winter.fall_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.winter.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:53:47.397Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.winter.inhales_code_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.winter.inhales",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:53:18.434Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "boss.winter.stands_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.winter.stands",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:53:29.593Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "boss.winter.whiteout_model_r8",
+   "data": {
+    "gain_db": 0,
+    "id": "boss.winter.whiteout",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 8,
+    "saved_at": "2026-12-26T10:53:43.709Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "en.unveil_code_r9",
+   "data": {
+    "gain_db": 0,
+    "id": "en.unveil",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 9,
+    "saved_at": "2026-12-26T13:06:40.440Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "loop.zone.fire_model_r5",
+   "data": {
+    "gain_db": -4,
+    "id": "loop.zone.fire",
+    "listening_on": "headphones",
+    "note": "no sound for Scorched Earth",
+    "round": 5,
+    "saved_at": "2026-12-26T08:00:09.582Z",
+    "verdict": "drop",
+    "way": "model"
+   }
+  },
+  {
+   "id": "sp.longshot.shot_code_r4",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.longshot.shot",
+    "listening_on": "headphones",
+    "note": "",
+    "round": 4,
+    "saved_at": "2026-12-26T07:58:08.137Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "id": "boss.haunting.wail_code--air-r8_code-r8",
+   "data": {
+    "best": "code",
+    "blind_best": "code",
+    "id": "boss.haunting.wail",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-26T08:38:47.675Z",
+    "ways": [
+     {
+      "round": 8,
+      "shown_as": "A",
+      "way": "code, air"
+     },
+     {
+      "round": 8,
+      "shown_as": "B",
+      "way": "code"
+     }
+    ]
+   }
+  },
+  {
+   "id": "boss.pilgrim.toll_code--wood-r8_code-r8",
+   "data": {
+    "best": "code, wood",
+    "blind_best": "code, wood",
+    "id": "boss.pilgrim.toll",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-26T10:03:35.904Z",
+    "ways": [
+     {
+      "round": 8,
+      "shown_as": "A",
+      "way": "code"
+     },
+     {
+      "round": 8,
+      "shown_as": "B",
+      "way": "code, wood"
+     }
+    ]
+   }
+  },
+  {
+   "id": "boss.regrowth.fall_model--noteless-r8_model-r8",
+   "data": {
+    "best": "model",
+    "blind_best": "model",
+    "id": "boss.regrowth.fall",
+    "listening_on": "headphones",
+    "note": "",
+    "saved_at": "2026-12-26T11:01:34.818Z",
+    "ways": [
+     {
+      "round": 8,
+      "shown_as": "A",
+      "way": "model, noteless"
+     },
+     {
+      "round": 8,
+      "shown_as": "B",
+      "way": "model"
+     }
+    ]
+   }
+  }
+ ],
+ "notes": [
+  {
+   "id": "entrances",
+   "where": "said in the session, after the review, on a side agent's note that the entrances of the Untouchable, the Regrowth, the Vigil, the Long Winter, the Caldera and the Landslide strike 0.9 to 1.8 s after their picture",
+   "note": "the late entrances are to be in time with the picture too"
+  },
+  {
+   "id": "loop.zone.fire",
+   "where": "said in the session, on the report that its drop silences Scorched Earth and Napalm alike",
+   "note": "Napalm keeps the burning ground, Scorched Earth does not"
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 """The files of a sound and its record in the package's manifest.json: what is never replaced, what is measured, what is
 the maker's. render.py, found.py and score.py write through Take; sounds.py refresh measures a manifest's files again."""
 import json
+import os
 import re
 import sys
 from dataclasses import dataclass
@@ -11,7 +12,9 @@ import soundfile
 import sounds
 
 SOUND = Path(__file__).resolve().parent.parent
-SET = SOUND / "audition" / "set1"
+# The takes lie in one checkout and in no commit: another worktree is told where.
+AUDITION = Path(os.environ.get("JTD_AUDITION") or SOUND / "audition")
+SET = AUDITION / "set1"
 UNEXPLAINED = "no reason given"
 # A loop's start runs on into the loop and its end takes over from it, so neither begins and ends in silence.
 JOINED = ("CUT HEAD", "CUT TAIL")

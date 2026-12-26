@@ -24,10 +24,12 @@ def ring(name, at, hz=A4, gain=0.0, fall=0.8, hard=0.42):
             layer(f"{name} body", tone(hz / 2, "triangle"), at=at, below=900, attack=0.004, hold=0.02, fall=fall * 0.6, gain=gain - 5, drive=2)]
 
 
-def stroke(name, at, gain=0.0, hz=D4):
-    """One cut: the air opens and shuts within 0.1 s, and the blade that did it is heard in it."""
-    return [layer(f"{name} air", noise("pink"), at=at - 0.045, around=[(0, 420), (0.045, 1700), (0.13, 480)], q=0.9, below=3200, level=[(0, -30), (0.045, 0), (0.075, -9), (0.19, -60)],
-                  attack=0.004, gain=gain, drive=2),
+def stroke(name, at, gain=0.0, hz=D4, opens=0.045):
+    """One cut: the air opens and shuts within 0.1 s, and the blade that did it is heard in it. The air opens for `opens` before the cut: 0 where the
+    picture strikes at once."""
+    before = [[(0, 420)], [(0, -30)]] if opens else [[], []]
+    return [layer(f"{name} air", noise("pink"), at=at - opens, around=[*before[0], (opens, 1700), (opens + 0.085, 480)], q=0.9, below=3200,
+                  level=[*before[1], (opens, 0), (opens + 0.03, -9), (opens + 0.145, -60)], attack=0.004, gain=gain, drive=2),
             layer(f"{name} edge", strike(hz * 2, BLADE, hard=0.5, damp=0.6), at=at, above=250, below=3000, attack=0.0015, fall=0.4, gain=gain - 4),
             layer(f"{name} steel", tone([(0, hz * 1.12), (0.05, hz)], "triangle"), at=at, below=1200, attack=0.002, hold=0.012, fall=0.28, gain=gain - 3, drive=3)]
 
@@ -64,13 +66,13 @@ def cloth(name, at, seconds, gain=0.0):
 
 
 ARRIVE = shot(
-    "boss.duellist.arrive", DRAW, 0.84, heard="r", level="big", rendered=3, of="boss.duellist.draw", unlined=True, slow=3, reach=0.65, attack=0.03, fade=0.1, below=2000, drive=3, seeds=(3,),
-    parts=[cape("cape", 1.35, 1.4, -6, (3,), reach=0.3, attack=0.03, fade=0.5, below=1800)],
-    added=sound("boss.duellist.arrive.cut", *boot("comes", 0.0, -9), *scrape("drawn", 0.05, 0.75, [(0, -20), (0.5, -3), (0.7, 0), (0.75, -60)], -8),
-                *stroke("cut", 0.9, 0), *ring("left", 0.91, A4, -5, 1.2), cloth("swings", 1.3, 0.9, -11), *boot("stands", 2.12, -11),
-                heard="r", level="big", seconds=2.9, air=-16, drive=2),
-    adds="the boot, the note of the blade as it leaves, the cut at 0.9 s and its ring", over=5,
-    listen_for="Meant as a greeting: a long blade drawn without hurry, one clean cut, a cape that settles. Is it one thin blade and a vain man? Is the last boot needed? Beside en.dodge: is there steel in it?")
+    "boss.duellist.arrive", DRAW, 0.6, heard="r", level="big", rendered=3, of="boss.duellist.draw", unlined=True, slow=3, reach=0.01, attack=0.004, fade=0.95, below=3400, drive=3, seeds=(3,),
+    parts=[cape("cape", 0.2, 1.4, -13, (3,), reach=0.3, attack=0.03, fade=0.5, below=1800)],
+    # Nothing swells after the cut: steel that rises is the stance's, and means that a stroke is coming.
+    added=sound("boss.duellist.arrive.cut", *stroke("cut", 0, 0, opens=0), *ring("left", 0.01, A4, -6, 1.6), cloth("swings", 0.1, 1.0, -12), *boot("stands", 1.22, -14),
+                heard="r", level="big", seconds=2.4, air=-16, drive=2),
+    adds="the cut at 0 s and its ring, the air of the cape, and the last boot", over=2,
+    listen_for="The cut now falls as the blade of light crosses the board; the blade only rings out and the cape settles. Does it go with the picture? Is it still the greeting you kept, one thin blade and a vain man?")
 
 RISES = [(0, -13), (0.4, -5), (0.75, 0), (0.95, 0)]
 
