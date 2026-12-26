@@ -1,7 +1,6 @@
 package td.wave;
 
 import td.enemy.Affix;
-import td.enemy.CarriedAffix;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.Rank;
@@ -154,9 +153,8 @@ public final class WaveScriptSuggestions {
                         new Subject.TermSubject(shape)));
             }
         }
-        for (Affix affix : next.affixes()) {
-            all.add(Candidate.token(affix.word(), CarriedAffix.mostPercent(affix) > 0 ? "affix, or with a percent" : "affix",
-                    new Subject.TermSubject(affix)));
+        for (Affix affix : next.affixes().stream().sorted(AffixGroup.order()).toList()) {
+            all.add(Candidate.token(affix.word(), AffixGroup.of(affix).hint(), new Subject.TermSubject(affix)));
         }
         for (String id : catalog.ids()) {
             RankedEnemy enemy = catalog.ranked(id);
