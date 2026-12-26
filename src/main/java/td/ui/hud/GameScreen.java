@@ -36,8 +36,6 @@ public final class GameScreen {
 
     private static final String CARD_MENU = "menu";
     private static final String CARD_GAME = "game";
-    private static final int MENU_WIDTH = 1100;
-    private static final int MENU_HEIGHT = 700;
     /** The board's room across in a game window opened at its size. */
     private static final int BOARD_WIDTH = 850;
     private static final int GAME_WIDTH = BOARD_WIDTH + PanelGameConsole.WIDTH;
@@ -248,14 +246,18 @@ public final class GameScreen {
     /** Opens the window at a game's size, or as tall as the screen has room for. */
     public void sizeForGame() {
         this.window.setMinimumSize(new Dimension(0, LEAST_GAME_HEIGHT));
-        int room = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().height;
-        this.window.setSize(GAME_WIDTH, Math.max(LEAST_GAME_HEIGHT, Math.min(GAME_HEIGHT, room)));
+        this.sizeWindow();
     }
 
-    /** Opens the window at the menu's size, with no least size. */
+    /** Opens the window for the menu, as large as for a game so that starting one doesn't resize it, with no least size. */
     public void sizeForMenu() {
         this.window.setMinimumSize(null);
-        this.window.setSize(MENU_WIDTH, MENU_HEIGHT);
+        this.sizeWindow();
+    }
+
+    private void sizeWindow() {
+        int room = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().height;
+        this.window.setSize(GAME_WIDTH, Math.max(LEAST_GAME_HEIGHT, Math.min(GAME_HEIGHT, room)));
     }
 
     /**

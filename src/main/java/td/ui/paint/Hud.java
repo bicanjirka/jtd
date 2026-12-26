@@ -28,7 +28,6 @@ public final class Hud {
     /** A number or glyph that is the point of its control. */
     public static final int TITLE = 15;
     public static final int HEADING = 19;
-    public static final int DISPLAY = 30;
     /** A panel's title, and what shares its title line. */
     public static final Font CAPTION_FONT = font(Font.PLAIN, CAPTION);
     public static final Font BODY_FONT = font(Font.PLAIN, BODY);
@@ -73,7 +72,7 @@ public final class Hud {
     }
 
     /**
-     * A font of the UI's one family in one of the type scale's sizes ({@link #MICRO} to {@link #DISPLAY}). Every text
+     * A font of the UI's one family in one of the type scale's sizes ({@link #MICRO} to {@link #HEADING}). Every text
      * takes its font from here, never from the look-and-feel, whose default differs between platforms.
      */
     public static Font font(int style, int size) {

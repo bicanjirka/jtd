@@ -114,10 +114,6 @@ public final class GroundPainter {
         return image;
     }
 
-    public static void paintGround(Graphics2D g2, BoardGround ground, int scale, int width, int height) {
-        paintGround(g2, Layout.of(ground, scale, width, height));
-    }
-
     private static void paintGround(Graphics2D g2, Layout layout) {
         paintGround(g2, layout, false);
     }

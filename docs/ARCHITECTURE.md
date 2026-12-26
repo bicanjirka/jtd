@@ -202,6 +202,7 @@ The UI is one package per subject, each importing only those above it in this ta
 | `td.ui.sheet` | an info sheet's text, layout and pane; tooltips and the question popup |
 | `td.ui.upgrade` | the upgrade tree: plan, layout, painter and panel |
 | `td.ui.board` | `BoardRenderer`, `Java2DFrameRenderer`, the ground, cells and path marks |
+| `td.ui.menu` | what lies behind the level select: each level's place, and the game's name |
 | `td.ui.hud` | the screen, its panels, the board's component, the readouts, the dev panel |
 
 A builder and the painter of what it describes sit in one package and meet only in `td.ui.render` records.

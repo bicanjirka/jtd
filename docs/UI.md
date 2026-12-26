@@ -244,6 +244,9 @@ needs no colour of its own. A sprinter trails straight slivers of wind, a hasten
 
 **Levels.** Each level has one card colour, from its own lanes (`withCardColor`, the first lane's by default), and its floor.
 Text on the card uses the text tint, which `TextTint` computes: the lane colour lightened only as far as 7:1.
+A card is a window on its level's place, a scene as large as the whole menu (`td.ui.menu`), keyed by its ground's motif. It
+stands still until the pointer is on the card; then it moves and spreads over the menu out of that card, with only the
+border drawn over it. A scene is dimmed under the card's words, and the dimming thins out before the edge, so no seam shows.
 In play the tint is the level's voice, in these places and no others: the game title, the panel titles, the selected
 speed button, the XP bar of a selected tower, and in the sound panel a chosen mute and its sliders. Every panel stays
 Graphite.

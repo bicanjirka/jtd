@@ -102,6 +102,7 @@ What each package hides today:
 | `ui.sheet` | how an info sheet reads and is shown: its text, layout, pane and tooltips |
 | `ui.upgrade` | how a tower's tree is shown and bought from |
 | `ui.board` | how a frame is put together and painted |
+| `ui.menu` | what the place of each level looks like behind the level select, and how one gives way to the next |
 | `ui.hud` | how the game is operated: the screen, its panels, the readouts, the dev panel |
 | `sound.scene` | what a moment's sound consists of, as values |
 | `sound.listen` | where in the world each sound is read |

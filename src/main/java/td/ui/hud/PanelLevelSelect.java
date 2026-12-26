@@ -3,109 +3,158 @@ package td.ui.hud;
 import td.level.LevelDefinition;
 import td.path.PathBuilder;
 import td.path.Vec2;
-import td.ui.board.GroundPainter;
 import td.ui.control.ClickListener;
+import td.ui.menu.MenuBackdrop;
+import td.ui.menu.MenuScenes;
+import td.ui.menu.TitleArt;
 import td.ui.paint.Hud;
 import td.ui.paint.TextTint;
+import td.util.ThreadConfined;
 import td.wave.PathDefinition;
 
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
-import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
 
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Area;
-import java.awt.geom.Ellipse2D;
 import java.awt.geom.GeneralPath;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.io.Serial;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 
 /**
  * The level-select screen: one card per level with a path preview and its waves, credits and lives, the first nine
- * with a digit key on a chip. Clicking a card or pressing its digit only calls the callback; loading the level is the
+ * with a digit key on a chip, each a window on the level's place, which moves and spreads over the screen while the
+ * pointer is on the card. Clicking a card or pressing its digit only calls the callback; loading the level is the
  * caller's job.
  */
+@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class PanelLevelSelect extends JPanel {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private static final Color BACKGROUND = Hud.BACKGROUND;
-    private static final Color FOREGROUND = Hud.FOREGROUND;
-    private static final Color MUTED_FOREGROUND = Hud.TEXT_DIM;
-    private static final Color SUBTITLE_FOREGROUND = Hud.BORDER_HOVER;
-    private static final Color CARD_BACKGROUND = Hud.BACKGROUND;
-    private static final Color CARD_HOVER_BACKGROUND = Hud.FILL_HOVER;
-    private static final Color STAT_BORDER = Hud.BORDER_IDLE;
-    private static final Color STAT_LABEL = Hud.BORDER_HOVER;
-    /** Cell size the floor's motif is drawn at: finer than the board's, since the preview is smaller. */
-    private static final int PREVIEW_MOTIF_SCALE = 16;
-    private static final int CARD_BORDER = 1;
-    private static final int CHIP_INSET = 8;
+    private static final String NAME = "TOWER DEFENSE";
+    private static final int MARGIN = 36;
+    private static final int GAP = 28;
+    private static final int HEADER_HEIGHT = 138;
+    private static final int TITLE_TOP = 40;
+    private static final int TITLE_TALL = 50;
+    private static final int INSET = 16;
+    private static final int CHIP_INSET = 10;
     private static final int KEYED_CARDS = 9;
-    /** A second row of cards leaves too little height for a card's preview, name and stats at the menu's size. */
-    private static final int CARDS_PER_ROW = 6;
+    private static final int CARDS_PER_ROW = 3;
+    private static final int DESCRIPTION_ROWS = 3;
     private static final float HOVER_LIGHTEN = 0.35f;
-
+    private static final int FRAME_MILLIS = 16;
+    /** A frame that comes later than this moves the scene no further, so a hitch never shows as a jump. */
+    private static final double LONGEST_STEP = 0.15;
 
     private final List<LevelDefinition> levels;
     private final transient Consumer<LevelDefinition> onLevelSelected;
+    private final transient MenuBackdrop backdrop;
+    private final transient TitleArt title = new TitleArt(NAME);
+    private final JPanel cards;
+    private final Timer frames = new Timer(FRAME_MILLIS, _ -> this.showNextFrame());
+    private long frameAt;
 
     public PanelLevelSelect(List<LevelDefinition> levels, Consumer<LevelDefinition> onLevelSelected) {
         this.levels = List.copyOf(levels);
         this.onLevelSelected = onLevelSelected;
+        this.backdrop = MenuScenes.backdropOf(levels.stream().map(level -> level.ground().motif()).toList());
         this.setLayout(new BorderLayout());
-        this.setBackground(BACKGROUND);
-        this.setBorder(new EmptyBorder(32, 32, 28, 32));
+        this.setBackground(Hud.BACKGROUND);
+        this.setBorder(new EmptyBorder(HEADER_HEIGHT, MARGIN, MARGIN, MARGIN));
 
-        JLabel title = new JLabel("TOWER DEFENSE", SwingConstants.CENTER);
-        title.setFont(Hud.font(Font.BOLD, Hud.DISPLAY));
-        title.setForeground(FOREGROUND);
-
-        JLabel subtitle = new JLabel("SELECT YOUR LEVEL", SwingConstants.CENTER);
-        subtitle.setFont(Hud.font(Font.PLAIN, Hud.BODY));
-        subtitle.setForeground(SUBTITLE_FOREGROUND);
-        subtitle.setBorder(new EmptyBorder(6, 0, 24, 0));
-        subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        JPanel header = new JPanel();
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        header.setOpaque(false);
-        header.add(title);
-        header.add(subtitle);
-        this.add(header, BorderLayout.NORTH);
-
-        JPanel cards = new JPanel(new GridLayout(0, Math.clamp(levels.size(), 1, CARDS_PER_ROW), 24, 24));
-        cards.setOpaque(false);
+        this.cards = new JPanel(new GridLayout(0, Math.clamp(levels.size(), 1, CARDS_PER_ROW), GAP, GAP));
+        this.cards.setOpaque(false);
         for (int i = 0; i < levels.size(); i++) {
-            cards.add(buildCard(levels.get(i), i, onLevelSelected));
+            this.cards.add(this.buildCard(levels.get(i), i));
         }
-        this.add(cards, BorderLayout.CENTER);
+        this.add(this.cards, BorderLayout.CENTER);
+        this.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentHidden(ComponentEvent e) {
+                PanelLevelSelect.this.frames.stop();
+                PanelLevelSelect.this.backdrop.clear();
+            }
+        });
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        List<Rectangle> places = Arrays.stream(this.cards.getComponents())
+                .map(card -> SwingUtilities.convertRectangle(this.cards, card.getBounds(), this)).toList();
+        this.backdrop.paint((Graphics2D) g, this.getWidth(), this.getHeight(), places);
+        this.title.paint((Graphics2D) g, this.getWidth() / 2.0, TITLE_TOP, TITLE_TALL, this.light(), Math.min(1, this.litShares()));
+    }
+
+    /** The colour of the cards the pointer lights, each by how far it is lit, so one gives way to the next smoothly. */
+    private Color light() {
+        double all = Math.max(1e-6, this.litShares());
+        double red = 0;
+        double green = 0;
+        double blue = 0;
+        for (int i = 0; i < this.levels.size(); i++) {
+            Color accent = Hud.colorOf(this.levels.get(i).cardColor());
+            double share = this.backdrop.litShare(i) / all;
+            red += accent.getRed() * share;
+            green += accent.getGreen() * share;
+            blue += accent.getBlue() * share;
+        }
+        return new Color(Math.min(255, (int) red), Math.min(255, (int) green), Math.min(255, (int) blue));
+    }
+
+    private double litShares() {
+        return IntStream.range(0, this.levels.size()).mapToDouble(this.backdrop::litShare).sum();
+    }
+
+    /** The pointer is on card {@code card}, or on none: its scene spreads over the menu and moves. */
+    void point(OptionalInt card) {
+        this.backdrop.point(card);
+        if (!this.frames.isRunning()) {
+            this.frameAt = System.nanoTime();
+            this.frames.start();
+        }
+    }
+
+    private void showNextFrame() {
+        long now = System.nanoTime();
+        this.backdrop.advance(Math.min(LONGEST_STEP, (now - this.frameAt) / 1e9));
+        this.frameAt = now;
+        this.repaint();
+        if (this.backdrop.isStill()) {
+            this.frames.stop();
+        }
     }
 
     /**
@@ -122,7 +171,7 @@ public class PanelLevelSelect extends JPanel {
         return true;
     }
 
-    private static JPanel buildCard(LevelDefinition level, int index, Consumer<LevelDefinition> onLevelSelected) {
+    private JPanel buildCard(LevelDefinition level, int index) {
         Color accent = Hud.colorOf(level.cardColor());
         Color textTint = TextTint.of(accent);
 
@@ -130,81 +179,66 @@ public class PanelLevelSelect extends JPanel {
             @Serial
             private static final long serialVersionUID = 1L;
 
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                paintWatermark((Graphics2D) g, index, accent, this.getWidth(), this.getHeight());
-            }
-
-            /** The key chip over the path preview, which covers the card's own paint. */
+            /** The border and the key chip, over everything in the card. */
             @Override
             protected void paintChildren(Graphics g) {
                 super.paintChildren(g);
+                paintFrame((Graphics2D) g, accent, PanelLevelSelect.this.backdrop.litShare(index), this.getWidth(), this.getHeight());
                 if (index < KEYED_CARDS) {
                     Hud.paintChip((Graphics2D) g, String.valueOf(index + 1), CHIP_INSET, CHIP_INSET,
                             Hud.CHIP_BORDER, Hud.FOREGROUND);
                 }
             }
         };
-        card.setBackground(CARD_BACKGROUND);
-        card.setBorder(BorderFactory.createLineBorder(accent, CARD_BORDER));
+        card.setOpaque(false);
         card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        PathPreview preview = new PathPreview(level);
-        card.add(preview, BorderLayout.NORTH);
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);
+        top.setBorder(new EmptyBorder(INSET, 0, 0, INSET));
+        top.add(new PathPreview(level), BorderLayout.EAST);
+        card.add(top, BorderLayout.CENTER);
 
-        JPanel body = new JPanel(new BorderLayout());
-        body.setOpaque(false);
-        body.setBorder(new EmptyBorder(18, 14, 14, 14));
+        JPanel words = new JPanel(new BorderLayout());
+        words.setOpaque(false);
+        words.setBorder(new EmptyBorder(0, INSET, INSET, INSET));
+        words.add(wrappingText(level.name(), Hud.font(Font.BOLD, Hud.HEADING), textTint), BorderLayout.NORTH);
+        JTextArea description = wrappingText(level.description(), Hud.BODY_FONT, Hud.TEXT_PROSE);
+        description.setRows(DESCRIPTION_ROWS);
+        description.setBorder(new EmptyBorder(4, 0, 10, 0));
+        words.add(description, BorderLayout.CENTER);
 
-        // Wraps rather than truncates: a narrow card still shows the whole name.
-        JTextArea name = wrappingText(level.name(), Hud.font(Font.BOLD, Hud.HEADING), textTint);
-        name.setBorder(new EmptyBorder(0, 0, 8, 0));
-        body.add(name, BorderLayout.NORTH);
-
-        JTextArea description = wrappingText(level.description(), Hud.BODY_FONT, MUTED_FOREGROUND);
-        body.add(description, BorderLayout.CENTER);
-
-        JPanel south = new JPanel();
-        south.setLayout(new BoxLayout(south, BoxLayout.Y_AXIS));
-        south.setOpaque(false);
-
-        JPanel stats = new JPanel(new GridLayout(3, 1, 0, 4));
+        JPanel stats = new JPanel(new GridLayout(1, 3));
         stats.setOpaque(false);
-        stats.setBorder(BorderFactory.createCompoundBorder(
-                new EmptyBorder(12, 0, 12, 0),
-                BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(STAT_BORDER, 1), new EmptyBorder(6, 10, 6, 10))));
         stats.add(buildStat("WAVES", String.valueOf(level.rounds().size()), textTint));
         stats.add(buildStat("CREDITS", "$" + level.startingCredits(), textTint));
         stats.add(buildStat("LIVES", String.valueOf(level.startingLives()), textTint));
-        south.add(stats);
+        words.add(stats, BorderLayout.SOUTH);
+        card.add(words, BorderLayout.SOUTH);
 
-        JLabel prompt = new JLabel("CLICK TO DEPLOY", SwingConstants.CENTER);
-        prompt.setFont(Hud.font(Font.BOLD, Hud.CAPTION));
-        prompt.setForeground(SUBTITLE_FOREGROUND);
-        prompt.setAlignmentX(Component.CENTER_ALIGNMENT);
-        south.add(prompt);
-
-        body.add(south, BorderLayout.SOUTH);
-        card.add(body, BorderLayout.CENTER);
-
-        MouseListener hover = new MouseAdapter() {
+        attachToWholeCard(card, new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                card.setBackground(CARD_HOVER_BACKGROUND);
-                card.setBorder(BorderFactory.createLineBorder(Hud.mix(accent, Color.WHITE, HOVER_LIGHTEN), CARD_BORDER));
+                PanelLevelSelect.this.point(OptionalInt.of(index));
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
-                card.setBackground(CARD_BACKGROUND);
-                card.setBorder(BorderFactory.createLineBorder(accent, CARD_BORDER));
+                PanelLevelSelect.this.point(OptionalInt.empty());
             }
-        };
-        attachToWholeCard(card, hover);
-        attachToWholeCard(card, new ClickListener(_ -> onLevelSelected.accept(level)));
-
+        });
+        attachToWholeCard(card, new ClickListener(_ -> this.onLevelSelected.accept(level)));
         return card;
+    }
+
+    private static void paintFrame(Graphics2D g, Color accent, double lit, int width, int height) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        double stroke = 1 + lit;
+        g2.setColor(Hud.mix(accent, Color.WHITE, (float) (HOVER_LIGHTEN * lit)));
+        g2.setStroke(new BasicStroke((float) stroke));
+        g2.draw(new Rectangle2D.Double(stroke / 2, stroke / 2, width - stroke, height - stroke));
+        g2.dispose();
     }
 
     /**
@@ -218,21 +252,19 @@ public class PanelLevelSelect extends JPanel {
         }
     }
 
-    /** One row of the stats box: the label on the left, its value on the right. */
+    /** A value and what it counts, on one line. */
     private static JPanel buildStat(String label, String value, Color valueColor) {
-        JPanel stat = new JPanel(new BorderLayout());
+        JPanel stat = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         stat.setOpaque(false);
-
-        JLabel labelText = new JLabel(label);
-        labelText.setFont(Hud.font(Font.BOLD, Hud.CAPTION));
-        labelText.setForeground(STAT_LABEL);
-
-        JLabel valueText = new JLabel(value, SwingConstants.RIGHT);
+        JLabel valueText = new JLabel(value);
         valueText.setFont(Hud.font(Font.BOLD, Hud.TITLE));
         valueText.setForeground(valueColor);
-
-        stat.add(labelText, BorderLayout.WEST);
-        stat.add(valueText, BorderLayout.EAST);
+        JLabel labelText = new JLabel(label);
+        labelText.setFont(Hud.font(Font.BOLD, Hud.CAPTION));
+        labelText.setForeground(Hud.TEXT_PROSE);
+        labelText.setBorder(new EmptyBorder(3, 6, 0, 0));
+        stat.add(valueText);
+        stat.add(labelText);
         return stat;
     }
 
@@ -249,81 +281,21 @@ public class PanelLevelSelect extends JPanel {
         return area;
     }
 
-    private static void paintWatermark(Graphics2D g2, int index, Color accent, int width, int height) {
-        Graphics2D watermark = (Graphics2D) g2.create();
-        watermark.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-        float size = Math.min(width, height) * 0.6f;
-        AffineTransform transform = AffineTransform.getTranslateInstance(width - size * 0.35, size * 0.1);
-        Color faded = new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 18);
-        watermark.setColor(faded);
-
-        switch (index % 3) {
-            case 0 -> {
-                transform.rotate(Math.toRadians(10));
-                watermark.setStroke(new BasicStroke(4f));
-                watermark.draw(transform.createTransformedShape(diamondShape(size)));
-            }
-            case 1 -> watermark.fill(transform.createTransformedShape(ringShape(size)));
-            default -> {
-                transform.rotate(Math.toRadians(-8));
-                watermark.setStroke(new BasicStroke(3.5f));
-                watermark.draw(transform.createTransformedShape(starShape(size)));
-            }
-        }
-        watermark.dispose();
-    }
-
-    private static Shape diamondShape(float size) {
-        float r = size / 2f;
-        Path2D.Float diamond = new Path2D.Float();
-        diamond.moveTo(r, 0);
-        diamond.lineTo(r * 2, r);
-        diamond.lineTo(r, r * 2);
-        diamond.lineTo(0, r);
-        diamond.closePath();
-        return diamond;
-    }
-
-    private static Shape ringShape(float size) {
-        float thickness = size * 0.13f;
-        Area outer = new Area(new Ellipse2D.Float(0, 0, size, size));
-        Area inner = new Area(new Ellipse2D.Float(thickness, thickness, size - thickness * 2, size - thickness * 2));
-        outer.subtract(inner);
-        return outer;
-    }
-
-    private static Shape starShape(float size) {
-        float r = size / 2f;
-        float innerR = r * 0.4f;
-        Path2D.Float star = new Path2D.Float();
-        for (int i = 0; i < 10; i++) {
-            double angle = Math.toRadians(-90 + i * 36);
-            float radius = (i % 2 == 0) ? r : innerR;
-            float x = r + radius * (float) Math.cos(angle);
-            float y = r + radius * (float) Math.sin(angle);
-            if (i == 0) {
-                star.moveTo(x, y);
-            } else {
-                star.lineTo(x, y);
-            }
-        }
-        star.closePath();
-        return star;
-    }
-
     /** A decorative sketch of a level's real paths. */
     private static final class PathPreview extends JComponent {
 
         @Serial
         private static final long serialVersionUID = 1L;
 
-        private final LevelDefinition level;
+        private final transient LevelDefinition level;
+        private final transient List<List<Vec2>> everyPathsPoints;
 
         PathPreview(LevelDefinition level) {
             this.level = level;
-            this.setOpaque(true);
-            this.setPreferredSize(new Dimension(200, 150));
+            this.everyPathsPoints = level.paths().stream()
+                    .map(path -> PathBuilder.build(path.corners(), path.smoothing(), 1).points()).toList();
+            this.setOpaque(false);
+            this.setPreferredSize(new Dimension(126, 96));
         }
 
         /** The bounds of all paths together, so every path is drawn at one scale. */
@@ -386,16 +358,11 @@ public class PanelLevelSelect extends JPanel {
             int width = this.getWidth();
             int height = this.getHeight();
 
-            GroundPainter.paintGround(g2, this.level.ground(), PREVIEW_MOTIF_SCALE, width, height);
-
             List<PathDefinition> paths = this.level.paths();
-            List<List<Vec2>> everyPathsPoints = paths.stream()
-                    .map(path -> PathBuilder.build(path.corners(), path.smoothing(), 1).points())
-                    .toList();
-            double[] bounds = sharedBounds(everyPathsPoints);
+            double[] bounds = sharedBounds(this.everyPathsPoints);
 
             for (int i = 0; i < paths.size(); i++) {
-                List<Point2D.Float> mapped = mapToBounds(everyPathsPoints.get(i), bounds, width, height, 14);
+                List<Point2D.Float> mapped = mapToBounds(this.everyPathsPoints.get(i), bounds, width, height, 8);
                 if (mapped.size() < 2) {
                     continue;
                 }
@@ -406,12 +373,15 @@ public class PanelLevelSelect extends JPanel {
                 for (int p = 1; p < mapped.size(); p++) {
                     outline.lineTo(mapped.get(p).x, mapped.get(p).y);
                 }
-                g2.setColor(new Color(strokeColor.getRed(), strokeColor.getGreen(), strokeColor.getBlue(), 150));
+                g2.setColor(new Color(13, 14, 16, 150));
+                g2.setStroke(new BasicStroke(7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g2.draw(outline);
+                g2.setColor(new Color(strokeColor.getRed(), strokeColor.getGreen(), strokeColor.getBlue(), 230));
                 g2.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g2.draw(outline);
 
                 Point2D.Float start = mapped.getFirst();
-                g2.setColor(FOREGROUND);
+                g2.setColor(Hud.FOREGROUND);
                 g2.fillRect(Math.round(start.x - 4), Math.round(start.y - 4), 8, 8);
 
                 Point2D.Float end = mapped.getLast();

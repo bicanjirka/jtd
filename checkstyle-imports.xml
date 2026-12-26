@@ -402,6 +402,19 @@
             </file>
         </subpackage>
         <!--
+          What lies behind the level select: a level's place, painted and moving, and the game's name. It knows a level
+          by its ground's motif alone.
+        -->
+        <subpackage name="menu">
+            <allow pkg="td.ui.menu"/>
+            <allow pkg="td.ui.paint"/>
+            <disallow pkg="td.ui"/>
+            <allow class="td.board.GroundMotif"/>
+            <allow pkg="td.util"/>
+            <disallow pkg="td"/>
+            <disallow pkg="javax.swing"/>
+        </subpackage>
+        <!--
           How a frame is put together and painted: the scene and its order, the ground, cells and path marks, and the
           dispatch to each family's painter. Of a sheet it builds the text only.
         -->
