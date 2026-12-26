@@ -11,6 +11,7 @@ def shot(id, prompt, most, *, heard, level, rendered, reach=0.05, fade=0.4, chan
     `drive` rounds the highest crests by that many dB, for a sound the ceiling would hold down;
     `parts` are further renders laid in; `of` names the id whose renders in raw/ are taken;
     `added` lays a layer of the kernel's over each take's start, `over` dB against it;
+    `order` is "sequence" where the game plays the takes in their order;
     `version` names the one direction in which a second sound of the same id differs."""
     return dict(id=id, prompt=prompt, most=most, heard=heard, level=level, rendered=rendered, reach=reach, fade=fade,
                 channels=channels, **more)

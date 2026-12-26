@@ -584,6 +584,7 @@ def make(cue, rendered, take, source):
                        for part in cue["parts"]]} if "parts" in cue else {})
         | ({"added": f"a layer from code, {cue['over']} dB against the render: {cue['adds']}"} if "added" in cue else {})
         | ({"driven": f"its crests rounded by a drive of {cue['drive']} dB"} if "drive" in cue else {})
+        | ({"order": cue["order"]} if "order" in cue else {})
         | ({"slowed": f"played {cue['slow']} times slower, and so lower"} if "slow" in cue else {})
         | ({"thinned": f"high-pass at {cue['above']} Hz, 12 dB an octave"} if "above" in cue else {})
         | ({"tamed": f"no {cue['tamed'][0]} s stay more than {cue['tamed'][1]} dB over the loop's mean"} if "tamed" in cue else {})

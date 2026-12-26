@@ -5,6 +5,8 @@ effects of its own, by its lore and identity, as the twins have them. The storm'
 measure and keep the sounds they have (`first-set.md`, section 5). Levels, formats and the key are section 4's there. The catalogue reads the tables below.
 
 **Until a boss's own sound is kept** the game plays what it plays today: `boss.phase` in the last phase's standstill, `boss.down` at the end, nothing else.
+The cues of all of them are written and wait on the branch `boss-sounds`: a cue without its file stops the game's start, so the branch lands with the kept
+sounds, without the cues of the dropped ones.
 
 ## What holds for all
 
@@ -240,7 +242,7 @@ A lighthouse on iron legs that took the player's light; each arm shot off gives 
 | `boss.blackout.signal` | A shutter opens and a lamp calls its host for one second: it can still be stopped | every 4 s, later 2 s | loop, 1.2 s, a wind-up of 1 s; level `few`; the game plays it softer in the last phase | 1 | code | 8 |
 | `boss.blackout.sent` | The lamp flashes and a pulse runs down the lines, by its lamp: lift, heal, shield, and three takes of the sprint, the only one left at the end | every 4 s, later 2 s | one-shot, under 0.6 s; level `few`; the game plays it softer in the last phase | 6, in order: lift, heal, shield, sprint, sprint, sprint | code | 8 |
 | `boss.blackout.cut` | The lamp shorts and spits, and nothing was sent: well stopped | n | one-shot, under 0.8 s; level `signal` | 2 | code | 8 |
-| `boss.blackout.lamp` | An iron arm tears off, and lamps come back on one by one: a loss for it, light for you | r | one-shot, under 1.8 s; blow at 0 s | 2 | code and model | 8 |
+| `boss.blackout.lamp` | An iron arm tears off, and lamps come back on one by one: a loss for it, light for you | r | one-shot, under 1.8 s; blow at 0 s | 2, in order | code | 8 |
 | `boss.blackout.last` | It gathers; at 1.2 s the third arm tears off and more lamps come back on. One lamp is left, and it calls twice as fast. No arc | r | one-shot, 2.4 s | 1 | code | 8 |
 | `boss.blackout.fall` | Iron folds up to 0.8 s, glass bursts, then the hum of every light returns: it ends brighter than it began | r | one-shot, under 4 s | 1 | code and model | 8 |
 
