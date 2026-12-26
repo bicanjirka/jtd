@@ -6,7 +6,10 @@ import td.zone.ZoneRoster;
 
 import java.util.List;
 
-/** What lies on the ground: a loop a kind, however many zones of it there are, in the middle of them all. */
+/**
+ * What lies on the ground: a loop a kind, however many zones of it there are, in the middle of them all. Ground that cools bit
+ * by bit where a flame has been is silent: the flame is heard.
+ */
 final class ZoneSoundings {
 
     private final ZoneRoster zones;
@@ -33,7 +36,7 @@ final class ZoneSoundings {
         double sum = 0;
         int count = 0;
         for (Zone zone : all) {
-            if (zone.kind() == row.kind() && zone.isBurning()) {
+            if (zone.kind() == row.kind() && zone.isBurning() && zone.heat().isEmpty()) {
                 sum += zone.x();
                 count++;
             }

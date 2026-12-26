@@ -125,7 +125,7 @@ Which levels offer which towers is not said; all seven are counted for every lev
 | Barrage, Carpet Bombing, Fire for Effect | Several shells one after another | now and then | crowd | `tw.mortar.launch` * | CONTENT, Towers |
 | Nuke (Fusion) | A fused shell: wider blast and a flash over the whole board | rare | crowd | `tw.mortar.nuke` | CONTENT, Towers |
 | Payload lands (Napalm, Tar, Cryo, Flare) | The shell leaves ground behind | now and then | crowd | `tw.mortar.blast` * | CONTENT, Towers |
-| Burning ground (Napalm; also Scorched Earth) | Flames burn whoever stands in them | continuous | loop | `loop.zone.fire` | GAMEPLAY, Ground zones |
+| Burning ground (Napalm; Scorched Earth is silent) | Flames burn whoever stands in them | continuous | loop | `loop.zone.fire` | GAMEPLAY, Ground zones |
 | Tar ground | Poisons and slows | continuous | loop | `loop.zone.tar` | GAMEPLAY, Ground zones |
 | Frost ground | Chills, hurts and freezes | continuous | loop | `loop.zone.frost` | GAMEPLAY, Ground zones |
 | Fallout | Drains spirit | continuous | loop | `loop.zone.fallout` | GAMEPLAY, Ground zones |

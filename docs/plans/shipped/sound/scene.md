@@ -289,6 +289,7 @@ same archive), written before the code; where the code reads otherwise, this sec
   hinders its towers once more, which is no news. An aura's edge can flicker it; the tier's gap and its one voice answer that.
 - **`tw.obelisk.yesterday`** sounds once for each day that runs backward, numbered by the tick the day began (`SunClock.ticksIntoDay` over
   `WaveClock.tickOfWave`). That an enemy was set back is not told: it would need one more mark, and the day is what the board shows.
+- **Scorched Earth is silent**, while Napalm keeps its burning ground (the owner, 2026-12-26). `ZoneSoundings` tells them apart by `Zone.heat()`.
 - **The Obelisk's turning shadow is silent**, its strikes too (the owner, 2026-12-25).
 - **The enemies' four** are rows of `EnemyVoices`, whose every voice casts as most do unless its row says otherwise: `en.call` for a summon
   cast in life, `en.split` for one its death sets off, `en.cast` while it winds a cast up (no number: two wind-ups with no tick between

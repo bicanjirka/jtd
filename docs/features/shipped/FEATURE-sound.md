@@ -103,6 +103,7 @@ them. It had no request of its own. Rounds 8 and 9 made a family of sounds for e
 | `docs/features/sound/verdicts/2026-12-26.json` | the owner's ratings and notes |
 
 **Dropped, and why:** the Keeper's clock, since the owner wants no background sound from a boss beside its music.
+The same day Scorched Earth went silent, while Napalm keeps its burning ground.
 
 ### The rounds
 

@@ -240,7 +240,7 @@ two seconds, the shadow's five, the stream's two pulses a second) is not a round
 | `loop.stormcloud` | A storm cloud stands over the crowd: a low rumble with crackle inside, under `boss.thunder.rumble` | while it stands | loop, 6.5 s | 1 | model | 5 |
 | `loop.scorcher.frost` | The Scorcher streams cold in place of fire: a cold stream that pulses twice a second, the kin of `tw.scorcher.flame` | while it fires | loop, 4 s, with a start and an end | 1 | code | 5 |
 | `loop.sundial` | The stone's shadow turns round it once in five seconds: slow, low, barely there. Not in the game since 2026-12-25 | while the stone casts it | loop, 5 s | 1 | code | 5 |
-| `loop.zone.fire` | Ground left burning: a small fire crackling | while it burns | loop, 5.6 s | 1 | model | 5 |
+| `loop.zone.fire` | Ground left burning: a small fire crackling. Napalm's alone since 2026-12-26: Scorched Earth is silent | while it burns | loop, 5.6 s | 1 | model | 5 |
 | `loop.zone.tar` | Ground left in tar: thick bubbling, slow, a bubble at a time (round 6: slower) | while it lies | loop, 7.6 s | 1 | model | 5 |
 | `loop.zone.frost` | Ground left frozen: a thin icy shimmer | while it lies | loop, 6.3 s | 1 | code | 5 |
 | `loop.zone.fallout` | Ground that drains the spirit of who stands on it: a low sick hum that wavers | while it lies | loop, 7.3 s | 1 | code | 5 |
