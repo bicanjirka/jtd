@@ -244,3 +244,162 @@ def boom(ring=0.7, drop=0.6, knock=0.35):
         return _release(_onset(np.tanh(1.4 * sound) * note.velocity**1.2, clock, 2), clock, ring * 1.2, 0.2)
 
     return play
+
+
+def acid(shut, wide, q=7.0, ms=240, rise_ms=14, release=0.07, drive=1.6):
+    """A sawtooth through a filter that rings where it stands, and stands ever lower as the note goes on: a squelch.
+    Velocity decides how far up it starts between `shut` and `wide`."""
+
+    def play(note, clock, rng):
+        f = hertz(note.pitch)
+        held = note.length * 60 / clock.bpm
+        t = _time(held + release * 2, clock)
+        open_ = (1 - np.exp(-t / (rise_ms / 1000))) * np.exp(-t / (ms / 1000)) * note.velocity
+        cutoff = shut * (wide / shut) ** open_
+        levels = []
+        for n in range(1, min(64, int(min(9000, wide * 2.5) / f)) + 1):
+            ratio = n * f / cutoff
+            levels.append(1 / n / np.sqrt((1 - ratio**2) ** 2 + (ratio / q) ** 2) / np.sqrt(1 + ratio**2))
+        sound = np.tanh(drive * _harmonics(2 * np.pi * f * t, levels) / q**0.5) * note.velocity
+        return _release(_onset(sound, clock, 3), clock, held, release)
+
+    return play
+
+
+def overtones(low=4, high=13, rounds=3, narrow=0.8, strong=1.6):
+    """One deep tone that sings its own overtones, one after the other, as a throat does. For a note as long as its loop, whose
+    end is its start: the song goes up and down `rounds` times in it."""
+
+    def play(note, clock, rng):
+        n = clock.at(note.length)
+        turn = 2 * np.pi * np.arange(n) / n
+        theta = round(hertz(note.pitch) * n / clock.rate) * turn
+        sound = np.zeros((n, 2))
+        for side, apart in ((0, 0.0), (1, 0.5)):
+            wave = 0.72 * np.sin(rounds * turn - np.pi / 2 + apart) + 0.28 * np.sin((2 * rounds + 1) * turn + apart * 2)
+            sung = low + (high - low) * (0.5 + 0.5 * wave)
+            levels = [k**-1.25 * 0.5 + strong * np.exp(-(((k - sung) / narrow) ** 2)) * k**-0.75 for k in range(1, high + 4)]
+            sound[:, side] = _harmonics(theta, levels)
+        return sound * note.velocity * 0.4
+
+    return play
+
+
+def bubble(ms=110, up=2.6):
+    """A drop in water: a tone that runs up as it dies."""
+
+    def play(note, clock, rng):
+        f = hertz(note.pitch) * 2 ** (rng.uniform(-25, 25) / 1200)
+        t = _time(ms * 1.6 / 1000, clock)
+        share = t / (ms / 1000)
+        phase = np.cumsum(f * (1 + up * share**1.6)) / clock.rate
+        sound = np.sin(2 * np.pi * phase) + 0.15 * np.sin(4 * np.pi * phase)
+        return _release(_onset(sound * np.exp(-3.4 * share) * note.velocity**1.2, clock, 3), clock, ms * 1.4 / 1000, 0.1)
+
+    return play
+
+
+def sweep(low, high, band=420, hollow=0.0):
+    """Wind that runs from `low` to `high` over the length of its note and is gone with its end; `hollow` adds a comb that turns in it."""
+
+    def play(note, clock, rng):
+        seconds = note.length * 60 / clock.bpm
+        t = _time(seconds, clock)
+        share = t / seconds
+        centre = low * (high / low) ** share
+        sound = np.zeros((len(t), 2))
+        for side in (0, 1):
+            slow = signal.sosfilt(signal.butter(2, band, fs=clock.rate, output='sos'), rng.standard_normal((2, len(t))), axis=1)
+            wind = slow[0] * np.cos(2 * np.pi * np.cumsum(centre) / clock.rate) - slow[1] * np.sin(2 * np.pi * np.cumsum(centre) / clock.rate)
+            late = (clock.rate * 0.004 * (1 + 0.7 * np.sin(2 * np.pi * (share * 2 + side / 4)))).astype(int)
+            sound[:, side] = wind + hollow * wind[np.maximum(0, np.arange(len(t)) - late)]
+        shape = np.sin(np.pi / 2 * share) ** 2 * np.clip((1 - share) / 0.06, 0, 1)
+        return sound * shape[:, None] * note.velocity * 4
+
+    return play
+
+
+def hat(ms=38, low=6500, high=12500):
+    """A closed hat: a breath of noise at the very top."""
+
+    def play(note, clock, rng):
+        t = _time(ms * 3 / 1000, clock)
+        sound = _noise(clock, rng, ms * 3 / 1000 + 0.01, low, high)[: len(t)] * np.exp(-t / (ms / 3000))
+        return _release(_onset(sound * note.velocity**1.3 * 3, clock, 0.8), clock, ms * 2.5 / 1000, 0.05)
+
+    return play
+
+
+class Line:
+    """An instrument that plays a whole line at once, since how it plays a note depends on the one before."""
+
+    def line(self, notes, clock):
+        """The line on the circle, from its first beat."""
+        raise NotImplementedError
+
+
+class Acid(Line):
+    """One sawtooth through a ringing filter, played as a small bass machine is: a note that reaches the next slides into it and does not
+    start anew, a loud one opens the filter further and lets it ring more, and `knob`, a curve of (bar, 0..1) points, opens it over the piece, and `decibels`, a curve too, brings the line forward.
+    Its echoes cross from side to side, each darker."""
+
+    def __init__(self, knob, shut=150, wide=2100, q=8.0, ms=190, drive=1.7, beats=0.75, wet=0.32, keep=0.45, accent=0.7, decibels=((1, 0),)):
+        self.knob, self.shut, self.wide, self.q, self.ms = knob, shut, wide, q, ms
+        self.drive, self.beats, self.wet, self.keep, self.accent, self.decibels = drive, beats, wet, keep, accent, decibels
+
+    def line(self, notes, clock):
+        n = clock.length
+        notes = sorted(notes, key=lambda note: note.start)
+        pitch, since = np.zeros(n, np.float32), np.full(n, 9, np.float32)
+        loud, gate = np.zeros(n, np.float32), np.zeros(n, np.float32)
+        slid, last = False, None
+        for note, after in zip(notes, [*notes[1:], None]):
+            a, slides = clock.at(note.start), after is not None and after.start <= note.end + 1e-6
+            # Its pitch and its filter go on until the next note: they are still heard as it closes.
+            b, closes = clock.at(after.start) if after else n, clock.at(note.end)
+            t = np.arange(b - a, dtype=np.float32) / clock.rate
+            pitch[a:b] = note.pitch + ((last - note.pitch) * np.exp(-t / 0.022) if slid else 0)
+            since[a:b] = t + (since[a - 1] if slid else 0)
+            loud[a:b] = note.velocity
+            gate[a : b if slides else closes] = 1
+            slid, last = slides, note.pitch
+        pitch[: clock.at(notes[0].start)] = notes[0].pitch
+        size = int(0.007 * clock.rate)
+        soft = np.hanning(size) / np.hanning(size).sum()
+        loud = np.convolve(loud, soft, 'same')
+        gate = np.roll(np.convolve(gate, soft, 'same'), size // 2)
+        f = 440 * 2 ** ((pitch - 69) / 12)
+        phase = 2 * np.pi * np.cumsum(f.astype(np.float64) / clock.rate)
+        bar = np.arange(n) / clock.beat / 4 + 1
+        opened, forward = (np.interp(bar, *zip(*curve)) for curve in (self.knob, self.decibels))
+        struck = loud > self.accent
+        fall = np.where(struck, self.ms * 0.62, self.ms) / 1000
+        push = np.where(struck, 2.7, 1.7) * np.exp(-since / fall) * (1 - np.exp(-since / 0.004))
+        cutoff = np.log2(self.shut) + opened * np.log2(self.wide / self.shut) + push
+        # A filter that jumps is a click: where an accent slides into a soft note, both what it opens to and how it rings must glide.
+        short = np.hanning(int(0.006 * clock.rate))
+        cutoff, ring = (signal.fftconvolve(np.pad(x, len(short), 'wrap'), short / short.sum(), 'same')[len(short) : -len(short)]
+                        for x in (cutoff, self.q * np.where(struck, 1.35, 1)))
+        cutoff = np.minimum(2**cutoff, 7500)
+        sound, size = np.zeros(n), 1 << 16
+        for a in range(0, n, size):
+            part = slice(a, a + size)
+            if not gate[part].any():
+                continue
+            turn = np.exp(1j * phase[part]).astype(np.complex64)
+            point, own, cut, q = turn.copy(), f[part], cutoff[part].astype(np.float32), ring[part].astype(np.float32)
+            out = np.zeros(len(turn), np.float32)
+            for k in range(1, int(min(11000, cut.max() * 3.5) / own.min()) + 1):
+                ratio = k * own / cut
+                level = 1 / k / np.sqrt((1 - ratio**2) ** 2 + (ratio / q) ** 2) / np.sqrt(1 + ratio**2)
+                out += level * np.clip((11000 - k * own) / 1500, 0, 1) * point.imag
+                point *= turn
+            sound[part] = out
+        sound = np.tanh(self.drive * sound / self.q**0.5) * gate * (0.45 + 0.55 * loud) * 10 ** (forward / 20)
+        both = np.stack([sound, sound], axis=1)
+        late = sound
+        for k in range(1, 6):
+            late = np.roll(late, clock.at(self.beats))
+            late = signal.sosfiltfilt(signal.butter(1, 5200 / k, fs=clock.rate, output='sos'), late)
+            both += late[:, None] * ((0.9, 0.3) if k % 2 else (0.3, 0.9)) * self.wet * self.keep ** (k - 1)
+        return both

@@ -301,3 +301,7 @@ ships (the owner, Dec 23, 2026); a model's outputs ship with a notice beside the
 | `set1/B2/r*/boss.talos.shell*` | `recipes/B2/talos.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b); its coded layer Apache-2.0 | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
 | `set1/E1/r*/amb.glassair*` | `recipes/E1/hour.py` | Apache-2.0 | jTD |
 | `set1/E1/r*/amb.sand*` | `recipes/E1/hour.py` | Apache-2.0 | jTD |
+| `set1/M5/r*/mus.menu.sketch*` | `recipes/M5/theme_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M5/r*/mus.menu.night*` | `recipes/M5/night_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M5/r*/mus.menu.riff*` | `recipes/M5/riff_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M5/r*/mus.menu.theme*` | `recipes/M5/menu_theme.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |

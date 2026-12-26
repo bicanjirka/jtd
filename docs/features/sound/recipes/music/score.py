@@ -12,6 +12,7 @@ from records import Take
 
 from . import circle
 from .clock import BEATS_PER_BAR, Clock
+from .instruments import Line
 from .sampler import LEAD_IN, Sampled
 
 HEADROOM = 0.8
@@ -87,6 +88,8 @@ def play(part, score, impulse):
         circle.lay(buffer, clock.at(-LEAD_IN, part.lean_ms), part.voice.play(part.notes, clock))
         left, right = circle.pan(part.pan)
         buffer *= (left, right)
+    elif isinstance(part.voice, Line):
+        circle.lay(buffer, clock.at(0, part.lean_ms), part.voice.line(part.notes, clock) * circle.pan(part.pan))
     else:
         left, right = circle.pan(part.pan)
         for i, note in enumerate(part.notes):
