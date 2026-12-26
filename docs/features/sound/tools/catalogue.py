@@ -1,9 +1,11 @@
 """Builds the sound catalogue's site from the makers' manifests: python docs/features/sound/tools/catalogue.py
 
 Needs ffmpeg on the path and the libraries of requirements.txt, which measure the loudness of rival takes. Exit code 1 means
-that something listed was left out or that the site is too large for one publish.
+that something listed was left out or that the site is larger than the page may be. One update of the page takes 256 files and 64 MiB,
+so a round goes there in several, `data/` last.
 """
 import argparse
+import contextlib
 import json
 import re
 import shutil
@@ -24,7 +26,7 @@ FIXTURE = "fixture"
 LONGEST_WAV_SECONDS = 2.0
 LOUDEST_STRETCH_SECONDS = 0.4
 MIB = 1024 * 1024
-MOST_FILES, MOST_BYTES, MOST_FILE_BYTES = 256, 64 * MIB, 32 * MIB
+MOST_FILES, MOST_FILE_BYTES = 512, 32 * MIB  # of one version of the page
 NEEDED = ("id", "package", "round", "category", "heard", "kind", "way", "files")
 COPIED = ("id", "way", "package", "round", "category", "heard", "kind", "set", "stem", "bars", "bpm", "key",
           "level", "order", "listen_for", "source", "licence", "author")
@@ -44,7 +46,8 @@ def main():
     options = options.parse_args()
 
     problems = []
-    records = newest_with_before(read_manifests(options.fixture, problems), problems)
+    made = read_manifests(options.fixture, problems)
+    records = without_settled(newest_with_before(made, problems))
     # Emptied, not removed: Windows keeps a folder that a local web server stands in.
     for old in SITE.iterdir() if SITE.exists() else ():
         shutil.rmtree(old) if old.is_dir() else old.unlink()
@@ -56,7 +59,7 @@ def main():
     for entry in entries:
         entry["second_way_coming"] = entry.pop("first_round", "").endswith("+") and ways[entry["id"]] == 1
     match_loudness(entries, audio.masters)
-    waiting = list(unmade(plan, entries))
+    waiting = list(unmade(plan, made))
     write_lines("catalogue.json", entries)
     write_lines("unmade.json", waiting)
     write_lines("fights.json", list(serve_fights()))
@@ -122,6 +125,30 @@ def newest_with_before(records, problems):
         newest = sorted(rounds, reverse=True)
         pairs.append((rounds[newest[0]], rounds[newest[1]] if len(newest) > 1 else None))
     return pairs
+
+
+def without_settled(pairs):
+    """Of a sound the owner has judged in an earlier round, only the take that ships: its rivals and what stood before it have done their
+    work, and the page has no room for them. One that does not ship at all stays only where a scene of the page plays it. The newest
+    round, the music and what is not judged yet stay whole."""
+    import records
+    import ship
+    takes = [take for path in sorted(SET.glob("*/manifest.json")) if path.parent.name != FIXTURE for take in records.read(path)]
+    ratings = [rating["data"] for path in sorted((SOUND / "verdicts").glob("*.json")) for rating in records.read(path)["ratings"]]
+    open_still = []
+    with contextlib.redirect_stdout(None):
+        picked = {(take["id"], take["way"], take["round"]) for _, take, _ in ship.picks(takes, ratings, open_still)}
+    unjudged, shipped = {line.split(":")[0] for line in open_still}, {id for id, _, _ in picked}
+    played = (SOURCE / "data" / "scenes.json").read_text(encoding="utf-8")
+    latest = max((new["round"] for new, _ in pairs), default=0)
+    for new, old in pairs:
+        if new["round"] == latest or new["id"].startswith("mus.") or new["id"] in unjudged:
+            yield new, old
+        elif new["id"] not in shipped:
+            if f'"{new["id"]}"' in played:
+                yield new, None
+        elif found := next((take for take in (new, old) if take and (take["id"], take["way"], take["round"]) in picked), None):
+            yield found, None
 
 
 def read_plan(problems):
@@ -264,21 +291,15 @@ class Audio:
 
 
 def within_limits():
-    """Prints the site's size, and says whether one publish can hold it."""
+    """Prints the site's size, and says whether one version of the page can hold it."""
     sizes = {path: path.stat().st_size for path in SITE.rglob("*") if path.is_file()}
     largest = max(sizes, key=sizes.get)
-    print(f"{len(sizes)} files of {MOST_FILES}, {sum(sizes.values()) / MIB:.2f} MiB of {MOST_BYTES // MIB}, "
-          f"largest {largest.relative_to(SITE).as_posix()} with {sizes[largest] / MIB:.2f} MiB of "
-          f"{MOST_FILE_BYTES // MIB}")
-    within = True
-    for what, used, most in (("file count", len(sizes), MOST_FILES), ("total size", sum(sizes.values()), MOST_BYTES),
-                             ("largest file", sizes[largest], MOST_FILE_BYTES)):
-        if used > most:
-            print(f"TOO LARGE: the {what} is over the limit of one publish, so this site cannot be published")
-            within = False
-        elif used > 0.85 * most:
-            print(f"WARNING: the {what} is near the limit of one publish")
-    return within
+    print(f"{len(sizes)} files of {MOST_FILES}, {sum(sizes.values()) / MIB:.2f} MiB, "
+          f"largest {largest.relative_to(SITE).as_posix()} with {sizes[largest] / MIB:.2f} MiB of {MOST_FILE_BYTES // MIB}")
+    over = [what for what, used, most in (("file count", len(sizes), MOST_FILES), ("largest file", sizes[largest], MOST_FILE_BYTES)) if used > most]
+    for what in over:
+        print(f"TOO LARGE: the {what} is over the limit of one version of the page")
+    return not over
 
 
 if __name__ == "__main__":

@@ -130,9 +130,10 @@ get them back.
 5. **The catalogue.** After a round with a boss's sounds, first `tools/fights.py` (needs ffmpeg with libx264; `--code <checkout>` where the cues are not on `main` yet): the page shows
    the films at the head of each boss's group, and the tool names every new sound that is heard in no fight. Then `docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/catalogue.py` (needs ffmpeg) builds
    `<sound>/audition/catalogue/site`; exit code 1 means that something is missing or too large. Update the same private page, whose
-   address is at the top of `FEATURE-sound.md`, so that the owner's answers stay. The site holds more files than one update takes (256),
-   so the exit code is 1 for that alone, or for the total size with the films, which is the usual state: update the page in patch mode with `data/catalogue.json` and the files
-   that are new, found by comparing the site with the page's own list of files. An older `.ogg` whose bytes differ is the same sound
+   address is at the top of `FEATURE-sound.md`, so that the owner's answers stay. One version of the page holds 512 files, so of the sounds judged in
+   earlier rounds the site has only the take that ships. One update takes 256 files and 64 MiB: go in patch mode, in several updates, with `data/`,
+   `catalogue.js` and the files that are new, found by comparing the site with the page's own list of files, and name in `remove` those that the site no longer has.
+   An older `.ogg` whose bytes differ is the same sound
    encoded anew: leave it. `listen_for` is a question or a
    comparison, never a claim about the sound.
    Then `docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/takes.py pack`, a commit in `<sound>/audition/takes` and a push of
