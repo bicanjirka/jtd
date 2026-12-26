@@ -308,6 +308,9 @@ stands still until the pointer is on the card; then it moves and spreads over th
 border drawn over it. A scene is dimmed under the card's words, and the dimming thins out before the edge, so no seam shows.
 Why a level could not start, or what of an edit was lost, stands in Problem below the cards on a strip of the plain dark
 ground, so that it reads over any scene: the level, the round, the lane and the word at fault, never all that could stand there.
+A level started from a card opens out of it (`MenuLeave`): the chosen card's words and border go first, the other cards drift
+away from it and fade, its place comes nearer, and the level shows through from the place's middle outward. The menu stands
+still until the level is loaded, so the load never shows as a jerk; what is under the menu is never painted twice.
 In play the tint is the level's voice, in these places and no others: the game title, the panel titles, the selected
 speed button, the XP bar of a selected tower, and in the settings the switches that are on, the chosen modes and the sliders. Every panel stays
 Graphite.

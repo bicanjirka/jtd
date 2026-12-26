@@ -9,10 +9,12 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
-import java.awt.image.DataBufferInt;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.Consumer;
+import java.util.function.ObjIntConsumer;
 import java.util.stream.IntStream;
 
 /**
@@ -22,8 +24,6 @@ import java.util.stream.IntStream;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class MenuBackdrop {
 
-    /** How soft the front of a spreading scene is, in the menu's pixels. */
-    private static final double FRONT = 260;
     /** How far a card's scene is dimmed while the pointer is elsewhere. */
     private static final double VEIL = 0.38;
     /** How dark a scene is under a card's words. It thins to nothing before the card's edge, where the scene runs on. */
@@ -32,6 +32,8 @@ public final class MenuBackdrop {
     private static final double WORDS_FROM = 178;
     private static final double WORDS_FULL = 133;
     private static final double WORDS_EDGE = 16;
+
+    private static final double HALF = 0.5;
 
     /** In seconds: longer than any scene takes to go. */
     private static final double LONG_GONE = 60;
@@ -69,6 +71,7 @@ public final class MenuBackdrop {
         this.stack.advance(LONG_GONE);
         this.shown = picture(1, 1);
         Arrays.fill(this.pictures, this.shown);
+        this.cards = List.of();
     }
 
     /** Whether nothing will move until the pointer does. */
@@ -81,6 +84,16 @@ public final class MenuBackdrop {
         return this.stack.paceOf(card);
     }
 
+    /** Whether the place of card {@code card} is the one that moves. */
+    public boolean isAwake(int card) {
+        return this.stack.paceOf(card) > HALF;
+    }
+
+    /** How many times what is loud in the place of card {@code card} has happened so far. */
+    public long beatsOf(int card) {
+        return this.scenes.get(card).beatsBy(this.stack.secondsOf(card));
+    }
+
     /** Paints a menu of {@code width} by {@code height} whose level cards lie at {@code cards}. */
     public void paint(Graphics2D g, int width, int height, List<Rectangle> cards) {
         if (cards.stream().anyMatch(Rectangle::isEmpty)) {
@@ -90,28 +103,74 @@ public final class MenuBackdrop {
             return;
         }
         this.fit(width, height, cards, g.getTransform().getScaleX());
-        int[] out = pixels(this.shown);
+        this.layScenes(width, height);
+        this.openCards(width, height);
+        AffineTransform before = g.getTransform();
+        // Pixel on pixel: a picture drawn through a scale is resampled, even at a scale of one.
+        g.setTransform(AffineTransform.getTranslateInstance(before.getTranslateX(), before.getTranslateY()));
+        g.drawImage(this.shown, 0, 0, null);
+        g.setTransform(before);
+    }
+
+    /**
+     * The way out of the menu into the level of card {@code card}, from how the menu looks now; none where it was not
+     * painted yet or has no room for cards.
+     *
+     * @param front paints what stands on the card of that index, the card's corner at the origin
+     * @param title paints what stands over the cards
+     */
+    public Optional<MenuLeave> leaveInto(int card, ObjIntConsumer<Graphics2D> front, Consumer<Graphics2D> title) {
+        if (this.cards.isEmpty()) {
+            return Optional.empty();
+        }
+        int width = (int) Math.round(this.shown.getWidth() / this.zoom);
+        int height = (int) Math.round(this.shown.getHeight() / this.zoom);
+        this.layScenes(width, height);
+        BufferedImage behind = MenuPixels.copyOf(this.shown);
+        this.openCards(width, height);
+        List<BufferedImage> pictures = IntStream.range(0, this.cards.size()).mapToObj(i -> this.cardWith(front, i)).toList();
+        BufferedImage over = MenuPixels.picture(this.shown.getWidth(), this.pixel(this.cards.getFirst().y), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = over.createGraphics();
+        g.scale(this.zoom, this.zoom);
+        title.accept(g);
+        g.dispose();
+        return Optional.of(new MenuLeave(new MenuLeave.Place(this.scenes.get(card), new SceneView(width, height, this.cards.get(card)),
+                this.stack.secondsOf(card), this.stack.coverOf(card)), new MenuLeave.Fronts(card, this.cards, pictures, over), behind, this.zoom));
+    }
+
+    /** What card {@code index} shows: its scene and what stands on it. */
+    private BufferedImage cardWith(ObjIntConsumer<Graphics2D> front, int index) {
+        Rectangle card = this.cards.get(index);
+        BufferedImage whole = picture(this.pixel(card.width), this.pixel(card.height));
+        Graphics2D g = whole.createGraphics();
+        g.drawImage(this.shown, -this.pixel(card.x), -this.pixel(card.y), null);
+        g.scale(this.zoom, this.zoom);
+        front.accept(g, index);
+        g.dispose();
+        return whole;
+    }
+
+    private void layScenes(int width, int height) {
+        int[] out = MenuPixels.of(this.shown);
         Arrays.fill(out, Hud.BACKGROUND.getRGB());
         for (SceneStack.Layer layer : this.stack.layers()) {
             if (layer.scene().isPresent()) {
                 int scene = layer.scene().getAsInt();
                 this.refresh(scene, true, width, height);
-                this.spread(pixels(this.pictures[scene]), this.cards.get(scene), layer.spread(), width, height);
+                MenuPixels.spread(this.shown, this.pictures[scene], this.zoom, this.cards.get(scene), layer.spread());
             } else if (layer.spread() < 1) {
                 this.fadeOut(layer.spread());
             } else {
                 Arrays.fill(out, Hud.BACKGROUND.getRGB());
             }
         }
+    }
+
+    private void openCards(int width, int height) {
         for (int i = 0; i < this.scenes.size(); i++) {
             this.refresh(i, false, width, height);
             this.openCard(i);
         }
-        AffineTransform before = g.getTransform();
-        // Pixel on pixel: a picture drawn through a scale is resampled, even at a scale of one.
-        g.setTransform(AffineTransform.getTranslateInstance(before.getTranslateX(), before.getTranslateY()));
-        g.drawImage(this.shown, 0, 0, null);
-        g.setTransform(before);
     }
 
     private void fit(int width, int height, List<Rectangle> cards, double zoom) {
@@ -147,35 +206,16 @@ public final class MenuBackdrop {
         this.paintedWhole[scene] = isWhole;
     }
 
-    /** Lays {@code scene} over what is shown, out from {@code card} as far as {@code share} of the menu. */
-    private void spread(int[] scene, Rectangle card, double share, int width, int height) {
-        int[] out = pixels(this.shown);
-        int across = this.shown.getWidth();
-        if (share >= 1) {
-            System.arraycopy(scene, 0, out, 0, out.length);
-            return;
-        }
-        double reach = share * (Math.hypot(width, height) + FRONT);
-        IntStream.range(0, this.shown.getHeight()).parallel().forEach(y -> {
-            double down = outside(y / this.zoom, card.y, card.getMaxY());
-            for (int x = 0; x < across; x++) {
-                double away = Math.hypot(outside(x / this.zoom, card.x, card.getMaxX()), down);
-                int at = y * across + x;
-                out[at] = mix(out[at], scene[at], (int) (256 * Easing.inOut((reach - away) / FRONT)));
-            }
-        });
-    }
-
     private void fadeOut(double share) {
-        int[] out = pixels(this.shown);
+        int[] out = MenuPixels.of(this.shown);
         int bare = Hud.BACKGROUND.getRGB();
         int strength = (int) (256 * share);
-        IntStream.range(0, out.length).parallel().forEach(i -> out[i] = mix(out[i], bare, strength));
+        IntStream.range(0, out.length).parallel().forEach(i -> out[i] = MenuPixels.mix(out[i], bare, strength));
     }
 
     private void openCard(int scene) {
-        int[] out = pixels(this.shown);
-        int[] from = pixels(this.pictures[scene]);
+        int[] out = MenuPixels.of(this.shown);
+        int[] from = MenuPixels.of(this.pictures[scene]);
         int across = this.shown.getWidth();
         double open = 1 - VEIL * (1 - this.stack.paceOf(scene));
         Rectangle card = this.cards.get(scene);
@@ -189,7 +229,7 @@ public final class MenuBackdrop {
             double shade = WORDS_SHADE * Easing.inOut((WORDS_FROM - card.height + down) / (WORDS_FROM - WORDS_FULL)) * Easing.inOut((card.height - down) / WORDS_EDGE);
             for (int x = left; x < right; x++) {
                 int at = y * across + x;
-                out[at] = mix(from[at], Hud.BACKGROUND.getRGB(), (int) (256 * (1 - open * (1 - shade * inward[x - left]))));
+                out[at] = MenuPixels.mix(from[at], Hud.BACKGROUND.getRGB(), (int) (256 * (1 - open * (1 - shade * inward[x - left]))));
             }
         });
     }
@@ -198,22 +238,7 @@ public final class MenuBackdrop {
         return (int) Math.round(at * this.zoom);
     }
 
-    private static double outside(double at, double from, double to) {
-        return Math.max(0, Math.max(from - at, at - to));
-    }
-
-    /** {@code from} with {@code strength} of 256 parts of {@code to}. */
-    private static int mix(int from, int to, int strength) {
-        int redBlue = (from & 0xFF00FF) + (((to & 0xFF00FF) - (from & 0xFF00FF)) * strength >> 8) & 0xFF00FF;
-        int green = (from & 0xFF00) + (((to & 0xFF00) - (from & 0xFF00)) * strength >> 8) & 0xFF00;
-        return 0xFF000000 | redBlue | green;
-    }
-
     private static BufferedImage picture(int width, int height) {
-        return new BufferedImage(Math.max(1, width), Math.max(1, height), BufferedImage.TYPE_INT_RGB);
-    }
-
-    private static int[] pixels(BufferedImage image) {
-        return ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
+        return MenuPixels.picture(width, height, BufferedImage.TYPE_INT_RGB);
     }
 }

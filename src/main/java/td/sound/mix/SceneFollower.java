@@ -131,6 +131,11 @@ final class SceneFollower {
         return this.anotherGame;
     }
 
+    /** Whether the scene that holds now is of the menu, or of a game not described yet. */
+    boolean isInMenu() {
+        return this.last.situation().isMenu();
+    }
+
     /** What to do about {@code loop}, whose sample is {@code loaded} or not and whose voice does {@code voice}. */
     LoopStep stepOf(Cue loop, boolean loaded, Voice.State voice) {
         boolean wanted = this.standing.containsKey(loop) && !this.isStale();

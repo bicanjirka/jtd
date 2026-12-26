@@ -74,6 +74,12 @@ final class HourglassScene implements MenuScene {
         }
     }
 
+    /** The hour is turned back most strongly in the middle of that, which is the middle of the sound too. */
+    @Override
+    public long beatsBy(double seconds) {
+        return 1 + (long) Math.floor((seconds - TURNS_AT - TURNS_FOR / 4) / HOUR);
+    }
+
     /** How long the sand has run since the hour began, in seconds: forward, then back to where it was while it is turned. */
     private static double run(double seconds) {
         double into = SceneInk.wrapped(seconds, HOUR);

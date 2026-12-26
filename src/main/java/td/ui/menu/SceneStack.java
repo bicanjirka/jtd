@@ -88,6 +88,12 @@ final class SceneStack {
         return List.copyOf(this.layers);
     }
 
+    /** How far scene {@code scene} lies over the menu, 0 to 1: 0 unless it is the topmost. */
+    double coverOf(int scene) {
+        Layer top = this.layers.getLast();
+        return top.scene().equals(OptionalInt.of(scene)) ? top.share() : 0;
+    }
+
     double secondsOf(int scene) {
         return this.seconds[scene];
     }

@@ -17,7 +17,7 @@ import java.util.Optional;
 public record Situation(GroundMotif place, WaveStage wave, Optional<Fight> fight, boolean standstill, Optional<Rewind> rewind, double speed,
                         Ending ending, Optional<Approach> approach) {
 
-    private static final Situation MENU = at(GroundMotif.NONE).withSpeed(TickSpeed.PAUSED.multiplier());
+    private static final Situation MENU = at(GroundMotif.NONE);
 
     /** A level on the ground of {@code place}, before its first wave, at normal speed. */
     public static Situation at(GroundMotif place) {
@@ -58,7 +58,12 @@ public record Situation(GroundMotif place, WaveStage wave, Optional<Fight> fight
         return new Situation(this.place, this.wave, this.fight, this.standstill, this.rewind, this.speed, this.ending, next);
     }
 
-    /** Whether no tick is due at this speed: in the menu and in a lost game too, whose ending says more than its pause. */
+    /** Whether no level is played. */
+    public boolean isMenu() {
+        return this.place == GroundMotif.NONE;
+    }
+
+    /** Whether no tick is due at this speed: in a lost game too, whose ending says more than its pause. */
     public boolean isPaused() {
         return this.speed == TickSpeed.PAUSED.multiplier();
     }

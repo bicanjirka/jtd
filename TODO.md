@@ -70,7 +70,8 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   the music of its fight (`docs/features/sound/verdicts/2026-12-26.json`). Idea only.
 - **No trumpet as a boss's fight begins**: it disturbs the owner there, who may drop it one day; most likely it is
   `sig.wave.start`, the call of every wave, so it could stay silent in a boss's round alone. Idea only.
-- **Music in the menu** (Q9): the menu is silent today. Idea only.
+- **The game's theme in the menu** (Q9): the menu's places are heard, but no music plays there yet. The sketches are
+  `docs/features/sound/recipes/M5`; the theme then leads into each level's own music as the level opens.
 - **A click for every button** (`ui.click`): left out since keys bypass the buttons. Idea only.
 - **A crowd that grows louder instead of being dropped, and a loop that grows with the number of its sources**: today
   a crowd sound past its limit is dropped and a loop sounds once a kind. Idea only.
@@ -605,8 +606,8 @@ After the audio line ran dry, its next write took 80 to 274 ms on the machine it
 The harness times the sound scene alone (the rows "Sound scene" and "Scene alloc"), with no limit beside them. What
 the sound thread costs is printed by the preview only (a block's time, the bytes of a quiet block, the decoded
 memory) and compared with nothing; late blocks, the buffer's delay and the collector's longest pause were never read
-beside the running game, only in the preview with `line`. The first seconds of a run's first level decode every sound
-it needs, about ten seconds of one core at the lowest priority, which nobody has timed in play.
+beside the running game, only in the preview with `line`. The first seconds of a run decode every sound
+a level needs, about ten seconds of one core at the lowest priority, which nobody has timed in play.
 
 - **Where:** `PerformanceHarness` and the budget in `CLAUDE.md`; the preview (`.claude/skills/jtd-sound`);
   `SoundThread`, `SampleLoader`.
@@ -640,7 +641,7 @@ text fields, the sliders, the clickable rows and tiles that are painted by hand.
 
 ### The audio line stays open while nothing sounds
 
-From the first level on the sound thread mixes a block and writes it to the line until the program ends: in the menu,
+From the game's start on the sound thread mixes a block and writes it to the line until the program ends: in the menu,
 muted, and with another window in front, where it writes silence. The work is small. Not known: whether an open,
 playing line keeps Windows from putting an idle machine to sleep, as a running audio stream usually does.
 

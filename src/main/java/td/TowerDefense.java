@@ -207,6 +207,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 TowerDefense.this.session.settle();
             }
         });
+        this.screen.levelSelect().onPlacesMoved(this.sound::hearMenu);
+        this.sound.start();
         this.screen.placeBoard(this.gameBoard);
         this.screen.sizeForMenu();
         this.setVisible(true);
@@ -246,6 +248,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         Optional<String> problem = this.session.open(card.name());
         this.screen.levelSelect().showProblem(problem.orElse(""));
         if (problem.isEmpty()) {
+            this.screen.leaveMenuFor(card);
             this.lifecycle.stopLoopThen(() -> {
                 this.installLevel();
                 this.screen.sizeForGame();
@@ -268,11 +271,14 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.session.load();
         this.screen.showGameCard();
         this.gameBoard.recalculateBoard(level.width(), level.height());
-        this.screen.column().dev().refresh();
+        if (this.screen.column().isDevOpen()) {
+            // A closed one is refreshed as it opens; doing it here would hold up the way into the level.
+            this.screen.column().dev().refresh();
+        }
         this.setWavePreview();
         this.transport.setSpeed(TickSpeed.NORMAL);
         this.lifecycle.start();
-        this.sound.start();
+        this.sound.hearLevel();
         this.requestFocusInWindow();
     }
 

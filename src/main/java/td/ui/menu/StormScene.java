@@ -26,6 +26,10 @@ final class StormScene implements MenuScene {
     private static final double BEAT = 3.6;
     private static final double STRIKES_AT = 0.5;
     private static final double THUNDER_AFTER = 1.1;
+    /** Where the strikes are as the place begins to move: at rest the card shows the strike itself. */
+    private static final double BEGINS_AT = STRIKES_AT + 0.12;
+    /** A thunder rings on for longer than one beat. */
+    private static final int STRIKES_A_THUNDER = 2;
     private static final int DROPS = 190;
 
     private static final int LAYERS = 3;
@@ -44,8 +48,7 @@ final class StormScene implements MenuScene {
 
     @Override
     public void paint(Graphics2D g, SceneView view, double seconds) {
-        // At rest the card shows the strike itself.
-        double since = seconds + STRIKES_AT + 0.12;
+        double since = seconds + BEGINS_AT;
         double u = view.unit();
         double phase = SceneInk.wrapped(since, BEAT);
         int strike = (int) Math.floor(since / BEAT);
@@ -65,6 +68,11 @@ final class StormScene implements MenuScene {
         paintRidge(g, view, 2, flash, struckX);
         this.paintClouds(g, view, 2, seconds, flash * 0.6, roll * 0.7);
         paintRain(g, view, seconds, flash);
+    }
+
+    @Override
+    public long beatsBy(double seconds) {
+        return 1 + (long) Math.floor((seconds + BEGINS_AT - STRIKES_AT - THUNDER_AFTER) / (BEAT * STRIKES_A_THUNDER));
     }
 
     /** A light that is there at once and dies away. */

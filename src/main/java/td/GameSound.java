@@ -1,5 +1,6 @@
 package td;
 
+import td.board.LivingGround;
 import td.sound.mix.SoundDesk;
 import td.sound.mix.SoundLevels;
 import td.sound.mix.SoundLog;
@@ -11,12 +12,14 @@ import td.sound.play.SampleLoader;
 import td.sound.play.SoundFiles;
 import td.sound.play.SoundThread;
 import td.sound.scene.Cue;
+import td.sound.scene.MenuSoundings;
 import td.sound.scene.SoundScene;
 import td.util.ThreadConfined;
 import td.util.Threads;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.BiFunction;
@@ -25,7 +28,7 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 /**
- * The sound of the running game, for the window: it plays the newest sound scene from the first level on until the program
+ * The sound of the running game, for the window: it plays the newest sound scene, of the menu or of the level, until the program
  * exits, and takes in what the player sets and what no scene can tell. What it takes and tells are plain values, since
  * what shows them knows no sound.
  */
@@ -43,6 +46,8 @@ final class GameSound {
     private final SoundThread thread;
     private SoundChoice choice;
     private volatile SoundLevels levels;
+    /** What can be heard of the menu; empty while a level is played. */
+    private volatile Optional<SoundScene> menu = Optional.empty();
     private boolean started;
     private Consumer<Boolean> onMuted = _ -> {
     };
@@ -50,7 +55,7 @@ final class GameSound {
     /**
      * Nothing runs before {@link #start}.
      *
-     * @param scenes the newest scene, for any thread
+     * @param scenes the newest scene of the level, for any thread
      * @throws td.util.GameStartupException where a sound has no file
      */
     GameSound(Supplier<SoundScene> scenes, PlayerSettings settings) {
@@ -59,7 +64,17 @@ final class GameSound {
         this.levels = levelsOf(this.choice);
         SoundOutput output = OFF.equals(System.getProperty(LINE)) ? new NullOutput() : RetryingOutput.onThisMachine();
         this.thread = new SoundThread(new SoundDesk(SampleLoader.onItsOwnThread(SoundFiles.inGame()), this.log), this.log, output,
-                scenes, () -> this.levels, this.requests);
+                () -> this.menu.orElseGet(scenes), () -> this.levels, this.requests);
+    }
+
+    /** The menu shows {@code places}: they are heard from now on, and no level is. */
+    void hearMenu(List<LivingGround> places) {
+        this.menu = Optional.of(MenuSoundings.sceneOf(places));
+    }
+
+    /** The level is heard from now on. */
+    void hearLevel() {
+        this.menu = Optional.empty();
     }
 
     /** Plays from now on until the program exits; a second call does nothing. */

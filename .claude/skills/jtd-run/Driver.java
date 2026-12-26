@@ -33,6 +33,7 @@ import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import javax.swing.AbstractButton;
 import javax.swing.JLabel;
@@ -966,6 +967,10 @@ public class Driver {
                 System.out.println("TIMEOUT level " + index + ": not installed after 10 s");
                 return;
             }
+            Thread.sleep(50);
+        }
+        // The menu lies over the level until it has faded, and would take the next click.
+        while (Arrays.stream(game.getLayeredPane().getComponents()).anyMatch(c -> c.isVisible() && c.getClass().getSimpleName().equals("LevelEntrance"))) {
             Thread.sleep(50);
         }
         onEventDispatchThread(() -> { });

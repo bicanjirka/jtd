@@ -687,6 +687,9 @@ and The Last Hour have music between the rounds, which steps far back while a wa
 boss's fight; the Keeper of Hours' runs backward while he turns time back. Weather is heard on The Storm Ridge only. Nothing is told by sound alone: whatever is
 heard is on the screen too.
 
+In the menu the place whose card the pointer is on is heard softly: rain and thunder, a torch, the turning of the hour. A level
+started there opens out of its place, which comes nearer while the other cards drift away; another click ends that at once.
+
 ## Crits and dodges
 
 Only a hit can crit: a shot, a blast, a beam pass. Damage over time (a burn, a poison, a field)

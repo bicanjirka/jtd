@@ -99,7 +99,7 @@ frame build reads them.
   `LevelLifecycle.stopLoopThen`.
 - The `sound` thread (`SoundThread`) owns every voice and the audio line, and the game never waits for it; `sound-loader`
   only decodes, and `sound-watch` only watches the line, since a driver that hangs may hold it for good. From the game
-  only this crosses: the scene (`LoopDriver.scene()`), the player's `SoundLevels`, and a `SoundRequest` in its queue (ADR 0055).
+  only this crosses: the scene (`LoopDriver.scene()`, or the menu's by `GameSound.hearMenu`), the player's `SoundLevels`, and a `SoundRequest` in its queue (ADR 0055).
 - `doPay` is the atomic check-and-charge; never `if (canPay(n)) doPay(n)`.
 - Listener and live-entity lists are `CopyOnWriteArrayList`, or one immutable list behind one `volatile`, replaced whole,
   where readers take the whole list every tick (`TowerRoster.all`).

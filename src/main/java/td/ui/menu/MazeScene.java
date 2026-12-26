@@ -25,6 +25,10 @@ final class MazeScene implements MenuScene {
     private static final double LIGHT = 265;
     private static final double WALK = 118;
     private static final double STAY = 2.4;
+    /** How far on its way the torch is as the place begins to move. */
+    private static final double BEGINS_AT = 0.72;
+    /** How long before the torch arrives the one in the heart is heard to stir. */
+    private static final double STIRS = 1;
     private static final int SEED = 23;
 
     private static final Color FLOOR = new Color(0x17130D);
@@ -118,8 +122,8 @@ final class MazeScene implements MenuScene {
         double top = view.focusY() - (above + 0.5) * cell;
 
         double length = this.maze.way.size() - 1.0;
-        double walk = length * CELL / WALK;
-        double phase = SceneInk.wrapped(seconds + walk * 0.72, 2 * (walk + STAY));
+        double walk = this.walk();
+        double phase = SceneInk.wrapped(seconds + walk * BEGINS_AT, 2 * (walk + STAY));
         double along = phase < walk ? phase / walk : phase < walk + STAY ? 1 : phase < 2 * walk + STAY ? 1 - (phase - walk - STAY) / walk : 0;
         double gone = Easing.inOut(along) * 0.35 + along * 0.65;
         double[] torch = this.onWay(gone * length, left, top, cell);
@@ -133,6 +137,17 @@ final class MazeScene implements MenuScene {
         this.paintWalls(g, left, top, cell, torch, reach, view.unit());
         paintBull(g, view.focusX(), view.focusY(), cell * 0.6, woken, seconds);
         paintTorch(g, torch[0], torch[1], view.unit(), seconds);
+    }
+
+    /** How long the torch takes from the far end of its way to the heart, in seconds. */
+    private double walk() {
+        return (this.maze.way.size() - 1) * CELL / WALK;
+    }
+
+    @Override
+    public long beatsBy(double seconds) {
+        double walk = this.walk();
+        return this.maze.way.isEmpty() ? 0 : 1 + (long) Math.floor((seconds + STIRS - walk * (1 - BEGINS_AT)) / (2 * (walk + STAY)));
     }
 
     /** The point {@code at} cells along the way from its far end to the heart. */

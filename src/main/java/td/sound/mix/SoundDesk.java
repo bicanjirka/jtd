@@ -72,7 +72,7 @@ public final class SoundDesk {
     /**
      * Makes the next block, of {@link #BLOCK_BYTES}. In this order, each step a statement of its own: what was asked for
      * since the last block is in the starts already; the scene adds to them; as another game begins, what still plays once
-     * is let go, but for the music; as another level begins, the long sounds of the last are forgotten; what is scattered falls; those that are to be heard are left; they start; the loops
+     * is let go, but for the music and for what the menu left; as another level begins, the long sounds of the last are forgotten; what is scattered falls; those that are to be heard are left; they start; the loops
      * follow; the music follows, which lets go of its own, and ends where no scene comes any more; the gains are set; the
      * voices are summed.
      *
@@ -81,8 +81,9 @@ public final class SoundDesk {
     public void next(SoundScene scene, SoundLevels levels, byte[] block) {
         this.wantAtFirst();
         SoundBank bank = this.samples.bank();
+        boolean inMenu = this.follower.isInMenu();
         this.follower.follow(scene, BLOCK_FRAMES, this.starts);
-        this.leaveOtherGame();
+        this.leaveOtherGame(inMenu);
         this.leaveOtherPlace(scene.situation().place());
         this.scatter.follow(this.starts, scene, bank, this.frame);
         this.admission.admit(this.starts, scene, bank, this.frame);
@@ -113,8 +114,9 @@ public final class SoundDesk {
         this.loops.wantAllButAmbience();
     }
 
-    private void leaveOtherGame() {
-        if (this.follower.isAnotherGame()) {
+    /** What the menu's place rang out with goes on as the level opens. */
+    private void leaveOtherGame(boolean fromMenu) {
+        if (this.follower.isAnotherGame() && !fromMenu) {
             this.mixer.letGoOfOnce(OTHER_GAME_FRAMES);
         }
     }

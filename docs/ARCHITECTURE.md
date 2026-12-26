@@ -416,6 +416,8 @@ SoundThread, a block at a time                       on sound
 
 - `td.sound.scene` holds the values, `td.sound.listen` reads them from the world, `td.sound.mix` decides what is heard and knows
   no thread, file or device, and `td.sound.play` is the machine. Nothing in the engine or the domain knows of sound.
+- While the menu shows, `GameSound` hands on a scene of its own in place of the level's: `MenuSoundings` makes it of the places' `LivingGround`s, on the EDT, which owns
+  what the menu shows, from the place that moves there.
 - What sounds once starts as it appears in a scene or as its number rises; what loops sounds while it is listed. So sound that is
   muted, or has no device, runs on underneath and never bursts when it comes back.
 - `GameSound` is what `TowerDefense` holds of it: it puts the machine's parts together, starts the sound thread with the first level, and fades the sound

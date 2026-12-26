@@ -1,8 +1,10 @@
 package td.ui.hud;
 
+import td.board.LivingGround;
 import td.level.LevelDefinition;
 import td.ui.control.HudButton;
 import td.ui.menu.MenuBackdrop;
+import td.ui.menu.MenuLeave;
 import td.ui.menu.MenuScenes;
 import td.ui.menu.TitleArt;
 import td.ui.paint.Hud;
@@ -67,11 +69,15 @@ public class PanelLevelSelect extends JPanel {
     private final transient Consumer<LevelDefinition> onLevelSelected;
     private final transient MenuBackdrop backdrop;
     private final transient TitleArt title = new TitleArt(NAME);
+    /** The title is painted behind it. */
+    private final JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, MARGIN));
     private final JPanel cards;
     private final HudButton gear = new HudButton("");
     private final JTextArea problem = LevelCard.wrappingText("", Hud.BODY_FONT, Hud.SHORT);
     private final Timer frames = new Timer(FRAME_MILLIS, _ -> this.showNextFrame());
     private transient Runnable onSettings = () -> {
+    };
+    private transient Consumer<List<LivingGround>> onPlacesMoved = _ -> {
     };
     private long frameAt;
 
@@ -82,15 +88,13 @@ public class PanelLevelSelect extends JPanel {
         this.setLayout(new BorderLayout(0, STRIP_GAP));
         this.setBackground(Hud.BACKGROUND);
 
-        // The title is painted behind this strip.
-        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, MARGIN));
-        header.setOpaque(false);
-        header.setPreferredSize(new Dimension(0, HEADER_HEIGHT - STRIP_GAP));
+        this.header.setOpaque(false);
+        this.header.setPreferredSize(new Dimension(0, HEADER_HEIGHT - STRIP_GAP));
         SideIcons.put(this.gear, this.gear.face(), SideIcons::paintGear);
         this.gear.setPreferredSize(SideBar.BUTTON);
         this.gear.addActionListener(_ -> this.onSettings.run());
-        header.add(this.gear);
-        this.add(header, BorderLayout.NORTH);
+        this.header.add(this.gear);
+        this.add(this.header, BorderLayout.NORTH);
 
         this.cards = new JPanel(new GridLayout(0, Math.clamp(levels.size(), 1, CARDS_PER_ROW), GAP, GAP));
         this.cards.setOpaque(false);
@@ -107,6 +111,11 @@ public class PanelLevelSelect extends JPanel {
         this.showProblem("");
 
         this.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                PanelLevelSelect.this.tellPlaces();
+            }
+
             @Override
             public void componentHidden(ComponentEvent e) {
                 PanelLevelSelect.this.frames.stop();
@@ -147,7 +156,7 @@ public class PanelLevelSelect extends JPanel {
         List<Rectangle> places = Arrays.stream(this.cards.getComponents())
                 .map(card -> SwingUtilities.convertRectangle(this.cards, card.getBounds(), this)).toList();
         this.backdrop.paint((Graphics2D) g, this.getWidth(), this.getHeight(), places);
-        this.title.paint((Graphics2D) g, this.getWidth() / 2.0, TITLE_TOP, TITLE_TALL, this.light(), Math.min(1, this.litShares()));
+        this.paintTitle((Graphics2D) g);
     }
 
     /** The colour of the cards the pointer lights, each by how far it is lit, so one gives way to the next smoothly. */
@@ -170,6 +179,35 @@ public class PanelLevelSelect extends JPanel {
         return IntStream.range(0, this.levels.size()).mapToDouble(this.backdrop::litShare).sum();
     }
 
+    /** Handed the places of all cards at once, and after each frame in which one of them moved. */
+    public void onPlacesMoved(Consumer<List<LivingGround>> listener) {
+        this.onPlacesMoved = listener;
+        this.tellPlaces();
+    }
+
+    private void tellPlaces() {
+        this.onPlacesMoved.accept(IntStream.range(0, this.levels.size()).mapToObj(i -> new LivingGround(this.levels.get(i).ground().motif(),
+                this.backdrop.isAwake(i), this.backdrop.beatsOf(i))).toList());
+    }
+
+    /** The way out of this menu into {@code level}, from how it looks now; none where it shows no cards. */
+    Optional<MenuLeave> leaveFor(LevelDefinition level) {
+        if (!this.isShowing()) {
+            return Optional.empty();
+        }
+        return this.backdrop.leaveInto(this.levels.indexOf(level), (g, card) -> this.cards.getComponent(card).paint(g), this::paintAboveCards);
+    }
+
+    private void paintAboveCards(Graphics2D g) {
+        this.paintTitle(g);
+        g.translate(this.header.getX(), this.header.getY());
+        this.header.paint(g);
+    }
+
+    private void paintTitle(Graphics2D g) {
+        this.title.paint(g, this.getWidth() / 2.0, TITLE_TOP, TITLE_TALL, this.light(), Math.min(1, this.litShares()));
+    }
+
     /** The pointer is on card {@code card}, or on none: its scene spreads over the menu and moves. */
     void point(OptionalInt card) {
         this.backdrop.point(card);
@@ -180,10 +218,15 @@ public class PanelLevelSelect extends JPanel {
     }
 
     private void showNextFrame() {
+        if (!this.isShowing()) {
+            // One frame may still be due after the menu went, and the level is to be heard by then.
+            return;
+        }
         long now = System.nanoTime();
         this.backdrop.advance(Math.min(LONGEST_STEP, (now - this.frameAt) / 1e9));
         this.frameAt = now;
         this.repaint();
+        this.tellPlaces();
         if (this.backdrop.isStill()) {
             this.frames.stop();
         }
