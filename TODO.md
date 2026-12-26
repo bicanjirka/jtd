@@ -695,15 +695,6 @@ as four fields that must agree, beside the walk's own state, where a flight is o
 - **Where:** `PathMotion` (`carryBack`, `holdUp`, `isCarried`, the carried step of `advance`).
 - **Approach:** a carry is one value with its own transitions, held as the flight is (`docs/DESIGN.md` §7).
 
-### `TowerDefense` has little room left
-
-It is the composition root of the window, exempt from the limit of known types by name in `checkstyle.xml`, and
-what is left in it is wiring; it stands a few statements under what a file may hold.
-
-- **Where:** `td.TowerDefense`.
-- **Approach:** a feature that wires anything more makes the cut first: the header's wiring is the block that can
-  leave as a class of its own.
-
 ### `FakeEnemyMob` is one fake for every role
 
 **Where:** `td.fixtures.FakeEnemyMob` (462 lines) implements all of `EnemyMob`. The seven tower tests, `ZoneRosterTest`

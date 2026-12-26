@@ -476,7 +476,7 @@
         <allow pkg="td.ui"/>
         <allow pkg="td.level"/>
     </file>
-    <file name="DevSession">
+    <file name="DevSession|HeaderWiring" regex="true">
         <allow pkg="td.ui"/>
     </file>
     <file name="PerformanceHarness|ProfileRecording" regex="true">

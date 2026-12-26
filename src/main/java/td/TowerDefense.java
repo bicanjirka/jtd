@@ -19,7 +19,6 @@ import td.ui.hud.GameScreen;
 import td.ui.hud.KeyEventRouter;
 import td.ui.hud.LevelQuestions;
 import td.ui.hud.PanelTowerInfo;
-import td.ui.hud.SoundSwitches;
 import td.ui.render.AsciiBoardRenderer;
 import td.ui.render.InfoSheet;
 import td.ui.render.RenderFrame;
@@ -144,30 +143,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 new KeyCommandRunner.EndKeys(this.screen.results()::haveCome, this.driver::skipToResults,
                         this.screen.results()::toggle, this::restartLevel), this.pointer.spells());
         this.screen.console().setGameWorld(this.gameWorld);
-        this.screen.header().onPause(this.transport::pausePressed);
-        this.screen.header().onPlay(() -> this.transport.playAt(TickSpeed.NORMAL));
-        this.screen.header().onFast(() -> this.transport.playAt(TickSpeed.FAST));
-        this.screen.header().onSuperFast(() -> this.transport.playAt(TickSpeed.SUPER_FAST));
-        this.screen.header().onMenu(this::requestReturnToMenu);
-        this.screen.header().onRestart(this::requestRestartWave);
-        this.screen.header().switches().damageNumbers().onChoice(mode -> {
-            this.boardRenderer.damageNumbers().setMode(mode);
-            settings.keep(PlayerSettings.DAMAGE_NUMBERS, mode.word());
-        });
-        this.screen.header().switches().damageNumbers().restore(settings.kept(PlayerSettings.DAMAGE_NUMBERS));
-        this.screen.header().switches().boardReadouts().onChoice(readouts -> {
-            this.boardRenderer.setReadouts(readouts);
-            settings.keep(PlayerSettings.BOARD_READOUTS, readouts.word());
-        });
-        this.screen.header().switches().boardReadouts().restore(settings.kept(PlayerSettings.BOARD_READOUTS));
-        SoundSwitches soundSwitches = this.screen.header().switches().sound();
-        soundSwitches.onMute(this.sound::toggleMuted);
-        soundSwitches.onMusicVolume(this.sound::setMusicVolume);
-        soundSwitches.onEffectsVolume(this.sound::setEffectsVolume);
-        soundSwitches.onVolumeSettled(this.sound::keepChoice);
-        soundSwitches.onReleaseFocus(this::requestFocusInWindow);
-        soundSwitches.showVolumes(this.sound.musicVolume(), this.sound.effectsVolume());
-        this.sound.onMuted(soundSwitches::showMuted);
+        new HeaderWiring(this.screen.header(), this.transport, this.boardRenderer, this.sound, settings,
+                this::requestReturnToMenu, this::requestRestartWave, this::requestFocusInWindow);
         this.screen.results().onPlayAgain(this::requestRestartWave);
         this.screen.results().onRestartLevel(this::restartLevel);
         this.screen.results().onBackToMenu(this::requestReturnToMenu);
