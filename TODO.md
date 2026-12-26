@@ -635,6 +635,22 @@ the sound panel open, the tooltip of the button left of Sound lies over the pane
   show; or the header gives up its captions before its figures. The tooltip: open it on the side away from an open
   panel, or not at all while a panel that covers its place is open.
 
+### Controls that do the same come in several families
+
+A setting that is on or off has four looks: a toggle button that stays lit (the dev panel, the side column's icons, Mute),
+a button whose words change and that never lights up (`ModeSwitch`: the header's Dmg and Signs), a button that opens a
+panel and says "Off" in its words (the header's Sound), and a knob in a track before a sentence (`HudSwitch`: the wave
+panel's XP). So the look does not say what a click will do, nor whether something is on. The owner wants the families
+unified, buttons first, then the other controls: the pickers of one of several (the dev panel's rank and path), the
+text fields, the sliders, the clickable rows and tiles that are painted by hand.
+
+- **Where:** `td.ui.control` (`HudButton`, `HudToggleButton`, `HudSwitch`, `ControlFace`, `HudTextField`, `HudTextArea`,
+  `HudSlider`); `ModeSwitch`, `ViewSwitches`, `SoundSwitches`, `SideColumn`, `RoundTable`, the dev panel's sections
+  (`td.ui.hud`); `docs/UI.md`, "Controls".
+- **Approach:** first a sheet of every control in every state, as `PreviewIcons` makes of the icons, for the owner to
+  judge. Then one look for each thing a control does: a command, on or off, one of several, a value, something to buy.
+  Write that list into `docs/UI.md`, move each use to its family and delete the looks left over.
+
 ### The audio line stays open while nothing sounds
 
 From the first level on the sound thread mixes a block and writes it to the line until the program ends: in the menu,
