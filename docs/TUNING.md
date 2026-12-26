@@ -206,6 +206,12 @@ the numbers of 2026-12-24 too. The Labyrinth is not in the table: it pays while 
   Headhunter adds 171 to the team and Executioner nothing, against Elites 145 and 186 (seeds 1-5).
 - **The Yeti and the Aerie do one job.** The Yeti is level with the Dragon only in a team with no Aerie (1,260 and 1,280).
 - **Ruby and Shade read alike** because they are: the same damage, apart from shields, regeneration and enemies immune to freezing.
+- **A Mortar that looks only at the front lets more through.** Predictive Fire weighs a group by its size times how far along its path it is, and stays so
+  (the owner's choice, 2026-12-26). On nine late rounds (`RoundBench`, the Tier IV team, error 1-2 points), against that aim, for the
+  team, a Barrage and a Quick Load: the biggest group no more than 0 cells behind the enemy nearest its exit -16%, -12%, -12%; 2 cells -9%, -10%, -9%;
+  3 cells -9%, -11%, -7%; 8 cells -2%, 0%, -2%; the way walked squared -5%, -1%, -2%; to the fourth power -9%, -9%, -8%. `iron/14` loses most. Not
+  tried: counting the group where it will be when the shell lands, or a Mortar beside the exit.
+- **Carpet Bombing aims with its middle shell:** with Predictive Fire it holds 23% less than the team, with the first shell on the target 27-30% less.
 - **A Spotlight that picks its own enemy lowers the team**, so the player points it out (the owner's choice, 2026-12-25). On nine late rounds
   (`RoundBench`, the Tier IV team, error about 1 point) a Beacon with Glare, Sanctuary, Afterglow, Prism and the Watchman adds 21%; with the beam on
   the strongest enemy it took 9% away, on the one nearest its exit 0%, on the one that leads 4%: the Aerie aims at the marked enemy even while it is
