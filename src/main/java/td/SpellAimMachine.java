@@ -52,7 +52,7 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
         record Held(InHand spell, long since, Optional<Vec2> start) implements Aim {
         }
 
-        /** A spell waits for a click on the board; {@code start} is where a press began, a free line's start. */
+        /** A spell waits for a click on the board; {@code start} is where the press under way began. */
         record Latched(InHand spell, Optional<Vec2> start) implements Aim {
         }
     }
@@ -99,8 +99,19 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
         return switch (this.aim) {
             case Aim.Idle _ -> Optional.empty();
             case Aim.Held held -> Optional.of(this.requestAt(held.spell(), held.start()));
-            case Aim.Latched latched -> Optional.of(this.requestAt(latched.spell(), latched.start()));
+            case Aim.Latched latched -> Optional.of(this.clickOf(latched));
         };
+    }
+
+    /**
+     * The cast a click on the board asks for: where its press was, however far the pointer went since, or along the free
+     * line drawn from there; before a press, at the pointer.
+     */
+    private CastRequest clickOf(Aim.Latched latched) {
+        InHand spell = latched.spell();
+        SpellAimMachine aimed = latched.start().filter(_ -> spell.shape() != AimShape.LINE_FREE).map(this::moved)
+                .orElse(this);
+        return aimed.requestAt(spell, latched.start());
     }
 
     /** {@code spell} cast at the pointer: along a free line from {@code start} to it, or at the point it is at. */
@@ -207,18 +218,12 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
     Step released(Vec2 at, boolean lands) {
         SpellAimMachine moved = this.moved(at);
         return switch (this.aim) {
-            case Aim.Latched latched -> latched.start().map(pressed -> lands ? moved.cast(latched.spell(), pressed, at)
+            case Aim.Latched latched -> latched.start().map(_ -> lands
+                    ? Step.to(moved.with(new Aim.Idle())).casting(moved.clickOf(latched))
                     : Step.to(moved.with(new Aim.Latched(latched.spell(), Optional.empty())))
                             .flashing(latched.spell().source())).orElseGet(() -> Step.to(moved));
             case Aim.Idle _, Aim.Held _ -> Step.to(moved);
         };
-    }
-
-    /** {@code spell} cast by a click pressed at {@code pressed} and let go at {@code at}. */
-    private Step cast(InHand spell, Vec2 pressed, Vec2 at) {
-        AimInput input = spell.shape() == AimShape.LINE_FREE ? new AimInput.Drawn(pressed, at)
-                : new AimInput.AtPoint(pressed);
-        return Step.to(this.with(new Aim.Idle())).casting(new CastRequest(spell.source(), spell.skip(), input));
     }
 
     /** Esc, a secondary click, a tower's key, the window losing the focus, or the level going: the spell is put down. */

@@ -1,6 +1,8 @@
 package td;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import td.fixtures.FakeTerm;
 import td.path.Vec2;
 import td.spell.AimInput;
@@ -167,6 +169,25 @@ class SpellAimMachineTest {
         assertThat(missed.next().aiming()).isTrue();
         assertThat(landed.cast()).contains(new CastRequest(OTHER, 0, new AimInput.AtPoint(CURSOR)));
         assertThat(landed.next().aiming()).isFalse();
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = AimShape.class, mode = EnumSource.Mode.EXCLUDE, names = "GLOBAL")
+    void aDraggedClickCastsWhatTheAimShowedJustBeforeItWasLetGo(AimShape shape) {
+        SpellAimMachine dragged = atCursor().button(ONE, bar(ready(ONE, shape))).next().pressed(CURSOR).moved(ELSEWHERE);
+
+        SpellAimMachine.Step step = dragged.released(ELSEWHERE, true);
+
+        assertThat(step.cast()).isPresent().isEqualTo(dragged.shown());
+    }
+
+    @Test
+    void aDraggedClickCastsWhereThePressWas() {
+        SpellAimMachine dragged = atCursor().button(OTHER, ENEMY_READY).next().pressed(CURSOR).moved(ELSEWHERE);
+
+        SpellAimMachine.Step step = dragged.released(ELSEWHERE, true);
+
+        assertThat(step.cast()).contains(new CastRequest(OTHER, 0, new AimInput.AtPoint(CURSOR)));
     }
 
     @Test
