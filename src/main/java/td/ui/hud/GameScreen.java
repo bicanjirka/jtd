@@ -39,6 +39,8 @@ public final class GameScreen {
     private static final String CARD_GAME = "game";
     /** The board's room across in a game window opened at its size. */
     private static final int BOARD_WIDTH = 850;
+    /** Room for the header's figures over the board, with a few of the rounds. */
+    private static final int LEAST_BOARD_WIDTH = 420;
     private static final int GAME_WIDTH = SideBar.WIDTH + BOARD_WIDTH + PanelGameConsole.WIDTH;
     /** The height a game window opens at, and the least it can be: the column's panels never shrink to fit. */
     private static final int GAME_HEIGHT = 800;
@@ -271,9 +273,9 @@ public final class GameScreen {
      * developer's comes beside that.
      */
     public void sizeForGame() {
-        this.window.setMinimumSize(new Dimension(0, LEAST_GAME_HEIGHT));
+        this.window.setMinimumSize(null);
         this.sizeWindow();
-        this.column.forgetPlace();
+        this.column.forgetPlace(new Dimension(SideBar.WIDTH + LEAST_BOARD_WIDTH + PanelGameConsole.WIDTH, LEAST_GAME_HEIGHT));
         this.column.fit();
     }
 
@@ -281,7 +283,7 @@ public final class GameScreen {
     public void sizeForMenu() {
         this.window.setMinimumSize(null);
         this.sizeWindow();
-        this.column.forgetPlace();
+        this.column.forgetPlace(new Dimension());
     }
 
     private void sizeWindow() {

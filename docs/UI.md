@@ -154,6 +154,11 @@ that would cast next, so a Scorcher's names its captive's. A tower whose player'
 shows its pip, enemy in sight or not: the cast is the player's to make.
 A tile whose press can't be taken, or whose cast the game refused, flashes its border in the problem red for a moment.
 
+**The header** (`PanelHeader`) stands on the two columns under it. Over the board: the rounds from the left, a skull for every
+round of the level, and the lives, the score and the cash to the right; both ends keep the margin a framed panel's content
+has. Over the console, in its middle: the speed buttons, all of one size. A figure keeps the most room it has needed in the
+level, so nothing beside it moves as it changes. In a narrow window the rounds give way first, to a few and how many more follow.
+
 **The Waves panel and the header's strip.** Each answers one question. The panel: what do I prepare for? It shows one round
 large, in words before symbols: an enemy's affixes are written under its name, and only a round of too many kinds falls
 back to the board's pips, so an affix is never hidden before its round is sent. The strip: where am I in the level, and
@@ -304,7 +309,7 @@ border drawn over it. A scene is dimmed under the card's words, and the dimming 
 Why a level could not start, or what of an edit was lost, stands in Problem below the cards on a strip of the plain dark
 ground, so that it reads over any scene: the level, the round, the lane and the word at fault, never all that could stand there.
 In play the tint is the level's voice, in these places and no others: the game title, the panel titles, the selected
-speed button, the XP bar of a selected tower, and in the sound panel a chosen mute and its sliders. Every panel stays
+speed button, the XP bar of a selected tower, and in the settings the switches that are on, the chosen modes and the sliders. Every panel stays
 Graphite.
 
 | Level | Card lane | Lane colour | Text tint | Floor |

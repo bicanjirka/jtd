@@ -80,6 +80,13 @@ class RoundStripTest {
     }
 
     @Test
+    void aWindowOfASingleRoundShowsTheCurrentOne() {
+        RoundStrip strip = RoundStrip.of(progress(8, grunts(24)), false, LevelOutcome.PLAYING);
+
+        assertThat(strip.window(1)).isEqualTo(new RoundStrip.Window(7, 8, 24));
+    }
+
+    @Test
     void theWindowStopsAtTheLastRounds() {
         RoundStrip strip = RoundStrip.of(progress(24, grunts(24)), false, LevelOutcome.WON);
 

@@ -692,7 +692,7 @@ public class Driver {
         }
     }
 
-    // dev on|off: the menu's Dev toggle, through doClick. Only the menu has it, and it is for the menu alone.
+    // dev on|off: the settings' Developer tools switch, through doClick, whether the settings are open or not.
     private static void dev(String arg) throws Exception {
         boolean on = arg.equalsIgnoreCase("on");
         Field screenField = TowerDefense.class.getDeclaredField("screen");

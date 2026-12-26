@@ -40,6 +40,7 @@ public final class SideColumn extends JPanel {
     /** Shows while a panel is open, that one. */
     private final JPanel open = new JPanel(this.cards);
     private transient ColumnPlacement placement = ColumnPlacement.without(new Rectangle());
+    private Dimension least = new Dimension();
 
     SideColumn(JFrame window) {
         super(new BorderLayout());
@@ -127,22 +128,31 @@ public final class SideColumn extends JPanel {
         return this.open.isVisible() && panel.isVisible();
     }
 
-    /** A window just given a size of its own holds none for a panel of the column; the bar is within that size. */
-    void forgetPlace() {
+    /**
+     * A window just given a size of its own holds none for a panel of the column; the bar is within that size.
+     *
+     * @param least the least size the window may have with no panel open
+     */
+    void forgetPlace(Dimension least) {
         this.placement = ColumnPlacement.without(this.window.getBounds());
+        this.least = least;
     }
 
     private int panelWidth() {
         return this.open.isVisible() ? PANEL_WIDTH : 0;
     }
 
-    /** Has the window make room for the column as it is now. One that fills the screen does not grow. */
+    /** Has the window make room for the column as it is now, and keep it. One that fills the screen does not grow. */
     void fit() {
-        if ((this.window.getExtendedState() & Frame.MAXIMIZED_HORIZ) == 0) {
-            Rectangle screen = this.window.getGraphicsConfiguration().getBounds();
-            Insets taskbar = Toolkit.getDefaultToolkit().getScreenInsets(this.window.getGraphicsConfiguration());
-            Rectangle room = new Rectangle(screen.x + taskbar.left, screen.y, screen.width - taskbar.left - taskbar.right, screen.height);
+        Rectangle screen = this.window.getGraphicsConfiguration().getBounds();
+        Insets taskbar = Toolkit.getDefaultToolkit().getScreenInsets(this.window.getGraphicsConfiguration());
+        Rectangle room = new Rectangle(screen.x + taskbar.left, screen.y, screen.width - taskbar.left - taskbar.right, screen.height);
+        boolean fillsScreen = (this.window.getExtendedState() & Frame.MAXIMIZED_HORIZ) != 0;
+        if (!fillsScreen) {
             this.placement = this.placement.at(this.window.getBounds()).fit(this.panelWidth(), room);
+        }
+        this.window.setMinimumSize(new Dimension(Math.min(this.least.width + this.panelWidth(), room.width), this.least.height));
+        if (!fillsScreen) {
             this.window.setBounds(this.placement.window());
         }
         this.window.validate();

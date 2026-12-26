@@ -44,8 +44,7 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **An affix sheet in the enemy power report**: each affix's power, unprepared and against its best answer. Idea only.
 - **A calmer round strip in the header** (`RoundStrip`, `StatusIcon`): a dot per round, filled once it is over and a red
   cross where an enemy escaped, and a skull only for a round with a Champion or a Boss. It drops three skull styles that
-  differ mostly by colour at 14 px, and every round of today's levels fits, so no "+6". The tooltip's grid of skulls could
-  then go. The owner kept the skulls for now (2026-12-23). Idea only.
+  differ mostly by colour. The tooltip's grid of skulls could then go. The owner kept the skulls for now (2026-12-23). Idea only.
 - **A round's enemies from the header's strip**: hovering the skull of the round in play or the next one shows its enemies
   as the Waves panel does, also while a tower is selected. Needs a popup that draws enemies. Idea only.
 - **Names in a round with one crowded lane** (`RoundRows`): on a level of three lanes, a lane of seven kinds takes the
@@ -623,15 +622,6 @@ than the stored base; the sound has no part in it, since the code before round 7
 
 - **Where:** `PerformanceHarness`, the rows "Held"; what the board draws in a standstill (`td.ui.enemy`, `td.ui.board`).
 - **Approach:** store a base at the commit of the old one and at today's in one sitting, bisect between them, then profile the held frames.
-
-### The header in a narrow window
-
-The window has a least height and no least width, so a window made narrow enough loses its credits; at the width it
-opens with everything fits.
-
-- **Where:** `PanelHeader`, `GameScreen` (`td.ui.hud`).
-- **Approach:** a least width for the window, taken from what the header needs for the level with the most to
-  show; or the header gives up its captions before its figures.
 
 ### Controls that do the same come in several families
 

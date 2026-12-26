@@ -16,12 +16,14 @@ import td.wave.WaveProgress;
 
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.Insets;
 import java.io.Serial;
 import java.util.Arrays;
@@ -29,8 +31,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The strip across the top of the game: the status icons over the board, and the speed buttons above the console. The
- * speed buttons are a radio showing the speed it is told; a click only reports, so what a click does and which one is
+ * The strip across the top of the game, laid out on the two columns under it. Over the board stand the rounds, from the left,
+ * and the lives, the score and the cash, to the right; over the console, in its middle, the speed buttons. Those are a radio showing the speed it is told; a click only reports, so what a click does and which one is
  * selected stay with the owner. It shows the numbers it is given.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
@@ -40,8 +42,11 @@ public class PanelHeader extends JPanel {
     private static final long serialVersionUID = 1L;
 
     static final int STRIP_HEIGHT = 40;
-    private static final int ICON_GAP = 10;
-    private static final int STRIP_GAP = 2;
+    private static final int ICON_GAP = 8;
+    /** From the edges of the board's column to the figures, as far as a framed panel's content stands from them. */
+    private static final int EDGE = PanelParts.MARGIN + 2;
+    private static final int SPEED_GAP = 6;
+    private static final Dimension SPEED_BUTTON = new Dimension(90, 28);
 
     private final List<StatusIcon> icons = Arrays.stream(StatusTerm.values()).map(StatusIcon::new).toList();
     private final StatusFlash flash = new StatusFlash();
@@ -69,14 +74,8 @@ public class PanelHeader extends JPanel {
         this.setFocusable(false);
         this.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Hud.BORDER_IDLE));
 
-        // A grid bag centres each icon in the strip's height; a flow layout would hang them from the top.
-        JPanel status = new JPanel(new GridBagLayout());
-        status.setOpaque(false);
-        GridBagConstraints each = new GridBagConstraints();
-        each.insets = new Insets(0, ICON_GAP / 2, 0, ICON_GAP / 2);
-        this.icons.forEach(icon -> status.add(icon, each));
-        this.add(status, BorderLayout.CENTER);
-        this.add(speedButtons(), BorderLayout.EAST);
+        this.add(this.status(), BorderLayout.CENTER);
+        this.add(this.speedButtons(), BorderLayout.EAST);
 
         this.setPreferredSize(new Dimension(0, STRIP_HEIGHT));
         this.setMinimumSize(new Dimension(0, STRIP_HEIGHT));
@@ -94,25 +93,34 @@ public class PanelHeader extends JPanel {
         return button;
     }
 
+    /** The rounds take all the room the other figures leave. */
+    private JPanel status() {
+        JPanel figures = new JPanel(new GridBagLayout());
+        figures.setOpaque(false);
+        GridBagConstraints each = new GridBagConstraints();
+        each.insets = new Insets(0, ICON_GAP, 0, 0);
+        this.icons.stream().filter(icon -> icon.term() != StatusTerm.WAVE).forEach(icon -> figures.add(icon, each));
+        JPanel status = new JPanel(new BorderLayout());
+        status.setOpaque(false);
+        status.setBorder(new EmptyBorder(0, EDGE - StatusIcon.PADDING, 0, EDGE - StatusIcon.PADDING));
+        status.add(this.icon(StatusTerm.WAVE), BorderLayout.CENTER);
+        status.add(figures, BorderLayout.EAST);
+        return status;
+    }
+
     private JPanel speedButtons() {
-        JPanel buttons = new JPanel(new GridBagLayout());
-        buttons.setOpaque(false);
-        GridBagConstraints at = new GridBagConstraints();
-        at.gridy = 0;
-        at.fill = GridBagConstraints.HORIZONTAL;
-        at.weightx = 0.1;
-        at.insets = new Insets(0, STRIP_GAP, 0, 0);
-        at.gridx = 0;
-        buttons.add(this.pause, at);
-        at.gridx = 1;
-        buttons.add(this.play, at);
-        at.gridx = 2;
-        buttons.add(this.fast, at);
-        at.gridx = 3;
-        buttons.add(this.superFast, at);
-        // Wider than the console below: narrower, the key chips would cover the glyphs beside them.
-        buttons.setPreferredSize(new Dimension(buttons.getPreferredSize().width, STRIP_HEIGHT));
-        return buttons;
+        JPanel row = new JPanel(new GridLayout(1, 0, SPEED_GAP, 0));
+        row.setOpaque(false);
+        for (HudToggleButton button : List.of(this.pause, this.play, this.fast, this.superFast)) {
+            button.setPreferredSize(SPEED_BUTTON);
+            row.add(button);
+        }
+        // A grid bag gives the row its own size, in the middle.
+        JPanel aboveConsole = new JPanel(new GridBagLayout());
+        aboveConsole.setOpaque(false);
+        aboveConsole.add(row);
+        aboveConsole.setPreferredSize(new Dimension(PanelGameConsole.WIDTH, STRIP_HEIGHT));
+        return aboveConsole;
     }
 
     /**
@@ -140,7 +148,7 @@ public class PanelHeader extends JPanel {
     /** The next {@link #show} is a baseline, not a change: a level is starting or loading. */
     public void reset() {
         this.flash.reset();
-        this.icon(StatusTerm.WAVE).resetRounds();
+        this.icons.forEach(StatusIcon::reset);
         this.readout = StatusReadout.empty();
         this.rounds = RoundStrip.empty();
     }

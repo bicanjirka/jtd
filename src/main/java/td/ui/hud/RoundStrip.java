@@ -100,12 +100,15 @@ record RoundStrip(List<RoundSummary> rounds, List<RoundStrip.State> states) {
         return ahead > 0 ? ahead - 1 : ahead == 0 ? 0 : Math.max(0, this.count() - 1);
     }
 
-    /** At most {@code slots} rounds, one beaten round kept before the focus so the window slides with play. */
+    /**
+     * At most {@code slots} rounds, one beaten round kept before the focus so the window slides with play; a single one is the
+     * focus itself.
+     */
     Window window(int slots) {
         if (this.count() <= slots) {
             return new Window(0, this.count(), this.count());
         }
-        int start = Math.clamp(this.focus() - 1L, 0, this.count() - slots);
+        int start = Math.clamp(this.focus() - Math.min(1L, slots - 1L), 0, this.count() - slots);
         return new Window(start, start + slots, this.count());
     }
 
