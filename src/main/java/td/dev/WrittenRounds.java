@@ -52,7 +52,8 @@ public record WrittenRounds(int startingCredits, List<RoundDefinition> rounds, L
         List<RoundMoney> pays = this.pays(log);
         return new Table(IntStream.rangeClosed(1, this.count()).mapToObj(round -> Row.of(round,
                 new RoundMoney(MoneyCheck.bank(this.startingCredits, pays, round), MoneyCheck.isBankEstimated(pays, round)),
-                pays.get(round - 1), this.kept(round, log, whyNoBack.apply(round))).withEdited(this.isEdited(first, round))).toList(),
+                pays.get(round - 1), this.kept(round, log, whyNoBack.apply(round))).withBonus(this.split(round).bonus())
+                .withEdited(this.isEdited(first, round))).toList(),
                 Optional.of(new OpenRound(open, this.rounds.get(open - 1), this.split(open))));
     }
 

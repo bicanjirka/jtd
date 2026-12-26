@@ -225,7 +225,7 @@
         <module name="RegexpSinglelineJava">
             <property name="format" value="new J(Button|ToggleButton|TextField|CheckBox|RadioButton|ComboBox|Slider)\b"/>
             <property name="ignoreComments" value="true"/>
-            <property name="message" value="Every control is a HudButton, a HudToggleButton, a HudTextField or a HudSlider."/>
+            <property name="message" value="Every control is a HudButton, a HudToggleButton, a HudSwitch, a HudTextField, a HudTextArea or a HudSlider."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="id" value="uiOnly"/>

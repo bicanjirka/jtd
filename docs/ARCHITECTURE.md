@@ -296,6 +296,8 @@ A builder and the painter of what it describes sit in one package and meet only 
   ```
 
   Whatever leaves an edit behind (going back, sending, the menu, closing the window) settles it first.
+  The panel (`PanelWaves`) only shows the session's `WaveSheet`, one immutable value that is the same object while nothing changed,
+  and says what the player asks; `ColumnWiring` joins the two. `RoundCheck` tells it on every key what the scripts typed come to.
 - **What is kept of the rounds,** with Dev on only. `LiveRoundMeter` measures the round out on the game loop. `RoundWatch`
   sees at the render pulse that a round was sent or is over, and `RoundNotebook` keeps the state it was sent with and what
   was measured, in `saves/rounds/<level>/`. Each line names by a hash what it was measured of (`RoundBasis`), so an edit
@@ -366,7 +368,8 @@ flowchart LR
   tells what it paints, and reports each `PaintFamily`'s time; on `--draws` it does so
   by the kind of draw (`DrawKindReport`). The game paints with `PaintClock.none()`.
 - **The dev panel.** `td.dev` holds the playtesting cheats: `DevControls` behind `PanelDev` queues every one for
-  the game-loop thread. The wave and save commands, which drive the engine, are the frame's `DevSession`.
+  the game-loop thread. The wave and save commands, which drive the engine, are the frame's `DevSession`. The menu's Dev switch
+  decides whether any of it is there: with it off `KeyInterpreter` answers no developer's key and the left column is hidden.
 - **Saves.** `td.save` writes a game between waves as text, complete enough to replay the next
   wave tick for tick. The engine keeps one as each wave is sent, the checkpoint a restart puts
   back, and the balance tools start plays from saves.

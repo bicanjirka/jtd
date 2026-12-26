@@ -52,7 +52,6 @@ class PanelEnemyTest {
             strip.addEnemy(definition, 3, Rank.SOLDIER);
         }
         strip.setSize(width, PanelEnemy.HEIGHT);
-        strip.recalculateSize();
         return strip;
     }
 

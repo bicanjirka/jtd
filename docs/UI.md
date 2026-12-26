@@ -86,6 +86,31 @@ voice in the header. It has no border at rest, so a border on it always means th
 its accent instead. For a value that has no effect at the moment it is dimmed, not disabled: it can still be set, and keeps
 the focus. A drag is followed as it goes and kept once it ends. Whoever holds it owns Enter, Esc and Tab.
 
+**A switch** (`HudSwitch`) is for a setting said by a whole sentence: a knob in a track before the words, on the voice while
+on. A setting that fits on a button is a toggle button or steps through its modes (`ModeSwitch`).
+
+**A field for a long line** (`HudTextArea`) wraps on words and grows with them, and completes words as a single-line field
+does. What is wrong with it is underlined in Problem at the word itself. A field that takes no input now keeps its text and its
+place, loses its fill and has a fainter border.
+
+**The left column** (`SideColumn`) is the developer's: a bar of icons left of the board, and the wave panel beside it, an
+open panel's icon lit in the voice. The window makes room for it at its left, so the board and everything else keep their
+place and size as it opens; where the screen is too narrow the board gives up what is missing.
+
+**The wave panel** (`PanelWaves`) is a table of all rounds over the one that is open. It is quiet: colour is the voice (the
+open line, the arrow at the round the game is at), the lanes' own on their chevrons, and Problem. Every part keeps its
+place and its height whatever it says:
+
+- Only the lanes scroll. The money, the messages and the buttons stand at the bottom, a line for the cheats and two for a
+  message always free for them. A level of many rounds has lower lines instead of a scrolled table.
+- A figure measured before something it hangs on was changed is dimmed, itself alone; `~` is an estimate, `–` nothing yet,
+  a dot an edit since the game was started.
+- A script's problem takes the place of its lane's pictures, in a few words; all of it is on the hover. While the word is
+  still being typed it is no problem, and the pictures of before stay.
+- While nothing can be edited the reason stands at the top right, in place of the starting credits. A button that does
+  nothing now is disabled, never gone.
+- The button that sends names the round it sends, since another may be open.
+
 **Sound is never the only signal.** Whatever is heard is seen as well, and the game can be played with the sound off. The
 header's Sound button says when it is off; the mute and the volumes open under it, in a panel on Raised that goes with a press
 anywhere else.

@@ -124,7 +124,7 @@ public final class WaveScriptSuggestions {
     private static List<Candidate> candidatesAt(String typed, EnemyCatalog catalog) {
         NextWords next;
         try {
-            next = new WaveScriptGrammar(Rank.GRUNT, catalog).next(typed.split(" "));
+            next = new WaveScriptGrammar(Rank.GRUNT, catalog).next(typed);
         } catch (WaveScriptGrammar.ScriptFault fault) {
             // The script box marks the fault; nothing typed after it can mend it.
             return List.of();

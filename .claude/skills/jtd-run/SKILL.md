@@ -64,7 +64,7 @@ into another window; `place` presses its shop key the same way, and `click` and 
 | `clickat <x> <y>` | `pointer` to window pixel (x, y), then a left click there: for a popup with no index, such as the script field's suggestion list. |
 | `rclickat <x> <y>` | `pointer` to window pixel (x, y), then a right click there. |
 | `text <n>` | Prints a text component's full content. Use it on the Info pane instead of a screenshot. |
-| `key <c>` | Presses a key or chord through `Robot`: `q w e r t y u` build a tower, `space` pause (or play on and send the waiting wave), `d f g` normal/fast/super fast (each sends a waiting wave), `delete` sells the selected tower, `m` menu, `z` the last wave again, `x` the level again and `esc` the results sheet lifted or back (both once the level is over), `n` damage numbers Off, Auto, All; `ctrl+shift+d` opens the dev panel; `alt+<letter>` runs a dev panel control (`alt+h` lists them in the Info pane; `alt+a` focuses the damage numbers' knobs, `alt+shift+a` lists every knob, `alt+z` puts them back to their defaults). A part is one character or a `KeyEvent` name without `VK_` (`enter`, `esc`, `tab`, `space`, `delete`, `period`, `comma`, `left`, `f5`); an unknown name prints `ERROR` and presses nothing. |
+| `key <c>` | Presses a key or chord through `Robot`: `q w e r t y u` build a tower, `space` pause (or play on and send the waiting wave), `h j k` normal/fast/super fast (each sends a waiting wave), `delete` sells the selected tower, `m` menu, `z` the last wave again, `x` the level again and `esc` the results sheet lifted or back (both once the level is over), `n` damage numbers Off, Auto, All; with Dev on (below) `ctrl+shift+d` opens the dev panel and `ctrl+shift+w` the wave panel; `alt+<letter>` runs a dev panel control (`alt+h` lists them in the Info pane; `alt+a` focuses the damage numbers' knobs, `alt+shift+a` lists every knob, `alt+z` puts them back to their defaults). A part is one character or a `KeyEvent` name without `VK_` (`enter`, `esc`, `tab`, `space`, `delete`, `period`, `comma`, `left`, `f5`); an unknown name prints `ERROR` and presses nothing. |
 | `keydown <k>`, `keyup <k>` | Holds one key down or lets it go, for what shows only while a key is held: `keydown alt`, `ss`, `keyup alt` for the dev panel's chips. |
 | `focus` | Prints what has the keyboard focus: a field, or the frame (the board's keys). |
 | `type <text>` | Replaces the focused text field's content, such as a dev panel field after `key alt+s`; `key enter` then applies it. |
@@ -108,6 +108,14 @@ quit
 EOF
 ```
 
+## The Dev switch
+
+The keys of the dev panel and the wave panel answer only with **Dev on**, a switch at the menu's top right. Turn it on before
+`level`: `clicktext Dev Off` (the button says what it is now, so an `ERROR` means it is on already). It is kept as `dev=on`
+in `saves/settings.properties` of the folder the game runs in; turn it off again with `menu`, `clicktext Dev On`.
+With Dev on the wave panel's edits are written into the level's `.waves` file in `src/main/resources`: check
+`git status` afterwards.
+
 ## Tracing an enemy
 
 The dev panel's Observe makes an enemy write one `OBSERVE t=<tick> #<id> <Name> <Rank> <EVENT> ...` line
@@ -121,6 +129,7 @@ game may run slower: a trace never drops a line.
 
 ```bash
 cat <<'EOF' | java -cp "$CP" Driver
+clicktext Dev Off
 level 0
 key ctrl+shift+d
 key alt+shift+s

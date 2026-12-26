@@ -37,12 +37,11 @@ final class PlayerSettings {
     static final String MUSIC_VOLUME = "musicVolume";
     /** How loud everything but the music is. */
     static final String EFFECTS_VOLUME = "effectsVolume";
-    /** Whether the developer's panels are there: {@link #isOn on} or not. */
+    /** Whether the developer's panels are there. */
     static final String DEV = "dev";
 
     /** Where the game keeps what outlives a run, from the folder it is started in. */
     static final String SAVE_FOLDER = "saves";
-    private static final String ON = "on";
     private static final String FILE_NAME = "settings.properties";
     private static final Logger LOG = LoggerFactory.getLogger(PlayerSettings.class);
 
@@ -70,11 +69,6 @@ final class PlayerSettings {
     /** The value kept under {@code name}, if any. */
     Optional<String> kept(String name) {
         return Optional.ofNullable(this.kept.getProperty(name));
-    }
-
-    /** Whether the switch {@code name} is kept as on; one never touched is off. */
-    boolean isOn(String name) {
-        return this.kept(name).filter(ON::equals).isPresent();
     }
 
     /** Keeps {@code value} under {@code name} and writes the file; a value already kept writes nothing. */

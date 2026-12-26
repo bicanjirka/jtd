@@ -4,11 +4,13 @@ import td.level.LevelDefinition;
 import td.path.PathBuilder;
 import td.path.Vec2;
 import td.ui.control.ClickListener;
+import td.ui.control.ControlFace;
 import td.ui.menu.MenuBackdrop;
 import td.ui.menu.MenuScenes;
 import td.ui.menu.TitleArt;
 import td.ui.paint.Hud;
 import td.ui.paint.TextTint;
+import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
 import td.wave.PathDefinition;
 
@@ -47,6 +49,7 @@ import java.io.Serial;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -84,6 +87,8 @@ public class PanelLevelSelect extends JPanel {
     private final transient MenuBackdrop backdrop;
     private final transient TitleArt title = new TitleArt(NAME);
     private final JPanel cards;
+    private final ModeSwitch<DevMode> dev = new ModeSwitch<>(ControlFace.button(), List.of(DevMode.values()), DevMode.OFF,
+            mode -> mode == DevMode.ON ? "Dev On" : "Dev Off", DevMode::named);
     private final JTextArea problem = wrappingText("", Hud.BODY_FONT, Hud.SHORT);
     private final Timer frames = new Timer(FRAME_MILLIS, _ -> this.showNextFrame());
     private long frameAt;
@@ -94,7 +99,14 @@ public class PanelLevelSelect extends JPanel {
         this.backdrop = MenuScenes.backdropOf(levels.stream().map(level -> level.ground().motif()).toList());
         this.setLayout(new BorderLayout());
         this.setBackground(Hud.BACKGROUND);
-        this.setBorder(new EmptyBorder(HEADER_HEIGHT, MARGIN, MARGIN, MARGIN));
+        this.setBorder(new EmptyBorder(0, MARGIN, MARGIN, MARGIN));
+
+        // The title is painted behind this strip.
+        JPanel header = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, MARGIN));
+        header.setOpaque(false);
+        header.setPreferredSize(new Dimension(0, HEADER_HEIGHT));
+        header.add(this.dev.button());
+        this.add(header, BorderLayout.NORTH);
 
         this.cards = new JPanel(new GridLayout(0, Math.clamp(levels.size(), 1, CARDS_PER_ROW), GAP, GAP));
         this.cards.setOpaque(false);
@@ -115,6 +127,17 @@ public class PanelLevelSelect extends JPanel {
                 PanelLevelSelect.this.backdrop.clear();
             }
         });
+    }
+
+    /** Whether the developer's panels are there in a game. */
+    public ModeSwitch<DevMode> dev() {
+        return this.dev;
+    }
+
+    void setTooltips(TooltipLayer tooltips) {
+        tooltips.watchButton(this.dev.button(), () -> Optional.of(NamedTooltip.of("Dev", List.of(
+                "For making levels: the wave panel (Ctrl+Shift+W) and the dev panel (Ctrl+Shift+D) can be opened in a game.",
+                "Towers sell for all they cost, and Z starts a round again without asking."))));
     }
 
     /** Shows {@code text}, why a level could not start or what of it was lost, below the cards; nothing if it is empty. */

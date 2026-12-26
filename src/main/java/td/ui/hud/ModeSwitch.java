@@ -1,7 +1,6 @@
 package td.ui.hud;
 
 import td.ui.control.ControlFace;
-import td.ui.control.GameKey;
 import td.ui.control.HudButton;
 import td.util.ThreadConfined;
 
@@ -32,15 +31,15 @@ public final class ModeSwitch<M> {
 
     /**
      * Steps through {@code modes} in order, from {@code first}, which is also what a word naming no mode restores;
-     * {@code text} is what the button reads in a mode, {@code named} the mode a kept word names.
+     * {@code text} is what the button reads in a mode, {@code named} the mode a kept word names, {@code face} how it looks.
      */
-    ModeSwitch(GameKey key, List<M> modes, M first, Function<M, String> text, Function<String, Optional<M>> named) {
+    ModeSwitch(ControlFace face, List<M> modes, M first, Function<M, String> text, Function<String, Optional<M>> named) {
         this.modes = List.copyOf(modes);
         this.first = first;
         this.text = text;
         this.named = named;
         this.mode = first;
-        this.button.setFace(ControlFace.button().withChip(key.chip()));
+        this.button.setFace(face);
         this.holdWidestText();
         this.button.addActionListener(_ -> this.cycle());
     }

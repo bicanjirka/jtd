@@ -4,6 +4,7 @@ import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
 import td.enemy.SpawnParameters;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -61,6 +62,21 @@ public final class WaveScript {
     }
 
     /**
+     * What is wrong with a script, for whoever types it.
+     *
+     * @param problem what is wrong, in a few words
+     * @param whole   the same with the script shown and all that could stand there
+     * @param start   where in the script the word at fault begins
+     * @param end     where it ends; the same as {@code start}, the end of the last word, for a script that ends too early
+     */
+    public record Fault(String problem, String whole, int start, int end) {
+    }
+
+    /** What a script says, or what is wrong with it. */
+    public record Read(Optional<WaveContent> content, Optional<Fault> fault) {
+    }
+
+    /**
      * Whether {@code id} is a reserved keyword or has the shape of a numbered rank or affix word, a spacing token or a count, so
      * no enemy may take it.
      */
@@ -90,9 +106,18 @@ public final class WaveScript {
     /** {@code fallbackRank} is the rank of a slot that neither names one nor stands in a group that does. */
     public static WaveContent parse(String script, Rank fallbackRank, EnemyCatalog catalog) {
         try {
-            return new WaveScriptGrammar(fallbackRank, catalog).script(script.split(" "));
+            return new WaveScriptGrammar(fallbackRank, catalog).script(script);
         } catch (WaveScriptGrammar.ScriptFault fault) {
             throw fault.asStartupFailure();
+        }
+    }
+
+    /** A level's wave as {@link #parse(String, EnemyCatalog)} takes it, a fault told and not thrown: for a script being typed. */
+    public static Read read(String script, EnemyCatalog catalog) {
+        try {
+            return new Read(Optional.of(new WaveScriptGrammar(Rank.GRUNT, catalog).script(script)), Optional.empty());
+        } catch (WaveScriptGrammar.ScriptFault fault) {
+            return new Read(Optional.empty(), Optional.of(fault.fault()));
         }
     }
 

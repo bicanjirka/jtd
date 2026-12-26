@@ -66,7 +66,16 @@ Every button that has a key shows it on a chip in its top-left corner.
 | `b`                             | Board readouts: On, Selected only, Off (the belts at enemies' feet and the gauges at towers')        |
 | `v`                             | Sound off, or on again                                                                               |
 | `1`–`9` on the menu             | Start that level                                                                                     |
-| `Ctrl`+`Shift`+`D`              | Open or close the dev panel (playtesting controls; hold `Alt` to see their keys)                     |
+| `Ctrl`+`Shift`+`D`              | With Dev on: open or close the dev panel (playtesting controls; hold `Alt` to see their keys)        |
+| `Ctrl`+`Shift`+`W`              | With Dev on: open or close the wave panel (the level's rounds, to read and edit)                     |
+
+**Dev** is a switch in the menu's top right corner, off until it is turned on, and kept. With it off nothing of a
+developer's tools is seen and none of their keys answers. With it on a narrow bar stands left of the board, whose two icons
+open the same two panels; towers and upgrades sell for all they cost; and `z` restarts a round without asking. Turning it
+off ends every cheat.
+
+In a field of the wave panel `Enter` applies what is typed and gives the keys back to the board, and `Esc` drops it. Leaving
+the field applies it too, and so does whatever else would lose it, such as sending the round.
 
 Mouse: move to preview placement, click to place or to select a placed tower. With a spell in hand, a click casts it
 and a right-click puts it down. In the Upgrades panel,
@@ -161,7 +170,7 @@ base, or slower than a quarter of it.
 The price is the first copy's: each copy of a tower already on the board makes the next one cost
 25% more than the one before it (compounding: the 10th copy costs about 7.5 times the first), and the
 shop shows the current price. Selling refunds three quarters of what the tower
-and its upgrades cost.
+and its upgrades cost, or all of it with Dev on.
 
 Every tower, the Beacon included, has its own upgrade tree of five tiers, shown in place of the
 wave preview once the tower is selected. A tier opens with XP alone (Tier I at 60, Tier II at 120, Tier III at 200,

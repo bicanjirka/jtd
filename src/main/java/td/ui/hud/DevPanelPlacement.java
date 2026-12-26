@@ -11,56 +11,55 @@ import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.Window;
-import java.util.Optional;
 
 /**
  * Makes room in the game window for the open dev panel and gives it back when the panel closes, keeping the window
  * on screen.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-public final class DevPanelPlacement {
+final class DevPanelPlacement {
 
     private final Window window;
     private final JComponent game;
     private final PanelDev panel;
 
-    /** The window's size before the dev panel opened; empty while it is closed. */
-    private Optional<Dimension> sizeWithoutDevPanel = Optional.empty();
+    /** How much of the window's size is there for the open dev panel; nothing while it is closed. */
+    private Dimension grown = new Dimension();
 
     /**
      * @param game the game card, whose preferred size the window never shrinks below
      */
-    public DevPanelPlacement(Window window, JComponent game, PanelDev panel) {
+    DevPanelPlacement(Window window, JComponent game, PanelDev panel) {
         this.window = window;
         this.game = game;
         this.panel = panel;
     }
 
-    /** Forgets the size the window had before the panel opened, for a window just given a size of its own. */
-    public void forgetSize() {
-        this.sizeWithoutDevPanel = Optional.empty();
+    /** A window just given a size of its own holds none for the panel. */
+    void forgetSize() {
+        this.grown = new Dimension();
     }
 
     /**
      * Grows the window to fit the open dev panel, wider too when the board is narrower than the panel, and keeps it
-     * on screen; closing the panel restores the size it had.
+     * on screen; closing the panel takes the same off it again.
      * <p>
      * At least the game card's preferred size: below it, {@link GridBagLayout} falls back to minimum sizes and the
      * board collapses.
      */
-    public void fit() {
+    void fit() {
+        Dimension now = this.window.getSize();
+        Dimension without = new Dimension(now.width - this.grown.width, now.height - this.grown.height);
+        Dimension with = without;
         if (this.panel.isVisible()) {
-            Dimension without = this.sizeWithoutDevPanel.orElseGet(this.window::getSize);
-            this.sizeWithoutDevPanel = Optional.of(without);
             Dimension preferred = this.game.getPreferredSize();
             Insets frame = this.window.getInsets();
-            this.window.setSize(Math.max(without.width, preferred.width + frame.left + frame.right),
+            with = new Dimension(Math.max(without.width, preferred.width + frame.left + frame.right),
                     Math.max(without.height + this.panel.getPreferredSize().height,
                             preferred.height + frame.top + frame.bottom));
-        } else {
-            this.sizeWithoutDevPanel.ifPresent(this.window::setSize);
-            this.sizeWithoutDevPanel = Optional.empty();
         }
+        this.window.setSize(with);
+        this.grown = new Dimension(with.width - without.width, with.height - without.height);
         this.keepOnScreen();
         this.window.validate();
     }

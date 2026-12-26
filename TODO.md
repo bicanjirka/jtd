@@ -14,8 +14,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
   Request written; the towers are built.
-- **Wave panel** (`docs/features/FEATURE-wave-panel.md`): a dev panel to balance each round by hand in the running game,
-  with the waves in text files and one number for what a round should pay. Request written, the pay rule proved.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
 - **The host's eyes** (`docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md`, "The board's mood"): the eyes of the
   host whose hood the dark of a boss's phase is, waiting for how the bosses look. Idea only.
@@ -949,6 +947,15 @@ name, description and stats; a seventh level would make each card too narrow for
 - **Where:** `td.ui.hud.PanelLevelSelect` (`CARDS_PER_ROW`), `td.TowerDefense` (`MENU_WIDTH`, `MENU_HEIGHT`)
 - **Approach:** past six, page the row with `HudButton` arrows (and the digit keys moving the page), or switch to a
   list of one-line rows - preview thumbnail, name, stats - with the description in the hovered row only.
+
+### The level card shows the credits and rounds read at startup
+
+Starting credits written in the wave panel, and a round added in an editor, show on the menu's card only after the next
+start of the game, while the level itself starts as its file says.
+
+- **Where:** `td.ui.hud.PanelLevelSelect.buildCard`, over the levels `td.TowerDefense` reads of `BuiltInLevelCatalog` once
+- **Approach:** have the menu ask `td.WaveSession` for each level as its file says now whenever it is shown, and build the
+  two figures of a card anew.
 
 ### Only a level's waves are a file
 

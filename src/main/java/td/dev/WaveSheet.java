@@ -66,16 +66,21 @@ public record WaveSheet(Level level, Table table, MoneyCheck money, Stage stage)
      * @param round  its number, from 1
      * @param bank   the most a player can have before it
      * @param pays   what it pays with no leak; nothing for the last
+     * @param bonus  how much of that is paid only if nothing leaks
      * @param edited whether it is written otherwise than when the program started
      */
-    public record Row(int round, RoundMoney bank, RoundMoney pays, Kept kept, boolean edited) {
+    public record Row(int round, RoundMoney bank, RoundMoney pays, int bonus, Kept kept, boolean edited) {
 
         static Row of(int round, RoundMoney bank, RoundMoney pays, Kept kept) {
-            return new Row(round, bank, pays, kept, false);
+            return new Row(round, bank, pays, 0, kept, false);
+        }
+
+        Row withBonus(int bonus) {
+            return new Row(this.round, this.bank, this.pays, bonus, this.kept, this.edited);
         }
 
         Row withEdited(boolean edited) {
-            return new Row(this.round, this.bank, this.pays, this.kept, edited);
+            return new Row(this.round, this.bank, this.pays, this.bonus, this.kept, edited);
         }
     }
 
@@ -129,32 +134,58 @@ public record WaveSheet(Level level, Table table, MoneyCheck money, Stage stage)
 
     /**
      * @param round       the round out or, while none is, the one that waits; the last once the level is won
-     * @param editsWait   whether the file holds rounds the game does not play yet: it takes them up once the round out is
-     *                    over, or as a game is put back or the level restarted
      * @param xpOfEarlier whether towers have earlier rounds' XP
      */
-    public record Stage(Mode mode, int round, boolean editsWait, boolean xpOfEarlier, Note note) {
+    public record Stage(Mode mode, int round, Edits edits, boolean xpOfEarlier, Note note) {
 
         private static Stage none() {
-            return new Stage(Mode.NONE, 0, false, false, Note.none());
+            return new Stage(Mode.NONE, 0, new Edits(Typing.NOTHING, false), false, Note.none());
         }
     }
 
-    /** One line on what became of what was asked. */
-    public record Note(String text, boolean problem) {
+    /**
+     * What of the player's edits the game does not play.
+     *
+     * @param typing  what is being typed and is not in the file yet
+     * @param waiting whether the file holds rounds the game does not play yet: it takes them up once the round out is over, or
+     *                as a game is put back or the level restarted
+     */
+    public record Edits(Typing typing, boolean waiting) {
+    }
 
-        private static final Note NONE = new Note("", false);
+    /** Whose fields say something the file does not say yet; every other field shows the file. */
+    public enum Typing {
+        NOTHING,
+        /** The open round's. */
+        ROUND,
+        /** The starting credits'. */
+        CREDITS
+    }
+
+    /**
+     * What became of what was asked.
+     *
+     * @param text  it in a few words
+     * @param whole all there is to say of it, in one paragraph a line
+     */
+    public record Note(String text, String whole, boolean problem) {
+
+        private static final Note NONE = new Note("", "", false);
 
         public static Note none() {
             return NONE;
         }
 
         public static Note said(String text) {
-            return new Note(text, false);
+            return new Note(text, text, false);
         }
 
         public static Note problem(String text) {
-            return new Note(text, true);
+            return problem(text, text);
+        }
+
+        public static Note problem(String text, String whole) {
+            return new Note(text, whole, true);
         }
 
         /** Both, this one first; a problem if either is. */
@@ -162,7 +193,7 @@ public record WaveSheet(Level level, Table table, MoneyCheck money, Stage stage)
             if (this.text.isEmpty() || next.text.isEmpty()) {
                 return this.text.isEmpty() ? next : this;
             }
-            return new Note(this.text + ". " + next.text, this.problem || next.problem);
+            return new Note(this.text + ". " + next.text, this.whole + "\n" + next.whole, this.problem || next.problem);
         }
     }
 }

@@ -4,9 +4,11 @@ import td.dev.DevControls;
 import td.dev.MoneyCheck;
 import td.dev.RoundMoney;
 import td.dev.WaveSheet;
+import td.dev.WaveSheet.Edits;
 import td.dev.WaveSheet.Mode;
 import td.dev.WaveSheet.Note;
 import td.dev.WaveSheet.Stage;
+import td.dev.WaveSheet.Typing;
 import td.dev.WrittenRounds;
 import td.tower.Tower;
 import td.util.ThreadConfined;
@@ -52,26 +54,33 @@ final class WaveSheetComposer {
         this.table = written.table(first, this.notebook.log(), round -> this.notebook.state(round).problem(), open);
     }
 
-    /** The sheet as of now; the one before if nothing of it changed. */
-    WaveSheet compose(WaveSheet.Level level, boolean editsWait, Note note) {
+    /**
+     * The sheet as of now; the one before if nothing of it changed.
+     *
+     * @param startedWith the credits the game in play began with; the level's own may have been edited since
+     * @param typing  what the player is typing
+     * @param waiting whether the game has edits yet to take up
+     */
+    WaveSheet compose(WaveSheet.Level level, int startedWith, Typing typing, boolean waiting, Note note) {
         RoundState round = this.engine.round();
-        Stage stage = new Stage(modeOf(round.phase()), Math.min(round.roundsBefore() + 1, this.pays.size()), editsWait,
+        Stage stage = new Stage(modeOf(round.phase()), Math.min(round.roundsBefore() + 1, this.pays.size()),
+                new Edits(typing, waiting),
                 this.devControls.earlierRoundsXp().isOn(), note);
-        WaveSheet now = new WaveSheet(level, this.table, this.money(level.startingCredits(), round), stage);
+        WaveSheet now = new WaveSheet(level, this.table, this.money(startedWith, round), stage);
         if (!now.equals(this.sheet)) {
             this.sheet = now;
         }
         return this.sheet;
     }
 
-    private MoneyCheck money(int startingCredits, RoundState round) {
+    private MoneyCheck money(int startedWith, RoundState round) {
         int next = round.roundsBefore() + 1;
         int paidNow = switch (round.phase()) {
             case RUNNING, LOST -> this.watch.paidByRoundOut();
             case READY, OCCUPIED, WON -> 0;
         };
         return new MoneyCheck(this.world.economy().getCredits(), this.world.towers().all().stream().mapToInt(Tower::cost).sum(),
-                MoneyCheck.bank(startingCredits, this.pays, next) + paidNow, MoneyCheck.isBankEstimated(this.pays, next),
+                MoneyCheck.bank(startedWith, this.pays, next) + paidNow, MoneyCheck.isBankEstimated(this.pays, next),
                 this.devControls.cheatsOn());
     }
 

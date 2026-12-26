@@ -1,5 +1,6 @@
 package td.ui.hud;
 
+import td.ui.control.ControlFace;
 import td.ui.control.GameKey;
 import td.ui.control.HudButton;
 import td.ui.number.DamageNumberMode;
@@ -20,10 +21,10 @@ import java.util.function.BiFunction;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class ViewSwitches {
 
-    private final ModeSwitch<DamageNumberMode> numbers = new ModeSwitch<>(GameKey.NUMBERS,
+    private final ModeSwitch<DamageNumberMode> numbers = new ModeSwitch<>(ControlFace.button().withChip(GameKey.NUMBERS.chip()),
             List.of(DamageNumberMode.AUTO, DamageNumberMode.ALL, DamageNumberMode.OFF), DamageNumberMode.AUTO,
             ViewSwitches::numbersText, DamageNumberMode::named);
-    private final ModeSwitch<BoardReadouts> readouts = new ModeSwitch<>(GameKey.BOARD_READOUTS,
+    private final ModeSwitch<BoardReadouts> readouts = new ModeSwitch<>(ControlFace.button().withChip(GameKey.BOARD_READOUTS.chip()),
             List.of(BoardReadouts.values()), BoardReadouts.ON, ViewSwitches::readoutsText, BoardReadouts::named);
     private final SoundSwitches sound = new SoundSwitches();
 

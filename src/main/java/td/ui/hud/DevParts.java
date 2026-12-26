@@ -4,7 +4,12 @@ import td.ui.control.HudButton;
 import td.ui.control.HudTextField;
 import td.ui.control.HudToggleButton;
 import td.ui.paint.Hud;
+import td.ui.render.SheetTooltip;
+import td.ui.sheet.TooltipSpot;
 
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
@@ -12,14 +17,16 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Rectangle;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
 
-/** The small parts every section of the dev panel is laid out from. */
+/** The small parts the dev panel's sections and the wave panel are laid out from. */
 final class DevParts {
 
     /** Space between unrelated controls in a row. */
     static final int CONTROL_GAP = 12;
+    private static final int LINE_GAP = 6;
     static final Color MUTED = Hud.TEXT_PROSE;
 
     private DevParts() {
@@ -32,6 +39,20 @@ final class DevParts {
             row.add(component);
         }
         return row;
+    }
+
+    /** Controls one after another as {@link #row}, with no margin of its own round them. */
+    static JPanel line(Component... components) {
+        JPanel line = new JPanel();
+        line.setLayout(new BoxLayout(line, BoxLayout.X_AXIS));
+        line.setOpaque(false);
+        for (Component component : components) {
+            if (line.getComponentCount() > 0) {
+                line.add(Box.createHorizontalStrut(LINE_GAP));
+            }
+            line.add(component);
+        }
+        return line;
     }
 
     /** Extra room in a row between controls that do unrelated things. */
@@ -67,6 +88,11 @@ final class DevParts {
      */
     static void widthFollowsPanel(JLabel label) {
         label.setPreferredSize(new Dimension(1, label.getPreferredSize().height));
+    }
+
+    /** {@code component}, all of it, as the spot that opens {@code tooltip}. */
+    static TooltipSpot spot(JComponent component, SheetTooltip tooltip) {
+        return new TooltipSpot(tooltip, new Rectangle(component.getSize()));
     }
 
     /** The whole number typed in {@code field}; text that is none says so on {@code status}. */

@@ -5,12 +5,18 @@ import td.wave.RoundDefinition;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /** A change of one thing a level's wave file holds. */
 public sealed interface LevelEdit {
 
     /** What is changed, in words: two edits of one thing say the same. */
     String what();
+
+    /** What it is changed to, for a reader who is to type it again: a line for each field. */
+    String typed();
 
     /** {@code level} with the change made. */
     LevelDefinition in(LevelDefinition level);
@@ -26,6 +32,14 @@ public sealed interface LevelEdit {
         @Override
         public String what() {
             return "round " + this.round;
+        }
+
+        @Override
+        public String typed() {
+            Stream<String> scripts = this.to.lanes().size() == 1 ? this.to.lanes().stream()
+                    : IntStream.range(0, this.to.lanes().size()).mapToObj(lane -> "Lane " + (lane + 1) + ": " + this.to.lane(lane));
+            return Stream.concat(scripts, this.to.pays().map(credits -> "Round should pay " + credits).stream())
+                    .collect(Collectors.joining("\n"));
         }
 
         @Override
@@ -51,7 +65,12 @@ public sealed interface LevelEdit {
     record OfCredits(int to) implements LevelEdit {
         @Override
         public String what() {
-            return "the starting credits";
+            return "the number of starting credits";
+        }
+
+        @Override
+        public String typed() {
+            return Integer.toString(this.to);
         }
 
         @Override

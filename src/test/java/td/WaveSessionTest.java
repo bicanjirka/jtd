@@ -200,7 +200,7 @@ class WaveSessionTest {
         this.session.applyRound(1, RoundDefinition.of("grub").paying(50));
         this.session.applyRound(2, THREE_GRUBS);
         boolean stoppedForIt = !this.loop.running;
-        boolean waits = this.session.sheet().stage().editsWait();
+        boolean waits = this.session.sheet().stage().edits().waiting();
         this.clearWithNoLeak();
         this.loop.comeToAStop();
         this.send();
@@ -210,7 +210,7 @@ class WaveSessionTest {
         assertThat(waits).isTrue();
         assertThat(this.credits()).isEqualTo(CREDITS + FIRST_PAYS);
         assertThat(this.enemiesOut()).isEqualTo(3);
-        assertThat(this.session.sheet().stage().editsWait()).isFalse();
+        assertThat(this.session.sheet().stage().edits().waiting()).isFalse();
     }
 
     @Test
@@ -241,7 +241,8 @@ class WaveSessionTest {
         assertThat(Files.readString(this.file)).isEqualTo(elsewhere);
         assertThat(this.enemiesOut()).isEqualTo(4);
         assertThat(said.problem()).isTrue();
-        assertThat(said.text()).contains("round 2");
+        assertThat(said.text()).contains("Round 2");
+        assertThat(said.whole()).contains("3 grub");
     }
 
     @Test
@@ -252,7 +253,7 @@ class WaveSessionTest {
         this.session.settle();
 
         assertThat(this.note().problem()).isTrue();
-        assertThat(this.note().text()).contains("round 2", "4 rounds");
+        assertThat(this.note().text()).contains("Round 2", "4 rounds");
         assertThat(Files.readString(this.file)).isEqualTo(TEXT + "round\ngrub\n");
         assertThat(this.session.sheet().table().rows()).hasSize(3);
     }
@@ -294,7 +295,7 @@ class WaveSessionTest {
         assertThat(nothingLost).isEmpty();
         assertThat(written).isEqualTo(TEXT.replace("2 grub", "3 grub"));
         assertThat(Files.readString(this.file)).isEqualTo(written);
-        assertThat(lost.orElseThrow()).contains("round 1");
+        assertThat(lost.orElseThrow()).contains("Round 1");
     }
 
     @Test
@@ -422,5 +423,19 @@ class WaveSessionTest {
         assertThat(underWay.money().could()).isGreaterThan(inTheBreak.money().could());
         assertThat(underWay.money().difference()).isZero();
         assertThat(this.session.sheet()).isSameAs(underWay);
+    }
+
+    @Test
+    void theMoneyCountsFromTheCreditsTheGameWasStartedWithUntilTheLevelStartsAnew() {
+        this.session.applyStartingCredits(CREDITS + 25);
+        WaveSheet edited = this.session.sheet();
+        this.start(true);
+        WaveSheet startedAnew = this.session.sheet();
+
+        assertThat(edited.table().rows().getFirst().bank().credits()).isEqualTo(CREDITS + 25);
+        assertThat(edited.money().could()).isEqualTo(CREDITS);
+        assertThat(edited.money().difference()).isZero();
+        assertThat(startedAnew.money().could()).isEqualTo(CREDITS + 25);
+        assertThat(startedAnew.money().difference()).isZero();
     }
 }

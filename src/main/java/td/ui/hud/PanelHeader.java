@@ -3,15 +3,11 @@ package td.ui.hud;
 import td.economy.EconomyState;
 import td.economy.StatusTerm;
 import td.level.LevelOutcome;
-import td.term.TermText;
 import td.ui.control.ControlFace;
 import td.ui.control.GameKey;
 import td.ui.control.HudButton;
 import td.ui.control.HudToggleButton;
 import td.ui.paint.Hud;
-import td.ui.render.InfoSheet;
-import td.ui.render.Palette;
-import td.ui.render.SheetLine;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.sheet.TooltipLayer;
@@ -230,9 +226,7 @@ public class PanelHeader extends JPanel {
     }
 
     private static Optional<SheetTooltip> tooltip(String name, String what) {
-        return Optional.of(new SheetTooltip(TooltipKey.of("header", name), new InfoSheet(List.of(
-                new SheetLine.Title(SheetLine.Glyph.CHEVRON, Palette.TERM_STATUS_WAVE, name, ""),
-                new SheetLine.Prose(TermText.of(what))))));
+        return Optional.of(NamedTooltip.of(name, what));
     }
 
     /** The next {@link #show} is a baseline, not a change: a level is starting or loading. */

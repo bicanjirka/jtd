@@ -27,6 +27,7 @@ sealed interface KeyCommand {
         TOGGLE_RESULTS,
         SELL_SELECTED,
         TOGGLE_DEV_PANEL,
+        TOGGLE_WAVE_PANEL,
         SHOW_DEV_CHIPS,
         HIDE_DEV_CHIPS,
         /** The dev panel's own shortcuts may use the key; it is used up only if one does. */

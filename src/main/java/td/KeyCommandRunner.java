@@ -69,8 +69,8 @@ final class KeyCommandRunner {
     record EndKeys(BooleanSupplier resultsCame, Runnable skipToResults, Runnable toggleResults, Runnable restartLevel) {
     }
 
-    /** What a key asks of the dev panel: opening or closing it, and showing its key chips or not. */
-    record DevKeys(Runnable togglePanel, Consumer<Boolean> revealChips) {
+    /** What a key asks of the developer's panels: opening or closing each, and showing the dev panel's key chips or not. */
+    record DevKeys(Runnable togglePanel, Runnable toggleWaves, Consumer<Boolean> revealChips) {
     }
 
     /**
@@ -155,6 +155,7 @@ final class KeyCommandRunner {
             case RESTART_LEVEL -> this.end.restartLevel().run();
             case SELL_SELECTED -> this.shop.sellSelected().run();
             case TOGGLE_DEV_PANEL -> this.dev.togglePanel().run();
+            case TOGGLE_WAVE_PANEL -> this.dev.toggleWaves().run();
             case SHOW_DEV_CHIPS -> this.dev.revealChips().accept(true);
             case HIDE_DEV_CHIPS -> this.dev.revealChips().accept(false);
             case CYCLE_DAMAGE_NUMBERS -> this.level.switches().cycleDamageNumbers().run();

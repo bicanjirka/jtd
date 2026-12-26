@@ -44,7 +44,7 @@ public final class LevelWaveFiles {
 
     /**
      * What a level's file says, or what is wrong. Both are there after a write that was refused: the level as the file says,
-     * and why nothing was written.
+     * and why nothing was written, which is for the caller to say of what: it knows what it wrote.
      *
      * @param problem empty where there is none
      */
@@ -68,12 +68,11 @@ public final class LevelWaveFiles {
     /**
      * A change of one thing of a level.
      *
-     * @param what   the thing, as a refusal names it
      * @param from   whether a level still has it as the edit began from
      * @param to     whether a level has it as the edit leaves it
      * @param change makes the change in a file's text
      */
-    private record Edit(String what, Predicate<LevelDefinition> from, Predicate<LevelDefinition> to, UnaryOperator<String> change) {
+    private record Edit(Predicate<LevelDefinition> from, Predicate<LevelDefinition> to, UnaryOperator<String> change) {
     }
 
     /**
@@ -123,7 +122,7 @@ public final class LevelWaveFiles {
      */
     public Written writeRound(String levelName, int round, RoundDefinition was, RoundDefinition to) {
         RoundDefinition edited = new RoundDefinition(to.lanes().stream().map(String::strip).toList(), to.pays());
-        return this.write(this.named(levelName), new Edit("round " + round, level -> isRound(level, round, was),
+        return this.write(this.named(levelName), new Edit(level -> isRound(level, round, was),
                 level -> isRound(level, round, edited), text -> WaveFileText.withRound(text, round, edited)));
     }
 
@@ -137,7 +136,7 @@ public final class LevelWaveFiles {
      * @return the level as the file says then
      */
     public Written writeStartingCredits(String levelName, int was, int to) {
-        return this.write(this.named(levelName), new Edit("the starting credits", level -> level.startingCredits() == was,
+        return this.write(this.named(levelName), new Edit(level -> level.startingCredits() == was,
                 level -> level.startingCredits() == to, text -> WaveFileText.withStartingCredits(text, to)));
     }
 
@@ -181,8 +180,7 @@ public final class LevelWaveFiles {
     }
 
     private Written write(LevelSource level, Path file, Edit edit) {
-        String at = level.file() + ", " + edit.what() + ": ";
-        String overtaken = at + "changed in the file meanwhile, so nothing was written";
+        String overtaken = "it was changed in the file meanwhile";
         try {
             String text = textOf(Files.readAllBytes(file));
             Written now = says(level, text);
@@ -192,7 +190,7 @@ public final class LevelWaveFiles {
             String changed = edit.change().apply(text);
             Written then = says(level, changed);
             if (then.level().filter(edit.to()).isEmpty()) {
-                return now.refused(then.problem().isEmpty() ? at + "a script is one line that is no comment" : then.problem());
+                return now.refused(then.problem().isEmpty() ? "a script is one line that is no comment" : then.problem());
             }
             return changed.equals(text) || replace(file, text, changed) ? then : this.read(level).refused(overtaken);
         } catch (IOException e) {

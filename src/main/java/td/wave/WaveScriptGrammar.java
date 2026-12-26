@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -53,8 +54,8 @@ final class WaveScriptGrammar {
         this.catalog = catalog;
     }
 
-    WaveContent script(String[] tokens) throws ScriptFault {
-        Parsed<Float> spacing = spacing(Cursor.over(tokens));
+    WaveContent script(String script) throws ScriptFault {
+        Parsed<Float> spacing = spacing(Cursor.over(script));
         OpenGroups groups = this.noGroups();
         Cursor at = spacing.rest();
         while (!at.atEnd()) {
@@ -72,7 +73,7 @@ final class WaveScriptGrammar {
     }
 
     /** What may follow {@code typed}, the start of a script; fails where the start already does. */
-    NextWords next(String[] typed) throws ScriptFault {
+    NextWords next(String typed) throws ScriptFault {
         Cursor start = Cursor.over(typed);
         OpenGroups groups = this.noGroups();
         Cursor at = spacing(start).rest();
@@ -222,9 +223,9 @@ final class WaveScriptGrammar {
         if (this.catalog.contains(token)) {
             return new Parsed<>(this.enemySlot(at, defaults, words), at.next());
         }
-        throw at.fail("Unrecognized wave token '" + token
-                + "': expected a bracket, a spawn-type, rank or affix keyword (" + WaveScript.RESERVED_TOKENS
-                + "), a repeat count, or an id registered in the enemy catalog (" + this.catalog.ids() + ")");
+        throw at.fail("Unknown word '" + token + "'",
+                ": expected a bracket, a spawn-type, rank or affix keyword (" + WaveScript.RESERVED_TOKENS
+                        + "), a repeat count, or an id registered in the enemy catalog (" + this.catalog.ids() + ")");
     }
 
     /** What {@code words} leave hanging when nothing they could describe follows them. */
@@ -350,8 +351,15 @@ final class WaveScriptGrammar {
         @Serial
         private static final long serialVersionUID = 1L;
 
-        ScriptFault(String message) {
-            super(message);
+        private final transient WaveScript.Fault fault;
+
+        ScriptFault(WaveScript.Fault fault) {
+            super(fault.whole());
+            this.fault = fault;
+        }
+
+        WaveScript.Fault fault() {
+            return this.fault;
         }
 
         GameStartupException asStartupFailure() {
@@ -481,14 +489,18 @@ final class WaveScriptGrammar {
         }
     }
 
-    /** A position in the non-blank tokens, each bracket a token of its own; moving it makes a new one. */
-    private record Cursor(List<String> tokens, int index) {
+    /**
+     * A position in the non-blank tokens, each bracket a token of its own; moving it makes a new one.
+     *
+     * @param marks where in the script each token stands
+     */
+    private record Cursor(List<String> tokens, List<MatchResult> marks, int index) {
 
-        private static final Pattern BRACKET_EDGE = Pattern.compile("(?<=[()])|(?=[()])");
+        private static final Pattern TOKEN = Pattern.compile("[()]|[^() ]+");
 
-        static Cursor over(String[] tokens) {
-            return new Cursor(Stream.of(tokens).filter(token -> !token.isBlank()).flatMap(BRACKET_EDGE::splitAsStream)
-                    .toList(), 0);
+        static Cursor over(String script) {
+            List<MatchResult> marks = TOKEN.matcher(script).results().filter(mark -> !mark.group().isBlank()).toList();
+            return new Cursor(marks.stream().map(MatchResult::group).toList(), marks, 0);
         }
 
         boolean atEnd() {
@@ -500,7 +512,7 @@ final class WaveScriptGrammar {
         }
 
         Cursor next() {
-            return new Cursor(this.tokens, this.index + 1);
+            return new Cursor(this.tokens, this.marks, this.index + 1);
         }
 
         /** {@code read}'s production at this token, or nothing and this cursor unmoved. */
@@ -514,7 +526,7 @@ final class WaveScriptGrammar {
         <T> Parsed<List<T>> many(Function<String, Optional<T>> read) {
             List<T> values = this.tokens.subList(this.index, this.tokens.size()).stream().map(read)
                     .takeWhile(Optional::isPresent).flatMap(Optional::stream).toList();
-            return new Parsed<>(values, new Cursor(this.tokens, this.index + values.size()));
+            return new Parsed<>(values, new Cursor(this.tokens, this.marks, this.index + values.size()));
         }
 
         /** Fails here for {@code reason}, if there is one. */
@@ -525,15 +537,26 @@ final class WaveScriptGrammar {
             }
         }
 
-        /** Names this position and shows the script with it marked, so the fix is a look away. */
-        ScriptFault fail(String message) {
+        ScriptFault fail(String problem) {
+            return this.fail(problem, "");
+        }
+
+        /**
+         * Names this position and shows the script with it marked, so the fix is a look away; {@code more} is what only the
+         * whole message adds to {@code problem}.
+         */
+        ScriptFault fail(String problem, String more) {
+            String message = problem + more;
             String before = String.join(" ", this.tokens.subList(0, Math.min(this.index, this.tokens.size())));
             if (atEnd()) {
-                return new ScriptFault("Wave script ends early, in \"" + before + " »«\": " + message + ". " + RULES);
+                int end = this.marks.isEmpty() ? 0 : this.marks.getLast().end();
+                return new ScriptFault(new WaveScript.Fault(problem,
+                        "Wave script ends early, in \"" + before + " »«\": " + message + ". " + RULES, end, end));
             }
             String after = String.join(" ", this.tokens.subList(this.index + 1, this.tokens.size()));
-            return new ScriptFault("Wave script token " + (this.index + 1) + " '" + peek() + "', in \""
-                    + before + " »" + peek() + "« " + after + "\": " + message + ". " + RULES);
+            MatchResult mark = this.marks.get(this.index);
+            return new ScriptFault(new WaveScript.Fault(problem, "Wave script token " + (this.index + 1) + " '" + peek() + "', in \""
+                    + before + " »" + peek() + "« " + after + "\": " + message + ". " + RULES, mark.start(), mark.end()));
         }
     }
 }

@@ -66,7 +66,6 @@ final class PathWaveRow extends JPanel {
         for (EnemyDefinition e : wave.enemySet()) {
             this.panelEnemy.addEnemy(e, wave.enemyCount(e), wave.rankFor(e));
         }
-        this.panelEnemy.recalculateSize();
     }
 
     void doTick(int gameTime) {

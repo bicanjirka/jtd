@@ -25,6 +25,9 @@ class KeyInterpreterTest {
     private static final KeyContext PLACING = KeyContext.of(false, KeyContext.Level.PLAYING, false, true);
     private static final KeyContext ASKING_WHILE_PLACING = KeyContext.of(false, KeyContext.Level.PLAYING, true, true);
 
+    private static final KeyInterpreter.DevKeys SHOWS = new KeyInterpreter.DevKeys(true, true);
+    private static final KeyInterpreter.DevKeys HIDDEN = new KeyInterpreter.DevKeys(true, false);
+
     private static KeyContext at(KeyContext.Level level) {
         return KeyContext.of(false, level, false, false);
     }
@@ -169,9 +172,9 @@ class KeyInterpreterTest {
 
     @Test
     void whileTheDevPanelShowsAltAloneRevealsItsChipsAndUsesUpThePressAndTheRelease() {
-        KeyCommand press = KeyInterpreter.shortcut(Shortcut.ALT, Phase.PRESSED, true, true);
-        KeyCommand release = KeyInterpreter.shortcut(Shortcut.ALT, Phase.RELEASED, true, true);
-        KeyCommand hidden = KeyInterpreter.shortcut(Shortcut.ALT, Phase.RELEASED, true, false);
+        KeyCommand press = KeyInterpreter.shortcut(Shortcut.ALT, Phase.PRESSED, true, SHOWS);
+        KeyCommand release = KeyInterpreter.shortcut(Shortcut.ALT, Phase.RELEASED, true, SHOWS);
+        KeyCommand hidden = KeyInterpreter.shortcut(Shortcut.ALT, Phase.RELEASED, true, HIDDEN);
 
         assertThat(press).isEqualTo(KeyCommand.Act.SHOW_DEV_CHIPS);
         assertThat(release).isEqualTo(KeyCommand.Act.HIDE_DEV_CHIPS);
@@ -180,19 +183,29 @@ class KeyInterpreterTest {
 
     @Test
     void theDevPanelsChordTogglesItOnlyAsItIsPressedInTheFocusedWindow() {
-        KeyCommand pressed = KeyInterpreter.shortcut(Shortcut.DEV_PANEL, Phase.PRESSED, true, false);
-        KeyCommand released = KeyInterpreter.shortcut(Shortcut.DEV_PANEL, Phase.RELEASED, true, true);
-        KeyCommand unfocused = KeyInterpreter.shortcut(Shortcut.DEV_PANEL, Phase.PRESSED, false, true);
+        KeyCommand pressed = KeyInterpreter.shortcut(Shortcut.DEV_PANEL, Phase.PRESSED, true, HIDDEN);
+        KeyCommand released = KeyInterpreter.shortcut(Shortcut.DEV_PANEL, Phase.RELEASED, true, SHOWS);
+        KeyCommand unfocused = KeyInterpreter.shortcut(Shortcut.DEV_PANEL, Phase.PRESSED, false, SHOWS);
 
         assertThat(pressed).isEqualTo(KeyCommand.Act.TOGGLE_DEV_PANEL);
         assertThat(released).isEqualTo(KeyCommand.Act.PASS);
         assertThat(unfocused).isEqualTo(KeyCommand.Act.PASS);
     }
 
+    @ParameterizedTest
+    @EnumSource
+    void withDevOffNoShortcutOfADeveloperIsAnswered(Shortcut key) {
+        KeyInterpreter.DevKeys off = new KeyInterpreter.DevKeys(false, true);
+
+        for (Phase phase : Phase.values()) {
+            assertThat(KeyInterpreter.shortcut(key, phase, true, off)).isEqualTo(KeyCommand.Act.PASS);
+        }
+    }
+
     @Test
     void anyOtherKeyPressedIsOfferedToTheDevPanelsOwnShortcuts() {
-        KeyCommand pressed = KeyInterpreter.shortcut(Shortcut.OTHER, Phase.PRESSED, true, true);
-        KeyCommand typed = KeyInterpreter.shortcut(Shortcut.OTHER, Phase.TYPED, true, true);
+        KeyCommand pressed = KeyInterpreter.shortcut(Shortcut.OTHER, Phase.PRESSED, true, SHOWS);
+        KeyCommand typed = KeyInterpreter.shortcut(Shortcut.OTHER, Phase.TYPED, true, SHOWS);
 
         assertThat(pressed).isEqualTo(KeyCommand.Act.OFFER_TO_DEV_PANEL);
         assertThat(typed).isEqualTo(KeyCommand.Act.PASS);

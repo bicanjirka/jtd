@@ -105,16 +105,25 @@ final class KeyInterpreter {
     }
 
     /**
-     * A key anywhere in the focused window, before the component with the focus sees it: the dev panel's chord, and
-     * the dev panel's own shortcuts while it shows. While it shows, Alt alone reveals its chips for as long as it is
+     * Which of the developer's keys can mean anything.
+     *
+     * @param on         whether the player has Dev on
+     * @param panelShows whether the dev panel is on screen
+     */
+    record DevKeys(boolean on, boolean panelShows) {
+    }
+
+    /**
+     * A key anywhere in the focused window, before the component with the focus sees it: with Dev on the chords of the dev
+     * panel and the wave panel, and the dev panel's own shortcuts while it shows; with Dev off nothing. While it shows, Alt alone reveals its chips for as long as it is
      * held; the Alt press and release are used up, so the platform's own Alt handling never takes the focus from a
      * field or the board.
      */
-    static KeyCommand shortcut(Shortcut key, Phase phase, boolean windowFocused, boolean devPanelShowing) {
-        if (!windowFocused) {
+    static KeyCommand shortcut(Shortcut key, Phase phase, boolean windowFocused, DevKeys dev) {
+        if (!windowFocused || !dev.on()) {
             return KeyCommand.Act.PASS;
         }
-        if (key == Shortcut.ALT && devPanelShowing) {
+        if (key == Shortcut.ALT && dev.panelShows()) {
             return switch (phase) {
                 case PRESSED -> KeyCommand.Act.SHOW_DEV_CHIPS;
                 case RELEASED -> KeyCommand.Act.HIDE_DEV_CHIPS;
@@ -124,6 +133,10 @@ final class KeyInterpreter {
         if (phase != Phase.PRESSED) {
             return KeyCommand.Act.PASS;
         }
-        return key == Shortcut.DEV_PANEL ? KeyCommand.Act.TOGGLE_DEV_PANEL : KeyCommand.Act.OFFER_TO_DEV_PANEL;
+        return switch (key) {
+            case DEV_PANEL -> KeyCommand.Act.TOGGLE_DEV_PANEL;
+            case WAVE_PANEL -> KeyCommand.Act.TOGGLE_WAVE_PANEL;
+            case ALT, OTHER -> KeyCommand.Act.OFFER_TO_DEV_PANEL;
+        };
     }
 }

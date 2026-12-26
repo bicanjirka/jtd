@@ -31,8 +31,6 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,6 +66,7 @@ public class PanelEnemy extends JPanel {
     private final KeptPictures pictures = new KeptPictures();
     private final GameWorld contextLocal;
     private List<Integer> enemiesCount = new ArrayList<>();
+    /** The slot the mobs are built for, which {@link #fitToWidth} keeps in step with the strip's width. */
     private int slotWidth = 0;
     private int gameTime = 0;
     // The strip's own board is sized to its icons, so speeds read in the game board's cells instead.
@@ -91,12 +90,14 @@ public class PanelEnemy extends JPanel {
         this.enemies.clear();
         this.enemiesCount = new ArrayList<>();
         this.contextLocal.setPath(new Path(List.of()));
+        this.repaint();
     }
 
     public void addEnemy(EnemyDefinition definition, int count, Rank rank) {
         this.definitions.add(definition);
         this.ranks.add(rank);
         this.enemiesCount.add(count);
+        this.repaint();
     }
 
     /** One slot wide: the strip takes the width its row gives it, so a long wave never widens the console. */
@@ -108,10 +109,16 @@ public class PanelEnemy extends JPanel {
         return new Dimension(0, HEIGHT);
     }
 
-    public void recalculateSize() {
-        int types = Math.max(1, this.definitions.size());
-        this.slotWidth = Math.min(SLOT_WIDTH, this.getWidth() / types);
-        rebuildEnemies();
+    /**
+     * Has the mobs stand in slots that fit the width the strip has now. Whoever reads a slot asks for this first: enemies
+     * are added before the strip is ever laid out, and nobody is told in time of a width it gets later.
+     */
+    private void fitToWidth() {
+        int fitting = Math.min(SLOT_WIDTH, this.getWidth() / Math.max(1, this.definitions.size()));
+        if (fitting != this.slotWidth || this.enemies.size() != this.definitions.size()) {
+            this.slotWidth = fitting;
+            this.rebuildEnemies();
+        }
     }
 
     /**
@@ -166,6 +173,7 @@ public class PanelEnemy extends JPanel {
     }
 
     public void paint(Graphics g) {
+        this.fitToWidth();
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setColor(Hud.BACKGROUND);
@@ -190,6 +198,7 @@ public class PanelEnemy extends JPanel {
 
     /** The enemy's slot under {@code point} and the tooltip it opens; empty past the last one. */
     Optional<TooltipSpot> spotAt(Point point) {
+        this.fitToWidth();
         // Zero until the first layout gives the strip a width.
         if (this.slotWidth == 0 || point.x < 0) {
             return Optional.empty();
@@ -209,16 +218,6 @@ public class PanelEnemy extends JPanel {
 
         setBackground(Hud.BACKGROUND);
         setForeground(Hud.FOREGROUND);
-        addComponentListener(new ComponentAdapter() {
-            public void componentResized(ComponentEvent evt) {
-                onResized();
-            }
-        });
-
-    }
-
-    private void onResized() {
-        this.recalculateSize();
     }
 
 }

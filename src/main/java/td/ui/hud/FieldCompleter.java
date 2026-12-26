@@ -1,6 +1,6 @@
 package td.ui.hud;
 
-import td.ui.control.HudTextField;
+import td.ui.control.GhostText;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TooltipSpot;
 import td.util.ThreadConfined;
@@ -13,6 +13,7 @@ import javax.swing.KeyStroke;
 import javax.swing.event.CaretListener;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.text.JTextComponent;
 
 import java.awt.KeyboardFocusManager;
 import java.awt.Point;
@@ -37,7 +38,8 @@ import java.util.function.BooleanSupplier;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class FieldCompleter {
 
-    private final HudTextField field;
+    private final JTextComponent field;
+    private final GhostText ghost;
     private final BiFunction<String, Integer, Result> source;
     private final CandidateLooks looks;
     private final SuggestionList list;
@@ -51,8 +53,9 @@ final class FieldCompleter {
     };
 
     /** {@code source} gets the field's text and caret, and answers what could be typed there. */
-    FieldCompleter(HudTextField field, BiFunction<String, Integer, Result> source, CandidateLooks looks) {
+    <F extends JTextComponent & GhostText> FieldCompleter(F field, BiFunction<String, Integer, Result> source, CandidateLooks looks) {
         this.field = field;
+        this.ghost = field;
         this.source = source;
         this.looks = looks;
         this.list = new SuggestionList(index -> this.shownLooks.get(index), this::acceptSelected);
@@ -85,7 +88,7 @@ final class FieldCompleter {
             @Override
             public void focusLost(FocusEvent e) {
                 FieldCompleter.this.close();
-                FieldCompleter.this.field.setGhostText("");
+                FieldCompleter.this.ghost.setGhostText("");
             }
         });
         this.wrap(KeyEvent.VK_DOWN, () -> this.step(1));
@@ -133,7 +136,7 @@ final class FieldCompleter {
         int caret = Math.min(this.field.getCaretPosition(), text.length());
         this.result = this.source.apply(text, caret);
         String typed = text.substring(this.result.start(), caret);
-        this.field.setGhostText(this.field.isFocusOwner()
+        this.ghost.setGhostText(this.field.isFocusOwner()
                 ? this.completion().map(c -> c.text().substring(typed.length())).orElse("")
                 : "");
         if (this.open) {

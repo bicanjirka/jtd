@@ -27,6 +27,8 @@ public final class KeyEventRouter {
 
     private static final KeyStroke DEV_PANEL_KEY = KeyStroke.getKeyStroke(KeyEvent.VK_D,
             InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK);
+    private static final KeyStroke WAVE_PANEL_KEY = KeyStroke.getKeyStroke(KeyEvent.VK_W,
+            InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK);
 
     private final Typed typed;
     private final Pressed pressed;
@@ -109,13 +111,15 @@ public final class KeyEventRouter {
         return OptionalInt.empty();
     }
 
-    /** Ctrl+Shift+D anywhere in the window, Alt, and any other key, for the dev panel's own shortcuts. */
+    /** The chords of the two developer's panels anywhere in the window, Alt, and any other key, for the dev panel's own shortcuts. */
     private boolean dispatchShortcut(KeyEvent evt) {
         Shortcut key = Shortcut.OTHER;
         if (evt.getKeyCode() == KeyEvent.VK_ALT) {
             key = Shortcut.ALT;
         } else if (KeyStroke.getKeyStrokeForEvent(evt).equals(DEV_PANEL_KEY)) {
             key = Shortcut.DEV_PANEL;
+        } else if (KeyStroke.getKeyStrokeForEvent(evt).equals(WAVE_PANEL_KEY)) {
+            key = Shortcut.WAVE_PANEL;
         }
         return this.shortcuts.shortcut(key, phaseOf(evt), this.offer(evt));
     }

@@ -19,6 +19,7 @@ import td.tower.TowerTerm;
 import td.tower.burst.HexHold;
 import td.tower.burst.TowerlessHexCaster;
 import td.util.GameStartupException;
+import td.wave.RoundDefinition;
 import td.wave.Wave;
 import td.wave.WaveContent;
 import td.wave.WaveScript;
@@ -202,6 +203,11 @@ public final class DevControls {
         }
         int path = Math.floorMod(pathIndex, level.pathCount());
         return WaveScriptCheck.of(new Wave(this.world, content, ++this.spawnSeed).withPath(path, level.paths().get(path).pace()));
+    }
+
+    /** {@code typed} as round {@code round}, counted from 1, of the level in play: what it would send and pay, or what is wrong. */
+    public RoundCheck checkRound(int round, RoundDefinition typed) {
+        return RoundCheck.of(this.world, round, typed);
     }
 
     /** What could be typed at {@code caret} of a wave script, in the installed level's catalog. */

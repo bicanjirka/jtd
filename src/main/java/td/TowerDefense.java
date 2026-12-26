@@ -84,6 +84,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final GameScreen screen;
     private final BoardPointer pointer;
     private final LevelQuestions questions;
+    private final ColumnWiring column;
     private final KeyCommandRunner keys;
     private boolean painting = false;
 
@@ -130,7 +131,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.session = new WaveSession(this.engine, this.devControls, LevelWaveFiles.builtIn(),
                 new RoundNotebook(Path.of(PlayerSettings.SAVE_FOLDER, "rounds")),
                 new WaveSession.Loop(this.lifecycle::isLevelLoaded, this::changeThen, this::putBackThen));
-        this.session.setDev(settings.isOn(PlayerSettings.DEV));
         this.transport = new TransportControl(this::showPace, this.driver.loop()::requestStep,
                 this.engine::isWaveReady, this.session::sendRound, this.gameWorld.phaseTurn()::skip,
                 this.driver::skipToResults);
@@ -138,12 +138,14 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 this.screen.console()::selectTower, this::restoreGame);
         this.questions = new LevelQuestions(this.getLayeredPane(), this.gameBoard, this.screen.tooltips(),
                 this.transport::speed, this.transport::setSpeed);
+        this.column = new ColumnWiring(this.screen, this.session, this.transport, settings, this::toggleDevPanel,
+                this::requestFocusInWindow);
         this.keys = new KeyCommandRunner(this.engine, this.lifecycle, this.transport,
                 new KeyCommandRunner.LevelKeys(this.screen.levelSelect()::startByKey, this::requestReturnToMenu,
                         this::requestRestartWave, new KeyCommandRunner.SwitchKeys(
                                 this.screen.header().switches().damageNumbers()::cycle,
                                 this.screen.header().switches().boardReadouts()::cycle, this.sound::toggleMuted)),
-                new KeyCommandRunner.DevKeys(this::toggleDevPanel, this.screen.dev()::revealChips),
+                new KeyCommandRunner.DevKeys(this::toggleDevPanel, this.column::toggleWaves, this.screen.dev()::revealChips),
                 new KeyCommandRunner.ShopKeys(this.screen.console()::buySingles,
                         type -> this.screen.toolbar().shop().doPlace(type.ordinal()), this::cancelPlacing,
                         this.screen.console().getTowerInfo()::sellSelected),
@@ -179,6 +181,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.toolbar().shop().onShowSheet(this::showInfoSheet);
         this.screen.toolbar().shop().setTooltips(this.screen.tooltips());
         this.screen.dev().setGameWorld(this.gameWorld, this.devControls);
+        this.screen.column().waves().setGameWorld(this.gameWorld, this.devControls);
         this.screen.dev().onSkipWave(() -> {
             this.session.giveUpRound();
             this.devSession.skipWave();
@@ -207,7 +210,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 (digit, phase, modifiers, offer) -> this.keys.run(KeyInterpreter.spell(digit, phase, modifiers,
                         this.keyContext()), offer),
                 (key, phase, offer) -> this.keys.run(KeyInterpreter.shortcut(key, phase, this.isFocused(),
-                        this.screen.dev().isShowing()), offer),
+                        new KeyInterpreter.DevKeys(this.session.isDev(), this.screen.dev().isShowing())), offer),
                 this.screen.dev()::runShortcut).listenOn(this);
         this.addWindowListener(new WindowAdapter() {
             @Override
@@ -217,7 +220,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         });
         this.screen.placeBoard(this.gameBoard);
         this.screen.sizeForMenu();
-        this.setLocationRelativeTo(null);
         this.setVisible(true);
     }
 
@@ -229,8 +231,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 Every button with a key shows it in its corner.
 
                 esc - cancel placing
-                v - sound on or off
-                ctrl+shift+d - dev panel""";
+                v - sound on or off""";
     }
 
     /** Game-loop thread, once a frame. */
@@ -244,7 +245,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
      * skipping the repaint while one is still in flight.
      */
     private void repaintPublishedFrame() {
-        this.session.pulse();
+        this.column.pulse();
         this.screen.console().refreshSelected();
         this.updateInfo();
         this.screen.header().pulse();
@@ -272,17 +273,9 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         if (problem.isEmpty()) {
             this.lifecycle.stopLoopThen(() -> {
                 this.installLevel();
-                this.openGameWindow();
+                this.screen.sizeForGame();
             });
         }
-    }
-
-    /** Sizes the window for the level just installed, which {@link #restartLevel} leaves as the player has it. */
-    private void openGameWindow() {
-        this.screen.devPlacement().forgetSize();
-        this.screen.sizeForGame();
-        this.screen.devPlacement().fit();
-        this.setLocationRelativeTo(null);
     }
 
     /** Puts the level the session opened in play from its first wave. */
@@ -341,12 +334,10 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.header().reset();
         this.screen.toolbar().shop().stopPlacing();
         this.pointer.spells().cancel();
-        this.screen.dev().setVisible(false);
+        this.screen.showDevPanel(false);
         this.boardRenderer.setCellGridShown(false);
-        this.screen.devPlacement().forgetSize();
         this.screen.showMenuCard();
         this.screen.sizeForMenu();
-        this.setLocationRelativeTo(null);
     }
 
     /**
@@ -433,12 +424,11 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         boolean show = !this.screen.dev().isVisible();
         this.screen.dev().refresh();
         this.screen.dev().revealChips(false);
-        this.screen.dev().setVisible(show);
         this.boardRenderer.setCellGridShown(show && this.screen.dev().isCellGridOn());
         if (!show) {
             this.requestFocusInWindow();
         }
-        this.screen.devPlacement().fit();
+        this.screen.showDevPanel(show);
     }
 
     /** Puts the level back to its first wave, as its wave file says now, in the window as it is; else plays on and says why. */
@@ -583,8 +573,9 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         if (!this.lifecycle.isLevelLoaded()) {
             return;
         }
-        // Not away from a dev panel field, whose text it would eat mid-typing, nor from the sound panel: it would close.
-        if (!this.screen.dev().holdsFocus() && !this.screen.header().switches().sound().isOpen()) {
+        // Not away from a developer's field, whose text it would eat mid-typing, nor from the sound panel: it would close.
+        if (!this.screen.dev().holdsFocus() && !this.screen.column().holdsFocus()
+                && !this.screen.header().switches().sound().isOpen()) {
             this.requestFocusInWindow();
         }
         this.pointer.move(boardPixel.x, boardPixel.y);

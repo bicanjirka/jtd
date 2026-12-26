@@ -6,6 +6,7 @@ import td.dev.DevControls;
 import td.dev.LiveRoundMeter;
 import td.dev.WaveSheet;
 import td.dev.WaveSheet.Note;
+import td.dev.WaveSheet.Typing;
 import td.dev.WrittenRounds;
 import td.level.LevelDefinition;
 import td.level.LevelEdit;
@@ -20,6 +21,7 @@ import td.world.LoadedLevel;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -283,7 +285,10 @@ final class WaveSession {
             return;
         }
         if (this.open.filter(typing -> typing.edit().what().equals(edit.what())).isEmpty()) {
-            this.begin();
+            // A problem stays: it may hold what is being typed again.
+            if (!this.note.problem()) {
+                this.begin();
+            }
             this.settleOpenEdit();
             this.open = Optional.of(new OpenEdit(edit, this.level()));
         }
@@ -293,8 +298,8 @@ final class WaveSession {
     private boolean apply(LevelEdit edit) {
         this.begin();
         this.typed(edit);
-        Optional<String> fault = this.open.flatMap(this::faultOf);
-        fault.map(Note::problem).ifPresent(this::tell);
+        Optional<Note> fault = this.open.flatMap(this::faultOf);
+        fault.ifPresent(this::tell);
         if (fault.isEmpty()) {
             this.settleOpenEdit();
             this.playWritten(Note.none());
@@ -313,26 +318,29 @@ final class WaveSession {
             return;
         }
         Optional<String> unusable = this.takeUp(this.files.read(edit.from().name()));
-        unusable.ifPresentOrElse(why -> this.lose(edit, why), () -> {
+        unusable.map(Note::problem).ifPresentOrElse(why -> this.lose(edit, why), () -> {
             Written then = edit.edit().write(this.files, edit.from());
             Optional<String> faulty = this.takeUp(then);
             if (then.problem().isEmpty()) {
                 this.tell(faulty.map(Note::problem).orElseGet(() -> Note.said(this.savedText(edit.edit()))));
             } else {
-                this.lose(edit, then.problem());
+                this.lose(edit, Note.problem(then.problem()));
             }
         });
     }
 
-    /** An edit does not reach the file: the player is told why, and the log what it was. */
-    private void lose(OpenEdit edit, String why) {
-        LOG.warn("The edit of {} is not written: {}. It was {}", edit.edit().what(), why, edit.edit());
-        this.tell(Note.problem("The edit of " + edit.edit().what() + " is not written: " + why));
+    /** An edit does not reach the file: the player is told why, and what they typed, since the field says the file's again. */
+    private void lose(OpenEdit edit, Note why) {
+        String what = edit.edit().what();
+        String lost = what.substring(0, 1).toUpperCase(Locale.ROOT) + what.substring(1) + " is not saved: ";
+        String whole = lost + why.whole() + "\nWhat was typed:\n" + edit.edit().typed();
+        LOG.warn("{}: {}", edit.from().name(), whole);
+        this.tell(Note.problem(lost + why.text(), whole));
     }
 
     private String savedText(LevelEdit edit) {
         return switch (edit) {
-            case LevelEdit.OfCredits _ -> "Saved: the level starts with it from its next start on";
+            case LevelEdit.OfCredits _ -> "Saved. Counts from the next level start";
             case LevelEdit.OfRound _ when !this.waiting || this.isBetweenRounds() -> "Saved";
             case LevelEdit.OfRound _ when this.engine.outcome().isOver() -> "Saved: it is played as a round is put back or the level restarted";
             case LevelEdit.OfRound _ -> "Saved: it is played once the round out is over or put back";
@@ -357,12 +365,16 @@ final class WaveSession {
 
     /** Puts {@code state} in play, a game of the level open, and hands {@code then} what of it is missing. */
     void restore(GameSave state, Consumer<Optional<String>> then) {
-        this.putBack(() -> this.engine.restore(state), "Back before round " + state.nextWave(), then);
+        this.putBack(() -> this.engine.restore(state), backBefore(state), then);
     }
 
     /** Puts the last round sent back as it was sent. */
     void restartRound() {
-        this.putBack(this.engine::restartWave, "Before the round again", _ -> { });
+        this.putBack(this.engine::restartWave, this.engine.checkpoint().map(WaveSession::backBefore).orElse(""), _ -> { });
+    }
+
+    private static String backBefore(GameSave state) {
+        return "Back before round " + state.nextWave();
     }
 
     /** The round out is skipped, or left for another: it has no result. */
@@ -516,8 +528,17 @@ final class WaveSession {
         return fault;
     }
 
-    private Optional<String> faultOf(OpenEdit edit) {
-        return edit.edit().fault(this.level()).or(() -> this.faultOf(edit.edit().in(this.level())));
+    private Optional<Note> faultOf(OpenEdit edit) {
+        return edit.edit().fault(this.level()).map(Note::problem).or(() -> this.scriptFaultOf(edit.edit()))
+                .or(() -> this.faultOf(edit.edit().in(this.level())).map(Note::problem));
+    }
+
+    /** A script's fault as the fields it was typed in show it, before the whole level is tried. */
+    private Optional<Note> scriptFaultOf(LevelEdit edit) {
+        return switch (edit) {
+            case LevelEdit.OfRound(int round, RoundDefinition to) -> this.devControls.checkRound(round, to).problem();
+            case LevelEdit.OfCredits _ -> Optional.empty();
+        };
     }
 
     private Optional<String> faultOf(LevelDefinition level) {
@@ -538,13 +559,24 @@ final class WaveSession {
 
     /** All the wave panel shows; the same object while nothing of it changed. */
     WaveSheet sheet() {
-        if (!this.dev || this.written.isEmpty() || this.played.isEmpty()) {
+        if (!this.dev || this.written.isEmpty()) {
             return WaveSheet.none();
         }
+        return this.played.map(game -> this.sheetOf(game.startingCredits())).orElseGet(WaveSheet::none);
+    }
+
+    private WaveSheet sheetOf(int startedWith) {
         LevelDefinition level = this.level();
         boolean creditsEdited = level.startingCredits() != this.first.get(level.name()).startingCredits();
         return this.composer.compose(new WaveSheet.Level(level.name(), level.startingCredits(), creditsEdited, this.files.editable()),
-                this.waiting, this.note);
+                startedWith, this.typing(), this.waiting, this.note);
+    }
+
+    private Typing typing() {
+        return this.open.map(typed -> switch (typed.edit()) {
+            case LevelEdit.OfRound _ -> Typing.ROUND;
+            case LevelEdit.OfCredits _ -> Typing.CREDITS;
+        }).orElse(Typing.NOTHING);
     }
 
     private void tabulate() {

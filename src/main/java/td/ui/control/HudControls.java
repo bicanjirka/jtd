@@ -176,7 +176,7 @@ public final class HudControls {
                 padTopBottom, padSides));
     }
 
-    /** {@link Hud#STROKE} in {@link Hud#BORDER_IDLE} with the control corner, inside a one-pixel inset. */
+    /** {@link Hud#STROKE} with the control corner, inside a one-pixel inset; fainter round a control that takes no input. */
     private static final class RoundedLineBorder extends AbstractBorder {
 
         @Serial
@@ -187,7 +187,7 @@ public final class HudControls {
             Graphics2D g2 = (Graphics2D) g.create();
             try {
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(Hud.BORDER_IDLE);
+                g2.setColor(component.isEnabled() ? Hud.BORDER_IDLE : Hud.BORDER_DISABLED);
                 g2.setStroke(new BasicStroke(Hud.STROKE));
                 g2.draw(new RoundRectangle2D.Float(x + 0.5f, y + 0.5f, width - 1f, height - 1f, Hud.ARC, Hud.ARC));
             } finally {
