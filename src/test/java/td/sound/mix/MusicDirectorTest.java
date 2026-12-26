@@ -23,7 +23,6 @@ class MusicDirectorTest {
     private static final GroundMotif WITH_MUSIC = GroundMotif.COMB;
     private static final GroundMotif WITHOUT = GroundMotif.PLATES;
     private static final int INTRO_BARS = 3;
-    private static final int LONG_AGO = MusicDirector.CALM_AFTER;
     private static final Situation LEVEL = Situation.at(WITH_MUSIC);
     private static final Situation FIGHT = LEVEL.withWave(WaveStage.RUNNING)
             .withFight(Optional.of(new Fight(FightStage.STANDS, 0, Set.of(FightVoice.FIRST))));
@@ -34,18 +33,14 @@ class MusicDirectorTest {
 
     @ParameterizedTest
     @CsvSource({
-            "SILENT, BUILDING, true, CALM",
-            "CALM, BUILDING, true, CALM",
-            "CALM, RUNNING, true, BACK",
-            "SILENT, RUNNING, true, BACK",
-            "BACK, RUNNING, false, BACK",
-            "BACK, BUILDING, false, BACK",
-            "BACK, BUILDING, true, CALM"})
-    void theMusicIsBackInAWaveAndForAWhileAfterItAndEveryChangeIsAtOnce(MusicState last, WaveStage wave, boolean longCalm,
-                                                                       MusicState next) {
-        int sinceWave = longCalm ? LONG_AGO : LONG_AGO - 1;
-
-        assertThat(this.director.next(last, LEVEL.withWave(wave), sinceWave)).isEqualTo(new Change(next, 0));
+            "SILENT, BUILDING, CALM",
+            "CALM, BUILDING, CALM",
+            "CALM, RUNNING, BACK",
+            "SILENT, RUNNING, BACK",
+            "BACK, RUNNING, BACK",
+            "BACK, BUILDING, CALM"})
+    void theMusicIsBackForAsLongAsAWaveIsOutAndEveryChangeIsAtOnce(MusicState last, WaveStage wave, MusicState next) {
+        assertThat(this.director.next(last, LEVEL.withWave(wave))).isEqualTo(new Change(next, 0));
     }
 
     @ParameterizedTest
@@ -53,9 +48,9 @@ class MusicDirectorTest {
     void anEndingSilencesTheMusicAtOnceWhateverElseHolds(Ending ending) {
         Change silence = new Change(MusicState.SILENT, 0);
 
-        assertThat(this.director.next(MusicState.CALM, LEVEL.withEnding(ending), LONG_AGO)).isEqualTo(silence);
-        assertThat(this.director.next(MusicState.BACK, LEVEL.withWave(WaveStage.RUNNING).withEnding(ending), 0)).isEqualTo(silence);
-        assertThat(this.director.next(MusicState.BACK, FIGHT.withEnding(ending), 0)).isEqualTo(silence);
+        assertThat(this.director.next(MusicState.CALM, LEVEL.withEnding(ending))).isEqualTo(silence);
+        assertThat(this.director.next(MusicState.BACK, LEVEL.withWave(WaveStage.RUNNING).withEnding(ending))).isEqualTo(silence);
+        assertThat(this.director.next(MusicState.BACK, FIGHT.withEnding(ending))).isEqualTo(silence);
     }
 
     @ParameterizedTest
@@ -70,15 +65,15 @@ class MusicDirectorTest {
     void aFightWhoseEndWinsTheLevelIsToldToBeOverBeforeTheSilence(MusicState last, Ending ending, MusicState next) {
         Situation over = LEVEL.withFight(Optional.of(new Fight(FightStage.OVER, 0, Set.of()))).withEnding(ending);
 
-        assertThat(this.director.next(last, over, 0)).isEqualTo(new Change(next, 0));
+        assertThat(this.director.next(last, over)).isEqualTo(new Change(next, 0));
     }
 
     @Test
     void whereNoMusicBelongsItIsSilent() {
         Change silence = new Change(MusicState.SILENT, 0);
 
-        assertThat(this.director.next(MusicState.CALM, Situation.menu(), LONG_AGO)).isEqualTo(silence);
-        assertThat(this.director.next(MusicState.BACK, Situation.at(WITHOUT).withWave(WaveStage.RUNNING), 0)).isEqualTo(silence);
+        assertThat(this.director.next(MusicState.CALM, Situation.menu())).isEqualTo(silence);
+        assertThat(this.director.next(MusicState.BACK, Situation.at(WITHOUT).withWave(WaveStage.RUNNING))).isEqualTo(silence);
     }
 
     @ParameterizedTest
@@ -107,19 +102,18 @@ class MusicDirectorTest {
                                                                        MusicState next, int bars) {
         Situation fought = LEVEL.withWave(WaveStage.RUNNING).withFight(Optional.of(new Fight(stage, force, Set.of(FightVoice.SECOND))));
 
-        assertThat(this.director.next(last, fought, 0)).isEqualTo(new Change(next, bars));
+        assertThat(this.director.next(last, fought)).isEqualTo(new Change(next, bars));
     }
 
     @ParameterizedTest
     @EnumSource(value = MusicState.class, names = {"INTRO", "STANDS", "HELD", "COUNTS", "HARDER", "HARDEST", "FIGHT_OVER"})
     void aFightThatIsGoneLeavesTheMusicOfTheLevel(MusicState last) {
-        assertThat(this.director.next(last, LEVEL, LONG_AGO - 1)).isEqualTo(new Change(MusicState.BACK, 0));
-        assertThat(this.director.next(last, LEVEL, LONG_AGO)).isEqualTo(new Change(MusicState.CALM, 0));
+        assertThat(this.director.next(last, LEVEL)).isEqualTo(new Change(MusicState.CALM, 0));
     }
 
     @ParameterizedTest
     @CsvSource({"CALM, 1", "BACK, 1", "SILENT, 0"})
     void aFightBeginsOnTheNextBarLineOfTheMusicThatIsHeard(MusicState last, int bars) {
-        assertThat(this.director.next(last, FIGHT, 0)).isEqualTo(new Change(MusicState.INTRO, bars));
+        assertThat(this.director.next(last, FIGHT)).isEqualTo(new Change(MusicState.INTRO, bars));
     }
 }

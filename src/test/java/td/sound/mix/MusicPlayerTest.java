@@ -25,7 +25,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MusicPlayerTest {
 
     private static final int BLOCK = SoundDesk.BLOCK_FRAMES;
-    private static final int WAIT_BLOCKS = MusicDirector.CALM_AFTER / BLOCK;
     private static final Situation CALM = Situation.at(GroundMotif.COMB);
     private static final Situation WAVE = CALM.withWave(WaveStage.RUNNING);
     private static final Situation WON_BY_THE_FIGHT = WAVE.withFight(Optional.of(new Fight(FightStage.OVER, 0, Set.of())))
@@ -57,48 +56,22 @@ class MusicPlayerTest {
         assertThat(this.latestState()).isEqualTo(MusicState.CALM.id());
     }
 
-    @ParameterizedTest
-    @MethodSource("staysWithoutMusic")
-    void aLevelAfterOneBlockWithoutMusicIsCalmAtOnce(Situation without) {
-        this.follow(WAVE, 1);
-        this.follow(without, 1);
-
-        this.follow(CALM, 1);
-
-        assertThat(this.latestState()).isEqualTo(MusicState.CALM.id());
-    }
-
-    static Stream<Situation> staysWithoutMusic() {
-        return Stream.of(Situation.menu(), Situation.at(GroundMotif.PLATES));
-    }
-
-    @Test
-    void anotherGameInAWavesCourseFindsTheMusicBackUntilTheWaitIsOver() {
-        this.follow(WAVE, 1);
-
-        this.follow(CALM, WAIT_BLOCKS);
-        String inTheWait = this.latestState();
-        this.follow(CALM, 1);
-
-        assertThat(inTheWait).isEqualTo(MusicState.BACK.id());
-        assertThat(this.latestState()).isEqualTo(MusicState.CALM.id());
-    }
-
     @Test
     void aStemWithoutASampleChangesNoState() {
         this.bank = SoundBank.empty();
 
         this.follow(WAVE, 1);
-        this.follow(CALM, WAIT_BLOCKS);
-        List<String> inTheWait = this.states();
         this.follow(CALM, 1);
         this.follow(WAVE, 1);
         this.follow(Situation.menu(), 1);
         this.follow(CALM, 1);
 
-        assertThat(inTheWait).containsExactly(MusicState.BACK.id());
         assertThat(this.states()).containsExactly(MusicState.BACK.id(), MusicState.CALM.id(), MusicState.BACK.id(), MusicState.SILENT.id(),
                 MusicState.CALM.id());
+    }
+
+    static Stream<Situation> staysWithoutMusic() {
+        return Stream.of(Situation.menu(), Situation.at(GroundMotif.PLATES));
     }
 
     @ParameterizedTest

@@ -10,7 +10,7 @@ import td.sound.scene.WaveStage;
 import java.util.List;
 
 /**
- * Two waves with a long calm before and after each, and a third sent so soon after the second that the music is still back.
+ * Two waves with a long calm before and after each, and a third sent so soon after the second that the music is still coming near.
  * Nothing sounds but the music, so the file can be laid beside the stem's own.
  */
 public final class WavesOverMusic implements SceneScripts.Script {

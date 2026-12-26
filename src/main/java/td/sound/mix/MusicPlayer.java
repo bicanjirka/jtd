@@ -4,7 +4,6 @@ import td.board.GroundMotif;
 import td.sound.scene.Rewind;
 import td.sound.scene.Situation;
 import td.sound.scene.SoundSource;
-import td.sound.scene.WaveStage;
 import td.util.ThreadConfined;
 
 import java.util.Arrays;
@@ -50,11 +49,6 @@ final class MusicPlayer {
     private long forwardAt;
     /** Whether the fight's end has the music fade to nothing. */
     private boolean leaving;
-    /**
-     * How many frames ago the last wave ended, counted no further than anyone asks. While the music is silent it counts as
-     * long ago, a wave that runs too: silence ends what the wave began.
-     */
-    private int sinceWave = MusicDirector.CALM_AFTER;
 
     MusicPlayer(MusicSets sets, SoundMixer mixer, SampleSource samples, SoundLog log) {
         this.director = new MusicDirector(sets);
@@ -185,13 +179,12 @@ final class MusicPlayer {
         }
         this.followTurn(now, frame);
         if (frame >= this.forwardAt) {
-            this.move(this.director.next(this.state, now, this.sinceWave), now.place(), frame);
+            this.move(this.director.next(this.state, now), now.place(), frame);
         }
         this.leaving = this.isLeavingIn(now);
         for (Part part : this.parts) {
             this.sound(part, now, bank, frame);
         }
-        this.sinceWave = this.sinceWaveAfter(now);
     }
 
     /** Whether the music fades to nothing as a fight ends, which must not be heard as a cut: it gives way to no sound then. */
@@ -245,13 +238,6 @@ final class MusicPlayer {
                 part.turnBack(frame, length, rewind.leadsOn());
             }
         }
-    }
-
-    private int sinceWaveAfter(Situation now) {
-        if (this.state == MusicState.SILENT) {
-            return MusicDirector.CALM_AFTER;
-        }
-        return now.wave() == WaveStage.RUNNING ? 0 : Math.min(this.sinceWave + SoundDesk.BLOCK_FRAMES, MusicDirector.CALM_AFTER);
     }
 
     /** The files of every set that is not of {@code place}. */
