@@ -43,9 +43,13 @@ final class NodeWording {
         return NodeWords.of(node.displayName(), this.previewed(node.effects().statRows(), node), sentences);
     }
 
+    private boolean isHeld(UpgradeNode node) {
+        return this.owner.upgradeTree().isHeld(node, this.owner.experience().tierXp(), this.owner.upgrades());
+    }
+
     /**
      * Each of the tower's own bonuses with the row it moves, as its lasting stats have it now and would with
-     * {@code node}, in place of the pick it switches from: the first row whose source is the bonus's stat. A node already owned moves nothing, so its
+     * {@code node}, in place of the pick it switches from: the first row whose source is the bonus's stat. A node already held moves nothing, so its
      * bonuses carry no preview, except on a stat read as a multiple, whose bonus always says the total it comes to.
      */
     private List<UpgradeBonus> previewed(List<UpgradeBonus> bonuses, UpgradeNode node) {
@@ -53,7 +57,7 @@ final class NodeWording {
         TowerStats now = this.published.lasting(List.of());
         TowerStats with = this.owner.upgradeTree().switchFor(node, this.owner, this.world)
                 .map(change -> this.published.lastingAt(change.kept()))
-                .orElseGet(() -> this.published.lasting(List.of(node)));
+                .orElseGet(() -> this.published.lasting(this.isHeld(node) ? List.of() : List.of(node)));
         List<TowerStatLine> before = this.rows.at(now, now, noParts);
         List<TowerStatLine> after = this.rows.at(with, with, noParts);
         return bonuses.stream().map(bonus -> {
