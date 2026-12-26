@@ -256,6 +256,8 @@ async function connect() {
 }
 
 /* The catalogue: takes (one sound made one way), music sets, and comparisons of takes that share an id. */
+/** The films of the bosses' fights, each with its one player: a view that is drawn anew keeps it where it stood. */
+let fights = [];
 let takes = [], tunes = [], composerOrder = [], references = [], unmade = [], sets = [], comparisons = [], machines = [], world = null, scene = null;
 const pathOf = subject => 'ratings/' + asId([subject.id, subject.way, 'r' + subject.round].join('_'));
 const rating = subject => answers.docs[pathOf(subject)] || {};
@@ -421,6 +423,7 @@ async function perform(files, begin, owner, {what = owner?.say || owner?.id || '
   clearStage();
   endSingle();
   const mine = turn;
+  pauseFilms();
   // Loading counts as playing: whatever switches or stops what plays finds it here.
   stage = {owner, level() {}, stop: () => over?.()};
   try {
@@ -443,6 +446,7 @@ function endSingle() {
 }
 async function playOnce(file, gain, note = '', owner = null, over = null, what = owner?.say || owner?.id || 'This') {
   const mine = ++asked;
+  pauseFilms();
   say('Loading.');
   try {
     await Engine.open(file.rate);
@@ -465,7 +469,15 @@ setInterval(() => {
   }
   refreshTries?.();
 }, 100);
+function pauseFilms(kept) {
+  Object.values(filmOf).filter(film => film !== kept).forEach(film => film.pause());
+}
 function silenceAll() {
+  silenceFor(null);
+}
+/** All is silent but this film. */
+function silenceFor(film) {
+  pauseFilms(film);
   clearStage();
   endSingle();
   Engine.silence();
@@ -582,7 +594,28 @@ function soundCard(take) {
       ...(loops ? play(take.before.files, 'the old one') : [h('div', {className: 'row'}, take.before.files.map((file, i) => button('Old ' + (i + 1), () => playOnce(file, gain(), '', take))))]),
       h('p', {className: 'soft'}, 'Now, round ' + take.round + ':')],
     play(take.files, take.before ? 'the new one' : 'it'),
+    inFight(take),
     rateBlock(take, level));
+}
+const fightOf = boss => fights.find(fight => fight.bosses.includes(boss));
+/** One film a group: two bosses of one fight have the same one twice, since an element stands in one place only. */
+const filmOf = {};
+/** The boss's fight as the game would play it, over the sounds of it. */
+function fightFilm(boss) {
+  const fight = fightOf(boss);
+  if (!fight) return null;
+  const film = filmOf[boss] ||= h('video', {src: fight.src, controls: true, preload: 'none', playsInline: true, className: 'fight', onplay: event => silenceFor(event.target), 'aria-label': 'The fight of ' + fight.bosses.join(' and ')});
+  return [h('p', {className: 'soft'}, 'The fight in the game\'s own mix, brought about by hand so that every moment comes.'), film];
+}
+/** Where the fight first holds the sound, a second and a half before it. */
+function inFight(take) {
+  const fight = fightOf(take.group), line = fight?.lines.find(([, id]) => id === take.id);
+  return line && h('div', {className: 'row'}, button('Watch it in the fight, at ' + Math.floor(line[0]) + ' s', () => {
+    const film = filmOf[take.group];
+    film.currentTime = Math.max(0, line[0] - 1.5);
+    film.scrollIntoView({block: 'center'});
+    film.play();
+  }));
 }
 let filter = 'left';
 function soundsView() {
@@ -597,6 +630,7 @@ function soundsView() {
   const waiting = group(unmade.filter(sound => sound.id), groupName);
   const made = takeGroups(), all = [...made, ...[...waiting.keys()].filter(name => !made.some(([known]) => known === name)).map(name => [name, []])];
   let count = 0;
+  const index = [];
   const groups = all.map(([name, list]) => {
     const blind = [...new Set(list.map(take => take.comparison))].filter(comparison => comparison && !best(comparison)
       && (filter !== 'changed' || comparison.ways.some(tests.changed)));
@@ -606,10 +640,11 @@ function soundsView() {
     count += cards.length;
     const rows = filter === 'changed' ? [] : (waiting.get(name) || []).map(sound => h('li', {},
       sound.id + ', not made yet, round ' + parseInt(sound.first_round) + ': ' + sound.say));
-    return cards.length + rows.length ? h('section', {id: anchor(name)}, h('h2', {}, name),
+    if (cards.length) index.push(h('a', {href: '#' + anchor(name)}, name + ' (' + cards.length + ')'));
+    return cards.length + rows.length ? h('section', {id: anchor(name)}, h('h2', {}, name), cards.length > 0 && fightFilm(name),
       cards.length > 0 && h('div', {className: 'cards'}, cards), rows.length > 0 && h('ul', {className: 'unmade'}, rows)) : null;
   });
-  return [h('div', {className: 'row'}, pickers), !count && h('p', {}, 'Nothing here is left to rate. Choose All to hear everything again.'), ...groups];
+  return [h('div', {className: 'row'}, pickers), !count && h('p', {}, 'Nothing here is left to rate. Choose All to hear everything again.'), h('div', {className: 'row index'}, index), ...groups];
 }
 
 const shortName = set => (set.table?.short?.[set.id] || set.id) + (set.others ? ', ' + madeBy(set.way) : '');
@@ -1249,10 +1284,12 @@ async function boot(kept) {
       if (!reply.ok) throw new Error(path + ' did not load (' + reply.status + ')');
       return reply.json();
     };
-    const [records, waiting, music, scenes] = await Promise.all(['data/catalogue.json', 'data/unmade.json', 'data/music.json', 'data/scenes.json'].map(read));
+    const [records, waiting, films, music, scenes] = await Promise.all(
+      ['data/catalogue.json', 'data/unmade.json', 'data/fights.json', 'data/music.json', 'data/scenes.json'].map(read));
     if (!records.length) throw new Error('no sound has been delivered');
     machines = music;
     unmade = waiting;
+    fights = films;
     world = scenes;
     arrange(records);
     $('fixture').hidden = !records.some(record => record.package === 'fixture');

@@ -20,7 +20,7 @@ Everything lies in `docs/features/sound/`, called `<sound>` here. Read the file 
 | `first-set.md` | the brief: the place, the palette, the key, levels and formats, and for every sound what it must say |
 | `bosses.md` | the brief of every boss's own sounds: what it is made of, what each of its sounds must say, what tells it from the others |
 | `recipes/README.md` | how a recipe is written, rendered and corrected |
-| `tools/` | `sounds.py` measures, `catalogue.py` builds the page of the takes, `ship.py` puts kept sounds into the game, `review.py` builds the page of what the game plays, `takes.py` keeps the takes in their own repository |
+| `tools/` | `sounds.py` measures, `catalogue.py` builds the page of the takes, `ship.py` puts kept sounds into the game, `review.py` builds the page of what the game plays, `takes.py` keeps the takes in their own repository, `fights.py` films each boss's fight over its newest takes |
 | `review/` | that second page, and `questions.json`: its moments, its doubts and the checks in the running game |
 | `ledger.md` | where every file comes from, and its licence |
 | `verdicts/*.json` | the owner's ratings, blind comparisons and notes, word for word |
@@ -127,10 +127,11 @@ get them back.
    and an agent with it all 19. It answers for each sound "no fault found", "fix", with the figure and the change, or "for the owner's ear",
    with the question. It also checks that rival takes are fair: equal loudness, and nothing that names the way. Faults go
    back to step 2.
-5. **The catalogue.** `docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/catalogue.py` (needs ffmpeg) builds
+5. **The catalogue.** After a round with a boss's sounds, first `tools/fights.py` (needs ffmpeg with libx264; `--code <checkout>` where the cues are not on `main` yet): the page shows
+   the films at the head of each boss's group, and the tool names every new sound that is heard in no fight. Then `docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/catalogue.py` (needs ffmpeg) builds
    `<sound>/audition/catalogue/site`; exit code 1 means that something is missing or too large. Update the same private page, whose
    address is at the top of `FEATURE-sound.md`, so that the owner's answers stay. The site holds more files than one update takes (256),
-   so the exit code is 1 for that alone, which is the usual state: update the page in patch mode with `data/catalogue.json` and the files
+   so the exit code is 1 for that alone, or for the total size with the films, which is the usual state: update the page in patch mode with `data/catalogue.json` and the files
    that are new, found by comparing the site with the page's own list of files. An older `.ogg` whose bytes differ is the same sound
    encoded anew: leave it. `listen_for` is a question or a
    comparison, never a claim about the sound.

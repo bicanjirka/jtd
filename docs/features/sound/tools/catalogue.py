@@ -59,12 +59,27 @@ def main():
     waiting = list(unmade(plan, entries))
     write_lines("catalogue.json", entries)
     write_lines("unmade.json", waiting)
+    write_lines("fights.json", list(serve_fights()))
 
     print(f"{len(entries)} records and {len(waiting)} not made yet in {SITE}")
     for problem in problems:
         print("LEFT OUT:", problem)
     publishable = within_limits()
     return 0 if publishable and not problems else 1
+
+
+def serve_fights():
+    """The films that fights.py left, each with the bosses it shows and when each of their sounds begins in it: [second, sound]."""
+    import fights  # which itself builds on this file
+    for script, bosses in fights.SCRIPTS.items():
+        film = fights.FIGHTS / f"{script}.mp4"
+        if not film.exists():
+            continue
+        (SITE / "fights").mkdir(exist_ok=True)
+        shutil.copyfile(film, SITE / "fights" / film.name)
+        lines = [line.split("\t") for line in film.with_suffix(".cues.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+        yield {"bosses": bosses, "src": f"fights/{film.name}",
+               "lines": [[float(at), name] for at, _, name, _, outcome in lines if outcome == "played" and name.startswith("boss.")]}
 
 
 def write_lines(name, records):

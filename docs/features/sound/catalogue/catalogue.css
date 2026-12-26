@@ -47,6 +47,7 @@ p { max-width: 70ch; margin: 6px 0; }
 .soft { color: var(--soft); font-size: 14px; }
 .bad { color: light-dark(#a32a17, #ff9c88); }
 a { color: var(--link); }
+.fight { display: block; width: min(100%, 960px); aspect-ratio: 16 / 11; border-radius: 8px; background: #000; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: 16px; margin-top: 12px; }
 article { background: var(--panel); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 article p { margin: 0; overflow-wrap: anywhere; }
@@ -87,3 +88,5 @@ footer textarea { max-width: 860px; }
   label.slide input { grid-column: 1 / -1; grid-row: 2; }
   .stem { grid-template-columns: minmax(0, 1fr); }
 }
+.index { gap: 4px 18px; margin-block: 16px; }
+.index a { padding-block: 6px; }
