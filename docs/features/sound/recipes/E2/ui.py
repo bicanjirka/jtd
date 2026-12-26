@@ -1,7 +1,7 @@
 """The player's actions. Pitched ones take their notes from D Dorian and never vary in pitch."""
 from kernel import CHIME, MALLET, grains, layer, noise, note, sound, strike, tone
 
-# The owner on round 1's thunk: "make sound like a shovel digging into the ground". The blade goes in, the earth gives, crumbs
+# The owner on round 1's thunk: a shovel in the ground. The blade goes in, the earth gives, crumbs
 # fall back. That takes longer than the brief's 0.3 s.
 BUILD = sound(
     "ui.build",
@@ -16,7 +16,7 @@ BUILD = sound(
     vary=dict(gain=2, time=14, colour=18),
     listen_for="Is it a shovel going into the ground, or only a scrape? Against the other version: which of the two digs?")
 
-# The owner on round 2: "just two tones, shorter". A fourth up to D, each tone struck once.
+# The owner on round 2: two tones only, shorter. A fourth up to D, each tone struck once.
 TIER = sound(
     "ui.tier",
     layer("one", tone(note("A4"), "triangle"), attack=0.006, hold=0.03, fall=0.2, gain=-3),
@@ -26,7 +26,7 @@ TIER = sound(
     heard="r", level="act", seconds=0.42, air=-18, drive=2,
     listen_for="Two tones and no more: is it short enough? After ui.upgrade: is it still the larger event?")
 
-# The owner on round 2: "deeper sound, cash back sound, coins in the sack". Coins slide in, muffled by the cloth, and the sack
+# The owner on round 2: deeper, coins in a sack. Coins slide in, muffled by the cloth, and the sack
 # comes down in the hand. No tones: a coin's partials are in no simple ratio.
 COIN = (1, 1.58, 2.24, 2.92)
 

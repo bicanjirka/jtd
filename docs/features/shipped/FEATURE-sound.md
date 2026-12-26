@@ -56,39 +56,39 @@ model's version once the page had named them; that one has the "keep".
 |---|---|---|---|
 | **Kept, the take of round 1** | rain (`amb.rain`, by Q2), wind (`amb.wind`), the Mortar's blast in its heavier take (`tw.mortar.blast`), a small death (`en.death.small`), a life lost (`sig.life.lost`), a wave's start (`sig.wave.start`), a twin's fall (`boss.twin.falls`), the count (`boss.bond.count`), the rebirth (`boss.reborn`) | far thunder (`amb.thunder.far`), the clap (`boss.thunder.clap`), the Thunder's rumble (`boss.thunder.rumble`), a big death (`en.death.big`), victory (`sig.victory`), an upgrade (`ui.upgrade`) | the twins' fight, all layers but `fury`; their tunes 1, 2 and 4 (the fight is built on 2); the level's music B ("good"), which is not the choice; the dulled pause; music that grows as health falls ("almost cannot be heard, but ... very nice touch") |
 | **Kept, the take of round 2** | the Lightning's sprint (`boss.lightning.sprint`), a Gale's gust (`en.gale.gust`), the bonus (`sig.bonus`), a wave cleared (`sig.wave.clear`), the last life (`sig.life.last`), defeat (`sig.defeat`), Lightfall (`sp.lightfall`), the Burst's splash (`tw.burst.splash`), the Mortar's launch (`tw.mortar.launch`), building (`ui.build`), a refusal (`ui.refuse`) | the Thunderstrike (`sp.thunderstrike`), the twins' end (`boss.end`, with rain from code under it), a Raindrop's death (`en.raindrop.death`), the flame with its start and end (`tw.scorcher.flame`, set 2 dB lower) | the level's music C, its new `bed`; the twins' `fury`, its fast figure at half speed ("it is fine now"); the level's music in calm moments, in its quiet form |
-| **Kept, with a note on when it plays** (round 2) | the Obelisk's field (`tw.obelisk.field`, set 16 dB lower): "only if an enemy is inside" | the Aerie's launch (`tw.aerie.launch`): "should play only on release, not on every missile leaving". For the first pilot the owner has since asked for it on every missile (below) | - |
+| **Kept, with a note on when it plays** (round 2) | the Obelisk's field (`tw.obelisk.field`, set 16 dB lower): only with an enemy inside | the Aerie's launch (`tw.aerie.launch`): only at the release, not at every missile. For the first pilot the owner has since asked for it on every missile (below) | - |
 | **Kept, the take of round 3** | the next two tables | the Raincloud's burst, the Aerie's hit | - |
 | **To change later** | - | - | time turned back (Q18), with The Last Hour |
 | **Dropped** | round 1's throw of the Burst (`tw.burst.throw`). The one of round 3 is kept | - | the slowed pause |
 
 **Round 3: everything is kept, the Sniper's shot 4 dB lower.** The owner gave verdicts and no notes. "What was made" is what the recipes hold; nothing else is claimed about how any of it sounds.
 
-| Changed | The owner's words on round 2 | What was made |
+| Changed | The owner on round 2, in short | What was made |
 |---|---|---|
-| `boss.arrive` | "high pitch zigg sound in it is unpleasant" | the snaps and the noise that ran upward are gone; the quick twin is a few low flashes. From code |
-| `en.raincloud.burst` | said in Czech; in English: the high wet sound is good, the part that sounds like a pebble falling on an empty tin can does not belong | new takes from the local model, with a soft swell from code |
-| `tw.aerie.hit` | "should sound more freezing and magical, arcane, mysterious - find the sound description of WoW mage's frostbolt" | packed snow, a muffled thump and a glimmer. The local model's version, with a layer from code |
-| `tw.mortar.nuke` | "0.2s of complete silence before it blasts, the moment of peace before armageddon ... and add stronger beginning inspired by real nuke blast" | 0.2 seconds of silence at the head of the file, then a new beginning. From code |
-| `tw.sniper.shot` | "good sound of non-crit hit on armored or plated enemy ... but it does not evoke hit" | a new shot: a crack, then a deep weight. From code; the owner set it 4 dB lower |
-| `ui.sell` | "deeper sound, cash back sound, coins in the sack" | coins that drop into a sack. From code |
-| `ui.tier` | "just two tones, shorter" | two tones, 0.42 seconds instead of 0.8. From code |
+| `boss.arrive` | its high zigzag tone is unpleasant | the snaps and the noise that ran upward are gone; the quick twin is a few low flashes. From code |
+| `en.raincloud.burst` | the high wet part is good, the part like a pebble on an empty can does not fit | new takes from the local model, with a soft swell from code |
+| `tw.aerie.hit` | more freezing, magical and arcane; reference: the frostbolt of World of Warcraft | packed snow, a muffled thump and a glimmer. The local model's version, with a layer from code |
+| `tw.mortar.nuke` | 0.2 s of silence before the blast, and a stronger beginning, after a real nuclear blast | 0.2 seconds of silence at the head of the file, then a new beginning. From code |
+| `tw.sniper.shot` | good for a hit that armour absorbs, but it does not say hit | a new shot: a crack, then a deep weight. From code; the owner set it 4 dB lower |
+| `ui.sell` | deeper; coins in a sack | coins that drop into a sack. From code |
+| `ui.tier` | two tones only, shorter | two tones, 0.42 seconds instead of 0.8. From code |
 
 | New, all from code | Why |
 |---|---|
-| eleven ready sounds, `ui.spell.ready.<spell>`: one chime for all, each with an echo of its own spell. The Storm Cloud's was kept in a question after the round | "different sound per spell, based on the spell lore" |
+| eleven ready sounds, `ui.spell.ready.<spell>`: one chime for all, each with an echo of its own spell. The Storm Cloud's was kept in a question after the round | a sound of its own for each spell, by its lore |
 | the Burst's throw, soft and 6 dB under its class (`tw.burst.throw`), and the Stormcaller's and the Hexer's variants of it | the first pilot's rule, below |
 | the Stormcaller's hit (`tw.burst.arc`), the Hexer's hit (`tw.burst.soul`) and the Sniper's hit (`tw.sniper.hit`) | the same |
 
 - **The two pairs were not purely one way against the other:** the local model's versions of the Aerie's hit and of the sale carry a layer
   from code.
 
-**The owner's rule for the first pilot:** "so for testing and first round, add the aerie sound on every release, this adjustments can be done
-later - the first pilot will be same for all towers, shooting sound, hitting sound (than means add back burst, hexer and stormcaller hit)".
-And then: "every release means every missile leaving the tower, not the ability".
+**The owner's rule for the first pilot:** it is the same for all towers, a sound for the shot and one for the hit, so the Burst's, the Hexer's
+and the Stormcaller's hits come back. The Aerie sounds at every missile that leaves it, not only at its ability. What should differ
+comes later.
 
-- **On music in a busy wave** (round 1): "music is too disturbing during the level play, rain is ok ... Music none feels best. Music C is second best."
-- **On everything:** "i love violoncello."
-- **The saved mix** of the try-out of a busy wave, ambience and effects 30 dB under the music, was "just listening". The game starts from the levels each sound was made at.
+- **On music in a busy wave** (round 1): it disturbs, the rain does not. No music is best, C is second.
+- **On everything:** the owner loves the cello.
+- **The saved mix** of the try-out of a busy wave, ambience and effects 30 dB under the music, was only for listening. The game starts from the levels each sound was made at.
 - **Not rated:** the two other ways for the level's music to give way, slowing down and stopping. The quiet one was chosen.
 
 ### The bosses, asked for after the first set
@@ -265,8 +265,8 @@ A mute and two volumes, kept between runs: one for the music, one for the effect
 ### Out of scope for the first version
 
 - Speech, and creatures' voices beyond stylised sounds.
-- **An idea for later** (the owner's)**:** a cue of its own for a hit that armour absorbs. The Sniper's round 2 sound would fit it: "good sound of non-crit hit on
-  armored or plated enemy". The game keeps no trace of such a hit that a sound could be read from, so it needs a small change first.
+- **An idea for later** (the owner's)**:** a cue of its own for a hit that armour absorbs. The Sniper's round 2 sound would fit it, by the
+  owner's ear. The game keeps no trace of such a hit that a sound could be read from, so it needs a small change first.
 - The other five levels' own music, ambience and bosses (Q1). They follow in rounds, The Last Hour first (Q15).
 - A theme for the menu, by the default Q9.
 - Sound that changes what the game decides, or says more than the player may see.
@@ -395,7 +395,7 @@ level from the start. The other five levels' own music, ambience and bosses foll
 
 **Q3 ✅ What lies in the repository?** Finished audio files beside the recipes they were made with, and only those kept by ear. The plan
 estimates about 25 to 27 MiB for all of The Storm Ridge and would think again at 100 MiB. Every new version of a file stays in the history for good.
-- The owner asked whether sound can be "rendered from vectors", as the pictures are. **Yes, for a part.** The effects from code are computed
+- The owner asked whether sound can be made as the pictures are, from vectors. **Yes, for a part.** The effects from code are computed
   from text alone. The level's music C and the twins' fight are scores in text, played by sampled instruments (38 MB, outside the
   repository). The local model's sounds are not: text and a seed go in, but the model makes the sound, and only a part was shown to
   come out the same again.
@@ -419,8 +419,8 @@ to act on.
 **Q12 ✅ Which licences may sounds have?** No recording that asks for credit is used. Sounds made by the local model may ship, with a
 notice beside the audio and an open statement in the `README`. Their licence term is quoted under "Constraints and open risks".
 
-**Q14 ✅ Which games should jTD sound near to?** "Braid, Ori (and the blind forest + and the will of the whisps), and then psychill and
-downtempo electronic music": Braid, Ori and the Blind Forest, Ori and the Will of the Wisps. With it goes the note "i love violoncello."
+**Q14 ✅ Which games should jTD sound near to?** Braid, Ori and the Blind Forest, Ori and the Will of the Wisps, then psychill and
+downtempo electronic music. With it goes the owner's love of the cello.
 What to take from each was not said.
 - **This is where the next levels' music starts from:** the references go into the brief of each new piece, The Last Hour's first, and into the skill for making sounds. The Storm Ridge's own music
   was made and kept before that and does not change.

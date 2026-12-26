@@ -94,7 +94,7 @@ SHADOW = sound(
     heard="f", level="few", seconds=0.28, variants=4, air=-20, drive=3, vary=dict(pitch=100, gain=1.5, time=9, colour=18),
     listen_for="Does something dark pass and touch? Beside tw.burst.throw: is it told from a thrown stone?")
 
-# The owner on the first: "this is like drummimg with a bamboo on each other". That was a struck body: its lowest partial, at 270 Hz, held
+# The owner on the first: like bamboo drummed on bamboo. That was a struck body: its lowest partial, at 270 Hz, held
 # most of the front and stopped short. So nothing is struck now and nothing sounds under 500 Hz: the stone is grit that splits, all
 # noise, and the sign swells up out of it, as a note that starts with the hit would be a knock again.
 # The variants differ by which of the sign's three notes leads and how long each stays, given here as (gain, fall): by the gains of `vary`

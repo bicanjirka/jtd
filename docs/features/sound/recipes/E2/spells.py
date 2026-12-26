@@ -1,7 +1,7 @@
 """The towers' spells."""
 from kernel import MALLET, arc, grains, impulse, layer, noise, note, sound, strike, tone, version
 
-# The owner on round 1, one burst of noise with crackle under it: "does not sound like electricity spark at all". Now the snaps
+# The owner on round 1, one burst of noise with crackle under it: not like an electric spark. Now the snaps
 # of a discharge carry it: a buzz that slows into a sputter. Nothing under 200 Hz: a rolling boom would be the twin's.
 THUNDERSTRIKE = sound(
     "sp.thunderstrike",

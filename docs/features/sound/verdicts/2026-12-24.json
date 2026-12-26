@@ -59,7 +59,7 @@
     "gain_db": 0,
     "id": "mech.time-back",
     "listening_on": "headphones",
-    "note": "ambient rain sounds awesome, music is too high sounds because of the 3s->1.5s compression, if it can stay without the pitch (drop every other) it may be good, game sound effect are terrible idea, never turn them back - so ambient always, music only if it can sound natural, natural sound rpreferable for ambient as well, game effects never.",
+    "note": "rain running back is very good; music only if its pitch stays natural; never the game effects",
     "round": 1,
     "saved_at": "2026-12-23T22:04:03.919Z",
     "verdict": "change",

@@ -1,5 +1,5 @@
 """A ready sound for each spell the player casts: the shared chime of ui.spell.ready, a little back, and over it a short soft
-echo of the spell itself. The owner: "different sound per spell, based on the spell lore"."""
+echo of the spell itself. The owner wants one for each, by its lore."""
 from kernel import MALLET, arc, grains, layer, noise, note, sound, strike, tone
 
 

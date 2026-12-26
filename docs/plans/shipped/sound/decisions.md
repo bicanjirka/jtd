@@ -81,7 +81,7 @@ The numbers follow the order in which the records are written; the last on `main
 - Consequences: three states to test (`RetryingOutputTest`); what a real driver does as a device goes is still untried.
 
 **D5. Sound ships as finished files, committed beside the recipe they were made with; the build renders none.** (ADR 0054)
-- Context: the owner asked whether sound can be "rendered from vectors", as the art is (ADR 0003 allows no image files). The
+- Context: the owner asked whether sound can be made as the art is, from vectors (ADR 0003 allows no image files). The
   trial's facts, on the three ways:
 
   | | A: files, the owner's choice (Q3) | B: effects computed in the game | C: rendered by the build |

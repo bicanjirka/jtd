@@ -48,8 +48,8 @@ heard follows the game and never changes it.
   - a crowd sound growing louder instead of being dropped, and a loop growing with the number of its sources;
   - a sound for a refused building place, since by Q13 it would need a sign first;
   - what should differ from tower to tower in shots and hits: the first pilot treats all towers alike (the owner's rule);
-  - **a cue for a hit that armour absorbs** (the owner's idea, who said of round 2's Sniper shot: "good sound of non-crit hit on armored
-    or plated enemy"). No state holds such a hit
+  - **a cue for a hit that armour absorbs** (the owner's idea, who found round 2's Sniper shot good for
+    one). No state holds such a hit
     today: only `HitFeed` carries it, which has one consumer and is off while the damage numbers are (ADR 0040). It would take
     one kept mark in `td.enemy.MobMoments`, written where the hit's reduction is known, about 10 lines, and one read in
     `EnemySoundings`.

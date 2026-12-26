@@ -223,7 +223,7 @@ def shipped(doubts, changed, problems):
 
 
 def said_before():
-    """What the owner wrote of each sound in the rounds, word for word."""
+    """What the owner said of each sound in the rounds, in short."""
     notes = {}
     for path in sorted((SOUND / "verdicts").glob("*.json")):
         for rating in json.loads(path.read_text(encoding="utf-8"))["ratings"]:

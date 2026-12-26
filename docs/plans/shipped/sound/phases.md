@@ -74,8 +74,7 @@ output, the model-made files are left out and the owner is asked. The two texts 
 ## B: the skill
 
 - **Makes:** `.claude/skills/jtd-sound/SKILL.md`. It stays short and points into `docs/features/sound/`, whose recipes, tools, catalogue and ledger stay where they are.
-- **Holds:** the round (brief, make, measure, blind judge, the owner's ear, `ship.py`); that no agent can hear and what a measurement may say; the owner's references for new music
-  ("Braid, Ori (and the blind forest + and the will of the whisps), and then psychill and downtempo electronic music"; "i love violoncello."); the owner's verdicts as examples; how to
+- **Holds:** the round (brief, make, measure, blind judge, the owner's ear, `ship.py`); that no agent can hear and what a measurement may say; the owner's references for new music; the owner's verdicts as examples; how to
   set up a fresh venv from `tools/requirements.txt`, which is all the measuring needs; where the soundfont and the model come from, which only making new sounds needs and which stay
   outside git; from phase 2 how to run the preview.
 - **Edits, needs:** nothing.

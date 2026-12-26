@@ -2,7 +2,7 @@
 MuseScore_General; the pad, the low floor and the glass from code.
 
 THE PLAN
-Why anew: the owner asked for "more cello, calmer", and hears the level's music in calm moments only. So this is one stem
+Why anew: the owner asked for more cello and more calm, and hears the level's music in calm moments only. So this is one stem
 that is whole alone, with nothing in it that waits for a layer: no horns, no drums.
 
 Identity: one player on a ridge after rain. The cello says the level's motif, D A G A B A E, so slowly that each phrase is

@@ -122,7 +122,7 @@ def surges(name, seconds, count, low, high, stray=0.3, uneven=0.0, ratio=False):
 
 JAM_SCHEME = "Do your towers struggle under it, as under boss.thunder.rumble? Is there a wave of power in it? Can it stay while the jammer is near?"
 
-# The owner on the first, which stuttered six times a second: "more power weavy sound, keep one jam sound scheme". The same static and
+# The owner on the first, which stuttered six times a second: more of a wave of power, and one scheme for all jamming. The same static and
 # buzz, now carried by one long wave after another, each of which opens as it swells and has a weight under it. No
 # space on either jam: its three echoes colour steady noise at fixed bands (310, 493, 583 Hz), which LONE BAND then names.
 JAM = sound(
@@ -172,7 +172,7 @@ def mouth(name, pitch, *, low=430, high=780, **values):
     return layer(name, tone(held(pitch), "saw"), around=wander(low, high, (0.4, 1.6)), q=1.1, below=1700, **values)
 
 
-# The owner on the first: "too sharp sound, the aura sound is good but put more ezo spirit mend into it". The sharpness lay in the upper
+# The owner on the first: too sharp; a good aura that wants more of a mending spirit. The sharpness lay in the upper
 # partials of the voice, which its mouth lifted at 430 to 780 Hz: the tone is now carried by what has few. What mends comes from
 # loop.zone.heal, its A and C; the spirit is the falling ghost of tw.burst.soul and sp.hex, slowed until it only drifts.
 def drift(name, late, long):

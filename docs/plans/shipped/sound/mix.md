@@ -127,7 +127,7 @@ one starts within a gap. **Every own act is answered, and the crowd's limits nev
 
 ## The Nuke's silence
 
-The owner: "0.2s of complete silence before it blasts, the moment of peace before armageddon", and, asked what goes silent in the game: everything.
+The owner wants 0.2 s of complete silence before the blast, and, asked what goes silent in the game: everything.
 
 | | Value |
 |---|---|

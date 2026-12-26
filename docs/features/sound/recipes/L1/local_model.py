@@ -195,7 +195,7 @@ CUES = [
                   "breath of air. Close dry outdoor recording, short.", rendered=3, seconds=0.8, over=-3, blend=0.06, reach=0.02, fade=0.7),
          listen_for="The loop is round 1's, unchanged; new are its start and its end. Does the flame catch, and die away, as one with "
                     "the stream?"),
-    # The owner on round 1: "softer, quieter". So other words, 3 dB down.
+    # The owner on round 1: softer and quieter. So other words, 3 dB down.
     shot("tw.aerie.launch", LAUNCHES,
          # No words gave a hiss that is soft too: darker ones a rumble under 150 Hz, these up to 64% of the energy over 5 kHz.
          0.24, heard="m", level=("L200", -27), rendered=3, seeds=(1, 2, 3, 4), below=1800, attack=0.02,
@@ -208,7 +208,7 @@ CUES = [
          # Of seeds 1 to 4 the one with the lowest true peak. None of the four held rain that could be measured, so that is coded.
          4, heard="r", level="big", rendered=5, reach=0.6, fade=0.4, seeds=(2,), added=RAIN_THINS, adds="thinning rain", over=-9,
          listen_for="After the clap and the count: is the storm over? Is the rain heard to thin out under the thunder?"),
-    # The owner on round 2: its high wet sound is good, "a pebble falling on an empty tin can" is not. That was a knock at 441 and
+    # The owner on round 2: its high wet sound is good, the part like a pebble on an empty can is not. That was a knock at 441 and
     # 641 Hz in two of the takes, half of the blow's energy within 60 Hz of it: a balloon, a stone. So neither is in the words now.
     shot("en.raincloud.burst", ["TrackType: SFX. A small rain cloud bursts softly, a wet splash of fine spray and then many light drops "
                                 "pattering onto wet grass. Close dry recording, soft, short, fast decay."]
@@ -324,7 +324,7 @@ CUES = [
     FIRE,
     FIRE | dict(version="flames", parts=FIRE["parts"] + [flames("flames", 2), flames("more flames", 3, turned=3.0)],
         listen_for="Beside the plain version: a low flutter lies under the same crackle. Is it more of a fire, or too large a one?"),
-    # The owner on the first, two renders laid together with some 60 bubbles in the loop: "slower bubbling". A render played slower
+    # The owner on the first, two renders laid together with some 60 bubbles in the loop: slower. A render played slower
     # is lower too, which nobody asked for: so the bubbles of the same render keep their pitch and are laid out one at a time, over a
     # second one of which only slow lows are left.
     loop("loop.zone.tar", TAR, 7.6, heard="n", level="loop", cross=0.4, unlined=True, seeds=(2,), rendered=10, below=1200, apart=(14, 7),

@@ -139,7 +139,7 @@ for the first pilot's rule there are two more throws of the Burst and the hits `
 
 ### Every tower's shot and hit
 
-The owner's rule: "the first pilot will be same for all towers, shooting sound, hitting sound". What should differ is adjusted later.
+The owner's rule: the first pilot is the same for all towers, a sound for the shot and one for the hit. What should differ is adjusted later.
 
 | Tower | Shot | Hit | Phase |
 |---|---|---|---|
@@ -174,7 +174,7 @@ The owner's rule: "the first pilot will be same for all towers, shooting sound, 
 | `sp.lightfall` | the tower's `lastPlayerCast(T)`, as every spell the player casts ("The rest", below) | the mark's tick | while the mark is kept | own act | the cast's one mark, in `AbilityBars` |
 
 - The source of every row is the tower's cell; the reader is that of its kind. The place is the tower's own, and the mark's for a blast, a hit or a bolt.
-- **The Aerie's launch is heard for every missile that leaves.** The owner: "every release means every missile leaving the tower, not the ability".
+- **The Aerie's launch is heard for every missile that leaves.** The owner's rule: at every missile, not only at the ability.
   A nest lets one go every 4 ticks at most, and a Release the whole nest in one tick, which is one entry and so one sound. The Release's own cue,
   `tw.aerie.release`, is among the rest of the level (phase 11). **The later adjustment**, the launch at a Release only as the owner first
   asked, is this one tick kept in one place instead of two. A missile in flight could tell its age by its tail, with no change to the game, but
@@ -222,7 +222,7 @@ The source is the enemy's `id()`, which is never given twice (`EnemyRoster`). Th
 | `ui.spell.ready.<spell>`, eleven cues | `spellCaster()`: `offer().spell()` picks the cue; `offer().readySince()`, when above 0. The cue says that the charge is full: where the spell cannot be cast just then (the tower is frozen, or its last cast is still at work) it sounds as the charge fills, and nothing sounds when the cast becomes possible | its cell | that tick | while the tower has it | announcement | as is |
 
 - A purchase of several nodes in one click raises the count once: one sound.
-- **One ready sound for each spell** (the owner: "different sound per spell, based on the spell lore"). Every spell the player casts is a term
+- **One ready sound for each spell** (the owner's wish, by its lore). Every spell the player casts is a term
   that its tower already offers, so the game needs no change: the table `SpellCues`, with eleven rows.
 
   | Tower | Its spells, each with a ready cue |

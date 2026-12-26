@@ -65,8 +65,8 @@ DODGE = sound(
     heard="f", level="few", seconds=0.19, variants=4, air=-22, vary=dict(gain=2, time=10, colour=20),
     listen_for="A moment after tw.sniper.shot: did it miss? Is it told from tw.burst.throw, and soft enough to come often?")
 
-# The owner on the first, a crack with a shell and its pieces: "shield is power energy layer around an enemy so breaking it should not
-# sound like from the nature, make it more spiritual". So nothing cracks and nothing falls. The field is a bent tone that sinks and
+# The owner on the first, a crack with a shell and its pieces: a shield is a layer of energy, so its break
+# should be less natural and more spiritual. So nothing cracks and nothing falls. The field is a bent tone that sinks and
 # falters as it loses its hold, its power goes out as one soft breath, and what is left are the ghost of tw.burst.soul and motes of light.
 LETS_GO = [(0, 0), (0.045, -2), (0.07, -13), (0.095, -7), (0.125, -10), (0.15, -20), (0.18, -13), (0.26, -26), (0.38, -60)]
 SHIELD_BREAK = sound(

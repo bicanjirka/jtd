@@ -1,12 +1,12 @@
 ---
 name: jtd-sound
-description: How jTD's sounds and music are made, measured, judged by the owner and shipped - the round from the order to the owner's verdict and ship.py, what a measurement may say, which kind of sound is made which way, the owner's taste in their own words - and how to render what the game would play. Use whenever asked to make, change, measure, compare, judge or ship a sound, an ambience or a piece of music of jTD, to look for a fault in an audio file, or to work on a recipe, a score or the sound catalogue.
+description: How jTD's sounds and music are made, measured, judged by the owner and shipped - the round from the order to the owner's verdict and ship.py, what a measurement may say, which kind of sound is made which way, the owner's taste - and how to render what the game would play. Use whenever asked to make, change, measure, compare, judge or ship a sound, an ambience or a piece of music of jTD, to look for a fault in an audio file, or to work on a recipe, a score or the sound catalogue.
 ---
 
 # Making the sound of jTD
 
 **No agent can hear.** Never write that a sound is good, fits, is pleasant or resembles anything. Two things may be said of a
-sound: a figure, with the tool that gave it, or the owner's own words, quoted. A measurement can prove a fault; it never
+sound: a figure, with the tool that gave it, or what the owner said of it, as a short note. A measurement can prove a fault; it never
 proves that a sound is good, and "no flags" means only that no known fault was found. What a sound was *meant* to be is
 said as that: "made from", "meant as".
 
@@ -23,7 +23,7 @@ Everything lies in `docs/features/sound/`, called `<sound>` here. Read the file 
 | `tools/` | `sounds.py` measures, `catalogue.py` builds the page of the takes, `ship.py` puts kept sounds into the game, `review.py` builds the page of what the game plays, `takes.py` keeps the takes in their own repository, `fights.py` films each boss's fight over its newest takes |
 | `review/` | that second page, and `questions.json`: its moments, its doubts and the checks in the running game |
 | `ledger.md` | where every file comes from, and its licence |
-| `verdicts/*.json` | the owner's ratings, blind comparisons and notes, word for word |
+| `verdicts/*.json` | the owner's ratings, blind comparisons and notes, in short |
 | `tool-validation.md` | what the measuring catches and what it misses |
 | `../shipped/FEATURE-sound.md` | the owner's answers (Q1 to Q21), and what each round kept and changed |
 | `../../plans/shipped/sound/scene.md` | the moment in the game each sound stands for, as built: the table of cues, and "The rest The Storm Ridge can play" |
@@ -91,8 +91,8 @@ What the tool does not tell, and the rounds needed:
   other is tried. **Rain is from code** (Q2).
 - **Music is a score in text**, played by sampled instruments. A free recording is allowed only under CC0, and none has won a comparison yet.
 - When in doubt make both ways for a blind comparison, or two or three versions that differ in one named direction.
-- **A new piece of music starts from the owner's references** (Q14), which go into its brief word for word: "Braid, Ori (and the blind forest +
-  and the will of the whisps), and then psychill and downtempo electronic music", and "i love violoncello." What to take
+- **A new piece of music starts from the owner's references** (Q14), which go into its brief: Braid, both games of Ori, then psychill and
+  downtempo electronic music, and the cello above all. What to take
   from each was not said: do not claim to know.
 
 ## The round
@@ -141,7 +141,9 @@ get them back.
 6. **The owner's ear.** They rate each sound keep, change or drop, with a note and a gain. Their time is the scarce part: a sitting is fifteen
    minutes at most. Only their "keep" lets a sound in; silence is not a yes.
 7. **The verdicts.** Read the page's store (the collections `ratings`, `comparisons` and `notes`) into `verdicts/<date>.json`, in the shape of the
-   file there, with the words unchanged. An answer given elsewhere, such as in a popup, goes under `notes` with where it was given.
+   file there. A rating, a choice and a gain are copied as they are; **a note is put down in short, never as the owner wrote it**, since the
+   repository is public: what is liked, refused or wanted, and nothing that judges no sound. The same holds for recipes, documents and
+   commit messages. An answer given elsewhere, such as in a popup, goes under `notes` with where it was given.
 8. **Ship.** `docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/ship.py` (needs ffmpeg with libvorbis). It is the only way
    into `src/main/resources/sound` (ADR 0054): never copy, encode or edit a file there. It ships the newest kept take of
    each id. What the ratings alone do not say is a row in its `EXCEPTIONS`: a keep given in a popup, one of two kept
@@ -163,7 +165,7 @@ sound at its level in the game, and the checks that only the running game answer
   is a wish on top of the level in `CueRules`. `version` says which files and level an answer is about: one with another version than
   `target/sound-review/data` gives today was said of an older sound.
 - **What follows:** a level is a number in `CueRules`; a sound that needs an uplift goes through a round, above; a wrong moment is a reader in
-  `td.sound.listen`. Copy the answers worked on into `verdicts/<date>-review.json`, with the words unchanged.
+  `td.sound.listen`. Copy the answers worked on into `verdicts/<date>-review.json`, their notes in short, as in step 7 above.
 - **Build it anew after every change of what is heard**, or the owner judges an old game:
 
   ```bash
@@ -178,21 +180,21 @@ sound at its level in the game, and the checks that only the running game answer
 
 All of it is in `verdicts/` and in `FEATURE-sound.md`, "The three rounds, as the owner judged them". What it teaches:
 
-| The owner's words | On | What followed |
+| What the owner said, in short | On | What followed |
 |---|---|---|
-| "does not sound like electricity spark at all" | `sp.thunderstrike` from code: change | made both ways; the model's won blind and was kept |
-| "make sound like a shovel digging into the ground" | `ui.build`: change | the owner names a thing: the next take was meant as that thing, won blind and was kept |
-| "deeper sound"; then "very good sound but it does not evoke hit" | `tw.sniper.shot`: change, twice | **what a sound says comes before how it sounds.** A new shot was made, and kept 4 dB lower |
-| "high pitch zigg sound in it is unpleasant" | `boss.arrive`: change | the snaps and the noise that ran upward went, a few low flashes took their place; kept |
-| "just two tones, shorter" | `ui.tier`: change | exactly that |
-| "different sound per spell, based on the spell lore" | `ui.spell.ready`: **keep** | a keep with a note is an order too: eleven sounds took its place |
-| "only if an enemy is inside" | `tw.obelisk.field`: keep, 16 dB lower | a note on *when* it plays goes to the game's code, not to the recipe |
-| no words | `tw.burst.throw`: drop | made anew, soft and 6 dB under its class; kept |
-| "music is too disturbing during the level play, rain is ok" | a busy wave with music | the level's music steps back in a wave |
+| not like an electric spark | `sp.thunderstrike` from code: change | made both ways; the model's won blind and was kept |
+| wants a shovel in the ground | `ui.build`: change | the owner names a thing: the next take was meant as that thing, won blind and was kept |
+| wants it deeper; then: good, but it does not say hit | `tw.sniper.shot`: change, twice | **what a sound says comes before how it sounds.** A new shot was made, and kept 4 dB lower |
+| its high zigzag tone is unpleasant | `boss.arrive`: change | the snaps and the noise that ran upward went, a few low flashes took their place; kept |
+| two tones only, and shorter | `ui.tier`: change | exactly that |
+| wants a sound for each spell, by its lore | `ui.spell.ready`: **keep** | a keep with a note is an order too: eleven sounds took its place |
+| only with an enemy inside | `tw.obelisk.field`: keep, 16 dB lower | a note on *when* it plays goes to the game's code, not to the recipe |
+| no note | `tw.burst.throw`: drop | made anew, soft and 6 dB under its class; kept |
+| in a wave the music disturbs, the rain does not | a busy wave with music | the level's music steps back in a wave |
 | no background sound from a boss, its music is enough | `boss.keeper.clock`, a loop while it walks: drop | no loop for a boss that merely walks; one tells of a state or a wind-up |
-| "some sound layer is too fast, other feels amazing" | the twins' music: keep | one layer was slowed, the rest left alone |
+| one layer is too fast, the rest is very good | the twins' music: keep | one layer was slowed, the rest left alone |
 
-A change alters what the note names and leaves the rest. Most keeps came without a word: do not invent a reason for one.
+A change alters what the note names and leaves the rest. Most keeps came without a note: do not invent a reason for one.
 
 ## What only making new sounds needs
 

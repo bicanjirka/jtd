@@ -87,7 +87,7 @@ SPRINT = sound(
     listen_for="Is it quick and electric, and told from the towers' thunderstrike? Does it tire when the twin sprints often?")
 
 # First the slow one, then the quick one over it. The swell is surges like far thunder's, not a held note. The owner on round 2:
-# "high pitch zigg sound in it is unpleasant". That was the quick one: snaps that ran up to a buzz, and a noise that swept up
+# its high zigzag tone is unpleasant. That was the quick one: snaps that ran up to a buzz, and a noise that swept up
 # with them. Now it is a few soft flashes low down, on no beat and with no sweep.
 ARRIVE = sound(
     "boss.arrive",

@@ -1,7 +1,7 @@
 """The towers' shots and hits."""
 from kernel import arc, grains, impulse, layer, noise, note, sound, strike, tone, version, wander
 
-# The owner on round 1: "deeper sound, or make it quieter". It is both: an octave lower and 2 dB down.
+# The owner on round 1: deeper, or quieter. It is both: an octave lower and 2 dB down.
 SPLASH = sound(
     "tw.burst.splash",
     layer("crack", noise("pink"), above=500, below=2200, attack=0.002, fall=0.016, gain=-13),
@@ -51,7 +51,7 @@ SNIPER_ABSORBED = sound(
     heard="f", level="few", seconds=0.39, variants=4, air=-16, drive=6, vary=dict(pitch=70, gain=1.5, time=12, colour=18),
     listen_for="Against round 1: is it deep enough, and still one aimed shot and no blast? Is it told from the Mortar's launch?")
 
-# The owner on round 2: "it does not evoke hit"; on round 1: "deeper sound". So a clear front, then the weight a moment after it.
+# The owner on round 2: it does not say hit; on round 1: deeper. So a clear front, then the weight a moment after it.
 SNIPER = sound(
     "tw.sniper.shot",
     layer("snap", impulse(1100), hold=0.001, fall=0.01, gain=1),
@@ -90,7 +90,7 @@ MORTAR_LAUNCH = sound(
     listen_for="With tw.mortar.blast after it: does the shell leave a hollow tube? Is it lighter than the blast?")
 
 # The kept blast, its heavier take, grown: two fused shells land as one, then the ground lights up and goes on burning. The owner
-# on round 2: 0.2 s of complete silence first, "the moment of peace", and a "stronger beginning inspired by real nuke blast":
+# on round 2: 0.2 s of complete silence first, and a stronger beginning, after a real nuclear blast:
 # a shock front, the pull back behind it, the same shock thrown back by the ground, and only then the roar.
 NUKE = sound(
     "tw.mortar.nuke",
@@ -108,7 +108,7 @@ NUKE = sound(
     listen_for="Is the silence before it felt, and does the blast's beginning now overwhelm? Beside the Thunderclap: are the two "
                "told apart?")
 
-# The owner on round 2: "should sound more freezing and magical, arcane, mysterious", like a mage's frostbolt. Players' words for
+# The owner on round 2: more freezing, magical and arcane, like a mage's frostbolt. Players' words for
 # that: the liked one a soft "frosty packed snow", a hit that lands; the disliked one shattering glass. So packed snow over a
 # muffled thump, frost creeping on, and a glimmer on D, A and E with no third, bent a little by a second sine.
 AERIE_HIT = sound(

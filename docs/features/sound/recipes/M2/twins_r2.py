@@ -1,6 +1,6 @@
 """The storm's twins, round 2: `fury` with its fastest figure at half the speed; every other stem is round 1's (`twins.py`).
 
-The owner heard "some sound layer is too fast" in the fight and could not say which. Counted in the score, the figure with the
+The owner heard a layer that is too fast in the fight and could not say which. Counted in the score, the figure with the
 most notes a second is `race`, a thin sawtooth in sixteenths in the middle register, 8 a second in most bars. Here it plays
 eighths, the same chord notes on the same beats, so the gallop under it is the drum's alone. It is a first guess: the pulse of
 `base` runs nearly as fast (7.3 a second), lower and through the whole fight.
