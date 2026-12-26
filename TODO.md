@@ -827,6 +827,19 @@ game saved (ADR 0021). A wave's own checkpoint is right: the towers are made rea
 - **Approach:** the save by hand as a request the next tick or paused frame answers, with the towers made ready first and
   the text handed back to the EDT for writing. Never a draw on the EDT (ADR 0024).
 
+### Carpet Bombing lays its shells on the level's lane, not on its target's course
+
+Read from the code, not yet seen. A volley is laid along the level's lane nearest the target. An enemy already past a wall
+as it falls keeps its old course, so where the two part the shells land on a shortcut it never takes. Every volley also
+measures every lane again, though each `Lane` keeps its measured course.
+
+- **Where:** `MortarAim.laidAlongThePath`, `PathLine.along`, the paths `TowerFactory` hands the Mortar.
+- **Approach:** lay the volley along the target's own course, by a narrow query in pixels on `EnemyPosition` over
+  `PathMotion.positionAfter(double)`; `PathLine` and the Mortar's paths may then go. Decide first what a volley does at a
+  course's ends, across the pieces of a stitched one and with a mob's offset from its lane. A test on a lane and an enemy
+  of its own: every shell lands on the course its target walks, also once the lane has changed under it. Where shells land
+  moves the balance: `docs/BALANCE.md`, "Which run a change needs".
+
 ### The sheet of all families lacks a boss's turn, entrance and shield break
 
 - **Where:** `.claude/skills/jtd-run/families.py` (`ROWS`), `PreviewBoard` (`record`).
