@@ -56,24 +56,25 @@ Every button that has a key shows it on a chip in its top-left corner.
 |---------------------------------|------------------------------------------------------------------------------------------------------|
 | `q` `w` `e` `r` `t` `y` `u`     | Select tower 1–7 for placement                                                                       |
 | `1`–`9` in play                 | Take the spell on that key of the spell bar: tap it, or hold it and let go where it is cast (see Spells) |
-| `Esc`                           | Put a spell down; cancel tower placement; cancel a question; lift the results sheet or bring it back |
+| `Esc`                           | Put a spell down; cancel tower placement; cancel a question; with nothing to cancel, open the menu   |
+| `Esc` once the level is over    | Lift the results sheet or bring it back                                                              |
 | `a` `s` `d` `f` `g`             | Buy the selected tower's tier 0 to IV singles (nodes in no cluster) it can afford, left to right     |
 | `Space` or `P`                  | Pause; while paused or between waves, play on at the last speed and send the next wave; while a boss holds the game still, skip that; in a won level, skip to the results |
 | `h` `j` `k`                     | Normal, fast, super fast speed; each also sends the next wave if it is waiting; not in a won level    |
 | `Delete`                        | Sell the selected tower                                                                              |
-| `m`                             | Back to the level-select menu (asks to confirm mid-level)                                            |
+| `m`                             | To the level select (asks to confirm mid-level)                                                      |
 | `z`                             | Restart the last wave sent, back to how it was sent (asks to confirm mid-level)                      |
-| `x`                             | Once the level is over: restart it from its first wave                                               |
+| `x`                             | Restart the level from its first wave (asks to confirm mid-level)                                    |
 | `Enter`                         | Confirm a question                                                                                   |
 | `n`                             | Damage numbers: Off, Auto, All, and round again                                                      |
 | `b`                             | Bars and gauges: On, Selected only, Off (the belts at enemies' feet and the gauges at towers')       |
 | `v`                             | Sound off, or on again                                                                               |
-| `1`–`9` on the menu             | Start that level                                                                                     |
+| `1`–`9` on the level select     | Start that level                                                                                     |
 | `Ctrl`+`Shift`+`D`              | With Dev on: open or close the dev panel (playtesting controls; hold `Alt` to see their keys)        |
 | `Ctrl`+`Shift`+`W`              | With Dev on: open or close the wave panel (the level's rounds, to read and edit)                     |
 
 **Dev** is a switch in the menu's top right corner, lit while on, off until it is turned on, and kept. With it off nothing of a
-developer's tools is seen and none of their keys answers. With it on a narrow bar stands left of the board, whose two icons
+developer's tools is seen and none of their keys answers. With it on two more icons at the foot of the bar left of the board
 open the same two panels; towers and upgrades sell for all they cost; and `z` restarts a round without asking. Turning it
 off ends every cheat.
 
@@ -644,12 +645,15 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 An Airborne enemy is not reached by burning ground, tar, frost ground or fallout; every other zone, shot and effect
 still reaches it. One flying is Airborne until it lands: the Warden's Nurses fly straight to her as she seals. A Sure-footed one takes tar's and frost ground's damage but is neither slowed nor frozen by them.
 
-## Settings
+## The bar and the menu
 
-The Settings button opens a panel over the board: the sound, the damage numbers, and the bars and gauges. The game goes on
-behind it, so each choice is seen as it is made, and is kept for the next run. In the panel `Tab` goes from one volume to the
-other, `←` and `→` move it, `Home` and `End` take it to its ends; the keys its chips name work there and the game's other keys
-rest. `Enter`, `Esc`, the button or a click anywhere else closes it.
+A bar of icons stands at the left edge of a game: the menu (`Esc`), restart the last wave (`z`, dim until one has been sent) and
+mute (`v`). The menu opens a panel beside it: the sound, the damage numbers, the bars and gauges, and the ways out of this
+level: restart it (`x`), or go to the level select (`m`). Both ask first while the level is in play, but with Dev on the restart
+does not. The game goes on behind the panel, so each choice is seen as it is made, and is kept for the next run. In the panel
+the keys its chips name work, `Space` pauses the game and plays it on, and the game's other keys rest; `Tab` goes from one volume
+to the other, `←` and `→` move it, `Home` and `End` take it to its ends. `Enter`, `Esc`, the menu button or a click anywhere else
+closes it.
 
 ## Damage numbers
 

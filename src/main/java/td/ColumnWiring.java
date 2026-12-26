@@ -51,7 +51,7 @@ final class ColumnWiring {
 
     private void setDev(boolean on) {
         this.session.setDev(on);
-        this.column.setVisible(on);
+        this.column.setDev(on);
         this.followCellGrid();
     }
 

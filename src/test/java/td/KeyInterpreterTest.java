@@ -85,13 +85,6 @@ class KeyInterpreterTest {
     }
 
     @Test
-    void aLevelInPlayIsNotRestartedByItsKey() {
-        KeyCommand pressed = KeyInterpreter.pressed(Key.RESTART_LEVEL, BARE, PLAYING);
-
-        assertThat(pressed).isEqualTo(KeyCommand.Act.PASS);
-    }
-
-    @Test
     void escapeLiftsOrBringsBackTheResultsOnceTheyCanHaveCome() {
         KeyCommand ending = KeyInterpreter.pressed(Key.CANCEL, BARE, at(KeyContext.Level.ENDING));
         KeyCommand won = KeyInterpreter.pressed(Key.CANCEL, BARE, at(KeyContext.Level.WON));
@@ -103,12 +96,12 @@ class KeyInterpreterTest {
     }
 
     @Test
-    void escapeCancelsOnlyAPlacementInProgress() {
+    void escapeCancelsAPlacementAndOpensTheSettingsOnlyWithNothingToCancel() {
         KeyCommand placing = KeyInterpreter.pressed(Key.CANCEL, BARE, PLACING);
         KeyCommand notPlacing = KeyInterpreter.pressed(Key.CANCEL, BARE, PLAYING);
 
         assertThat(placing).isEqualTo(KeyCommand.Act.CANCEL_PLACING);
-        assertThat(notPlacing).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(notPlacing).isEqualTo(KeyCommand.Act.TOGGLE_SETTINGS);
     }
 
     @Test

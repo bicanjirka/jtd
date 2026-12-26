@@ -42,20 +42,21 @@ final class KeyCommandRunner {
      * What a key asks of the menu and of the level around play.
      *
      * @param startLevel starts the level a card's key names, and answers whether one did
+     * @param ways       the ways out of the level, as their buttons ask for them
      * @param switches   what the keys of the settings do
      */
-    record LevelKeys(Predicate<Character> startLevel, Runnable returnToMenu, Runnable restartWave,
-            SwitchKeys switches) {
+    record LevelKeys(Predicate<Character> startLevel, ControlsWiring.Ways ways, SwitchKeys switches) {
     }
 
     /**
-     * What a key asks of what is shown and heard.
+     * What a key asks of what the player sets.
      *
+     * @param toggleSettings     opens the settings, or closes them
      * @param cycleDamageNumbers switches the damage numbers to the next of Off, Auto and All
      * @param cycleReadouts      switches the board readouts to their next mode
      * @param toggleSound        turns the sound off, or on again
      */
-    record SwitchKeys(Runnable cycleDamageNumbers, Runnable cycleReadouts, Runnable toggleSound) {
+    record SwitchKeys(Runnable toggleSettings, Runnable cycleDamageNumbers, Runnable cycleReadouts, Runnable toggleSound) {
     }
 
     /**
@@ -64,9 +65,8 @@ final class KeyCommandRunner {
      * @param resultsCame   whether its results have come, lifted off the board or not
      * @param skipToResults has them come at once
      * @param toggleResults lifts them off the board, or brings them back
-     * @param restartLevel  plays it again from its first wave
      */
-    record EndKeys(BooleanSupplier resultsCame, Runnable skipToResults, Runnable toggleResults, Runnable restartLevel) {
+    record EndKeys(BooleanSupplier resultsCame, Runnable skipToResults, Runnable toggleResults) {
     }
 
     /** What a key asks of the developer's panels: opening or closing each, and showing the dev panel's key chips or not. */
@@ -142,8 +142,8 @@ final class KeyCommandRunner {
             }
             case SWALLOW -> {
             }
-            case RETURN_TO_MENU -> this.level.returnToMenu().run();
-            case RESTART_WAVE -> this.level.restartWave().run();
+            case RETURN_TO_MENU -> this.level.ways().toMenu().run();
+            case RESTART_WAVE -> this.level.ways().restartWave().run();
             case CANCEL_AIM -> this.spells.cancel();
             case CANCEL_PLACING -> {
                 this.engine.cancelPlacing();
@@ -152,12 +152,13 @@ final class KeyCommandRunner {
             case PAUSE -> this.transport.pausePressed();
             case SKIP_ENDING -> this.end.skipToResults().run();
             case TOGGLE_RESULTS -> this.end.toggleResults().run();
-            case RESTART_LEVEL -> this.end.restartLevel().run();
+            case RESTART_LEVEL -> this.level.ways().restartLevel().run();
             case SELL_SELECTED -> this.shop.sellSelected().run();
             case TOGGLE_DEV_PANEL -> this.dev.togglePanel().run();
             case TOGGLE_WAVE_PANEL -> this.dev.toggleWaves().run();
             case SHOW_DEV_CHIPS -> this.dev.revealChips().accept(true);
             case HIDE_DEV_CHIPS -> this.dev.revealChips().accept(false);
+            case TOGGLE_SETTINGS -> this.level.switches().toggleSettings().run();
             case CYCLE_DAMAGE_NUMBERS -> this.level.switches().cycleDamageNumbers().run();
             case CYCLE_READOUTS -> this.level.switches().cycleReadouts().run();
             case TOGGLE_SOUND -> this.level.switches().toggleSound().run();

@@ -26,6 +26,8 @@ sealed interface KeyCommand {
         /** Lifts the results sheet off the board, or brings it back. */
         TOGGLE_RESULTS,
         SELL_SELECTED,
+        /** The settings with the ways out of the level: only a press with nothing to cancel. */
+        TOGGLE_SETTINGS,
         TOGGLE_DEV_PANEL,
         TOGGLE_WAVE_PANEL,
         SHOW_DEV_CHIPS,

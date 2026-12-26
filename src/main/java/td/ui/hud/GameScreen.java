@@ -24,12 +24,13 @@ import java.awt.Rectangle;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
 
 /**
  * The game window's content, built once and laid out on two cards: the level select, and the game with its board,
- * header, console and toolbar, the developer's column, and the tooltip layer over them. The window wires the parts it hands out.
+ * header, console and toolbar, the column left of the board, and the tooltip layer over them. The window wires the parts it hands out.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class GameScreen {
@@ -38,7 +39,7 @@ public final class GameScreen {
     private static final String CARD_GAME = "game";
     /** The board's room across in a game window opened at its size. */
     private static final int BOARD_WIDTH = 850;
-    private static final int GAME_WIDTH = BOARD_WIDTH + PanelGameConsole.WIDTH;
+    private static final int GAME_WIDTH = SideBar.WIDTH + BOARD_WIDTH + PanelGameConsole.WIDTH;
     /** The height a game window opens at, and the least it can be: the column's panels never shrink to fit. */
     private static final int GAME_HEIGHT = 800;
     private static final int LEAST_GAME_HEIGHT = 740;
@@ -143,11 +144,12 @@ public final class GameScreen {
         this.tooltips = new TooltipLayer(window.getLayeredPane(), TooltipDelays.standard());
         this.console.setTooltips(this.tooltips);
         this.header.setTooltips(this.tooltips);
-        this.header.opens(this.settings);
         this.settings.setTooltips(this.tooltips);
         this.toolbar.spells().setTooltips(this.tooltips);
         this.levelSelect.setTooltips(this.tooltips);
         this.column.setTooltips(this.tooltips);
+        this.bar().setTooltips(this.tooltips, this.settings::isOpen);
+        this.bar().onMenu(this::toggleMenu);
         // Alt released in another window never arrives here.
         window.addWindowListener(new WindowAdapter() {
             @Override
@@ -216,7 +218,17 @@ public final class GameScreen {
         return this.levelSelect;
     }
 
-    /** What stands left of the board for the developer. */
+    /** The bar of icons at the left edge of a game. */
+    public SideBar bar() {
+        return this.column.bar();
+    }
+
+    /** Opens the menu of the level in play, or closes it: what its button and its key do. */
+    public void toggleMenu() {
+        this.settings.toggle(this.bar().menuSpot());
+    }
+
+    /** What stands left of the board: the bar of icons, and the developer's panels. */
     public SideColumn column() {
         return this.column;
     }
@@ -241,13 +253,20 @@ public final class GameScreen {
         this.cards.show(this.content, CARD_GAME);
     }
 
+    /** Whether the level is over, so that nothing more is bought or sold in it. */
+    public void setLevelEnded(boolean ended) {
+        this.console.setLevelEnded(ended);
+        this.bar().setLevelEnded(ended);
+    }
+
     public void showMenuCard() {
+        this.settings.showLevel(Optional.empty());
         this.cards.show(this.content, CARD_MENU);
     }
 
     /**
-     * Opens the window in the middle of the screen at a game's size, or as tall as the screen has room for; the developer's
-     * column comes beside that.
+     * Opens the window in the middle of the screen at a game's size, or as large as the screen has room for; a panel of the
+     * developer's comes beside that.
      */
     public void sizeForGame() {
         this.window.setMinimumSize(new Dimension(0, LEAST_GAME_HEIGHT));
@@ -260,11 +279,12 @@ public final class GameScreen {
     public void sizeForMenu() {
         this.window.setMinimumSize(null);
         this.sizeWindow();
+        this.column.forgetPlace();
     }
 
     private void sizeWindow() {
-        int room = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().height;
-        this.window.setSize(GAME_WIDTH, Math.max(LEAST_GAME_HEIGHT, Math.min(GAME_HEIGHT, room)));
+        Rectangle room = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        this.window.setSize(Math.min(GAME_WIDTH, room.width), Math.max(LEAST_GAME_HEIGHT, Math.min(GAME_HEIGHT, room.height)));
         this.window.setLocationRelativeTo(null);
     }
 
@@ -278,8 +298,9 @@ public final class GameScreen {
         this.boardRoom.repaint(changing);
     }
 
-    /** Hands the level's voice to the panel titles, the header's lit controls and the XP bar. */
-    public void showVoiceOf(LevelDefinition level) {
+    /** Shows whose game it is: its name in the settings, its voice on the panel titles, the lit controls and the XP bar. */
+    public void showLevel(LevelDefinition level) {
+        this.settings.showLevel(Optional.of(level.name()));
         Color voice = Hud.voiceOf(level.cardColor());
         this.header.setVoice(voice);
         this.settings.setVoice(voice);

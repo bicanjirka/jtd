@@ -1,6 +1,8 @@
 package td.ui.hud;
 
+import td.ui.control.ControlFace;
 import td.ui.control.GameKey;
+import td.ui.control.HudButton;
 import td.ui.control.KeyBinder;
 import td.ui.number.DamageNumberMode;
 import td.ui.paint.Hud;
@@ -10,22 +12,26 @@ import td.util.ThreadConfined;
 
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
+import java.awt.GridLayout;
 import java.awt.Insets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * The panel of what the player sets: the sound, and what the board shows beside the game itself. A button opens it
- * beside itself, over the board, and the game goes on, so each choice is seen as it is made. It reports the choices; what
- * one does stays with the owner.
+ * The panel of what the player sets, the sound and what the board shows beside the game itself, and in a level of the ways
+ * out of it. A button opens it beside itself, over the board, and the game goes on, so each choice is seen as it is made.
+ * It reports the choices; what one does stays with the owner.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class SettingsPanel {
 
+    private static final String SETTINGS = "Settings";
     private static final int COLUMNS = 3;
     private static final int LINE_GAP = 8;
     private static final int SECTION_GAP = 16;
@@ -39,9 +45,20 @@ public final class SettingsPanel {
             SettingsPanel::numbersText, DamageNumberMode::named);
     private final ModeSwitch<BoardReadouts> readouts = new ModeSwitch<>(List.of(BoardReadouts.values()), BoardReadouts.ON,
             SettingsPanel::readoutsText, BoardReadouts::named);
-    private final JLabel title = PanelParts.label("Settings");
+    private final JLabel title = PanelParts.label(SETTINGS);
+    private final HudButton restartLevel = raised("Restart level");
+    private final HudButton levelSelect = raised("Level select");
+    /** What is there only in a level. */
+    private final List<JComponent> levelLines = new ArrayList<>();
     private Runnable closeTooltips = () -> {
     };
+    private Runnable onPause = () -> {
+    };
+    private Runnable onRestartLevel = () -> {
+    };
+    private Runnable onLevelSelect = () -> {
+    };
+    private boolean inLevel = false;
     private int lines = 0;
 
     SettingsPanel() {
@@ -53,6 +70,21 @@ public final class SettingsPanel {
         this.section("On the board");
         this.line(LINE_GAP, PanelParts.label("Damage numbers"), new KeyChip(GameKey.NUMBERS), this.numbers.component());
         this.line(LINE_GAP, PanelParts.label("Bars and gauges"), new KeyChip(GameKey.BOARD_READOUTS), this.readouts.component());
+        this.levelLines.add(this.section("This level"));
+        this.restartLevel.setFace(ControlFace.button().withChip(GameKey.RESTART_LEVEL.chip()));
+        this.levelSelect.setFace(ControlFace.button().withChip(GameKey.MENU.chip()));
+        JPanel ways = new JPanel(new GridLayout(1, 0, COLUMN_GAP, 0));
+        ways.setOpaque(false);
+        ways.add(this.restartLevel);
+        ways.add(this.levelSelect);
+        this.line(LINE_GAP, ways);
+        this.levelLines.add(ways);
+        this.showLevel(Optional.empty());
+        this.restartLevel.addActionListener(_ -> this.closeThen(this.onRestartLevel));
+        this.levelSelect.addActionListener(_ -> this.closeThen(this.onLevelSelect));
+        this.onKeyInLevel(GameKey.RESTART_LEVEL, this.restartLevel::doClick);
+        this.onKeyInLevel(GameKey.MENU, this.levelSelect::doClick);
+        this.onKeyInLevel(GameKey.PAUSE, () -> this.onPause.run());
         this.onKey(GameKey.SOUND, this.sound::toggle);
         this.onKey(GameKey.NUMBERS, this.numbers::cycle);
         this.onKey(GameKey.BOARD_READOUTS, this.readouts::cycle);
@@ -74,8 +106,16 @@ public final class SettingsPanel {
         };
     }
 
-    private void section(String caption) {
-        this.line(SECTION_GAP, PanelParts.captionLine(caption, new JLabel()));
+    private static HudButton raised(String text) {
+        HudButton button = new HudButton(text);
+        button.setBackground(Hud.RAISED);
+        return button;
+    }
+
+    private JComponent section(String caption) {
+        JComponent line = PanelParts.captionLine(caption, new JLabel());
+        this.line(SECTION_GAP, line);
+        return line;
     }
 
     /** Adds a line: the first part at the left, the last one at the right, taking the columns that are left. */
@@ -95,6 +135,14 @@ public final class SettingsPanel {
     /** The game's own keys rest while the panel has the focus, but the one a chip names works there too. */
     private void onKey(GameKey key, Runnable action) {
         KeyBinder.bind(this.popup, JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT, key, action);
+    }
+
+    private void onKeyInLevel(GameKey key, Runnable action) {
+        this.onKey(key, () -> {
+            if (this.inLevel) {
+                action.run();
+            }
+        });
     }
 
     /** The damage numbers' switch. */
@@ -121,6 +169,29 @@ public final class SettingsPanel {
     void toggle(PopupPanel.Spot spot) {
         this.closeTooltips.run();
         this.popup.toggle(spot);
+    }
+
+    /** The name of the level it is open in, with the ways out of it; none on the level select. */
+    void showLevel(Optional<String> name) {
+        this.title.setText(name.orElse(SETTINGS));
+        this.inLevel = name.isPresent();
+        this.levelLines.forEach(line -> line.setVisible(this.inLevel));
+    }
+
+    /** What the ways out of the level do, once the panel is out of the way of what they ask. */
+    public void onLeave(Runnable restart, Runnable toLevelSelect) {
+        this.onRestartLevel = restart;
+        this.onLevelSelect = toLevelSelect;
+    }
+
+    /** What the pause key does in a level: the game goes on behind the panel, so it can be paused from there too. */
+    public void onPause(Runnable listener) {
+        this.onPause = listener;
+    }
+
+    private void closeThen(Runnable action) {
+        this.popup.takeDown();
+        action.run();
     }
 
     /** Called when it closes and gives the keys back, so the board's keys work again. */

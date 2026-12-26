@@ -5,7 +5,6 @@ import td.economy.StatusTerm;
 import td.level.LevelOutcome;
 import td.ui.control.ControlFace;
 import td.ui.control.GameKey;
-import td.ui.control.HudButton;
 import td.ui.control.HudToggleButton;
 import td.ui.paint.Hud;
 import td.ui.render.SheetTooltip;
@@ -20,25 +19,19 @@ import javax.swing.JPanel;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
-import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.LayoutManager;
-import java.awt.Point;
 import java.io.Serial;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 
 /**
- * The strip across the top of the game: the menu and restart buttons, the status icons centred between them and the
- * speed buttons, and the speed buttons above the console. The speed buttons are a radio showing the speed it is told;
- * a click only reports, so what a click does and which one is selected stay with the owner. Beside them, the button of
- * the settings. It shows the numbers it is given.
+ * The strip across the top of the game: the status icons over the board, and the speed buttons above the console. The
+ * speed buttons are a radio showing the speed it is told; a click only reports, so what a click does and which one is
+ * selected stay with the owner. It shows the numbers it is given.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class PanelHeader extends JPanel {
@@ -46,12 +39,9 @@ public class PanelHeader extends JPanel {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private static final int STRIP_HEIGHT = 40;
+    static final int STRIP_HEIGHT = 40;
     private static final int ICON_GAP = 10;
-    /** What sets the settings apart from the speed radio, so they read as a neighbour, not a fifth speed. */
-    private static final int SETTINGS_GAP = 8;
     private static final int STRIP_GAP = 2;
-    private static final int POPUP_SHIFT = 330;
 
     private final List<StatusIcon> icons = Arrays.stream(StatusTerm.values()).map(StatusIcon::new).toList();
     private final StatusFlash flash = new StatusFlash();
@@ -59,9 +49,6 @@ public class PanelHeader extends JPanel {
     private final HudToggleButton play = speedButton("▶", GameKey.PLAY);
     private final HudToggleButton fast = speedButton("▶▶", GameKey.FAST);
     private final HudToggleButton superFast = speedButton("▶▶▶", GameKey.SUPER_FAST);
-    private final HudButton menu = new HudButton("Menu");
-    private final HudButton restart = new HudButton("↺");
-    private final HudButton settings = new HudButton("Settings");
 
     private TooltipLayer tooltips = null;
     private StatusReadout readout = StatusReadout.empty();
@@ -75,11 +62,6 @@ public class PanelHeader extends JPanel {
     };
     private Runnable onSuperFast = () -> {
     };
-    private Runnable onMenu = () -> {
-    };
-    private Runnable onRestart = () -> {
-    };
-    private OptionalInt restartWave = OptionalInt.empty();
 
     public PanelHeader() {
         this.setLayout(new BorderLayout());
@@ -93,16 +75,7 @@ public class PanelHeader extends JPanel {
         GridBagConstraints each = new GridBagConstraints();
         each.insets = new Insets(0, ICON_GAP / 2, 0, ICON_GAP / 2);
         this.icons.forEach(icon -> status.add(icon, each));
-        JPanel aboveBoard = new JPanel(new ButtonsAndCentre());
-        aboveBoard.setOpaque(false);
-        this.menu.setFace(ControlFace.button().withChip(GameKey.MENU.chip()));
-        this.restart.setFont(Hud.GLYPH_FONT);
-        this.restart.setFace(ControlFace.button().withChip(GameKey.RESTART.chip()));
-        this.restart.setEnabled(false);
-        aboveBoard.add(this.menu);
-        aboveBoard.add(this.restart);
-        aboveBoard.add(status);
-        this.add(aboveBoard, BorderLayout.CENTER);
+        this.add(status, BorderLayout.CENTER);
         this.add(speedButtons(), BorderLayout.EAST);
 
         this.setPreferredSize(new Dimension(0, STRIP_HEIGHT));
@@ -111,58 +84,6 @@ public class PanelHeader extends JPanel {
         this.pause.addActionListener(_ -> this.onPause.run());
         this.fast.addActionListener(_ -> this.onFast.run());
         this.superFast.addActionListener(_ -> this.onSuperFast.run());
-        this.menu.addActionListener(_ -> this.onMenu.run());
-        this.restart.addActionListener(_ -> this.onRestart.run());
-    }
-
-    /**
-     * The menu and restart buttons at the left, and the status group centred in the space between them and the right
-     * edge, where the speed buttons begin; never squeezed.
-     */
-    private static final class ButtonsAndCentre implements LayoutManager {
-
-        private static final int MARGIN = 10;
-        private static final int BUTTON_GAP = 4;
-
-        @Override
-        public void addLayoutComponent(String name, Component component) {
-        }
-
-        @Override
-        public void removeLayoutComponent(Component component) {
-        }
-
-        @Override
-        public Dimension preferredLayoutSize(Container parent) {
-            Dimension menu = parent.getComponent(0).getPreferredSize();
-            Dimension restart = parent.getComponent(1).getPreferredSize();
-            Dimension status = parent.getComponent(2).getPreferredSize();
-            return new Dimension(MARGIN + menu.width + BUTTON_GAP + restart.width + status.width,
-                    Math.max(Math.max(menu.height, status.height), restart.height));
-        }
-
-        @Override
-        public Dimension minimumLayoutSize(Container parent) {
-            return this.preferredLayoutSize(parent);
-        }
-
-        @Override
-        public void layoutContainer(Container parent) {
-            Component menu = parent.getComponent(0);
-            Component restart = parent.getComponent(1);
-            Component status = parent.getComponent(2);
-            Dimension menuSize = menu.getPreferredSize();
-            Dimension restartSize = restart.getPreferredSize();
-            Dimension statusSize = status.getPreferredSize();
-            menu.setBounds(MARGIN, (parent.getHeight() - menuSize.height) / 2, menuSize.width, menuSize.height);
-            int restartX = MARGIN + menuSize.width + BUTTON_GAP;
-            restart.setBounds(restartX, (parent.getHeight() - restartSize.height) / 2, restartSize.width,
-                    restartSize.height);
-            int free = restartX + restartSize.width;
-            int centred = free + (parent.getWidth() - free - statusSize.width) / 2;
-            status.setBounds(Math.max(centred, free), (parent.getHeight() - statusSize.height) / 2,
-                    statusSize.width, statusSize.height);
-        }
     }
 
     private static HudToggleButton speedButton(String glyph, GameKey key) {
@@ -189,11 +110,6 @@ public class PanelHeader extends JPanel {
         buttons.add(this.fast, at);
         at.gridx = 3;
         buttons.add(this.superFast, at);
-        at.gridx = 4;
-        at.weightx = 0;
-        at.fill = GridBagConstraints.NONE;
-        at.insets = new Insets(0, SETTINGS_GAP, 0, 0);
-        buttons.add(this.settings, at);
         // Wider than the console below: narrower, the key chips would cover the glyphs beside them.
         buttons.setPreferredSize(new Dimension(buttons.getPreferredSize().width, STRIP_HEIGHT));
         return buttons;
@@ -201,7 +117,7 @@ public class PanelHeader extends JPanel {
 
     /**
      * Each icon's hover is a tooltip of what it counts and its value now, opening under it; each speed button's, what
-     * it does; the menu button's, where it goes; the restart button's, which wave it puts back.
+     * it does.
      */
     public void setTooltips(TooltipLayer tooltips) {
         for (StatusIcon icon : this.icons) {
@@ -214,11 +130,6 @@ public class PanelHeader extends JPanel {
         tooltips.watchButton(this.fast, () -> tooltip("Fast", "Fast speed. Sends the next wave if it is waiting."));
         tooltips.watchButton(this.superFast, () -> tooltip("Super fast",
                 "The fastest speed. Sends the next wave if it is waiting."));
-        tooltips.watchBelow(this.menu, () -> tooltip("Menu",
-                "Back to the level select. Asks first while the level is still being played."));
-        tooltips.watchBelow(this.restart, () -> this.restartWave.stream()
-                .mapToObj(wave -> tooltip("Restart wave " + wave, "Back to how it was sent.")).findFirst()
-                .orElseGet(() -> tooltip("Restart wave", "Puts a wave back as it was sent, once one has been sent.")));
         this.tooltips = tooltips;
     }
 
@@ -310,26 +221,6 @@ public class PanelHeader extends JPanel {
         for (HudToggleButton button : List.of(this.pause, this.play, this.fast, this.superFast)) {
             button.setEnabled(enabled);
         }
-    }
-
-    /** The wave the restart button puts back, or none: it goes dim until a wave has been sent. */
-    public void setRestartWave(OptionalInt wave) {
-        this.restartWave = wave;
-        this.restart.setEnabled(wave.isPresent());
-    }
-
-    /** Has the settings button open {@code panel}. */
-    void opens(SettingsPanel panel) {
-        this.settings.addActionListener(_ -> panel.toggle(new PopupPanel.Spot(this.settings,
-                new Point(this.settings.getWidth() - POPUP_SHIFT, STRIP_HEIGHT))));
-    }
-
-    public void onRestart(Runnable r) {
-        this.onRestart = r;
-    }
-
-    public void onMenu(Runnable r) {
-        this.onMenu = r;
     }
 
     public void onPlay(Runnable r) {

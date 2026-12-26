@@ -136,9 +136,11 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 this.transport::speed, this.transport::setSpeed);
         this.column = new ColumnWiring(this.screen, this.session, this.transport, settings,
                 this.boardRenderer::setCellGridShown, this::requestRestartWave, this::requestFocusInWindow);
+        ControlsWiring.Ways ways = new ControlsWiring.Ways(this::requestReturnToMenu, this::requestRestartWave,
+                this::requestRestartLevel);
         this.keys = new KeyCommandRunner(this.engine, this.lifecycle, this.transport,
-                new KeyCommandRunner.LevelKeys(this.screen.levelSelect()::startByKey, this::requestReturnToMenu,
-                        this::requestRestartWave, new KeyCommandRunner.SwitchKeys(
+                new KeyCommandRunner.LevelKeys(this.screen.levelSelect()::startByKey, ways,
+                        new KeyCommandRunner.SwitchKeys(this.screen::toggleMenu,
                                 this.screen.settings().damageNumbers()::cycle,
                                 this.screen.settings().boardReadouts()::cycle, this.sound::toggleMuted)),
                 new KeyCommandRunner.DevKeys(this.column::toggleDev, this.column::toggleWaves, this.screen.column().dev()::revealChips),
@@ -146,10 +148,10 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                         type -> this.screen.toolbar().shop().doPlace(type.ordinal()), this::cancelPlacing,
                         this.screen.console().getTowerInfo()::sellSelected),
                 new KeyCommandRunner.EndKeys(this.screen.results()::haveCome, this.driver::skipToResults,
-                        this.screen.results()::toggle, this::restartLevel), this.pointer.spells());
+                        this.screen.results()::toggle), this.pointer.spells());
         this.screen.console().setGameWorld(this.gameWorld);
-        new ControlsWiring(this.screen.header(), this.screen.settings(), this.transport, this.boardRenderer, this.sound,
-                settings, this::requestReturnToMenu, this::requestRestartWave, this::requestFocusInWindow);
+        new ControlsWiring(this.screen, this.transport, this.boardRenderer, this.sound, settings,
+                ways, this::requestFocusInWindow);
         this.screen.results().onPlayAgain(this::requestRestartWave);
         this.screen.results().onRestartLevel(this::restartLevel);
         this.screen.results().onBackToMenu(this::requestReturnToMenu);
@@ -255,14 +257,14 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private void installLevel() {
         LevelDefinition level = this.session.level();
         this.screen.tooltips().closeAll();
-        this.screen.console().setLevelEnded(false);
+        this.screen.setLevelEnded(false);
         this.screen.results().reset();
         this.unSelectTower();
         this.screen.toolbar().shop().stopPlacing();
         this.pointer.spells().cancel();
         this.driver.reset();
         this.screen.header().reset();
-        this.screen.showVoiceOf(level);
+        this.screen.showLevel(level);
         this.session.load();
         this.screen.showGameCard();
         this.gameBoard.recalculateBoard(level.width(), level.height());
@@ -360,7 +362,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         if (!this.engine.outcome().isOver()) {
             this.driver.forgetEnd();
             this.screen.results().reset();
-            this.screen.console().setLevelEnded(false);
+            this.screen.setLevelEnded(false);
         }
         this.unSelectTower();
         this.screen.toolbar().shop().stopPlacing();
@@ -387,6 +389,18 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         if (this.session.isOpen()) {
             this.session.open(this.session.level().name()).ifPresentOrElse(this::setInfoText,
                     () -> this.lifecycle.stopLoopThen(this::installLevel));
+        }
+    }
+
+    /** Asks first while the level is still in progress, unless something else is asking or the player is a developer at work. */
+    private void requestRestartLevel() {
+        if (!this.lifecycle.isLevelLoaded() || this.questions.isOpen()) {
+            return;
+        }
+        if (this.engine.outcome().isOver() || this.session.isDev()) {
+            this.restartLevel();
+        } else {
+            this.questions.askToRestartLevel(this::restartLevel);
         }
     }
 
@@ -422,7 +436,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.endPlacing();
         this.pointer.spells().cancel();
         this.setWavePreview();
-        this.screen.console().setLevelEnded(true);
+        this.screen.setLevelEnded(true);
     }
 
     private void showResults() {
@@ -459,7 +473,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private void syncTransportButtons() {
         this.screen.header().showSpeed(this.transport.speed());
         this.screen.header().setSpeedEnabled(!this.lifecycle.isLevelLoaded() || this.engine.outcome() != LevelOutcome.WON);
-        this.screen.header().setRestartWave(this.lifecycle.isLevelLoaded() ? this.lastWaveSent() : OptionalInt.empty());
+        this.screen.bar().setRestartWave(this.lifecycle.isLevelLoaded() ? this.lastWaveSent() : OptionalInt.empty());
     }
 
     /** Paints the last published frame; reads no simulation state. */

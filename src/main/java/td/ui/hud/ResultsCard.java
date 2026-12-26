@@ -94,7 +94,7 @@ final class ResultsCard extends JPanel {
 
     private final HudButton playAgain = button(GameKey.RESTART, "");
     private final HudButton restartLevel = button(GameKey.RESTART_LEVEL, "Restart level");
-    private final HudButton backToMenu = button(GameKey.MENU, "Back to menu");
+    private final HudButton backToMenu = button(GameKey.MENU, "Level select");
 
     private transient Optional<ResultsSheetText> text = Optional.empty();
 

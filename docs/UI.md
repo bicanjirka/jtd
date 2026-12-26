@@ -93,9 +93,10 @@ on. A setting of a few modes is a button for each side by side, the chosen one l
 does. What is wrong with it is underlined in Problem at the word itself. A field that takes no input now keeps its text and its
 place, loses its fill and has a fainter border.
 
-**The left column** (`SideColumn`) is the developer's: a bar of icons left of the board, and beside it the wave panel or the
-dev panel, one at a time, the open one's icon lit in the voice. The window makes room for it at its left, so the board and everything else keep their
-place and size as it opens; where the screen is too narrow the board gives up what is missing.
+**The left column** (`SideColumn`) is a bar of icons (`SideBar`), always there in a game: at its top what is done about the game as
+a whole, each icon with its key's chip, at its foot the developer's two panels. The wave panel or the dev panel opens beside
+the bar, one at a time, the open one's icon lit in the voice. The window makes room for the panel at its left, so the board and
+everything else keep their place and size as it opens; where the screen is too narrow the board gives up what is missing.
 
 **The wave panel** (`PanelWaves`) is a table of all rounds over the one that is open. It is quiet: colour is the voice (the
 open line, the arrow at the round the game is at), the lanes' own on their chevrons and bars, the towers' on theirs, and Problem. Every part keeps its
@@ -135,7 +136,7 @@ its controls. It fits the window at the height a game opens at, and scrolls wher
 
 **The settings** (`SettingsPanel`) are one panel on Raised for all that the player sets: a caption over a faint line, then a line a
 setting, its name at the left, its key's chip, its control at the right. Every choice of a setting is in sight, so none has to
-be clicked through to be found. It opens over the board and never pauses the game or resizes the window, stays clear of the
+be clicked through to be found. It opens beside its button, over whatever lies there, and never pauses the game or resizes the window, stays clear of the
 header, whose figures play goes on by, and goes with a press anywhere else.
 
 **The spell bar.** One panel, "Spells & Towers", holds the spell tiles and, right of them, the tower tiles; the width they

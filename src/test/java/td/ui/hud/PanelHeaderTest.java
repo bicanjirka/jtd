@@ -7,9 +7,6 @@ import td.economy.StatusTerm;
 import td.enemy.Rank;
 import td.fixtures.EventDispatchThreadExtension;
 import td.level.LevelOutcome;
-import td.ui.control.GameKey;
-import td.ui.control.HudButton;
-import td.ui.control.HudToggleButton;
 import td.util.TickSpeed;
 import td.wave.RoundSummary;
 import td.wave.WaveProgress;
@@ -21,7 +18,6 @@ import java.awt.Container;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -56,31 +52,9 @@ class PanelHeaderTest {
         assertThat(this.selectedTexts()).isEmpty();
     }
 
-    @Test
-    void theRestartButtonReportsItsClickOnlyOnceThereIsAWaveToRestart() {
-        List<String> clicked = new ArrayList<>();
-        this.header.onRestart(() -> clicked.add("restart"));
-        AbstractButton restart = PanelHeaderTest.buttons(this.header).stream()
-                .filter(button -> chipOf(button).equals(GameKey.RESTART.chip())).findFirst().orElseThrow();
-
-        restart.doClick();
-        this.header.setRestartWave(OptionalInt.of(7));
-        restart.doClick();
-
-        assertThat(clicked).containsExactly("restart");
-    }
-
     private List<String> selectedTexts() {
         return PanelHeaderTest.buttons(this.header).stream().filter(AbstractButton::isSelected)
                 .map(AbstractButton::getText).toList();
-    }
-
-    private static String chipOf(AbstractButton button) {
-        return switch (button) {
-            case HudButton push -> push.face().chip();
-            case HudToggleButton toggle -> toggle.face().chip();
-            default -> "";
-        };
     }
 
     @Test

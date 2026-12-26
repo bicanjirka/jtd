@@ -61,9 +61,17 @@ public final class LevelQuestions {
     /** Pauses while the question is open, runs {@code abandon} on its confirming, and restores the speed on Cancel. */
     public void askToAbandonLevel(Runnable abandon) {
         this.ask(new InfoSheet(List.of(
-                new SheetLine.Title(SheetLine.Glyph.CROSS, Palette.UPGRADE_GATE_UNMET, "Back to menu", ""),
-                new SheetLine.Prose(TermText.of("Abandon this level and return to the menu?")))),
+                new SheetLine.Title(SheetLine.Glyph.CROSS, Palette.UPGRADE_GATE_UNMET, "Level select", ""),
+                new SheetLine.Prose(TermText.of("Abandon this level and go to the level select?")))),
                 "Abandon", _ -> abandon.run());
+    }
+
+    /** Pauses while the question is open, runs {@code restart} on its confirming, and restores the speed on Cancel. */
+    public void askToRestartLevel(Runnable restart) {
+        this.ask(new InfoSheet(List.of(
+                new SheetLine.Title(SheetLine.Glyph.CROSS, Palette.UPGRADE_GATE_UNMET, "Restart level", ""),
+                new SheetLine.Prose(TermText.of("Start this level again from its first wave? All you built is lost.")))),
+                "Restart", _ -> restart.run());
     }
 
     /** Asks whether to put wave {@code wave} back as it was sent; confirming hands {@code restart} the speed it had. */

@@ -47,8 +47,7 @@ final class KeyInterpreter {
     /**
      * One of the game's keys pressed in the window. Once the level is over nothing more is sold, and the keys of the
      * game's speed work as its buttons do: on in a lost level, not in a won one, where Space brings the results. Only then
-     * does a key restart the level, which in play would throw the game away unasked, or lift the results. None works
-     * behind an open question, which pauses the game for as long as it is open.
+     * does a key lift the results. None works behind an open question, which pauses the game for as long as it is open.
      */
     static KeyCommand pressed(Key key, Modifiers modifiers, KeyContext context) {
         if (modifiers.alt() || modifiers.ctrl() || modifiers.meta() || context.level() == KeyContext.Level.NONE
@@ -58,13 +57,11 @@ final class KeyInterpreter {
         return switch (key) {
             case MENU -> KeyCommand.Act.RETURN_TO_MENU;
             case RESTART -> KeyCommand.Act.RESTART_WAVE;
-            case RESTART_LEVEL -> switch (context.level()) {
-                case ENDING, WON, LOST -> KeyCommand.Act.RESTART_LEVEL;
-                case PLAYING, NONE -> KeyCommand.Act.PASS;
-            };
+            case RESTART_LEVEL -> KeyCommand.Act.RESTART_LEVEL;
             case CANCEL -> context.aiming() ? KeyCommand.Act.CANCEL_AIM : switch (context.level()) {
                 case WON, LOST -> KeyCommand.Act.TOGGLE_RESULTS;
-                case PLAYING, ENDING, NONE -> context.placing() ? KeyCommand.Act.CANCEL_PLACING : KeyCommand.Act.PASS;
+                case PLAYING -> context.placing() ? KeyCommand.Act.CANCEL_PLACING : KeyCommand.Act.TOGGLE_SETTINGS;
+                case ENDING, NONE -> context.placing() ? KeyCommand.Act.CANCEL_PLACING : KeyCommand.Act.PASS;
             };
             case CONFIRM -> KeyCommand.Act.PASS;
             case NUMBERS -> KeyCommand.Act.CYCLE_DAMAGE_NUMBERS;
