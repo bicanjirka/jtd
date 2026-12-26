@@ -4,7 +4,7 @@ The tools around the game: the in-game dev panel, the headless performance harne
 
 ## Dev panel
 
-The dev panel ships in the jar, behind the menu's Dev switch and `Ctrl`+`Shift`+`D` rather than a build flag, to
+The dev panel ships in the jar, behind the settings' Developer tools switch and `Ctrl`+`Shift`+`D` rather than a build flag, to
 make manual playtesting cheap. It stands in the column left of the board, where the wave panel edits and replays the rounds. It sets credits and lives, keeps them topped up, spawns any wave
 script on any path with a live preview (enemies spawned between waves hold the next wave back until
 they are gone), restarts the level, steps one tick, shows

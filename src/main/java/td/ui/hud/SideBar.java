@@ -39,7 +39,7 @@ public final class SideBar extends JPanel {
 
     static final int WIDTH = 44;
     private static final int GAP = 4;
-    private static final Dimension BUTTON = new Dimension(WIDTH - 2 * GAP, 34);
+    static final Dimension BUTTON = new Dimension(WIDTH - 2 * GAP, 34);
 
     private final HudButton menu = button(GameKey.CANCEL, SideIcons::paintMenu);
     private final HudButton restart = button(GameKey.RESTART, SideIcons::paintRestart);

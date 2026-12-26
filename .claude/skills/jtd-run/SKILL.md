@@ -111,9 +111,9 @@ EOF
 
 ## The Dev switch
 
-The keys of the dev panel and the wave panel answer only with **Dev on**, a toggle at the menu's top right. Turn it on before
-`level`: `dev on`. It is kept as `dev=on` in `saves/settings.properties` of the folder the game runs in; turn it off again
-with `menu`, `sleep 500`, `dev off`. One of the two panels is open at a time, in the column left of the board.
+The keys of the dev panel and the wave panel answer only with **Dev on**, the settings' Developer tools switch. Turn it on before
+a round is sent, or that round is not measured: `dev on`. It is kept as `dev=on` in `saves/settings.properties` of the folder the game runs in; turn it off again
+with `dev off`. One of the two panels is open at a time, in the column left of the board.
 With Dev on the wave panel's edits are written into the level's `.waves` file in `src/main/resources`: check
 `git status` afterwards.
 

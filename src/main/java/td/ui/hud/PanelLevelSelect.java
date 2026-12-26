@@ -1,7 +1,7 @@
 package td.ui.hud;
 
 import td.level.LevelDefinition;
-import td.ui.control.HudToggleButton;
+import td.ui.control.HudButton;
 import td.ui.menu.MenuBackdrop;
 import td.ui.menu.MenuScenes;
 import td.ui.menu.TitleArt;
@@ -23,6 +23,7 @@ import java.awt.FlowLayout;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -31,6 +32,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
@@ -66,9 +68,11 @@ public class PanelLevelSelect extends JPanel {
     private final transient MenuBackdrop backdrop;
     private final transient TitleArt title = new TitleArt(NAME);
     private final JPanel cards;
-    private final HudToggleButton dev = PanelParts.toggle("Dev");
+    private final HudButton gear = new HudButton("");
     private final JTextArea problem = LevelCard.wrappingText("", Hud.BODY_FONT, Hud.SHORT);
     private final Timer frames = new Timer(FRAME_MILLIS, _ -> this.showNextFrame());
+    private transient Runnable onSettings = () -> {
+    };
     private long frameAt;
 
     public PanelLevelSelect(List<LevelDefinition> levels, Consumer<LevelDefinition> onLevelSelected) {
@@ -79,10 +83,13 @@ public class PanelLevelSelect extends JPanel {
         this.setBackground(Hud.BACKGROUND);
 
         // The title is painted behind this strip.
-        JPanel header = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, MARGIN));
+        JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, MARGIN));
         header.setOpaque(false);
         header.setPreferredSize(new Dimension(0, HEADER_HEIGHT - STRIP_GAP));
-        header.add(this.dev);
+        SideIcons.put(this.gear, this.gear.face(), SideIcons::paintGear);
+        this.gear.setPreferredSize(SideBar.BUTTON);
+        this.gear.addActionListener(_ -> this.onSettings.run());
+        header.add(this.gear);
         this.add(header, BorderLayout.NORTH);
 
         this.cards = new JPanel(new GridLayout(0, Math.clamp(levels.size(), 1, CARDS_PER_ROW), GAP, GAP));
@@ -108,20 +115,20 @@ public class PanelLevelSelect extends JPanel {
         });
     }
 
-    /** Called with whether the developer's panels are to be there in a game, as the player switches it. */
-    public void onDev(Consumer<Boolean> listener) {
-        this.dev.addActionListener(_ -> listener.accept(this.dev.isSelected()));
+    /** Where the settings open: under the gear. */
+    PopupPanel.Spot settingsSpot() {
+        return new PopupPanel.Spot(this.gear, new Point(0, this.gear.getHeight() + STRIP_GAP));
     }
 
-    /** Has the switch say whether the developer's panels are there. */
-    public void showDev(boolean on) {
-        this.dev.setSelected(on);
+    /** Called when the settings are to open, or to close. */
+    void onSettings(Runnable listener) {
+        this.onSettings = listener;
     }
 
-    void setTooltips(TooltipLayer tooltips) {
-        tooltips.watchButton(this.dev, () -> Optional.of(NamedTooltip.of("Dev", List.of(
-                "For making levels: the wave panel (Ctrl+Shift+W) and the dev panel (Ctrl+Shift+D) can be opened in a game.",
-                "Towers sell for all they cost, and Z starts a round again without asking."))));
+    /** @param settingsOpen whether the settings are open: the gear then needs no word on what it opens */
+    void setTooltips(TooltipLayer tooltips, BooleanSupplier settingsOpen) {
+        tooltips.watchButton(this.gear, () -> settingsOpen.getAsBoolean() ? Optional.empty()
+                : Optional.of(NamedTooltip.of("Settings", "The sound, and what the board shows.")));
     }
 
     /**

@@ -695,11 +695,18 @@ public class Driver {
     // dev on|off: the menu's Dev toggle, through doClick. Only the menu has it, and it is for the menu alone.
     private static void dev(String arg) throws Exception {
         boolean on = arg.equalsIgnoreCase("on");
-        if (findClickables().stream().noneMatch(c -> c instanceof AbstractButton b && "Dev".equals(b.getText()) && b.isShowing())) {
-            System.out.println("ERROR dev: the menu is not showing");
-        } else if (toggle("Dev", on)) {
-            System.out.println("OK dev " + (on ? "on" : "off"));
-        }
+        Field screenField = TowerDefense.class.getDeclaredField("screen");
+        screenField.setAccessible(true);
+        td.ui.hud.SettingsPanel settings = ((td.ui.hud.GameScreen) screenField.get(game)).settings();
+        Field devField = td.ui.hud.SettingsPanel.class.getDeclaredField("dev");
+        devField.setAccessible(true);
+        AbstractButton toggle = (AbstractButton) devField.get(settings);
+        onEventDispatchThread(() -> {
+            if (toggle.isSelected() != on) {
+                toggle.doClick();
+            }
+        });
+        System.out.println("OK dev " + (on ? "on" : "off"));
     }
 
     // Has the toggle that says exactly this be on or off; false, and an error, if there is none.

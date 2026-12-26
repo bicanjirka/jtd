@@ -16,7 +16,7 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.util.function.Consumer;
 
-/** The icons of the bar at the left, each painted round its centre in the colour set. */
+/** The icons of the bar at the left and of the level select, each painted round its centre in the colour set. */
 final class SideIcons {
 
     private static final int SIZE = 26;
@@ -86,6 +86,15 @@ final class SideIcons {
         speaker.lineTo(-8, 2.5f);
         speaker.closePath();
         g2.fill(speaker);
+    }
+
+    static void paintGear(Graphics2D g2) {
+        g2.setStroke(new BasicStroke(3f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+        for (int tooth = 0; tooth < 8; tooth++) {
+            double angle = tooth * Math.PI / 4;
+            g2.draw(new Line2D.Double(5 * Math.cos(angle), 5 * Math.sin(angle), 8.4 * Math.cos(angle), 8.4 * Math.sin(angle)));
+        }
+        g2.draw(new Ellipse2D.Float(-4.5f, -4.5f, 9, 9));
     }
 
     /** The rounds of a level, a line each. */

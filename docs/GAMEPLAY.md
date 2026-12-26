@@ -73,8 +73,8 @@ Every button that has a key shows it on a chip in its top-left corner.
 | `Ctrl`+`Shift`+`D`              | With Dev on: open or close the dev panel (playtesting controls; hold `Alt` to see their keys)        |
 | `Ctrl`+`Shift`+`W`              | With Dev on: open or close the wave panel (the level's rounds, to read and edit)                     |
 
-**Dev** is a switch in the menu's top right corner, lit while on, off until it is turned on, and kept. With it off nothing of a
-developer's tools is seen and none of their keys answers. With it on two more icons at the foot of the bar left of the board
+**Dev** is the switch "Developer tools" at the foot of the settings, off until it is turned on, and kept. It can be switched in a
+level too: a round already out is then not measured. With it off nothing of a developer's tools is seen and none of their keys answers. With it on two more icons at the foot of the bar left of the board
 open the same two panels; towers and upgrades sell for all they cost; and `z` restarts a round without asking. Turning it
 off ends every cheat.
 
@@ -653,7 +653,7 @@ level: restart it (`x`), or go to the level select (`m`). Both ask first while t
 does not. The game goes on behind the panel, so each choice is seen as it is made, and is kept for the next run. In the panel
 the keys its chips name work, `Space` pauses the game and plays it on, and the game's other keys rest; `Tab` goes from one volume
 to the other, `←` and `→` move it, `Home` and `End` take it to its ends. `Enter`, `Esc`, the menu button or a click anywhere else
-closes it.
+closes it. On the level select a gear at the top left opens the same panel, without the ways out.
 
 ## Damage numbers
 

@@ -136,7 +136,7 @@ its controls. It fits the window at the height a game opens at, and scrolls wher
 
 **The settings** (`SettingsPanel`) are one panel on Raised for all that the player sets: a caption over a faint line, then a line a
 setting, its name at the left, its key's chip, its control at the right. Every choice of a setting is in sight, so none has to
-be clicked through to be found. It opens beside its button, over whatever lies there, and never pauses the game or resizes the window, stays clear of the
+be clicked through to be found. The level select opens the same panel by a gear, in white: no level lends it a voice there. It opens beside its button, over whatever lies there, and never pauses the game or resizes the window, stays clear of the
 header, whose figures play goes on by, and goes with a press anywhere else.
 
 **The spell bar.** One panel, "Spells & Towers", holds the spell tiles and, right of them, the tower tiles; the width they

@@ -3,6 +3,7 @@ package td.ui.hud;
 import td.ui.control.ControlFace;
 import td.ui.control.GameKey;
 import td.ui.control.HudButton;
+import td.ui.control.HudSwitch;
 import td.ui.control.KeyBinder;
 import td.ui.number.DamageNumberMode;
 import td.ui.paint.Hud;
@@ -22,6 +23,7 @@ import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * The panel of what the player sets, the sound and what the board shows beside the game itself, and in a level of the ways
@@ -46,6 +48,7 @@ public final class SettingsPanel {
     private final ModeSwitch<BoardReadouts> readouts = new ModeSwitch<>(List.of(BoardReadouts.values()), BoardReadouts.ON,
             SettingsPanel::readoutsText, BoardReadouts::named);
     private final JLabel title = PanelParts.label(SETTINGS);
+    private final HudSwitch dev = new HudSwitch("Developer tools");
     private final HudButton restartLevel = raised("Restart level");
     private final HudButton levelSelect = raised("Level select");
     /** What is there only in a level. */
@@ -57,6 +60,8 @@ public final class SettingsPanel {
     private Runnable onRestartLevel = () -> {
     };
     private Runnable onLevelSelect = () -> {
+    };
+    private Consumer<Boolean> onDev = _ -> {
     };
     private boolean inLevel = false;
     private int lines = 0;
@@ -79,9 +84,12 @@ public final class SettingsPanel {
         ways.add(this.levelSelect);
         this.line(LINE_GAP, ways);
         this.levelLines.add(ways);
+        this.dev.setBackground(Hud.RAISED);
+        this.line(SECTION_GAP, this.dev);
         this.showLevel(Optional.empty());
         this.restartLevel.addActionListener(_ -> this.closeThen(this.onRestartLevel));
         this.levelSelect.addActionListener(_ -> this.closeThen(this.onLevelSelect));
+        this.dev.addActionListener(_ -> this.onDev.accept(this.dev.isSelected()));
         this.onKeyInLevel(GameKey.RESTART_LEVEL, this.restartLevel::doClick);
         this.onKeyInLevel(GameKey.MENU, this.levelSelect::doClick);
         this.onKeyInLevel(GameKey.PAUSE, () -> this.onPause.run());
@@ -160,6 +168,16 @@ public final class SettingsPanel {
         return this.sound;
     }
 
+    /** Called with whether the developer's panels are to be there, as the player switches it. */
+    public void onDev(Consumer<Boolean> listener) {
+        this.onDev = listener;
+    }
+
+    /** Has the switch say whether the developer's panels are there. */
+    public void showDev(boolean on) {
+        this.dev.setSelected(on);
+    }
+
     /** Whether it is open, and so has the keys. */
     public boolean isOpen() {
         return this.popup.isOpen();
@@ -201,6 +219,7 @@ public final class SettingsPanel {
 
     /** The loaded level's colour, on what is lit. */
     void setVoice(Color voice) {
+        this.dev.setAccent(voice);
         this.sound.setVoice(voice);
         this.numbers.setVoice(voice);
         this.readouts.setVoice(voice);
@@ -208,6 +227,9 @@ public final class SettingsPanel {
 
     void setTooltips(TooltipLayer tooltips) {
         this.closeTooltips = tooltips::closeAll;
+        tooltips.watchButton(this.dev, () -> Optional.of(NamedTooltip.of("Developer tools", List.of(
+                "For making levels: the wave panel (Ctrl+Shift+W) and the dev panel (Ctrl+Shift+D) can be opened in a game.",
+                "Towers sell for all they cost, and Z starts a round again without asking."))));
         this.numbers.buttons().forEach(button -> tooltips.watchButton(button, () -> Optional.of(NamedTooltip.of("Damage numbers",
                 "Off, Auto or All. Auto shows fewer as the board fills; All shows every hit."))));
         this.readouts.buttons().forEach(button -> tooltips.watchButton(button, () -> Optional.of(NamedTooltip.of("Bars and gauges",

@@ -123,18 +123,34 @@ final class WaveSession {
 
     // Dev.
 
-    /** Turns all of it on or off, and with it refunds in full; turning it off ends every cheat. Only while no level is open. */
-    void setDev(boolean on) {
-        if (on == this.dev) {
-            return;
-        }
-        this.dev = on;
-        this.meter.setOn(on);
-        if (on) {
+    /**
+     * Turns all of it on or off, and with it refunds in full; turning it off ends every cheat and applies an edit still open.
+     * Turned on in a level, it takes up the game as it stands: a round already out is not measured.
+     *
+     * @return what of the edit could not be written, as {@link #close} says it
+     */
+    Optional<String> setDev(boolean on) {
+        Optional<String> lost = Optional.empty();
+        if (on && !this.dev) {
+            this.dev = true;
+            this.meter.setOn(true);
             this.devControls.setRefundsInFull(true);
-        } else {
+            this.played.ifPresent(this::joinGame);
+        } else if (!on && this.dev) {
+            lost = this.leaveEdit();
+            this.playWritten(Note.none());
+            this.dev = false;
+            this.meter.setOn(false);
             this.devControls.endCheats();
         }
+        return lost;
+    }
+
+    private void joinGame(WrittenRounds game) {
+        this.begin();
+        this.watch.join(this.files.id(this.level().name()), this.level().name(), game).stream().map(Note::problem).forEach(this::tell);
+        this.openRound = Math.min(this.engine.roundsBefore() + 1, game.count());
+        this.tabulate();
     }
 
     boolean isDev() {
@@ -184,9 +200,7 @@ final class WaveSession {
         this.sendAfterChange = false;
         this.openRound = 1;
         if (this.dev) {
-            this.notebook.open(this.files.id(level.name()), level.name(), level.rounds().size()).map(Note::problem).ifPresent(this::tell);
-            this.watch.startOver();
-            this.watch.goesBy(this.taken().rounds().basisBefore(1));
+            this.watch.begin(this.files.id(level.name()), level.name(), this.taken().rounds()).map(Note::problem).ifPresent(this::tell);
         }
         this.tabulate();
     }
@@ -197,16 +211,23 @@ final class WaveSession {
      * @return what of an edit still open could not be written, why, and what was typed, since no field holds it any more
      */
     Optional<String> close() {
-        Optional<OpenEdit> typed = this.open;
-        this.begin();
-        this.settleOpenEdit();
-        Optional<String> lost = typed.filter(_ -> this.note.problem()).map(edit -> this.note.text() + TYPED + edit.edit().typed());
+        Optional<String> lost = this.leaveEdit();
         this.catchUp();
         this.written = Optional.empty();
         this.played = Optional.empty();
         this.changing = false;
         this.begin();
         return lost;
+    }
+
+    /** Settles an edit still open for good; answers what of it is lost. */
+    private Optional<String> leaveEdit() {
+        Optional<OpenEdit> typed = this.open;
+        typed.ifPresent(_ -> {
+            this.begin();
+            this.settleOpenEdit();
+        });
+        return typed.filter(_ -> this.note.problem()).map(edit -> this.note.text() + TYPED + edit.edit().typed());
     }
 
     /** Whether a level was opened and not left since. */
@@ -264,10 +285,7 @@ final class WaveSession {
      * says so.
      */
     void settle() {
-        if (this.open.isPresent()) {
-            this.begin();
-            this.settleOpenEdit();
-        }
+        this.leaveEdit();
         this.playWritten(Note.none());
     }
 

@@ -48,7 +48,7 @@ final class RoundWatch {
     private List<Out> sent = List.of();
     /** How many waves had started as the last round was given up: the plays up to that one count no more. */
     private long givenUp;
-    /** The game as it was put in play, which is not worth keeping while it stands so. */
+    /** The game as it was put in play, which is not worth keeping while it stands so; none for one joined on its way. */
     private Optional<GameSave> arrived = Optional.empty();
 
     /** A round sent, and what it went by. */
@@ -121,6 +121,38 @@ final class RoundWatch {
         this.seenSent = this.engine.checkpoint();
         this.seenOver = this.meter.finished();
         this.arrived = this.engine.save();
+    }
+
+    /**
+     * A game of the level {@code name}, kept in the folder {@code id}, was put in play at its start. No tick may run meanwhile.
+     *
+     * @return why what is kept of the level can't be read, if it can't
+     */
+    Optional<String> begin(String id, String name, WrittenRounds played) {
+        Optional<String> unread = this.notebook.open(id, name, played.count());
+        this.startOver();
+        this.goesBy(played.basisBefore(1));
+        return unread;
+    }
+
+    /**
+     * Watches the game in play from here on, whether ticks run or not. Once a round of it was sent, nobody noted what it was
+     * played with.
+     *
+     * @return what of the level can't be read or measured, and why
+     */
+    List<String> join(String id, String name, WrittenRounds played) {
+        Optional<String> unread = this.notebook.open(id, name, played.count());
+        this.giveUp();
+        this.seenSent = this.engine.checkpoint();
+        this.seenOver = this.meter.finished();
+        this.arrived = Optional.empty();
+        this.goesBy(this.seenSent.isEmpty() ? played.basisBefore(1) : RoundLog.UNKNOWN_BASIS);
+        this.basisSentWith = this.basis;
+        Optional<String> unmeasured = Optional.of(this.engine.getCurrentWaveIndex())
+                .filter(_ -> this.engine.round().phase() == RoundState.Phase.RUNNING)
+                .map(out -> "Round " + out + " is not measured: it was out before the developer tools were on");
+        return Stream.concat(unread.stream(), unmeasured.stream()).toList();
     }
 
     /** The round out, if one is, comes to no result of its own. */

@@ -3,17 +3,17 @@ package td;
 import td.dev.WaveSheet;
 import td.ui.hud.GameScreen;
 import td.ui.hud.PanelDev;
-import td.ui.hud.PanelLevelSelect;
 import td.ui.hud.PanelWaves;
+import td.ui.hud.SettingsPanel;
 import td.ui.hud.SideColumn;
 import td.util.ThreadConfined;
 
 import java.util.function.Consumer;
 
 /**
- * What the developer's column left of the board does: the wave panel shows the {@link WaveSession}'s sheet and asks it for
- * all the player does there, and the dev panel follows the game while it is open. Whether the column is there at all is the menu's Dev switch, which starts at what the player
- * chose last and keeps what they choose next.
+ * What the developer's panels left of the board do: the wave panel shows the {@link WaveSession}'s sheet and asks it for all
+ * the player does there, and the dev panel follows the game while it is open. Whether they are there at all is a switch of the
+ * settings, which starts at what the player chose last and keeps what they choose next.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class ColumnWiring {
@@ -22,6 +22,7 @@ final class ColumnWiring {
     private final WaveSession session;
     private final Consumer<Boolean> showCellGrid;
     private final Runnable releaseFocus;
+    private final Consumer<String> tell;
 
     /**
      * Wires the column of {@code screen} for as long as the window lives.
@@ -29,28 +30,30 @@ final class ColumnWiring {
      * @param showCellGrid has the board show the cell grid, or not
      * @param startAgain   asks for the last wave sent to be put back
      * @param releaseFocus gives the keys back to the board
+     * @param tell         shows the player a text beside the board
      */
     ColumnWiring(GameScreen screen, WaveSession session, TransportControl transport, PlayerSettings settings,
-            Consumer<Boolean> showCellGrid, Runnable startAgain, Runnable releaseFocus) {
+            Consumer<Boolean> showCellGrid, Runnable startAgain, Runnable releaseFocus, Consumer<String> tell) {
         this.column = screen.column();
         this.session = session;
         this.showCellGrid = showCellGrid;
         this.releaseFocus = releaseFocus;
+        this.tell = tell;
         this.column.onIcons(this::toggleDev, this::toggleWaves);
         this.wire(this.column.waves(), transport, startAgain);
         this.column.dev().onCellGrid(this::followCellGrid);
-        PanelLevelSelect menu = screen.levelSelect();
-        menu.onDev(on -> {
+        SettingsPanel panel = screen.settings();
+        panel.onDev(on -> {
             settings.keep(PlayerSettings.DEV, on ? PlayerSettings.ON : PlayerSettings.OFF);
             this.setDev(on);
         });
         boolean on = settings.kept(PlayerSettings.DEV).filter(PlayerSettings.ON::equals).isPresent();
-        menu.showDev(on);
+        panel.showDev(on);
         this.setDev(on);
     }
 
     private void setDev(boolean on) {
-        this.session.setDev(on);
+        this.session.setDev(on).ifPresent(this.tell);
         this.column.setDev(on);
         this.followCellGrid();
     }

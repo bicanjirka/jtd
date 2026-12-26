@@ -235,6 +235,55 @@ class WaveSessionTest {
     }
 
     @Test
+    void devTurnedOnWithARoundOutMeasuresTheNextOnesAndSaysNobodyKnowsWhatTheyFollow() {
+        this.start(false);
+        this.send();
+
+        this.session.setDev(true);
+        WaveSheet.Note said = this.note();
+        this.clearWithNoLeak();
+        this.play();
+
+        assertThat(said.text()).contains("Round 1 is not measured");
+        assertThat(this.row(1).kept().result()).isEmpty();
+        assertThat(this.row(2).kept().result()).isPresent();
+        assertThat(this.isSentStale(2)).isTrue();
+    }
+
+    @Test
+    void devTurnedOnBeforeTheFirstRoundIsSentKnowsTheWholeGame() {
+        this.start(false);
+
+        this.session.setDev(true);
+        this.play();
+
+        assertThat(this.isSentStale(1)).isFalse();
+        assertThat(this.isResultStale(1)).isFalse();
+    }
+
+    @Test
+    void devTurnedOffInALevelWritesWhatIsTypedAndEndsEveryCheat() throws IOException {
+        this.devControls.setInfiniteLives(true);
+        this.session.typed(2, THREE_GRUBS);
+
+        this.session.setDev(false);
+
+        assertThat(Files.readString(this.file)).contains("3 grub");
+        assertThat(this.devControls.cheatsOn()).isEmpty();
+        assertThat(this.engine.getGameWorld().economy().refundsInFull()).isFalse();
+    }
+
+    @Test
+    void devTurnedOffInALevelAnswersWhatWasTypedIfItCannotBeWritten() throws IOException {
+        this.session.typed(2, RoundDefinition.of("3 nobody"));
+
+        Optional<String> lost = this.session.setDev(false);
+
+        assertThat(lost.orElseThrow()).contains("Round 2", "3 nobody");
+        assertThat(Files.readString(this.file)).isEqualTo(TEXT);
+    }
+
+    @Test
     void twoEditsInABreakAreBothWrittenAndPlayedThoughTheRoundIsSentBeforeTheLoopStopped() throws IOException {
         this.session.applyRound(1, THREE_GRUBS.paying(FIRST_PAYS));
         this.session.applyRound(2, RoundDefinition.of("4 grub"));

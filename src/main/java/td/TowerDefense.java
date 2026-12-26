@@ -135,7 +135,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.questions = new LevelQuestions(this.getLayeredPane(), this.gameBoard, this.screen.tooltips(),
                 this.transport::speed, this.transport::setSpeed);
         this.column = new ColumnWiring(this.screen, this.session, this.transport, settings,
-                this.boardRenderer::setCellGridShown, this::requestRestartWave, this::requestFocusInWindow);
+                this.boardRenderer::setCellGridShown, this::requestRestartWave, this::requestFocusInWindow, this::setInfoText);
         ControlsWiring.Ways ways = new ControlsWiring.Ways(this::requestReturnToMenu, this::requestRestartWave,
                 this::requestRestartLevel);
         this.keys = new KeyCommandRunner(this.engine, this.lifecycle, this.transport,

@@ -375,7 +375,7 @@ flowchart LR
   by the kind of draw (`DrawKindReport`). The game paints with `PaintClock.none()`.
 - **The dev panel.** `td.dev` holds the playtesting cheats: `DevControls` behind `PanelDev` queues every one for
   the game-loop thread. Each toggle and field that says how the game stands reads it from there on every render pulse
-  (`LiveControls`), never from its own last click. The menu's Dev switch decides whether any of it is there: with it off
+  (`LiveControls`), never from its own last click. The settings' Developer tools switch decides whether any of it is there: with it off
   `KeyInterpreter` answers no developer's key and the left bar has no icon for its panels.
 - **Saves.** `td.save` writes a game between waves as text, complete enough to replay the next
   wave tick for tick. The engine keeps one as each wave is sent, the checkpoint a restart puts

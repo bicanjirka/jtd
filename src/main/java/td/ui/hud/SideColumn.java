@@ -63,6 +63,7 @@ public final class SideColumn extends JPanel {
         if (!on) {
             this.open.setVisible(false);
             this.bar.showOpen(false, false);
+            this.fit();
         }
     }
 

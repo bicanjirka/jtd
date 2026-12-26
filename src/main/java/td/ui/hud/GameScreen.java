@@ -146,7 +146,8 @@ public final class GameScreen {
         this.header.setTooltips(this.tooltips);
         this.settings.setTooltips(this.tooltips);
         this.toolbar.spells().setTooltips(this.tooltips);
-        this.levelSelect.setTooltips(this.tooltips);
+        this.levelSelect.setTooltips(this.tooltips, this.settings::isOpen);
+        this.levelSelect.onSettings(() -> this.settings.toggle(this.levelSelect.settingsSpot()));
         this.column.setTooltips(this.tooltips);
         this.bar().setTooltips(this.tooltips, this.settings::isOpen);
         this.bar().onMenu(this::toggleMenu);
@@ -261,6 +262,7 @@ public final class GameScreen {
 
     public void showMenuCard() {
         this.settings.showLevel(Optional.empty());
+        this.settings.setVoice(Hud.FOREGROUND);
         this.cards.show(this.content, CARD_MENU);
     }
 
