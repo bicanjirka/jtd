@@ -69,10 +69,10 @@ class TermLooksTest {
     }
 
     @Test
-    void aLineFaceShowsItsLevelAsARomanNumeral() {
+    void aLineFaceShowsItsLevelAsARomanNumeralPastItsFirst() {
         UpgradeNode node = UpgradeNode.of("test.line", "Line", 1);
 
         assertThat(TermLooks.faceOfLine(TowerFactory.Type.SNIPER, node, 3).numeral()).isEqualTo("III");
-        assertThat(TermLooks.faceOfLine(TowerFactory.Type.SNIPER, node, 0).numeral()).isEmpty();
+        assertThat(TermLooks.faceOfLine(TowerFactory.Type.SNIPER, node, 1).numeral()).isEmpty();
     }
 }

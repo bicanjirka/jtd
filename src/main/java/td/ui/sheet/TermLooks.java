@@ -48,12 +48,12 @@ public final class TermLooks {
         return IconFace.of(term.key(), monogram(term.title()), look.tone(), look.frame());
     }
 
-    /** The face of a perk line of {@code type} whose art is {@code artNode}'s, at {@code level}; 0 shows no numeral. */
+    /** The face of a perk line of {@code type} whose art is {@code artNode}'s, at {@code level}; a line's first step shows no numeral. */
     public static IconFace faceOfLine(TowerFactory.Type type, UpgradeNode artNode, int level) {
         String art = hasOwnTierArt(type, artNode) ? ownTierArt(type, artNode) : artNode.id();
         IconFace face = IconFace.of(art, monogram(artNode.displayName()), perkTone(type, artNode),
                 TowerBodyLooks.tierPaletteFor(artNode.tier()));
-        return level > 0 ? face.withNumeral(NUMERALS[level]) : face;
+        return level > 1 ? face.withNumeral(NUMERALS[level]) : face;
     }
 
     /**

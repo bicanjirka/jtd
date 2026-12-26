@@ -178,7 +178,7 @@ the other right. Where the builds are the two members of a cluster (the Burst's 
 nodes share slots: a slot shows the picked side's node, the hovered side's while you hover one, and a dashed `?`
 before either is picked. The members of a cluster that follows another may stand so too, one slot each: a follow-up
 shows only once the member it follows is picked (the Scorcher's captives' nodes). A tier's numeral stands in
-the tier band's strip; the numeral in a node's corner is its step in its line of nodes. A tower in the Spells & Towers panel is drawn as a node is, its price on the tag at its foot. A small badge on a node's corner stands for a need more than a tier below. Selecting a Beacon marks every
+the tier band's strip; a numeral in a node's corner is its step in its line of nodes, from the second on. A tower in the Spells & Towers panel is drawn as a node is, its price on the tag at its foot. A small badge on a node's corner stands for a need more than a tier below. Selecting a Beacon marks every
 tower in its light with a small gold diamond.
 
 ```mermaid
