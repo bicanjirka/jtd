@@ -9,6 +9,9 @@ towers, enemies and levels are in [`CONTENT.md`](CONTENT.md); what a wave script
 The game opens on a level-select screen. Pick a level to start it; each level brings its own
 board size, path, wave list, starting credits and starting lives.
 
+While nothing is selected the side panel shows the rules in short; what it says is written in `RulesSheetText`, so a change to a
+rule here is checked there too.
+
 Buy a tower from the toolbar (or with its key, `q`–`u`), then click a buildable
 cell to place it; hovering a toolbar button opens a tooltip of the tower, and the side panel shows
 it in full while you place it. The click that builds a tower selects it, as does clicking a placed

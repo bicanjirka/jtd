@@ -19,6 +19,7 @@ import td.ui.render.TooltipKey;
 import td.ui.render.TowerSheet;
 import td.ui.sheet.ConfirmPopup;
 import td.ui.sheet.GlyphPainter;
+import td.ui.sheet.RulesSheetText;
 import td.ui.sheet.SheetPane;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TowerSheetText;
@@ -47,14 +48,15 @@ import java.util.Optional;
 
 /**
  * The text pane under the tower toolbar: the selected tower's status and a sell button, the selected
- * enemy's sheet, the sheet of the tower being placed, or plain text. Each replaces the other, and
- * shows from its top. Only a click changes it; a hover opens a tooltip instead. Buying upgrades
- * happens on {@link PanelUpgradeTree}.
+ * enemy's sheet, the sheet of the tower being placed, plain text, or how the game is played while nothing
+ * is selected. Each replaces the other, and shows from its top. Only a click changes it; a hover opens a
+ * tooltip instead. Buying upgrades happens on {@link PanelUpgradeTree}.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class PanelTowerInfo extends JPanel implements EconomyListener {
 
     private static final InfoSheet NO_SHEET = new InfoSheet(List.of());
+    private static final InfoSheet RULES = RulesSheetText.sheet();
     /** Before the pane is laid out, the width the side panel gives it. */
     private static final int FALLBACK_TEXT_WIDTH = 170;
     private static final int MARGIN_X = 8;
@@ -236,9 +238,12 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
         this.sheetPane.setCaretPosition(0);
     }
 
+    /** Lets go of the tower, and shows how the game is played until something else is to be shown. */
     public void unselectTower() {
         this.selectedTower = null;
+        this.updateSellButton();
         this.closeTooltips();
+        this.replaceSheet(RULES);
     }
 
     public void setGameWorld(GameWorld context) {
@@ -257,7 +262,6 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
         if (this.selectedTower != null) {
             this.context.towers().sell(this.selectedTower);
             this.unselectTower();
-            this.updateSellButton();
             this.onDeselected.run();
         }
     }

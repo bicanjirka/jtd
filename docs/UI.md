@@ -217,6 +217,11 @@ that would be empty is left out. What is *on* it now (Buffs and Debuffs, the wid
 seconds left at the bottom left in pale blue and its count at the bottom right in white; both groups always stand, so one
 that comes moves nothing. What has a gauge of its own is not named again in a group.
 
+**The Info pane with nothing selected** shows how the game is played (`RulesSheetText`), with Dev on or off and whatever the round
+does. It is read at a glance: a heading, then rules of one line each, a term in it named as in any sheet, so its hover says the
+rest. All of it stands in view, with no scroll bar, at the size a game's window opens at, beside the level with the tallest Waves panel;
+a new rule takes the place of one that matters less. A number in it comes from its constant, a key from `GameKey`.
+
 **The record in the Info pane.** Under a divider, in the two columns of the stats, stands what the tower or the enemy has come to
 so far. Only figures the game keeps anyway are there. An enemy's description follows it.
 

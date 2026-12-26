@@ -74,7 +74,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final GameBoard gameBoard;
     private final BoardRenderer boardRenderer;
     private final Java2DFrameRenderer frameRenderer = new Java2DFrameRenderer(PaintClock.none());
-    private final String statusMessage = welcomeText();
 
     private final LoopDriver<RenderFrame> driver;
     private final GameSound sound;
@@ -209,17 +208,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.placeBoard(this.gameBoard);
         this.screen.sizeForMenu();
         this.setVisible(true);
-    }
-
-    /** The welcome text: only the keys no button in sight shows on its chip. */
-    static String welcomeText() {
-        return """
-                Welcome to Tower Defense
-
-                Every button with a key shows it in its corner.
-
-                esc - cancel placing
-                v - sound on or off""";
     }
 
     /** Game-loop thread, once a frame. */
@@ -505,7 +493,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.engine.clearEnemySelection();
         this.pointer.forgetEnemy();
         this.screen.console().unselectTower();
-        this.screen.console().getTowerInfo().setExternalText(this.statusMessage);
     }
 
     public void clearCell(int x, int y) {
