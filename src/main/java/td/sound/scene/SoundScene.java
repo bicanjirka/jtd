@@ -14,6 +14,9 @@ import java.util.List;
  */
 public record SoundScene(int game, Situation situation, List<Sounding> soundings, boolean silent) {
 
+    /** The number of the menu, which no game has. */
+    private static final int MENU = -1;
+
     public SoundScene {
         soundings = List.copyOf(soundings);
         if (silent && !soundings.isEmpty()) {
@@ -26,7 +29,17 @@ public record SoundScene(int game, Situation situation, List<Sounding> soundings
         return new SoundScene(game, situation, soundings, false);
     }
 
-    /** Nothing sounds, as in the menu. */
+    /** What the menu is like. */
+    public static SoundScene ofMenu(Situation situation, List<Sounding> soundings) {
+        return of(MENU, situation, soundings);
+    }
+
+    /** Whether the menu was found to be like this, and no game. */
+    public boolean isOfMenu() {
+        return this.game == MENU;
+    }
+
+    /** Nothing sounds. */
     public static SoundScene silent(int game) {
         return new SoundScene(game, Situation.menu(), List.of(), true);
     }

@@ -8,6 +8,7 @@ import td.sound.mix.Sample;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.function.Consumer;
 
 /**
  * Reads an Ogg Vorbis file. The decoder fills its last packet up and so gives more frames than there are; what is beyond
@@ -16,6 +17,8 @@ import java.io.IOException;
 final class VorbisFile {
 
     private static final int PIECE_BYTES = 1 << 14;
+    /** So much of a long file is decoded between two times that it is handed over. */
+    private static final int STAGE_FRAMES = 3 * Sample.FRAMES_PER_SECOND;
 
     /** Where the header of an Ogg page holds what. */
     private static final int PAGE_HEADER = 27;
@@ -26,8 +29,12 @@ final class VorbisFile {
     private VorbisFile() {
     }
 
-    /** @throws IOException where {@code file} is anything else, or gives fewer frames than it states */
-    static Sample read(byte[] file) throws IOException {
+    /**
+     * @param begun handed the sample again and again while it is decoded, each time with more of its frames in it, from its
+     *              beginning on; never where it is short
+     * @throws IOException where {@code file} is anything else, or gives fewer frames than it states
+     */
+    static Sample read(byte[] file, Consumer<Sample> begun) throws IOException {
         VorbisStream stream = new VorbisStream(onlyStreamOf(file));
         int channels = stream.getIdentificationHeader().getChannels();
         int rate = stream.getIdentificationHeader().getSampleRate();
@@ -36,11 +43,15 @@ final class VorbisFile {
                     + " channels at " + rate);
         }
         short[] frames = new short[Math.toIntExact(statedLength(file) * channels)];
-        int filled = fill(frames, stream);
-        if (filled < frames.length || frames.length == 0) {
+        if (frames.length == 0) {
+            throw new IOException("It states no frames");
+        }
+        Sample sample = new Sample(frames, channels);
+        int filled = fill(sample, stream, begun);
+        if (filled < frames.length) {
             throw new IOException("It states " + frames.length / channels + " frames and gives " + filled / channels);
         }
-        return new Sample(frames, channels);
+        return sample;
     }
 
     private static LogicalOggStream onlyStreamOf(byte[] file) throws IOException {
@@ -50,8 +61,11 @@ final class VorbisFile {
         throw new IOException("It holds no stream");
     }
 
-    /** Decodes piece by piece into {@code frames} until they are full or the stream is over; how many samples came. */
-    private static int fill(short[] frames, VorbisStream stream) throws IOException {
+    /** Decodes piece by piece into {@code sample} until it is full or the stream is over; how many samples came. */
+    private static int fill(Sample sample, VorbisStream stream, Consumer<Sample> begun) throws IOException {
+        short[] frames = sample.frames();
+        int stage = STAGE_FRAMES * sample.channels();
+        int due = stage;
         byte[] piece = new byte[PIECE_BYTES];
         int filled = 0;
         try {
@@ -62,6 +76,10 @@ final class VorbisFile {
                 }
                 for (int at = 0; at + 1 < read && filled < frames.length; at += Short.BYTES) {
                     frames[filled++] = (short) (piece[at] << Byte.SIZE | Byte.toUnsignedInt(piece[at + 1]));
+                }
+                if (filled >= due) {
+                    due += stage;
+                    begun.accept(sample);
                 }
             }
             return filled;

@@ -139,6 +139,8 @@ mus.hour.bed
 mus.keeper.stand
 mus.keeper.turned
 mus.keeper.walk
+mus.menu.theme.bed
+mus.menu.theme.out.bed
 mus.ridge.bed
 mus.twins.base
 mus.twins.end
@@ -303,6 +305,8 @@ mus.hour.bed.1.ogg  91623e751bcfa8462a6566f81fa860a2da7c7aface3e137193fedabe21e2
 mus.keeper.stand.1.ogg  4c122647a3ccc8d3d9b3dfc58081ac833ec9c179897c56f46094f5678267d300
 mus.keeper.turned.1.ogg  c4cdb81b89fd5f67a08a0c06070013c25bae23bbdbc8a34ea5c7b9d779c6a02c
 mus.keeper.walk.1.ogg  41b34ce63d415269316ec02d7816c6c9cad33d9229129f91b26b82b2ae380b29
+mus.menu.theme.bed.1.ogg  d47b3fc5787aa8a5568800822e356181e763fad73960354a368ec0d5b87794ab
+mus.menu.theme.out.bed.1.ogg  2e2a66b80fbce5474afbb0238503b091956631e1901f75cf3199a33f4dbafb60
 mus.ridge.bed.1.ogg  133469e0160ac0520731c355b030c6c19036ddc2e621536db133fa5bdc9d8b8f
 mus.twins.base.1.ogg  dcef2d524a9869b36e5661aff6622086366199fbb1eebd075fee973ade38b69d
 mus.twins.end.1.ogg  3c63c10855d8430394696d47cee9515d9c42c178a8e38a1af4e7261e0d6a3b38

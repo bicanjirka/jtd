@@ -7,6 +7,7 @@ import td.board.GroundMotif;
 import td.sound.mix.SceneFollower.LoopStep;
 import td.sound.scene.Cue;
 import td.sound.scene.CueKind;
+import td.sound.scene.Ending;
 import td.sound.scene.Situation;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
@@ -110,6 +111,25 @@ class SceneFollowerTest {
         this.startsOf(SoundScene.of(1, paused, List.of()));
 
         assertThat(this.startsOf(SoundScene.of(1, paused, List.of(happened(1))))).containsExactly(happened(1));
+    }
+
+    @Test
+    void aGameNobodyDescribesIsOverAndAMenuWhereNothingMovesIsNot() {
+        SoundScene menu = SoundScene.ofMenu(Situation.menu(), List.of());
+        SoundScene game = SoundScene.of(2, Situation.at(GroundMotif.COMB), List.of());
+        int aMinute = Sample.framesIn(60);
+
+        this.follower.follow(menu, 1, new ArrayList<>());
+        this.follower.follow(menu, aMinute, new ArrayList<>());
+        assertThat(this.follower.stands()).isEqualTo(Situation.menu());
+
+        this.follower.follow(SoundScene.silent(2), 1, new ArrayList<>());
+        assertThat(this.follower.stands()).as("before the game's first scene").isEqualTo(Situation.menu());
+
+        this.follower.follow(game, 1, new ArrayList<>());
+        assertThat(this.follower.stands()).isEqualTo(game.situation());
+        this.follower.follow(game, aMinute, new ArrayList<>());
+        assertThat(this.follower.stands().ending()).isNotEqualTo(Ending.NONE);
     }
 
     @ParameterizedTest

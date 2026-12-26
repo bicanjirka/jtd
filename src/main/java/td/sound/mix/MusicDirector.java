@@ -23,13 +23,19 @@ final class MusicDirector {
     private static final Change FIGHT_OVER = Change.atOnce(MusicState.FIGHT_OVER);
     private static final List<Row> NO_MUSIC = List.of(new Row((_, _) -> true, SILENCE));
     private static final Change CALM = Change.atOnce(MusicState.CALM);
+    private static final Change LEAVE = Change.atBar(MusicState.LEAVES, 1);
 
     /** What is done at each place that has music; at any other it is silent. Made once, for a block makes nothing. */
     private final Map<GroundMotif, List<Row>> tables = new EnumMap<>(GroundMotif.class);
+    /** How the way out ends, of each place that has one. */
+    private final Map<GroundMotif, Change> arrivals = new EnumMap<>(GroundMotif.class);
 
     MusicDirector(MusicSets sets) {
         for (MusicSets.Row place : sets.rows()) {
             this.tables.put(place.place(), table(place.introBars()));
+            if (place.outBars() > 0) {
+                this.arrivals.put(place.place(), Change.atBar(MusicState.CALM, place.outBars()));
+            }
         }
     }
 
@@ -73,6 +79,19 @@ final class MusicDirector {
             }
         }
         return CALM;
+    }
+
+    /** Whether the music of {@code from} leads over to that of {@code to}: it has a way out, and there is some to come to. */
+    boolean leadsOver(GroundMotif from, GroundMotif to) {
+        return from != to && this.arrivals.containsKey(from) && this.tables.containsKey(to);
+    }
+
+    /**
+     * The change to make instead while the music is still that of {@code from}, which the game has left for a place it
+     * {@link #leadsOver} to. The first is into the way out, the second is the arrival.
+     */
+    Change wayOut(MusicState last, GroundMotif from) {
+        return last == MusicState.LEAVES ? this.arrivals.get(from) : LEAVE;
     }
 
     /**

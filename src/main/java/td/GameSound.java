@@ -1,5 +1,6 @@
 package td;
 
+import td.board.GroundMotif;
 import td.board.LivingGround;
 import td.sound.mix.SoundDesk;
 import td.sound.mix.SoundLevels;
@@ -19,7 +20,6 @@ import td.util.Threads;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.BiFunction;
@@ -46,8 +46,10 @@ final class GameSound {
     private final SoundThread thread;
     private SoundChoice choice;
     private volatile SoundLevels levels;
-    /** What can be heard of the menu; empty while a level is played. */
-    private volatile Optional<SoundScene> menu = Optional.empty();
+    /** The newest scene of what is heard now: silence, until something is. */
+    private volatile Supplier<SoundScene> heard = held(SoundScene.silent(0));
+    /** Whether a level was chosen that is not there yet. */
+    private boolean leavingMenu;
     private boolean started;
     private Consumer<Boolean> onMuted = _ -> {
     };
@@ -55,29 +57,49 @@ final class GameSound {
     /**
      * Nothing runs before {@link #start}.
      *
-     * @param scenes the newest scene of the level, for any thread
      * @throws td.util.GameStartupException where a sound has no file
      */
-    GameSound(Supplier<SoundScene> scenes, PlayerSettings settings) {
+    GameSound(PlayerSettings settings) {
         this.settings = settings;
         this.choice = SoundChoice.keptIn(settings);
         this.levels = levelsOf(this.choice);
         SoundOutput output = OFF.equals(System.getProperty(LINE)) ? new NullOutput() : RetryingOutput.onThisMachine();
         this.thread = new SoundThread(new SoundDesk(SampleLoader.onItsOwnThread(SoundFiles.inGame()), this.log), this.log, output,
-                () -> this.menu.orElseGet(scenes), () -> this.levels, this.requests);
+                () -> this.heard.get(), () -> this.levels, this.requests);
     }
 
-    /** The menu shows {@code places}: they are heard from now on, and no level is. */
+    /** The menu shows {@code places}: they are heard from now on, and no level is. It may still move once it was left. */
     void hearMenu(List<LivingGround> places) {
-        this.menu = Optional.of(MenuSoundings.sceneOf(places));
+        if (!this.leavingMenu) {
+            this.heard = held(MenuSoundings.sceneOf(places));
+        }
     }
 
-    /** The level is heard from now on. */
-    void hearLevel() {
-        this.menu = Optional.empty();
+    /** A level on the ground of {@code place} was chosen: the menu's music goes over to that level's while it is loaded. */
+    void leaveMenuFor(GroundMotif place) {
+        this.leavingMenu = true;
+        this.heard = held(MenuSoundings.leavingFor(place));
     }
 
-    /** Plays from now on until the program exits; a second call does nothing. */
+    /**
+     * The level is heard from now on.
+     *
+     * @param scenes its newest scene, for any thread
+     */
+    void hearLevel(Supplier<SoundScene> scenes) {
+        this.leavingMenu = false;
+        this.heard = scenes;
+    }
+
+    /** One scene for as long as it holds: only a new object is a newer scene. */
+    private static Supplier<SoundScene> held(SoundScene scene) {
+        return () -> scene;
+    }
+
+    /**
+     * Plays from now on until the program exits; a second call does nothing. The line takes most of a second to open, and
+     * so does the theme to load, so this comes before what takes long as the program starts.
+     */
     void start() {
         Threads.assertEventDispatchThread("GameSound.start()");
         if (this.started) {

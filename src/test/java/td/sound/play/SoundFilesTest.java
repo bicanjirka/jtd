@@ -103,7 +103,7 @@ class SoundFilesTest {
 
     private static Optional<String> faultOf(SoundFiles.Take take) {
         try {
-            take.read();
+            take.read(_ -> { });
             return Optional.empty();
         } catch (IOException | RuntimeException e) {
             return Optional.of(take.file() + ": " + e);

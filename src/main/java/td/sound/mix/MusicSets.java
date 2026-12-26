@@ -12,7 +12,7 @@ import java.util.Map;
 import static td.sound.mix.MusicSet.in;
 import static td.sound.mix.MusicSet.stem;
 
-/** The table of which music a place has, by the ground it lies on. One without a row has none. */
+/** The table of which music a place has, by the ground it lies on; the menu lies on none. One without a row has none. */
 public final class MusicSets {
 
     /** How long a level's music takes to come near, and to step back, in seconds. */
@@ -20,6 +20,12 @@ public final class MusicSets {
     private static final double STEPS_BACK = 1;
     /** How far back it stands in a wave, in decibels. */
     private static final double FAR_BACK = -18;
+
+    /** How long the menu's theme takes to be back where it was about to be left, and to go where nothing follows it, in seconds. */
+    private static final double THEME_RETURNS = 1;
+    private static final double THEME_FADES = 2;
+    /** How long it goes on under its way out, in seconds. */
+    private static final double THEME_GIVES_WAY = 0.35;
 
     /** How long each change of the fight's music takes, in seconds: those within it are all but cuts. */
     private static final double BEGINS = 0.01;
@@ -50,6 +56,11 @@ public final class MusicSets {
         int introBars() {
             return this.sets.stream().mapToInt(MusicSet::introBars).max().orElse(0);
         }
+
+        /** How many bars the way out of this place lasts; 0 where no set has one. */
+        int outBars() {
+            return this.sets.stream().mapToInt(MusicSet::outBars).max().orElse(0);
+        }
     }
 
     /** The table of {@code rows}, one a place at most. */
@@ -70,10 +81,19 @@ public final class MusicSets {
     /** What the game plays. */
     public static MusicSets inGame() {
         return of(
+                row(GroundMotif.NONE, theme()),
                 row(GroundMotif.RAIN,
                         betweenWaves("mus.ridge"),
                         twins()),
                 row(GroundMotif.DUNES, betweenWaves("mus.hour"), keeper(), keepersLast()));
+    }
+
+    /** The menu's. A bar of it is one beat here, for it is left on the next one whenever a level is chosen. */
+    private static MusicSet theme() {
+        return MusicSet.of("mus.menu.theme", 105, 1,
+                in(MusicState.CALM, THEME_RETURNS, stem("bed", 0)),
+                in(MusicState.SILENT, THEME_FADES))
+                .withWayOut(4, THEME_GIVES_WAY, Stem.onceIntoTheNext("out.bed").at(0));
     }
 
     /** A level's own: near while the player builds, and far back in a wave. */

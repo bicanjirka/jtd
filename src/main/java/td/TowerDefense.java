@@ -96,6 +96,9 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setTitle(NAME + " v" + AppVersion.VERSION);
         this.setFocusable(true);
+        PlayerSettings settings = PlayerSettings.inSaveFolder();
+        this.sound = new GameSound(settings);
+        this.sound.start();
         this.engine = new GameEngine(this);
         this.gameWorld = this.engine.getGameWorld();
         this.devControls = new DevControls(this.gameWorld, this.engine::cellHighlight, this.engine::roundsBefore);
@@ -123,8 +126,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 new ShowLengths<>(TurnLengths::seconds,
                         time -> EndingLengths.readTicks(List.of(this.gameWorld.enemies().getEnemies()), time),
                         frame -> frame.dark().isSettled()));
-        PlayerSettings settings = PlayerSettings.inSaveFolder();
-        this.sound = new GameSound(this.driver::scene, settings);
         this.lifecycle = new LevelLifecycle(this.driver.loop(), SwingUtilities::invokeLater);
         this.session = new WaveSession(this.engine, this.devControls, LevelWaveFiles.builtIn(),
                 new RoundNotebook(Path.of(PlayerSettings.SAVE_FOLDER, "rounds")),
@@ -208,7 +209,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
             }
         });
         this.screen.levelSelect().onPlacesMoved(this.sound::hearMenu);
-        this.sound.start();
         this.screen.placeBoard(this.gameBoard);
         this.screen.sizeForMenu();
         this.setVisible(true);
@@ -249,6 +249,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.levelSelect().showProblem(problem.orElse(""));
         if (problem.isEmpty()) {
             this.screen.leaveMenuFor(card);
+            this.sound.leaveMenuFor(card.ground().motif());
             this.lifecycle.stopLoopThen(() -> {
                 this.installLevel();
                 this.screen.sizeForGame();
@@ -278,7 +279,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setWavePreview();
         this.transport.setSpeed(TickSpeed.NORMAL);
         this.lifecycle.start();
-        this.sound.hearLevel();
+        this.sound.hearLevel(this.driver::scene);
         this.requestFocusInWindow();
     }
 

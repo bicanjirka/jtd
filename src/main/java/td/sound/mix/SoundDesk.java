@@ -3,7 +3,6 @@ package td.sound.mix;
 import td.board.GroundMotif;
 import td.sound.scene.Cue;
 import td.sound.scene.CueKind;
-import td.sound.scene.Situation;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -45,6 +44,7 @@ public final class SoundDesk {
     /** The last level's. */
     private GroundMotif place = GroundMotif.NONE;
     private long frame;
+    private boolean effectsWanted;
 
     public SoundDesk(SampleSource samples, SoundLog log) {
         this.samples = samples;
@@ -73,13 +73,12 @@ public final class SoundDesk {
      * Makes the next block, of {@link #BLOCK_BYTES}. In this order, each step a statement of its own: what was asked for
      * since the last block is in the starts already; the scene adds to them; as another game begins, what still plays once
      * is let go, but for the music and for what the menu left; as another level begins, the long sounds of the last are forgotten; what is scattered falls; those that are to be heard are left; they start; the loops
-     * follow; the music follows, which lets go of its own, and ends where no scene comes any more; the gains are set; the
-     * voices are summed.
+     * follow; the music follows, which lets go of its own, and ends where no scene comes any more; with the first scene
+     * that is not silent the effects are asked for, behind the music; the gains are set; the voices are summed.
      *
      * @param scene the newest scene, the same object while there is no newer one
      */
     public void next(SoundScene scene, SoundLevels levels, byte[] block) {
-        this.wantAtFirst();
         SoundBank bank = this.samples.bank();
         boolean inMenu = this.follower.isInMenu();
         this.follower.follow(scene, BLOCK_FRAMES, this.starts);
@@ -89,7 +88,8 @@ public final class SoundDesk {
         this.admission.admit(this.starts, scene, bank, this.frame);
         this.start(bank);
         this.loops.follow(bank, BusLevels.Stand.of(scene.situation(), this.admission.isHushed()), this.frame);
-        this.music.follow(this.follower.isStale() ? Situation.menu() : scene.situation(), bank, this.frame);
+        this.music.follow(this.follower.stands(), bank, this.frame);
+        this.wantEffects(scene);
         this.valley.follow(scene.situation(), this.frame);
         this.buses.follow(scene.situation(), levels, this.admission.isCalling(), this.admission.isHushed(), this.valley);
         this.mixer.mix(block);
@@ -101,11 +101,15 @@ public final class SoundDesk {
         return this.mixer.bent();
     }
 
-    /** As the first block begins: all that sounds once, and the loops but the ambience's. */
-    private void wantAtFirst() {
-        if (this.frame > 0) {
+    /**
+     * As the first scene comes that is not silent: all that sounds once, and the loops but the ambience's. Before that the
+     * program is still starting, and only the music is worth what loading takes from it.
+     */
+    private void wantEffects(SoundScene scene) {
+        if (this.effectsWanted || scene.silent()) {
             return;
         }
+        this.effectsWanted = true;
         for (Cue cue : Cue.values()) {
             if (cue.kind() == CueKind.ONCE) {
                 this.samples.want(cue.id());
@@ -121,7 +125,7 @@ public final class SoundDesk {
         }
     }
 
-    /** A level's music and ambience are long, so only one level's are kept; the menu, which has none, leaves them for a return. */
+    /** A level's music and ambience are long, so only one level's are kept; the menu leaves them for a return, and its own are always kept. */
     private void leaveOtherPlace(GroundMotif next) {
         if (next == GroundMotif.NONE || next == this.place) {
             return;

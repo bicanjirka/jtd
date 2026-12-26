@@ -687,6 +687,9 @@ and The Last Hour have music between the rounds, which steps far back while a wa
 boss's fight; the Keeper of Hours' runs backward while he turns time back. Weather is heard on The Storm Ridge only. Nothing is told by sound alone: whatever is
 heard is on the screen too.
 
+The menu has the game's theme, "Rise and Acid". A level with music takes over from it without a gap: on the next beat after
+the click the theme gives way to a closing bar, and the level's music begins where that ends. Before any other level it fades.
+
 In the menu the place whose card the pointer is on is heard softly: rain and thunder, a torch, the turning of the hour. A level
 started there opens out of its place, which comes nearer while the other cards drift away; another click ends that at once.
 

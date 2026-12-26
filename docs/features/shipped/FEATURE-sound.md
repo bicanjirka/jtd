@@ -15,7 +15,7 @@
 - ✅ **All 56 sounds of the first set are kept**, and with them the music of the level and of the twins.
 - **In the first pilot every tower has a shooting sound and a hitting sound**, all treated alike, as the owner asks. The table is under
   "What the player hears".
-- **The kept audio is in git** (`src/main/resources/sound`, 254 files, 21 MiB), put there by `ship.py` alone. Every take, kept or not, still lies in one ignored folder of one working copy.
+- **The kept audio is in git** (`src/main/resources/sound`, 457 files, 41 MiB), put there by `ship.py` alone. Every take, kept or not, still lies in one ignored folder of one working copy.
 - **What sound costs the codebase**, by the plan's count and estimate (`docs/plans/shipped/sound.md`, "Counts and sizes"):
 
   | | The first 56 sounds | All 102 that are built for The Storm Ridge |
@@ -268,7 +268,7 @@ A mute and two volumes, kept between runs: one for the music, one for the effect
 - **An idea for later** (the owner's)**:** a cue of its own for a hit that armour absorbs. The Sniper's round 2 sound would fit it, by the
   owner's ear. The game keeps no trace of such a hit that a sound could be read from, so it needs a small change first.
 - The other five levels' own music, ambience and bosses (Q1). They follow in rounds, The Last Hour first (Q15).
-- A theme for the menu, by the default Q9.
+- A theme for the menu, by the default Q9. It came after that version: "Rise and Acid", which leads into the levels that have music.
 - Sound that changes what the game decides, or says more than the player may see.
 - Anything paid for.
 
@@ -366,7 +366,7 @@ Each holds unless the owner says otherwise; its number or name is enough.
 | | Default | The other way |
 |---|---|---|
 | **Q7** | Silence while the game's window is not in front, though the game plays on | sound plays on, so a wave can be followed from another window |
-| **Q9** | No music and no ambience in the level menu, in the first version | a theme of its own, which is one more piece to make |
+| **Q9** | No music and no ambience in the level menu, in the first version; both are there since 2026-12-26 | a theme of its own, which is one more piece to make |
 | **Q10** | A warning, heard once, as the lives fall to one | none; each lost life is heard anyway |
 | **Q13** | Sound is never the only signal: whatever is heard and matters can also be seen | a sound may carry a fact alone |
 | **Q17** | Sound is on at the first start, at a moderate volume. While it is being built it stays off until its controls exist | off until the player turns it on |

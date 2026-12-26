@@ -18,15 +18,21 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 
 /**
- * Decodes the sounds that are wanted, name by name in the order they are asked for, and keeps them until it is told to forget them. The executor does
- * the work, one task at a time; whoever asks never waits.
+ * Decodes the sounds that are wanted, name by name in the order they are asked for, and keeps them until it is told to forget
+ * them. The executor does the work, one task at a time; whoever asks never waits. A long sound that has one take is in the
+ * bank as soon as its first seconds are decoded. The rest is written into the same sample, far faster than it is heard, and
+ * a bank published after each stretch of it makes that stretch seen by whoever reads the bank before it reads the frames.
  */
 public final class SampleLoader implements SampleSource {
 
     private static final Logger LOG = LoggerFactory.getLogger(SampleLoader.class);
     private static final double BYTES_PER_MEGABYTE = 1_000_000;
+    /** What is read is published only whole, and together. */
+    private static final Consumer<Sample> NOT_BEFORE_ALL = _ -> {
+    };
 
     private final SoundFiles files;
     private final Executor executor;
@@ -54,7 +60,7 @@ public final class SampleLoader implements SampleSource {
     @Override
     public void want(String name) {
         if (this.asked.add(name)) {
-            this.executor.execute(() -> this.load(List.of(name)));
+            this.executor.execute(() -> this.load(List.of(name), begun -> this.bank = this.bank.with(Map.of(name, List.of(begun)))));
         }
     }
 
@@ -75,12 +81,12 @@ public final class SampleLoader implements SampleSource {
     @Override
     public void reload() {
         List<String> names = List.copyOf(this.asked);
-        this.executor.execute(() -> this.load(names));
+        this.executor.execute(() -> this.load(names, NOT_BEFORE_ALL));
     }
 
-    private void load(List<String> names) {
+    private void load(List<String> names, Consumer<Sample> begun) {
         Map<String, List<Sample>> loaded = new HashMap<>();
-        names.forEach(name -> loaded.put(name, this.takesOf(name)));
+        names.forEach(name -> loaded.put(name, this.takesOf(name, begun)));
         SoundBank next = this.bank.with(loaded);
         this.bank = next;
         loaded.forEach((name, takes) -> {
@@ -92,18 +98,18 @@ public final class SampleLoader implements SampleSource {
     }
 
     /** The takes to be tried where there are any and all can be read, or else the game's own; none where neither can. */
-    private List<Sample> takesOf(String name) {
+    private List<Sample> takesOf(String name, Consumer<Sample> begun) {
         List<SoundFiles.Take> tried = this.files.tried(name);
-        return Optional.of(tried).filter(takes -> !takes.isEmpty()).flatMap(SampleLoader::read)
-                .or(() -> read(this.files.builtIn(name))).orElse(List.of());
+        return Optional.of(tried).filter(takes -> !takes.isEmpty()).flatMap(takes -> read(takes, begun))
+                .or(() -> read(this.files.builtIn(name), begun)).orElse(List.of());
     }
 
     /** All of {@code takes} or nothing, since the number of a take can have a meaning. */
-    private static Optional<List<Sample>> read(List<SoundFiles.Take> takes) {
+    private static Optional<List<Sample>> read(List<SoundFiles.Take> takes, Consumer<Sample> begun) {
         List<Sample> samples = new ArrayList<>();
         for (SoundFiles.Take take : takes) {
             try {
-                samples.add(take.read());
+                samples.add(take.read(takes.size() == 1 ? begun : NOT_BEFORE_ALL));
             } catch (IOException | RuntimeException e) {
                 // The decoder answers a broken file with whatever its arithmetic runs into.
                 LOG.error("{} cannot be read, so its sound is not heard from it", take.file(), e);

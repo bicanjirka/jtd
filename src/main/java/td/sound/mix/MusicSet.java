@@ -16,10 +16,12 @@ import java.util.Optional;
  *
  * @param name      what the names of its stems' files begin with
  * @param introBars how many bars its intro lasts, which are over before the fight's own music comes; 0 where it has none
+ * @param outBars  how many bars after the start of its way out the music of the next place begins; 0 where it has none
  * @param clock     from when the stems that go on and on are counted
  * @param mixes     the states it is heard in; in any other it is off
  */
-record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, Clock clock, Map<MusicState, Mix> mixes) {
+record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int outBars, Clock clock,
+                Map<MusicState, Mix> mixes) {
 
     private static final int SECONDS_A_MINUTE = 60;
     /** How it goes where a state has no mix of its own. */
@@ -30,6 +32,9 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, Clo
         ordered.putAll(mixes);
         if (ordered.containsKey(MusicState.INTRO) != introBars > 0) {
             throw new GameStartupException("The intro of " + name + " and how many bars it lasts do not come together");
+        }
+        if (ordered.containsKey(MusicState.LEAVES) != outBars > 0) {
+            throw new GameStartupException("The way out of " + name + " and how many bars it lasts do not come together");
         }
         ordered.forEach((state, mix) -> {
             if (mix.levels().stream().map(Level::stem).distinct().count() < mix.levels().size()) {
@@ -45,7 +50,7 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, Clo
 
     /** From when a set's clock counts. */
     enum Clock {
-        /** From when its place is first seen. It never starts anew, so the music goes on where it is. */
+        /** From when it is first heard in its place. It goes on through every state there, so the music is where it would be. */
         OF_THE_PLACE,
         /** From when it begins to be heard, and anew as a state is left whose stems play once: what follows has its own beginning. */
         OF_ITS_OWN
@@ -58,7 +63,9 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, Clo
         /** Once, from its own beginning as a state begins that has it. */
         ONCE,
         /** The same, and the silence of its level's ending does not cut it. */
-        ONCE_TO_ITS_END
+        ONCE_TO_ITS_END,
+        /** The same, and the music of the next place does not cut it either: it sounds out under that. */
+        ONCE_INTO_THE_NEXT
     }
 
     /**
@@ -79,6 +86,10 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, Clo
 
         static Stem onceToItsEnd(String name) {
             return new Stem(name, Play.ONCE_TO_ITS_END, Optional.empty());
+        }
+
+        static Stem onceIntoTheNext(String name) {
+            return new Stem(name, Play.ONCE_INTO_THE_NEXT, Optional.empty());
         }
 
         static Stem partOf(FightVoice voice, String name) {
@@ -122,7 +133,7 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, Clo
     record Row(MusicState state, Mix mix) {
     }
 
-    /** The set of {@code rows}, one a state at most, on the clock of its place and without an intro. */
+    /** The set of {@code rows}, one a state at most, on the clock of its place, without an intro or a way out. */
     static MusicSet of(String name, int beatsAMinute, int beatsABar, Row... rows) {
         Map<MusicState, Mix> mixes = new EnumMap<>(MusicState.class);
         for (Row row : rows) {
@@ -130,20 +141,34 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, Clo
                 throw new GameStartupException("Two mixes of " + name + " for " + row.state());
             }
         }
-        return new MusicSet(name, beatsAMinute, beatsABar, 0, Clock.OF_THE_PLACE, mixes);
+        return new MusicSet(name, beatsAMinute, beatsABar, 0, 0, Clock.OF_THE_PLACE, mixes);
     }
 
     /** This set on {@code next}. */
     MusicSet withClock(Clock next) {
-        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, this.introBars, next, this.mixes);
+        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, this.introBars, this.outBars, next, this.mixes);
     }
 
     /** This set, led in for {@code bars} bars by {@code levels}, which are there {@code seconds} after the intro begins. */
     MusicSet withIntro(int bars, double seconds, Level... levels) {
-        Map<MusicState, Mix> led = new EnumMap<>(MusicState.class);
-        led.putAll(this.mixes);
-        led.put(MusicState.INTRO, in(MusicState.INTRO, seconds, levels).mix());
-        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, bars, this.clock, led);
+        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, bars, this.outBars, this.clock,
+                this.mixesWith(in(MusicState.INTRO, seconds, levels)));
+    }
+
+    /**
+     * This set, which leads over to the music of the next place by {@code levels}: they begin on a bar line, what else is
+     * heard is gone {@code seconds} later, and the next music begins {@code bars} bars after them.
+     */
+    MusicSet withWayOut(int bars, double seconds, Level... levels) {
+        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, this.introBars, bars, this.clock,
+                this.mixesWith(in(MusicState.LEAVES, seconds, levels)));
+    }
+
+    private Map<MusicState, Mix> mixesWith(Row row) {
+        Map<MusicState, Mix> all = new EnumMap<>(MusicState.class);
+        all.putAll(this.mixes);
+        all.put(row.state(), row.mix());
+        return all;
     }
 
     /** In {@code state} the stems of {@code levels} are heard, and are there {@code seconds} after the change to it. */

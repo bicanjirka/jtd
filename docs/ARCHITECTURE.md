@@ -417,15 +417,19 @@ SoundThread, a block at a time                       on sound
 - `td.sound.scene` holds the values, `td.sound.listen` reads them from the world, `td.sound.mix` decides what is heard and knows
   no thread, file or device, and `td.sound.play` is the machine. Nothing in the engine or the domain knows of sound.
 - While the menu shows, `GameSound` hands on a scene of its own in place of the level's: `MenuSoundings` makes it of the places' `LivingGround`s, on the EDT, which owns
-  what the menu shows, from the place that moves there.
+  what the menu shows, from the place that moves there. From the choice of a level on, that scene names the level's ground.
+- The music is keyed by the ground a level lies on, and the menu, on none, is a place like the others. A place whose set has a way
+  out (`MusicSet.withWayOut`) keeps the music until that is over, though the scenes are of the next place already: `MusicPlayer`
+  loads the next music meanwhile.
 - What sounds once starts as it appears in a scene or as its number rises; what loops sounds while it is listed. So sound that is
   muted, or has no device, runs on underneath and never bursts when it comes back.
-- `GameSound` is what `TowerDefense` holds of it: it puts the machine's parts together, starts the sound thread with the first level, and fades the sound
+- `GameSound` is what `TowerDefense` holds of it: it puts the machine's parts together, starts the sound thread before the rest of the window is made, so that the theme begins as it shows, and fades the sound
   out as the program exits. It keeps what the player chose and whether the window is away as one value (`SoundChoice`) and makes the
   levels from it, puts a refused payment and the dev panel's sound requests into the queue, and hands that panel the log as plain values. Each part makes the thread it needs: the loader its own
   with the first sound asked for, the output its watch as it first tries for a line.
 - A line that fails, hangs or got no block while the machine slept is closed, and another is tried for; until one opens the blocks go to
   the null output. A driver that never answers again costs the sound of that run and one warning in the log, and the game goes on. A tool sets `jtd.sound=off` and has the null output for good.
-- `SampleLoader` decodes the files of `src/main/resources/sound` as the desk asks for them by name, and keeps them.
+- `SampleLoader` decodes the files of `src/main/resources/sound` as the desk asks for them by name, and keeps them. The effects are asked for once the menu shows. A long file
+  can be heard from its first seconds on, while the rest of it is decoded.
 - Records: [0054](adr/0054-sound-ships-as-finished-files.md),
   [0055](adr/0055-a-sound-scene-is-described-then-played.md).

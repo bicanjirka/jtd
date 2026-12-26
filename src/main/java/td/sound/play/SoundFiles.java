@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -38,17 +39,20 @@ public final class SoundFiles {
     /** One file of a sound. */
     record Take(URL file, Format format) {
 
-        /** @throws IOException where it cannot be read or is not what its name says */
-        Sample read() throws IOException {
+        /**
+         * @param begun handed what is there already of a long one while the rest is decoded, as {@link VorbisFile#read} says
+         * @throws IOException where it cannot be read or is not what its name says
+         */
+        Sample read(Consumer<Sample> begun) throws IOException {
             try (InputStream opened = this.file.openStream()) {
-                return this.format.reader.read(opened.readAllBytes());
+                return this.format.reader.read(opened.readAllBytes(), begun);
             }
         }
     }
 
     /** How a file is told apart by its name, and read. */
     private enum Format {
-        WAV(".wav", WavFile::read),
+        WAV(".wav", (file, _) -> WavFile.read(file)),
         OGG(".ogg", VorbisFile::read);
 
         private final String extension;
@@ -62,7 +66,7 @@ public final class SoundFiles {
         /** Decodes the bytes of a whole file. */
         @FunctionalInterface
         private interface Reader {
-            Sample read(byte[] file) throws IOException;
+            Sample read(byte[] file, Consumer<Sample> begun) throws IOException;
         }
     }
 

@@ -6,6 +6,8 @@ enum MusicState {
     CALM("mus.calm"),
     /** In a wave: far back, under what the player listens for. */
     BACK("mus.back"),
+    /** Its place is left, and what is heard leads over to the music of the next. */
+    LEAVES("mus.leaves"),
     /** A boss's fight begins. */
     INTRO("mus.intro"),
     /** The fight is fought. */

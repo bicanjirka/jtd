@@ -85,7 +85,8 @@ frame build reads them.
   (`TowerStats`), and are read through **one accessor** (`GameWorld.level()`,
   `GameEngine.waveProgress()`, `EconomyLedger.state()`). Only an independent scalar may be a
   bare `volatile`.
-- Publish finished objects: fill a local, then assign. A concurrent collection doesn't make
+- Publish finished objects: fill a local, then assign. The one exception is a long sound, heard from its first seconds on
+  while `SampleLoader` still fills it. A concurrent collection doesn't make
   `clear()` + `addAll()` atomic.
 - A boss's turn holds the loop: no tick runs, frames still do, until its time on the wall clock is over (ADR 0045).
 - In play only the game loop changes a lane (`GameWorld.changeLane`, every lane at once `GameWorld.changeEveryLane`;

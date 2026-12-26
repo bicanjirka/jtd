@@ -12,8 +12,6 @@ import static java.util.Map.entry;
 /** Describes what can be heard of the menu: the place that moves, by sounds the game has for its like. */
 public final class MenuSoundings {
 
-    /** No level played is of this number. */
-    private static final int MENU = -1;
     private static final Row STILL = new Row(List.of(), List.of());
 
     private static final Map<GroundMotif, Row> ROWS = Map.ofEntries(
@@ -42,7 +40,12 @@ public final class MenuSoundings {
 
     /** The scene of a menu that shows {@code places}, each on a ground of its own. */
     public static SoundScene sceneOf(List<LivingGround> places) {
-        return SoundScene.of(MENU, Situation.menu(), places.stream()
+        return SoundScene.ofMenu(Situation.menu(), places.stream()
                 .flatMap(place -> ROWS.getOrDefault(place.motif(), STILL).of(place)).toList());
+    }
+
+    /** The scene of the menu from the choice of a level on the ground of {@code place} until that level is there. */
+    public static SoundScene leavingFor(GroundMotif place) {
+        return SoundScene.ofMenu(Situation.at(place), List.of());
     }
 }

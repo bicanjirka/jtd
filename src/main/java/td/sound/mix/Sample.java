@@ -2,7 +2,8 @@ package td.sound.mix;
 
 /**
  * One take of a sound, decoded: 16-bit samples at {@link #FRAMES_PER_SECOND}. The array is handed over and never written
- * again, so a sample may be read on any thread.
+ * again, so a sample may be read on any thread. The one exception is a long one that is handed over while the rest of it is
+ * still decoded: its later frames are silent until they are there, and whoever plays it is told of more by a new bank.
  *
  * @param frames   the samples of the first frame, one a channel, then those of the next
  * @param channels 1 or 2

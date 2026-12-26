@@ -2,6 +2,8 @@ package td.sound.mix;
 
 import td.sound.scene.Cue;
 import td.sound.scene.CueKind;
+import td.sound.scene.Ending;
+import td.sound.scene.Situation;
 import td.sound.scene.SoundScene;
 import td.sound.scene.Sounding;
 import td.util.ThreadConfined;
@@ -45,6 +47,8 @@ final class SceneFollower {
     /** The map of the scene before, for the next one to fill, so that none is made. */
     private Map<Cue, Sounding> spare = new EnumMap<>(Cue.class);
     private SoundScene last = SoundScene.silent(0);
+    /** Where the game was last told to stand; nowhere at first. */
+    private Situation stands = Situation.menu().withEnding(Ending.LOST);
     /** Whether a scene of the last one's game was heard that was not silent. */
     private boolean gameHeard;
     private boolean anotherGame;
@@ -64,6 +68,7 @@ final class SceneFollower {
             this.framesSinceNew = Math.min(this.framesSinceNew + frames, STALE_AFTER);
             if (this.isStale()) {
                 this.cameUp.clear();
+                this.endWhatNobodyDescribes();
             }
             return;
         }
@@ -75,6 +80,24 @@ final class SceneFollower {
         this.last = scene;
         // A game's silent scene stands for a moment before its first real one, and nobody is sure to read it.
         this.gameHeard |= !scene.silent();
+        if (!scene.silent()) {
+            this.stands = scene.situation();
+        }
+    }
+
+    /** The menu is told of only while something moves in it, so it stands without a word. */
+    private void endWhatNobodyDescribes() {
+        if (!this.isInMenu() && this.stands.ending() == Ending.NONE) {
+            this.stands = this.stands.withEnding(Ending.LOST);
+        }
+    }
+
+    /**
+     * Where the game stands, for the music: while a silent scene holds, still where it stood before, so that a game put back
+     * or left is no gap; and as one that is over once nobody describes it any more.
+     */
+    Situation stands() {
+        return this.stands;
     }
 
     private void addStarts(SoundScene scene, List<Sounding> starts) {
@@ -131,9 +154,9 @@ final class SceneFollower {
         return this.anotherGame;
     }
 
-    /** Whether the scene that holds now is of the menu, or of a game not described yet. */
+    /** Whether the scene that holds now is of the menu. */
     boolean isInMenu() {
-        return this.last.situation().isMenu();
+        return this.last.isOfMenu();
     }
 
     /** What to do about {@code loop}, whose sample is {@code loaded} or not and whose voice does {@code voice}. */

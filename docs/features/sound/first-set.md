@@ -290,6 +290,8 @@ the piece's identity, where its high point is and by what means, what each secti
 | | `hold` | Near silence: one held tone, a loop of 8 bars with no pulse; no rain, no drums | a twin has fallen, the game stands still, then the count |
 | | `fury` | A layer that makes everything larger: the reborn twin is stronger (16 bars) | after a rebirth, with its twin's voice back |
 | | `end` | The cadence that resolves the fight | both down |
+| `mus.menu.theme`, "Rise and Acid", 56 bars at 105 BPM (128 s), D Dorian | `bed` | The game's theme: a cello's tune that grows into acid lines, a climax and a way back | the menu |
+| | `out.bed` | One bar with a tail (11.4 s): the cello falls to D | a level with music is chosen; that level's music begins a bar later |
 
 This table is the order of round 1. What the game plays of the level's music is less: the one stem `bed` of direction C as
 round 2 made it (60 BPM, 32 bars, 128 s), near while no wave is out and far back under a wave, since the owner found music under a wave too much
