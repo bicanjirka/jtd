@@ -41,7 +41,6 @@ final class LastLapFrameBuilder implements BossBody {
     private static final double TRAILS = 0.4;
     private static final int ECHOES = 2;
     private static final double ECHO_TICKS = MomentLength.BEAT.ticks() / 4.0;
-    private static final double NEAR_CELLS = 3;
     private static final int BURST_TICKS = MomentLength.LONG.ticks();
     private static final float BURST_CELLS = 1.8f;
     private static final int FALL_TICKS = MomentLength.LINGER.ticks() + MomentLength.SLOW.ticks();
@@ -236,7 +235,7 @@ final class LastLapFrameBuilder implements BossBody {
         }
         RunShadow.Run shadow = run.get();
         double runIn = shadow.runIn(fight.into());
-        double near = 1 - Easing.clamp01((runIn - stands(fight)) / (NEAR_CELLS * fight.mob().cellSize()));
+        double near = 1 - Easing.clamp01((runIn - stands(fight)) / (RunShadow.NEAR_CELLS * fight.mob().cellSize()));
         double step = (shadow.runIn(1) - shadow.runIn(0)) * ECHO_TICKS * 2;
         List<EnemyBodyDraw> echoes = new ArrayList<>();
         for (int i = 1; i <= ECHOES; i++) {

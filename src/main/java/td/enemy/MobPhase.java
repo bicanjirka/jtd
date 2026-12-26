@@ -204,7 +204,7 @@ public final class MobPhase {
     }
 
     /** The phase it has fought its way to, the first being 0; what shows of it waits for its turn. */
-    int reached() {
+    public int reached() {
         return this.reached;
     }
 
@@ -228,9 +228,12 @@ public final class MobPhase {
         return this.shown() != this.reached;
     }
 
-    /** How far it is through the turn into its phase, 0 to 1; 1 once it is through. */
+    /**
+     * How far it is through the turn into its phase, 0 to 1; 1 once it is through. One that is away since has not let go of
+     * the turn it took, which may hold the game for another by now.
+     */
     public float turnShare() {
-        return this.turning.isPresent() ? this.turning.get().share() : 1f;
+        return this.turning.isPresent() && this.turning.get().isTakenBy(this) ? this.turning.get().share() : 1f;
     }
 
     /** Whether the phase it shows came without a sign. */

@@ -8,6 +8,7 @@ import td.effect.DamageSink;
 import td.effect.DazeTemplate;
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
@@ -155,6 +156,33 @@ class PhasesTest {
         assertThat(asTheSecondBegins).isFalse();
         assertThat(asTheLastBegins).isTrue();
         assertThat(world.phaseTurn().isOn()).isFalse();
+    }
+
+    @Test
+    void aBossThatIsAwayStaysInThePhaseItBrokeIntoWhileAnotherHoldsTheGame() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        EnemyClock clock = EnemyClock.over(world);
+        world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("standIn"));
+        DefinedEnemyMob away = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("away")
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAfterTicks(2, DARK))
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new PhaseBeganTrigger(1),
+                        new SendInPlaceAction(new SpawnEnemiesAction("standIn", new AbilitySpawnShape(1, 0), false), 1f, 0f)))));
+        DefinedEnemyMob other = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("other")
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAfterTicks(5, DARK)));
+
+        clock.tick(3);
+        boolean itsOwnTurn = world.phaseTurn().isOn();
+        world.phaseTurn().end();
+        for (int tick = 0; tick < 10 && !world.phaseTurn().isOn(); tick++) {
+            clock.tick(1);
+        }
+
+        assertThat(itsOwnTurn).isTrue();
+        assertThat(world.phaseTurn().isOn()).isTrue();
+        assertThat(away.appearance().errand().isAway()).isTrue();
+        assertThat(other.appearance().phase().shown()).isZero();
+        assertThat(away.appearance().phase().shown()).isEqualTo(1);
+        assertThat(away.appearance().phase().turnShare()).isEqualTo(1f);
     }
 
     @Test

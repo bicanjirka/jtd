@@ -32,6 +32,17 @@ public record PurgeRule(List<Integer> byPhase, HealTemplate heal) implements Cas
         return this.byPhase.get(Math.min(phase, this.byPhase.size() - 1));
     }
 
+    /** Whether it would find too little on {@code mob} as it is now, and so heal it. */
+    public boolean wouldHeal(DefinedEnemyMob mob) {
+        int found = 0;
+        for (EffectKind kind : mob.activeEffectKinds()) {
+            if (LIFTS.looksFor(kind)) {
+                found++;
+            }
+        }
+        return found < this.liftsIn(mob.appearance().phase().reached());
+    }
+
     @Override
     public MobMechanic begin(EnemyDefinition definition, LoadedLevel level, int pathIndex) {
         return new MobPurges();

@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -93,6 +94,17 @@ public final class MobCandles implements MobMechanic {
     /** Every candle, as it stands now, or as it stood when they were over. */
     public List<Candle> all() {
         return List.copyOf(this.candles);
+    }
+
+    /** The tick the newest of those that burn was lit; empty while none does. */
+    public OptionalInt newestLitAt() {
+        OptionalInt newest = OptionalInt.empty();
+        for (Candle candle : this.candles) {
+            if (candle.isLit() && (newest.isEmpty() || candle.since() > newest.getAsInt())) {
+                newest = OptionalInt.of(candle.since());
+            }
+        }
+        return newest;
     }
 
     /** How many are lit. */

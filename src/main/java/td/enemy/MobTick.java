@@ -102,6 +102,7 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
         // After they ticked, so an expiry is seen the tick it happens; whether or not one killed it, so a lethal
         // damage-over-time tick still records the loss.
         this.mob.moments().observeEffects(this.mob.stats().live(), gameTime);
+        this.mob.moments().observeHiding(this.mob.isHidden(), gameTime);
     }
 
     /** Where its walk has come to this tick, for what answers that. */

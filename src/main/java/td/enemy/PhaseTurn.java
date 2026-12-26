@@ -85,6 +85,11 @@ public final class PhaseTurn {
         }
     }
 
+    /** Whether it holds the game for {@code by}, perhaps among others. */
+    boolean isTakenBy(Object by) {
+        return this.takers.contains(by);
+    }
+
     /** Any thread: asks for its end; whether there was one to end. */
     public boolean skip() {
         return this.state.updateAndGet(now -> now == State.ON ? State.SKIPPED : now) != State.OFF;

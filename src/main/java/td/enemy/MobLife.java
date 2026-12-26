@@ -172,6 +172,11 @@ final class MobLife {
         return this.health.taken();
     }
 
+    /** Whether it is still to enter, and will within {@code ticks}. */
+    boolean entersWithin(int ticks) {
+        return this.isWaiting() && this.delay <= ticks;
+    }
+
     boolean isWaiting() {
         return this.stage == Stage.WAITING;
     }

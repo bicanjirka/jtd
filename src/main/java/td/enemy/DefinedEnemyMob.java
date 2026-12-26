@@ -115,6 +115,11 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.gameWorld.enemies().callerOf(this);
     }
 
+    /** Whether it died only because the mob that called it did. */
+    public boolean fellWithItsCaller() {
+        return !this.life.answersItsDeath();
+    }
+
     /** Whether the dev panel observes it: every event it goes through is written to the log. */
     public boolean isObserved() {
         return this.trace.isOn();
@@ -178,6 +183,11 @@ public final class DefinedEnemyMob implements EnemyMob {
     @Override
     public boolean isInactive() {
         return this.life.isWaiting();
+    }
+
+    /** Whether it is still to enter, and will within {@code ticks}. */
+    public boolean entersWithin(int ticks) {
+        return this.life.entersWithin(ticks);
     }
 
     public boolean isDead() {

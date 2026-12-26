@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.enemy.CrustFall;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobAppearance;
 import td.enemy.MobMoments;
@@ -16,15 +17,11 @@ import java.util.Arrays;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class CalderaSwing {
 
-    private static final float CHILLED_OPEN = 0.46f;
     /** How hard they are pulled open for each bit short of it, by cold that comes anew and by cold that keeps coming back. */
     private static final float FLUNG = 0.12f;
     private static final float EASED = 0.04f;
-    /** How much of its speed a swing loses each tick: as they open, as they are let go while opening, and as they fall. */
+    /** How much of its speed a swing loses each tick as they open. */
     private static final float OPENING_DRAG = 0.4f;
-    private static final float LET_GO_DRAG = 0.6f;
-    private static final float FALLING_DRAG = 0.15f;
-    private static final float WEIGHT = 0.009f;
     private static final float FROSTS = 0.2f;
     /** Let go from wider than this, they slam. */
     private static final float SLAMS_FROM = 0.9f;
@@ -44,7 +41,7 @@ final class CalderaSwing {
     private int sinceFlash = MobMoments.TICKS_REMEMBERED;
 
     private CalderaSwing() {
-        Arrays.fill(this.since, CalderaPoses.CALM_TICKS);
+        Arrays.fill(this.since, CrustFall.CALM_TICKS);
     }
 
     /** The swing of {@code mob} after its last tick: a replay of the few ticks its moments remember, cheap enough to run again. */
@@ -54,15 +51,15 @@ final class CalderaSwing {
         int oldest = MobMoments.TICKS_REMEMBERED - 1;
         // Where they stood before what is remembered is not known: the mean of its first ticks comes near it.
         float sum = 0f;
-        for (int back = oldest; back > oldest - CalderaPoses.CALM_TICKS; back--) {
+        for (int back = oldest; back > oldest - CrustFall.CALM_TICKS; back--) {
             Crust now = CalderaPoses.crustBefore(seen, back);
             sum += openIn(now);
             swing.count(now);
         }
-        swing.open = sum / CalderaPoses.CALM_TICKS;
+        swing.open = sum / CrustFall.CALM_TICKS;
         swing.widest = swing.open;
         swing.cold = coldIn(swing.worn());
-        for (int back = oldest - CalderaPoses.CALM_TICKS; back >= 0; back--) {
+        for (int back = oldest - CrustFall.CALM_TICKS; back >= 0; back--) {
             swing.tick(CalderaPoses.crustBefore(seen, back));
         }
         return swing;
@@ -93,7 +90,7 @@ final class CalderaSwing {
         this.coldBefore = this.cold;
         this.sinceFlash++;
         if (now.compareTo(this.was) > 0) {
-            boolean isNew = this.since[now.ordinal()] >= CalderaPoses.CALM_TICKS;
+            boolean isNew = this.since[now.ordinal()] >= CrustFall.CALM_TICKS;
             this.pull = isNew ? FLUNG : EASED;
             if (isNew) {
                 this.flash(false);
@@ -112,7 +109,7 @@ final class CalderaSwing {
     }
 
     private void fall(float goal) {
-        this.speed = this.speed * (1f - (this.speed > 0f ? LET_GO_DRAG : FALLING_DRAG)) - WEIGHT;
+        this.speed = CrustFall.speedAfter(this.speed);
         this.open += this.speed;
         this.widest = Math.max(this.widest, this.open);
         if (this.open <= goal) {
@@ -139,14 +136,14 @@ final class CalderaSwing {
 
     /** The coldest its crust has been of late, as {@link CalderaPoses} has the body. */
     Crust worn() {
-        return this.since[Crust.FROZEN.ordinal()] < CalderaPoses.CALM_TICKS ? Crust.FROZEN
-                : this.since[Crust.CHILLED.ordinal()] < CalderaPoses.CALM_TICKS ? Crust.CHILLED : Crust.WARM;
+        return this.since[Crust.FROZEN.ordinal()] < CrustFall.CALM_TICKS ? Crust.FROZEN
+                : this.since[Crust.CHILLED.ordinal()] < CrustFall.CALM_TICKS ? Crust.CHILLED : Crust.WARM;
     }
 
     private static float openIn(Crust state) {
         return switch (state) {
             case WARM -> 0f;
-            case CHILLED -> CHILLED_OPEN;
+            case CHILLED -> CrustFall.CHILLED_OPEN;
             case FROZEN -> 1f;
         };
     }

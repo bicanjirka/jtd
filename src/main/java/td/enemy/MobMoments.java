@@ -48,6 +48,7 @@ public final class MobMoments {
     private AbilityCast lastStrike;
     private ShieldHit lastShieldHit = ShieldHit.none();
     private int ticksInPhase;
+    private boolean wasHidden;
 
     MobMoments(MobPast past) {
         this.past = past;
@@ -109,6 +110,14 @@ public final class MobMoments {
         }
         this.past.addEffects(nowActive);
         this.ticksInPhase++;
+    }
+
+    /** Stamps that it can be aimed at again, whether something shows it or its hiding is over; once per live tick, after its effects. */
+    void observeHiding(boolean hidden, int gameTime) {
+        if (this.wasHidden && !hidden) {
+            this.lastTick.put(Moment.UNHIDDEN, gameTime);
+        }
+        this.wasHidden = hidden;
     }
 
     /** The kinds it had at the last {@link #observeEffects}. */
@@ -213,6 +222,8 @@ public final class MobMoments {
         TENTH_LOST,
         /** The last of its candles lit. */
         CANDLES_LIT,
+        /** It was hidden, and towers can aim at it again. */
+        UNHIDDEN,
         /** One it called was killed; only for a mob one of whose traits counts them. */
         CALLED_FELL,
         /** Never stamped on a mob that came from a wave. */

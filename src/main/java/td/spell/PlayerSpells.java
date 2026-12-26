@@ -256,6 +256,11 @@ public final class PlayerSpells {
         this.breach.roundSent(round, this.levelSpells.get().advancedAfterWave());
     }
 
+    /** Game loop: whether the level's advanced spell opened with the round won last, however long ago that was. */
+    public boolean lastRoundOpenedAdvanced() {
+        return this.roundsDone == this.levelSpells.get().advancedAfterWave();
+    }
+
     /** Any thread: Morale's casts in stock, which a save keeps. */
     public int stock() {
         return this.morale.stock();

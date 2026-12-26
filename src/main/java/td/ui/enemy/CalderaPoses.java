@@ -24,9 +24,6 @@ record CalderaPoses(boolean erupted, Crust crust) {
     static final int BURNING_TICKS = 3 * MomentLength.LINGER.ticks();
     static final float WRECK_SECONDS = TURN_SECONDS + 3 * (float) MomentLength.LINGER.seconds();
 
-    /** How long after it warms its crust still looks cold: about as long as its plates take to fall shut. */
-    static final int CALM_TICKS = MomentLength.SLOW.ticks();
-
     /** The state of its crust. */
     enum Crust {
         WARM, CHILLED, FROZEN

@@ -15,6 +15,9 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class RunShadow implements MobMechanic {
 
+    /** How many cells behind it the mob is close on its heels, which the board shows and which is heard. */
+    public static final double NEAR_CELLS = 3;
+
     private final float aheadCells;
 
     private int lap;

@@ -27,6 +27,11 @@ public record ChargeSpeedTrait(float perSecond, float most) implements Trait {
         return Math.min(this.most, 1f + this.perSecond * ticks / TickRate.TICKS_PER_SECOND);
     }
 
+    /** Whether it runs as fast as it ever will once it has charged {@code ticks}. */
+    public boolean isFullAfter(int ticks) {
+        return this.factorAfter(ticks) >= this.most;
+    }
+
     @Override
     public StatModifiers<EnemyStat> modifiers(TraitContext context) {
         return this.worksIn(context) ? StatModifiers.of(EnemyStat.MOVE_SPEED, StatModifier.times(this.factorAfter(context.spurredTicks())))

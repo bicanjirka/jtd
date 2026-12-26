@@ -135,6 +135,11 @@ public record Cleanse(Scope scope, Amount amount) {
         };
     }
 
+    /** Whether {@code kind} is one it looks for. */
+    public boolean looksFor(EffectKind kind) {
+        return this.scope.kinds.contains(kind);
+    }
+
     /** Those of {@code active} it lifts, in the order it looks. */
     List<EffectKind> liftsOf(Set<EffectKind> active) {
         return this.scope.kinds.stream().filter(active::contains).limit(this.amount == Amount.ALL ? Long.MAX_VALUE : 1).toList();
