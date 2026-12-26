@@ -32,7 +32,7 @@ public final class IceWakeMechanic implements AerieMechanic {
     @Override
     public TermText describe() {
         return TermText.of("an enemy it froze leaves an ").plus(TowerTerm.ICE_WAKE).plus(": every enemy within "
-                + TermNumbers.cells(RADIUS_CELLS) + " of it is ").plus(EffectKind.CHILL)
-                .plus(" by " + TermNumbers.percent(CHILL) + " while the freeze lasts, and a moment after");
+                + TermNumbers.cells(RADIUS_CELLS) + " of it has ").plus(EffectKind.CHILL)
+                .plus(" of " + TermNumbers.percent(CHILL) + " while the freeze lasts, and a moment after");
     }
 }

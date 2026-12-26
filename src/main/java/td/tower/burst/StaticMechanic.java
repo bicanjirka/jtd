@@ -36,9 +36,9 @@ public final class StaticMechanic implements BurstMechanic {
     @Override
     public TermText describe() {
         return TermText.of("passive ").plus(TowerTerm.STATIC).plus(": every enemy its stones or its ")
-                .plus(TowerTerm.ARC).plus(" damage carries a stack; at " + TermNumbers.percent(DISCHARGE_AT)
+                .plus(TowerTerm.ARC).plus(" damage carries a stack, this tower's own; at " + TermNumbers.percent(DISCHARGE_AT)
                         + " health or less it discharges " + TermNumbers.whole(this.dischargePoints)
-                        + " magic damage per stack into itself, and after that every hit of this tower's on it discharges"
+                        + " magic damage per stack into itself, and after that every such hit discharges"
                         + " at once; ")
                 .plus(WispYield.describe("discharges", TowerTerm.SPARK));
     }

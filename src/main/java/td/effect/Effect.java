@@ -130,7 +130,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
                 new EffectDynamics.Stacks(stacks, FADE_STEP_TICKS, true));
     }
 
-    /** Far more resilience, spirit and magic resist while active. */
+    /** Far more armor, resilience, tenacity, spirit and magic resist while active. */
     public static Effect unyielding(int durationTicks, DamageSink sink) {
         return timed(EffectKind.UNYIELDING, durationTicks, sink);
     }

@@ -39,8 +39,9 @@ public final class LightfallMechanic implements BeaconMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("throws its ").plus(TowerTerm.LIGHT)
+        return TermText.of("throws a second ").plus(TowerTerm.LIGHT)
                 .plus(" where the player casts it, for " + TermNumbers.seconds(TICKS / TickRate.TICKS_PER_SECOND)
-                        + "; its watch and its lessons stay with the Beacon; ").plus(COOLDOWN.words());
+                        + ", without its watch and its lessons; as it lands, it cuts the jamming and blinding fields over the"
+                        + " towers it lights for good; ").plus(COOLDOWN.words());
     }
 }

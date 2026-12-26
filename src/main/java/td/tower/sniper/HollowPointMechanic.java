@@ -34,7 +34,7 @@ final class HollowPointMechanic implements SniperMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("its ").plus(TowerTerm.HOLLOW_POINT).plus(" makes the enemy it hits ")
+        return TermText.of("its ").plus(TowerTerm.HOLLOW_POINT).plus(" gives the enemy it hits ")
                 .plus(EffectKind.BLEEDING).plus(": " + TermNumbers.percent(this.sharePerCell)
                         + " of the damage it deals a cell for "
                         + TermNumbers.seconds(Effect.BLEED_TICKS / TickRate.TICKS_PER_SECOND));

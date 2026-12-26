@@ -21,6 +21,6 @@ public final class GlareMechanic implements BeaconMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("an enemy in the light is ").plus(EffectKind.EXPOSED);
+        return TermText.of("an enemy in the light has ").plus(EffectKind.EXPOSED);
     }
 }

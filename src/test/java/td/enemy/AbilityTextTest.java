@@ -95,7 +95,7 @@ class AbilityTextTest {
                 LeaveZoneAction.healingGround(1.5f, 100, 0.4f));
 
         assertThat(this.plain(pool))
-                .startsWith("every 3 s: leaves ground 1.5 cells wide that gives enemies on it Heal of")
+                .startsWith("every 3 s: leaves ground 1.5 cells in radius that gives enemies on it Heal of")
                 .endsWith("a second, for 5 s");
         assertThat(AbilityText.of(pool, this.words).mentions()).containsExactly(EffectKind.HEAL);
     }

@@ -34,8 +34,8 @@ public final class MenhirMechanic implements ObeliskMechanic {
 
     private static final float CHAMPION_WEAR = 16f;
 
-    private static final Cooldown COOLDOWN = Cooldown.of(TowerTerm.MENHIR, COOLDOWN_SECONDS, TermText.of("each day ("
-            + TermNumbers.seconds(SunClock.DAY_TICKS / TickRate.TICKS_PER_SECOND) + ") on which an enemy stood in its field takes "
+    private static final Cooldown COOLDOWN = Cooldown.of(TowerTerm.MENHIR, COOLDOWN_SECONDS, TermText.of("every "
+            + TermNumbers.seconds(SunClock.DAY_TICKS / TickRate.TICKS_PER_SECOND) + " in which an enemy stood in its Obelisk's field takes "
             + TermNumbers.seconds(DAY_SECONDS_OFF) + " off"));
 
     // Asked for every tick: kept, so asking builds nothing.
@@ -57,9 +57,9 @@ public final class MenhirMechanic implements ObeliskMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("a stone dropped on a path for " + TermNumbers.seconds(SECONDS)
+        return TermText.of("a stone dropped on a path for up to " + TermNumbers.seconds(SECONDS)
                         + ", down in " + TermNumbers.seconds(FALL_SECONDS) + "; no enemy walks into it, and the crowd behind it gains ").plus(EffectKind.TOLL)
                 .plus(" as in the field; as it ends everyone within " + TermNumbers.cells(SPREAD_CELLS) + " gains "
-                        + BURST_STACKS + " more; a Boss soon breaks it; ").plus(COOLDOWN.words());
+                        + BURST_STACKS + " more; a waiting Boss breaks it soon, a Champion later; ").plus(COOLDOWN.words());
     }
 }

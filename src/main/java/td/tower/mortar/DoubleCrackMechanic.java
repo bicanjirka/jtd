@@ -31,7 +31,7 @@ public final class DoubleCrackMechanic implements MortarMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("every shell's share of ").plus(EffectKind.CRACKED)
+        return TermText.of("this Mortar's share of ").plus(EffectKind.CRACKED)
                 .plus(" is worth " + TermNumbers.times(this.times) + " the stacks: " + CrackingShellsMechanic.STACKS * this.times
                         + " stacks, " + this.deepStacks * this.times + " with Deep Crack");
     }

@@ -131,7 +131,7 @@ public enum TrickAffix implements Affix {
 
         @Override
         public TermText describe() {
-            return TermText.of("every tower that picks one target aims at it while it is in range");
+            return TermText.of("a tower that picks one target aims at it while it is in range, but after an enemy with ").plus(EffectKind.PRIORITY).plus(" or one about to leak");
         }
     },
     ADAPTING("Adapting") {
@@ -166,7 +166,7 @@ public enum TrickAffix implements Affix {
 
         @Override
         public TermText describe() {
-            return TermText.format("stays hidden: no tower can aim at it until a {} shows it", EffectKind.REVEALED);
+            return TermText.format("stays hidden: no tower can aim at it until a {}, a {} or a {} shows it", EffectKind.REVEALED, EffectKind.BURN, EffectKind.SOULFIRE);
         }
     },
     ENRAGED("Enraged") {

@@ -199,13 +199,13 @@ public enum ShellKind {
     }
 
     /**
-     * Where it lands, said after "each": "leaves tar ... wide for ... that, every ..., adds ... to Poison and slows by
+     * Where it lands, said after "each": "leaves tar ... in radius for ...; every ... on it adds ... to Poison and slows by
      * ... (Tar) for ..., holding Wither on whatever stands in it".
      */
     public TermText groundText() {
         Ground left = this.ground.orElseThrow(() -> new IllegalStateException(this + " leaves no ground"));
         String extent = left.blastShare() > 0f ? "over " + TermNumbers.percent(left.blastShare()) + " of its blast"
-                : TermNumbers.cells(left.radiusCells()) + " wide";
+                : TermNumbers.cells(left.radiusCells()) + " in radius";
         String lasting = left.lastsTheWave() ? "that lasts until the wave ends" : "for " + seconds(left);
         TermText text = TermText.of("leaves " + left.noun() + " " + extent + " " + lasting).plus(pulseText(left));
         return left.kind().marks().map(mark -> text.plus(", holding ").plus(mark).plus(" on whatever stands in it"))
@@ -220,7 +220,7 @@ public enum ShellKind {
         return TermNumbers.seconds(ticks / TickRate.TICKS_PER_SECOND);
     }
 
-    /** What each pulse of {@code ground} does, from " that, every 0.5 s, " on; empty for one that does nothing. */
+    /** What each pulse of {@code ground} does, from "; every 0.5 s on it " on; empty for one that does nothing. */
     private static TermText pulseText(Ground ground) {
         ZonePulse pulse = ground.pulse();
         List<TermText> parts = new ArrayList<>();
@@ -228,7 +228,9 @@ public enum ShellKind {
         if (pulse.strength() > 0) {
             ground.kind().fuels().ifPresent(pool -> parts.add(TermText.of("adds " + points + " to ").plus(pool)));
             if (ground.kind().hitsDirectly()) {
-                parts.add(TermText.of("deals " + points + " magic damage"));
+                TermText dealt = TermText.of("deals " + points + " magic damage");
+                parts.add(pulse.frozenTimes() == 1f ? dealt : dealt.plus(" (" + TermNumbers.times(pulse.frozenTimes())
+                        + " under ").plus(EffectKind.FREEZE).plus(")"));
             }
         }
         if (pulse.slow().slows()) {
@@ -239,13 +241,9 @@ public enum ShellKind {
         if (parts.isEmpty()) {
             return TermText.empty();
         }
-        TermText text = TermText.of(" that, every " + seconds(ZonePulse.PULSE_TICKS) + ", ");
+        TermText text = TermText.of("; every " + seconds(ZonePulse.PULSE_TICKS) + " on it ");
         for (int i = 0; i < parts.size(); i++) {
             text = text.plus(i == 0 ? "" : i == parts.size() - 1 ? " and " : ", ").plus(parts.get(i));
-        }
-        if (pulse.frozenTimes() != 1f && pulse.strength() > 0) {
-            text = text.plus(", " + TermNumbers.number(pulse.frozenTimes()) + " times as much on an enemy under ")
-                    .plus(EffectKind.FREEZE);
         }
         ZonePulse.Freeze freeze = pulse.freeze();
         return freeze.freezes() ? text.plus("; every " + TermNumbers.ordinal(freeze.pulses())

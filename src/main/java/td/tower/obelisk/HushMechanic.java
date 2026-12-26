@@ -15,7 +15,7 @@ final class HushMechanic implements ObeliskMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("an enemy in the field is ").plus(EffectKind.SILENCED).plus(" while inside and "
+        return TermText.of("an enemy in the field has ").plus(EffectKind.SILENCED).plus(" while inside and "
                 + TermNumbers.seconds(ObeliskSpec.LINGER_TICKS / TickRate.TICKS_PER_SECOND) + " after it leaves");
     }
 }

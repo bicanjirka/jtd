@@ -58,8 +58,8 @@ final class EffectSentences {
             case DAZED -> TermText.of("stops it, keeps its abilities from firing and breaks what it is casting; it can't dodge");
             case DOOM -> TermText.of("when it ends, it takes a share of all the damage it took while it lasted, as true magic"
                     + " damage that goes past ").plus(EffectKind.SHIELD);
-            case BLIGHT -> TermText.of("it has ").plus(EffectKind.POISON)
-                    .plus(" for as long as this lasts, and a slow that grows to its strongest as it ends");
+            case BLIGHT -> TermText.of("it brings ").plus(EffectKind.POISON)
+                    .plus(", and a slow that grows to its strongest as it ends");
             case BACKLASH -> TermText.of("what its ").plus(EnemyStat.REGENERATION).plus(", a ").plus(EffectKind.HEAL)
                     .plus(" or a ").plus(EffectKind.SHIELD).plus(" would give it strikes it as magic damage instead, up to the"
                             + " points the hex holds; once they are spent the hex ends");
@@ -79,7 +79,7 @@ final class EffectSentences {
             case DRAGGED -> TermText.of("slows by as much as the field gives, deeper with every stack of ")
                     .plus(EffectKind.TOLL).plus(", and stretches what it casts as much; only the strongest slow counts");
             case DEAD_ZONE -> changes(TermNumbers.signed(kind.rule().perStack().get(EnemyStat.SPIRIT).setTo()), EnemyStat.SPIRIT)
-                    .plus(", so ").plus(EffectKind.HEAL).plus(" and ").plus(EffectKind.SHIELD).plus(" are worth nothing");
+                    .plus(", so ").plus(EnemyStat.REGENERATION).plus(", ").plus(EffectKind.HEAL).plus(" and ").plus(EffectKind.SHIELD).plus(" are worth nothing");
             case CRACKED -> TermText.of("each stack: ")
                     .plus(changes(TermNumbers.signed(DamageUnits.inPoints(perStack(kind, EnemyStat.PLATING))), EnemyStat.PLATING))
                     .plus(inShares(kind));
@@ -102,7 +102,9 @@ final class EffectSentences {
                             EnemyStat.PHYSICAL_DAMAGE_TAKEN, EnemyStat.MAGIC_DAMAGE_TAKEN))
                     .plus(", as many stacks as the ally that gives it has to give; away from it they fade");
             case UNYIELDING -> TermText.join(", ", List.of(
+                    changes(TermNumbers.signed(perStack(kind, EnemyStat.ARMOR)), EnemyStat.ARMOR),
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.RESILIENCE)), EnemyStat.RESILIENCE),
+                    changes(TermNumbers.signed(perStack(kind, EnemyStat.TENACITY)), EnemyStat.TENACITY),
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.SPIRIT)), EnemyStat.SPIRIT),
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.MAGIC_RESIST)), EnemyStat.MAGIC_RESIST)));
             case EN_GARDE -> TermText.of("each stack: ")

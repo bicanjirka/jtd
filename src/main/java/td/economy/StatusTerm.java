@@ -7,11 +7,11 @@ import td.term.TermText;
 /** What the status bar counts: the round, the lives left, the score and the cash. */
 public enum StatusTerm implements Term {
     WAVE("Wave", "a round sends one wave down each path"),
-    LIVES("Lives", "an enemy that reaches the end costs lives, every one left if it is the boss, and its bounty off your"
+    LIVES("Lives", "an enemy that reaches the end costs a life, every one left if it is the boss, and its bounty off your"
             + " score"),
     SCORE("Score", "kills add their bounty, more for higher ranks, and a Boss its own score, more the earlier it"
             + " falls; a leak takes its bounty back"),
-    CASH("Cash", "kills pay their bounty; selling a tower refunds " + TermNumbers.percent(SellRefund.SHARE)
+    CASH("Cash", "kills pay their bounty, and some rounds a bonus once cleared with no leak; selling a tower refunds " + TermNumbers.percent(SellRefund.SHARE)
             + " of what you paid for it");
 
     private final String title;

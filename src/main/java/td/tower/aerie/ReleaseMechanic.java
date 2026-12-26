@@ -20,7 +20,7 @@ public final class ReleaseMechanic implements AerieMechanic {
     public TermText describe() {
         return TermText.of("every " + TermNumbers.ordinal(EVERY) + " ").plus(EffectKind.FREEZE).plus(" sets off a ")
                 .plus(TowerTerm.RELEASE).plus(": as many missiles as the ").plus(TowerTerm.NEST)
-                .plus(" holds, at once, one at each enemy in range, soonest out first, and round again while missiles "
+                .plus(" has places, at once, one at each enemy in range, soonest out first, and round again while missiles "
                         + "are left; with no enemy in range it waits for one");
     }
 }

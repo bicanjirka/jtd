@@ -52,7 +52,7 @@ public final class StormCloudMechanic implements BurstMechanic {
     @Override
     public TermText describe() {
         return TermText.of("a cloud takes the enemy nearest where it is cast, within " + TermNumbers.cells(SNAP_CELLS) + ", and follows it for "
-                        + TermNumbers.seconds(this.seconds) + "; every " + TermNumbers.seconds(this.paceSeconds)
+                        + TermNumbers.seconds(this.seconds) + ", moving on to the nearest one under it when that dies; every " + TermNumbers.seconds(this.paceSeconds)
                         + " a bolt strikes the healthiest enemy within " + TermNumbers.cells(this.radiusCells) + " of it for "
                         + TermNumbers.number(this.boltPoints) + " magic damage and leaves ")
                 .plus(TowerTerm.STATIC).plus("; once the tower owns ").plus(TowerTerm.ARC)

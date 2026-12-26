@@ -84,7 +84,7 @@ public enum TowerStat implements StatKey, StatTerm {
             "Crit damage", StatDirection.HIGHER, StatGroup.CRIT, Shows.WHILE_IT_CRITS, true),
     AIM_STACKS(0f, 0f, Float.MAX_VALUE, StatUnit.STACKS, "Steady Aim", "Steady Aim stacks", StatDirection.HIGHER,
             StatGroup.CRIT, Shows.OFF_DEFAULT, false),
-    AIM_STACKS_PER_SHOT(0f, 0f, Float.MAX_VALUE, StatUnit.STACKS, "Aim a shot", "Steady Aim stacks a shot",
+    AIM_STACKS_PER_SHOT(0f, 0f, Float.MAX_VALUE, StatUnit.STACKS, "Aim per shot", "Steady Aim stacks per shot",
             StatDirection.HIGHER, StatGroup.CRIT, Shows.OFF_DEFAULT, false),
     ARMOR_PENETRATION_FLAT(0f, 0f, Float.MAX_VALUE, StatUnit.POINTS, "Armor ignored", "Armor ignored",
             StatDirection.HIGHER, StatGroup.CRIT, Shows.OFF_DEFAULT, true),
@@ -243,8 +243,7 @@ public enum TowerStat implements StatKey, StatTerm {
             case HEAVY_DAMAGE -> TermText.format("what a {} deals past the Mortar's damage", TowerTerm.HEAVY_SHELL);
             case SECOND_MISSILE_DAMAGE -> TermText.format("what a {} or {} missile deals past the Aerie's damage",
                     TowerTerm.RUBY, TowerTerm.SHADE);
-            case SHATTER_DAMAGE -> TermText.format("the magic damage a {} deals each enemy it reaches, whatever the "
-                    + "missile dealt", TowerTerm.SHATTER);
+            case SHATTER_DAMAGE -> TermText.format("the magic damage a {} deals each enemy it reaches", TowerTerm.SHATTER);
             case CRIT_CHANCE -> TermText.of("the chance a hit crits");
             case CRIT_MULTIPLIER -> TermText.of("what a crit deals, as a share of a normal hit");
             case AIM_STACKS -> TermText.format("how many stacks of {} it can hold", TowerTerm.STEADY_AIM);

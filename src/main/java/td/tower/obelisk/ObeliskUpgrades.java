@@ -45,6 +45,7 @@ public final class ObeliskUpgrades {
             .or(UpgradeCondition.owns(RUNE_OF_AGES.id()))
             .or(UpgradeCondition.owns(RUNE_OF_SHADOW.id()));
     private static final UpgradeNode MOON_SHADOW = UpgradeNode.of("obelisk.moon_shadow", "Moon Shadow", 30)
+            .withOwnArt()
             .withRequires(UpgradeCondition.owns(SUNDIAL.id()))
             .inTier(3);
     private static final UpgradeNode WIDE_FIELD_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Wide Field II", 40)
@@ -58,6 +59,7 @@ public final class ObeliskUpgrades {
             .withRequires(A_RUNE)
             .inTier(4);
     private static final UpgradeNode YESTERDAY = UpgradeNode.of("obelisk.yesterday", "Yesterday", 15)
+            .withOwnArt()
             .withRequires(UpgradeCondition.owns(SUNDIAL.id()))
             .inTier(4);
 

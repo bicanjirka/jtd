@@ -23,9 +23,9 @@ public final class ChargedStonesMechanic implements BurstMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("every hit that damages an enemy adds a stack of its ").plus(TowerTerm.STATIC).plus(" or ")
+        return TermText.of("every stone that damages an enemy adds a stack of its ").plus(TowerTerm.STATIC).plus(" or ")
                 .plus(TowerTerm.SOULBRAND).plus(", up to " + this.most + " on one enemy in place of one; the jumps of its ")
                 .plus(TowerTerm.ARC).plus(" and the bolts of its ").plus(TowerTerm.STORM_CLOUD)
-                .plus(" count too; with neither owned it gives nothing");
+                .plus(" do too; without Stormcaller or Hexer it gives nothing");
     }
 }

@@ -89,7 +89,7 @@ public enum ScorcherFuel {
                     .plus(TowerTerm.FLAME).plus(" into ").plus(EffectKind.SOULFIRE).plus(" in place of ")
                     .plus(EffectKind.BURN).plus(", and deals ").plus(TowerTerm.SHADOW).plus(" damage");
             case DRAGONS_BREATH -> TermText.of("its tank holds ").plus(TowerTerm.DRAGONS_BREATH)
-                    .plus(": a weak stream that almost never stops, pouring ").plus(TowerTerm.FLAME).plus(" into ")
+                    .plus(": a stream that almost never stops, pouring ").plus(TowerTerm.FLAME).plus(" into ")
                     .plus(EffectKind.BURN).plus(". It holds its prey: once the enemy it streams at walks out of reach,"
                             + " the breath stretches after it over " + TermNumbers.seconds(hold.ticks() / TickRate.TICKS_PER_SECOND) + ", to "
                             + TermNumbers.times(hold.reachTimes()) + " its reach and "

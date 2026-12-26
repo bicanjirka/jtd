@@ -138,9 +138,9 @@ final class TowerTermPictograms {
             // Hex
             Map.entry("tower.hex", "S O12 12 9 ; S M12 19.6L5 7.4H19Z ; F O12 11.2 1.8"),
             // Static
-            Map.entry("tower.static", "=tower.arc"),
+            Map.entry("tower.static", "F O12 12 4.6 ; S M12 1.8L10.4 4L13.6 4.8L12 6.6 M22.2 12L20 10.4L19.2 13.6L17.4 12 M12 22.2L13.6 20L10.4 19.2L12 17.4 M1.8 12L4 13.6L4.8 10.4L6.6 12"),
             // Soulbrand
-            Map.entry("tower.soulbrand", "=tower.hex"),
+            Map.entry("tower.soulbrand", "T O12 12 9.6 ; F M12 4.4C15 7.6 17 10.4 17 13.4A5 5 0 0 1 7 13.4C7 10.4 9 7.6 12 4.4Z ; X M12 9.4V17 M9.4 11.8H14.6"),
             // Spark
             Map.entry("tower.spark", "F M14 2L5 13.6H11.2L9.6 22L19 9.8H12.8Z"),
             // Soul

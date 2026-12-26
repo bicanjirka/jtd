@@ -22,13 +22,13 @@ public enum TowerTerm implements Term {
     FRENZY("Frenzy", Side.BUFF, "faster attacks for the next few shots; a second one starts it over"),
     HASTE("Haste", Side.BUFF, "faster attacks for a while"),
     FOURTH_SHOT("Fourth Shot", Side.BUFF, "a shot that is sure to crit"),
-    SILVER_ROUND("Silver Round", Side.BUFF, "a shot of magic damage that ignores some magic resist"),
+    SILVER_ROUND("Silver Round", Side.BUFF, "a shot of magic damage that hits harder and ignores magic resist"),
     HOLLOW_POINT("Hollow Point", Side.BUFF, "a shot that hits harder"),
     GRUDGE("Grudge", Side.BUFF, "more damage on every shot: each hit on an Elite, a Champion or a Boss that does not crit adds to "
             + "it, and the first crit of a shot the Sniper aimed spends it all; it lasts until the wave ends"),
     PATIENCE("Patience", Side.BUFF, "the Sniper's currency: every " + SniperFlights.HITS_PER_UNIT + " hits of its "
             + "shots that land earn one, a spell's own hits none; it pays for what the tower casts itself"),
-    SNAP_SHOT("Snap Shot", Side.BUFF, "a shot outside the reload at the first enemy in range that starts a cast: sure "
+    SNAP_SHOT("Snap Shot", Side.BUFF, "a shot outside the reload at an enemy in range that is casting: sure "
             + "to crit, it breaks the cast, and no two Snipers spend one on the same cast"),
     LONG_SHOT("Long Shot", Side.BUFF, "the Sniper's spell: the rifle falls silent and aims at one enemy in sight, anywhere; then one "
             + "shot hits it many times over, and every other enemy in sight near its line for a share. If the "
@@ -52,7 +52,7 @@ public enum TowerTerm implements Term {
     MAGAZINE("Magazine", Side.BUFF, "the shells it holds, front first: each firing loads the front ones, and new ones drawn by lot "
             + "join behind; a kind's share is its part of the shots over a long run"),
     BARRAGE("Barrage", Side.BUFF, "the front shells loaded together and fired one after another at one target"),
-    CARPET_BOMBING("Carpet Bombing", Side.BUFF, "the front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target"),
+    CARPET_BOMBING("Carpet Bombing", Side.BUFF, "the front shells loaded together, a Normal between each two, and laid along the path with the middle one where the target stands"),
     AIR_STRIKE("Air Strike", Side.BUFF, "the Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops a fixed row of "
             + "its shells round it, the {} untouched", MAGAZINE),
     NEST("Nest", Side.BUFF, "the missiles it holds ready: it loads one whenever it has room, and with an enemy in range they "
@@ -62,11 +62,11 @@ public enum TowerTerm implements Term {
     FROST_MISSILE("Frost", Side.BUFF, "the plain missile: it applies {} to the enemy it hits", EffectKind.FREEZE),
     RUBY("Ruby", Side.BUFF, "a missile that deals more damage, and whose {} also holds an enemy immune to it",
             EffectKind.FREEZE),
-    SHADE("Shade", Side.BUFF, "a missile that deals {} damage and more of it, applies {} for as long as its {}",
+    SHADE("Shade", Side.BUFF, "a missile that deals {} damage and more of it, and applies {} for as long as its {}",
             SHADOW, EffectKind.WITHERED, EffectKind.FREEZE),
     MOONSTONE("Moonstone", Side.BUFF, "a missile that deals more damage and applies {} of plain ice, with no power of "
             + "its own", EffectKind.FREEZE),
-    RELEASE("Release", Side.BUFF, "all the missiles the {} holds at once, one at each enemy in range, soonest out first, and round "
+    RELEASE("Release", Side.BUFF, "as many missiles as the {} has places, at once, one at each enemy in range, soonest out first, and round "
             + "again while missiles are left", NEST),
     ALARM("Alarm", Side.BUFF, "an enemy is close to its exit: the {} loads faster", NEST),
     ICE_WAKE("Ice Wake", Side.BUFF, "while a {} the tower landed holds, every enemy walking close past the ice gains {}",
@@ -77,19 +77,19 @@ public enum TowerTerm implements Term {
             + "passes takes magic damage, a stack of {}, and a {} with {} for as long, which holds the immune "
             + "and goes past {}", EffectKind.UNRAVELED, EffectKind.FREEZE, EffectKind.WITHERED, EffectKind.SHIELD),
     LIGHT("Light", Side.BUFF, "a Beacon's circle: every enemy in it gains {}, and every tower in it, but another Beacon, takes "
-            + "less of the jam; lights that overlap stack", EffectKind.REVEALED),
+            + "less of the jam and the blinding enemies put on it; lights that overlap stack", EffectKind.REVEALED),
     LIT("Lit", Side.BUFF, "in a Beacon's {}: it takes less of the jam and the blinding enemies put on it", LIGHT),
     AFTERGLOW("Afterglow", Side.BUFF, "an enemy that leaves the {} keeps its {} longer", LIGHT, EffectKind.REVEALED),
     SANCTUARY("Sanctuary", Side.BUFF, "no {} tower takes any of the jam or the blinding enemies put on it", LIT),
     SPOTLIGHT("Spotlight", Side.BUFF, "the lantern's beam holds the enemy you click while it is in the light, until you click another or the ground, and gives it {}", EffectKind.PRIORITY),
     JAMMED("Jammed", Side.DEBUFF, "an enemy nearby slows its attacks and shortens its range, or its blast makes the tower miss"),
-    FLAME("Flame", Side.BUFF, "fuel a second the stream pours into the {} of each enemy in the cone", EffectKind.BURN),
+    FLAME("Flame", Side.BUFF, "fuel a second the stream pours into each enemy in the cone"),
     OIL("Oil", Side.BUFF, "the fuel every Scorcher starts on; it lights on a full tank, streams until the tank is empty or "
             + "no enemy is in range, and refills while it doesn't stream"),
-    CORE("Core", Side.BUFF, "the middle of the cone's width, where its target always stands; it pours more"),
-    DAEMONS_BLOOD("Daemon's Blood", Side.BUFF, "a captive daemon's blood for a fuel: a hot stream of {} that is slow to refill",
+    CORE("Core", Side.BUFF, "the middle of the cone's width, where its target stands; it pours more"),
+    DAEMONS_BLOOD("Daemon's Blood", Side.BUFF, "a captive daemon's blood for a fuel: a hot stream of {}",
             EffectKind.SOULFIRE),
-    DRAGONS_BREATH("Dragon's Breath", Side.BUFF, "a captive dragon's fire for a fuel: a weak stream that almost never stops"),
+    DRAGONS_BREATH("Dragon's Breath", Side.BUFF, "a captive dragon's fire for a fuel: a stream that almost never stops"),
     YETIS_BREATH("Yeti's Breath", Side.BUFF, "a captive yeti's breath for a fuel: it feeds no {}, but pulses cold, magic damage and {}, and "
             + "gives no hidden enemy away", EffectKind.BURN, EffectKind.CHILL),
     SCORCHED_EARTH("Scorched Earth", Side.BUFF, "the ground stays alight where the flame has left it and, less and less as it cools, feeds {}",
@@ -127,9 +127,9 @@ public enum TowerTerm implements Term {
             + "or jam reaches out of it"),
     PRISM("Prism", Side.BUFF, "the light carries the mark of every kind of tower it lights: every enemy inside holds "
             + "that tower's debuff, which fades by its own rule once it leaves"),
-    WATCHMAN("Watchman", Side.BUFF, "the light also rests on one {} tower that aims single shots, the one that reaches furthest of "
+    WATCHMAN("Watchman", Side.BUFF, "the light also rests on one {} Sniper or Aerie, the one that reaches furthest of "
             + "those with an enemy that hides in range, and gives every enemy in that range {}", LIT, EffectKind.REVEALED),
-    LIGHTFALL("Lightfall", Side.BUFF, "a Beacon's spell: its {} thrown anywhere for a few seconds, without its {} and its "
+    LIGHTFALL("Lightfall", Side.BUFF, "a Beacon's spell: a second {} thrown anywhere for a few seconds, without its {} and its "
             + "lessons; as it lands, it cuts the jamming and blinding fields over the towers it lights for good", LIGHT, WATCHMAN),
     SHATTER("Shatter", Side.BUFF, "as a {} the tower landed ends, the ice bursts on the enemies around it",
             EffectKind.FREEZE),
@@ -139,10 +139,10 @@ public enum TowerTerm implements Term {
     SOUL("Soul", Side.BUFF, "the Hexer's currency for what it casts itself, earned by the damage its souls carry home from its "
             + "stones and their bursts; all of it goes into each of those abilities at once"),
     HEX("Hex", Side.BUFF, "a curse a Hexer casts with its {}; each kind does its own thing", SOUL),
-    STATIC("Static", Side.BUFF, "a stack on every enemy its stones or their lightning damage, one per Stormcaller; badly hurt, "
-            + "the enemy discharges into itself for each stack, then at every hit of that Stormcaller's; the "
+    STATIC("Static", Side.BUFF, "a stack on every enemy its stones or their lightning damage, each Stormcaller its own; badly hurt, "
+            + "the enemy discharges into itself for each stack, then at every such hit; the "
             + "damage earns {}", SPARK),
-    SOULBRAND("Soulbrand", Side.BUFF, "a stack on every enemy its stones damage, one per Hexer; when the enemy dies it bursts for each "
+    SOULBRAND("Soulbrand", Side.BUFF, "a stack on every enemy its stones damage, each Hexer its own; when the enemy dies it bursts for each "
             + "stack, and the damage earns {}", SOUL),
     SHOCKWAVE("Shockwave", Side.BUFF, "a discharge into every enemy in range, as magic"),
     THUNDERSTRIKE("Thunderstrike", Side.BUFF, "lightning onto the healthiest enemy in range, as magic"),

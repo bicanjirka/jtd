@@ -32,7 +32,7 @@ public final class ThunderstrikeMechanic implements BurstMechanic {
     public TermText describe() {
         return TermText.of("costs " + COST + " ").plus(TowerTerm.SPARK).plus("s: a ").plus(TowerTerm.THUNDERSTRIKE)
                 .plus(" onto the enemy in range with the most health, for " + TermNumbers.number(POINTS)
-                        + " magic damage, leaving it ").plus(EffectKind.DAZED)
+                        + " magic damage and ").plus(EffectKind.DAZED)
                 .plus(" for " + TermNumbers.seconds(DAZE_SECONDS));
     }
 }

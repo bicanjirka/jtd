@@ -24,6 +24,7 @@ public final class CrackingShellsMechanic implements MortarMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("every shell gives what its blast reaches a share of a stack of ").plus(EffectKind.CRACKED);
+        return TermText.of("every shell gives what its blast reaches this Mortar's share of ").plus(EffectKind.CRACKED)
+                .plus(", worth " + STACKS + " stack; its next shells renew it");
     }
 }

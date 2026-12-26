@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Hex of Backlash: what helps the enemy hurts it, up to a pool of points, and it can't vanish. Picks the enemy closest
- * to leaking that heals, shields, vanishes or regenerates, without Backlash.
+ * Hex of Backlash: what helps the enemy hurts it, up to a pool of points. Picks the enemy closest to leaking, without
+ * Backlash, that regenerates or has an ability that gives effects.
  */
 public final class BacklashHex implements Hex {
 
@@ -44,7 +44,8 @@ public final class BacklashHex implements Hex {
 
     @Override
     public TermText describe() {
-        return TermText.of(EffectKind.BACKLASH, TermText.of("for " + TermNumbers.seconds(SECONDS) + " or the first "
-                + TermNumbers.number(POOL_POINTS) + " points it turns, on an enemy that heals, shields, vanishes or regenerates"));
+        return TermText.of(EffectKind.BACKLASH, TermText.of("for " + TermNumbers.seconds(SECONDS) + ", what its Regeneration, a Heal or a Shield"
+                + " would give it strikes it as magic damage instead, up to " + TermNumbers.number(POOL_POINTS)
+                + " points; cast on an enemy that regenerates or whose abilities give effects"));
     }
 }

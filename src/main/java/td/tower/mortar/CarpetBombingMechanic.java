@@ -25,7 +25,7 @@ public final class CarpetBombingMechanic implements MortarMechanic {
     @Override
     public TermText describe() {
         return TermText.of("fires " + VOLLEY.fired() + " shells "
-                + TermNumbers.cells(SPACING_CELLS) + " apart along the path, centred on the target, " + LOADED
+                + TermNumbers.cells(SPACING_CELLS) + " apart along the path, centred where the target stands, " + LOADED
                 + " loaded and a Normal between each two; reloads " + TermNumbers.times(VOLLEY.reloadFactor())
                 + " as long");
     }

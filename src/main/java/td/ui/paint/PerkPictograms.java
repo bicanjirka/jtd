@@ -24,7 +24,7 @@ final class PerkPictograms {
             // Hard Rounds
             Map.entry("sniper.hard_rounds", "F M8.4 21.6V10.4C8.4 6.6 10 3.6 12 2.2C14 3.6 15.6 6.6 15.6 10.4V21.6Z ; X M8.4 13.6H15.6 ; F M6.6 16.4H17.4V18.6H6.6Z"),
             // Killing Spree
-            Map.entry("sniper.killing_spree", "F O15.4 12 5.4 ; T M1.8 8.6H8 M3.4 12H8.6 M1.8 15.4H8 ; K M13.4 9.4A3 3 0 0 1 17.8 9.6"),
+            Map.entry("sniper.killing_spree", "=tower.frenzy"),
             // Ricochet: Always, one hop off every shot
             Map.entry("sniper.ricochet_always", "=tower.ricochet"),
             // Ricochet: On Crit, a crit's chain of hops
@@ -79,7 +79,7 @@ final class PerkPictograms {
             Map.entry("obelisk.tier.0", "=effect.dragged"),
             Map.entry("beacon.tier.0", "F M12 10.4L15.6 21.4H13.4L12 16.8L10.6 21.4H8.4Z ; F O12 8.4 2 ; S M7.6 4.6A6.2 6.2 0 0 0 7.6 12.2 M16.4 4.6A6.2 6.2 0 0 1 16.4 12.2 ; T M4.2 2A10.2 10.2 0 0 0 4.2 14.8 M19.8 2A10.2 10.2 0 0 1 19.8 14.8"),
             // Kinship
-            Map.entry("beacon.tier.1", "F M12 7.4L16.6 12L12 16.6L7.4 12Z ; S M12 1.6L9.6 4 M12 1.6L14.4 4 M12 22.4L9.6 20 M12 22.4L14.4 20 M1.6 12L4 9.6 M1.6 12L4 14.4 M22.4 12L20 9.6 M22.4 12L20 14.4"),
+            Map.entry("beacon.tier.1", "=tower.kinship"),
             // Steady Light
             Map.entry("beacon.tier.2", "S M12 2.6L19.4 5.4V11.6C19.4 16.4 16.2 19.8 12 21.4C7.8 19.8 4.6 16.4 4.6 11.6V5.4Z ; F O12 11.4 3.2"),
             // Head Start
@@ -187,7 +187,7 @@ final class PerkPictograms {
             // Hot Flame
             Map.entry("scorcher.hot_flame", "=tower.flame"),
             // Long Stream
-            Map.entry("scorcher.long_stream", "=tower.oil"),
+            Map.entry("scorcher.long_stream", "F M7.4 7H16.6V20.4A1.4 1.4 0 0 1 15.2 21.8H8.8A1.4 1.4 0 0 1 7.4 20.4Z M10 2.4H14V5.6H10Z ; X M7.4 11.4H12 M7.4 14.4H12 M7.4 17.4H12"),
             // Wide Nozzle
             Map.entry("scorcher.wide_nozzle", "F M2.4 9.6H7.4V14.4H2.4Z ; F M7.4 10.2L21.6 3.4V20.6L7.4 13.8Z ; X M10.6 12H21.6 M10.2 10.6L21.6 7.2 M10.2 13.4L21.6 16.8"),
             // Core

@@ -26,6 +26,7 @@ public final class BurstUpgrades {
     public static final UpgradeNode HEXER = UpgradeNode.of("burst.hexer", "Hexer", 10)
             .inTier(1);
     private static final UpgradeNode ARC = UpgradeNode.of("burst.arc", "Arc", 5)
+            .withOwnArt()
             .after(STORMCALLER)
             .inTier(1);
     private static final UpgradeNode HEX_OF_DOOM = UpgradeNode.of("burst.hex_of_doom", "Hex of Doom", 10)

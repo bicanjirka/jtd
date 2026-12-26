@@ -30,7 +30,7 @@ final class ExposingMechanic implements SniperMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("a crit ").plus(EffectKind.EXPOSED).plus(" its target for "
+        return TermText.of("a crit gives its target ").plus(EffectKind.EXPOSED).plus(" for "
                 + TermNumbers.seconds(EXPOSE_TICKS / TickRate.TICKS_PER_SECOND) + "; another crit only refreshes it");
     }
 }

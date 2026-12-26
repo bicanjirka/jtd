@@ -80,7 +80,7 @@ public final class UnchainedMechanic implements ScorcherMechanic {
 
     private static TermText whiteout() {
         return TermText.of("a yeti's storm grows to " + TermNumbers.cells(Whiteout.LAST_REACH_CELLS) + " over "
-                        + TermNumbers.seconds(Whiteout.STORM_SECONDS) + " where it is cast, dealing the tower's ")
+                        + TermNumbers.seconds(Whiteout.STORM_SECONDS) + " where it is cast; every " + TermNumbers.seconds(ScorcherFuel.PULSE_SECONDS) + " it deals everyone inside the tower's ")
                 .plus(TowerTerm.FLAME).plus(" as magic damage with its ").plus(EffectKind.CHILL)
                 .plus("; everyone still inside as it ends gets ").plus(EffectKind.FREEZE).plus(" for up to "
                         + TermNumbers.seconds(Whiteout.MOST_FREEZE_SECONDS) + ", "

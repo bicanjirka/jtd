@@ -32,7 +32,7 @@ public final class ArcMechanic implements BurstMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("costs " + COST + " ").plus(TowerTerm.SPARK).plus("s: the next stone carries an ").plus(TowerTerm.ARC)
+        return TermText.of("costs " + COST + " ").plus(TowerTerm.SPARK).plus(": the next stone carries an ").plus(TowerTerm.ARC)
                 .plus(" that jumps " + ArcSpec.JUMPS + " times, to the nearest enemy within "
                         + TermNumbers.cells(ArcSpec.REACH_CELLS) + " it hasn't hit, each jump "
                         + TermNumbers.number(ArcSpec.POINTS) + " magic damage");

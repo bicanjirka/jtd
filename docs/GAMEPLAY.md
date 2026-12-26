@@ -177,8 +177,8 @@ A round node changes a number, a square one adds an ability and an octagon is a 
 the other right. Where the builds are the two members of a cluster (the Burst's Stormcaller and Hexer), their
 nodes share slots: a slot shows the picked side's node, the hovered side's while you hover one, and a dashed `?`
 before either is picked. The members of a cluster that follows another may stand so too, one slot each: a follow-up
-shows only once the member it follows is picked (the Scorcher's captives' nodes). Every numeral, I to IV, stands in
-the tier band's strip, never in a node. A tower in the Spells & Towers panel is drawn as a node is, its price on the tag at its foot. A small badge on a node's corner stands for a need more than a tier below. Selecting a Beacon marks every
+shows only once the member it follows is picked (the Scorcher's captives' nodes). A tier's numeral stands in
+the tier band's strip; the numeral in a node's corner is its step in its line of nodes. A tower in the Spells & Towers panel is drawn as a node is, its price on the tag at its foot. A small badge on a node's corner stands for a need more than a tier below. Selecting a Beacon marks every
 tower in its light with a small gold diamond.
 
 ```mermaid
@@ -470,7 +470,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Priority | Mark | Debuff | Physical damage taken and Magic damage taken +30%, and a tower that picks one target picks it first, whatever state it is in, even over one about to leak. |
 | Daze | Control | Debuff | Stops it, keeps its abilities from firing and breaks what it is casting, like Freeze; it can't dodge: its Agility counts as none unless it is lower still. |
 | Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as true shadow damage: no resist or debuff changes it. A Hexer holds one at a time for each enemy a cast curses. |
-| Blight | Hex | Debuff | It has Poison for as long as this lasts, and a slow that grows to its strongest as it ends. |
+| Blight | Hex | Debuff | It brings Poison, and a slow that grows to its strongest as it ends. |
 | Backlash | Hex | Debuff | What would heal or shield it, up to the points the hex holds, strikes it as magic damage instead, for what it would have given and when it would have given it: its Regeneration, a Heal and Rewinds as they come, a Shield at once for what it would hold. What is left of one past those points lands, a Shield thinner, and once they are spent the hex ends. Tenacity shrinks the points, not its time. |
 | Effigy | Affliction | Debuff | While it lasts it also loses a share of the health every other enemy round it loses, whoever took it, as true damage; what it loses so is never passed on again. An enemy carries one Effigy. |
 | Silence | Control | Debuff | Its abilities don't fire and what it is casting breaks; abilities on death and auras still do. |
@@ -479,7 +479,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Toll | Weakness | Debuff | Time spent in an Obelisk's field, a stack at the field's pace, and a stack from its shadow; each stack: Physical damage taken and Magic damage taken +4%, up to 10 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Drag | Control | Debuff | Slows by as much as the field gives, deeper with every stack of Toll, and stretches what it casts as much; only the strongest slow counts, and speed comes back over its last 0.5 s. |
 | Wither | Weakness | Debuff | While it lasts its Regeneration can't rise above 0, so a Heal restores nothing. |
-| Dead Zone | Weakness | Debuff | Spirit -100, so Heal and Shield are worth nothing. |
+| Dead Zone | Weakness | Debuff | Spirit -100, so Regeneration, Heal and Shield are worth nothing. |
 | Crack | Weakness | Debuff | Each stack: Plating -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Singe | Weakness | Debuff | Each stack: Insulation -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Tar | Weakness | Debuff | Slows by 40%; only the strongest slow counts, and speed comes back over its last 0.5 s. |
@@ -501,11 +501,11 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Frenzy | Buff | Faster attacks for the next few shots; a second one starts it over. |
 | Haste | Buff | Faster attacks for a while. |
 | Fourth Shot | Buff | A shot that is sure to crit. |
-| Silver Round | Buff | A shot of magic damage that ignores some magic resist. |
+| Silver Round | Buff | A shot of magic damage that hits harder and ignores magic resist. |
 | Hollow Point | Buff | A shot that hits harder. |
 | Grudge | Buff | More damage against Elites, Champions and Bosses: each hit on one that does not crit adds to it, and the first crit of a shot it aimed, at any enemy, spends it all; it raises every shot, whichever it hits, and lasts until the wave ends. |
 | Patience | Buff | The Sniper's currency: every hit of its shots that lands earns some, a spell's own hits none; it pays for what the tower casts itself. |
-| Snap Shot | Buff | A shot outside the reload at the first enemy in range that starts a cast: sure to crit, it breaks the cast, and no two Snipers spend one on the same cast. |
+| Snap Shot | Buff | A shot outside the reload at an enemy in range that is casting: sure to crit, it breaks the cast, and no two Snipers spend one on the same cast. |
 | Long Shot | Buff | The rifle falls silent and aims at the enemy it is cast on, which must be in sight anywhere, following it; then one shot hits it many times over, and every other enemy in sight near its line for a share. If the tower is iced over, the enemy dies or hides, or the wave ends, the aim breaks and its cooldown does not start. |
 | Pursuit | Buff | A target that walks out of range alive and in sight is shot at a few more times, at the normal reload, before any other target; it ends when the enemy dies or hides or the tower is stopped. |
 | Ricochet | Buff | A hit, or only a crit, hops on to another enemy close by as a weaker shot of its own. |
@@ -521,30 +521,30 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Aftershock | Buff | Where a Normal or a Flare shell lands, the ground bursts again a moment later in the same Splash. |
 | Magazine | Buff | The shells it holds, front first: each firing loads the front ones, and new ones drawn by lot join behind; a kind's share is how many of the shots it is over a long run. |
 | Barrage | Buff | The front shells loaded together and fired one after another at one target. |
-| Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target. |
+| Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path with the middle one where the target stands. |
 | Air Strike | Buff | A Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops a fixed row of its shells round it, the Magazine untouched. |
 | Nest | Buff | The missiles it holds ready: it loads one whenever it has room, so it is full at every wave start, and with an enemy in range they launch one after another, each picking its own target. |
 | Shadow | Buff | Magic damage that goes past Shield and insulation; magic resist still holds. |
 | Frost | Buff | The plain missile: it applies Freeze to the enemy it hits. |
 | Ruby | Buff | A missile that deals more damage, and whose Freeze also holds an enemy immune to it. |
-| Shade | Buff | A missile that deals Shadow damage and more of it, applies Wither for as long as its Freeze. |
+| Shade | Buff | A missile that deals Shadow damage and more of it, and applies Wither for as long as its Freeze. |
 | Moonstone | Buff | A missile that deals more damage and applies Freeze of plain ice, with no power of its own. |
-| Release | Buff | As many missiles as the Nest holds, at once, one at each enemy in range, soonest out first, and round again while missiles are left. |
+| Release | Buff | As many missiles as the Nest has places, at once, one at each enemy in range, soonest out first, and round again while missiles are left. |
 | Alarm | Buff | An enemy is close to its exit: the Nest loads faster. |
 | Ice Wake | Buff | While a Freeze the tower landed holds, every enemy walking close past the ice gains Chill. |
 | Eagles | Buff | A Moonstone Aerie's spell, cast on any visible enemy but a Boss, wherever it is on its lane: eagles fly fast to it, take it up and carry it back along its lane, Airborne and open to every tower meanwhile. An enemy eagles took once is never taken again, by any Aerie. |
 | Ice Shockwave | Buff | A Bloodstone Aerie's spell, cast at once with no aim, an enemy in range or not: a ring grows slowly from the tower over the whole board, and each enemy it passes takes magic damage, one Unravel and a Freeze that holds the immune and passes a Shield, with Wither for as long. |
-| Light | Buff | A Beacon's circle: every enemy in it gains Reveal, while inside and a moment after, and the Beacon and every tower but another Beacon whose centre is in it takes less of the jam; lights that overlap stack. |
+| Light | Buff | A Beacon's circle: every enemy in it gains Reveal, while inside and a moment after, and the Beacon and every tower but another Beacon whose centre is in it takes less of the jam and the blinding enemies put on it; lights that overlap stack. |
 | Lit | Buff | In a Beacon's Light: it takes less of the jam and the blinding enemies put on it. |
 | Afterglow | Buff | An enemy that leaves the Light keeps its Reveal longer. |
 | Sanctuary | Buff | No Lit tower takes any of the jam or the blinding enemies put on it. |
 | Spotlight | Buff | The last enemy the player clicked is held by the lantern's beam whenever it stands in the light, also when it walks in later; it has Priority, so it takes more damage and every tower that picks one target turns to it. A click on another enemy moves the beam there, a click on empty ground ends it; selecting a tower changes nothing. |
 | Jammed | Debuff | An enemy nearby slows its attacks and shortens its range, or its blast makes the tower miss. |
-| Flame | Buff | Fuel a second the stream pours into the Burn of each enemy in the cone. |
+| Flame | Buff | Fuel a second the stream pours into each enemy in the cone. |
 | Oil | Buff | The fuel every Scorcher starts on; it lights on a full tank, streams until the tank is empty or no enemy it sees is left in range, and refills while it doesn't stream. |
-| Core | Buff | The middle of the cone's width, where its target always stands; it pours more. |
-| Daemon's Blood | Buff | A captive daemon's blood for a fuel: a hot stream of Soulfire that is slow to refill. |
-| Dragon's Breath | Buff | A captive dragon's fire for a fuel: a weak stream that almost never stops. |
+| Core | Buff | The middle of the cone's width, where its target stands; it pours more. |
+| Daemon's Blood | Buff | A captive daemon's blood for a fuel: a hot stream of Soulfire. |
+| Dragon's Breath | Buff | A captive dragon's fire for a fuel: a stream that almost never stops. |
 | Yeti's Breath | Buff | A captive yeti's breath for a fuel: it feeds no pool, but pulses cold, magic damage and Chill. |
 | Scorched Earth | Buff | The ground stays alight where the flame has left it and, less and less as it cools, feeds Burn. |
 | Torment | Buff | Each second of the stream, an enemy whose Soulfire holds enough fuel gets Daze. |
@@ -565,15 +565,15 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Breakthrough | Buff | A tower in the light opening a tier teaches every other tower in it a little. |
 | Daylight | Buff | An enemy in the light gives its allies no aura: no shroud, command, mending, ward or jam reaches out of it. |
 | Prism | Buff | The light carries the mark of every kind of tower it lights: every enemy inside holds that tower's debuff, which fades by its own rule once it leaves. |
-| Watchman | Buff | The light also rests on one Lit tower that aims single shots and has an enemy that hides in its range, the one that reaches furthest: every enemy in that tower's range gains Reveal; the light stays on it while an enemy that hides stands there. |
-| Lightfall | Buff | A Beacon's spell: its Light thrown anywhere for a few seconds; every tower in it is Lit and every enemy in it takes what the Beacon's own light gives, but its beam, its watch and its lessons; as it lands, the jamming and blinding fields over the towers it lights are cut to the share its light lets through. |
+| Watchman | Buff | The light also rests on one Lit Sniper or Aerie that has an enemy that hides in its range, the one that reaches furthest: every enemy in that tower's range gains Reveal; the light stays on it while an enemy that hides stands there. |
+| Lightfall | Buff | A Beacon's spell: its Light thrown anywhere for a few seconds; every tower in it is Lit and every enemy in it takes what the Beacon's own light gives, but its watch and its lessons; as it lands, the jamming and blinding fields over the towers it lights are cut to the share its light lets through. |
 | Shatter | Buff | As a Freeze the tower landed ends, the ice bursts on the enemies around it. |
 | Arc | Buff | Lightning a primed stone carries from where it lands, jumping from enemy to enemy as magic. |
 | Spark | Buff | The Stormcaller's currency for what it casts itself: a spark flies home with the damage each stone dealt, another with what the discharges dealt and, with Feedback, one with each crit of an Arc; it is earned as the spark lands at the tower, and all of it goes into each of its abilities at once. |
 | Soul | Buff | The Hexer's currency for what it casts itself: a soul flies home with the damage each stone dealt, and another with what each burst dealt, the dead enemy counted as one more it hit; it is earned as the soul lands at the tower, and all of it goes into each of its abilities at once. |
 | Hex | Buff | A curse a Hexer casts with its Soul; each kind does its own thing. |
-| Static | Buff | Every enemy its stones or their lightning damage carries a stack, one per Stormcaller unless a node lets each hit add more; badly hurt, the enemy discharges into itself for each stack, and every hit after that discharges at once; what it deals flies home to each Stormcaller that tagged it as Spark. |
-| Soulbrand | Buff | Every enemy its stones damage carries a stack, one per Hexer unless a node lets each hit add more; when it dies it bursts for each stack, and what the burst deals flies home to each Hexer that tagged it as Soul. |
+| Static | Buff | Every enemy its stones or their lightning damage carries a stack, each Stormcaller its own, unless a node lets each hit add more; badly hurt, the enemy discharges into itself for each stack, and every such hit after that discharges at once; what it deals flies home to each Stormcaller that tagged it as Spark. |
+| Soulbrand | Buff | Every enemy its stones damage carries a stack, each Hexer its own, unless a node lets each hit add more; when it dies it bursts for each stack, and what the burst deals flies home to each Hexer that tagged it as Soul. |
 | Shockwave | Buff | A discharge into every enemy in range, as magic. |
 | Thunderstrike | Buff | Lightning onto the healthiest enemy in range, as magic, and leaves it Dazed. |
 | Storm Cloud | Buff | A cloud that follows the enemy nearest where it is cast and strikes the healthiest enemy under it again and again, as magic, leaving Static. A Burst holds one at a time. |

@@ -102,25 +102,25 @@ final class AbilityText {
         String lasts = zone.lifetimeTicks() == Zone.UNTIL_WAVE_END ? "until the wave is over"
                 : "for " + seconds(zone.lifetimeTicks());
         return switch (zone.kind()) {
-            case HEALING_GROUND -> TermText.of("leaves ground " + reach + " wide that gives enemies on it ")
+            case HEALING_GROUND -> TermText.of("leaves ground " + reach + " in radius that gives enemies on it ")
                     .plus(EffectKind.HEAL).plus(" of " + TermNumbers.number(zone.power() * TickRate.TICKS_PER_SECOND)
                             + " a second, " + lasts);
-            case HASTE_GROUND -> TermText.of("leaves ground " + reach + " wide that gives enemies on it ")
+            case HASTE_GROUND -> TermText.of("leaves ground " + reach + " in radius that gives enemies on it ")
                     .plus(EffectKind.HASTENED).plus(", " + lasts);
-            case WARD_MINE -> TermText.of("lays a mine " + reach + " wide that gives the first enemy to step on it a ")
+            case WARD_MINE -> TermText.of("lays a mine " + reach + " in radius that gives the first enemy to step on it a ")
                     .plus(EffectKind.SHIELD).plus(" of " + TermNumbers.number(zone.power()) + ", " + lasts);
             case BLINDING_FIELD -> TermText.of("blinds the towers within " + reach + ": "
                     + TermNumbers.percent(zone.onTowers().missChance()) + " miss chance, " + lasts);
             case JAMMING_FIELD -> TermText.of("jams the towers within " + reach + ": Fire rate "
                     + TermNumbers.signedPercent(-zone.onTowers().attackSpeed()) + ", Range "
                     + TermNumbers.signed(-zone.onTowers().rangeCells()) + " cells, " + lasts);
-            case HARDENING_GROUND -> TermText.of("leaves ground " + reach + " wide that gives enemies on it ")
+            case HARDENING_GROUND -> TermText.of("leaves ground " + reach + " in radius that gives enemies on it ")
                     .plus(EffectKind.HEAL).plus(" of " + TermNumbers.number(zone.power() * TickRate.TICKS_PER_SECOND)
                             + " a second and ").plus(EffectKind.SPELLPROOF).plus(", " + lasts);
-            case RAIN -> TermText.of("leaves rain " + reach + " wide that gives enemies in it ")
+            case RAIN -> TermText.of("leaves rain " + reach + " in radius that gives enemies in it ")
                     .plus(EffectKind.HEAL).plus(" of " + TermNumbers.number(zone.power() * TickRate.TICKS_PER_SECOND)
                             + " a second and lifts ").plus(Cleanse.burns().describe()).plus(" off them, " + lasts);
-            case PARCEL -> TermText.of("drops a parcel " + reach + " wide that gives the first enemy to step on it ")
+            case PARCEL -> TermText.of("drops a parcel " + reach + " in radius that gives the first enemy to step on it ")
                     .plus(EffectKind.SPRINTING).plus(" for " + seconds(Math.round(zone.power())) + ", " + lasts);
         };
     }
