@@ -64,7 +64,7 @@ public final class LiveRoundMeter implements WalkEndListener {
         this.on = on;
     }
 
-    /** The round out as of the last tick or frame, or the last one measured; {@link LiveRound#none()} before any. Any thread. */
+    /** The round out as of the last enemy that fell, tick or frame, or the last one measured; {@link LiveRound#none()} before any. Any thread. */
     public LiveRound live() {
         return this.live;
     }
@@ -98,6 +98,8 @@ public final class LiveRoundMeter implements WalkEndListener {
             this.kills++;
             this.paid += walk.credits();
         }
+        // The kill has paid by now, and the money is looked at between two ticks as much as within one.
+        this.live = this.measured();
     }
 
     /** A playtest hook: after the enemies moved, before the towers act. */

@@ -103,7 +103,8 @@ place and its height whatever it says:
 
 - Only the lanes scroll. The money, the messages and the buttons stand at the bottom, a line for the cheats and two for a
   message always free for them. A level of many rounds has lower lines instead of a scrolled table.
-- A figure measured before something it hangs on was changed is dimmed, itself alone; `~` is an estimate, `–` nothing yet,
+- A figure of a game with other earlier rounds than are written now is dimmed, itself alone, and so is a result once its
+  round was sent again, until the new play has its own; `~` is an estimate, `–` nothing yet,
   a dot an edit since the game was started.
 - A script's problem takes the place of its lane's pictures, in a few words; all of it is on the hover. While the word is
   still being typed it is no problem, and the pictures of before stay.

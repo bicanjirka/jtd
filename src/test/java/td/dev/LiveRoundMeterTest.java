@@ -105,6 +105,19 @@ class LiveRoundMeterTest {
         assertThat(this.meter.live().paid()).isEqualTo(this.world.economy().getCredits() - 100);
     }
 
+    /** The panel looks at any time: money a kill paid and nobody has told yet would look like more than the rounds pay. */
+    @Test
+    void whatAKillPaidIsToldBeforeTheTickIsOver() {
+        this.meter.setOn(true);
+        this.engine.requestNextWave();
+        this.tick(20);
+
+        kill(this.sent(0));
+
+        assertThat(this.world.economy().getCredits()).isGreaterThan(100);
+        assertThat(this.meter.live().paid()).isEqualTo(this.world.economy().getCredits() - 100);
+    }
+
     @Test
     void aRoundIsToldToItsEndThoughTheNextIsSentOnTheVeryNextTick() {
         this.meter.setOn(true);

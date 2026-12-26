@@ -26,10 +26,11 @@ final class RoundTableText {
                 + " no leak. ~ is an estimate."),
         PAYS("Pays", "What the round pays with no leak: its kills, and + what is added if nothing leaks. ~ is an estimate by its"
                 + " scripts, until it is played with no leak."),
-        UNSPENT("Unspent", "The cash left when the round was last sent. Dimmed: an earlier round or the starting credits were"
-                + " changed since."),
+        UNSPENT("Unspent", "The cash left when the round was last sent. Dimmed: in a game with other earlier rounds or starting"
+                + " credits than are written now."),
         CLOSEST("Closest", "How far along its lane the furthest enemy came in the last play, or how many leaked. Dimmed: this"
-                + " round, an earlier one or the starting credits were changed since.");
+                + " round, an earlier one or the starting credits were others than are written now, or the round was sent again"
+                + " since.");
 
         private final String title;
         private final String meaning;

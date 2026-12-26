@@ -6,9 +6,12 @@ import td.dev.LiveRoundMeter;
 import td.dev.RoundBasis;
 import td.dev.WrittenRounds;
 import td.save.GameSave;
+import td.save.RoundLog;
 import td.save.RoundLog.Played;
 import td.save.RoundLog.Sent;
 import td.util.ThreadConfined;
+import td.wave.RoundDefinition;
+import td.world.PlaytestRules;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,8 +23,10 @@ import java.util.stream.Stream;
  * Sees when a round is sent and when it ends, and has the notebook keep the state it was sent with and how it went. What it
  * went by is noted as it is sent: the rounds may be others by the time its end is told.
  * <p>
- * A round given up, or one the dev panel put enemies into or took some from, has no result: its figures would not be the
- * round's.
+ * The game in play goes by the rounds it really played, not by those written now. Its basis grows with each round sent, is
+ * kept with every state, and comes back with a state put back.
+ * <p>
+ * A round given up, or one the dev panel had a hand in, has no result: its figures would not be the round's.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class RoundWatch {
@@ -35,6 +40,10 @@ final class RoundWatch {
 
     private Optional<GameSave> seenSent = Optional.empty();
     private LiveRound seenOver = LiveRound.none();
+    /** What the game in play goes by, through the round sent last. */
+    private String basis = RoundLog.UNKNOWN_BASIS;
+    /** What it went by as that round was sent. */
+    private String basisSentWith = RoundLog.UNKNOWN_BASIS;
     /** The round sent last and the one before it, whose end may be told only after the next is out. */
     private List<Out> sent = List.of();
     /** How many waves had started as the last round was given up: the plays up to that one count no more. */
@@ -43,7 +52,7 @@ final class RoundWatch {
     private Optional<GameSave> arrived = Optional.empty();
 
     /** A round sent, and what it went by. */
-    private record Out(int round, String through, String alone, long boardChanges) {
+    private record Out(int round, String through, String alone, long interventions) {
     }
 
     /**
@@ -88,12 +97,22 @@ final class RoundWatch {
      *
      * @return why it is not kept, if it had to be
      */
-    Optional<String> keepBreak(WrittenRounds played) {
+    Optional<String> keepBreak() {
         if (this.engine.round().phase() == RoundState.Phase.OCCUPIED) {
             return Optional.of("The break left is not kept: enemies from the dev panel stood on the board");
         }
         return this.engine.breakSave().filter(state -> !this.arrived.equals(Optional.of(state)))
-                .flatMap(state -> this.notebook.keep(state.nextWave(), state, sentOf(state, played)));
+                .flatMap(state -> this.notebook.keep(state.nextWave(), state, this.sentOf(state)));
+    }
+
+    /** The game put in play goes by {@code basis}, as far as it was played. */
+    void goesBy(String basis) {
+        this.basis = basis;
+    }
+
+    /** The game put in play is the one the last round was sent from. */
+    void goesByLastSent() {
+        this.basis = this.basisSentWith;
     }
 
     /** Another game was put in play: the round out in the one before is given up. No tick may run meanwhile. */
@@ -132,21 +151,30 @@ final class RoundWatch {
 
     private Optional<String> keepSent(GameSave state, WrittenRounds played) {
         int round = state.nextWave();
-        Out out = new Out(round, RoundBasis.through(played.startingCredits(), played.rounds(), round),
-                RoundBasis.of(played.rounds().get(round - 1)), this.devControls.boardChanges());
+        RoundDefinition sentNow = played.rounds().get(round - 1);
+        this.basisSentWith = this.basis;
+        Sent how = this.sentOf(state);
+        this.basis = RoundBasis.after(this.basis, sentNow);
+        Out out = new Out(round, this.basis, RoundBasis.of(sentNow), this.devControls.interventions());
         this.sent = Stream.concat(this.sent.stream().skip(Math.max(0, this.sent.size() - 1)), Stream.of(out)).toList();
-        return this.notebook.keep(round, state, sentOf(state, played));
+        return this.notebook.keep(round, state, how);
     }
 
-    private static Sent sentOf(GameSave state, WrittenRounds played) {
-        return new Sent(RoundBasis.before(played.startingCredits(), played.rounds(), state.nextWave()), state.economy().credits());
+    private Sent sentOf(GameSave state) {
+        return new Sent(this.basis, state.economy().credits());
     }
 
     private Optional<String> keepResult(LiveRound over) {
         return this.sent.stream().filter(out -> out.round() == over.round() && over.sent() > this.givenUp).findFirst()
-                .flatMap(out -> out.boardChanges() == this.devControls.boardChanges()
+                .flatMap(out -> this.isGenuine(out)
                         ? this.notebook.played(over.round(), this.resultOf(over, out))
-                        : Optional.of("Round " + over.round() + " is not measured: the dev panel added or removed enemies"));
+                        : Optional.of("Round " + over.round() + " is not measured: the dev panel had a hand in it"));
+    }
+
+    /** Whether the dev panel left it alone. A change of the enemies' health is counted, so what it is now it was all along. */
+    private boolean isGenuine(Out out) {
+        return out.interventions() == this.devControls.interventions()
+                && this.devControls.enemyHealthPercent() == PlaytestRules.FULL_HEALTH_PERCENT;
     }
 
     private Played resultOf(LiveRound over, Out out) {

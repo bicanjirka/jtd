@@ -275,7 +275,10 @@ A round given up (Z, going back, a jump while it runs) writes no `played` line: 
 
 **Basis.** `RoundBasis.before(credits, rounds, n)` hashes the starting credits and rounds 1 to n-1;
 `RoundBasis.through(...)` adds round n. Both use `String.hashCode`, which is the same on every JVM. The `sent` line
-has the first, the `played` line the second. The `played` line also carries `RoundBasis.of(round)`, a hash of that
+has the first, the `played` line the second, each of the credits and rounds the game was really played with:
+`RoundWatch` carries the hash on with every round sent (`RoundBasis.after`), a state put back brings its own, and a jump
+takes the one of the rounds as written. A state of no known game has the basis `unknown`, and a result gets it once
+its round is sent again, since it is no longer of the game it stands beside. The `played` line also carries `RoundBasis.of(round)`, a hash of that
 round alone: what its kills pay hangs on nothing else, so an edit of round 3 leaves what round 6 paid true (section 7). Unspent and "Go back" are dimmed when `before` moved; Closest, leaks and
 what kills paid when `through` moved. So a round's own figures dim when the round itself was edited after it was
 played, which the request's rule ("an earlier round") left out. The mark on an edited round is apart from this: the

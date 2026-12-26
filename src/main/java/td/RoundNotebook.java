@@ -83,7 +83,7 @@ final class RoundNotebook {
     }
 
     /**
-     * Keeps {@code state} for {@code round} in place of the one before.
+     * Keeps {@code state} for {@code round} in place of the one before. A result the round has is of the one before.
      *
      * @return why it is not on disk, if it is not; it is kept for this run all the same
      */
@@ -92,10 +92,10 @@ final class RoundNotebook {
         Map<Integer, GameSaveText.Read> all = new HashMap<>(this.states);
         all.put(round, new GameSaveText.Read(Optional.of(state), ""));
         this.states = Map.copyOf(all);
-        this.log = before.withSent(round, how);
+        this.log = before.withSentAnew(round, how);
         return this.write(round, () -> {
             if (before.sentOf(round).isPresent()) {
-                this.put(LOG_FILE, RoundLogText.write(before.withoutSent(round)));
+                this.put(LOG_FILE, RoundLogText.write(this.log.withoutSent(round)));
             }
             this.put(stateFile(round), GameSaveText.write(state));
             this.put(LOG_FILE, RoundLogText.write(this.log));

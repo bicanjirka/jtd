@@ -185,6 +185,7 @@ final class WaveSession {
         if (this.dev) {
             this.notebook.open(this.files.id(level.name()), level.name(), level.rounds().size()).map(Note::problem).ifPresent(this::tell);
             this.watch.startOver();
+            this.watch.goesBy(this.taken().rounds().basisBefore(1));
         }
         this.tabulate();
     }
@@ -356,10 +357,15 @@ final class WaveSession {
         }
         this.begin();
         GameSaveText.Read kept = this.notebook.state(round);
+        // Read now: the break left takes their place where it is one before this same round.
+        String basis = this.notebook.log().basisOf(round);
         if (!this.canKeepBreak()) {
             return;
         }
-        kept.save().ifPresentOrElse(state -> this.putBack(() -> this.engine.restore(state), backBefore(state)),
+        kept.save().ifPresentOrElse(state -> this.putBack(() -> {
+            this.watch.goesBy(basis);
+            return this.engine.restore(state);
+        }, backBefore(state)),
                 () -> this.tell(Note.problem(kept.problem())));
     }
 
@@ -386,7 +392,10 @@ final class WaveSession {
         }
         this.engine.applyRequests();
         this.world.spells().roundsSkipped(skipped);
-        this.played.map(game -> this.composer.cashBefore(game.startingCredits(), round)).ifPresent(this.devControls::setCredits);
+        this.played.ifPresent(game -> {
+            this.devControls.setCredits(this.composer.cashBefore(game.startingCredits(), round));
+            this.watch.goesBy(game.basisBefore(round));
+        });
         this.devControls.earlierRoundsXp().setOn(true);
         this.devControls.earlierRoundsXp().doTick();
         return Optional.empty();
@@ -403,7 +412,10 @@ final class WaveSession {
 
     /** Puts the last round sent back as it was sent. */
     void restartRound() {
-        this.putBack(this.engine::restartWave, this.engine.checkpoint().map(WaveSession::backBefore).orElse(""));
+        this.putBack(() -> {
+            this.watch.goesByLastSent();
+            return this.engine.restartWave();
+        }, this.engine.checkpoint().map(WaveSession::backBefore).orElse(""));
     }
 
     private static String backBefore(GameSave state) {
@@ -438,7 +450,7 @@ final class WaveSession {
     private Optional<String> putBackWhileStopped(Supplier<Optional<String>> game) {
         this.changing = false;
         this.catchUp();
-        this.played.flatMap(this.watch::keepBreak).map(Note::problem).ifPresent(this::tell);
+        this.watch.keepBreak().map(Note::problem).ifPresent(this::tell);
         this.takeUpFile().map(Note::problem).ifPresent(this::tell);
         Optional<String> missing = game.get();
         this.sendAfterChange = false;

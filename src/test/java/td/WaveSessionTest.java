@@ -5,15 +5,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import td.damage.Damage;
 import td.damage.DamageType;
 import td.dev.DevControls;
+import td.dev.RoundMoney;
 import td.dev.WaveSheet;
 import td.dev.WaveSheet.Mode;
 import td.dev.WaveSheet.Result;
 import td.dev.WaveSheet.Row;
 import td.dev.WaveSheet.Unspent;
 import td.economy.EconomyDelta;
+import td.effect.EffectKind;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
 import td.enemy.Rank;
@@ -30,6 +33,7 @@ import td.save.GameSave;
 import td.spell.MoraleSpell;
 import td.tower.Tower;
 import td.tower.TowerFactory;
+import td.tower.TowerTerm;
 import td.wave.RoundDefinition;
 
 import java.io.IOException;
@@ -39,6 +43,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -148,6 +153,48 @@ class WaveSessionTest {
     private Tower build(int cellX) {
         this.engine.startPlacing(TowerFactory.Type.SNIPER, 0f);
         return this.engine.mouseClicked(BoardFixtures.cellCenter(cellX), BoardFixtures.cellCenter(0)).orElseThrow();
+    }
+
+    private void selectFirstEnemy() {
+        EnemyMob mob = this.engine.getGameWorld().enemies().getEnemies()[0];
+        this.engine.requestEnemySelectionAt((int) mob.getX(), (int) mob.getY());
+        this.tick(1);
+    }
+
+    private void play() {
+        this.send();
+        this.clearWithNoLeak();
+        this.tick(1);
+    }
+
+    private void edit(int round, RoundDefinition to) {
+        this.session.applyRound(round, to);
+        this.loop.comeToAStop();
+    }
+
+    private void goBack(int round) {
+        this.session.goBack(round);
+        this.loop.comeToAStop();
+    }
+
+    private void spend(int credits) {
+        this.engine.getGameWorld().economy().apply(EconomyDelta.credits(-credits));
+    }
+
+    private void closeAndStartTheProgramAgain() {
+        this.session.close();
+        this.session = this.newSession();
+        this.start(true);
+    }
+
+    /** Whether round {@code round} shows what it was sent with, and going back to it, as of a game written otherwise. */
+    private boolean isSentStale(int round) {
+        assertThat(this.row(round).kept().goBack().stale()).isEqualTo(this.row(round).kept().unspent().orElseThrow().stale());
+        return this.row(round).kept().goBack().stale();
+    }
+
+    private boolean isResultStale(int round) {
+        return this.row(round).kept().result().orElseThrow().stale();
     }
 
     private int credits() {
@@ -361,6 +408,144 @@ class WaveSessionTest {
         assertThat(this.row(3).kept().goBack().possible()).isFalse();
     }
 
+    @Test
+    void aRoundSentAfterAnEarlierOneWasEditedIsOfTheRoundsPlayedUntilTheEditIsUndone() {
+        this.play();
+        this.edit(1, THREE_GRUBS);
+        this.play();
+        List<Boolean> played = List.of(this.isSentStale(2), this.isResultStale(2));
+        this.session.restartRound();
+        this.loop.comeToAStop();
+        this.play();
+        List<Boolean> playedAgain = List.of(this.isSentStale(2), this.isResultStale(2));
+        this.closeAndStartTheProgramAgain();
+        List<Boolean> afterwards = List.of(this.isSentStale(2), this.isResultStale(2));
+
+        this.edit(1, RoundDefinition.of("grub").paying(FIRST_PAYS));
+
+        assertThat(played).containsOnly(true);
+        assertThat(playedAgain).containsOnly(true);
+        assertThat(afterwards).containsOnly(true);
+        assertThat(this.isSentStale(2)).isFalse();
+        assertThat(this.isResultStale(2)).isFalse();
+    }
+
+    @Test
+    void aGamePutBackGoesByWhatItWasPlayedWithSoItsNextBreakAndRoundDoToo() {
+        this.play();
+        this.play();
+        this.edit(1, THREE_GRUBS);
+        this.goBack(2);
+        this.spend(3);
+
+        this.goBack(1);
+        boolean breakLeft = this.isSentStale(2);
+        this.goBack(2);
+        this.play();
+
+        assertThat(breakLeft).isTrue();
+        assertThat(this.row(2).kept().goBack().why()).isNotEmpty();
+        assertThat(this.isSentStale(2)).isTrue();
+        assertThat(this.isResultStale(2)).isTrue();
+        assertThat(this.isSentStale(1)).isFalse();
+    }
+
+    /** The break left is kept in the place of the state gone back to: each keeps what it goes by. */
+    @Test
+    void goingBackToAnEarlierPlayOfTheRoundThatWaitsIsOfThatPlaysRounds() {
+        this.play();
+        this.send();
+        this.edit(1, THREE_GRUBS);
+        this.goBack(1);
+        this.play();
+        this.spend(3);
+
+        this.goBack(2);
+        boolean breakLeft = this.isSentStale(2);
+        this.send();
+
+        assertThat(breakLeft).isFalse();
+        assertThat(this.isSentStale(2)).isTrue();
+    }
+
+    @Test
+    void aGamePlayedFromAnEditedRoundOnOrJumpedPastItIsOfTheRoundsAsWritten() {
+        this.play();
+        this.edit(1, THREE_GRUBS);
+        this.goBack(1);
+        this.play();
+        this.play();
+        boolean playedOn = this.isSentStale(2) || this.isResultStale(2);
+        this.goBack(2);
+        this.edit(1, RoundDefinition.of("2 grub"));
+
+        this.session.jumpTo(3);
+        this.loop.comeToAStop();
+        this.send();
+
+        assertThat(playedOn).isFalse();
+        assertThat(this.isSentStale(2)).isTrue();
+        assertThat(this.isSentStale(3)).isFalse();
+    }
+
+    @Test
+    void aGameStartedWithOtherCreditsIsNotOfTheRoundsAsWritten() {
+        this.session.applyStartingCredits(CREDITS + 25);
+        this.loop.comeToAStop();
+        this.play();
+        this.session.jumpTo(3);
+        this.loop.comeToAStop();
+        this.send();
+
+        assertThat(this.isSentStale(1)).isTrue();
+        assertThat(this.isResultStale(1)).isTrue();
+        assertThat(this.isSentStale(3)).isTrue();
+    }
+
+    @Test
+    void aStateWhoseLineIsLostIsOfNoKnownGameAndSoIsWhatIsPlayedFromIt() throws IOException {
+        this.play();
+        this.play();
+        this.session.close();
+        Files.delete(this.rounds.resolve("test").resolve("log.txt"));
+        this.session = this.newSession();
+        this.start(true);
+
+        this.goBack(2);
+        this.play();
+
+        assertThat(this.isSentStale(2)).isTrue();
+        assertThat(this.isResultStale(2)).isTrue();
+    }
+
+    /** The second round has no number: what it pays is known from a play alone. */
+    @Test
+    void aResultStaysButIsOfAnEarlierPlayFromWhenTheRoundIsSentAgainUntilItIsOver() {
+        this.play();
+        this.play();
+        Result first = this.row(2).kept().result().orElseThrow();
+        this.goBack(2);
+        this.spend(3);
+        boolean beforeItIsSent = this.isResultStale(2);
+        this.send();
+        boolean whileItIsOut = this.isResultStale(2);
+
+        this.session.restartRound();
+        this.loop.comeToAStop();
+        this.closeAndStartTheProgramAgain();
+        Row givenUp = this.row(2);
+        this.goBack(2);
+        this.play();
+
+        assertThat(first.stale()).isFalse();
+        assertThat(beforeItIsSent).isFalse();
+        assertThat(whileItIsOut).isTrue();
+        assertThat(givenUp.kept().unspent()).contains(new Unspent(CREDITS + FIRST_PAYS - 3, false));
+        assertThat(givenUp.kept().result()).contains(new Result(first.closest(), first.leaks(), true));
+        assertThat(givenUp.pays()).isEqualTo(new RoundMoney(2 * GRUB.price(), false));
+        assertThat(this.isResultStale(2)).isFalse();
+    }
+
     /** The field loses the focus to the click, so the edit's stop is still on its way as the click is taken. */
     @Test
     void goingBackRightAfterAnEditDoesBoth() {
@@ -408,17 +593,65 @@ class WaveSessionTest {
         assertThat(this.row(1).kept().result().orElseThrow().leaks()).isPositive();
     }
 
-    @Test
-    void aRoundTheDevPanelPutEnemiesIntoIsNotMeasured() {
+    private static Stream<Consumer<DevControls>> changesOfTheEnemies() {
+        return Stream.of(dev -> dev.spawnWave("grub", Rank.GRUNT, 0), DevControls::killAll, DevControls::killSelectedEnemy,
+                DevControls::clearAll, DevControls::removeSelectedEnemy, dev -> dev.setEnemyHealthPercent(50),
+                DevControls::healSelectedEnemy, dev -> dev.applyEffectToEnemy(EffectKind.FREEZE, List.of(1f)),
+                DevControls::clearEnemyEffects);
+    }
+
+    private static Stream<Consumer<DevControls>> changesOfATower() {
+        return Stream.of(dev -> dev.grantXpToSelected(5), DevControls::readySelectedTowerAbilities,
+                dev -> dev.grantToSelectedTower(TowerTerm.HASTE, List.of(5f, 50f)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("changesOfATower")
+    void aRoundInWhichTheDevPanelGaveATowerSomethingIsNotMeasured(Consumer<DevControls> gift) {
+        this.build(2);
+        this.engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(0));
+        this.play();
         this.send();
-        this.devControls.spawnWave("grub", Rank.GRUNT, 0);
+        gift.accept(this.devControls);
+        this.clearWithNoLeak();
         this.tick(1);
+
+        assertThat(this.row(1).kept().result()).isPresent();
+        assertThat(this.row(2).kept().result()).isEmpty();
+        assertThat(this.note().problem()).isTrue();
+    }
+
+    @ParameterizedTest
+    @MethodSource("changesOfTheEnemies")
+    void aRoundWhoseEnemiesTheDevPanelChangedIsNotMeasured(Consumer<DevControls> change) {
+        this.send();
+        this.tick(20);
+        this.selectFirstEnemy();
+        change.accept(this.devControls);
+        this.tick(1);
+        this.devControls.setEnemyHealthPercent(100);
 
         this.clearWithNoLeak();
         this.tick(1);
 
         assertThat(this.row(1).kept().result()).isEmpty();
         assertThat(this.note().problem()).isTrue();
+    }
+
+    @Test
+    void aRoundSentWithOtherEnemyHealthIsNotMeasuredAndTheNextWithFullHealthIs() {
+        this.devControls.setEnemyHealthPercent(50);
+        this.send();
+        this.clearWithNoLeak();
+        this.tick(1);
+        this.devControls.setEnemyHealthPercent(100);
+        this.send();
+        this.clearWithNoLeak();
+        this.tick(1);
+
+        assertThat(this.row(1).kept().result()).isEmpty();
+        assertThat(this.row(2).kept().result()).isPresent();
+        assertThat(this.row(2).pays()).isEqualTo(new RoundMoney(2 * GRUB.price(), false));
     }
 
     /** The first tick after the jump may send the round: what it is sent with must be right by then. */

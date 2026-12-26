@@ -3,9 +3,11 @@ package td.dev;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import td.save.RoundLog;
 import td.wave.RoundDefinition;
 
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,6 +30,25 @@ class RoundBasisTest {
             assertThat(RoundBasis.through(CREDITS, after, round).equals(RoundBasis.through(CREDITS, ROUNDS, round)))
                     .as("through round %s", round).isEqualTo(round < edited);
         }
+    }
+
+    /** What a game is kept under outlives the program, so the hash of a round may never change. */
+    @Test
+    void aGameCarriedOnRoundByRoundStandsWhereTheRoundsAsWrittenStand() {
+        String carried = RoundBasis.before(CREDITS, ROUNDS, 1);
+        for (int round = 1; round <= ROUNDS.size(); round++) {
+            carried = RoundBasis.after(carried, ROUNDS.get(round - 1));
+
+            assertThat(carried).as("after round %s", round).isEqualTo(RoundBasis.through(CREDITS, ROUNDS, round));
+        }
+        assertThat(carried).isEqualTo(HexFormat.of().toHexDigits((CREDITS + "\n\na\ne\n\nb\ne\n\nc\ne\n\nd\ne\n").hashCode()));
+    }
+
+    @Test
+    void whatFollowsAnUnknownGameIsNoRoundsWritten() {
+        String after = RoundBasis.after(RoundLog.UNKNOWN_BASIS, ROUNDS.getFirst());
+
+        assertThat(after).isEqualTo(RoundLog.UNKNOWN_BASIS);
     }
 
     @Test

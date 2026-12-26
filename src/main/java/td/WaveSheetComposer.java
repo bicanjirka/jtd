@@ -83,11 +83,13 @@ final class WaveSheetComposer {
 
     private MoneyCheck money(int startedWith, RoundState round) {
         int next = round.roundsBefore() + 1;
+        // The cash first: a kill pays before it is measured, so what is read after holds every kill the cash does.
+        int cash = this.world.economy().getCredits();
         int paidNow = switch (round.phase()) {
             case RUNNING, LOST -> this.watch.paidByRoundOut();
             case READY, OCCUPIED, WON -> 0;
         };
-        return new MoneyCheck(this.world.economy().getCredits(), this.inTowers(),
+        return new MoneyCheck(cash, this.inTowers(),
                 MoneyCheck.bank(startedWith, this.pays, next) + paidNow, MoneyCheck.isBankEstimated(this.pays, next),
                 this.devControls.cheatsOn());
     }

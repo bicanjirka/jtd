@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
@@ -58,7 +59,7 @@ public final class DevControls {
     private volatile Report report = new Report(0L, "");
     private volatile long spawnSeed;
     private volatile boolean observeSpawns;
-    private volatile long boardChanges;
+    private final AtomicLong interventions = new AtomicLong();
 
     /**
      * Register it with the world's {@link GameWorld#playtestHooks() playtest hooks}.
@@ -194,7 +195,11 @@ public final class DevControls {
         if (percent <= 0) {
             return "Enemy health must be above 0%";
         }
+        boolean changed = percent != this.enemyHealthPercent();
         this.world.playtestRules().setEnemyHealthPercent(percent);
+        if (changed) {
+            this.noteIntervention();
+        }
         return "New enemies get " + percent + "% health";
     }
 
@@ -244,7 +249,7 @@ public final class DevControls {
         WaveScriptCheck check = this.checkWaveScript(script, defaultRank, pathIndex);
         boolean observed = this.observeSpawns;
         check.wave().ifPresent(wave -> this.pending.add(() -> {
-            this.noteBoardChange();
+            this.noteIntervention();
             for (EnemyMob mob : wave.spawn()) {
                 this.world.enemies().add(mob);
                 if (observed) {
@@ -259,6 +264,7 @@ public final class DevControls {
     /** Kills every enemy on the board through the normal hit, so bounty and XP are paid. */
     public void killAll() {
         this.pending.add(() -> this.world.enemyObservation().during("dev:kill-all", () -> {
+            this.noteIntervention();
             for (EnemyMob mob : this.world.enemies().getEnemies()) {
                 if (!mob.isDead()) {
                     mob.doDamage(Damage.lethal(DamageType.PHYSICAL));
@@ -270,7 +276,7 @@ public final class DevControls {
     /** Removes every enemy, waiting ones included, paying nothing. A running wave counts as cleared. */
     public void clearAll() {
         this.pending.add(() -> {
-            this.noteBoardChange();
+            this.noteIntervention();
             for (EnemyMob mob : this.world.enemies().getEnemies()) {
                 this.world.enemyObservation().end(mob.accept(EnemyMobVisitor.AS_DEFINED), "removed");
             }
@@ -278,17 +284,19 @@ public final class DevControls {
         });
     }
 
-    /** Game-loop thread only, the one writer. */
-    private void noteBoardChange() {
-        this.boardChanges++;
+    /** Any thread. Before the change on the game loop, so that no round is seen to end by one not counted yet. */
+    private void noteIntervention() {
+        this.interventions.incrementAndGet();
     }
 
     /**
-     * How often the panel has put enemies on the board or taken some off it: a round during which this grew went otherwise
-     * than its scripts say. Any thread.
+     * How often the panel has had a hand in the fight itself: enemies put on the board, killed, healed or taken off it, their
+     * effects or the health they come with changed, or a tower given something no play gives it. A round during which this grew
+     * went otherwise than it would have. What {@link #cheatsOn} names, and the credits and lives set, are not counted. Any
+     * thread.
      */
-    public long boardChanges() {
-        return this.boardChanges;
+    public long interventions() {
+        return this.interventions.get();
     }
 
     /** Enemies the spawn box spawns from now on are observed from their first tick. */
@@ -343,7 +351,7 @@ public final class DevControls {
     }
 
     private String applyToSelectedEnemy(EffectKind kind, List<Float> values) {
-        return this.onSelectedEnemy("Applying " + kind.title(), this.as("dev:effect", mob -> {
+        return this.onSelectedEnemy("Applying " + kind.title(), this.intervening("dev:effect", mob -> {
             AttackProfile dealtBy = kind == EffectKind.BLEEDING ? this.attack.pastArmorAndPlating() : this.attack;
             DamageSink sink = damage -> mob.doDamage(damage, dealtBy);
             DevEffects.enemyEffects(kind, values, sink).forEach(effect -> mob.applyEffect(effect, this.origin));
@@ -357,31 +365,42 @@ public final class DevControls {
 
     /** @return what happened, or why nothing did */
     public String clearEnemyEffects() {
-        return this.onSelectedEnemy("Cleared its effects", this.as("dev:clear", DefinedEnemyMob::clearEffects));
+        return this.onSelectedEnemy("Cleared its effects", this.intervening("dev:clear", DefinedEnemyMob::clearEffects));
     }
 
     /** Through the normal hit, so bounty and XP are paid. */
     public String killSelectedEnemy() {
         return this.onSelectedEnemy("Killed it",
-                this.as("dev:kill", mob -> mob.doDamage(Damage.lethal(DamageType.PHYSICAL))));
+                this.intervening("dev:kill", mob -> mob.doDamage(Damage.lethal(DamageType.PHYSICAL))));
     }
 
     public String healSelectedEnemy() {
-        return this.onSelectedEnemy("Healed it to full", this.as("dev:heal", DefinedEnemyMob::restoreHealth));
+        return this.onSelectedEnemy("Healed it to full", this.intervening("dev:heal", DefinedEnemyMob::restoreHealth));
     }
 
     /** Takes it off the board and pays nothing. */
     public String removeSelectedEnemy() {
         return this.onSelectedEnemy("Removed it", mob -> {
-            this.noteBoardChange();
+            this.noteIntervention();
             this.world.enemyObservation().end(mob, "removed");
             this.world.enemies().remove(mob);
         });
     }
 
-    /** {@code change}, with {@code cause} naming it in the trace of an observed enemy it touches. */
-    private Consumer<DefinedEnemyMob> as(String cause, Consumer<DefinedEnemyMob> change) {
-        return mob -> this.world.enemyObservation().during(cause, () -> change.accept(mob));
+    /** {@code change}, counted, with {@code cause} naming it in the trace of an observed enemy it touches. */
+    private Consumer<DefinedEnemyMob> intervening(String cause, Consumer<DefinedEnemyMob> change) {
+        return mob -> {
+            this.noteIntervention();
+            this.world.enemyObservation().during(cause, () -> change.accept(mob));
+        };
+    }
+
+    /** Has {@code change} done to the selected tower, if there is one by then, and counts it. */
+    private void interveneOnSelectedTower(Consumer<Tower> change) {
+        this.pending.add(() -> this.selectedTower().ifPresent(tower -> {
+            this.noteIntervention();
+            change.accept(tower);
+        }));
     }
 
     /**
@@ -398,13 +417,12 @@ public final class DevControls {
     }
 
     private String grantSelectedTower(TowerTerm term, List<Float> values) {
-        this.pending.add(() -> this.selectedTower().ifPresent(tower -> DevEffects
-                .towerGrant(term, values).ifPresent(grant -> {
-                    switch (grant) {
-                        case DevEffects.TowerGrant.Status status -> tower.receiveStatus(status.status());
-                        case DevEffects.TowerGrant.Jam jam -> this.jammer.jam(tower, jam.ticks(), jam.aura());
-                    }
-                })));
+        this.interveneOnSelectedTower(tower -> DevEffects.towerGrant(term, values).ifPresent(grant -> {
+            switch (grant) {
+                case DevEffects.TowerGrant.Status status -> tower.receiveStatus(status.status());
+                case DevEffects.TowerGrant.Jam jam -> this.jammer.jam(tower, jam.ticks(), jam.aura());
+            }
+        }));
         return "Granted " + term.title() + " to " + this.selection.description();
     }
 
@@ -442,7 +460,7 @@ public final class DevControls {
         if (this.selection.kind() != DevSelection.Kind.TOWER) {
             return "Select a tower first";
         }
-        this.pending.add(() -> this.selectedTower().ifPresent(tower -> tower.earnXp(xp)));
+        this.interveneOnSelectedTower(tower -> tower.earnXp(xp));
         return "+" + xp + " XP to " + this.selection.description();
     }
 
@@ -455,7 +473,7 @@ public final class DevControls {
         if (this.selection.kind() != DevSelection.Kind.TOWER) {
             return "Select a tower first";
         }
-        this.pending.add(() -> this.selectedTower().ifPresent(Tower::readyAbilities));
+        this.interveneOnSelectedTower(Tower::readyAbilities);
         return "Readied the abilities of " + this.selection.description();
     }
 

@@ -8,6 +8,7 @@ import td.dev.WaveSheet.Row;
 import td.dev.WaveSheet.Table;
 import td.dev.WaveSheet.Unspent;
 import td.save.RoundLog;
+import td.save.RoundLog.Sent;
 import td.wave.RoundDefinition;
 
 import java.util.List;
@@ -23,7 +24,8 @@ import java.util.stream.IntStream;
  */
 public record WrittenRounds(int startingCredits, List<RoundDefinition> rounds, List<Integer> worths) {
 
-    private static final String CHANGED_SINCE = "Kept before an earlier round or the starting credits were changed";
+    private static final String OTHER_BEFORE = "Kept from a game with other earlier rounds or starting credits than are written now";
+    private static final String UNKNOWN_BEFORE = "Kept from a game whose earlier rounds are not known";
     private static final String NO_LINE = "Its line in the log is missing, so which rounds came before it is not known";
 
     public WrittenRounds {
@@ -57,6 +59,11 @@ public record WrittenRounds(int startingCredits, List<RoundDefinition> rounds, L
                 Optional.of(new OpenRound(open, this.rounds.get(open - 1), this.split(open))));
     }
 
+    /** What a game goes by that comes to round {@code round}, from 1, with all as it is written. */
+    public String basisBefore(int round) {
+        return RoundBasis.before(this.startingCredits, this.rounds, round);
+    }
+
     /** How the number round {@code round}, from 1, is set to pay splits up; empty where it has none. */
     public Optional<RoundSplit> splitOfNumber(int round) {
         return this.rounds.get(round - 1).pays().map(_ -> this.split(round));
@@ -72,19 +79,23 @@ public record WrittenRounds(int startingCredits, List<RoundDefinition> rounds, L
     }
 
     private Kept kept(int round, RoundLog log, String whyNoBack) {
-        String before = RoundBasis.before(this.startingCredits, this.rounds, round);
+        String before = this.basisBefore(round);
         String through = RoundBasis.through(this.startingCredits, this.rounds, round);
         Optional<Unspent> unspent = log.sentOf(round).map(sent -> new Unspent(sent.unspent(), !sent.basis().equals(before)));
         return new Kept(unspent,
                 log.playedOf(round).map(play -> new Result(play.closest(), play.leaks(), !play.basis().equals(through))),
-                goBack(unspent, whyNoBack));
+                goBack(log.sentOf(round), before, whyNoBack));
     }
 
-    private static GoBack goBack(Optional<Unspent> unspent, String whyNot) {
+    private static GoBack goBack(Optional<Sent> kept, String before, String whyNot) {
         if (!whyNot.isEmpty()) {
             return new GoBack(false, false, whyNot);
         }
-        return unspent.map(sent -> new GoBack(true, sent.stale(), sent.stale() ? CHANGED_SINCE : ""))
-                .orElseGet(() -> new GoBack(true, true, NO_LINE));
+        if (kept.isEmpty()) {
+            return new GoBack(true, true, NO_LINE);
+        }
+        String basis = kept.map(Sent::basis).orElse(RoundLog.UNKNOWN_BASIS);
+        return basis.equals(before) ? new GoBack(true, false, "")
+                : new GoBack(true, true, basis.equals(RoundLog.UNKNOWN_BASIS) ? UNKNOWN_BEFORE : OTHER_BEFORE);
     }
 }

@@ -108,7 +108,7 @@ public record WaveSheet(Level level, Table table, Optional<Live> live, MoneyChec
     public record Kept(Optional<Unspent> unspent, Optional<Result> result, GoBack goBack) {
     }
 
-    /** @param stale whether an earlier round or the starting credits were changed since */
+    /** @param stale whether it is of a game with other earlier rounds or starting credits than are written now */
     public record Unspent(int credits, boolean stale) {
     }
 
@@ -116,7 +116,8 @@ public record WaveSheet(Level level, Table table, Optional<Live> live, MoneyChec
      * How a round went.
      *
      * @param closest for each lane, how far along it the furthest enemy came, in thousandths
-     * @param stale   whether the round, an earlier one or the starting credits were changed since
+     * @param stale   whether it is of a game with that round, an earlier one or the starting credits other than they are written
+     *                now, or of a play before the one the round was last sent for
      */
     public record Result(List<Integer> closest, int leaks, boolean stale) {
 
@@ -133,7 +134,7 @@ public record WaveSheet(Level level, Table table, Optional<Live> live, MoneyChec
     /**
      * Whether the game can go back to a round.
      *
-     * @param stale whether what is kept is of a game before an earlier round or the starting credits were changed
+     * @param stale whether what is kept is of a game with other earlier rounds or starting credits than are written now
      * @param why   why it can't, or what is to be known of what is kept; empty where there is nothing to say
      */
     public record GoBack(boolean possible, boolean stale, String why) {
