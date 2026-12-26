@@ -11,13 +11,12 @@ import java.awt.event.KeyEvent;
 import java.util.function.IntConsumer;
 
 import static td.ui.hud.DevParts.button;
-import static td.ui.hud.DevParts.gap;
 import static td.ui.hud.DevParts.label;
 import static td.ui.hud.DevParts.row;
 import static td.ui.hud.DevShortcuts.alt;
 import static td.ui.hud.DevShortcuts.altShift;
 
-/** The dev panel's Speed row: one tick at a time, and the game's speed dialled by ticks per second. */
+/** The dev panel's Speed section: one tick at a time, and the game's speed dialled by ticks per second. */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class DevSpeedSection {
 
@@ -38,8 +37,9 @@ final class DevSpeedSection {
         // Sized for the widest rate, so the buttons after it stay put as the digits change.
         this.speed.setText("0000 ticks/s");
         this.speed.setPreferredSize(this.speed.getPreferredSize());
+        this.speed.setMaximumSize(this.speed.getPreferredSize());
         this.speed.setHorizontalAlignment(SwingConstants.CENTER);
-        this.component = row(step, gap(), slowerByFive, slower, this.speed, faster, fasterByFive);
+        this.component = row(step, slowerByFive, slower, this.speed, faster, fasterByFive);
 
         shortcuts.bind("Speed", alt(KeyEvent.VK_T), "step one tick", step);
         shortcuts.bind("Speed", altShift(KeyEvent.VK_COMMA), "5 ticks/s slower", slowerByFive);

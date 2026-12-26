@@ -1,6 +1,7 @@
 package td.ui.hud;
 
 import td.dev.DevControls;
+import td.dev.WaveSheet.Note;
 import td.enemy.Rank;
 import td.term.TermNumbers;
 import td.ui.control.HudButton;
@@ -15,17 +16,14 @@ import td.wave.WaveScriptSuggestions.Result;
 import td.world.GameWorld;
 
 import javax.swing.JComponent;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
+import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.event.KeyEvent;
 import java.util.Comparator;
 import java.util.List;
@@ -34,16 +32,14 @@ import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 import static td.ui.hud.DevParts.button;
-import static td.ui.hud.DevParts.label;
 import static td.ui.hud.DevParts.row;
-import static td.ui.hud.DevParts.toggle;
-import static td.ui.hud.DevParts.widthFollowsPanel;
+import static td.ui.hud.DevParts.rows;
 import static td.ui.hud.DevShortcuts.alt;
 import static td.ui.hud.DevShortcuts.altShift;
 
 /**
- * The dev panel's Spawn row: a wave script with the rank and path it spawns on, its preview as it is typed, or its
- * problem, and whether what it spawns is observed.
+ * The dev panel's Spawn section: a wave script under the enemies it sends as it is typed, or under its problem, the rank and
+ * the path it spawns on, and whether what it spawns is observed.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class DevSpawnSection {
@@ -51,25 +47,20 @@ final class DevSpawnSection {
     /** A rank's badge as it shows in the info pane, and a path's chevron beside it. */
     private static final int GLYPH_ICON = 11;
     private static final float PATH_CHEVRON_SIZE = 4f;
-    private static final Color PROBLEM = new Color(255, 140, 120);
     private static final String CARD_PREVIEW = "preview";
     private static final String CARD_PROBLEM = "problem";
-    /** The preview strip is as tall as its enemy slots plus their padding. */
-    private static final int PREVIEW_WIDTH = 160;
-    private static final int PREVIEW_HEIGHT = PanelEnemy.HEIGHT;
 
     private final Supplier<DevControls> dev;
     private final DevShortcuts shortcuts;
     private final Consumer<String> status;
-    private final HudTextField script = new HudTextField("3 walker", 14);
+    private final HudTextField script = new HudTextField("3 walker", 1);
     private final GlyphPainter glyphPainter = new GlyphPainter();
     private final CandidateLooks candidateLooks = new CandidateLooks(this::cellPixels, this.glyphPainter);
     private final ChoiceButton<Rank> rankChoice = new ChoiceButton<>(new Choices<>(List.of(Rank.values()),
             Comparator.naturalOrder(), TermNumbers::titleCase, _ -> "", this.candidateLooks::rank), Rank.GRUNT, this::choiceClosed);
     private final ChoiceButton<Integer> pathChoice = new ChoiceButton<>(this.pathChoices(1), 0, this::choiceClosed);
-    private final HudToggleButton observeSpawns = toggle("Observe");
     private final PathWaveRow preview = new PathWaveRow();
-    private final JLabel problem = label("");
+    private final NoteLines problem = new NoteLines(true);
     private final CardLayout previewCards = new CardLayout();
     private final JPanel previewArea = new JPanel(this.previewCards);
     private final FieldCompleter scriptCompleter;
@@ -79,7 +70,7 @@ final class DevSpawnSection {
     private Consumer<String> onInfoText = _ -> {
     };
 
-    DevSpawnSection(Supplier<DevControls> dev, DevShortcuts shortcuts, Consumer<String> status) {
+    DevSpawnSection(Supplier<DevControls> dev, DevShortcuts shortcuts, LiveControls live, Consumer<String> status) {
         this.dev = dev;
         this.shortcuts = shortcuts;
         this.status = status;
@@ -99,39 +90,33 @@ final class DevSpawnSection {
                 DevSpawnSection.this.refreshPreview();
             }
         });
-        this.observeSpawns.addActionListener(_ -> dev.get().setObserveSpawns(this.observeSpawns.isSelected()));
         shortcuts.releaseFocusOnEscape(this.script);
         this.scriptCompleter = new FieldCompleter(this.script,
                 (text, caret) -> dev.get() == null ? Result.none() : dev.get().suggestWaveScript(text, caret),
                 this.candidateLooks);
 
-        this.problem.setForeground(PROBLEM);
+        // At the foot, by the script it is about.
+        JPanel atFoot = new JPanel(new BorderLayout());
+        atFoot.setOpaque(false);
+        atFoot.add(this.problem, BorderLayout.SOUTH);
         this.previewArea.setOpaque(false);
         this.previewArea.add(this.preview, CARD_PREVIEW);
-        this.previewArea.add(this.problem, CARD_PROBLEM);
-        this.previewArea.setPreferredSize(new Dimension(PREVIEW_WIDTH, PREVIEW_HEIGHT));
-        widthFollowsPanel(this.problem);
-        JPanel spawnRow = new JPanel(new GridBagLayout());
-        spawnRow.setOpaque(false);
+        this.previewArea.add(atFoot, CARD_PROBLEM);
+        this.previewArea.setPreferredSize(new Dimension(0, PanelEnemy.HEIGHT));
+        HudToggleButton observe = live.toggle("Observe", () -> dev.get().observesSpawns(), on -> dev.get().setObserveSpawns(on));
         HudButton snapshot = button("Snapshot", () -> {
             dev.get().snapshotObserved();
             status.accept("Writing a snapshot of every observed enemy");
         });
         HudButton spawn = button("Spawn", this::spawn);
-        spawnRow.add(row(this.script, this.rankChoice.component(), this.pathChoice.component(), this.observeSpawns,
-                spawn, snapshot));
-        GridBagConstraints previewCell = new GridBagConstraints();
-        previewCell.weightx = 1.0;
-        previewCell.fill = GridBagConstraints.HORIZONTAL;
-        previewCell.insets = new Insets(0, DevParts.CONTROL_GAP - 4, 0, 0);
-        spawnRow.add(this.previewArea, previewCell);
-        this.component = spawnRow;
+        this.component = rows(this.previewArea, this.script, row(this.rankChoice.component(), this.pathChoice.component()),
+                row(spawn, observe, snapshot));
 
         shortcuts.submitOnEnter(this.script, spawn, this::spawn);
         shortcuts.bind("Spawn", alt(KeyEvent.VK_S), "wave script", this.script);
         shortcuts.bind("Spawn", alt(KeyEvent.VK_R), "choose the rank", this.rankChoice);
         shortcuts.bind("Spawn", alt(KeyEvent.VK_P), "choose the path", this.pathChoice);
-        shortcuts.bind("Spawn", altShift(KeyEvent.VK_S), "observe what it spawns", this.observeSpawns);
+        shortcuts.bind("Spawn", altShift(KeyEvent.VK_S), "observe what it spawns", observe);
         shortcuts.bind("Spawn", altShift(KeyEvent.VK_M), "snapshot every observed enemy", snapshot);
     }
 
@@ -139,9 +124,10 @@ final class DevSpawnSection {
         return this.component;
     }
 
-    /** The layer the preview enemies' tooltips, and those of the script's suggestions, open on. */
+    /** The layer the preview enemies' tooltips, and those of its script, open on. */
     void setTooltips(TooltipLayer tooltips) {
         this.preview.setTooltips(tooltips);
+        this.problem.setTooltips(tooltips);
         this.scriptCompleter.setTooltips(tooltips);
     }
 
@@ -156,7 +142,7 @@ final class DevSpawnSection {
         this.onInfoText = listener;
     }
 
-    /** Whether a list this row opened has the keyboard focus. */
+    /** Whether a list this section opened has the keyboard focus. */
     boolean holdsFocus() {
         return this.rankChoice.holdsFocus() || this.pathChoice.holdsFocus();
     }
@@ -179,7 +165,7 @@ final class DevSpawnSection {
         }
         DevControls.WaveScriptCheck check = this.dev.get().checkWaveScript(this.script.getText(), this.rankChoice.chosen(), this.pathChoice.chosen());
         check.wave().ifPresent(this.preview::setWave);
-        this.problem.setText(check.problem());
+        this.problem.show(Note.problem(check.problem(), check.whole()));
         this.previewCards.show(this.previewArea, check.wave().isPresent() ? CARD_PREVIEW : CARD_PROBLEM);
     }
 
@@ -216,7 +202,7 @@ final class DevSpawnSection {
     private boolean spawn() {
         DevControls.WaveScriptCheck check = this.dev.get().checkWaveScript(this.script.getText(), this.rankChoice.chosen(), this.pathChoice.chosen());
         if (check.wave().isEmpty()) {
-            this.onInfoText.accept("Wave script problem\n\n" + check.problem());
+            this.onInfoText.accept("Wave script problem\n\n" + check.whole());
             this.status.accept("Nothing spawned: the problem is in Info");
             return false;
         }

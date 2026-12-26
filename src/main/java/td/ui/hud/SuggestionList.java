@@ -15,6 +15,9 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.event.HierarchyBoundsAdapter;
+import java.awt.event.HierarchyBoundsListener;
+import java.awt.event.HierarchyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
@@ -54,6 +57,14 @@ final class SuggestionList extends JComponent {
     private int selected;
     private int perColumn = 1;
     private int columns = 1;
+    /** What it hangs by, while it hangs. */
+    private transient Optional<JComponent> anchor = Optional.empty();
+    private final transient HierarchyBoundsListener follower = new HierarchyBoundsAdapter() {
+        @Override
+        public void ancestorMoved(HierarchyEvent e) {
+            SuggestionList.this.anchor.ifPresent(SuggestionList.this::hang);
+        }
+    };
 
     /** Every row can be taken. */
     SuggestionList(IntFunction<Optional<RowLook>> looks, Runnable onTake) {
@@ -173,6 +184,8 @@ final class SuggestionList extends JComponent {
             parent.remove(this);
             parent.repaint();
         }
+        this.anchor.ifPresent(by -> by.removeHierarchyBoundsListener(this.follower));
+        this.anchor = Optional.empty();
     }
 
     /** Under {@code anchor}, or above it where the window has no room below. */
@@ -187,6 +200,9 @@ final class SuggestionList extends JComponent {
         setPreferredSize(getSize());
         if (getParent() == null) {
             layers.add(this, JLayeredPane.POPUP_LAYER);
+            // Scrolled, the control takes its list along.
+            this.anchor = Optional.of(anchor);
+            anchor.addHierarchyBoundsListener(this.follower);
         }
         layers.repaint();
     }

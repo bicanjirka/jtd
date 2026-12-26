@@ -104,8 +104,8 @@ final class RoundWatch {
         this.arrived = this.engine.save();
     }
 
-    /** The round out, if one is, comes to no result of its own: it is skipped or left. */
-    void giveUp() {
+    /** The round out, if one is, comes to no result of its own. */
+    private void giveUp() {
         this.givenUp = this.engine.getGameWorld().waves().started();
         this.sent = List.of();
     }

@@ -23,6 +23,7 @@ td/ui/being/Being.shed
 td/ui/render/TowerPose.fired
 td/ui/paint/TowerLooks.tierColor
 td/ui/board/Java2DFrameRenderer.paint
+td/GameEngine.requestSkipWave
 
 # Read-only seams a test watches the game through.
 td/ui/enemy/EnemyFrameBuilder.buildOverlays

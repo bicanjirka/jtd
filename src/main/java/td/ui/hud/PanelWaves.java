@@ -48,8 +48,7 @@ public final class PanelWaves extends JPanel {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    static final int WIDTH = 392;
-    private static final int MARGIN = 10;
+    private static final int MARGIN = DevParts.MARGIN;
     private static final int GAP = 6;
 
     private final JLabel level = DevParts.label("");
@@ -84,7 +83,7 @@ public final class PanelWaves extends JPanel {
         this.setBackground(Hud.BACKGROUND);
         this.setBorder(HudControls.panelBorder("Waves dev"));
         Insets frame = this.getInsets();
-        int width = WIDTH - frame.left - frame.right - 2 * MARGIN;
+        int width = SideColumn.PANEL_WIDTH - frame.left - frame.right - 2 * MARGIN;
         this.credits = new CreditsField("", new TypedField.Acts(this::creditsTyped, this::creditsEntered, this::applyCredits,
                 this::creditsDropped));
         this.round = new RoundPane(width, new RoundEditor.Acts((number, to) -> this.onTypedRound.accept(number, to),
@@ -99,9 +98,7 @@ public final class PanelWaves extends JPanel {
         this.add(this.round, BorderLayout.CENTER);
         this.add(column(MARGIN, line(this.earlierXp, new JLabel()), Box.createVerticalStrut(GAP), rule(), this.money, this.told,
                 Box.createVerticalStrut(GAP), this.actions, Box.createVerticalStrut(GAP)), BorderLayout.SOUTH);
-        this.setPreferredSize(new Dimension(WIDTH, 0));
-        this.setMinimumSize(new Dimension(WIDTH, 0));
-        this.refresh();
+                this.refresh();
     }
 
     private JComponent title() {
@@ -211,7 +208,7 @@ public final class PanelWaves extends JPanel {
     void setTooltips(TooltipLayer tooltips) {
         tooltips.watchSpots(this.table, this.table::spotAt);
         tooltips.watchSpots(this.money, _ -> Optional.of(this.money.spot()));
-        tooltips.watchSpots(this.told, _ -> this.told.tooltip().map(tooltip -> DevParts.spot(this.told, tooltip)));
+        this.told.setTooltips(tooltips);
         tooltips.watchSpots(this.creditsLabel, _ -> Optional.of(DevParts.spot(this.creditsLabel, NamedTooltip.of("Start credits",
                 "What the level starts with, from its next start on. A dot after it: it was changed since the game was started."))));
         tooltips.watchSpots(this.locked, _ -> Optional.of(this.sheet.level()).filter(now -> !now.editable())

@@ -359,7 +359,8 @@ final class WaveSession {
         if (!this.canKeepBreak()) {
             return;
         }
-        kept.save().ifPresentOrElse(state -> this.restore(state, _ -> { }), () -> this.tell(Note.problem(kept.problem())));
+        kept.save().ifPresentOrElse(state -> this.putBack(() -> this.engine.restore(state), backBefore(state)),
+                () -> this.tell(Note.problem(kept.problem())));
     }
 
     /**
@@ -373,7 +374,7 @@ final class WaveSession {
         }
         this.begin();
         if (this.canKeepBreak()) {
-            this.putBack(() -> this.jumpWhileStopped(round), "Jumped to round " + round, _ -> { });
+            this.putBack(() -> this.jumpWhileStopped(round), "Jumped to round " + round);
         }
     }
 
@@ -400,24 +401,13 @@ final class WaveSession {
         return !occupied;
     }
 
-    /** Puts {@code state} in play, a game of the level open, and hands {@code then} what of it is missing. */
-    void restore(GameSave state, Consumer<Optional<String>> then) {
-        this.putBack(() -> this.engine.restore(state), backBefore(state), then);
-    }
-
     /** Puts the last round sent back as it was sent. */
     void restartRound() {
-        this.putBack(this.engine::restartWave, this.engine.checkpoint().map(WaveSession::backBefore).orElse(""), _ -> { });
+        this.putBack(this.engine::restartWave, this.engine.checkpoint().map(WaveSession::backBefore).orElse(""));
     }
 
     private static String backBefore(GameSave state) {
         return "Back before round " + state.nextWave();
-    }
-
-    /** The round out is skipped, or left for another: it has no result. */
-    void giveUpRound() {
-        this.settle();
-        this.watch.giveUp();
     }
 
     /** Sends the round that waits, with an edit still open or on its way to the engine. */
@@ -430,16 +420,14 @@ final class WaveSession {
         }
     }
 
-    private void putBack(Supplier<Optional<String>> game, String done, Consumer<Optional<String>> then) {
+    private void putBack(Supplier<Optional<String>> game, String done) {
         if (!this.canPutBack()) {
             return;
         }
         this.begin();
         this.settleOpenEdit();
-        this.loop.putBack().run(this.dev ? () -> this.putBackWhileStopped(game) : game, missing -> {
-            this.tell(missing.map(Note::problem).orElseGet(() -> Note.said(done)));
-            then.accept(missing);
-        });
+        this.loop.putBack().run(this.dev ? () -> this.putBackWhileStopped(game) : game, missing ->
+                this.tell(missing.map(Note::problem).orElseGet(() -> Note.said(done))));
     }
 
     /** A stop on its way for an edit gives way: the file is read again for the game put back. No other does. */

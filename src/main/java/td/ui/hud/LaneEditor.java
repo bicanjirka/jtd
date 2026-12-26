@@ -61,7 +61,7 @@ final class LaneEditor extends JPanel {
     void setTooltips(TooltipLayer tooltips) {
         this.pictures.setTooltips(tooltips);
         this.completer.setTooltips(tooltips);
-        tooltips.watchSpots(this.problem, _ -> this.problem.tooltip().map(tooltip -> DevParts.spot(this.problem, tooltip)));
+        this.problem.setTooltips(tooltips);
     }
 
     String text() {

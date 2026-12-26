@@ -9,7 +9,6 @@ import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.level.LevelWaveFiles;
-import td.save.GameSave;
 import td.ui.board.BoardRenderer;
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
@@ -19,6 +18,7 @@ import td.ui.hud.GameBoard;
 import td.ui.hud.GameScreen;
 import td.ui.hud.KeyEventRouter;
 import td.ui.hud.LevelQuestions;
+import td.ui.hud.PanelDev;
 import td.ui.hud.PanelTowerInfo;
 import td.ui.render.AsciiBoardRenderer;
 import td.ui.render.InfoSheet;
@@ -70,7 +70,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final GameEngine engine;
     private final GameWorld gameWorld;
     private final DevControls devControls;
-    private final DevSession devSession;
     private final TransportControl transport;
     private final GameBoard gameBoard;
     private final BoardRenderer boardRenderer;
@@ -107,7 +106,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.gameBoard.onPaint(this::paintBoard);
         this.screen = new GameScreen(this, this.gameBoard, new BuiltInLevelCatalog().levels(), this::startSelectedLevel,
                 this::onBoardClicked, this::onBoardMouseMoved);
-        this.pointer = new BoardPointer(this.engine, this.screen.dev(), this.screen.console()::selectTower,
+        this.pointer = new BoardPointer(this.engine, this.screen.column().dev(), this.screen.console()::selectTower,
                 this.screen.toolbar().shop()::stopPlacing, this.screen.toolbar().shop()::showPlacingSheet,
                 this::unSelectTower, this.screen.toolbar().spells()::flash, this::endPlacing);
         // After the pointer, whose spell in hand the frame shows.
@@ -134,18 +133,16 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.transport = new TransportControl(this::showPace, this.driver.loop()::requestStep,
                 this.engine::isWaveReady, this.session::sendRound, this.gameWorld.phaseTurn()::skip,
                 this.driver::skipToResults);
-        this.devSession = new DevSession(this.engine, this.devControls, this.screen.dev(), this::unSelectTower,
-                this.screen.console()::selectTower, this::restoreGame);
         this.questions = new LevelQuestions(this.getLayeredPane(), this.gameBoard, this.screen.tooltips(),
                 this.transport::speed, this.transport::setSpeed);
-        this.column = new ColumnWiring(this.screen, this.session, this.transport, settings, this::toggleDevPanel,
-                this::requestRestartWave, this::requestFocusInWindow);
+        this.column = new ColumnWiring(this.screen, this.session, this.transport, settings,
+                this.boardRenderer::setCellGridShown, this::requestRestartWave, this::requestFocusInWindow);
         this.keys = new KeyCommandRunner(this.engine, this.lifecycle, this.transport,
                 new KeyCommandRunner.LevelKeys(this.screen.levelSelect()::startByKey, this::requestReturnToMenu,
                         this::requestRestartWave, new KeyCommandRunner.SwitchKeys(
                                 this.screen.header().switches().damageNumbers()::cycle,
                                 this.screen.header().switches().boardReadouts()::cycle, this.sound::toggleMuted)),
-                new KeyCommandRunner.DevKeys(this::toggleDevPanel, this.column::toggleWaves, this.screen.dev()::revealChips),
+                new KeyCommandRunner.DevKeys(this.column::toggleDev, this.column::toggleWaves, this.screen.column().dev()::revealChips),
                 new KeyCommandRunner.ShopKeys(this.screen.console()::buySingles,
                         type -> this.screen.toolbar().shop().doPlace(type.ordinal()), this::cancelPlacing,
                         this.screen.console().getTowerInfo()::sellSelected),
@@ -180,38 +177,29 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         });
         this.screen.toolbar().shop().onShowSheet(this::showInfoSheet);
         this.screen.toolbar().shop().setTooltips(this.screen.tooltips());
-        this.screen.dev().setGameWorld(this.gameWorld, this.devControls);
+        PanelDev dev = this.screen.column().dev();
+        dev.setGameWorld(this.gameWorld, this.devControls);
         this.screen.column().waves().setGameWorld(this.gameWorld, this.devControls);
-        this.screen.dev().onSkipWave(() -> {
-            this.session.giveUpRound();
-            this.devSession.skipWave();
-        });
-        this.screen.dev().onJumpToWave(number -> {
-            this.session.giveUpRound();
-            this.devSession.jumpToWave(number);
-        });
-        this.screen.dev().onRestart(this::restartLevel);
-        this.screen.dev().onStep(this.transport::stepOneTick);
-        this.screen.dev().onNudgeSpeed(this.transport::nudge);
-        this.screen.dev().onResetTower(this.devSession::rebuildSelectedTower);
-        this.screen.dev().onSaveGame(() -> this.devSession.save(this.session.level().name()));
-        this.screen.dev().onLoadGame(() -> this.devSession.load(this.session.level().name()));
-        this.screen.dev().onCellGrid(this.boardRenderer::setCellGridShown);
-        this.screen.dev().onNumbersTuning(this.boardRenderer.damageNumbers()::setTuning);
-        this.screen.dev().setSounds(GameSound.names(), this.sound::heard, this.sound::lateBlocks);
-        this.screen.dev().onPlaySound(this.sound::play);
-        this.screen.dev().onReloadSounds(this.sound::reload);
-        this.screen.dev().onWatchSounds(this.sound::setWatched);
-        this.screen.dev().onInfoText(this::setInfoText);
-        this.screen.dev().onReleaseFocus(this::requestFocusInWindow);
+        dev.onRestart(this::restartLevel);
+        dev.onStep(this.transport::stepOneTick);
+        dev.onNudgeSpeed(this.transport::nudge);
+        dev.onResetTower(new TowerRebuilder(this.engine, this.devControls, this::unSelectTower,
+                this.screen.console()::selectTower, dev::showMessage)::rebuildSelected);
+        dev.onNumbersTuning(this.boardRenderer.damageNumbers()::setTuning);
+        dev.setSounds(GameSound.names(), this.sound::heard, this.sound::lateBlocks);
+        dev.onPlaySound(this.sound::play);
+        dev.onReloadSounds(this.sound::reload);
+        dev.onWatchSounds(this.sound::setWatched);
+        dev.onInfoText(this::setInfoText);
+        dev.onReleaseFocus(this::requestFocusInWindow);
         new KeyEventRouter(
                 (key, modifiers, offer) -> this.keys.run(KeyInterpreter.typed(key, modifiers, this.keyContext()), offer),
                 (key, modifiers, offer) -> this.keys.run(KeyInterpreter.pressed(key, modifiers, this.keyContext()), offer),
                 (digit, phase, modifiers, offer) -> this.keys.run(KeyInterpreter.spell(digit, phase, modifiers,
                         this.keyContext()), offer),
                 (key, phase, offer) -> this.keys.run(KeyInterpreter.shortcut(key, phase, this.isFocused(),
-                        new KeyInterpreter.DevKeys(this.session.isDev(), this.screen.dev().isShowing())), offer),
-                this.screen.dev()::runShortcut).listenOn(this);
+                        new KeyInterpreter.DevKeys(this.session.isDev(), this.screen.column().dev().isShowing())), offer),
+                this.screen.column().dev()::runShortcut).listenOn(this);
         this.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent evt) {
@@ -245,7 +233,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
      * skipping the repaint while one is still in flight.
      */
     private void repaintPublishedFrame() {
-        this.column.pulse();
+        this.column.pulse(this.driver.time());
         this.screen.console().refreshSelected();
         this.updateInfo();
         this.screen.header().pulse();
@@ -255,9 +243,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.showEnemyInspection();
         // Cosmetic animation runs on the EDT render cadence, never in tick code.
         this.screen.console().getWaveInfo().doTick(this.driver.time());
-        if (this.screen.dev().isVisible()) {
-            this.screen.dev().doTick(this.driver.time());
-        }
         if (!this.painting) {
             this.screen.repaintBoard();
         }
@@ -293,7 +278,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.session.load();
         this.screen.showGameCard();
         this.gameBoard.recalculateBoard(level.width(), level.height());
-        this.screen.dev().refresh();
+        this.screen.column().dev().refresh();
         this.setWavePreview();
         this.transport.setSpeed(TickSpeed.NORMAL);
         this.lifecycle.start();
@@ -334,8 +319,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.header().reset();
         this.screen.toolbar().shop().stopPlacing();
         this.pointer.spells().cancel();
-        this.screen.showDevPanel(false);
-        this.boardRenderer.setCellGridShown(false);
         this.screen.showMenuCard();
         this.screen.sizeForMenu();
     }
@@ -370,7 +353,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 // Not the speed now: a question paused the game, and so did a lost one's end.
                 this.transport.setSpeed(this.transport.playSpeed());
             }
-            missing.ifPresent(this.screen.dev()::showMessage);
+            missing.ifPresent(this.screen.column().dev()::showMessage);
             then.accept(missing);
         });
     }
@@ -409,26 +392,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private void setWavePreview() {
         this.screen.console().getWaveInfo().show(this.engine.waveProgress(), this.engine.isWaveReady(),
                 this.engine.outcome());
-    }
-
-    private void restoreGame(GameSave save) {
-        this.session.restore(save,
-                missing -> this.screen.dev().showMessage(missing.orElse("Loaded: wave " + save.nextWave() + " is next")));
-    }
-
-    /** Opens or closes the dev panel. The cell grid shows only while the panel is open. */
-    private void toggleDevPanel() {
-        if (!this.lifecycle.isLevelLoaded()) {
-            return;
-        }
-        boolean show = !this.screen.dev().isVisible();
-        this.screen.dev().refresh();
-        this.screen.dev().revealChips(false);
-        this.boardRenderer.setCellGridShown(show && this.screen.dev().isCellGridOn());
-        if (!show) {
-            this.requestFocusInWindow();
-        }
-        this.screen.showDevPanel(show);
     }
 
     /** Puts the level back to its first wave, as its wave file says now, in the window as it is; else plays on and says why. */
@@ -501,7 +464,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private void showPace(TickSpeed speed) {
         this.driver.loop().setSpeed(speed);
         this.syncTransportButtons();
-        this.screen.dev().showTicksPerSecond(speed.ticksPerSecond());
+        this.screen.column().dev().showTicksPerSecond(speed.ticksPerSecond());
     }
 
     /** The speed buttons show the speed, and go dim once the level is won. */
@@ -574,7 +537,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
             return;
         }
         // Not away from a developer's field, whose text it would eat mid-typing, nor from the sound panel: it would close.
-        if (!this.screen.dev().holdsFocus() && !this.screen.column().holdsFocus()
+        if (!this.screen.column().holdsFocus()
                 && !this.screen.header().switches().sound().isOpen()) {
             this.requestFocusInWindow();
         }

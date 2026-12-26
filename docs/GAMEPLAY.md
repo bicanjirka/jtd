@@ -69,7 +69,7 @@ Every button that has a key shows it on a chip in its top-left corner.
 | `Ctrl`+`Shift`+`D`              | With Dev on: open or close the dev panel (playtesting controls; hold `Alt` to see their keys)        |
 | `Ctrl`+`Shift`+`W`              | With Dev on: open or close the wave panel (the level's rounds, to read and edit)                     |
 
-**Dev** is a switch in the menu's top right corner, off until it is turned on, and kept. With it off nothing of a
+**Dev** is a switch in the menu's top right corner, lit while on, off until it is turned on, and kept. With it off nothing of a
 developer's tools is seen and none of their keys answers. With it on a narrow bar stands left of the board, whose two icons
 open the same two panels; towers and upgrades sell for all they cost; and `z` restarts a round without asking. Turning it
 off ends every cheat.

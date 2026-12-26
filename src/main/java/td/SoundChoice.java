@@ -11,8 +11,6 @@ package td;
  */
 record SoundChoice(boolean muted, boolean away, int music, int effects) {
 
-    private static final String ON = "on";
-    private static final String OFF = "off";
     private static final String VOLUME = "[0-9]{1,2}|100";
     private static final int FIRST_VOLUME = 70;
     private static final int LOUDEST = 100;
@@ -25,7 +23,7 @@ record SoundChoice(boolean muted, boolean away, int music, int effects) {
 
     /** What the player chose in an earlier run; what was never chosen, or cannot be read, is as at the first start. */
     static SoundChoice keptIn(PlayerSettings settings) {
-        return new SoundChoice(settings.kept(PlayerSettings.SOUND).filter(OFF::equals).isPresent(), false,
+        return new SoundChoice(settings.kept(PlayerSettings.SOUND).filter(PlayerSettings.OFF::equals).isPresent(), false,
                 volume(settings, PlayerSettings.MUSIC_VOLUME), volume(settings, PlayerSettings.EFFECTS_VOLUME));
     }
 
@@ -37,7 +35,7 @@ record SoundChoice(boolean muted, boolean away, int music, int effects) {
     void keepIn(PlayerSettings settings) {
         SoundChoice kept = keptIn(settings);
         if (this.muted != kept.muted) {
-            settings.keep(PlayerSettings.SOUND, this.muted ? OFF : ON);
+            settings.keep(PlayerSettings.SOUND, this.muted ? PlayerSettings.OFF : PlayerSettings.ON);
         }
         if (this.music != kept.music) {
             settings.keep(PlayerSettings.MUSIC_VOLUME, Integer.toString(this.music));

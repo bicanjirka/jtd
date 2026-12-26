@@ -93,8 +93,8 @@ on. A setting that fits on a button is a toggle button or steps through its mode
 does. What is wrong with it is underlined in Problem at the word itself. A field that takes no input now keeps its text and its
 place, loses its fill and has a fainter border.
 
-**The left column** (`SideColumn`) is the developer's: a bar of icons left of the board, and the wave panel beside it, an
-open panel's icon lit in the voice. The window makes room for it at its left, so the board and everything else keep their
+**The left column** (`SideColumn`) is the developer's: a bar of icons left of the board, and beside it the wave panel or the
+dev panel, one at a time, the open one's icon lit in the voice. The window makes room for it at its left, so the board and everything else keep their
 place and size as it opens; where the screen is too narrow the board gives up what is missing.
 
 **The wave panel** (`PanelWaves`) is a table of all rounds over the one that is open. It is quiet: colour is the voice (the
@@ -119,6 +119,16 @@ place and its height whatever it says:
 - A figure of the round out never moves as it grows: bars and percents have their columns, each bar's track is the whole
   (the lane, all the towers' damage), and a type of tower stands in the shop's order from the round's start, at 0% until it
   deals any. A leak is Problem, at the count and at its lane.
+
+**The dev panel** (`PanelDev`) stands in the same column: sections one under another, each a caption over a faint line, then
+its controls. It fits the window at the height a game opens at, and scrolls where that is lower or the Sound section is open.
+
+- What every control answers, "Sound…" and the help stand at the foot, always in view.
+- The Selected section names what is selected on its caption's line. It keeps the room of its tallest card, so a selection
+  moves nothing under it.
+- **A toggle says what the game does.** It is lit while its rule is on, whoever turned it on or off, and so with a field that
+  shows a rule's figure, but for what is being typed in it. A click only asks.
+- A field or a picker reached by its key scrolls into sight first.
 
 **Sound is never the only signal.** Whatever is heard is seen as well, and the game can be played with the sound off. The
 header's Sound button says when it is off; the mute and the volumes open under it, in a panel on Raised that goes with a press

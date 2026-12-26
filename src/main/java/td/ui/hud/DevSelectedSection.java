@@ -9,7 +9,6 @@ import td.tower.TowerTerm;
 import td.ui.control.HudButton;
 import td.ui.control.HudTextField;
 import td.ui.control.HudToggleButton;
-import td.ui.paint.Hud;
 import td.ui.render.Palette;
 import td.ui.sheet.TermLooks;
 import td.ui.sheet.TooltipLayer;
@@ -19,8 +18,8 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Dimension;
 import java.awt.event.KeyEvent;
 import java.util.Comparator;
 import java.util.List;
@@ -31,18 +30,18 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static td.ui.hud.DevParts.button;
-import static td.ui.hud.DevParts.gap;
 import static td.ui.hud.DevParts.label;
+import static td.ui.hud.DevParts.name;
 import static td.ui.hud.DevParts.parsed;
 import static td.ui.hud.DevParts.row;
-import static td.ui.hud.DevParts.toggle;
+import static td.ui.hud.DevParts.rows;
 import static td.ui.hud.DevShortcuts.alt;
 import static td.ui.hud.DevShortcuts.altShift;
 
 /**
- * The dev panel's Selected row: what can be done to the tower or the enemy selected on the board. It shows the card
+ * The dev panel's Selected section: what can be done to the tower or the enemy selected on the board. It shows the card
  * of what is selected: a tower takes XP, full ability bars, a buff or debuff and a reset, an enemy an effect, a
- * clear, a kill, a heal, a removal and an observer.
+ * clear, a kill, a heal, a removal and an observer. The cards take the same room, so what is under them never moves.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class DevSelectedSection {
@@ -56,8 +55,6 @@ final class DevSelectedSection {
     private static final Choices<TowerTerm> TOWER_TERMS = Choices.ofTerms(DevEffects.towerTerms(),
             Comparator.comparing(TowerTerm::side), term -> sideLabel(term.side()), DevSelectedSection::sideFrame,
             TermLooks::faceOf, DevEffects::whyUngrantable);
-    /** A selected unit's name has this much room, a longer one ending in an ellipsis, so its row never widens the panel. */
-    private static final int SELECTED_NAME_WIDTH = 72;
 
     private final Supplier<DevControls> dev;
     private final DevShortcuts shortcuts;
@@ -71,32 +68,22 @@ final class DevSelectedSection {
             () -> this.choiceClosed(this.effectFields, this.effectChoice));
     private final ChoiceButton<TowerTerm> buffChoice = new ChoiceButton<>(TOWER_TERMS, TowerTerm.HASTE,
             () -> this.choiceClosed(this.buffFields, this.buffChoice));
-    private final JLabel towerSelected = label("");
-    private final JLabel enemySelected = label("");
+    private final JLabel selectedName = name();
     private final CardLayout selectionCards = new CardLayout();
     private final JPanel selectionArea = new JPanel(this.selectionCards);
-    private final HudToggleButton observeSelected = toggle("Observe");
 
     private DevSelection shownSelection = DevSelection.none();
     private Runnable onResetTower = () -> {
     };
 
-    DevSelectedSection(Supplier<DevControls> dev, DevShortcuts shortcuts, Consumer<String> status) {
+    DevSelectedSection(Supplier<DevControls> dev, DevShortcuts shortcuts, LiveControls live, Consumer<String> status) {
         this.dev = dev;
         this.shortcuts = shortcuts;
         this.status = status;
-        // The selection shows whether it is observed once the game loop has done it, so the toggle waits for that.
-        this.observeSelected.addActionListener(_ -> {
-            this.observeSelected.setSelected(this.shownSelection.observed());
-            status.accept(dev.get().toggleObserveSelected());
-        });
         shortcuts.releaseFocusOnEscape(this.xp);
         this.effectFields.textFields().forEach(shortcuts::releaseFocusOnEscape);
         this.buffFields.textFields().forEach(shortcuts::releaseFocusOnEscape);
 
-        for (JLabel name : List.of(this.towerSelected, this.enemySelected)) {
-            name.setPreferredSize(new Dimension(SELECTED_NAME_WIDTH, name.getFontMetrics(Hud.LABEL_FONT).getHeight()));
-        }
         HudButton grant = button("Grant", this::grantXp);
         HudButton readyAbilities = button("Ready abilities", () -> status.accept(dev.get().readySelectedTowerAbilities()));
         HudButton reset = button("Reset", () -> this.onResetTower.run());
@@ -106,13 +93,16 @@ final class DevSelectedSection {
         HudButton kill = button("Kill", () -> status.accept(dev.get().killSelectedEnemy()));
         HudButton heal = button("Heal", () -> status.accept(dev.get().healSelectedEnemy()));
         HudButton remove = button("Remove", () -> status.accept(dev.get().removeSelectedEnemy()));
+        HudToggleButton observe = live.toggle("Observe", () -> dev.get().selection().observed(),
+                _ -> status.accept(dev.get().toggleObserveSelected()));
         this.selectionArea.setOpaque(false);
-        this.selectionArea.add(row(label("Select a tower or an enemy on the board first.")), CARD_NOTHING);
-        this.selectionArea.add(row(this.towerSelected, gap(), label("XP"), this.xp, grant, readyAbilities, gap(),
-                this.buffChoice.component(), this.buffFields.component(), applyBuff, gap(), reset), CARD_TOWER);
-        this.selectionArea.add(row(this.enemySelected, gap(), this.effectChoice.component(),
-                this.effectFields.component(), applyEffect, clearEffects, gap(), kill, heal, remove, gap(),
-                this.observeSelected), CARD_ENEMY);
+        JLabel nothing = label("Select a tower or an enemy on the board first.");
+        nothing.setForeground(DevParts.MUTED);
+        this.card(CARD_NOTHING, nothing);
+        this.card(CARD_TOWER, row(label("XP"), this.xp, grant, readyAbilities, reset),
+                row(this.buffChoice.component(), applyBuff), row(this.buffFields.component()));
+        this.card(CARD_ENEMY, row(this.effectChoice.component(), applyEffect, clearEffects), row(this.effectFields.component()),
+                row(kill, heal, remove, observe));
         this.selectionCards.show(this.selectionArea, CARD_NOTHING);
 
         shortcuts.submitOnEnter(this.xp, grant, this::grantXp);
@@ -129,7 +119,19 @@ final class DevSelectedSection {
         shortcuts.bind("Enemy", alt(KeyEvent.VK_Q), "kill", kill);
         shortcuts.bind("Enemy", alt(KeyEvent.VK_W), "heal to full", heal);
         shortcuts.bind("Enemy", altShift(KeyEvent.VK_Q), "remove", remove);
-        shortcuts.bind("Enemy", alt(KeyEvent.VK_M), "observe it", this.observeSelected);
+        shortcuts.bind("Enemy", alt(KeyEvent.VK_M), "observe it", observe);
+    }
+
+    private void card(String name, JComponent... rows) {
+        JPanel card = new JPanel(new BorderLayout());
+        card.setOpaque(false);
+        card.add(rows(rows), BorderLayout.NORTH);
+        this.selectionArea.add(card, name);
+    }
+
+    /** What is selected, for the section's caption line. */
+    JComponent selectedName() {
+        return this.selectedName;
     }
 
     JComponent component() {
@@ -146,7 +148,7 @@ final class DevSelectedSection {
         this.onResetTower = listener;
     }
 
-    /** Whether a list this row opened has the keyboard focus. */
+    /** Whether a list this section opened has the keyboard focus. */
     boolean holdsFocus() {
         return this.effectChoice.holdsFocus() || this.buffChoice.holdsFocus();
     }
@@ -161,10 +163,7 @@ final class DevSelectedSection {
             return;
         }
         this.shownSelection = selection;
-        boolean tower = selection.kind() == DevSelection.Kind.TOWER;
-        this.towerSelected.setText(tower ? selection.description() : "");
-        this.enemySelected.setText(tower ? "" : selection.description());
-        this.observeSelected.setSelected(selection.observed());
+        this.selectedName.setText(selection.description());
         this.selectionCards.show(this.selectionArea, switch (selection.kind()) {
             case NONE -> CARD_NOTHING;
             case TOWER -> CARD_TOWER;

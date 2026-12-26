@@ -2,12 +2,9 @@ package td.world;
 
 /**
  * Rule switches for playtesting, flipped by the dev panel and the headless balance tools. Off by
- * default, but for the one that keeps the spells in the towers' hands; nothing in normal play turns one on.
+ * default; nothing in normal play turns one on.
  */
 public final class PlaytestRules {
-
-    /** Whether towers cast their players' spells themselves in a game just started, as the dev panel first shows. */
-    public static final boolean SPELLS_CAST_THEMSELVES_AT_START = false;
 
     /** The enemy health of a normal game. */
     public static final int FULL_HEALTH_PERCENT = 100;
@@ -17,7 +14,7 @@ public final class PlaytestRules {
     private volatile boolean livesUnlimited;
     private volatile int enemyHealthPercent = FULL_HEALTH_PERCENT;
     private volatile boolean spellsWithoutCooldown;
-    private volatile boolean spellsCastThemselves = SPELLS_CAST_THEMSELVES_AT_START;
+    private volatile boolean spellsCastThemselves;
 
     /** Whether a tower may buy an offered node without its XP or gate condition. */
     public boolean upgradeGatesIgnored() {

@@ -15,11 +15,12 @@ import java.util.function.Consumer;
 
 import static td.ui.hud.DevParts.button;
 import static td.ui.hud.DevParts.row;
+import static td.ui.hud.DevParts.rows;
 import static td.ui.hud.DevShortcuts.alt;
 import static td.ui.hud.DevShortcuts.altShift;
 
 /**
- * The dev panel's Numbers row: the damage numbers' density and look as typed knobs, {@code enemy=2 region=5}, for the
+ * The dev panel's Damage numbers section: the damage numbers' density and look as typed knobs, {@code enemy=2 region=5}, for the
  * live review to turn without a rebuild. The tuning lasts the run only.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
@@ -28,7 +29,7 @@ final class DevNumbersSection {
     /** What the empty field shows of the form it takes; a ghost is drawn after the caret, so only while empty. */
     private static final String HINT = "enemy=2 region=5 ceiling=10 ...";
 
-    private final HudTextField knobs = new HudTextField("", 26);
+    private final HudTextField knobs = new HudTextField("", 1);
     private final Consumer<String> status;
     private final JComponent component;
 
@@ -60,13 +61,13 @@ final class DevNumbersSection {
         HudButton apply = button("Apply", this::apply);
         HudButton show = button("Show", () -> this.onInfoText.accept(this.tuning.listing()));
         HudButton defaults = button("Defaults", this::restoreDefaults);
-        this.component = row(this.knobs, apply, show, defaults);
+        this.component = rows(this.knobs, row(apply, show, defaults));
 
         shortcuts.releaseFocusOnEscape(this.knobs);
         shortcuts.submitOnEnter(this.knobs, apply, this::apply);
-        shortcuts.bind("Numbers", alt(KeyEvent.VK_A), "damage number knobs", this.knobs);
-        shortcuts.bind("Numbers", altShift(KeyEvent.VK_A), "show every knob", show);
-        shortcuts.bind("Numbers", alt(KeyEvent.VK_Z), "knobs back to their defaults", defaults);
+        shortcuts.bind("Damage numbers", alt(KeyEvent.VK_A), "damage number knobs", this.knobs);
+        shortcuts.bind("Damage numbers", altShift(KeyEvent.VK_A), "show every knob", show);
+        shortcuts.bind("Damage numbers", alt(KeyEvent.VK_Z), "knobs back to their defaults", defaults);
     }
 
     private void showHintWhileEmpty() {

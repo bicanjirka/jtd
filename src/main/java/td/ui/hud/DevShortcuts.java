@@ -11,6 +11,7 @@ import td.util.ThreadConfined;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
 
+import java.awt.Rectangle;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.InputEvent;
@@ -66,7 +67,7 @@ final class DevShortcuts {
         return match.isPresent();
     }
 
-    /** Runs {@code opener} before any key of {@code group} presses its control, for a row that may be folded away. */
+    /** Runs {@code opener} before any key of {@code group} presses its control, for a section that may be folded away. */
     void openFirst(String group, Runnable opener) {
         this.openers.put(group, opener);
     }
@@ -109,7 +110,7 @@ final class DevShortcuts {
     /**
      * Enter runs {@code action}, as pressing {@code button} does; once it applies, the keys go back to the board, so
      * a typed command reads like a shortcut. A field whose text didn't apply keeps the focus. While the field has the
-     * focus, {@code button} shows the Enter chip.
+     * focus, it is in sight and {@code button} shows the Enter chip.
      */
     void submitOnEnter(HudTextField field, HudButton button, BooleanSupplier action) {
         field.addActionListener(_ -> {
@@ -124,6 +125,7 @@ final class DevShortcuts {
         field.addFocusListener(new FocusAdapter() {
             @Override
             public void focusGained(FocusEvent evt) {
+                field.scrollRectToVisible(new Rectangle(field.getSize()));
                 DevShortcuts.this.enterTarget = Optional.of(button);
                 DevShortcuts.this.refreshChips();
             }

@@ -8,9 +8,7 @@ import td.util.ThreadConfined;
 
 import javax.swing.JComponent;
 import javax.swing.JLabel;
-import javax.swing.JPanel;
 
-import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -26,13 +24,13 @@ import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
 import static td.ui.hud.DevParts.button;
-import static td.ui.hud.DevParts.gap;
 import static td.ui.hud.DevParts.label;
 import static td.ui.hud.DevParts.row;
+import static td.ui.hud.DevParts.rows;
 import static td.ui.hud.DevShortcuts.altShift;
 
 /**
- * The dev panel's Sound row: any sound asked for by its name, the sounds' files read again, and what was heard last or
+ * The dev panel's Sound section: any sound asked for by its name, the sounds' files read again, and what was heard last or
  * held back, and why.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
@@ -44,9 +42,9 @@ final class DevSoundSection {
     private static final String LATE = "Late blocks ";
 
     private final ChoiceButton<String> name;
-    private final JLabel late = label(LATE + "00000");
+    private final JLabel late = label(LATE + 0);
     private final HeardList heard = new HeardList();
-    private final JComponent component = new JPanel(new BorderLayout());
+    private final JComponent component;
 
     private HeardSound.Source heardSource = DevSoundSection::nothingHeard;
     private IntSupplier lateSource = () -> 0;
@@ -57,7 +55,7 @@ final class DevSoundSection {
     private Consumer<Boolean> onWatch = _ -> {
     };
 
-    /** {@code show} has the row show, which each of its keys does first: a control is pressed only in sight. */
+    /** {@code show} has the section show, which each of its keys does first: a control is pressed only in sight. */
     DevSoundSection(DevShortcuts shortcuts, Consumer<String> status, Runnable show) {
         this.name = new ChoiceButton<>(choices(List.of("")), "", shortcuts::releaseFocus);
         HudButton play = button("Play", () -> this.onPlay.accept(this.name.chosen()));
@@ -65,11 +63,7 @@ final class DevSoundSection {
             this.onReload.run();
             status.accept("Reading every sound loaded so far from its files again");
         });
-        // Sized for more than will come, so the row stays put as the digits change.
-        this.late.setPreferredSize(this.late.getPreferredSize());
-        this.component.setOpaque(false);
-        this.component.add(row(this.name.component(), play, gap(), reload, gap(), this.late), BorderLayout.NORTH);
-        this.component.add(this.heard, BorderLayout.CENTER);
+        this.component = rows(row(this.name.component(), play, reload), this.late, this.heard);
         this.component.addHierarchyListener(evt -> {
             if ((evt.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0) {
                 this.onWatch.accept(this.component.isShowing());
@@ -91,7 +85,7 @@ final class DevSoundSection {
     }
 
     /**
-     * What the row offers and shows.
+     * What the section offers and shows.
      *
      * @param names the sounds to choose from
      * @param last  who knows the last sounds
@@ -112,12 +106,12 @@ final class DevSoundSection {
         this.onReload = listener;
     }
 
-    /** Called with whether the row shows, as it comes and goes. */
+    /** Called with whether the section shows, as it comes and goes. */
     void onWatch(Consumer<Boolean> listener) {
         this.onWatch = listener;
     }
 
-    /** Whether the list this row opened has the keyboard focus. */
+    /** Whether the list this section opened has the keyboard focus. */
     boolean holdsFocus() {
         return this.name.holdsFocus();
     }
@@ -127,7 +121,7 @@ final class DevSoundSection {
         return List.of();
     }
 
-    /** Shows what was heard since the last render pulse, while the row itself shows. */
+    /** Shows what was heard since the last render pulse, while the section itself shows. */
     void refresh() {
         if (!this.component.isShowing()) {
             return;
@@ -136,24 +130,20 @@ final class DevSoundSection {
         this.heard.show(this.heardSource.last(HeardList.SHOWN, HeardSound::new));
     }
 
-    /** The last sounds, down one column after the other. Painted, since labels would lay the window out at each sound. */
+    /** The last sounds, one a line. Painted, since labels would lay the window out at each sound. */
     private static final class HeardList extends JComponent {
 
         @Serial
         private static final long serialVersionUID = 1L;
 
-        private static final int COLUMNS = 3;
-        private static final int LINES = 4;
-        private static final int SHOWN = COLUMNS * LINES;
-        private static final int INSET = 4;
+        private static final int SHOWN = 12;
         private static final int NAME_GAP = 6;
-        private static final int COLUMN_GAP = 12;
 
         private List<HeardSound> sounds = List.of();
 
         private HeardList() {
             this.setFont(Hud.CAPTION_FONT);
-            this.setPreferredSize(new Dimension(1, LINES * this.lineHeight() + INSET));
+            this.setPreferredSize(new Dimension(1, SHOWN * this.lineHeight()));
             this.setMinimumSize(this.getPreferredSize());
         }
 
@@ -175,17 +165,15 @@ final class DevSoundSection {
             g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             g2.setFont(this.getFont());
             FontMetrics metrics = g2.getFontMetrics();
-            int width = (this.getWidth() - INSET) / COLUMNS;
             for (int i = 0; i < this.sounds.size(); i++) {
                 HeardSound sound = this.sounds.get(i);
-                int x = INSET + i / LINES * width;
-                int baseline = i % LINES * this.lineHeight() + metrics.getAscent();
-                int room = width - metrics.stringWidth(sound.outcome()) - NAME_GAP - COLUMN_GAP;
+                int baseline = i * this.lineHeight() + metrics.getAscent();
+                int room = this.getWidth() - metrics.stringWidth(sound.outcome()) - NAME_GAP;
                 String name = HudControls.fitted(sound.name(), room, metrics);
                 g2.setColor(Hud.FOREGROUND);
-                g2.drawString(name, x, baseline);
+                g2.drawString(name, 0, baseline);
                 g2.setColor(DevParts.MUTED);
-                g2.drawString(sound.outcome(), x + metrics.stringWidth(name) + NAME_GAP, baseline);
+                g2.drawString(sound.outcome(), metrics.stringWidth(name) + NAME_GAP, baseline);
             }
             g2.dispose();
         }

@@ -119,6 +119,7 @@ public class Driver {
             case "node" -> clickNode(rest.trim());
             case "place" -> place(rest.trim());
             case "gates" -> gates(rest.trim());
+            case "dev" -> dev(rest.trim());
             case "mark" -> {
                 markTick = gameTime();
                 System.out.println("OK mark " + markTick);
@@ -686,23 +687,40 @@ public class Driver {
     // gates off|on: the dev panel's Ignore gates toggle, through doClick, so every tier's nodes are buyable at once.
     private static void gates(String arg) throws Exception {
         boolean ignore = arg.equalsIgnoreCase("off");
+        if (toggle("Ignore gates", ignore)) {
+            System.out.println("OK gates " + (ignore ? "off (every tier open)" : "on"));
+        }
+    }
+
+    // dev on|off: the menu's Dev toggle, through doClick. Only the menu has it, and it is for the menu alone.
+    private static void dev(String arg) throws Exception {
+        boolean on = arg.equalsIgnoreCase("on");
+        if (findClickables().stream().noneMatch(c -> c instanceof AbstractButton b && "Dev".equals(b.getText()) && b.isShowing())) {
+            System.out.println("ERROR dev: the menu is not showing");
+        } else if (toggle("Dev", on)) {
+            System.out.println("OK dev " + (on ? "on" : "off"));
+        }
+    }
+
+    // Has the toggle that says exactly this be on or off; false, and an error, if there is none.
+    private static boolean toggle(String text, boolean on) throws Exception {
         AbstractButton toggle = null;
         for (Component c : findClickables()) {
-            if (c instanceof AbstractButton b && "Ignore gates".equals(b.getText())) {
+            if (c instanceof AbstractButton b && text.equals(b.getText())) {
                 toggle = b;
             }
         }
         if (toggle == null) {
-            System.out.println("ERROR gates: no Ignore gates toggle");
-            return;
+            System.out.println("ERROR: no toggle \"" + text + "\"");
+            return false;
         }
         AbstractButton found = toggle;
         onEventDispatchThread(() -> {
-            if (found.isSelected() != ignore) {
+            if (found.isSelected() != on) {
                 found.doClick();
             }
         });
-        System.out.println("OK gates " + (ignore ? "off (every tier open)" : "on"));
+        return true;
     }
 
     // Prints what has the keyboard focus: a dev panel field, or the frame itself.
@@ -733,11 +751,11 @@ public class Driver {
         }
     }
 
-    // Prints every non-blank label in the dev panel: its status, problem and cell lines.
+    // Prints every text of the dev panel that is no control: captions, cells, a script's problem, the last answer.
     private static void devLabels() throws Exception {
         Field screenField = TowerDefense.class.getDeclaredField("screen");
         screenField.setAccessible(true);
-        Container panel = ((td.ui.hud.GameScreen) screenField.get(game)).dev();
+        Container panel = ((td.ui.hud.GameScreen) screenField.get(game)).column().dev();
         List<String> texts = new ArrayList<>();
         onEventDispatchThread(() -> collectLabels(panel, texts));
         texts.forEach(text -> System.out.println("  " + text));
@@ -748,9 +766,22 @@ public class Driver {
         for (Component child : container.getComponents()) {
             if (child instanceof JLabel label && label.getText() != null && !label.getText().isBlank()) {
                 texts.add(label.getText());
+            } else if (child.isVisible() && child.getClass().getSimpleName().equals("NoteLines")) {
+                texts.add(noteOf(child));
             } else if (child instanceof Container nested) {
                 collectLabels(nested, texts);
             }
+        }
+    }
+
+    // The whole of what a NoteLines tells; the class is the panel's own, so by reflection.
+    private static String noteOf(Component lines) {
+        try {
+            Field note = lines.getClass().getDeclaredField("note");
+            note.setAccessible(true);
+            return ((td.dev.WaveSheet.Note) note.get(lines)).whole();
+        } catch (ReflectiveOperationException e) {
+            return "ERROR: " + e;
         }
     }
 

@@ -1,6 +1,7 @@
 package td.ui.hud;
 
 import td.ui.control.ControlFace;
+import td.ui.control.HudControls;
 import td.ui.control.HudToggleButton;
 import td.ui.control.PaintedIcon;
 import td.ui.paint.Hud;
@@ -12,6 +13,7 @@ import javax.swing.JPanel;
 
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -29,8 +31,8 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * The developer's column left of the board: a narrow bar of icons, and the panel they open beside it. The window makes room
- * for it at its left, so the board and all else stay where they were.
+ * The developer's column left of the board: a narrow bar of icons, and beside it the one of its panels that is open, if one is.
+ * The window makes room for it at its left, so the board and all else stay where they were.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class SideColumn extends JPanel {
@@ -39,13 +41,20 @@ public final class SideColumn extends JPanel {
     private static final long serialVersionUID = 1L;
 
     static final int BAR_WIDTH = 30;
+    static final int PANEL_WIDTH = 392;
+    private static final String DEV = "dev";
+    private static final String WAVES = "waves";
     private static final int BUTTON = 26;
     private static final int ICON = 16;
 
     private final transient JFrame window;
     private final HudToggleButton devButton = tab(SideColumn::paintGear);
     private final HudToggleButton wavesButton = tab(SideColumn::paintWaves);
+    private final PanelDev dev = new PanelDev();
     private final PanelWaves waves = new PanelWaves();
+    private final CardLayout cards = new CardLayout();
+    /** Shows while a panel is open, that one. */
+    private final JPanel open = new JPanel(this.cards);
     private transient ColumnPlacement placement = ColumnPlacement.without(new Rectangle());
 
     SideColumn(JFrame window) {
@@ -58,8 +67,10 @@ public final class SideColumn extends JPanel {
         bar.add(this.devButton);
         bar.add(this.wavesButton);
         this.add(bar, BorderLayout.WEST);
-        this.waves.setVisible(false);
-        this.add(this.waves, BorderLayout.CENTER);
+        this.open.add(this.dev, DEV);
+        this.open.add(this.waves, WAVES);
+        this.open.setVisible(false);
+        this.add(this.open, BorderLayout.CENTER);
         this.setVisible(false);
     }
 
@@ -95,16 +106,20 @@ public final class SideColumn extends JPanel {
         }
     }
 
+    public PanelDev dev() {
+        return this.dev;
+    }
+
     public PanelWaves waves() {
         return this.waves;
     }
 
-    /** Whether a field of the column has the keyboard focus, so the board must not take it. */
+    /** Whether a field of the column, or a list one of them opened, has the keyboard focus, so the board must not take it. */
     public boolean holdsFocus() {
-        return PanelWaves.holdsFocus(this);
+        return PanelWaves.holdsFocus(this) || this.dev.holdsFocus();
     }
 
-    /** What the icons do; each is to answer by {@link #toggleWaves} or {@link #showDevOpen}. */
+    /** What the icons do; each is to answer by {@link #toggleDev} or {@link #toggleWaves}. */
     public void onIcons(Runnable toggleDevPanel, Runnable toggleWavePanel) {
         this.devButton.addActionListener(_ -> toggleDevPanel.run());
         this.wavesButton.addActionListener(_ -> toggleWavePanel.run());
@@ -113,30 +128,47 @@ public final class SideColumn extends JPanel {
     void setTooltips(TooltipLayer tooltips) {
         tooltips.watchButton(this.devButton, () -> Optional.of(NamedTooltip.of("Dev panel", "Ctrl+Shift+D opens and closes it.")));
         tooltips.watchButton(this.wavesButton, () -> Optional.of(NamedTooltip.of("Wave panel", "Ctrl+Shift+W opens and closes it.")));
+        this.dev.setTooltips(tooltips);
         this.waves.setTooltips(tooltips);
     }
 
     void setVoice(Color voice) {
         this.devButton.setFace(ControlFace.button().withSelectedColor(voice));
         this.wavesButton.setFace(ControlFace.button().withSelectedColor(voice));
+        HudControls.setPanelTitleColor(this.dev, voice);
         this.waves.setVoice(voice);
     }
 
-    /** Opens the wave panel, or closes it if it is open. */
+    /** Opens the dev panel, in the wave panel's place if that is open, or closes it if it is open itself. */
+    public void toggleDev() {
+        this.toggle(this.isDevOpen(), DEV);
+    }
+
+    /** Opens the wave panel, in the dev panel's place if that is open, or closes it if it is open itself. */
     public void toggleWaves() {
-        this.waves.setVisible(!this.waves.isVisible());
-        this.wavesButton.setSelected(this.waves.isVisible());
+        this.toggle(this.areWavesOpen(), WAVES);
+    }
+
+    private void toggle(boolean isOpen, String panel) {
+        this.cards.show(this.open, panel);
+        this.open.setVisible(!isOpen);
+        this.devButton.setSelected(this.isDevOpen());
+        this.wavesButton.setSelected(this.areWavesOpen());
         this.fit();
+    }
+
+    /** Whether the dev panel is open. */
+    public boolean isDevOpen() {
+        return this.isOpen(this.dev);
     }
 
     /** Whether the wave panel is open. */
     public boolean areWavesOpen() {
-        return this.isVisible() && this.waves.isVisible();
+        return this.isOpen(this.waves);
     }
 
-    /** Has the dev panel's icon say whether that panel is open. */
-    void showDevOpen(boolean open) {
-        this.devButton.setSelected(open);
+    private boolean isOpen(JPanel panel) {
+        return this.isVisible() && this.open.isVisible() && panel.isVisible();
     }
 
     /** A window just given a size of its own holds none for the column. */
@@ -160,7 +192,7 @@ public final class SideColumn extends JPanel {
     /** Never as tall as it would like: the window's height is the board's and the console's to say. */
     @Override
     public Dimension getPreferredSize() {
-        return new Dimension(BAR_WIDTH + (this.waves.isVisible() ? PanelWaves.WIDTH : 0), 0);
+        return new Dimension(BAR_WIDTH + (this.open.isVisible() ? PANEL_WIDTH : 0), 0);
     }
 
     @Override

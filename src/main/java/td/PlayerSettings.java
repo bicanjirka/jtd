@@ -40,6 +40,10 @@ final class PlayerSettings {
     /** Whether the developer's panels are there. */
     static final String DEV = "dev";
 
+    /** The word a setting that is on or off is kept as. */
+    static final String ON = "on";
+    static final String OFF = "off";
+
     /** Where the game keeps what outlives a run, from the folder it is started in. */
     static final String SAVE_FOLDER = "saves";
     private static final String FILE_NAME = "settings.properties";

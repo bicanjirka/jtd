@@ -68,8 +68,9 @@ into another window; `place` presses its shop key the same way, and `click` and 
 | `keydown <k>`, `keyup <k>` | Holds one key down or lets it go, for what shows only while a key is held: `keydown alt`, `ss`, `keyup alt` for the dev panel's chips. |
 | `focus` | Prints what has the keyboard focus: a field, or the frame (the board's keys). |
 | `type <text>` | Replaces the focused text field's content, such as a dev panel field after `key alt+s`; `key enter` then applies it. |
-| `devlabels` | Prints the dev panel's labels: its status line, the script problem and the pointer and clicked cells. |
+| `devlabels` | Prints the dev panel's texts: its captions, what is selected, the pointer and clicked cells, a script's problem and, last, what the last control answered. |
 | `place <type> [x y]` | Builds a tower (`TowerFactory.Type` name, any case) through its shop key and a board click, waits until it stands and selects it. Without a cell it takes the free buildable cell nearest the first path a few cells after it enters the board. Prints `ERROR` when the cell is taken or nothing was built. |
+| `dev on`, `dev off` | The menu's Dev toggle, whatever it was. Prints `ERROR` away from the menu. |
 | `gates off`, `gates on` | The dev panel's Ignore gates, so every tier's nodes can be bought at once and its free node is held. |
 | `node <id>` | Robot-clicks the selected tower's upgrade node with that id (`aerie.release`), buying it as a player does. Tiers are not nodes: open them with `gates off`. The pointer stays on the node, so its popup covers the board until a `pointer` moves it off. |
 | `boardclick <x> <y>` | Clicks board cell (x, y): places the tower chosen with `key`, or selects a tower. A placement lands a moment later; `place` waits for it. |
@@ -110,9 +111,9 @@ EOF
 
 ## The Dev switch
 
-The keys of the dev panel and the wave panel answer only with **Dev on**, a switch at the menu's top right. Turn it on before
-`level`: `clicktext Dev Off` (the button says what it is now, so an `ERROR` means it is on already). It is kept as `dev=on`
-in `saves/settings.properties` of the folder the game runs in; turn it off again with `menu`, `clicktext Dev On`.
+The keys of the dev panel and the wave panel answer only with **Dev on**, a toggle at the menu's top right. Turn it on before
+`level`: `dev on`. It is kept as `dev=on` in `saves/settings.properties` of the folder the game runs in; turn it off again
+with `menu`, `sleep 500`, `dev off`. One of the two panels is open at a time, in the column left of the board.
 With Dev on the wave panel's edits are written into the level's `.waves` file in `src/main/resources`: check
 `git status` afterwards.
 
@@ -129,7 +130,7 @@ game may run slower: a trace never drops a line.
 
 ```bash
 cat <<'EOF' | java -cp "$CP" Driver
-clicktext Dev Off
+dev on
 level 0
 key ctrl+shift+d
 key alt+shift+s

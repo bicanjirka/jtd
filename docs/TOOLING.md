@@ -4,17 +4,17 @@ The tools around the game: the in-game dev panel, the headless performance harne
 
 ## Dev panel
 
-The dev panel ships in the jar, hidden behind `Ctrl`+`Shift`+`D` rather than a build flag, to
-make manual playtesting cheap. It sets credits and lives, keeps them topped up, spawns any wave
+The dev panel ships in the jar, behind the menu's Dev switch and `Ctrl`+`Shift`+`D` rather than a build flag, to
+make manual playtesting cheap. It stands in the column left of the board, where the wave panel edits and replays the rounds. It sets credits and lives, keeps them topped up, spawns any wave
 script on any path with a live preview (enemies spawned between waves hold the next wave back until
-they are gone), skips, jumps to or restarts waves, steps one tick, shows
+they are gone), restarts the level, steps one tick, shows
 the live speed in ticks per second and nudges it by 1 or 5 (0 pauses), kills
-or clears the board, saves the game between waves and loads it back (one save per level, in `saves/`), grants XP to, fills the ability bars of or resets the selected tower, lets upgrades ignore their gates, has
-every tower cast its player's spell itself at its own aim or leaves the spells to the player ("Auto cast"),
+or clears the board, grants XP to, fills the ability bars of or resets the selected tower, lets upgrades ignore their gates, has
+every tower cast its player's spell itself at its own aim or leaves the spells to the player ("Spells cast themselves"),
 has the towers' player spells ready again at once ("No cooldown"),
 draws the cell grid with the path's cells shaded and the pointed-at cell's coordinates, and sets the damage
-numbers' density and look as typed knobs for the run (`enemy=2 region=5`; `Show` lists them all). Its Sound row, hidden until the
-Board row's "Sound row" or one of its own keys shows it, plays any
+numbers' density and look as typed knobs for the run (`enemy=2 region=5`; `Show` lists them all). Its Sound section, hidden until
+"Sound…" at the foot or one of its own keys shows it, plays any
 sound by its name, under the rules the game's own sounds obey; lists the last sounds, the newest first, each with whether it
 played or why not; counts the blocks that came too late, each a gap one could hear; and with `Reload` reads the files of every
 sound loaded so far again, so a take changed in the folder of `jtd.sound.folder` (below) is heard without a build. Every

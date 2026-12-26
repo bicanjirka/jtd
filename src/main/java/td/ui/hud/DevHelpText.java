@@ -38,7 +38,10 @@ final class DevHelpText {
                 click takes any row, hover a
                 row with an icon for its card,
                 esc closes it.
-                Health % applies to enemies
+                A lit toggle is on in the
+                game now, whoever set it.
+                Health % shows what the game
+                goes by and applies to enemies
                 that walk in after it is set.
                 Kill all pays bounty and XP,
                 clear all pays nothing.
@@ -47,8 +50,8 @@ final class DevHelpText {
                 effect, heal and cast an
                 enemy goes through to the
                 log, one OBSERVE line each,
-                until it ends. By the spawn
-                box it observes what Spawn
+                until it ends. By the script
+                it observes what Spawn
                 makes; on a selected enemy,
                 that one. What an observed
                 enemy spawns is observed
@@ -66,7 +69,7 @@ final class DevHelpText {
                 an effect, a clear, a kill (pays
                 bounty and XP), a heal to full
                 or a removal (pays nothing).
-                The status line then says
+                The line at the foot then says
                 whether the effect took hold.
                 Each effect, buff and debuff
                 shows its own fields, and keeps what was
@@ -75,10 +78,10 @@ final class DevHelpText {
                 apply it. Hover one in the
                 list to see what it does.
 
-                Numbers tunes the damage
-                numbers, whose mode is the
-                header's Dmg button, for
-                this run: type
+                Damage numbers tunes the
+                numbers over the enemies,
+                whose mode is the header's
+                Dmg button, for this run: type
                 knobs as word=value, as in
                 "enemy=2 region=5", and apply;
                 a cap takes "off". Show lists
@@ -95,9 +98,9 @@ final class DevHelpText {
                 of each. A late block is a
                 gap one could hear. Reload
                 reads the sounds' files
-                again. The row is hidden
-                until Sound row, or any key
-                of its own, shows it.""");
+                again. The section is hidden
+                until Sound…, or any key of
+                its own, shows it.""");
         return text.toString();
     }
 }

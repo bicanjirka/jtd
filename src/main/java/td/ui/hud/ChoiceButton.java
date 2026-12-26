@@ -13,6 +13,7 @@ import javax.swing.JComponent;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.KeyAdapter;
@@ -32,8 +33,11 @@ import java.util.Optional;
 final class ChoiceButton<T> {
 
     private static final String OPENS = "▾";
-    /** Room besides the title and the icon: the paddings, the icon's gap and the gap before the arrow. */
-    private static final int CHROME = 6 + 4 + 10 + 6;
+    /**
+     * Room besides the title and the icon: the padding at the left of each, their gap, the arrow's gap and padding,
+     * and a little, since smoothed text can be wider than it measures.
+     */
+    private static final int CHROME = 6 + 4 + 6 + 8 + 6 + 2;
 
     private final HudButton button = new HudButton("");
     private final SuggestionList list;
@@ -89,7 +93,10 @@ final class ChoiceButton<T> {
     void offer(Choices<T> choices, T chosen) {
         this.close();
         this.choices = choices;
-        this.button.setPreferredSize(this.size());
+        Dimension size = this.size();
+        this.button.setPreferredSize(size);
+        // A row gives a button no more than its text needs, which here is not the widest one's.
+        this.button.setMaximumSize(size);
         this.button.revalidate();
         this.show(chosen);
     }
@@ -129,6 +136,7 @@ final class ChoiceButton<T> {
             this.onClosed.run();
             return;
         }
+        this.button.scrollRectToVisible(new Rectangle(this.button.getSize()));
         this.list.show(this.choices.rows());
         this.list.hangInColumnsBy(this.button);
         this.list.select(Math.max(0, this.choices.indexOf(this.chosen)));

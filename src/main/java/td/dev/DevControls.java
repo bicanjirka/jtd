@@ -18,10 +18,8 @@ import td.tower.Tower;
 import td.tower.TowerTerm;
 import td.tower.burst.HexHold;
 import td.tower.burst.TowerlessHexCaster;
-import td.util.GameStartupException;
 import td.wave.RoundDefinition;
 import td.wave.Wave;
-import td.wave.WaveContent;
 import td.wave.WaveScript;
 import td.wave.WaveScriptSuggestions;
 import td.world.GameWorld;
@@ -100,9 +98,17 @@ public final class DevControls {
         this.world.playtestRules().setLivesUnlimited(on);
     }
 
+    public boolean infiniteLives() {
+        return this.world.playtestRules().livesUnlimited();
+    }
+
     /** Has every tower cast its player's spell itself, at its own aim, or leaves the spells to the player. */
     public void setSpellsCastThemselves(boolean on) {
         this.world.playtestRules().setSpellsCastThemselves(on);
+    }
+
+    public boolean spellsCastThemselves() {
+        return this.world.playtestRules().spellsCastThemselves();
     }
 
     /** Has every tower's player spell ready again at once; turned off, one that is ready stays so until it is cast. */
@@ -110,8 +116,16 @@ public final class DevControls {
         this.world.playtestRules().setSpellsWithoutCooldown(on);
     }
 
+    public boolean spellsWithoutCooldown() {
+        return this.world.playtestRules().spellsWithoutCooldown();
+    }
+
     public void setFreeBuild(boolean on) {
         this.world.economy().setFreeBuild(on);
+    }
+
+    public boolean freeBuild() {
+        return this.world.economy().freeBuild();
     }
 
     /** Has selling and downgrading pay back all that was paid, used or not. */
@@ -126,14 +140,13 @@ public final class DevControls {
 
     /** What is on that makes the game other than a player's, in words; refunds in full are not named. */
     public List<String> cheatsOn() {
-        PlaytestRules rules = this.world.playtestRules();
-        int health = rules.enemyHealthPercent();
+        int health = this.enemyHealthPercent();
         return Stream.of(
-                named("free build", this.world.economy().freeBuild()),
-                named("infinite lives", rules.livesUnlimited()),
-                named("upgrade gates ignored", rules.upgradeGatesIgnored()),
-                named("spells cast themselves", rules.spellsCastThemselves()),
-                named("spells without cooldown", rules.spellsWithoutCooldown()),
+                named("free build", this.freeBuild()),
+                named("infinite lives", this.infiniteLives()),
+                named("upgrade gates ignored", this.upgradeGatesIgnored()),
+                named("spells cast themselves", this.spellsCastThemselves()),
+                named("spells without cooldown", this.spellsWithoutCooldown()),
                 named("enemy health " + health + "%", health != PlaytestRules.FULL_HEALTH_PERCENT),
                 named("earlier rounds' XP", this.earlierRoundsXp.isOn())).flatMap(Optional::stream).toList();
     }
@@ -167,6 +180,10 @@ public final class DevControls {
         });
     }
 
+    public boolean upgradeGatesIgnored() {
+        return this.world.playtestRules().upgradeGatesIgnored();
+    }
+
     /**
      * Enemies that walk in from now on get {@code percent} of their authored health; those on the
      * board keep theirs.
@@ -181,6 +198,10 @@ public final class DevControls {
         return "New enemies get " + percent + "% health";
     }
 
+    public int enemyHealthPercent() {
+        return this.world.playtestRules().enemyHealthPercent();
+    }
+
     /**
      * Parses {@code script} in the level's wave language for path {@code pathIndex}, without
      * spawning anything: the dev panel previews it as it is typed.
@@ -190,19 +211,13 @@ public final class DevControls {
         if (!level.isLoaded()) {
             return WaveScriptCheck.problem("Load a level first");
         }
-        WaveContent content;
-        try {
-            // Enemies spawned for testing cost no lives when they escape, and the preview says so.
-            content = WaveScript.parse(script, defaultRank, level.catalog()).withLeakCost(LeakCost.NOTHING);
-        } catch (GameStartupException e) {
-            // Typed input, so a script that doesn't parse is reported, not fatal.
-            return WaveScriptCheck.problem(e.getMessage());
-        }
-        if (content.enemyCount() == 0) {
-            return WaveScriptCheck.problem("Nothing to spawn");
-        }
+        WaveScript.Read read = WaveScript.read(script, defaultRank, level.catalog());
         int path = Math.floorMod(pathIndex, level.pathCount());
-        return WaveScriptCheck.of(new Wave(this.world, content, ++this.spawnSeed).withPath(path, level.paths().get(path).pace()));
+        // Enemies spawned for testing cost no lives when they escape, and the preview says so.
+        return read.content().filter(content -> content.enemyCount() > 0).map(content -> WaveScriptCheck.of(
+                new Wave(this.world, content.withLeakCost(LeakCost.NOTHING), ++this.spawnSeed).withPath(path, level.paths().get(path).pace())))
+                .orElseGet(() -> read.fault().map(fault -> new WaveScriptCheck(Optional.empty(), fault.problem(), fault.whole()))
+                        .orElseGet(() -> WaveScriptCheck.problem("Nothing to spawn")));
     }
 
     /** {@code typed} as round {@code round}, counted from 1, of the level in play: what it would send and pay, or what is wrong. */
@@ -279,6 +294,10 @@ public final class DevControls {
     /** Enemies the spawn box spawns from now on are observed from their first tick. */
     public void setObserveSpawns(boolean on) {
         this.observeSpawns = on;
+    }
+
+    public boolean observesSpawns() {
+        return this.observeSpawns;
     }
 
     /**
@@ -476,15 +495,15 @@ public final class DevControls {
     public record Report(long serial, String text) {
     }
 
-    /** A wave script's parse: the wave it would spawn, or the problem that stops it. */
-    public record WaveScriptCheck(Optional<Wave> wave, String problem) {
+    /** A wave script's parse: the wave it would spawn, or the problem that stops it, in a few words and in full. */
+    public record WaveScriptCheck(Optional<Wave> wave, String problem, String whole) {
 
         static WaveScriptCheck of(Wave wave) {
-            return new WaveScriptCheck(Optional.of(wave), "");
+            return new WaveScriptCheck(Optional.of(wave), "", "");
         }
 
         static WaveScriptCheck problem(String problem) {
-            return new WaveScriptCheck(Optional.empty(), problem);
+            return new WaveScriptCheck(Optional.empty(), problem, problem);
         }
     }
 }

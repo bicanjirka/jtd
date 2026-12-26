@@ -114,8 +114,13 @@ public final class WaveScript {
 
     /** A level's wave as {@link #parse(String, EnemyCatalog)} takes it, a fault told and not thrown: for a script being typed. */
     public static Read read(String script, EnemyCatalog catalog) {
+        return read(script, Rank.GRUNT, catalog);
+    }
+
+    /** As {@link #parse(String, Rank, EnemyCatalog)}, a fault told and not thrown. */
+    public static Read read(String script, Rank fallbackRank, EnemyCatalog catalog) {
         try {
-            return new Read(Optional.of(new WaveScriptGrammar(Rank.GRUNT, catalog).script(script)), Optional.empty());
+            return new Read(Optional.of(new WaveScriptGrammar(fallbackRank, catalog).script(script)), Optional.empty());
         } catch (WaveScriptGrammar.ScriptFault fault) {
             return new Read(Optional.empty(), Optional.of(fault.fault()));
         }

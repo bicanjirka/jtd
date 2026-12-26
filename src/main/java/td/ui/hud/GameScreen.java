@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 
 /**
  * The game window's content, built once and laid out on two cards: the level select, and the game with its board,
- * header, console, toolbar and dev panel, and the tooltip layer over them. The window wires the parts it hands out.
+ * header, console and toolbar, the developer's column, and the tooltip layer over them. The window wires the parts it hands out.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class GameScreen {
@@ -53,10 +53,8 @@ public final class GameScreen {
     private final JPanel boardRoom;
     private final JPanel boardPanel;
     private final PanelToolbar toolbar = new PanelToolbar();
-    private final PanelDev dev;
     private final PanelLevelSelect levelSelect;
     private final SideColumn column;
-    private final DevPanelPlacement devPlacement;
     private final TooltipLayer tooltips;
     private final BoardPanelPointer pointer;
     private Runnable windowLeft = () -> {
@@ -80,10 +78,6 @@ public final class GameScreen {
 
         this.boardPanel = new JPanel();
         JPanel gamePanel = new JPanel();
-        this.dev = new PanelDev();
-        this.dev.setVisible(false);
-        this.devPlacement = new DevPanelPlacement(window, gamePanel, this.dev);
-        this.dev.onHeightChange(this.devPlacement::fit);
         this.levelSelect = new PanelLevelSelect(levels, startLevel);
         this.column = new SideColumn(window);
 
@@ -120,7 +114,7 @@ public final class GameScreen {
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 1;
-        gridBagConstraints.gridheight = 3;
+        gridBagConstraints.gridheight = 2;
         gridBagConstraints.fill = GridBagConstraints.VERTICAL;
         gridBagConstraints.anchor = GridBagConstraints.PAGE_END;
         gridBagConstraints.weighty = 1.0;
@@ -128,23 +122,16 @@ public final class GameScreen {
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = GridBagConstraints.PAGE_END;
         gamePanel.add(this.toolbar, gridBagConstraints);
 
-        // The developer's two parts are added last, so the jtd-run Driver's component indices for everything else stay as
-        // they were.
-        gridBagConstraints = new GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gamePanel.add(this.dev, gridBagConstraints);
-
+        // Added last, so the jtd-run Driver's component indices for everything else are the same with and without it.
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridheight = 4;
+        gridBagConstraints.gridheight = 3;
         gridBagConstraints.fill = GridBagConstraints.VERTICAL;
         gamePanel.add(this.column, gridBagConstraints);
 
@@ -156,14 +143,13 @@ public final class GameScreen {
         this.console.setTooltips(this.tooltips);
         this.header.setTooltips(this.tooltips);
         this.toolbar.spells().setTooltips(this.tooltips);
-        this.dev.setTooltips(this.tooltips);
         this.levelSelect.setTooltips(this.tooltips);
         this.column.setTooltips(this.tooltips);
         // Alt released in another window never arrives here.
         window.addWindowListener(new WindowAdapter() {
             @Override
             public void windowDeactivated(WindowEvent evt) {
-                GameScreen.this.dev.revealChips(false);
+                GameScreen.this.column.dev().revealChips(false);
                 GameScreen.this.windowLeft.run();
             }
 
@@ -218,10 +204,6 @@ public final class GameScreen {
         return this.toolbar;
     }
 
-    public PanelDev dev() {
-        return this.dev;
-    }
-
     public PanelLevelSelect levelSelect() {
         return this.levelSelect;
     }
@@ -229,13 +211,6 @@ public final class GameScreen {
     /** What stands left of the board for the developer. */
     public SideColumn column() {
         return this.column;
-    }
-
-    /** Opens or closes the dev panel, and has the window make room for it. */
-    public void showDevPanel(boolean open) {
-        this.dev.setVisible(open);
-        this.column.showDevOpen(open);
-        this.devPlacement.fit();
     }
 
     /** The one layer every tooltip of the window opens on. */
@@ -267,7 +242,6 @@ public final class GameScreen {
      * column comes beside that.
      */
     public void sizeForGame() {
-        this.devPlacement.forgetSize();
         this.window.setMinimumSize(new Dimension(0, LEAST_GAME_HEIGHT));
         this.sizeWindow();
         this.column.forgetPlace();
@@ -302,7 +276,6 @@ public final class GameScreen {
         this.header.setVoice(voice);
         this.console.setVoice(voice);
         HudControls.setPanelTitleColor(this.toolbar, voice);
-        HudControls.setPanelTitleColor(this.dev, voice);
         this.column.setVoice(voice);
     }
 }

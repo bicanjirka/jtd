@@ -103,9 +103,9 @@ flowchart LR
     watch -.->|closes a line that hangs| output
     input -->|mute, volumes, window left and entered| levels -->|reads| desk
     ledger -.->|a refused payment| asked -->|drains| desk
-    panels -->|the dev row plays, reloads| asked
-    desk -->|what was heard, blocks too late| heard -->|the dev row reads| panels
-    panels -->|whether the dev row shows| heard
+    panels -->|the dev panel plays, reloads| asked
+    desk -->|what was heard, blocks too late| heard -->|the dev panel reads| panels
+    panels -->|whether its sounds show| heard
     desk -->|names wanted| decode -->|publishes| bank -->|reads| desk
     frame[(RenderFrame<br/>one volatile)]
     stats[(TowerStats<br/>one volatile per tower)]
@@ -142,7 +142,7 @@ flowchart LR
   build reads (the cell grid, the damage numbers' mode, the board readouts) is an independent scalar the EDT sets.
 - The sound thread reads the newest scene and levels for each block it makes and never hands the game anything. What the player
   sets (the mute, two volumes) and the window left and entered reach it as one `SoundLevels`; a refused payment and what the
-  dev panel's Sound row asks for are requests in its queue. That row reads back what was heard, a list published only while the
+  dev panel's Sound section asks for are requests in its queue. That section reads back what was heard, a list published only while the
   row shows, and how many blocks came late (`SoundLog`). The loader's thread only decodes.
 - The watch has a thread of its own, since a driver that hangs may hold it for good. It reads what the sound thread asks of the
   driver (to open, to play, to close) as one object together with since when, tells in the log of a call that hangs, and then
@@ -372,8 +372,9 @@ flowchart LR
   tells what it paints, and reports each `PaintFamily`'s time; on `--draws` it does so
   by the kind of draw (`DrawKindReport`). The game paints with `PaintClock.none()`.
 - **The dev panel.** `td.dev` holds the playtesting cheats: `DevControls` behind `PanelDev` queues every one for
-  the game-loop thread. The wave and save commands, which drive the engine, are the frame's `DevSession`. The menu's Dev switch
-  decides whether any of it is there: with it off `KeyInterpreter` answers no developer's key and the left column is hidden.
+  the game-loop thread. Each toggle and field that says how the game stands reads it from there on every render pulse
+  (`LiveControls`), never from its own last click. The menu's Dev switch decides whether any of it is there: with it off
+  `KeyInterpreter` answers no developer's key and the left column is hidden.
 - **Saves.** `td.save` writes a game between waves as text, complete enough to replay the next
   wave tick for tick. The engine keeps one as each wave is sent, the checkpoint a restart puts
   back, and the balance tools start plays from saves.
@@ -417,7 +418,7 @@ SoundThread, a block at a time                       on sound
   muted, or has no device, runs on underneath and never bursts when it comes back.
 - `GameSound` is what `TowerDefense` holds of it: it puts the machine's parts together, starts the sound thread with the first level, and fades the sound
   out as the program exits. It keeps what the player chose and whether the window is away as one value (`SoundChoice`) and makes the
-  levels from it, puts a refused payment and the dev row's requests into the queue, and hands that row the log as plain values. Each part makes the thread it needs: the loader its own
+  levels from it, puts a refused payment and the dev panel's sound requests into the queue, and hands that panel the log as plain values. Each part makes the thread it needs: the loader its own
   with the first sound asked for, the output its watch as it first tries for a line.
 - A line that fails, hangs or got no block while the machine slept is closed, and another is tried for; until one opens the blocks go to
   the null output. A driver that never answers again costs the sound of that run and one warning in the log, and the game goes on. A tool sets `jtd.sound=off` and has the null output for good.

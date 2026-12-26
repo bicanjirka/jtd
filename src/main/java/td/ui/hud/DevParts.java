@@ -13,10 +13,13 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.Rectangle;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
@@ -24,24 +27,38 @@ import java.util.function.Consumer;
 /** The small parts the dev panel's sections and the wave panel are laid out from. */
 final class DevParts {
 
-    /** Space between unrelated controls in a row. */
-    static final int CONTROL_GAP = 12;
+    /** The room left free at either side of a panel of the column. */
+    static final int MARGIN = 10;
     private static final int LINE_GAP = 6;
     static final Color MUTED = Hud.TEXT_PROSE;
 
     private DevParts() {
     }
 
+    /** Controls one after another from the left, each at its own size however wide the row is. */
     static JPanel row(Component... components) {
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 1));
+        JPanel row = new JPanel(new BorderLayout());
         row.setOpaque(false);
-        for (Component component : components) {
-            row.add(component);
-        }
+        row.add(line(components), BorderLayout.WEST);
         return row;
     }
 
-    /** Controls one after another as {@link #row}, with no margin of its own round them. */
+    /** One under another, each as wide as the widest. */
+    static JPanel rows(JComponent... components) {
+        JPanel rows = new JPanel(new GridBagLayout());
+        rows.setOpaque(false);
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.weightx = 1.0;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        for (JComponent component : components) {
+            rows.add(component, c);
+            c.insets = new Insets(LINE_GAP, 0, 0, 0);
+        }
+        return rows;
+    }
+
+    /** Controls one after another, close together. */
     static JPanel line(Component... components) {
         JPanel line = new JPanel();
         line.setLayout(new BoxLayout(line, BoxLayout.X_AXIS));
@@ -53,14 +70,6 @@ final class DevParts {
             line.add(component);
         }
         return line;
-    }
-
-    /** Extra room in a row between controls that do unrelated things. */
-    static Component gap() {
-        JPanel gap = new JPanel();
-        gap.setOpaque(false);
-        gap.setPreferredSize(new Dimension(CONTROL_GAP, 1));
-        return gap;
     }
 
     static JLabel label(String text) {
@@ -82,12 +91,11 @@ final class DevParts {
         return toggle;
     }
 
-    /**
-     * A long text ends in an ellipsis instead of widening the panel, which would push the window
-     * past what the board's layout can fit.
-     */
-    static void widthFollowsPanel(JLabel label) {
-        label.setPreferredSize(new Dimension(1, label.getPreferredSize().height));
+    /** A name as wide as the panel lets it be, a longer one ending in an ellipsis. */
+    static JLabel name() {
+        JLabel name = label(" ");
+        name.setPreferredSize(new Dimension(1, name.getPreferredSize().height));
+        return name;
     }
 
     /** {@code component}, all of it, as the spot that opens {@code tooltip}. */

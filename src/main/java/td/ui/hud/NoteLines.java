@@ -4,6 +4,7 @@ import td.dev.WaveSheet.Note;
 import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.ui.render.SheetTooltip;
+import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
 
 import javax.swing.JComponent;
@@ -49,8 +50,12 @@ final class NoteLines extends JComponent {
         }
     }
 
+    void setTooltips(TooltipLayer tooltips) {
+        tooltips.watchSpots(this, _ -> this.tooltip().map(tooltip -> DevParts.spot(this, tooltip)));
+    }
+
     /** All there is to say, where the lines don't hold it. */
-    Optional<SheetTooltip> tooltip() {
+    private Optional<SheetTooltip> tooltip() {
         boolean cut = !this.note.whole().equals(this.note.text()) || this.lines(getFontMetrics(Hud.BODY_FONT)).cut();
         return Optional.of(NamedTooltip.of(this.note.problem() ? "Problem" : "Done", this.note.whole().lines().toList())).filter(_ -> cut);
     }

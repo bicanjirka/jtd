@@ -4,7 +4,7 @@ import td.level.LevelDefinition;
 import td.path.PathBuilder;
 import td.path.Vec2;
 import td.ui.control.ClickListener;
-import td.ui.control.ControlFace;
+import td.ui.control.HudToggleButton;
 import td.ui.menu.MenuBackdrop;
 import td.ui.menu.MenuScenes;
 import td.ui.menu.TitleArt;
@@ -87,8 +87,7 @@ public class PanelLevelSelect extends JPanel {
     private final transient MenuBackdrop backdrop;
     private final transient TitleArt title = new TitleArt(NAME);
     private final JPanel cards;
-    private final ModeSwitch<DevMode> dev = new ModeSwitch<>(ControlFace.button(), List.of(DevMode.values()), DevMode.OFF,
-            mode -> mode == DevMode.ON ? "Dev On" : "Dev Off", DevMode::named);
+    private final HudToggleButton dev = DevParts.toggle("Dev");
     private final JTextArea problem = wrappingText("", Hud.BODY_FONT, Hud.SHORT);
     private final Timer frames = new Timer(FRAME_MILLIS, _ -> this.showNextFrame());
     private long frameAt;
@@ -105,7 +104,7 @@ public class PanelLevelSelect extends JPanel {
         JPanel header = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, MARGIN));
         header.setOpaque(false);
         header.setPreferredSize(new Dimension(0, HEADER_HEIGHT));
-        header.add(this.dev.button());
+        header.add(this.dev);
         this.add(header, BorderLayout.NORTH);
 
         this.cards = new JPanel(new GridLayout(0, Math.clamp(levels.size(), 1, CARDS_PER_ROW), GAP, GAP));
@@ -129,13 +128,18 @@ public class PanelLevelSelect extends JPanel {
         });
     }
 
-    /** Whether the developer's panels are there in a game. */
-    public ModeSwitch<DevMode> dev() {
-        return this.dev;
+    /** Called with whether the developer's panels are to be there in a game, as the player switches it. */
+    public void onDev(Consumer<Boolean> listener) {
+        this.dev.addActionListener(_ -> listener.accept(this.dev.isSelected()));
+    }
+
+    /** Has the switch say whether the developer's panels are there. */
+    public void showDev(boolean on) {
+        this.dev.setSelected(on);
     }
 
     void setTooltips(TooltipLayer tooltips) {
-        tooltips.watchButton(this.dev.button(), () -> Optional.of(NamedTooltip.of("Dev", List.of(
+        tooltips.watchButton(this.dev, () -> Optional.of(NamedTooltip.of("Dev", List.of(
                 "For making levels: the wave panel (Ctrl+Shift+W) and the dev panel (Ctrl+Shift+D) can be opened in a game.",
                 "Towers sell for all they cost, and Z starts a round again without asking."))));
     }
