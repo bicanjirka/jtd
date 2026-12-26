@@ -38,13 +38,13 @@ and their sources are in [`plans/shipped/tier-four/values.md`](plans/shipped/tie
 | Fire for Effect calls 2 extra Normals, price 10 | the Normal build most | on real waves +9% with Normals, -1% with Rich Mix, within 4 points | the magazine's next 3 (tier-four plan), dearer with every Heavy |
 | Long Shot deals 9 shots | lone strong enemies | how much tougher Champions the team stops, one cast every 25 s and 40 s: +18% and +11% (6 shots +11% and +8%); crowds hardly feel it, +10% against +7% every 15 s, since most of a big shot is wasted on them (2026-12-25) | three shots in a row, each unused one giving back a third of the cooldown: as strong as one shot of the same sum, and only 9 of 630 casts at the healthiest enemy gave any back |
 
-## Measured on 2026-12-24, not in the game yet
+## What the final pass changed
 
-Candidates on a private copy, chosen pick against pick with everything else the same, and held until the whole builds and prices are done.
+All of it is in the game since 2026-12-24, chosen pick against pick with everything else the same.
 "T2 93/97" reads: at Tier II the weakest pick of the cluster holds 93% of the best alone and 97% in the team. Seeds 1-5 and 6-10 unless marked (1),
 which is seeds 1-5 only. Every refused value is (1).
 
-| Number | Today | Candidate | Why | Refused |
+| Number | Before | Chosen | Why | Refused |
 | --- | --- | --- | --- | --- |
 | Cryo's freeze, every 4th pulse | 1.5 s | 1 s, frost's one rule | today's Cryo with a Flare is an outlier on all three wave shapes read: 161, 194 and 117 alone against Tar's 98, 102 and 75 (1) | every 6th pulse: breaks the shared count, and is no better (87, 114, 81) |
 | Cryo's damage on the frozen | x3 | x2 | with 1 s: 106, 122 and 90 (1) | x3 with 1 s: 114, 132 and 95 |
@@ -82,13 +82,26 @@ which is seeds 1-5 only. Every refused value is (1).
 | Runestone | T4 71/84 | Stillness holds enemies for Knell; Ages is made for Deep Toll |
 | Payoff | T4 84/99 | the same pair, seen from Knell |
 | Payload | T4 71/97 | in each payload's best build the team reads level: Cryo 3,898, Tar 3,997, Napalm 3,942 |
-| Heavy or Normal | T2 80/95, T4 73/94 | measured in Heavy Rack's home build; in Aftershock's, the Normals, it is level or ahead |
+| Heavy or Normal | T2 80/95, T4 73/94 | measured in Heavy Rack's home build; in Aftershock's, the Normals, it is level or ahead: "The builds on real rounds" |
 | Ricochet, Shell charge | T0 82/99, 84/97 | about one Walker apart |
 | Hex's Grip | no reading in the usual fights | fought for alone (1): Choking Hexes +218 for the team against shields, Backlash +132 against healers and +781 against regeneration |
 
 **Whole builds** (both seed sets): Sniper 66 to 84 alone and 2,647 to 3,140 in the team, Burst 48 to 63 and 2,647 to 3,021, Aerie 57 to 63 and 2,400 to 2,921, Obelisk 68 to 96
 and 2,446 to 2,925, Scorcher 64 to 82 and 2,576 to 2,960, Mortar 48 to 108 and 2,710 to 3,520. Under 2,550: Aerie's Shatter with Sharp Sting II, Obelisk's Shadow with
 Knell. The team by tier: 117, 452, 1,831, 2,861.
+
+**Misses the owner accepts** (2026-12-25), against 68 to 92 alone: the best Burst 62 and Aerie 63, and the best Obelisk 96. The team also leans on two towers:
+without the Aerie it holds 41%, without the Obelisk 45%, without any other 68 to 76%. A stronger Aerie would only make the team need it more.
+
+**The builds on real rounds** (2026-12-26, `RoundBench`, error about 2 points unless given), each against the team with its usual build of that tower:
+
+- Tiers II and III: every whole build between -13% and +8%. The weakest are Aftershock in the Nuke's build, -9% and -10%, and at Tier III the Aerie's Shatter -12% and Sharp Sting II -13%.
+- Tier IV: between -15% and +5%. The weakest is the Obelisk's Shadow, -15%, by one round (Iron Crossing 14, -46%). Blight is level on the whole and far
+  ahead on The Amber Hive 14 and 15, +63% and +32%.
+- The Mortar, nine late rounds: Cryo -2%, Tar -1% against Napalm. Aftershock in the Nuke's build -12% to -18%. A whole Mortar of Normals (Packed Charge, Aftershock, Quick Load,
+  Flare, Rich Mix) +3% (error 3), and 4 points ahead of the same with Heavy Rack: each pick has its home. `strategy:normal` buys 95 credits of nodes and not 225, so its -33% says nothing.
+- Refused, since none was needed or helped: Aftershock at 100, 125 and 150% in the Nuke's build -11, -12 and -15%; after 0.4 to 0.6 s in place of 1 s, -15 and -16%; Normals with 12, 25 and 40
+  more damage at Tier IV, -14, -13 and -6%.
 
 **Prices.** A tower's budget (190 to 260 credits finished, mean about 226) shared by each node's worth in `TowerReport`, a cluster by its strongest member; what no fight shows keeps
 its price. By hand: Flare 15, since it shows the hidden to the team and reads nothing alone; Executioner by its sibling. Bare towers by their worth: Burst
@@ -170,21 +183,20 @@ The Eagles against lone Champions, 24 seeds: near the exit only +2%; anywhere, a
 **Waves.** Every round has about 3% more room but the last ones: The Amber Hive 16, The Rift 11 and 12 ask for more than the credits hold (0.70 to 0.75). The old sheet's
 Tier IV team was measured with player spells, so those rounds lean on spells: judge them after the spells.
 
-**The levels played on these numbers** (2026-12-25, `PlayCheck --players best`, one seed; the house caster casts every spell). The last column is the same purchases with no spell cast: they were
-bought counting on the spells, so it shows how far that play leans on them, not that a level asks for them. `BossCheck` on the new plays, four seeds: the most power the round holds with no life
-lost, against 100 as written, by the best of forty-one ways to spend.
+**The levels played on these numbers** (2026-12-26, `PlayCheck --full`, one seed; the house caster casts every spell). "Never needed" is the unspent credits, and their share of what the
+level paid before its last round. The last column is the same purchases with no spell cast: they were bought counting on the spells, so it shows how far that play leans on them, not that a
+level asks for them. `BossCheck` on the same plays, four seeds: the most power the round holds with no life lost, against 100 as written, by the best of forty-one ways to spend.
 
-| Level | With spells | Boss, most power held | The same, no spell cast |
-|---|---|---|---|
-| Iron Crossing | clear | Iron Colossus 734 | leaks in 13 to 15 |
-| The Storm Ridge | clear | Thunder 591, Lightning 100 | leaks in 11 and 12 |
-| The Last Hour | clear | Keeper of Hours 271 | clear |
-| The Amber Hive | clear | Warden 400 | leaks from 11 on |
-| The Rift | lost in 11: 2 leaks in 9, 10 in 11, 3 in 12 | Monolith 100; no play reaches the Ghost alive | leaks in 8, 9, 11 and 12 |
+| Level | Best play | Never needed | One tower type alone | Boss, most power held | The same, no spell cast |
+|---|---|---|---|---|---|
+| Iron Crossing | clear | 470 (24%) | none survives | Iron Colossus 766 | leaks in 12 to 15 |
+| The Storm Ridge | clear | 854 (53%) | the Burst clears with no leak | Thunder 673, Lightning 183 | leaks in 11 and 12 |
+| The Last Hour | clear | 636 (42%) | the Mortar survives, 1 leak of 4 lives | Keeper of Hours 295 | leaks in 10 to 12 |
+| The Amber Hive | clear | 1,757 (72%) | none survives | Warden 367 | leaks from 11 on |
+| The Rift | lost in 11, its only leaking round: 9 leaks, all Champions | 117 | none survives | Monolith 100; no play reaches the Ghost alive | leaks in 8 to 12 |
 
-The Lightning has no room at all: a play of the older game, repeated on this one, loses its last round to its second body. The Rift was lost in the same rounds on the numbers of
-2026-12-24 (14 leaks, now 15): its player spends nearly every credit by round 9, where on the other levels hundreds lie unspent at the end. The Labyrinth is not in the table: it pays while a round runs, and the players in code buy
-only between rounds.
+A boss's figure belongs to its play: on the best play of the day before, the Lightning held at 100 and no more. The Rift's player goes into round 11 with 82 credits left and lost there on
+the numbers of 2026-12-24 too. The Labyrinth is not in the table: it pays while a round runs, and the players in code buy only between rounds.
 
 ## Traps
 

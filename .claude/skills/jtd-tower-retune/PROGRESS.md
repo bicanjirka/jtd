@@ -33,9 +33,9 @@ Raw results: `target/balance-run/night-2026-12-24/`.
 - [x] 3 Prices, once: a finished tower about 225 credits (2026-12-24)
 - [x] 4 Each node's worth against its price (2026-12-24)
 - [x] 5 Numbers and prices into the game, then teams and `WavePowerReport --full` (2026-12-24)
-  - [ ] `PlayCheck --replay`: no play is stored to replay, so it waits for the level plays
+  - [x] `PlayCheck --replay` of all five plays, with the spells and without (2026-12-26, `docs/TUNING.md`)
 - [x] The Beacon's Spotlight lowered the team through the Aerie's aim: the player points out its enemy (`docs/TUNING.md`)
-- [ ] Player spells
+- [x] Player spells
   - [x] each weighed in the anchor team: Menhir and Effigy stand out (2026-12-24, `docs/TUNING.md`)
-  - [ ] the owner says how much a spell should add
-- [ ] The level plays and bosses
+  - [x] cooldowns, prices and the Effigy's share chosen by the owner (2026-12-25)
+- [x] The level plays and bosses (2026-12-26, `docs/TUNING.md`)

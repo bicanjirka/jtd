@@ -1009,53 +1009,12 @@ hit-by-hit (EMP, Nullifier), and raw damage beat a heal-heavy wave sooner than a
   has to pressure the best player, or the answer has nothing to improve. Iron Crossing and The Last Hour's Rewind are
   not measured.
 
-### Upgrade-tree node numbers are unbalanced placeholders
-
-Every tower's `UpgradeNode`s carry real prices and stat bonuses, but none of them have been played
-against actual waves. Prices are each node's own; the stat bonuses still follow the placeholder rule of the
-first trees (an unquantified "+X" in the source doc became +25%, an unquantified crit bonus +10%). The tiers' XP
-(`UpgradeTier.standard()`) is a first guess, not checked against play.
-Feature 7's balance pass sets the final numbers.
-
-- **Where:** `UpgradeTier.standard()`, and the `private static final UpgradeNode` constants in every
-  leaf under `td.tower` (`SniperTower`/`BurstTower`/`ObeliskTower`/`MortarTower`/`AerieTower`/
-  `ScorcherTower`/`BeaconTower`).
-- **Approach:** play each of the built-in levels with every node bought at least once, and adjust price and stat-bonus
-  values until each node feels like a meaningful, roughly-comparable-in-power choice rather than
-  a strictly-better-or-worse one. No code or architecture change needed — every number here is already a named
-  constant, not embedded in logic. `TowerBench` and `TowerReport` (each node's worth, fair price and verdict) and the
-  dev panel (`README.md`) make this cheap to actually do.
-
 ### The Info pane's Targets value runs into its label
 
 A Headhunter's "Elites, Champions and Bosses first" starts right after "Targets" without a space and breaks onto a line of its own.
 
 - **Where:** the stat rows of the tower's Info pane.
 - **Approach:** a shorter value ("Elites and above first"), or a row of full width for a value that does not fit its column.
-
-### The Mortar's, Scorcher's and zones' numbers are unbalanced placeholders
-
-The Mortar's prices, damage, cooldowns, radii and node bonuses come from
-`FEATURE-ground-zones-mortar-and-cinder.md`, and the numbers that doc leaves open were chosen to be
-plausible, not tuned: a zone's radius, length and pulse (twice a second), tar's 40% slow and poison
-pulse, frost's chill and the 2 s before it freezes, fallout's Sickened stacks, each shell kind's own points
-past a Normal and the Heavy's, how much a Heavy's bleed does, the magazine's weights, each shell kind's flight speed, a
-Volley's gap, reload and spacing, and the nuke's flash. Nothing has been played against waves, and the Mortar's slow shell is untested against fast
-enemies.
-
-The Scorcher's numbers are tuned on the tower bench (`shipped/FEATURE-scorcher-oil.md`) and not played since it runs on
-oil; its prices sit under their worth on purpose, and Thermal Shock and how fast a full tank comes back between
-packs are what the bench does not show. Weighed on paper only: the pool rule every burn, poison and Soulfire
-follows (100 fuel in 4 s, pulses four times a second) and the fuel the Mortar's ground and the Blight now give,
-each set to what one application dealt under the old decaying rule.
-
-- **Where:** the `private static final` constants in `MortarTower`, `ScorcherTower`, `td.zone.Zone`,
-  `td.zone.ZoneEffects`, `td.tower.mortar.ShellKind` and the mechanics under `td.tower.mortar` and
-  `td.tower.scorcher`.
-- **Approach:** tune through play or the balance pipeline with the other placeholder entries. The zone roster
-  has no cap; `td.PerformanceHarness zones` (Mortars with Barrage, Napalm and Flare) peaks at
-  95 zones and sits at about a fifth of the tick budget, so a cap is not needed yet. Re-run it after raising
-  a zone's lifetime or radius.
 
 ### Balance the spells left out of the spells' balance
 
@@ -1066,21 +1025,18 @@ the Rift's Morale and Breach.
   but for the cooldowns, which `docs/TUNING.md` lists.
 - **Approach:** through `PlayCheck` on the Rift.
 
-### Effect and specialization numbers are unbalanced placeholders
+### Whether a long burn takes too much resilience is not judged
 
-Every number the effect-interactions and specialization work introduced was chosen to be plausible,
-not tuned: vulnerable (+15% per stack, cap 3), the Blight's poison fuel (a share of the tower's damage) and the half-second
-stack interval of burning and poisoned, revealed (3 s from Wide Band, 2 s from Resonant Field II),
-Momentum's cooldown cut and 5 s, the shatter and explosion share and radius, shrapnel's ring width and
-share, Warding Field's 10% chance, and Long Reach II's scaling. Scorch's resilience loss (-1 per stack) and Sicken's spirit loss (-1 per stack) build to 200 stacks, enough to take
-either stat to its floor from any enemy. They hold while a pool is active, then lose a stack per second
-(`Effect.FADE_STEP_TICKS`). A burning enemy earns 2 stacks per second, so steady burning floors its resilience in
-under two minutes.
+Scorch takes a burning enemy's resilience and Sicken a poisoned one's spirit, a point a stack, both down to the stat's floor while the pool
+lasts. The towers were tuned with it, but no fight showed it apart: at the floor crit damage is up to double.
 
-- Crack and Singe take a flat 5 points of plating or insulation a stack (their `EffectKind` rows), starting values.
-- **Where:** the named constants in `td.effect.ActiveEffects`, `td.effect.PoolBurner` and each tower.
-- **Approach:** tune through play or the balance pipeline with the other placeholder entries; decide
-  whether a long burn's resilience loss (crit damage up to double at the floor) is too strong.
+- **Where:** the stacks' rows in `EffectKind`, `td.effect.PoolBurner`.
+- **Approach:** `BuildBench` with and without the stacks on a boss, where a pool burns longest.
+
+### The tiers' XP gates are first guesses
+
+- **Where:** `UpgradeTier.standard()`.
+- **Approach:** the gates and spread `TowerReport` prints for each tower, then the owner's play.
 
 ## Enemy features
 
@@ -1137,13 +1093,3 @@ built-in waves were only kept near their old strength when the families came in,
 - **Where:** the family enums beside `td.enemy.Affix` (`AuraAffix`, `TrickAffix`, `StatAffix`, `ProofAffix`,
   `KindAffix`): each row holds its numbers, a value for each rank where they grow with rank.
 - **Approach:** tune the numbers and the affixed waves together with `EnemyPowerReport` and `WavePowerReport`.
-
-### Critical-damage numbers are unbalanced placeholders
-
-Every tower crits for x1.5 (`AttackProfile.DEFAULT_CRIT_MULTIPLIER`), the next-gen Sniper too: its crits
-come from Steady Aim's stacks and its tree (Rifling, Keen Eye, Deadeye, the Fourth Shot), whose numbers are
-the feature request's paper values and were never measured in play.
-
-- **Where:** `AttackProfile.DEFAULT_CRIT_MULTIPLIER` and the Sniper's constants and nodes in `SniperTower`.
-- **Approach:** in the bundle's final balancing, measure each Sniper build with `TowerBench --towers sniper`; every number
-  here is a named constant.
