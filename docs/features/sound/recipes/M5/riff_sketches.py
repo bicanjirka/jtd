@@ -65,10 +65,10 @@ def riffs(first, names, loud=0.6):
     return notes
 
 
-def says(first, last, at, up=-12, loud=0.6, steps='x.xx.xx.x.xx.xx.'):
+def says(first, last, at, up=-12, loud=0.6, steps='x.xx.xx.x.xx.xx.', tune=TUNE):
     """The tune's bars on the acid line: each note struck again and again in sixteenths, the last sliding into the next."""
     notes = []
-    for n in said(first, last, at, up):
+    for n in said(first, last, at, up, tune):
         count = round(n.length * 4)
         for i in range(count):
             place = round(n.start * 4) + i

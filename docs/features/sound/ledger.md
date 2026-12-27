@@ -304,7 +304,11 @@ ships (the owner, Dec 23, 2026); a model's outputs ship with a notice beside the
 | `set1/M5/r*/mus.menu.sketch*` | `recipes/M5/theme_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M5/r*/mus.menu.night*` | `recipes/M5/night_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M5/r*/mus.menu.riff*` | `recipes/M5/riff_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
-| `set1/M5/r*/mus.menu.theme*` | `recipes/M5/menu_theme.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M5/r*/mus.menu.entrance*` | `recipes/M5/entrance_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M5/r*/mus.menu.octave*` | `recipes/M5/octave.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M5/r*/mus.menu.melody*` | `recipes/M5/melody_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M5/r29/mus.menu.theme*` | `recipes/M5/rise_and_acid.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M5/r20/mus.menu.theme*` | `recipes/M5/menu_theme.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M6/r*/mus.rift.sketch*` | `recipes/M6/rift_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M6/r*/mus.monolith.sketch*` | `recipes/M6/monolith_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M6/r*/mus.rift.calls*` | `recipes/M6/rift_calls.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |

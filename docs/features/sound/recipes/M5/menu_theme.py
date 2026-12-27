@@ -1,4 +1,4 @@
-"""The game's main theme, "Rise and Acid", as the owner asked for it after round 19: `rise` for its smooth way in, and what `acid` does from 0:55 for its energy.
+"""The first version of the game's main theme; what ships is `rise_and_acid.py`, which has another melody over this track. As the owner asked for it after round 19: `rise` for its smooth way in, and what `acid` does from 0:55 for its energy.
 No threes. It starts small and without a beat, unfolds without a break, has one climax and settles into its own beginning.
 
 THE PLAN, 105 BPM, the pace of `acid`, so that its part keeps its drive; 56 bars, 128 s, as long as a level's music

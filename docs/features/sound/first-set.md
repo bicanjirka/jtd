@@ -290,7 +290,7 @@ the piece's identity, where its high point is and by what means, what each secti
 | | `hold` | Near silence: one held tone, a loop of 8 bars with no pulse; no rain, no drums | a twin has fallen, the game stands still, then the count |
 | | `fury` | A layer that makes everything larger: the reborn twin is stronger (16 bars) | after a rebirth, with its twin's voice back |
 | | `end` | The cadence that resolves the fight | both down |
-| `mus.menu.theme`, "Rise and Acid", 56 bars at 105 BPM (128 s), D Dorian | `bed` | The game's theme: a cello's tune that grows into acid lines, a climax and a way back | the menu |
+| `mus.menu.theme`, "Rise and Acid", 56 bars at 105 BPM (128 s), D Dorian | `bed` | The game's theme: a deep cello alone, a tune that leaps an octave and is answered by acid lines, a climax; it dies away before it begins again | the menu |
 | | `out.bed` | One bar with a tail (11.4 s): the cello falls to D | a level with music is chosen; that level's music begins a bar later |
 | `mus.rift`, 32 bars at 60 BPM (128 s), D minor | `bed` | Dark and deep: calls out of a tear, a low cello that answers and goes on alone | between the waves of The Rift |
 

@@ -102,9 +102,9 @@ class Plan:
         return notes
 
 
-def said(first, last, at, up=-12):
+def said(first, last, at, up=-12, tune=TUNE):
     """The tune's bars `first` to `last`, from bar `at` on."""
-    return [replace(n, start=n.start + (at - first) * 4, pitch=n.pitch + up) for n in TUNE if (first - 1) * 4 <= n.start < last * 4]
+    return [replace(n, start=n.start + (at - first) * 4, pitch=n.pitch + up) for n in tune if (first - 1) * 4 <= n.start < last * 4]
 
 
 def echo(notes, bars, later=(0, 0.75, 1.5, 2.25, 3), loud=(1, 0.55, 0.32, 0.18, 0.1)):

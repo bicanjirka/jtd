@@ -17,6 +17,31 @@
    "id": "mus.monolith.bass.2",
    "where": "said in the session, on round 25",
    "note": "the stronger of the two versions with more bass is chosen; to be put into the game"
+  },
+  {
+   "id": "mus.menu.melody",
+   "where": "said in the session, on round 24",
+   "note": "none of the four melodies is wanted"
+  },
+  {
+   "id": "mus.menu.theme",
+   "where": "said in the session, on round 24",
+   "note": "a plan of the owner's: a deep cello begins with a light bow and within two seconds a full one, as the theme's second voice; at 0:07, with the first squelch and the bass, the cello goes high with the main melody, the catchiest part, over before the second squelch at 0:16; then it may go on in several ways, the deep voice with it; the acid and the bass line stay"
+  },
+  {
+   "id": "mus.menu.entrance.3",
+   "where": "said in the session, on round 27",
+   "note": "the best of the three, and the right direction; its cello is to lie deeper, where the shipped theme's lies"
+  },
+  {
+   "id": "mus.menu.entrance",
+   "where": "said in the session, on round 27",
+   "note": "the high cello covers the acid; the cello is to be as loud as in the shipped theme; the first squelch at 0:07 is to be heard, the melody may begin just before it and take it in; the acid is to be written round the new melody and to keep nothing of the old one; Hans Zimmer is named for the manner; it is to go with the levels' music"
+  },
+  {
+   "id": "mus.menu.octave.2",
+   "where": "said in the session, on round 28",
+   "note": "chosen, and very good; its changes into the levels are smooth. The bass line is to be audible, as in the Monolith's fight, and the cello is to be the first sound, with nothing left over from the loop"
   }
  ]
 }
