@@ -10,7 +10,6 @@ import td.damage.DamageUnits;
 import td.damage.Delivery;
 import td.effect.DamageSink;
 import td.effect.Effect;
-import td.effect.EffectDynamics;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
@@ -58,7 +57,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -544,9 +542,7 @@ class MortarTowerTest {
     }
 
     private static int bleedPerCellOf(FakeEnemyMob enemy) {
-        return enemy.activeEffects().stream().map(Effect::dynamics)
-                .flatMap(dynamics -> dynamics instanceof EffectDynamics.Distance distance ? Stream.of(distance) : Stream.empty())
-                .findFirst().orElseThrow().perCell().amount();
+        return enemy.activeEffects().stream().flatMap(effect -> effect.bleeds().stream()).findFirst().orElseThrow().perCell().amount();
     }
 
     @Test

@@ -48,7 +48,7 @@ public record Cleanse(Scope scope, Amount amount) {
 
     /** How much of what it finds a cleanse takes. */
     public enum Amount {
-        /** One stack of the first kind found, or one source's share of it; the whole kind where it has neither. */
+        /** One stack of the first kind found, one source's share of it, or its oldest Bleed; the whole kind where it has none of these. */
         ONE_STACK,
         /** The whole of the first kind found. */
         ONE_KIND,
@@ -150,12 +150,16 @@ public record Cleanse(Scope scope, Amount amount) {
         return this.amount == Amount.ONE_STACK ? lessOneStack(effect) : Optional.empty();
     }
 
-    /** {@code effect} less one stack, or less one source's share; empty where that leaves nothing of it. */
+    /** {@code effect} less one stack, one source's share or its oldest Bleed; empty where that leaves nothing of it. */
     private static Optional<Effect> lessOneStack(Effect effect) {
         if (effect.kind().isCount()) {
             return effect.stacks() > 1
                     ? Optional.of(effect.withStacks(effect.stacks() - 1, effect.remainingTicks()))
                     : Optional.empty();
+        }
+        List<Bleed> bleeds = effect.bleeds();
+        if (bleeds.size() > 1) {
+            return Optional.of(effect.withDynamics(new EffectDynamics.Bleeds(bleeds.subList(1, bleeds.size()))));
         }
         List<StackShare> shares = effect.stackShares();
         return shares.size() > 1

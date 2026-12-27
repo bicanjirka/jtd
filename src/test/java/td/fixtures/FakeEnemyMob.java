@@ -301,6 +301,11 @@ public final class FakeEnemyMob implements EnemyMob {
     }
 
     @Override
+    public float trueDamageShare() {
+        return 1f;
+    }
+
+    @Override
     public void breakShield(float fraction) {
         this.live.weakenShield(fraction);
     }

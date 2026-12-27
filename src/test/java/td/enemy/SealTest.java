@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.board.BoardMood;
 import td.board.Darkness;
 import td.damage.Damage;
+import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.DamageSink;
 import td.effect.Effect;
@@ -202,6 +203,21 @@ class SealTest {
         boss.doDamage(Damage.physical(DamageUnits.ofPoints(400)));
 
         assertThat(before - boss.getHealth()).isEqualTo(DamageUnits.ofPoints(100));
+    }
+
+    @Test
+    void aWholeShellCutsTrueDamageAsMuchAndABrokenOneNot() {
+        DefinedEnemyMob boss = this.boss(THICK, ONE_SEAL);
+        this.sealAt(boss, 0.4f);
+        Damage exact = Damage.trueDamage(DamageType.MAGIC, DamageUnits.ofPoints(400));
+
+        int whole = boss.doDamage(exact).amount();
+        boss.doDamage(Damage.physical(DamageUnits.ofPoints(Math.round(boss.getMaxHealthPoints() * SHELL / TAKEN))));
+        this.clock.tick(1);
+        int broken = boss.doDamage(exact).amount();
+
+        assertThat(whole).isEqualTo(DamageUnits.ofPoints(100));
+        assertThat(broken).isEqualTo(DamageUnits.ofPoints(400));
     }
 
     @Test

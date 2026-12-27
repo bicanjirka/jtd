@@ -1208,6 +1208,53 @@ class ActiveEffectsTest {
     }
 
     @Test
+    void everyBleedDealsItsOwnDamageOnItsOwnClockToItsOwnSink() {
+        ActiveEffects effects = new ActiveEffects();
+        List<Damage> strong = new ArrayList<>();
+        List<Damage> weak = new ArrayList<>();
+        effects.apply(Effect.bleeding(300, 2, recordingSink(strong)));
+        effects.tick(1f);
+        effects.apply(Effect.bleeding(100, 3, recordingSink(weak)));
+        effects.apply(Effect.bleeding(100, 3, recordingSink(weak)));
+        int carried = effects.stacks(EffectKind.BLEEDING);
+
+        effects.tick(1f);
+        int left = effects.stacks(EffectKind.BLEEDING);
+        effects.tick(2f);
+        effects.tick(1f);
+
+        assertThat(carried).isEqualTo(3);
+        assertThat(left).isEqualTo(2);
+        assertThat(strong).containsExactly(Damage.physical(300), Damage.physical(300));
+        assertThat(weak.stream().mapToInt(Damage::amount).sum()).isEqualTo(2 * (100 + 200 + 100));
+        assertThat(effects.activeKinds()).isEmpty();
+    }
+
+    @Test
+    void aBleedThatComesInShortenedLeavesTheClockOfTheOneAlreadyThere() {
+        ActiveEffects effects = new ActiveEffects();
+        effects.apply(Effect.bleeding(100, 10, DamageSink.none()));
+
+        effects.apply(Effect.bleeding(100, 10, DamageSink.none()).retimedBy(0.5f));
+
+        assertThat(effects.find(EffectKind.BLEEDING).orElseThrow().bleeds()).extracting(Bleed::remainingTicks).containsExactly(10, 5);
+    }
+
+    @Test
+    void aCleanseOfOneStackLiftsOneBleedAndAWholeCleanseEveryOne() {
+        ActiveEffects effects = new ActiveEffects();
+        effects.apply(Effect.bleeding(100, 50, DamageSink.none()));
+        effects.apply(Effect.bleeding(100, 50, DamageSink.none()));
+
+        effects.lift(Cleanse.strongestStack());
+        int afterOne = effects.stacks(EffectKind.BLEEDING);
+        effects.lift(Cleanse.everyDebuff());
+
+        assertThat(afterOne).isEqualTo(1);
+        assertThat(effects.has(EffectKind.BLEEDING)).isFalse();
+    }
+
+    @Test
     void soulfireIsAPoolOfItsOwnThatStacksWithBurnAndEarnsBothScorchedAndSickened() {
         ActiveEffects effects = new ActiveEffects();
         List<Damage> burn = new ArrayList<>();

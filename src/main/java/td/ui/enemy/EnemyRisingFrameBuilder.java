@@ -21,17 +21,20 @@ final class EnemyRisingFrameBuilder {
     /** The share of full health a second at which plus signs reach their most. */
     private static final float MOST_HEALING_PER_SECOND = 0.06f;
 
+    /** From this many Bleeds on, the drops fall at their densest. */
+    private static final float MOST_BLEEDS_SHOWN = 4f;
     /** How far aside a fire's mark stands when both fires burn, as a share of the enemy's size. */
     private static final float BESIDE = 0.42f;
 
     private EnemyRisingFrameBuilder() {
     }
 
-    /** Drops falling while it walks, drawn behind the body. */
+    /** Drops falling while it walks, more of them the more it bleeds, drawn behind the body. */
     static EnemyEmissionDraw bleeding(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime, double interpolationAlpha) {
         if (active.contains(EffectKind.BLEEDING)
                 && (mob.getX() != mob.appearance().prevX() || mob.getY() != mob.appearance().prevY())) {
-            return emission(EnemyEmissionLook.BLEED, mob, EffectKind.BLEEDING, at, 1f, at.signAlpha(), gameTime, interpolationAlpha);
+            return emission(EnemyEmissionLook.BLEED, mob, EffectKind.BLEEDING, at,
+                    Math.min(1f, mob.effectStacks(EffectKind.BLEEDING) / MOST_BLEEDS_SHOWN), at.signAlpha(), gameTime, interpolationAlpha);
         }
         return null;
     }

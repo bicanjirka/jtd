@@ -148,8 +148,8 @@ public enum TowerTerm implements Term {
     THUNDERSTRIKE("Thunderstrike", Side.BUFF, "lightning onto the healthiest enemy in range, as magic"),
     STORM_CLOUD("Storm Cloud", Side.BUFF, "the Stormcaller's spell: a cloud that follows the enemy nearest where it is cast and strikes the "
             + "healthiest enemy under it again and again, as magic, leaving {}; one at a time", STATIC),
-    TRUE_DAMAGE("True Damage", Side.BUFF, "damage that nothing changes: no defence, and nothing that makes the enemy take more or less; it "
-            + "keeps its type, which a {} goes by", EffectKind.SHIELD);
+    TRUE_DAMAGE("True Damage", Side.BUFF, "damage that no defence and nothing that makes the enemy take more or less changes, but for a boss's "
+            + "shell or stasis that says it does; it keeps its type, which a {} goes by", EffectKind.SHIELD);
 
     private final String title;
     private final Side side;

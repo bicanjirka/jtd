@@ -3,7 +3,6 @@ package td.tower.sniper;
 import org.junit.jupiter.api.Test;
 import td.damage.Damage;
 import td.effect.Effect;
-import td.effect.EffectDynamics;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.Rank;
@@ -232,10 +231,7 @@ class SniperFlightsTest {
 
         ticksUntilHit(tower, aimed, 1, 1);
 
-        int perCell = aimed.activeEffects().stream().map(Effect::dynamics)
-                .flatMap(dynamics -> dynamics instanceof EffectDynamics.Distance distance ? Stream.of(distance)
-                        : Stream.empty())
-                .findFirst().orElseThrow().perCell().amount();
+        int perCell = aimed.activeEffects().stream().flatMap(effect -> effect.bleeds().stream()).findFirst().orElseThrow().perCell().amount();
         assertThat((float) perCell).isCloseTo(aimed.onlyHitAmount() * taken * share, within(1f));
     }
 

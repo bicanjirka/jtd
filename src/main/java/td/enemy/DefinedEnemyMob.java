@@ -428,6 +428,11 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     @Override
+    public float trueDamageShare() {
+        return this.stats.value(EnemyStat.TRUE_DAMAGE_TAKEN);
+    }
+
+    @Override
     public float burningShare(EffectKind pool, AttackProfile attacker) {
         return this.effects.admittedShare(pool) * this.stats.magicShare(attacker);
     }

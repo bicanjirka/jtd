@@ -15,7 +15,7 @@ import java.util.Set;
  * @param category   the group for the inspector
  * @param stacking   how applications combine
  * @param stackCap   the most stacks it holds, the one cap nothing raises; 1 for a kind that does not stack, 0 for
- *                   shares that carry no stacks (a heal, a shield)
+ *                   shares that carry no stacks (a heal, a shield) or have no cap (a Bleed)
  * @param perStack   what each stack does to the enemy's stats
  * @param slowPerStack the share of speed each stack takes away; {@code 0} for a kind whose strength comes with
  *                   each application, or that doesn't slow
@@ -45,7 +45,7 @@ public record EffectRule(EffectCategory category, EffectStacking stacking, int s
         return this.stackingAs(EffectStacking.SHARES, cap);
     }
 
-    /** One share per source, carrying its own amount rather than stacks: a heal, a shield. */
+    /** One share per source, carrying its own amount rather than stacks: a heal, a shield; for a Bleed, one per application. */
     public EffectRule inShares() {
         return this.stackingAs(EffectStacking.SHARES, 0);
     }

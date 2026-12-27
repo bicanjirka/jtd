@@ -13,6 +13,7 @@ import td.util.RandomSource;
  * The one formula a hit lands by: the dodge roll (aimed hits only), the crit roll (hits only), then, past any shield,
  * penetration, armor or magic resist, plating or insulation and damage taken. The crit is rounded where a shield
  * meets the hit, what gets past is rounded once at the end, and the cap at health comes after, on the mob.
+ * True damage goes past all of it but the shield and a boss's guard.
  */
 public final class HitResolution {
 
@@ -54,6 +55,11 @@ public final class HitResolution {
         return new Damage(Math.round(amount), type, critical);
     }
 
+    /** What {@code past}, the part of a true hit no shield held, lands for against {@code stats}, uncapped: past all but a boss's guard. */
+    static Damage truePastShields(Damage past, StatView stats) {
+        return past.scaledBy(stats.value(EnemyStat.TRUE_DAMAGE_TAKEN));
+    }
+
     /**
      * The share of a hit of {@code type} that {@code stats} let land, whatever its size: what they take off by shares, not
      * a shield nor a flat reduction.
@@ -76,7 +82,13 @@ public final class HitResolution {
         if (!incoming.reducible()) {
             Damage past = new Damage(incoming.amount() - absorbed, incoming.type(), incoming.critical(),
                     incoming.measure());
-            return (absorbed > 0 ? steps.then(HitStep.shield(absorbed, past.amount())) : steps).resolvedTo(past);
+            HitSteps shielded = absorbed > 0 ? steps.then(HitStep.shield(absorbed, past.amount())) : steps;
+            float taken = stats.value(EnemyStat.TRUE_DAMAGE_TAKEN);
+            if (incoming.lethal() || taken == 1f) {
+                return shielded.resolvedTo(past);
+            }
+            Damage landed = truePastShields(past, stats);
+            return shielded.then(HitStep.damageTaken(taken, landed.amount())).resolvedTo(landed);
         }
         boolean critical = incoming.critical() || rolledCrit;
         DamageType type = incoming.type();

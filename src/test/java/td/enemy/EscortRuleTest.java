@@ -6,6 +6,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import td.board.BoardMood;
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.damage.DamageType;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.fixtures.BoardFixtures;
@@ -137,6 +138,15 @@ class EscortRuleTest {
         kill(this.bodies().getLast());
         this.clock.tick(1);
         assertThat(this.taken()).isEqualTo(Damage.physical(HIT));
+    }
+
+    @Test
+    void trueDamageGoesPastItsShield() {
+        this.clock.tick(ENTERED);
+
+        Damage landed = this.caller.doDamage(Damage.trueDamage(DamageType.PHYSICAL, HIT));
+
+        assertThat(landed.amount()).isEqualTo(HIT);
     }
 
     @Test

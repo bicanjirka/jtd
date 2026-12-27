@@ -109,7 +109,7 @@ public final class MobSeal implements MobMechanic {
         }
         if (this.whole && this.hurt >= this.worth) {
             this.whole = false;
-            mob.stats().taking(1f);
+            mob.stats().guarded(FightGuard.none());
             this.replaceLast(this.eggs.getLast().withBrokenAt(gameTime));
         }
         if (this.whole) {
@@ -118,7 +118,7 @@ public final class MobSeal implements MobMechanic {
         }
         if (!mob.hasEffect(EffectKind.SEALED)) {
             this.open = false;
-            mob.stats().taking(1f);
+            mob.stats().guarded(FightGuard.none());
             this.replaceLast(this.eggs.getLast().withHatchedAt(gameTime));
             mob.moments().record(Moment.HATCHED, gameTime);
         }
@@ -137,7 +137,7 @@ public final class MobSeal implements MobMechanic {
         this.worth = Math.max(1, Math.round(DamageUnits.ofPoints(mob.getMaxHealthPoints()) * this.rule.shell().worth()));
         this.open = true;
         this.whole = true;
-        mob.stats().taking(this.rule.shell().taken());
+        mob.stats().guarded(FightGuard.againstAll(this.rule.shell().taken()));
         this.eggs = Stream.concat(this.eggs.stream(), Stream.of(Egg.laid(new Vec2(mob.getX(), mob.getY()), gameTime))).toList();
         double reach = this.rule.feeding().reachCells() * mob.cellSize();
         mob.mechanics().find(MobAttendance.class).ifPresent(retinue -> retinue.callIn(mob, reach, this.rule.feeding().kin().flies()));
@@ -209,7 +209,7 @@ public final class MobSeal implements MobMechanic {
     @Override
     public Optional<TraitEntry> traitEntry(DefinedEnemyMob mob) {
         TermText rule = TermText.of("while it lies sealed in a whole shell, only " + TermNumbers.percent(this.rule.shell().taken())
-                + " of each hit gets through, damage over time as much as any, and only true damage goes past that");
+                + " of each hit gets through, damage over time and true damage as much as any");
         if (!this.open || !this.whole) {
             return Optional.of(TraitEntry.of(TraitTerm.AMBER_SHELL, rule).asDormant());
         }

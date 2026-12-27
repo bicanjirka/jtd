@@ -36,7 +36,7 @@ public final class ActiveEffects {
 
     private final Map<EffectKind, Effect> active = new EnumMap<>(EffectKind.class);
     private final Tallies tallies = new Tallies();
-    /** Per kind, progress that is not yet a whole step: towards a shared count's next lost stack, or a bleed's next unit. */
+    /** Per kind, progress that is not yet a whole step: towards a shared count's next lost stack, or a dose's next unit. */
     private final float[] progress = new float[EffectKind.values().length];
     private final CountHolds holds = new CountHolds();
 
@@ -403,7 +403,7 @@ public final class ActiveEffects {
 
     /**
      * Applies one tick of damage-over-time, then counts every duration down and removes what expired.
-     * {@code cellsMoved} is how far the enemy walked this tick, which a bleed turns into damage.
+     * {@code cellsMoved} is how far the enemy walked this tick, which each Bleed turns into damage.
      */
     public void tick(float cellsMoved) {
         this.tick(cellsMoved, PeriodicDamageListener.none());
@@ -426,10 +426,10 @@ public final class ActiveEffects {
                     listener.dealing(kind);
                     yield PoolBurner.burned(effect, pool);
                 }
-                case EffectDynamics.Distance distance -> {
+                case EffectDynamics.Bleeds bleeds -> {
                     listener.dealing(kind);
-                    this.bleed(effect, distance, cellsMoved);
-                    yield EffectTimes.after(effect, 1);
+                    EffectDynamics.Bleeds left = bleeds.ticked(Math.max(cellsMoved, BLEED_LEAST_CELLS));
+                    yield left.bleeds().isEmpty() ? Optional.empty() : Optional.of(effect.withDynamics(left));
                 }
                 case EffectDynamics.Dose dose -> {
                     listener.dealing(kind);
@@ -447,17 +447,6 @@ public final class ActiveEffects {
         }
         expired.forEach(this.active::remove);
         this.holds.clear();
-    }
-
-    /** Deals the damage owed for {@code cellsMoved}, or for the least a bleed counts, keeping the part of a unit that is not yet whole. */
-    private void bleed(Effect bleeding, EffectDynamics.Distance distance, float cellsMoved) {
-        int slot = bleeding.kind().ordinal();
-        float owed = this.progress[slot] + distance.perCell().amount() * Math.max(cellsMoved, BLEED_LEAST_CELLS);
-        int whole = (int) owed;
-        this.progress[slot] = owed - whole;
-        if (whole > 0) {
-            bleeding.sink().apply(new Damage(whole, distance.perCell().type()));
-        }
     }
 
     /** Deals this tick's part of a dose, keeping the part of a unit that is not yet whole. */

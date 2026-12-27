@@ -34,6 +34,9 @@ public enum EnemyStat implements StatKey, StatTerm {
             StatDirection.HIGHER, StatGroup.DAMAGE_TAKEN, "the share of every physical hit it takes, after armor"),
     MAGIC_DAMAGE_TAKEN(1f, 0.1f, Float.MAX_VALUE, "Magic taken", "Magic damage taken", StatUnit.PERCENT, StatDirection.HIGHER,
             StatGroup.DAMAGE_TAKEN, "the share of every magic hit it takes, after magic resist"),
+    /** Multiplies true damage, whatever its type: only a boss's guard lowers it, no armor and no debuff changes it. */
+    TRUE_DAMAGE_TAKEN(1f, 0.1f, Float.MAX_VALUE, "True taken", "True damage taken", StatUnit.PERCENT, StatDirection.HIGHER,
+            StatGroup.DAMAGE_TAKEN, "the share of true damage it takes, whatever its type"),
     /**
      * Each point removes 1% of an attacker's crit chance and crit bonus; below zero each point adds
      * 1% to the bonus alone; 100 is crit-immune.
@@ -169,8 +172,8 @@ public enum EnemyStat implements StatKey, StatTerm {
                     : Optional.of(TermNumbers.signedPercent(value / FULL) + " recovery");
             case TENACITY -> value == 0f ? Optional.empty()
                     : Optional.of("debuff time " + TermNumbers.percent(StatCurves.durationFactor(value)));
-            case PLATING, INSULATION, MOVE_SPEED, PHYSICAL_DAMAGE_TAKEN, MAGIC_DAMAGE_TAKEN, PERIODIC_DAMAGE_TAKEN,
-                 REGENERATION, STEALTH, CAST_SPEED -> Optional.empty();
+            case PLATING, INSULATION, MOVE_SPEED, PHYSICAL_DAMAGE_TAKEN, MAGIC_DAMAGE_TAKEN, TRUE_DAMAGE_TAKEN,
+                 PERIODIC_DAMAGE_TAKEN, REGENERATION, STEALTH, CAST_SPEED -> Optional.empty();
         };
     }
 

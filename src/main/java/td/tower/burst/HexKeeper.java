@@ -87,13 +87,18 @@ final class HexKeeper {
 
     private static float strength(HexLedger.Watched watched, HexSpec spec) {
         if (watched.kind() == EffectKind.DOOM) {
-            return share(watched.enemy(), Math.round(watched.stored() * spec.doomShare()));
+            return doomShare(watched.enemy(), Math.round(watched.stored() * spec.doomShare()));
         }
         if (watched.kind() == EffectKind.BLIGHT) {
             return Math.clamp(watched.enemy().activeEffect(EffectKind.BLIGHT).map(Effect::grownSlow).orElse(0f)
                     / BlightHex.SLOW_AT_END, 0f, 1f);
         }
         return 0f;
+    }
+
+    /** What a Doom of {@code payout} units takes of {@code enemy}'s maximum health now, at most {@code 1}. */
+    static float doomShare(EnemyMob enemy, int payout) {
+        return share(enemy, Math.round(payout * enemy.trueDamageShare()));
     }
 
     /** {@code units} against {@code enemy}'s maximum health, at most {@code 1}. */

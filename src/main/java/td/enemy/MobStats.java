@@ -10,6 +10,7 @@ import td.stat.BaseStats;
 import td.stat.EnemyStat;
 import td.stat.StatAccumulator;
 import td.stat.StatModifier;
+import td.stat.StatModifiers;
 import td.stat.StatSheet;
 import td.stat.StatView;
 import td.util.ThreadConfined;
@@ -48,7 +49,9 @@ public final class MobStats implements StatView {
     private boolean held;
     private OptionalDouble pace = OptionalDouble.empty();
     private float lift = 1f;
-    private float taking = 1f;
+    private FightGuard guard = FightGuard.none();
+    /** What {@link #guard} does to the stats, kept so that a resolve builds nothing. */
+    private StatModifiers<EnemyStat> guarding = StatModifiers.none();
     private Farmed farmed = Farmed.nothing();
     /** The tick of its life from which a crit counts towards what it farmed again. */
     private int critCountsFrom;
@@ -161,13 +164,11 @@ public final class MobStats implements StatView {
         this.lift = times;
     }
 
-    /**
-     * A rule of its fight lets only {@code share} of every hit through now, 1 for none: of damage over time as much as
-     * of a hit, since that is taken by its type before it is taken as periodic.
-     */
-    void taking(float share) {
-        if (share != this.taking) {
-            this.taking = share;
+    /** The guard a rule of its fight puts up now, {@link FightGuard#none()} for none. */
+    void guarded(FightGuard now) {
+        if (!now.equals(this.guard)) {
+            this.guard = now;
+            this.guarding = now.modifiers();
             this.sheet.invalidate();
         }
     }
@@ -295,10 +296,6 @@ public final class MobStats implements StatView {
         if (this.casting.isFocused() || this.held) {
             accumulator.add(EnemyStat.MOVE_SPEED, STANDING_STILL);
         }
-        if (this.taking != 1f) {
-            StatModifier share = StatModifier.times(this.taking);
-            accumulator.add(EnemyStat.PHYSICAL_DAMAGE_TAKEN, share);
-            accumulator.add(EnemyStat.MAGIC_DAMAGE_TAKEN, share);
-        }
+        this.guarding.applyTo(accumulator);
     }
 }

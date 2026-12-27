@@ -85,7 +85,7 @@ public enum EffectKind implements Term {
     /** Stuck in tar: a plain slow, as strong as its source gives. */
     TARRED("Tar", EffectRule.of(EffectCategory.DEBUFF).tagged(EffectTag.ONLY_SLOWS)),
     /** Takes physical damage for every cell it travels, and never less than at a slow walk, whatever holds it. */
-    BLEEDING("Bleed", EffectRule.of(EffectCategory.DAMAGE_OVER_TIME)),
+    BLEEDING("Bleed", EffectRule.of(EffectCategory.DAMAGE_OVER_TIME).inShares()),
     /** A third fuel pool: it stacks with burn and poison, burns what is immune to fire and marks resilience and spirit. */
     SOULFIRE("Soulfire", EffectRule.of(EffectCategory.DAMAGE_OVER_TIME).asAPool()
             .perStack(EnemyStat.STEALTH, StatModifier.setTo(0f)).tagged(EffectTag.BURNING)),
@@ -261,7 +261,7 @@ public enum EffectKind implements Term {
         return this.rule.stacking() == EffectStacking.COUNT;
     }
 
-    /** The most stacks a stacking kind holds; 0 for a kind that does not stack. */
+    /** The most stacks a stacking kind holds; 0 for a kind that does not stack or has no cap. */
     public int maxStacks() {
         return maxStacksOf(this.rule);
     }

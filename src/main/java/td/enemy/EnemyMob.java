@@ -56,6 +56,9 @@ public interface EnemyMob extends EnemyTarget, EffectTaker, EffectStatus, HeldEf
     /** Its armor and its plating now, together, in points. */
     float armorAndPlating();
 
+    /** The share of true damage that lands on it now: all of it, but for a boss's guard that holds true damage too. */
+    float trueDamageShare();
+
     /**
      * The share of the fuel {@code attacker} pours into its {@code pool} that comes to burn it: none of a pool its traits
      * keep out, else what its tenacity lets in and its resistances let land now; shields and insulation stay out.

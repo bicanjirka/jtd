@@ -17,7 +17,8 @@ public enum EffectStacking {
     COUNT,
     /**
      * One share per source, each on its own clock and worth its own stacks; the count is their sum up to the cap. A
-     * recast from the same source refreshes its own share.
+     * recast from the same source refreshes its own share. A Bleed's shares are one per application instead: none renews
+     * another, and they add up without a cap.
      */
     SHARES,
     /** A decaying fuel pool (burn, poison, Soulfire). */

@@ -32,12 +32,16 @@ final class StackingRules {
         };
     }
 
-    /** An effect kept in shares with {@code incoming}'s joined in: each refreshes its source's share or adds its own. */
+    /**
+     * An effect kept in shares with {@code incoming}'s joined in: each refreshes its source's share or adds its own, and a
+     * Bleed is always one more.
+     */
     static Effect joined(Effect held, Effect incoming) {
         EffectDynamics joined = switch (incoming.dynamics()) {
             case EffectDynamics.HealOverTime more -> held.heals().with(more);
             case ShieldPool more -> held.shields().with(more);
             case EffectDynamics.StackShares more -> held.shareOfStacks().with(more);
+            case EffectDynamics.Bleeds more -> held.bleeding().with(more);
             case EffectDynamics.OneClock _ -> throw incoming.wrongFamily("kept in shares");
         };
         return new Effect(held.kind(), held.remainingTicks(), Math.max(held.authoredDurationTicks(),
@@ -90,7 +94,7 @@ final class StackingRules {
             case FuelPool _ -> effect.fuelLevel();
             case EffectDynamics.HealOverTime heal -> heal.perTick();
             case ShieldPool shield -> shield.remaining();
-            case EffectDynamics.Distance distance -> distance.perCell().amount();
+            case EffectDynamics.Bleeds bleeds -> bleeds.bleeds().size();
             case EffectDynamics.GrowingSlow _ -> effect.grownSlow();
             case EffectDynamics.Dose dose -> dose.perTick();
             case EffectDynamics.TurnPool pool -> pool.left();

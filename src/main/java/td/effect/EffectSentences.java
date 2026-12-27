@@ -90,7 +90,8 @@ final class EffectSentences {
             case TARRED -> slowing("slows by what its source gives");
             case BLEEDING -> TermText.of("physical damage for every cell it travels, ignoring ").plus(EnemyStat.ARMOR)
                     .plus(" and ").plus(EnemyStat.PLATING).plus("; slowed or held, it never takes less than if it walked "
-                            + TermNumbers.cells(Effect.BLEED_LEAST_PACE) + " a second");
+                            + TermNumbers.cells(Effect.BLEED_LEAST_PACE) + " a second; each one put on it runs its own time, and"
+                            + " they all add up");
             case SOULFIRE -> pool("magic").plus("; it runs beside ").plus(EffectKind.BURN)
                     .plus(" and ").plus(EffectKind.POISON).plus(", adds ")
                     .plus(earned(kind)).plus(" while it lasts, and every tower can see and aim at it");

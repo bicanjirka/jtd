@@ -247,11 +247,12 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     }
 
     /**
-     * Physical damage for every cell the enemy travels while it lasts ({@link #BLEED_TICKS}, whoever applies it),
-     * {@code damagePerCell} (in damage units) each, and never for fewer than {@link #BLEED_LEAST_PACE} gives.
+     * One Bleed: physical damage for every cell the enemy travels while it lasts ({@link #BLEED_TICKS}, whoever applies it),
+     * {@code damagePerCell} (in damage units) each, and never for fewer than {@link #BLEED_LEAST_PACE} gives. It adds to every other Bleed there.
      */
     public static Effect bleeding(int damagePerCell, int durationTicks, DamageSink sink) {
-        return of(EffectKind.BLEEDING, durationTicks, sink, new EffectDynamics.Distance(Damage.physical(damagePerCell)));
+        return of(EffectKind.BLEEDING, durationTicks, sink, new EffectDynamics.Bleeds(
+                List.of(Bleed.of(sink, Damage.physical(damagePerCell), durationTicks))));
     }
 
     /** A share of lost plating worth {@code stacks}, for {@code durationTicks}. */
@@ -346,7 +347,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return immunities.contains(this.kind) && !this.ice().holdsTheImmune();
     }
 
-    /** A stacking kind's stack count: a count's own, or what its shares are worth together up to the cap. */
+    /** A stacking kind's stack count: a count's own, what its shares are worth together up to the cap, or how many Bleeds. */
     public int stacks() {
         return this.dynamics.stacks(this.kind.maxStacks());
     }
@@ -396,6 +397,14 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return this.shields().shares();
     }
 
+    /** Every Bleed of it, the oldest first; empty for any other family. */
+    public List<Bleed> bleeds() {
+        return switch (this.dynamics) {
+            case EffectDynamics.Bleeds bleeding -> bleeding.bleeds();
+            case EffectDynamics.Shares _, EffectDynamics.OneClock _ -> List.of();
+        };
+    }
+
     /** What every source's heal adds to regeneration together, in damage units a tick. */
     public int healPerTick() {
         return this.heals().perTick();
@@ -415,6 +424,11 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
             case EffectDynamics.Shares shares -> shares.heals();
             case EffectDynamics.OneClock _ -> EffectDynamics.HealOverTime.none();
         };
+    }
+
+    /** Its Bleeds as one value; none for any other family. */
+    EffectDynamics.Bleeds bleeding() {
+        return new EffectDynamics.Bleeds(this.bleeds());
     }
 
     /** Its shield shares; none for any other family. */

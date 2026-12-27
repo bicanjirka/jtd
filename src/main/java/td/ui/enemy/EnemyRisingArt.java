@@ -31,6 +31,8 @@ final class EnemyRisingArt {
     private record Fire(Color edge, Color body, Color inside, Color core) {
     }
 
+    /** The most drops of blood that fall at once. */
+    private static final int MOST_DROPS = 4;
     private static final Fire BURN = new Fire(new Color(0x7a2410), new Color(0xf0702a), new Color(0xffb84a), new Color(0xfff1c8));
     private static final Fire SOULFIRE = new Fire(new Color(0x1c2c78), new Color(0x4f80ff), new Color(0x9cc0ff), new Color(0xeef4ff));
     private static final Color HEALING = BeingPainter.mix(MarkerLooks.color(MarkerLook.HEAL), Color.WHITE, 0.3);
@@ -177,7 +179,7 @@ final class EnemyRisingArt {
         }
     }
 
-    /** A drop falling from the body to the ground behind it as it walks, and the two it left there. */
+    /** Drops falling from the body to the ground behind it as it walks, as many as it bleeds hard, and the two it left there. */
     private static void blood(Graphics2D g2, EnemyEmissionDraw e, float r) {
         double ground = e.y() + r;
         double backX = -Math.cos(e.headingRadians()) * r;
@@ -190,13 +192,17 @@ final class EnemyRisingArt {
                         g.fill(new Ellipse2D.Double(-1, -SPLAT_SQUASH, 2, 2 * SPLAT_SQUASH));
                     });
         }
-        double fall = EnemyEffects.frac(e.seconds() * 1.1 + e.seed());
-        place(g2, Mark.DROP, 0, e.x() + backX * 0.65, e.y() + backY * 0.65 + (ground - e.y()) * fall * fall, r * 0.24, e.alpha(),
-                g -> {
-                    edged(g, drop(), BLOOD, 0.2);
-                    g.setColor(BLOOD_LIT);
-                    g.fill(disc(-0.28, 0.1, 0.22));
-                });
+        int drops = Math.max(1, Math.round(e.amount() * MOST_DROPS));
+        for (int i = 0; i < drops; i++) {
+            double fall = EnemyEffects.frac(e.seconds() * 1.1 + e.seed() + (double) i / drops);
+            double behind = 0.65 + 0.3 * i;
+            place(g2, Mark.DROP, 0, e.x() + backX * behind, e.y() + backY * behind + (ground - e.y()) * fall * fall, r * 0.24,
+                    e.alpha(), g -> {
+                        edged(g, drop(), BLOOD, 0.2);
+                        g.setColor(BLOOD_LIT);
+                        g.fill(disc(-0.28, 0.1, 0.22));
+                    });
+        }
     }
 
     private static Shape drop() {

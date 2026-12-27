@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntUnaryOperator;
 
-/** How the shares of a per-source effect combine: one share per source, each on its own clock. */
+/** How the shares of an effect kept in shares combine and run down: each on its own clock, most kinds one per source. */
 final class SourceShares {
 
     private SourceShares() {

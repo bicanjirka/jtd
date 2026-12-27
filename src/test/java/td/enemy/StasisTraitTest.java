@@ -3,6 +3,7 @@ package td.enemy;
 import org.junit.jupiter.api.Test;
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.damage.DamageType;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
@@ -38,6 +39,17 @@ class StasisTraitTest {
         assertThat(hit.landed()).isEqualTo(Damage.physical(HIT / 2));
         assertThat(spell.landed()).isEqualTo(Damage.magic(HIT / 2));
         assertThat(tick.landed()).isEqualTo(Damage.magic(HIT / 2));
+    }
+
+    @Test
+    void trueDamageLosesTheShareItKeepsOutButNothingToItsArmor() {
+        DefinedEnemyMob mob = this.held(List.of(new StasisTrait(LETS, HARDENS)));
+
+        HitResult hit = mob.takeHit(Damage.trueDamage(DamageType.PHYSICAL, HIT), AttackProfile.none());
+        HitResult tick = mob.takeHit(Damage.trueDamage(DamageType.PHYSICAL, HIT), AttackProfile.none().asPeriodic());
+
+        assertThat(hit.landed().amount()).isEqualTo(HIT / 2);
+        assertThat(tick.landed().amount()).isEqualTo(HIT / 2);
     }
 
     @Test

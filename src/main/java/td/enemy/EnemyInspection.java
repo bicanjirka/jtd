@@ -3,6 +3,7 @@ package td.enemy;
 import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.ActiveEffects;
+import td.effect.Bleed;
 import td.effect.Effect;
 import td.effect.EffectDynamics;
 import td.effect.EffectKind;
@@ -198,6 +199,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         List<ShareState> shares = new ArrayList<>();
         effect.healShares().forEach(heal -> shares.add(ShareState.of(heal)));
         effect.shieldShares().forEach(shield -> shares.add(ShareState.of(shield)));
+        effect.bleeds().forEach(bleed -> shares.add(ShareState.of(bleed)));
         return shares;
     }
 
@@ -237,10 +239,10 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
      *
      * @param remainingTicks ticks left, or until it next loses a stack; a fuel pool's until it burns out if nothing
      *                       feeds it; empty for a held count
-     * @param stacks         a stacking kind's stack count; {@code 0} for other kinds
+     * @param stacks         a stacking kind's stack count, or how many Bleeds; {@code 0} for other kinds
      * @param level          how much speed a chill takes away, from {@code 0} to {@code 1}; {@code 0} for other kinds
      * @param fuel           the points a fuel pool has left to deal, or a Backlash to turn; empty for other kinds
-     * @param shares         each source's heal or shield; empty for other kinds
+     * @param shares         each source's heal or shield, or each Bleed; empty for other kinds
      * @param phase          where a count stands: held by its source, holding after an application, or fading; empty
      *                       for every other kind
      * @param sources        how many towers keep a share of a kind in shares of stacks; {@code 0} for other kinds
@@ -329,11 +331,12 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
     }
 
     /**
-     * One source's heal or shield.
+     * One source's heal or shield, or one Bleed.
      *
-     * @param amount         a heal's regeneration in points a second, or what a shield has left in points
-     * @param max            the pool a shield was cast with; a heal's own amount
-     * @param restrictedTo   the one damage type a shield takes; empty for every type, and for a heal
+     * @param amount         a heal's regeneration in points a second, what a shield has left in points, or what a cell
+     *                       walked costs under a Bleed in points
+     * @param max            the pool a shield was cast with; a heal's or a Bleed's own amount
+     * @param restrictedTo   the one damage type a shield takes; empty for every type, for a heal and for a Bleed
      * @param remainingTicks ticks left; empty for a shield that lasts until broken
      */
     public record ShareState(float amount, float max, Optional<DamageType> restrictedTo, OptionalInt remainingTicks) {
@@ -341,6 +344,11 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         static ShareState of(HealShare heal) {
             float perSecond = DamageUnits.inPoints(heal.perTick()) * TickRate.TICKS_PER_SECOND;
             return new ShareState(perSecond, perSecond, Optional.empty(), OptionalInt.of(heal.remainingTicks()));
+        }
+
+        static ShareState of(Bleed bleed) {
+            float perCell = DamageUnits.inPoints(bleed.perCell().amount());
+            return new ShareState(perCell, perCell, Optional.empty(), OptionalInt.of(bleed.remainingTicks()));
         }
 
         static ShareState of(ShieldShare shield) {

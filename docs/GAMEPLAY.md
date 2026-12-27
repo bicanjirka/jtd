@@ -346,7 +346,8 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
   only an effect on it keeps out is in that effect's hover. Hovering a row explains it, says what its value does and what made it. Nothing is drawn on the board
   for them. Along the foot of a selected enemy's health bar a strip shows what its shields hold, a colour each for those that
   take any damage, only physical and only magic, and the bar's words add their sum (`800 / 1000 +120`); hovering the bar
-  gives each kind's, and hovering the Shield or Heal icon lists each source's share and how long it has.
+  gives each kind's, and hovering the Shield or Heal icon lists each source's share and how long it has, and hovering the Bleed icon the last
+  Bleeds put on, what a cell costs under each and how long it has.
 - **Traits** are what an enemy has that most don't, always on: a resistance or immunity to an effect,
   regeneration, a stat that follows its state (faster or harder to hit when hurt) or adapts to how the
   level is played.
@@ -464,7 +465,7 @@ strikes. A demon's head dives onto an enemy as its Doom comes due and bites as i
 
 - **A mark of its own, in its own place**: what hurts, heals or stuns — a crown of flame on top for a burn (blue for
   Soulfire), bubbles at its upper left for poison, a plus sign at its upper right for healing, splinters of light at its sides for
-  Irradiated, pale stars round its brow for a daze, drops behind it for bleeding. A burn, poison,
+  Irradiated, pale stars round its brow for a daze, drops behind it for bleeding, more of them the more Bleeds it carries. A burn, poison,
   healing and Irradiated show larger the stronger they are.
 - **Gripping it**: what holds it back — a blue tint and a rim of ice for a Chill, a pool of tar, chains for an anchor, tendrils for the
   Obelisk's drag.
@@ -495,13 +496,13 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Reveal | Mark | Debuff | Every tower can see and aim at it, and it can't gain Invisibility. |
 | Poison | Affliction | Debuff | A pool of fuel that it deals in full as physical damage, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in; it adds a stack of Sicken every 0.5 s while it lasts. |
 | Scorch | Weakness | Debuff | Each stack: Resilience -1, up to 200 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
-| Radiation | Affliction | Debuff | True physical damage, which nothing an enemy has reduces or raises, that halves at a steady pace as it runs, until it deals under 0.5 a second; a second dose adds to what is left of the first; while it lasts its Regeneration can't rise above 0, so a Heal restores nothing. |
+| Radiation | Affliction | Debuff | True physical damage, which nothing an enemy has reduces or raises but the Warden's whole shell and the Keeper of Hours' stasis, that halves at a steady pace as it runs, until it deals under 0.5 a second; a second dose adds to what is left of the first; while it lasts its Regeneration can't rise above 0, so a Heal restores nothing. |
 | Sicken | Weakness | Debuff | Each stack: Spirit -1, up to 200 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Sunder | Weakness | Debuff | Each stack: Armor -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Expose | Mark | Debuff | Each stack: Agility and Resilience -25, more and stronger crits on it, up to 3 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Priority | Mark | Debuff | Physical damage taken and Magic damage taken +30%, and a tower that picks one target picks it first, whatever state it is in, even over one about to leak. |
 | Daze | Control | Debuff | Stops it, keeps its abilities from firing and breaks what it is casting, like Freeze; it can't dodge: its Agility counts as none unless it is lower still. |
-| Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as true shadow damage: no resist or debuff changes it. A Hexer holds one at a time for each enemy a cast curses. |
+| Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as true shadow damage: no resist or debuff changes it, only the Warden's whole shell and the Keeper of Hours' stasis cut it. A Hexer holds one at a time for each enemy a cast curses. |
 | Blight | Hex | Debuff | It brings Poison, and a slow that grows to its strongest as it ends. |
 | Backlash | Hex | Debuff | What would heal or shield it, up to the points the hex holds, strikes it as magic damage instead, for what it would have given and when it would have given it: its Regeneration, a Heal and Rewinds as they come, a Shield at once for what it would hold. What is left of one past those points lands, a Shield thinner, and once they are spent the hex ends. Tenacity shrinks the points, not its time. |
 | Effigy | Affliction | Debuff | While it lasts it also loses a share of the health every other enemy round it loses, whoever took it, as true damage; what it loses so is never passed on again. An enemy carries one Effigy. |
@@ -515,7 +516,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Crack | Weakness | Debuff | Each stack: Plating -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Singe | Weakness | Debuff | Each stack: Insulation -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Tar | Weakness | Debuff | Slows by 40%; only the strongest slow counts, and speed comes back over its last 0.5 s. |
-| Bleed | Affliction | Debuff | Physical damage for every cell it travels, ignoring Armor and Plating; slowed or held, it never takes less than if it walked one cell a second. |
+| Bleed | Affliction | Debuff | Physical damage for every cell it travels, ignoring Armor and Plating; slowed or held, it never takes less than if it walked one cell a second. Every Bleed put on it runs its own time, and they all add up. |
 | Soulfire | Affliction | Debuff | A pool of fuel that it deals in full as magic damage, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in, its own beside Burn and Poison; it adds a stack of Scorch and Sicken every 0.5 s while it lasts, and every tower can see and aim at it. |
 | Ages | Weakness | Debuff | Tenacity -15: what is put on it while it lasts lasts longer, and its fuel comes in stronger. |
 | Sprint | Boon | Buff | Move speed +60%. |

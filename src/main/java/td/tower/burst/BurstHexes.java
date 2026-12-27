@@ -261,7 +261,7 @@ final class BurstHexes {
 
         @Override
         public void payDoom(EnemyMob target, Damage damage, boolean ranItsTime) {
-            BurstHexes.this.bites.add(new DoomBite(target, HexKeeper.share(target, damage.amount()),
+            BurstHexes.this.bites.add(new DoomBite(target, HexKeeper.doomShare(target, damage.amount()),
                     BurstHexes.this.clock.now(), ranItsTime));
             BurstHexes.this.hits.land(target, damage, BurstHexes.this.published.stats().attack().withoutCrits().asShadow());
         }

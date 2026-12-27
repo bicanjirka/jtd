@@ -36,6 +36,9 @@ import java.util.function.Predicate;
  */
 public final class EnemyStatText {
 
+    /** More Bleeds than this are counted, not listed, so the tooltip stays on the screen. */
+    private static final int MOST_BLEEDS_LISTED = 6;
+
     private EnemyStatText() {
     }
 
@@ -134,7 +137,7 @@ public final class EnemyStatText {
         }
         if (kind == EffectKind.DRAGGED) {
             face = effect.stacks() > 0 ? face.withCorner(effect.stacks() + "%") : face;
-        } else if (kind.maxStacks() > 0 && effect.stacks() > 1) {
+        } else if (effect.stacks() > 1) {
             face = face.withCorner(Integer.toString(effect.stacks()));
         }
         if (effect.remainingTicks().isPresent()) {
@@ -186,8 +189,12 @@ public final class EnemyStatText {
                     TermNumbers.number(effect.remainingTicks().getAsInt() / TickRate.TICKS_PER_SECOND))
                     .withGloss("s", ""));
         }
-        for (EnemyInspection.ShareState share : effect.shares()) {
-            rows.add(kind == EffectKind.SHIELD ? shieldShareRow(share) : healShareRow(share));
+        if (kind == EffectKind.BLEEDING) {
+            rows.addAll(bleedRows(effect.shares()));
+        } else {
+            for (EnemyInspection.ShareState share : effect.shares()) {
+                rows.add(kind == EffectKind.SHIELD ? shieldShareRow(share) : healShareRow(share));
+            }
         }
         if (effect.level() > 0f) {
             rows.add(Row.plain(Glyph.DOT, "Slows", TermNumbers.percent(effect.level())));
@@ -212,6 +219,18 @@ public final class EnemyStatText {
     /** One source's heal: the regeneration it gives, and how long it has. */
     private static Row healShareRow(EnemyInspection.ShareState share) {
         return Row.plain(Glyph.DOT, "Gives", TermNumbers.number(share.amount())).withGloss("hp/s", timeLeft(share));
+    }
+
+    /** Each Bleed, what a cell walked costs under it and how long it has: the last ones put on, and how many more there are. */
+    private static List<Row> bleedRows(List<EnemyInspection.ShareState> bleeds) {
+        int unlisted = Math.max(0, bleeds.size() - MOST_BLEEDS_LISTED);
+        List<Row> rows = new ArrayList<>(bleeds.reversed().stream().limit(MOST_BLEEDS_LISTED)
+                .map(bleed -> Row.plain(Glyph.DOT, "Costs a cell", TermNumbers.number(bleed.amount())).withGloss("hp", timeLeft(bleed)))
+                .toList());
+        if (unlisted > 0) {
+            rows.add(Row.plain(Glyph.DOT, "Older ones", TermNumbers.number(unlisted)));
+        }
+        return rows;
     }
 
     private static String timeLeft(EnemyInspection.ShareState share) {

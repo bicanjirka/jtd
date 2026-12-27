@@ -38,10 +38,10 @@ public final class MobEscort implements MobMechanic {
             if (this.guards.isEmpty() && this.hasRoom(mob, world)) {
                 this.guards = List.copyOf(MobBirths.layOut(mob, this.rule.guards(), i -> this.places.cellsAhead(i, i), world, gameTime));
             }
-            mob.stats().taking(this.rule.letsThrough(this.living()));
+            mob.stats().guarded(FightGuard.butTrue(this.rule.letsThrough(this.living())));
         } else {
             this.broken = Optional.of(new Broken(gameTime, new Vec2(mob.getX(), mob.getY()), mob.motion().facingRadians()));
-            mob.stats().taking(1f);
+            mob.stats().guarded(FightGuard.none());
         }
     }
 

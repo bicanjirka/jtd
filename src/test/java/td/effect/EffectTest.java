@@ -109,7 +109,10 @@ class EffectTest {
     void aBleedIsDamageForEveryCellWalked() {
         Effect bleed = Effect.bleeding(6, 80, DamageSink.none());
 
-        assertThat(bleed.dynamics()).isEqualTo(new EffectDynamics.Distance(Damage.physical(6)));
+        assertThat(bleed.bleeds()).singleElement().satisfies(one -> {
+            assertThat(one.perCell()).isEqualTo(Damage.physical(6));
+            assertThat(one.remainingTicks()).isEqualTo(80);
+        });
     }
 
     @Test

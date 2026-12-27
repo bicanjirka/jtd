@@ -56,7 +56,7 @@ final class EffectContribution {
         switch (kind.rule().stacking()) {
             case COUNT -> kind.modifiersAt(effect.stacks()).applyTo(accumulator);
             case TIMED, POOL, DOSE -> kind.modifiersAt(1).applyTo(accumulator);
-            // A heal's shares carry regeneration instead of stacks; a shield's carry neither.
+            // A heal's shares carry regeneration instead of stacks; a shield's and a Bleed's carry neither.
             case SHARES -> {
                 if (kind.maxStacks() > 0) {
                     kind.modifiersAt(effect.stacks()).applyTo(accumulator);

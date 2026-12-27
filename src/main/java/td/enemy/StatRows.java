@@ -8,9 +8,9 @@ public final class StatRows {
     private StatRows() {
     }
 
-    /** Every stat but stealth, whose buff icon shows it. */
+    /** Every stat but stealth, whose buff icon shows it, and true damage taken, which the guard that lowers it says. */
     public static boolean listed(EnemyStat stat) {
-        return stat != EnemyStat.STEALTH;
+        return stat != EnemyStat.STEALTH && stat != EnemyStat.TRUE_DAMAGE_TAKEN;
     }
 
     /**
@@ -21,7 +21,7 @@ public final class StatRows {
         boolean offDefault = base != stat.defaultBase() || current != stat.defaultBase();
         return switch (stat) {
             case MOVE_SPEED -> true;
-            case STEALTH -> false;
+            case STEALTH, TRUE_DAMAGE_TAKEN -> false;
             case ARMOR, MAGIC_RESIST, PLATING, INSULATION, PHYSICAL_DAMAGE_TAKEN, MAGIC_DAMAGE_TAKEN, RESILIENCE,
                  AGILITY, PERIODIC_DAMAGE_TAKEN, SPIRIT, REGENERATION, TENACITY, CAST_SPEED -> offDefault;
         };

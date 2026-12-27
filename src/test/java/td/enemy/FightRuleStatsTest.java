@@ -26,7 +26,7 @@ class FightRuleStatsTest {
     @Test
     void aMobTakingAQuarterLosesAQuarterOfAHitAndOfADamageOverTimeTick() {
         DefinedEnemyMob mob = EnemyFixtures.plainMob(this.world, 1000, 0);
-        mob.stats().taking(QUARTER);
+        mob.stats().guarded(FightGuard.butTrue(QUARTER));
 
         HitResult hit = mob.takeHit(Damage.physical(HIT), AttackProfile.none());
         HitResult spell = mob.takeHit(Damage.magic(HIT), AttackProfile.none());

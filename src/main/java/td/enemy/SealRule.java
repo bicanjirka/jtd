@@ -32,7 +32,7 @@ public record SealRule(SealTemplate seal, List<Integer> sealsIn, Shell shell, Fe
      * The shell it lies in while whole.
      *
      * @param worth   how much of its full health it loses in the seal before the shell breaks
-     * @param taken   how much of each hit gets through the shell, of damage over time as much as of a hit
+     * @param taken   how much of each hit gets through the shell, of damage over time and true damage as much as of a hit
      * @param regrows how much of its full health it grows back over a whole seal, evenly
      */
     public record Shell(float worth, float taken, float regrows) {

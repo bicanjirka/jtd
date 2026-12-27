@@ -52,8 +52,8 @@ final class EffectTimes {
             case EffectDynamics.Stacks stacks ->
                     lengthened(effect, length, stacks.withFadeTicks(length.applyAsInt(stacks.fadeTicks())));
             case EffectDynamics.Shares shares -> lengthened(effect, length, shares.retimed(length));
-            case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Slow _, EffectDynamics.Distance _,
-                 EffectDynamics.GrowingSlow _, EffectDynamics.Amount _ -> lengthened(effect, length, effect.dynamics());
+            case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Slow _, EffectDynamics.GrowingSlow _,
+                 EffectDynamics.Amount _ -> lengthened(effect, length, effect.dynamics());
         };
     }
 

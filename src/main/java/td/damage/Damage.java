@@ -3,8 +3,8 @@ package td.damage;
 /**
  * An amount of damage, its {@link DamageType}, whether it is critical, and its {@link Measure}: what its target's
  * reductions make of it. Clamped at zero, so no calculation can produce a healing hit. The amount is in
- * {@link DamageUnits}, not points. True and lethal are one measure, not a flag each: both pass the target's reductions
- * by the same path, and no damage is both. True damage is no {@link DamageType}: it keeps its type, so whatever answers
+ * {@link DamageUnits}, not points. True and lethal are one measure, not a flag each: both pass the target's reductions,
+ * true damage all but a boss's guard that holds it too, and no damage is both. True damage is no {@link DamageType}: it keeps its type, so whatever answers
  * to the type (a shield, what an enemy counts as taken) treats it as its type.
  * <p>
  * A lethal damage has no amount of its own: it takes whatever its target has left, so no figure stands in for "enough
@@ -28,7 +28,7 @@ public record Damage(int amount, DamageType type, boolean critical, Measure meas
     public enum Measure {
         /** The crit roll, armor or magic resist, plating or insulation and damage taken all change it. */
         REDUCED,
-        /** True damage: it lands as its amount, since nothing rolls on it and nothing reduces it. */
+        /** True damage: nothing rolls on it, and nothing changes it but a boss's guard that holds it too. */
         TRUE,
         /** It takes whatever its target has left, past everything but a shield and a floor. */
         LETHAL
@@ -65,7 +65,7 @@ public record Damage(int amount, DamageType type, boolean critical, Measure meas
         return new Damage(0, type, false, Measure.LETHAL);
     }
 
-    /** True damage: it lands as {@code amount} whatever its target's reductions; a shield and a floor still hold. */
+    /** True damage: past its target's reductions but a boss's guard that holds it too; a shield and a floor still hold. */
     public static Damage trueDamage(DamageType type, int amount) {
         return new Damage(amount, type, false, Measure.TRUE);
     }

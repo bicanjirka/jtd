@@ -1,17 +1,18 @@
 package td.effect;
 
 import td.damage.AttackOrigin;
-import td.damage.Damage;
 import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.util.TickRate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntUnaryOperator;
+import java.util.stream.Stream;
 
 /**
- * The family-specific state of one live effect. Every family is either kept in {@link Shares}, a clock per source, or
+ * The family-specific state of one live effect. Every family is either kept in {@link Shares}, a clock per share, or
  * runs on the effect's {@link OneClock}; a question only one family can answer otherwise is the identity of what it
  * asks for, so a family that has nothing of it has not skipped a decision.
  */
@@ -27,7 +28,7 @@ public sealed interface EffectDynamics {
         return 0f;
     }
 
-    /** Its stack count, held to the kind's {@code cap} where it adds shares up; none for a family without stacks. */
+    /** Its stack count, held to the kind's {@code cap} where it adds shares of stacks up; none for a family without stacks. */
     default int stacks(int cap) {
         return 0;
     }
@@ -38,8 +39,11 @@ public sealed interface EffectDynamics {
     /** The share of speed it takes away at full strength, where its kind takes {@code slowPerStack} for each stack. */
     float slowStrength(float slowPerStack);
 
-    /** A family kept in shares, one per source, each on its own clock: the effect's time is its last share's. */
-    sealed interface Shares extends EffectDynamics permits StackShares, HealOverTime, ShieldPool {
+    /**
+     * A family kept in shares, one per source or one per application, each on its own clock: the effect's time is its
+     * last share's.
+     */
+    sealed interface Shares extends EffectDynamics permits StackShares, HealOverTime, ShieldPool, Bleeds {
 
         /** The ticks until the last share runs out; {@link Effect#LASTING_TICKS} while one lasts until ended. */
         int remainingTicks();
@@ -65,7 +69,7 @@ public sealed interface EffectDynamics {
 
     /** A family on the effect's one clock. */
     sealed interface OneClock extends EffectDynamics
-            permits Amount, Flag, Encasing, Stacks, Slow, Distance, Dose, GrowingSlow {
+            permits Amount, Flag, Encasing, Stacks, Slow, Dose, GrowingSlow {
 
         /** A pool's contributions, one per source; none for a family that burns nothing. */
         default List<FuelContribution> fuel() {
@@ -295,12 +299,50 @@ public sealed interface EffectDynamics {
         }
     }
 
-    /** Damage for every cell walked: a bleed. */
-    record Distance(Damage perCell) implements OneClock {
+    /** Every Bleed on the enemy, the oldest first: one per application, whoever put it on, and none renews another. */
+    record Bleeds(List<Bleed> bleeds) implements Shares {
+
+        public Bleeds {
+            bleeds = List.copyOf(bleeds);
+        }
+
+        /** As it is: each Bleed credits its own sink, whatever its source. */
+        @Override
+        public Bleeds from(AttackOrigin origin) {
+            return this;
+        }
 
         @Override
-        public Distance from(AttackOrigin origin) {
-            return this;
+        public int stacks(int cap) {
+            return this.bleeds.size();
+        }
+
+        /** The ticks until the last Bleed runs out. */
+        @Override
+        public int remainingTicks() {
+            return SourceShares.lastEnd(this.bleeds);
+        }
+
+        Bleeds with(Bleeds more) {
+            return new Bleeds(Stream.concat(this.bleeds.stream(), more.bleeds.stream()).toList());
+        }
+
+        /** A tick in which {@code cells} count as walked: every Bleed deals its cost of them and runs down; those not then gone. */
+        Bleeds ticked(float cells) {
+            List<Bleed> after = new ArrayList<>(this.bleeds.size());
+            for (Bleed bleed : this.bleeds) {
+                Bleed next = bleed.ticked(cells);
+                if (!next.isGone()) {
+                    after.add(next);
+                }
+            }
+            return new Bleeds(after);
+        }
+
+        /** Every Bleed's time through {@code time}, without those then gone. */
+        @Override
+        public Bleeds retimed(IntUnaryOperator time) {
+            return new Bleeds(SourceShares.retimed(this.bleeds, time));
         }
 
         @Override

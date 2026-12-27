@@ -70,7 +70,7 @@ final class StatLooks {
             case AGILITY -> StatLook.plain(Glyph.CROSSHAIR);
             case PHYSICAL_DAMAGE_TAKEN -> StatLook.toned(Glyph.CRACKED_SHIELD, Palette.DAMAGE_PHYSICAL);
             case MAGIC_DAMAGE_TAKEN -> StatLook.toned(Glyph.CRACKED_SHIELD, Palette.DAMAGE_MAGIC);
-            case PERIODIC_DAMAGE_TAKEN -> StatLook.plain(Glyph.CRACKED_SHIELD);
+            case PERIODIC_DAMAGE_TAKEN, TRUE_DAMAGE_TAKEN -> StatLook.plain(Glyph.CRACKED_SHIELD);
             case SPIRIT, REGENERATION -> StatLook.toned(Glyph.PLUS, MarkerLook.HEAL);
             case TENACITY -> StatLook.plain(Glyph.HOLLOW_DIAMOND);
             case CAST_SPEED -> StatLook.plain(Glyph.FILLED_DIAMOND);
