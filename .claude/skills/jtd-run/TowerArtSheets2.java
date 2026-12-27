@@ -81,7 +81,7 @@ final class TowerArtSheets2 {
         return (cell + 0.5) * CELL * zoom;
     }
 
-    /** Every tower at every tier in the level's free block, and the identity looks in the block below it. */
+    /** Every tower at Tiers 0 to III in the level's free block; at Tier IV, and the identity looks, in the block below it. */
     static BufferedImage boardWithTowers(double zoom) {
         BufferedImage img = ground(zoom);
         Graphics2D g = TowerArtSheets.pen(img);
@@ -92,13 +92,14 @@ final class TowerArtSheets2 {
                 TowerArtSheets.tower(g, COLUMNS[c], tier, s, centre(1 + c, zoom), centre(2 + tier, zoom), px);
             }
         }
-        String[][] identities = {{"hexer", "hexer", "hexer", "soulfire", "soulfire"},
-            {"ruby", "ruby", "shade", "shade", "soulfire"}};
-        int[][] tiers = {{1, 2, 3, 1, 2}, {2, 3, 2, 3, 3}};
-        for (int row = 0; row < 2; row++) {
-            for (int c = 0; c < 5; c++) {
+        String[][] identities = {COLUMNS,
+            {"stormcaller", "stormcaller", "hexer", "hexer", "soulfire", "soulfire", "ages"},
+            {"ruby", "ruby", "shade", "shade", "white", "bloodstone", "stillness"}};
+        int[][] tiers = {{4, 4, 4, 4, 4, 4, 4}, {1, 3, 1, 4, 2, 4, 2}, {2, 4, 2, 4, 4, 4, 3}};
+        for (int row = 0; row < identities.length; row++) {
+            for (int c = 0; c < COLUMNS.length; c++) {
                 TowerArtSheets.tower(g, identities[row][c], tiers[row][c], TowerArt.State.idle().aim(200 + c * 40),
-                        centre(4 + c, zoom), centre(8 + row, zoom), px);
+                        centre(3 + c, zoom), centre(8 + row, zoom), px);
             }
         }
         TowerArtSheets.cell(g, centre(3, zoom) - 0.34 * px, centre(3, zoom) - 0.34 * px, px, () -> TowerArt.upgradeArrow(g));
@@ -119,21 +120,21 @@ final class TowerArtSheets2 {
         BufferedImage half = boardWithTowers(0.5);
         BufferedImage one = boardWithTowers(1.0);
         BufferedImage big = crop(boardWithTowers(2.5), 2.5, 0.5, 1.5, 8.5, 6.5);
-        BufferedImage ids = crop(boardWithTowers(2.5), 2.5, 3.5, 7.5, 9.5, 10.5);
+        BufferedImage ids = crop(boardWithTowers(2.5), 2.5, 2.5, 7.2, 10.5, 11.2);
         int w = 40 + big.getWidth() + 20 + ids.getWidth();
         BufferedImage img = TowerArtSheets.image(Math.max(w, 40 + one.getWidth() + half.getWidth() + 40),
                 70 + one.getHeight() + 50 + big.getHeight() + 30, TowerArtSheets.PAPER);
         Graphics2D g = TowerArtSheets.pen(img);
         TowerArtSheets.title(g, "The seven towers on Iron Crossing, painted over the game's own frame", 20, 26);
         TowerArtSheets.label(g, "Board scale 1x (32 px cells). Columns: Sniper, Burst (unforked), Mortar, Scorcher, "
-                + "Aerie, Obelisk, Beacon. Rows: Tiers 0 to III.", 20, 46);
+                + "Aerie, Obelisk, Beacon. Rows: Tiers 0 to III, then below the lane Tier IV.", 20, 46);
         g.drawImage(one, 20, 56, null);
         TowerArtSheets.label(g, "Smallest zoom, 0.5x (16 px cells)", 40 + one.getWidth(), 76);
         g.drawImage(half, 40 + one.getWidth(), 84, null);
         int y = 56 + one.getHeight() + 34;
         TowerArtSheets.label(g, "2.5x: the tier block", 20, y - 8);
         g.drawImage(big, 20, y, null);
-        TowerArtSheets.label(g, "2.5x: Hexer I-III, Soulfire I-II; Ruby II-III, Shade II-III, Soulfire III", 40 + big.getWidth(), y - 8);
+        TowerArtSheets.label(g, "2.5x: every tower at Tier IV; then the looks its picks give, early and late", 40 + big.getWidth(), y - 8);
         g.drawImage(ids, 40 + big.getWidth(), y, null);
         g.dispose();
         TowerArtSheets.save(img, "board.png");

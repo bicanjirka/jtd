@@ -36,7 +36,7 @@ final class TowerArt {
     static final int RUBY = rgb(TowerLook.RUBY);
     static final int SHADE = rgb(TowerLook.SHADE);
 
-    /** Tier colours for the Upgrades panel and the unlock ring: Tier 0, I, II, III, a row per look. */
+    /** Tier colours for the Upgrades panel and the unlock ring: every tier from 0 up, a row per look. */
     static final TowerLook[] TIER_LOOKS = {TowerLook.SNIPER, TowerLook.BURST, TowerLook.STORMCALLER, TowerLook.HEXER,
         TowerLook.MORTAR, TowerLook.SCORCHER, TowerLook.AERIE, TowerLook.OBELISK, TowerLook.BEACON};
     static final int[][] TIERS = tiers();
@@ -49,9 +49,9 @@ final class TowerArt {
     }
 
     private static int[][] tiers() {
-        int[][] tiers = new int[TIER_LOOKS.length][4];
+        int[][] tiers = new int[TIER_LOOKS.length][TowerArtGame.TIERS];
         for (int i = 0; i < TIER_LOOKS.length; i++) {
-            for (int t = 0; t < 4; t++) {
+            for (int t = 0; t < TowerArtGame.TIERS; t++) {
                 tiers[i][t] = TowerArtGame.tierColor(TIER_LOOKS[i], t).getRGB() & 0xffffff;
             }
         }
@@ -80,6 +80,10 @@ final class TowerArt {
             case "ruby" -> TowerLook.RUBY;
             case "shade" -> TowerLook.SHADE;
             case "white" -> TowerLook.MOONSTONE;
+            case "bloodstone" -> TowerLook.BLOODSTONE;
+            case "ages" -> TowerLook.RUNE_OF_AGES;
+            case "stillness" -> TowerLook.RUNE_OF_STILLNESS;
+            case "shadow" -> TowerLook.RUNE_OF_SHADOW;
             case "beacon" -> TowerLook.BEACON;
             case "obelisk" -> switch (s.look) {
                 case "ages" -> TowerLook.RUNE_OF_AGES;

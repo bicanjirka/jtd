@@ -18,7 +18,8 @@ public final class TowerArtSheets {
     static final Color TEXT = new Color(0xeaeaef);
     static final Color DIM = new Color(0xa9a9ac);
     static final Color GLOSS = new Color(0x77777a);
-    static final String[] TIER_NAMES = {"Tier 0", "Tier I", "Tier II", "Tier III"};
+    static final String[] TIER_NAMES = java.util.stream.IntStream.range(0, td.ui.tower.TowerArtGame.TIERS)
+            .mapToObj(td.tower.upgrade.UpgradeTier::nameOf).toArray(String[]::new);
 
     static File out;
 
@@ -201,15 +202,12 @@ public final class TowerArtSheets {
         {"sniper", "Sniper"}, {"burst", "Burst: the onager, no fork"}, {"stormcaller", "Burst: Stormcaller"},
         {"hexer", "Burst: Hexer"}, {"mortar", "Mortar"}, {"scorcher", "Scorcher"}, {"soulfire", "Scorcher: Soulfire"},
         {"aerie", "Aerie"}, {"ruby", "Aerie: Ruby"}, {"shade", "Aerie: Shade"}, {"white", "Aerie: Moonstone"},
-        {"obelisk", "Obelisk"}, {"beacon", "Beacon"},
+        {"bloodstone", "Aerie: Bloodstone"}, {"obelisk", "Obelisk"}, {"ages", "Obelisk: Rune of Ages"},
+        {"stillness", "Obelisk: Rune of Stillness"}, {"shadow", "Obelisk: Rune of Shadow"}, {"beacon", "Beacon"},
     };
 
     static boolean exists(String id, int tier) {
-        return switch (id) {
-            case "stormcaller", "hexer" -> tier >= 1;
-            case "ruby", "shade", "white" -> tier >= 2;
-            default -> true;
-        };
+        return tier >= td.ui.tower.TowerArtGame.firstTier(TowerArt.look(id, TowerArt.State.idle()));
     }
 
     static void catalogue() throws Exception {
@@ -217,17 +215,17 @@ public final class TowerArtSheets {
         int colW = big + 32 + 16 + 44;
         int tall = big * 2;
         int rowH = tall + 20;
-        BufferedImage img = image(250 + colW * 4, 60 + rowH * ROWS.length, PAPER);
+        BufferedImage img = image(250 + colW * TIER_NAMES.length, 60 + rowH * ROWS.length, PAPER);
         Graphics2D g = pen(img);
-        title(g, "Every tower at Tiers 0 to III, raised view: 2.5x, then the board's 1x (32 px cell) and 0.5x (16 px cell), each with the cell above it", 16, 26);
-        for (int t = 0; t < 4; t++) {
+        title(g, "Every tower and look at each tier it can stand at, raised view: 2.5x, then the board's 1x (32 px cell) and 0.5x (16 px cell), each with the cell above it", 16, 26);
+        for (int t = 0; t < TIER_NAMES.length; t++) {
             text(g, TIER_NAMES[t], 250 + t * colW, 48, DIM, 12, true);
         }
         for (int row = 0; row < ROWS.length; row++) {
             String id = ROWS[row][0];
             double y = 60 + row * rowH;
             text(g, ROWS[row][1], 16, y + 20, TEXT, 12, true);
-            for (int t = 0; t < 4; t++) {
+            for (int t = 0; t < TIER_NAMES.length; t++) {
                 if (!exists(id, t)) {
                     continue;
                 }

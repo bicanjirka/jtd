@@ -26,6 +26,9 @@ final class TowerArtSheets3 {
         if (only.isEmpty() || only.contains("shots")) {
             shots();
         }
+        if (only.isEmpty() || only.contains("blasts")) {
+            blasts();
+        }
         TowerArtSheets4.run(only);
     }
 
@@ -213,6 +216,39 @@ final class TowerArtSheets3 {
         y += h + 22 + 30;
         g.dispose();
         TowerArtSheets.save(img.getSubimage(0, 0, img.getWidth(), (int) y), "shots.png");
+    }
+
+    /** Every picture the Mortar's ground and shells can burst in, over its drawing: a row each, no shell behind it. */
+    static void blasts() throws Exception {
+        td.ui.render.BlastLook[] looks = td.ui.render.BlastLook.values();
+        float[] moments = {0.02f, 0.07f, 0.13f, 0.2f, 0.3f, 0.45f, 0.65f, 0.82f, 0.94f};
+        double side = 150;
+        BufferedImage img = TowerArtSheets.image((int) (150 + moments.length * (side + 8)), (int) (70 + looks.length * (side + 8)), TowerArtSheets.PAPER);
+        Graphics2D g = TowerArtSheets.pen(img);
+        TowerArtSheets.title(g, "The Mortar's blasts, painted by the game over their drawing, on one seed. A tremor glows until the ground bursts again: its aftershock.", 20, 26);
+        for (int m = 0; m < moments.length; m++) {
+            TowerArtSheets.label(g, Math.round(moments[m] * 100) + "%", 150 + m * (side + 8) + 2, 54);
+        }
+        for (int i = 0; i < looks.length; i++) {
+            td.ui.render.BlastLook look = looks[i];
+            boolean nuke = look == td.ui.render.BlastLook.NUKE;
+            td.tower.mortar.ShellKind.Blast radii = (nuke ? td.tower.mortar.ShellKind.NUKE : td.tower.mortar.ShellKind.NORMAL).blast();
+            double y = 62 + i * (side + 8);
+            TowerArtSheets.text(g, look.name().charAt(0) + look.name().substring(1).toLowerCase(java.util.Locale.ROOT), 20, y + 20, TowerArtSheets.TEXT, 13, true);
+            if (nuke) {
+                TowerArtSheets.label(g, "a smaller scale", 20, y + 36);
+            }
+            for (int m = 0; m < moments.length; m++) {
+                float progress = moments[m];
+                tile(g, 150 + m * (side + 8), y, side, side, nuke ? 18 : 39, "", gg -> {
+                    gg.translate(0, nuke ? 0.7 : 0);
+                    td.ui.tower.TowerArtGame.paintBlast(gg, look, td.tower.mortar.MortarTower.CORE_CELLS + radii.extraCoreCells(),
+                            td.tower.mortar.MortarTower.EDGE_CELLS + radii.extraEdgeCells(), progress, 7);
+                });
+            }
+        }
+        g.dispose();
+        TowerArtSheets.save(img, "blasts.png");
     }
 
     /** One missile at {@code ghosts} moments along the curve through {@code xy}. */

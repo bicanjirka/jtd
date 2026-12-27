@@ -147,13 +147,13 @@ final class TowerArtSheets4 {
         }
         y += 140;
         TowerArtSheets.label(g, "Upgrades panel, one row per tier: the tower at that tier, still, as a thumbnail and the tier colour. "
-                + "A locked tier's thumbnail is grey. Shown: every tower with Tiers 0 and I open, II and III locked.", 20, y);
+                + "A locked tier's thumbnail is grey. Shown: every tower with Tiers 0 and I open, II to IV locked.", 20, y);
         y += 14;
         int[] tierRow = {0, 1, 4, 5, 6, 7, 8};
         for (int i = 0; i < ids.length; i++) {
             double cx = 20 + i * 164;
             TowerArtSheets.text(g, names[i], cx, y + 14, TowerArtSheets.TEXT, 12, true);
-            for (int t = 0; t < 4; t++) {
+            for (int t = 0; t < TowerArtSheets.TIER_NAMES.length; t++) {
                 double ry = y + 22 + t * 40;
                 Color tier = TowerArt.col(TowerArt.TIERS[i == 1 && t > 0 ? 2 : tierRow[i]][t]);
                 boolean locked = t >= 2;
@@ -170,16 +170,16 @@ final class TowerArtSheets4 {
                         TowerArtSheets.GLOSS, 10, false);
             }
         }
-        y += 22 + 4 * 40 + 30;
-        TowerArtSheets.label(g, "Tier colours, Tier 0 to III, for the panel rows and the unlock ring (the Burst's forks have their own from Tier I)", 20, y);
+        y += 22 + TowerArtSheets.TIER_NAMES.length * 40 + 30;
+        TowerArtSheets.label(g, "Tier colours, Tier 0 to IV, for the panel rows and the unlock ring (the Burst's forks have their own from Tier I)", 20, y);
         String[] ramps = {"Sniper", "Burst", "Stormcaller", "Hexer", "Mortar", "Scorcher", "Aerie", "Obelisk", "Beacon"};
         for (int i = 0; i < ramps.length; i++) {
             double cx = 20 + i * 127;
             TowerArtSheets.text(g, ramps[i], cx, y + 24, TowerArtSheets.TEXT, 11, false);
-            for (int t = i == 2 || i == 3 ? 1 : 0; t < (i == 1 ? 1 : 4); t++) {
+            for (int t = i == 2 || i == 3 ? 1 : 0; t < (i == 1 ? 1 : TowerArtSheets.TIER_NAMES.length); t++) {
                 g.setColor(TowerArt.col(TowerArt.TIERS[i][t]));
-                g.fill(new java.awt.geom.Rectangle2D.Double(cx + t * 28, y + 30, 26, 26));
-                TowerArtSheets.text(g, String.format("%06x", TowerArt.TIERS[i][t]), cx + t * 28 - 1, y + 68 + (t % 2) * 11, TowerArtSheets.GLOSS, 8, false);
+                g.fill(new java.awt.geom.Rectangle2D.Double(cx + t * 24, y + 30, 22, 26));
+                TowerArtSheets.text(g, String.format("%06x", TowerArt.TIERS[i][t]), cx + t * 24 - 1, y + 68 + (t % 2) * 11, TowerArtSheets.GLOSS, 8, false);
             }
         }
         g.dispose();

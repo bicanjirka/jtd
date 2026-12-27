@@ -45,6 +45,9 @@ public final class TowerArtGame {
     private static final int CELL = 40;
     private static final float SHELL_STEP = 0.2f;
 
+    /** How many tiers a tower is drawn at, Tier 0 with them. */
+    public static final int TIERS = WorkPose.TIERS;
+
     private TowerArtGame() {
     }
 
@@ -167,6 +170,21 @@ public final class TowerArtGame {
         Being footing = new Being(steps, 0, WorkFooting.UNSHADOWED);
         // Through kept pictures, as the whole tower: painted straight, its edges would round to other pixels.
         PICTURES.paint(() -> FOOTINGS.paint(g, FOOTINGS.art(footing, 0), Placement.at(0, 0, cell, 0, 1), Skin.SOLID, light, 1f));
+    }
+
+    /**
+     * A blast of {@code look} round the pen's origin in cells, {@code progress} of the way through its drawing: what it
+     * lays on the ground, then what it throws up, over a core and an edge of those radii in cells.
+     */
+    public static void paintBlast(Graphics2D g, td.ui.render.BlastLook look, float core, float edge, float progress, int seed) {
+        td.ui.render.BlastDraw blast = new td.ui.render.BlastDraw(look, 0f, 0f, core * CELL, edge * CELL, progress, CELL, seed);
+        AffineTransform save = g.getTransform();
+        g.scale(1.0 / CELL, 1.0 / CELL);
+        PICTURES.paint(() -> {
+            BlastArt.ground(g, new td.ui.render.BlastGroundDraw(blast));
+            BlastArt.paint(g, blast);
+        });
+        g.setTransform(save);
     }
 
     /** The first tier a tower can wear {@code look} at: its type's own, or that of the pick that gives it. */
