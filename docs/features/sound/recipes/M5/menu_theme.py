@@ -104,4 +104,4 @@ if __name__ == '__main__':
     for score, question in ((SCORE, 'Does it unfold in one line from the quiet start to the climax, and does the end lead back into the start?'), (OUT, 'Out of the theme into a level: is it one piece of music?')):
         report(score)
         if take:
-            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/menu_theme.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': question}})
+            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/menu_theme.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': question}})

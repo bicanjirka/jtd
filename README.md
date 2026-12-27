@@ -104,5 +104,11 @@ raincloud's burst, the raindrop's death, the upgrade and the victory.
 
 ## Licence
 
-[Apache License 2.0](LICENSE), except for part of the audio: the sounds a local model made and the music's sampled instruments
-have terms of their own, listed in [`NOTICES.txt`](src/main/resources/sound/NOTICES.txt) beside the files.
+[PolyForm Noncommercial License 1.0.0](LICENSE): play it, study it, change it and share it for any noncommercial purpose. Selling it or
+using it in anything commercial needs the author's permission; ask in an issue. The source is public, but this is not an open source
+licence.
+
+Part of the audio has terms of its own: the sounds a local model made and the music's sampled instruments, listed in
+[`NOTICES.txt`](src/main/resources/sound/NOTICES.txt) beside the files.
+
+Every commit whose `LICENSE` file is the Apache License 2.0 stays available under it.

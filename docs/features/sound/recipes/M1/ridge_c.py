@@ -239,5 +239,5 @@ if __name__ == '__main__':
     take = asked('M1')
     report(SCORE)
     if take:
-        source = {'source': 'recipes/M1/ridge_c.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)'}
+        source = {'source': 'recipes/M1/ridge_c.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)'}
         publish(SCORE, take, {s: source | {'listen_for': LISTEN_FOR[s], 'standing': STANDING.get(s)} for s in SCORE.stems})

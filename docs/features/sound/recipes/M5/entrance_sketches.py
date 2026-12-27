@@ -176,6 +176,6 @@ if __name__ == '__main__':
             continue
         report(score)
         if take:
-            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/entrance_sketches.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)',
+            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/entrance_sketches.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)',
                                           'listen_for': 'Does the deep start draw in, and is the melody from 0:07 to 0:16 the one of the game?',
                                           'standing': {'SEAM HOLE': 'it begins with a light bow, softer than anything else in it'}}})

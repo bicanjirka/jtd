@@ -572,7 +572,7 @@ def make(cue, rendered, take, source):
 
     standing = cue.get("standing", {}) | {name: why for (id, name), why in STANDING.items() if id == cue["id"]}
     notes = [records.explained(f"HELD {over:.1f} dB under its target by the true-peak ceiling", standing)] if over > 0.05 else []
-    licence = LICENCE + ("; its coded layer Apache-2.0" if "added" in cue else "")
+    licence = LICENCE + ("; its coded layer PolyForm-Noncommercial-1.0.0" if "added" in cue else "")
     take.record({
         "id": cue["id"], "category": render.CATEGORIES[cue["id"].split(".")[0]], "heard": cue["heard"],
         "kind": "loop" if looped else "one-shot", "way": ", ".join(filter(None, ("model", cue.get("version")))), "files": list(files),

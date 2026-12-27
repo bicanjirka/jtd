@@ -170,4 +170,4 @@ if __name__ == '__main__':
         report(score)
         if take:
             publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M4/hour_sketches.py',
-                                         'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[key], 'standing': STANDING.get(key)}}, mixes=[])
+                                         'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[key], 'standing': STANDING.get(key)}}, mixes=[])

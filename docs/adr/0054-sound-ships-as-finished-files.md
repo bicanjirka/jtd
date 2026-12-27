@@ -29,7 +29,7 @@ from scores played by sampled instruments, and some sounds from a local model th
   Vorbis** at quality 5, and so are a long stereo sound that plays once, such as far thunder, and a boss's own sound of more
   than 2 s: the owner heard and kept those as that same Ogg.
 - **Takes are found by name**, `<name>.<take>.<wav or ogg>`, numbered from 1 without a gap. No count stands in Java.
-- **Not all audio is plain Apache-2.0.** `NOTICES.txt` beside the files names the model's sounds and the sampled instruments
+- **Not all audio is under the code's licence alone.** `NOTICES.txt` beside the files names the model's sounds and the sampled instruments
   with their terms; `NOTICE` and `README.md` point to it. `ship.py` refuses a licence it has no notice for.
 - **The budget is 80 MiB** (the owner, 2026-12-26; it was 40). Think again when the committed sound passes 100 MiB, replaced versions counted, or when one level
   needs more than 25 MiB of its own.

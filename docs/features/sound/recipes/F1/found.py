@@ -140,7 +140,7 @@ def make(cue, take):
         notes.append(UNSHIPPED)
     if "debris" in cue:
         sources = [(source[0], f"{source[1]} (slowed); its debris is coded: recipes/E2/towers.py",
-                    f"{source[2]}; the debris Apache-2.0", f"{source[3]}; the debris jTD") for source in sources]
+                    f"{source[2]}; the debris PolyForm-Noncommercial-1.0.0", f"{source[3]}; the debris jTD") for source in sources]
     joined = lambda field: "; ".join(dict.fromkeys(source[field] for source in sources))
     take.record({
         "id": cue["id"], "category": cue.get("category") or render.CATEGORIES[cue["id"].split(".")[0]], "heard": cue["heard"],

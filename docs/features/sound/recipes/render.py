@@ -57,7 +57,7 @@ def render(path, spec, take):
     found = take.record(({"order": spec["order"]} if spec["order"] else {}) | {
         "id": spec["id"], "category": CATEGORIES[spec["id"].split(".")[0]], "heard": spec["heard"],
         "kind": "loop" if spec["loop"] else "one-shot", "way": spec["way"], "files": list(files), "measure": measure,
-        "source": path.relative_to(SOUND).as_posix(), "licence": "Apache-2.0", "author": "jTD", "listen_for": spec["listen_for"]},
+        "source": path.relative_to(SOUND).as_posix(), "licence": "PolyForm-Noncommercial-1.0.0", "author": "jTD", "listen_for": spec["listen_for"]},
         spec["standing"], [explained(flag, spec["standing"] or {}) for flag in said])
     levels = [level_of(m, measure) for m in found if m["kind"] != "any"]
     print(f"    {family}: {measure} {min(levels):.2f} to {max(levels):.2f}, target {target:g}")
@@ -67,7 +67,7 @@ def render(path, spec, take):
 
 def enter(path, spec):
     ledger = SOUND / "ledger.md"
-    line = f"| `set1/{path.parent.name}/r*/{spec['id']}*` | `{path.relative_to(SOUND).as_posix()}` | Apache-2.0 | jTD |\n"
+    line = f"| `set1/{path.parent.name}/r*/{spec['id']}*` | `{path.relative_to(SOUND).as_posix()}` | PolyForm-Noncommercial-1.0.0 | jTD |\n"
     text = ledger.read_text(encoding="utf-8")
     if line not in text:
         with ledger.open("a", encoding="utf-8", newline="\n") as out:

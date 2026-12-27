@@ -200,7 +200,7 @@ if __name__ == '__main__':
         for name, (first, last) in STEMS.items():
             loops = name in ('whole', 'broken', 'open')
             told = {'category': 'music', 'set': FIGHT.id, 'stem': name, 'bars': PASS if loops else last + 1 - first, 'bpm': FIGHT.clock.bpm, 'key': FIGHT.key, 'source': 'recipes/M6/monolith.py',
-                    'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[name], 'kind': 'loop' if loops else 'one-shot', 'heard': 'always' if loops else 'r'}
+                    'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[name], 'kind': 'loop' if loops else 'one-shot', 'heard': 'always' if loops else 'r'}
             if name in ('intro', 'breaks', 'opens'):
                 told['standing'] = {'CUT TAIL': 'it leads over: the next phase begins on the beat where it ends'}
             enter(take, FIGHT, f'mus.monolith.{name}', told)

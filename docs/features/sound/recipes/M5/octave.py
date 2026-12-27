@@ -188,6 +188,6 @@ if __name__ == '__main__':
             continue
         report(score)
         if take:
-            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/octave.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)',
+            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/octave.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)',
                                           'listen_for': 'Is the first squelch heard, and does it answer the melody?',
                                           'standing': {'SEAM HOLE': 'it begins with a light bow, softer than anything else in it'}}})

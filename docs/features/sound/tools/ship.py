@@ -96,12 +96,14 @@ CODE, MODEL, SAMPLED = "code", "model", "sampled"
 MODEL_TERM = ("Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids "
               "using them to create or improve a foundational generative AI model (4.b)")
 # What a record may say of its licence, and the notice that covers it.
-LICENCES = {
-    "Apache-2.0": CODE,
-    MODEL_TERM: MODEL,
-    f"{MODEL_TERM}; its coded layer Apache-2.0": MODEL,
-    "Apache-2.0; its sampled instruments MIT (MuseScore_General)": SAMPLED,
-}
+# jTD's own work is recorded under the licence its code had when the take was made.
+LICENCES = {MODEL_TERM: MODEL}
+for own in ("PolyForm-Noncommercial-1.0.0", "Apache-2.0"):
+    LICENCES |= {
+        own: CODE,
+        f"{MODEL_TERM}; its coded layer {own}": MODEL,
+        f"{own}; its sampled instruments MIT (MuseScore_General)": SAMPLED,
+    }
 
 NOTICE_TEXT = """\
 The sound of jTD: whose it is, and on what terms
@@ -109,7 +111,10 @@ The sound of jTD: whose it is, and on what terms
 
 Written by docs/features/sound/tools/ship.py. Do not edit it by hand.
 
-Every audio file in this folder is under the Apache License 2.0, as the code is, except for what the two parts below name.
+Required Notice: Copyright Jiří Bican (https://github.com/bicanjirka/jtd)
+
+Every audio file in this folder is under the PolyForm Noncommercial License 1.0.0, as the code is, except for what the two parts
+below name. Its text: https://polyformproject.org/licenses/noncommercial/1.0.0
 
 
 1. Made by a local model, wholly or in part
@@ -121,7 +126,7 @@ Made with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx). Their
 
 {term}.
 
-What code added to them is under the Apache License 2.0. No part of the model is distributed here.
+What code added to them is under the PolyForm Noncommercial License 1.0.0. No part of the model is distributed here.
 
 
 2. Music played by sampled instruments
@@ -129,8 +134,8 @@ What code added to them is under the Apache License 2.0. No part of the model is
 
 {sampled}
 
-The scores are under the Apache License 2.0. The instruments are those of the soundfont MuseScore_General 0.2, under the MIT
-license. Its acknowledgements and notices:
+The scores are under the PolyForm Noncommercial License 1.0.0. The instruments are those of the soundfont MuseScore_General 0.2,
+under the MIT license. Its acknowledgements and notices:
 
 FluidR3 (original version) by Frank Wen Copyright (c) 2000-02
 Mono conversion (FluidR3Mono) by Michael Cowgill Copyright (c) 2014-17

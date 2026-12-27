@@ -194,4 +194,4 @@ if __name__ == '__main__':
     for key, score in SCORES.items():
         report(score)
         if take:
-            publish(score, take, {'fight': {'category': 'music', 'source': 'recipes/M6/monolith_dark.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[key]}}, mixes=[])
+            publish(score, take, {'fight': {'category': 'music', 'source': 'recipes/M6/monolith_dark.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[key]}}, mixes=[])

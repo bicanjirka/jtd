@@ -196,5 +196,5 @@ if __name__ == '__main__':
         report(score)
         if take:
             told = {'category': 'music', 'source': 'recipes/M3/keeper_sketches.py',
-                    'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[key]}
+                    'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[key]}
             publish(score, take, {stem: told | STANDING.get(f'{key}.{stem}', {}) for stem in STEMS}, mixes=[('held', 'struck'), ('held', 'struck', 'struck2'), STEMS])

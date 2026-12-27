@@ -290,10 +290,10 @@ if __name__ == '__main__':
             continue
         report(score)
         if take:
-            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/riff_sketches.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)',
+            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/riff_sketches.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)',
                                           'listen_for': LISTEN_FOR[key]}})
         out = bridge(int(score.id[-1]), score.clock.bpm)
         report(out)
         if take:
-            publish(out, take, {'bed': {'category': 'music', 'source': 'recipes/M5/riff_sketches.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)',
+            publish(out, take, {'bed': {'category': 'music', 'source': 'recipes/M5/riff_sketches.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)',
                                         'listen_for': 'Out of the theme into a level: is it one piece of music?'}})

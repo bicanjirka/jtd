@@ -106,4 +106,4 @@ if __name__ == '__main__':
             continue
         report(score)
         if take:
-            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/melody_sketches.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR}})
+            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/melody_sketches.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR}})

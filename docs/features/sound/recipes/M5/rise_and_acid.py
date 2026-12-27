@@ -74,5 +74,5 @@ if __name__ == '__main__':
     for score, question in ((SCORE, 'Is the cello the first sound, and is the bass line heard under it all?'), (OUT, 'Out of the theme into a level: is it one piece of music?')):
         report(score)
         if take:
-            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/rise_and_acid.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': question,
+            publish(score, take, {'bed': {'category': 'music', 'source': 'recipes/M5/rise_and_acid.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': question,
                                           'standing': {'SEAM HOLE': 'it dies away before it begins again, so that the cello is the first sound'}}})

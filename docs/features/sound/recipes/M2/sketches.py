@@ -160,4 +160,4 @@ if __name__ == '__main__':
         if take:
             take.save({f'{score.id}.wav': pcm(cut(render(score)[0]['tune'], score), score.seed)}, score.clock.rate)
             enter(take, score, score.id, {'category': 'sketch', 'source': 'recipes/M2/sketches.py',
-                                          'licence': 'Apache-2.0; its piano MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[key]})
+                                          'licence': 'PolyForm-Noncommercial-1.0.0; its piano MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[key]})

@@ -63,6 +63,6 @@ if __name__ == '__main__':
     take = asked('M6')
     report(SCORE)
     if take:
-        publish(SCORE, take, {'bed': {'category': 'music', 'source': 'recipes/M6/rift_calls.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)',
+        publish(SCORE, take, {'bed': {'category': 'music', 'source': 'recipes/M6/rift_calls.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)',
                                       'listen_for': 'Calls, longer and darker, with the low cello in front. Is it deep enough, and does the middle carry on well?',
                                       'standing': {'SEAM CHANGE': 'the wind is drawn in up to the seam, and the loop begins with a hit and the first call: the floor that opens, as meant'}}}, mixes=[])

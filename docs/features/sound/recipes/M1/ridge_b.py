@@ -216,6 +216,6 @@ if __name__ == '__main__':
     take = asked('M1')
     report(SCORE)
     if take:
-        records = {s: {'source': 'recipes/M1/ridge_b.py', 'licence': 'Apache-2.0', 'listen_for': LISTEN_FOR[s], 'standing': STANDING.get(s)}
+        records = {s: {'source': 'recipes/M1/ridge_b.py', 'licence': 'PolyForm-Noncommercial-1.0.0', 'listen_for': LISTEN_FOR[s], 'standing': STANDING.get(s)}
                    for s in SCORE.stems}
         publish(SCORE, take, records)

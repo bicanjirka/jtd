@@ -1,5 +1,9 @@
 jTD
 
-jTD is licensed under the Apache License 2.0 (see LICENSE), except for part of the audio in src/main/resources/sound: the sounds
-made by a local model, wholly or in part, and the sampled instruments that play the music have terms of their own.
-src/main/resources/sound/NOTICES.txt lists the files and gives those terms.
+Required Notice: Copyright Jiří Bican (https://github.com/bicanjirka/jtd)
+
+jTD is licensed under the PolyForm Noncommercial License 1.0.0 (see LICENSE), except for part of the audio in
+src/main/resources/sound: the sounds made by a local model, wholly or in part, and the sampled instruments that play the music
+have terms of their own. src/main/resources/sound/NOTICES.txt lists the files and gives those terms.
+
+Every commit whose LICENSE file is the Apache License 2.0, the versions 1.4 and 1.5 among them, stays available under it.

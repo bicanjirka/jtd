@@ -348,7 +348,7 @@ array, a record per line, `files` relative to the package's folder.
 ```json
 {"id": "tw.burst.splash", "package": "E2", "round": 1, "category": "tower", "heard": "m", "kind": "one-shot",
  "way": "code", "files": ["r1/tw.burst.splash.1.wav", "r1/tw.burst.splash.2.wav"], "seconds": 0.21,
- "level": -24.1, "source": "recipes/E2/towers.py", "licence": "Apache-2.0", "author": "jTD",
+ "level": -24.1, "source": "recipes/E2/towers.py", "licence": "PolyForm-Noncommercial-1.0.0", "author": "jTD",
  "listen_for": "the stony burst against the splash of tw.mortar.blast", "flags": []}
 ```
 

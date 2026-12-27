@@ -448,7 +448,7 @@ if __name__ == '__main__':
     for score in (INTRO, FIGHT, HOLD, END):
         report(score)
     if take:
-        source = {'source': 'recipes/M2/twins.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)'}
+        source = {'source': 'recipes/M2/twins.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)'}
         sounds = {}
         for score in (INTRO, FIGHT, HOLD, END):
             records = {s: source | {'listen_for': LISTEN_FOR[s], 'standing': STANDING.get(s)} for s in score.stems}

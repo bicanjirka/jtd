@@ -178,5 +178,5 @@ if __name__ == '__main__':
             (LAST, 'The song with its bars and its tune in the opposite order. Is it still his song?')):
         report(score)
         if take:
-            each = {'category': 'music', 'source': 'recipes/M3/keeper.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': told}
+            each = {'category': 'music', 'source': 'recipes/M3/keeper.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': told}
             publish(score, take, {stem: each for stem in score.stems}, mixes=[])

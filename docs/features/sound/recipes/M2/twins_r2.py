@@ -50,5 +50,5 @@ if __name__ == '__main__':
         print(f'gain against its own rendering {20 * np.log10(gain):+.2f} dB; the whole set peaks at {np.abs(whole).max():.2f}')
         enter(take, SCORE, name, {
             'category': 'music', 'set': SCORE.id, 'stem': STEM, 'bars': SCORE.clock.bars, 'bpm': SCORE.clock.bpm, 'key': SCORE.key,
-            'source': 'recipes/M2/twins_r2.py', 'licence': 'Apache-2.0; its sampled instruments MIT (MuseScore_General)',
+            'source': 'recipes/M2/twins_r2.py', 'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)',
             'listen_for': 'The thin fast synthesizer figure now runs at half its speed. Against round 1: is this the layer that was too fast, and does the fight still grow?'})
