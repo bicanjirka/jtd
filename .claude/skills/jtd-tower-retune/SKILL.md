@@ -40,13 +40,15 @@ clean` deletes them. The pairs and teams take about an hour: the owner's own ter
 
 ## Fixed rules
 
-- **No price moves** until every tower is ticked. Copy surcharge (x1.25) and sell refund (0.75) stay.
+- **Numbers and prices go into the game together.** The price rules and each price set by hand are in `docs/TUNING.md` ("Rules the
+  owner set", "Prices"), which wins over this file.
 - **A node's price follows its power.** Every node, tier 0 included, costs a multiple of 5 picked to fit its
-  measured worth (TowerReport's `worth`), at one rate of credits per worth for every tier and every tower. A tier
+  share of its tower's worth (TowerReport's `worth`): a finished tower costs about 225 credits in all. A tier
   sets no price, there is no cap, and no factor raises a later tier: a later node costs more only because it does
   more. The members of a cluster and the sides of a fork share the price of the dearest. TowerReport's
-  "suggested" price is exactly that and is where a price starts; set it by hand after the parameters are settled, and
-  stay one step of 5 off it only for a stated reason. A `COUNTER` has no suggested price: show the user what it does and
+  "suggested" price uses one rate for every tower, which comes to about twice that budget: read the nodes' shares from it,
+  never the price. Set a price by hand after the parameters are settled, and stay one step of 5 off its share only for a
+  stated reason. A `COUNTER` has no suggested price: show the user what it does and
   ask for one. Never `TowerPriceWriter`. Copy surcharge (x1.25 per tower
   of the kind already built) and sell refund (0.75) stay fixed.
 - **Absolute stats.** Damage, range, area, durations, stacks, armor penetration and per-tier growth are flat
@@ -69,12 +71,12 @@ clean` deletes them. The pairs and teams take about an hour: the owner's own ter
 - **No implicit passive.** A tower whose bare self does something beyond its basic attack (on-hit effect, trait,
   aura, hidden bonus) moves it into a tier0 node (a mechanics change).
 
-## Pricing, after the last tower
+## Pricing, once the numbers are settled
 
-Once, when every tower is ticked, in this order:
-1. **Start prices**, all seven together.
-2. **Every node**, at the going rate those prices give ("A node's price follows its power").
-3. `TowerBench` with `--towers <t>` for each tower, then the pairs and teams (the sheets store each cost), `TowerReport`,
+For each tower whose worth moved, in this order:
+1. **Its start price**, set against the other six.
+2. **Its nodes**, each by its share of the tower's budget ("A node's price follows its power").
+3. `TowerBench` with `--towers <t>` for each such tower, then the pairs and teams (the sheets store each cost), `TowerReport`,
    `WavePowerReport --full` and `TowerReport` again.
 
 A tower's price stands for two things, and both are read before it is set:
@@ -91,9 +93,6 @@ towers' `value at Bare` averages 1 whatever they cost: lowering every price lowe
 node's fair price by the same share. How cheap towers are as a whole is the economy's question, what a level's starting
 and earned credits buy (`docs/BALANCE.md`, "The targets"), and the user's call: show what `WavePowerReport` says of it as
 soon as the prices are tried. Trying a price needs no run: it moves no power.
-
-The user's leaning on 2026-12-23, a feeling to test and not a decision: the Beacon alone at 25, the Sniper and the
-Mortar down to 20, and prices generally going down.
 
 ## A new, renamed or moved node
 
@@ -119,8 +118,8 @@ still matches the tower.
 ## Info texts, once per tower
 
 For new, renamed or reshaped nodes, after the stop, review everything the player reads about it, in pictures (`td.ui.upgrade.PreviewUpgrades`,
-`jtd-run` shots): the tower info panel, the shop button's buy hover popup and every upgrade node's hover sheet. Then
-suggest changes and wait.
+`jtd-run` shots): the tower info panel, the shop button's buy hover popup and every upgrade node's hover sheet. Fix
+what is wrong without a second stop, and list each change, old beside new, in the closing report.
 - **A node's text describes it accurately and names its key terms first.** The hover sheet lists the terms a text
   mentions in their order of appearance, not by importance, and shows only the first few: a text that opens with
   its key terms puts the right popups on screen. Rewrite a text to lead with them rather than reorder the sheet.
@@ -135,7 +134,7 @@ stat between the panel and a popup (code).
 ## Names and glyphs, once per tower
 
 For new, renamed or reshaped nodes, after the stop, review every node's name and glyph against the tower's look on the board and its lore,
-then suggest changes and wait. Judge from pictures, not path strings: `PreviewIcons` (each face at 40 and 20 px) and
+then fix what is wrong without a second stop, and list each new name and face, old beside new, in the closing report. Judge from pictures, not path strings: `PreviewIcons` (each face at 40 and 20 px) and
 `td.ui.upgrade.PreviewUpgrades` (the panel and every node's sheet), both from `jtd-run`. Look for:
 - a name that fights the look or lore, or that another term already uses (enemy abilities in `AbilityTerm`, other
   towers' nodes and `TowerTerm`s): one name for two things misleads the player;
