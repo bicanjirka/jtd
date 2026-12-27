@@ -561,6 +561,21 @@ Even at the most poses a look keeps, a part of these moves so far between two of
 - **Approach:** a small flat flash at the bar; the tears' tone taken from the level or the boss's fight; the leaves nearest
   the Regrowth darker and clear of its outline.
 
+### The benchmark looks have faults of their own
+
+Two critics who did not know which picture was the benchmark found these on the Mortar (2026-12-27); new art must not copy them.
+
+- Barrage aimed straight up or down the screen reads as a face: two round eyes over a mouth, one of them with a Heavy's cream band.
+- Napalm's cooling pool can fall into four round lobes, a flower; it depends on the seed.
+- A Heavy's cloud over an upright crack can read as a tree, also by the seed.
+- Tar's blob covers the enemy under it for most of its blast.
+- Tiers II and III differ at 1x by a slightly wider footing and its colour alone.
+
+- **Where:** `MortarBattery` and `MortarBody` (the barrels, the tiers), `NapalmBlastArt`, `FireballArt` and `FireGroundArt` (the crack),
+  `TarBlastArt`; `docs/art/mortar.png` and `docs/art/blasts.png` show them.
+- **Approach:** a round of `jtd-visual-polish`: the three barrels set unevenly, the pool in an odd number of uneven lobes, the crack never
+  upright under the cloud, the tar lower or thinner sooner, one part of the body that changes at Tier III.
+
 ### Enemies on top of each other in a vertical file cannot be counted
 
 **Where:** `td.ui.enemy`: small enemies packed on a lane that runs up or down the screen (late rounds of Iron Crossing). Their

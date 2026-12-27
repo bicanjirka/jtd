@@ -101,8 +101,7 @@ sets the bar for heads. After that two towers may be drawn at a time, each by it
 2. **body.** The footing, the five tiers and every pick's look as one family, drafted in one sheet. Judge by the generic
    skill's "What to ask of what stands", in play beside the tower's shipped effects, and by the `fire` sheet: each pick
    must load and fire from where its body says it does. `td/ui/tower/CLAUDE.md`, "Drawing a look", is how it is built. The
-   first tower's body, once approved, becomes the bar for bodies: its sheet goes to
-   `docs/art/benchmark-tower.png` and `docs/UI.md`, "The flat style", names it.
+   bar for bodies is the Mortar's, `docs/art/mortar.png` (`docs/UI.md`, "The flat style").
 3. **cues.** What nodes put on the body, by the table's verdicts, with idle life, lamps and glows. Look at each alone
    and at the fullest set one tree allows at once (`nodes`, `states`). No light may tint what is told by its colour.
 4. **shots.** Shots and hits, every round and kind the tree gives.

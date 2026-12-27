@@ -437,9 +437,9 @@ one size on every enemy, but for the chevrons, which shrink with a small body an
 where they would lie on a neighbour's. In a crowd a health bar that would touch the one beside it steps down a row.
 
 **The flat style.** Everything on the board moves, piece by piece, to one style: clean, clear and flat, few large
-masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/benchmark-blasts.png`): whatever is
+masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/blasts.png`): whatever is
 drawn or redrawn is put beside them, and the `jtd-visual-polish` skill is how it gets there. The Mortar's body is the
-benchmark for a tower (`docs/art/benchmark-tower.png`): cut from eight-sided masses with straight edges (`WorkCut`), its
+benchmark for a tower (`docs/art/mortar.png`): cut from eight-sided masses with straight edges (`WorkCut`), its
 own colour at the part the eye goes to, dark where a mass must part from its neighbour. A head that turns keeps its tones:
 its top is always the light one (`WorkCut.steadyBar`), so no broad face changes its tone in the middle of a fight; the Sniper's rifle
 is the benchmark for one (`docs/art/catalogue.png`). Its rules go on from the twelve above, so a number names one rule of this section.
@@ -464,7 +464,8 @@ none in the third:
 - Rule 13: a puff has three tones at a time, but the fire cools through a longer ramp (`FireballArt.COOLING`), so a
   fireball shows more of them at once.
 - Rule 14: a powder blast begins as a round lobed ball, which reads as a flower, and the last puffs of the normal one can
-  read as a face over its dark core. Anything else that reads as one is redrawn.
+  read as a face over its dark core. Anything else that reads as one is redrawn; what the benchmarks still have of that is in
+  `TODO.md`, "The benchmark looks have faults of their own", and is not to be copied.
 
 **A tower's tier stands in its footing**, the same ladder under every tower (`WorkFooting`): a bare slab, one step, two
 steps, a step in the tower's colour, and at Tier IV a gold step on the widest foot. Above it each tier changes one part of

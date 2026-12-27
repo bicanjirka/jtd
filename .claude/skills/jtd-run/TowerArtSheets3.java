@@ -29,6 +29,9 @@ final class TowerArtSheets3 {
         if (only.isEmpty() || only.contains("blasts")) {
             blasts();
         }
+        if (only.isEmpty() || only.contains("mortar")) {
+            mortar();
+        }
         TowerArtSheets4.run(only);
     }
 
@@ -223,12 +226,14 @@ final class TowerArtSheets3 {
         td.ui.render.BlastLook[] looks = td.ui.render.BlastLook.values();
         float[] moments = {0.02f, 0.07f, 0.13f, 0.2f, 0.3f, 0.45f, 0.65f, 0.82f, 0.94f};
         double side = 150;
-        BufferedImage img = TowerArtSheets.image((int) (150 + moments.length * (side + 8)), (int) (70 + looks.length * (side + 8)), TowerArtSheets.PAPER);
+        double small = 118;
+        BufferedImage img = TowerArtSheets.image((int) (150 + moments.length * (side + 8) + small + 20), (int) (70 + looks.length * (side + 8)), TowerArtSheets.PAPER);
         Graphics2D g = TowerArtSheets.pen(img);
         TowerArtSheets.title(g, "The Mortar's blasts, painted by the game over their drawing, on one seed. A tremor glows until the ground bursts again: its aftershock.", 20, 26);
         for (int m = 0; m < moments.length; m++) {
             TowerArtSheets.label(g, Math.round(moments[m] * 100) + "%", 150 + m * (side + 8) + 2, 54);
         }
+        TowerArtSheets.label(g, "at 1x", 150 + moments.length * (side + 8) + 2, 54);
         for (int i = 0; i < looks.length; i++) {
             td.ui.render.BlastLook look = looks[i];
             boolean nuke = look == td.ui.render.BlastLook.NUKE;
@@ -241,14 +246,87 @@ final class TowerArtSheets3 {
             for (int m = 0; m < moments.length; m++) {
                 float progress = moments[m];
                 tile(g, 150 + m * (side + 8), y, side, side, nuke ? 18 : 39, "", gg -> {
+                    onFloor(gg);
                     gg.translate(0, nuke ? 0.7 : 0);
                     td.ui.tower.TowerArtGame.paintBlast(gg, look, td.tower.mortar.MortarTower.CORE_CELLS + radii.extraCoreCells(),
                             td.tower.mortar.MortarTower.EDGE_CELLS + radii.extraEdgeCells(), progress, 7);
                 });
             }
+            if (nuke) {
+                continue;
+            }
+            float peak = look == td.ui.render.BlastLook.TREMOR ? 0.8f : 0.2f;
+            tile(g, 150 + moments.length * (side + 8), y, small, side, 32, "", gg -> {
+                onFloor(gg);
+                td.ui.tower.TowerArtGame.paintBlast(gg, look, td.tower.mortar.MortarTower.CORE_CELLS,
+                        td.tower.mortar.MortarTower.EDGE_CELLS, peak, 7);
+            });
         }
         g.dispose();
         TowerArtSheets.save(img, "blasts.png");
+    }
+
+    /** Lays a level's floor under a tile, for what must be judged against one. */
+    private static void onFloor(Graphics2D g) {
+        g.setColor(new java.awt.Color(0x1B1D21));
+        g.fill(new java.awt.geom.Rectangle2D.Double(-20, -20, 40, 40));
+    }
+
+    /** The Mortar's body: every tier, then each Loading pick, at several aims and as it fires, enlarged and at 1x. */
+    static void mortar() throws Exception {
+        String[] rows = {"Tiers", "Tier III, turned|and firing", "Barrage", "Carpet Bombing", "Quick Load"};
+        double w = 196;
+        double h = 200;
+        BufferedImage img = TowerArtSheets.image((int) (130 + 5 * (w + 10) + 10), (int) (50 + rows.length * (h + 40)), TowerArtSheets.PAPER);
+        Graphics2D g = TowerArtSheets.pen(img);
+        TowerArtSheets.title(g, "The Mortar's body, painted by the game: 3.6x, and at 1x beside it. A cream band across a mouth is a Heavy waiting in it.", 20, 26);
+        for (int row = 0; row < rows.length; row++) {
+            double y = 44 + row * (h + 40);
+            String[] name = rows[row].split("\\|");
+            for (int i = 0; i < name.length; i++) {
+                TowerArtSheets.text(g, name[i], 20, y + 18 + i * 15, TowerArtSheets.TEXT, 13, true);
+            }
+            for (int c = 0; c < 5; c++) {
+                boolean tiers = row == 0;
+                boolean picks = row >= 2;
+                int tier = tiers ? c : picks && c > 0 ? 4 : 3;
+                double[] aims = picks ? new double[] {-35, -35, 90, -90, -35} : new double[] {90, -90, 180, 0, -35};
+                String[] captions = picks ? new String[] {"Tier III", "Tier IV", "toward you", "away", "fired"}
+                        : new String[] {"toward you", "away", "left", "right", "fired"};
+                double aim = tiers ? -35 : aims[c];
+                td.ui.render.TowerPose pose = mortarPose(picks ? row - 2 : -1);
+                td.ui.render.TowerPose shown = !tiers && c == 4 ? pose.fired().withBeat(1) : pose;
+                Art art = gg -> td.ui.tower.TowerArtGame.paint(gg, td.ui.render.TowerLook.MORTAR, tier, shown, aim);
+                double x = 130 + c * (w + 10);
+                tile(g, x, y, w, h, 160, tiers ? TowerArtSheets.TIER_NAMES[c] : captions[c], gg -> {
+                    onFloor(gg);
+                    gg.translate(-0.1, 0.3);
+                    gg.scale(0.72, 0.72);
+                    art.draw(gg);
+                });
+                tile(g, x + w - 45, y + 3, 42, 54, 32, "", gg -> {
+                    onFloor(gg);
+                    gg.translate(0, 0.25);
+                    art.draw(gg);
+                });
+            }
+        }
+        g.dispose();
+        TowerArtSheets.save(img, "mortar.png");
+    }
+
+    /** The Mortar at rest with its {@code pick} of Barrage, Carpet Bombing and Quick Load, or none below zero. */
+    private static td.ui.render.TowerPose mortarPose(int pick) {
+        td.ui.render.LoadedShell normal = td.ui.render.LoadedShell.NORMAL;
+        List<td.ui.render.LoadedShell> stock = List.of(td.ui.render.LoadedShell.NAPALM, td.ui.render.LoadedShell.CRYO);
+        td.ui.render.TowerPose idle = td.ui.render.TowerPose.idle();
+        List<td.ui.render.LoadedShell> volley = List.of(td.ui.render.LoadedShell.HEAVY, normal, normal);
+        return switch (pick) {
+            case 0 -> idle.with(td.ui.render.TowerCue.BOUND_BARRELS).withLoad(volley).withStock(stock);
+            case 1 -> idle.with(td.ui.render.TowerCue.BARREL_ROW).withLoad(volley).withStock(stock);
+            case 2 -> idle.with(td.ui.render.TowerCue.QUICK_LOAD).withLoad(List.of(normal)).withStock(stock);
+            default -> idle.withLoad(List.of(normal));
+        };
     }
 
     /** One missile at {@code ghosts} moments along the curve through {@code xy}. */

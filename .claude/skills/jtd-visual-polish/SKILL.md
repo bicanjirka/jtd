@@ -5,7 +5,7 @@ description: How jTD's visuals are redrawn and polished - brief, flat style, fil
 
 # Polishing a visual
 
-The bar is the Mortar's blasts: `docs/art/benchmark-blasts.png`, and `td.ui.tower`'s `FireballArt`, `TarBlastArt`,
+The bar is the Mortar's blasts: `docs/art/blasts.png`, rows Normal to Cryo, and `td.ui.tower`'s `FireballArt`, `TarBlastArt`,
 `CryoBlastArt`. The style is in `docs/UI.md`, section 8, "The flat style". New work is put beside that picture and must
 hold up.
 

@@ -9,7 +9,7 @@
 ## 1. The aim
 
 Bring the board to its final look: the effects still in the older painted set, the bosses' weak spots, and every
-enemy in the flat style, at the bar of the Mortar's blasts (`docs/art/benchmark-blasts.png`) and the polished towers.
+enemy in the flat style, at the bar of the Mortar's blasts (`docs/art/blasts.png`) and the polished towers.
 What shipped is liked and built round.
 
 **The session finishes everything in scope; nothing is left undone** (owner, 2026-12-21). Every package ships. What is
