@@ -80,6 +80,9 @@ public class PreviewBoard {
     // While damage numbers are on, one renderer keeps them for the session, on a wall clock of its own.
     private static BoardRenderer numbersRenderer = null;
     private static double wallClock = 0;
+    /** Whether a recording runs, which plays the board as the live loop does, on the wall clock. */
+    private static boolean filming = false;
+    private static final double PAINTS_PER_SECOND = 60;
     private static double pace = 1;
     // The spell in the player's hand, as the window hands it to the board.
     private static Optional<CastRequest> aiming = Optional.empty();
@@ -647,25 +650,28 @@ public class PreviewBoard {
         BoardRenderer boardRenderer = renderer();
         List<BufferedImage> frames = new ArrayList<>();
         List<String> labels = new ArrayList<>();
+        filming = true;
+        wallClock = Math.max(wallClock, gameTime / (double) TickRate.TICKS_PER_SECOND);
         // The board's dark sweeps in only over a board already seen without it.
         paint(boardRenderer, gameTime, 1.0);
         for (int t = 0; t < ticks; t++) {
             gameTime++;
             engine.doTick(gameTime);
             Standstill standstill = new Standstill(engine.getGameWorld().phaseTurn(), TurnLengths::seconds);
-            for (double now = 0; standstill.isOn(); now += 0.1) {
+            // A turn runs on the wall clock, at the pace the GIF plays the ticks at.
+            double step = 1.0 / (TickRate.TICKS_PER_SECOND * perTick);
+            for (double now = 0; standstill.isOn(); now += step) {
                 standstill.advance(now);
-                wallClock += 0.1;
-                frames.add(paint(boardRenderer, gameTime, 1.0));
-                labels.add("turn");
+                frames.add(film(boardRenderer, gameTime, 1.0, step));
+                labels.add(String.format(Locale.ROOT, "turn +%.2fs", now));
             }
             for (int f = 1; f <= perTick; f++) {
                 double alpha = f / (double) perTick;
-                wallClock += 1 / (TickRate.TICKS_PER_SECOND * pace * perTick);
-                frames.add(paint(boardRenderer, gameTime, alpha));
+                frames.add(film(boardRenderer, gameTime, alpha, 1 / (TickRate.TICKS_PER_SECOND * pace * perTick)));
                 labels.add(String.format(Locale.ROOT, "t%d %+.2fs", gameTime, (gameTime - 1 + alpha) / TickRate.TICKS_PER_SECOND));
             }
         }
+        filming = false;
         int delayMillis = Math.round(1000 / (TickRate.TICKS_PER_SECOND * perTick));
         Film.gif(new File(path), frames, delayMillis);
         if (frameDir != null) {
@@ -785,8 +791,19 @@ public class PreviewBoard {
     }
 
     /** The frame at {@code tick} and {@code alpha}, at the preview's zoom and crop, squinted if asked. */
+    /** The frame {@code seconds} on, with as many paints before it as the live board has in that time: some pictures are laid over several. */
+    private static BufferedImage film(BoardRenderer boardRenderer, int tick, double alpha, double seconds) {
+        int paints = Math.max(1, (int) Math.round(seconds * PAINTS_PER_SECOND));
+        for (int i = 1; i < paints; i++) {
+            wallClock += seconds / paints;
+            paint(boardRenderer, tick, alpha);
+        }
+        wallClock += seconds / paints;
+        return paint(boardRenderer, tick, alpha);
+    }
+
     private static BufferedImage paint(BoardRenderer boardRenderer, int tick, double alpha) {
-        double animationSeconds = numbersRenderer != null ? wallClock : (tick - 1 + alpha) / TickRate.TICKS_PER_SECOND;
+        double animationSeconds = filming || numbersRenderer != null ? wallClock : (tick - 1 + alpha) / TickRate.TICKS_PER_SECOND;
         engine.getGameWorld().towers().noteDepartures(animationSeconds);
         RenderFrame frame = boardRenderer.buildFrame(tick, alpha, animationSeconds);
         double x = crop == null ? 0 : crop[0];
@@ -811,7 +828,11 @@ public class PreviewBoard {
         Graphics2D g2 = image.createGraphics();
         g2.scale(zoom, zoom);
         g2.translate(-x, -y);
-        painter.paint(g2, frame);
+        if (filming) {
+            painter.paintBoard(g2, frame);
+        } else {
+            painter.paint(g2, frame);
+        }
         g2.dispose();
         return squint ? Film.squint(image, zoom) : image;
     }
