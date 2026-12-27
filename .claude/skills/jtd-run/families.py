@@ -48,7 +48,7 @@ def shot(label, kind, tier, nodes, ticks, foe="golem elite", many=1, at=4.5, war
     lines += [f"put {foe} at={at + 0.8 * i} side={0.5 * (i % 2)}" for i in range(many)]
     lines += ["selfcast off"] if cast or aim else []
     lines += [*extra, "credits 0", "unselect", f"tick {warm}"]
-    lines += [f"bars {stand[0]} {stand[1]}"] if bars or cast or aim else []
+    lines += [f"ready {stand[0]} {stand[1]}"] if bars or cast or aim else []
     lines += [f"cast {kind} {cast}"] if cast else []
     lines += [f"tick {ticks}"]
     lines += [f"aim {kind.upper()} {aim}"] if aim else []

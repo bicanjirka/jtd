@@ -228,7 +228,7 @@ class Sheets:
                ("blinded", 4, most, [], [*wave, f"zone blinding_field {x} {y} 1.5 400", "tick 12"]),
                ("lit by a Beacon", 4, most, beacon, wave),
                ("sheltered by one", 4, most, [*beacon, f"tier {x - 1} {y} 3", f"upgrade {x - 1} {y} Sanctuary"], wave)]
-        held = [("spells full: " + name, 4, nodes, [], [*wave, f"bars {x} {y}", "tick 2"]) for name, nodes in full]
+        held = [("spells full: " + name, 4, nodes, [], [*wave, f"ready {x} {y}", "tick 2"]) for name, nodes in full]
         self.stills("states", [row, [(name, 4, nodes, [], wave) for name, nodes in full], held], self.sides, true_size=True)
 
     def fire(self):
@@ -239,7 +239,7 @@ class Sheets:
                 side.start()
                 side.tower_at(x, y, tier, nodes)
                 side.lines += ["tick 60", "credits 0", "unselect", "wave", "script 20 walker", f"tick {APPROACH_TICKS}", "script 20 walker",
-                               f"bars {x} {y}"]
+                               f"ready {x} {y}"]
                 side.crop(2.2, 2.6)
                 side.lines += ["zoom 4", f"record {side.file(f'fire{r}', '.gif')} {FIRE_TICKS} 1"]
             side.run()
