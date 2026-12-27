@@ -35,7 +35,8 @@ hold up.
 5. **A strict reviewer who did not draw it** reads the builder's worktree and `<job>/old/` and `<job>/new/`, never a copy
    of the repo; it sees the films, the in-play records, the brief and the owner's decisions, never the drawer's opinion.
    It is the **picture judge**: Opus at effort `high`, passed on the Agent call. A blind test on our own pictures chose it:
-   Opus at `medium` and Sonnet both missed a part that jumps in front of another in a turn. It reads `films.py motion` and
+   Opus at `medium` and Sonnet both missed a part that jumps in front of another in a turn, and Fable found fewer of the faults
+   the owner called musts, slower and dearer. It reads `films.py motion` and
    every sheet it is given first (each affix and rank sheet too), and looks at every facing of a turn film and every pose of one
    stride enlarged, since `motion` lists neither a swap nor a pop of a few pixels; it says of each walk film's largest step
    whether it is a fault. Then single frames only round a moment these name. It reads neither `TODO.md` nor

@@ -93,7 +93,7 @@ By the requester on 2026-12-20.
   or timing needs the requester's yes. Turned down: never touched; the skill decides. Since the Mortar, whose three late
   changes were all wanted, a tower's inventory judges its shipped looks once and may propose changes.
 - ✅ **All inventories first, then the Sniper's body alone, then two towers at a time,** a session for each part, with an
-  Opus review for each part and one by Fable for each tower. Turned down: three towers at once; a cheaper model for the drawing.
+  Opus review for each part and one by Fable for each tower (since 2026-12-27 by Opus too, the picture judge). Turned down: three towers at once; a cheaper model for the drawing.
 - ✅ **The Mortar is first** and sets the bar for a body, beside the blasts. It has no aiming head, so a head's bar waits
   for the second tower. Turned down: the Sniper; the Scorcher.
 - ✅ **Lore lives in `docs/CONTENT.md`.** Turned down: a job's journal; asked each time.

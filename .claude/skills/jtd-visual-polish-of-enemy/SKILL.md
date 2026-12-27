@@ -67,7 +67,7 @@ What three review rounds leave short of the bar ships with its weak spots in `TO
 3. **family.** One `*Beings` file: every look in it, every rank, stride, cast, death and the ghost, drafted in one
    sheet, then rounds. Judged on its roster sheet, the print, a walk film at 1x and 2x, and in play on its own level
    beside the towers' effects. Families share no file; at most three at once.
-4. **wrapup.** Rebase onto main; a Fable review of the families done against the request and the pick; the line-up
+4. **wrapup.** Rebase onto main; the picture judge's review of the families done, against the request and the pick; one Fable review of their code; the line-up
    rendered again; look checks (`TowerArtSheets docs/art looks`); `--full` once; one live pass; the request's
    "Families" table and a row in `FEATURE-board-clarity.md`; `TODO.md` entries closed only where fixed;
    `docs/CONTENT.md` "Looks like" where a look reads differently now.
@@ -91,6 +91,6 @@ What three review rounds leave short of the bar ships with its weak spots in `TO
 
 Sonnet gathers and renders the audit. Opus draws, one builder a family: the foundation at effort `high`, a family at `medium`; the picture
 judge of `jtd-visual-polish` step 5 reviews each from ready films, the turn print and the turn sheet, and names the
-weak spots of the audit and the bosses' triage, whose touch and redraw rows the owner confirms. Fable reviews the whole
-once, in wrapup, with the picture judge beside it for the final sheets. Effort is passed on every Agent call. A build, a render or a speed run is a command, never an agent.
+weak spots of the audit and the bosses' triage, whose touch and redraw rows the owner confirms. In wrapup the picture
+judge reviews the whole from the final sheets, and Fable reads the code once. Effort is passed on every Agent call. A build, a render or a speed run is a command, never an agent.
 Only the session that leads the work runs `td.PerformanceHarness`, with no agent alive.

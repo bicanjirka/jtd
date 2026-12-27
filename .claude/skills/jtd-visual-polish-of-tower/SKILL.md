@@ -62,8 +62,8 @@ run the part as one of its families. The style is `docs/UI.md`, "The flat style"
 - **Pictures come from `tower_sheets.py`** (`jtd-run`). What it cannot show is filmed on a stage or by `LookFilm` (`jtd-run`),
   never by a scratch script; what a second tower would need as well goes into `tower_sheets.py`.
 - **Who does what.** Opus draws, judges and talks to the owner. Sonnet gathers the inventory's facts and renders. The
-  picture judge of `jtd-visual-polish` step 5 reviews `body`, and `cues` with `shots`, from ready films. Fable reviews the whole tower once, in `wrapup`, before the
-  owner's last look. A build, a test run, a render or a speed run is a command, never an agent.
+  picture judge of `jtd-visual-polish` step 5 reviews `body`, and `cues` with `shots`, from ready films. A fresh picture judge reviews the whole tower once, in `wrapup`,
+  before the owner's last look. A build, a test run, a render or a speed run is a command, never an agent.
 - **Speed** is measured for the tower, not for each round as the generic skill has it: `--store` before its first drawing, the same run after its last,
   `--full` in `wrapup`. A part measures earlier only when it adds something that moves and is filled live. Run with
   `--draws`, and judge the held frames as well as play. What a tower may add is in the feature doc, "Constraints and open
@@ -108,7 +108,7 @@ sets the bar for heads. After that two towers may be drawn at a time, each by it
 4. **shots.** Shots and hits, every round and kind the tree gives.
 5. **grounds.** What its shots and spells leave.
 6. **abilities.** Spells and creatures. What is rare may be large.
-7. **wrapup.** The rebase onto main; the Fable review and its fixes; art sheets and their look checks; the harness with `--full`; one live pass that also looks at the tile,
+7. **wrapup.** The rebase onto main; the picture judge's review of the whole tower and its fixes; art sheets and their look checks; the harness with `--full`; one live pass that also looks at the tile,
    the Info pane and the pictograms; the tower's row in the feature doc; the `TODO.md` entries; `docs/CONTENT.md`
    where a tier or a look reads differently now. Cut the tower's inventory file to the rows whose verdict changed
    something.
