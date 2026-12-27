@@ -1,6 +1,7 @@
 # What only making new sounds needs
 
-For step 2 of a round (`SKILL.md`, "The round"). `<sound>` is `docs/features/sound/`. None of it is in git, and none is needed to measure. Each lies under `<sound>/audition/`; if it is there, leave it alone.
+For step 2 of a round (`SKILL.md`, "The round"). `ledger.md` and `recipes/` lie in `docs/features/sound/`. The instruments and the model lie in its
+`audition/`: they are not in git, and measuring needs none of them. What is there already is left alone.
 
 - **The soundfont** MuseScore_General 0.2 (MIT) in `soundfonts/MuseScore_General/`, and **FluidSynth** 2.6.4 in `tools/fluidsynth/`: only for
   scores. Their addresses are in `ledger.md`; the exact paths in `recipes/music/sampler.py`.
