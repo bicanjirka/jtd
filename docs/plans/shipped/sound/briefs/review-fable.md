@@ -10,8 +10,8 @@ cleanly, so that nothing has to be rewritten for it now or for the next level's 
 reviewed alone by someone who did not build it. **You look at what only shows across packages**, and at whether the
 design the plan promised is the design the code has.
 
-`<job>` is `C:/Users/juras/dev/jtd/.claude/worktrees/sound/docs/features/sound/audition/job`. The tree is the worktree
-`C:/Users/juras/dev/jtd/.claude/worktrees/sound`; your launch prompt names the base commit and which review this is
+`<job>` is `<repo>/docs/features/sound/audition/job`. The tree is the worktree
+`<repo>`; your launch prompt names the base commit and which review this is
 (0, 1 or 2) with its own questions from `orchestration.md`, section 5.
 
 ## Read

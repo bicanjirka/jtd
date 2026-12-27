@@ -49,7 +49,7 @@ Preflight P0 of [`orchestration.md`](orchestration.md): the tree is checked, and
 
 | Exception | Ships | Source |
 |---|---|---|
-| `amb.rain` | code, round 1 | no rating; the owner's answer to Q2, "Rain is from code"; blind, no difference |
+| `amb.rain` | code, round 1 | no rating; the owner's answer to Q2, rain from code; blind, no difference |
 | `ui.spell.ready.stormcloud` | code, round 3 | kept in a question after the round, in the export's notes |
 | `ui.spell.ready` (round 2) | nothing | replaced by the eleven |
 | `mus.ridge.bed` | set C, round 2 | the owner's choice; B was kept too |

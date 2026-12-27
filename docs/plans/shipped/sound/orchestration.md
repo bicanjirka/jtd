@@ -5,7 +5,7 @@ waves, when a package is done, who reviews what, what the owner decides. What ea
 [`phases.md`](phases.md); this file never repeats it. Shaped after the visual polish session
 (`docs/plans/shipped/visual-polish-session.md`), with what went wrong there turned into rules here (section 12).
 
-`<job>` is `C:/Users/juras/dev/jtd/.claude/worktrees/sound/docs/features/sound/audition/job`: briefs, reports,
+`<job>` is `<repo>/docs/features/sound/audition/job`: briefs, reports,
 findings, logs and the session's journal. It is ignored by git and lives through a cleared session.
 
 ## 1. The aim
@@ -236,7 +236,7 @@ findings. Its findings are a JSON file, the worst first, each verified in the co
 - **At most three builders at once, four in wave 3** (OD8), and one Fable subagent at a time. Eight builders in the
   polish session put the processor at 99 % and timed tests out; four ran well. A sound maker's local model runs on
   the slow cores only (section 8).
-- **Builders** work one a package, each in its own worktree `C:/Users/juras/dev/jtd/.claude/worktrees/snd-<id>` on
+- **Builders** work one a package, each in its own worktree `<repo>/../snd-<id>` on
   the branch `snd/<id>`, cut from the tip of `sound` at the wave's start, and commit there. A, B and S work in the
   worktree `sound` without git writes; the orchestrator commits their tracked files by name after checking them.
 - **Briefs are three layers:** the common file of the role ([`briefs/common.md`](briefs/common.md), `review.md`,
@@ -384,7 +384,7 @@ was not checked; what only the owner's ear has judged and what nobody has.
 You lead the building of jTD's sound until every package of the plan is done. You are the owner and long-term
 maintainer of jTD; its design is yours. Technical debt paid today multiplies in value over time.
 
-Work only in the worktree C:\Users\juras\dev\jtd\.claude\worktrees\sound, on the branch sound, and in the package
+Work only in the worktree <repo>, on the branch sound, and in the package
 worktrees you make beside it. Never touch the main checkout; never move main, never push, never merge. <job> is
 docs\features\sound\audition\job in that worktree.
 

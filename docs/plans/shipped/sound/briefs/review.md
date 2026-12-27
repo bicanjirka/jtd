@@ -8,7 +8,7 @@ Sound is the largest module this codebase has taken at once. The owner cares mos
 architecture cleanly. **Look hardest at the design**: a structure that is wrong here is paid for by everything built
 on it later.
 
-`<job>` is `C:/Users/juras/dev/jtd/.claude/worktrees/sound/docs/features/sound/audition/job`. Your launch prompt names
+`<job>` is `<repo>/docs/features/sound/audition/job`. Your launch prompt names
 the worktree, the branch and the package's phase. `git -C <worktree> diff sound...<branch> --stat` lists the change,
 `git -C <worktree> diff sound...<branch> -- <path>` shows a file's.
 

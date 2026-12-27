@@ -1,6 +1,6 @@
 # Plan: Enemy affixes (`docs/features/shipped/FEATURE-enemy-affixes.md`)
 
-**Status:** planned 2026-11-09. Not started.
+**Status:** planned 2026-11-09, implemented.
 
 ## How to use this plan
 

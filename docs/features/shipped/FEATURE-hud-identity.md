@@ -1,7 +1,7 @@
 # Feature Request: HUD identity
 
 **Status: implemented.** The review and the options, as real screenshots of the game:
-<https://claude.ai/artifact/29BfwEsGcojNEeP4UC7vp8>. The colours, values and rules: [`docs/UI.md`](../../UI.md).
+<https://claude.ai/artifact/29BfwEsGcojNEeP4UC7vp8> (private). The colours, values and rules: [`docs/UI.md`](../../UI.md).
 
 ## Summary
 

@@ -1,9 +1,9 @@
 # Feature Request: Tower visual revamp
 
-Status: **ready for implementation** (fourth review 2026-12-01: every visual regression and proposed look in section 5
+Status: **implemented** (2026-12-03; fourth review 2026-12-01: every visual regression and proposed look in section 5
 approved, the Aerie family redrawn with its nest of eggs, the blend of Ruby and Shade named Bloodstone; a final art
 review raised it to 8/10, see "Decisions made"). Concept art, drawn by lab code through the game's
-own being painter: [`tower-visual-revamp-art/`](tower-visual-revamp-art/). Nothing in the game is changed yet.
+own being painter: [`tower-visual-revamp-art/`](tower-visual-revamp-art/). The text below is as it was written before the build.
 
 ## Summary
 
@@ -121,8 +121,8 @@ stood in one place (the Shade's tower on the Ruby's rocks, two great shards out 
 - **Bloodstone, the blend, is one work:** the Shade's stepped shaft grows out of the geode's cup, the ember's light at its root;
   between its horns the Ruby's heart, a small shard glowing rose. No fins, no ledge spikes, no great shards round it:
   the geode is its foot, and it is lighter to paint than before.
-- **The nest on every look** (`nests.png`; reopened by the owner, 2026-12-01: "cluster more eggs together, no
-  symmetry"). The eggs lie heaped together in one clutch, in one bowl at the front right of the foot, where nothing of
+- **The nest on every look** (`nests.png`; reopened by the owner, 2026-12-01: more eggs together and no
+  symmetry). The eggs lie heaped together in one clutch, in one bowl at the front right of the foot, where nothing of
   the tower stands before them: they touch and overlap a little, lean each its own way and differ in size, the few
   at the heap's front the largest so that two or three egg shapes still read at 1x; the heap grows unevenly as places
   are added, the eggs a little smaller, and reads as one mass, a clutch, apart from the Tier IV studs at the footing's

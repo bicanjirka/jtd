@@ -13,7 +13,7 @@ strip, the tower bar's price-under-icon counts and key chips. It should also sho
 rounds. The dev panel's wave-script preview is the same preview and changes with it.
 
 1:1 mock of the chosen design (option B) beside today's panel, and the dev Spawn row:
-https://claude.ai/artifact/H9QfzpaA5XpsNzRA85Xx6a
+https://claude.ai/artifact/H9QfzpaA5XpsNzRA85Xx6a (private)
 
 ## Current state (what exists today)
 

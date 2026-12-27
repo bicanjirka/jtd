@@ -10,7 +10,7 @@ Q15 confirmed as A.
 **Answered by the owner on 2026-12-22:** ⭐ A for Q31, Q32 and Q33 (the Menhir's burst, its shoved and its crowd stay as
 written); the Menhir stays at twice its Obelisk's cut; a stone's end at a wave's end or a sale stays in `TODO.md`.
 
-**What a spell's hits use and feed (asked by the owner on 2026-12-21, answered "as today"):** a player spell is cast
+**What a spell's hits use and feed (asked by the owner on 2026-12-21, answered: as it is today):** a player spell is cast
 by its tower and does what it does today. Its hits charge no bar but for the Burst's two (an Arc's crit with Feedback,
 the Static an Arc or a Storm Cloud's bolt leaves); a Sniper spell's shot counts for Steady Aim and the every-4th shot
 and fires every proc, but never ricochets; the Ice Shockwave's freezes count for Release, Feeding and Shatter. Burst

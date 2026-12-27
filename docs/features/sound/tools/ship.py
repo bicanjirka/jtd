@@ -43,7 +43,7 @@ class Row:
 
 # The first row that fits an id counts.
 EXCEPTIONS = (
-    Row("amb.rain", "no rating; the owner's answer to Q2, 'Rain is from code'; blind, no difference", "code", 1),
+    Row("amb.rain", "no rating; the owner's answer to Q2, rain from code; blind, no difference", "code", 1),
     Row("ui.spell.ready.stormcloud", "kept in a question after the round: the export's notes, popup-2026-12-23", "code", 3),
     Row("ui.spell.ready", "kept, then replaced by one sound for each spell"),
     Row("mus.ridge.C.bed", "the owner's choice; B was kept too", "score", 2, ".C"),

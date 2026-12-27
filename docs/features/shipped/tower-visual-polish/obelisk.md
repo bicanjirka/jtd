@@ -72,7 +72,7 @@ All lines fit. Added to `docs/CONTENT.md`: Knell, whose stone rings; without a b
 
 ## Done with the body
 
-On branch `polish-obelisk`, worktree `C:/Users/juras/AppData/Local/Temp/claude/obelisk/work`; beside it `before`, the commit
+On branch `polish-obelisk`, worktree `<job>/obelisk/work`; beside it `before`, the commit
 `746da0f0a`, and `old/` and `new/` with the sheets. The stone is `MenhirCut`, its rune a kept mark from `ObeliskWorks`.
 
 - O5: a menhir of eight worn faces, broad to the front, leaning left, its top sloping down to the right over a blunt

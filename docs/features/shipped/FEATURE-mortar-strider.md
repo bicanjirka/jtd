@@ -163,7 +163,7 @@ P       = min(2.6, 1.1 + 0.32 × d) cells           d = the flight's length on t
   loadouts) after.
 - Threading and the render pipeline are unchanged: the new values are read on the game loop into the frame, and
   `td.ui.render` stays AWT-free.
-- The Burst's stone flies higher than now; that is wanted ("default for every lob", the user, 2026-11-18).
+- The Burst's stone flies higher than now; that is wanted (the user, 2026-11-18: it is the default for every lob).
 - Tests: the arc and the pose reads are mechanics (test them on inputs and formulas, never the art's numbers as
   content); a `BoardRendererTest` or `TowerPoseTest` per new pose read, as the visual polish did.
 

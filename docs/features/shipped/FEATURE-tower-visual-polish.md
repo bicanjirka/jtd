@@ -1,7 +1,7 @@
 # Feature Request: Tower visual polish
 
-**Status:** art final, approved by the user 2026-11-18 after four rounds of review; ready to implement. Nothing is
-implemented yet. The implementing session starts at "Instructions for the implementing session".
+**Status:** art final, approved by the user 2026-11-18 after four rounds of review, and implemented. The text below
+is as it was written before that.
 
 ## Summary
 

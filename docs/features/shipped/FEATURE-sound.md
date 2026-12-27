@@ -3,12 +3,12 @@
 > **Status: built, 2026-12-24.** The owner has heard the rounds in the catalogue, kept every sound of the first set and all 46 that follow, all of which the game plays, and answered every question.
 > This request says what was wanted, what was true before and what was decided; its figures are those of the day it was written. How it
 > was built, and the figures as built, are in the plan, [`docs/plans/shipped/sound.md`](../../plans/shipped/sound.md). Nobody has yet heard a whole level in the running game: that is the owner's last listening, and
-> the review page, <https://claude.ai/artifact/5hYvYtyXS1hS3KucUGMnBb>, plays what the game plays and takes the answers.
+> the review page, <https://claude.ai/artifact/5hYvYtyXS1hS3KucUGMnBb> (private), plays what the game plays and takes the answers.
 
 ## Where we are
 
 - ✅ **Rounds 1, 2 and 3 are heard.** The owner listened to all of them in the catalogue, a private page:
-  <https://claude.ai/artifact/HynTrHwA1pJZKQqzZYSERy>. The verdicts were read back from its store and lie in the repository since
+  <https://claude.ai/artifact/HynTrHwA1pJZKQqzZYSERy> (private). The verdicts were read back from its store and lie in the repository since
   (`verdicts/2026-12-23.json`). What was kept, changed and dropped stands below.
 - ✅ **Every question is answered**, those that a review of the plan raised too. The answers are under "The sixteen questions, answered". What is still left to the ear
   is listed after them.
@@ -54,8 +54,8 @@ model's version once the page had named them; that one has the "keep".
 
 | Verdict | From code | From the local model | Music and try-outs |
 |---|---|---|---|
-| **Kept, the take of round 1** | rain (`amb.rain`, by Q2), wind (`amb.wind`), the Mortar's blast in its heavier take (`tw.mortar.blast`), a small death (`en.death.small`), a life lost (`sig.life.lost`), a wave's start (`sig.wave.start`), a twin's fall (`boss.twin.falls`), the count (`boss.bond.count`), the rebirth (`boss.reborn`) | far thunder (`amb.thunder.far`), the clap (`boss.thunder.clap`), the Thunder's rumble (`boss.thunder.rumble`), a big death (`en.death.big`), victory (`sig.victory`), an upgrade (`ui.upgrade`) | the twins' fight, all layers but `fury`; their tunes 1, 2 and 4 (the fight is built on 2); the level's music B ("good"), which is not the choice; the dulled pause; music that grows as health falls ("almost cannot be heard, but ... very nice touch") |
-| **Kept, the take of round 2** | the Lightning's sprint (`boss.lightning.sprint`), a Gale's gust (`en.gale.gust`), the bonus (`sig.bonus`), a wave cleared (`sig.wave.clear`), the last life (`sig.life.last`), defeat (`sig.defeat`), Lightfall (`sp.lightfall`), the Burst's splash (`tw.burst.splash`), the Mortar's launch (`tw.mortar.launch`), building (`ui.build`), a refusal (`ui.refuse`) | the Thunderstrike (`sp.thunderstrike`), the twins' end (`boss.end`, with rain from code under it), a Raindrop's death (`en.raindrop.death`), the flame with its start and end (`tw.scorcher.flame`, set 2 dB lower) | the level's music C, its new `bed`; the twins' `fury`, its fast figure at half speed ("it is fine now"); the level's music in calm moments, in its quiet form |
+| **Kept, the take of round 1** | rain (`amb.rain`, by Q2), wind (`amb.wind`), the Mortar's blast in its heavier take (`tw.mortar.blast`), a small death (`en.death.small`), a life lost (`sig.life.lost`), a wave's start (`sig.wave.start`), a twin's fall (`boss.twin.falls`), the count (`boss.bond.count`), the rebirth (`boss.reborn`) | far thunder (`amb.thunder.far`), the clap (`boss.thunder.clap`), the Thunder's rumble (`boss.thunder.rumble`), a big death (`en.death.big`), victory (`sig.victory`), an upgrade (`ui.upgrade`) | the twins' fight, all layers but `fury`; their tunes 1, 2 and 4 (the fight is built on 2); the level's music B, judged good, which is not the choice; the dulled pause; music that grows as health falls (hardly heard in the try-out, but liked) |
+| **Kept, the take of round 2** | the Lightning's sprint (`boss.lightning.sprint`), a Gale's gust (`en.gale.gust`), the bonus (`sig.bonus`), a wave cleared (`sig.wave.clear`), the last life (`sig.life.last`), defeat (`sig.defeat`), Lightfall (`sp.lightfall`), the Burst's splash (`tw.burst.splash`), the Mortar's launch (`tw.mortar.launch`), building (`ui.build`), a refusal (`ui.refuse`) | the Thunderstrike (`sp.thunderstrike`), the twins' end (`boss.end`, with rain from code under it), a Raindrop's death (`en.raindrop.death`), the flame with its start and end (`tw.scorcher.flame`, set 2 dB lower) | the level's music C, its new `bed`; the twins' `fury`, its fast figure at half speed; the level's music in calm moments, in its quiet form |
 | **Kept, with a note on when it plays** (round 2) | the Obelisk's field (`tw.obelisk.field`, set 16 dB lower): only with an enemy inside | the Aerie's launch (`tw.aerie.launch`): only at the release, not at every missile. For the first pilot the owner has since asked for it on every missile (below) | - |
 | **Kept, the take of round 3** | the next two tables | the Raincloud's burst, the Aerie's hit | - |
 | **To change later** | - | - | time turned back (Q18), with The Last Hour |
@@ -355,7 +355,7 @@ Answered by the owner on Dec 22 and 23, 2026 (`request.md`, `journal.md`).
 **After an independent review of the plan (Dec 23), the owner answered four questions:**
 
 - ✅ **The Nuke's 0.2 seconds of silence:** everything goes silent.
-- ✅ **The saved mix:** "just listening", not a wish.
+- ✅ **The saved mix:** made while listening, not a wish.
 - ✅ **Round 3's notes:** there were none, only verdicts.
 - ✅ **The volumes are set by a slider.** It is a new kind of control, and the rule that names the kinds is widened for it.
 
@@ -381,8 +381,8 @@ Answered by the owner on Dec 23, 2026. Words in quotes are the owner's.
 level from the start. The other five levels' own music, ambience and bosses follow in rounds.
 
 **Q2 ✅ What music does a level have, and how are effects made?**
-- **The level's music belongs to the calm moments**, between waves: "music can play but as soon as tower and units start making noises,
-  it should go to the background, quiet, slow down or stop completely, and start again on calming moment". The boss fight has its own
+- **The level's music belongs to the calm moments**, between waves: as soon as towers and enemies are heard it
+  steps back, and it comes forward again when it is calm. The boss fight has its own
   music.
 - **How it gives way**, chosen by the owner in round 2's try-out: it goes quiet; it does not slow down or stop. The wave itself is the
   signal, not how loud the board is. It leaves over 1 second, stays 18 dB back, and returns over 4 seconds once 3 seconds of calm have
@@ -449,7 +449,7 @@ rule for the first pilot make it **102, thirteen more**:
   gives no spell of its own. Only The Rift does, the Tether (renamed Morale on `main` since) and the Breach; their ready sounds come with that level.
 
 **Q18 ✅ Which of the three wishes belong to the first version?** The calmer pause. The other two come with The Last Hour:
-- **Music that grows as a boss's health falls.** The twins do not get it. In the try-out it "almost cannot be heard", so it must be
+- **Music that grows as a boss's health falls.** The twins do not get it. In the try-out it could hardly be heard, so it must be
   plainer when it is made.
 - **Time turned back:** the ambience is always reversed. The music is reversed at its true pitch, and only if that sounds
   natural. Game effects are never reversed.

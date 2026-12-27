@@ -1,5 +1,7 @@
 # Plan: Enemy Stats (`docs/features/shipped/FEATURE-enemy-stats.md`)
 
+**Status:** implemented.
+
 ## Context
 
 Every new enemy mechanic has so far added its own step to the hit pipeline (`Trait.onHit` →

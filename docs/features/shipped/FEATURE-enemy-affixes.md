@@ -1,5 +1,7 @@
 # Feature Request: Enemy affixes
 
+**Status: implemented.**
+
 ## Summary
 
 Enemy affixes, inspired by Diablo 3 and 4: adjectives a level author puts on an enemy in a wave

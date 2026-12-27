@@ -1,5 +1,7 @@
 # Plan: Tier IV
 
+**Status:** implemented, 2026-12-19.
+
 > Implements `docs/features/shipped/FEATURE-tier-four.md` (the design, approved whole by the owner on 2026-12-18).
 > Written for a cluster: one orchestrator, up to six builders in their own worktrees, one reviewer at the end.
 > **This file and the files in `docs/plans/shipped/tier-four/` are all a reader needs.** No memory file is required.

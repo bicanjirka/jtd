@@ -1,8 +1,7 @@
 # Design review — phase 1 results and handoff
 
-Status: **phase 1 done (prompt sections 0–3, analysis only, nothing in `src` changed)**. Phase 2
-(sections 4–7: probes, verdicts, document patches) starts from this file. The prompt for it is
-at the end, ready to paste.
+Status: **finished; a record.** Phase 1 (prompt sections 0–3) and phase 2 (sections 4–7: probes, verdicts,
+document patches) are both below, phase 2 with what was carried out of it.
 
 Goal of the whole review: make jTD as modular, well designed (object design and a functional
 style) and cheap to change as possible. A change is worth making only if it shows a benefit:

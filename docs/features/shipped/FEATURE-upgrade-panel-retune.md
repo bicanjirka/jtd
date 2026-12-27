@@ -10,7 +10,7 @@ Every tower's panel works the same way, the Burst included. Each tier gets a but
 nodes. Node positions are set by hand per tower, so builds can lean left and right. The panel leaves room for a
 future Tier IV.
 
-The design was approved on the live mock: <https://claude.ai/artifact/6cLNy3VRDpfHvgmoqAHeXR>. Renders of it are
+The design was approved on the live mock: <https://claude.ai/artifact/6cLNy3VRDpfHvgmoqAHeXR> (private). Renders of it are
 kept beside this doc, in `upgrade-panel-retune/`:
 
 | Mortar | Burst (skip-tier badges) | Sniper with a placeholder Tier IV |

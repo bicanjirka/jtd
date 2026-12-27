@@ -371,7 +371,7 @@ End with report.md (section 10).
 
 - **One session, several packages.** Context: the owner wants the look finished; the work is several requests' worth.
   Decision: waves of packages that ship alone, all finished in one session, the shortfalls as accepted weak spots in
-  `TODO.md` (owner: "no leftovers"). Rejected: one feature a session (slow); one branch for all (one bad package
+  `TODO.md` (owner: nothing left over). Rejected: one feature a session (slow); one branch for all (one bad package
   blocks the rest); parking what is not at the bar (leaves work undone).
 - **The study and the direction first.** Context: the owner asked that feasibility be measured first and wants to see
   where the enemies go before any family is redrawn. Decision: tools, study and draft before the session, the owner
@@ -400,7 +400,7 @@ End with report.md (section 10).
 - **Every rank of the ladder is drawn** (owner, in the session). Context: the levels send only some ranks of some
   looks. Decision: each redrawn look has all five ranks, judged on the ranks sent today and on the ladder's top.
   Rejected: drawing only what a level sends.
-- **The session ended on its own** (owner, in the session: "continue autonomously by existing rules"). From the five
+- **The session ended on its own** (owner, in the session: go on alone by the rules there are). From the five
   families on, what the plan, the pick and earlier answers settle was decided by the orchestrator and said in
   `report.md`; the families and the enemies' foundation were joined with `session` on one branch and measured there,
   and `main` was fast-forwarded to that tip.

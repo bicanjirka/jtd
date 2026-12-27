@@ -1,5 +1,7 @@
 # Implementation plan: the tower and effects visual revamps
 
+**Status:** implemented, 2026-12-03.
+
 Plan for `docs/features/shipped/FEATURE-tower-visual-revamp.md` (below **T**) and
 `docs/features/shipped/FEATURE-effects-visual-revamp.md` (below **E**). A reference such as `T§3` or `E R31` points at a
 section or a regression row of the request; looks are not restated here. The lab in
@@ -1045,7 +1047,7 @@ p99 on a machine where four other agents compile is noise. So:
 1. **Authoritative numbers are the orchestrator's**, on merged `main`, between waves, with no agent running: three
    runs of each loadout, the median of the three reported p99s. Only these go into the perf log and decide gates.
 2. **An implementor measures only what its brief names, once, at the end**, and reports it as indicative:
-   - under the machine-wide lock: `mkdir C:/Users/juras/AppData/Local/Temp/claude/jtd-perf.lock` (retry every 30 s
+   - under the machine-wide lock: `mkdir <job>/jtd-perf.lock` (retry every 30 s
      until it succeeds; `rmdir` in the same command line after the run, also on failure);
    - **A/B back to back** in its own worktree: the WP's base commit, then its head, same loadout; it reports both and
      the ratio. A ratio survives noise that an absolute p99 does not;
@@ -1251,7 +1253,7 @@ enemy. The steady state fits the `ENEMIES` share; p99 and first sight do not, fo
 
 - **The zone patch is redrawn nearly every frame** (`KeptPatches.draw` is 97% of `KeptPatches.paint`): a patch holds
   every disc of its kind, so any disc that starts, steps or ends changes its key. The unclipped inset band and a
-  4-step shrink save only 10 to 20% (patch for WP-24 to start from: `C:/Users/juras/AppData/Local/Temp/claude/jtd-wt/sp1-partA.patch`).
+  4-step shrink save only 10 to 20% (patch for WP-24 to start from: `<job>/jtd-wt/sp1-partA.patch`).
   Decided for WP-24: **D10 in full is needed**: keep per cluster (a change redraws only its own cluster), the band
   and the stepped shrink, payload still layers kept (`GroundArt.paint` is 10 to 12% live), the piece caps
   (`ON_ZONES` is about 10 ms of pieces). A miss must not allocate a fresh ARGB picture of the patch's size each

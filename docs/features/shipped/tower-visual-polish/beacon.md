@@ -46,7 +46,7 @@ today" is what it showed before, on main at `bb9bef094`. An ID such as N3 is set
 
 ## Done with the body
 
-On branch `polish-beacon`, worktree `C:/Users/juras/AppData/Local/Temp/claude/beacon/work`; beside it `before`, the commit
+On branch `polish-beacon`, worktree `<job>/beacon/work`; beside it `before`, the commit
 `c9ed005d9`, and `old/` and `new/` with the sheets. The lighthouse is `LighthouseCut`, the Spotlight's lit side
 `BeaconWorks`.
 

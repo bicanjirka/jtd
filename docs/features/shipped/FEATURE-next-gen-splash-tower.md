@@ -281,7 +281,7 @@ built from the pose.
     Gentler steps (a quarter, three eighths, a half and 1 Spark, so a boss gives one) read 42, 46 and 50, the Arc
     every 2.3-3.4 s, if the report asks for them.
 13. ✅ **The Hex and Storm picks** were marked `rebalance` (Hex $3 and $9, Storm $6 and $13) and are retuned on paper
-    (the user, 2026-11-14: "rebalance now"). Blight's poison drops to 3% of base damage a tick: $3 and $7, still
+    (the user, 2026-11-14). Blight's poison drops to 3% of base damage a tick: $3 and $7, still
     Doom for an Elite, a Boss, a Knight and a Juggernaut, Blight for the rest; Blight Cloud prices $16, from $21.
     Raising Doom instead (40%, Deep Doom 55%) closed the gap further but took the Doom build at Tier III from +29% to
     +44% of the reference. Thunderclap rises to 40% and Thunderstrike drops to 200%: $10 each, even. At 25% the mass

@@ -143,7 +143,7 @@ sequenceDiagram
 | the same | three more figures of a cue's rule have one user each: `ownGap` and `takeByNumber` (the bond's count) and `neverRestored` (a wave's start) | the same reason: the other way names a cue in the mixer's code |
 | the same | `Fight` and its parts come from one boss | they are a first shape, and the plan says so ("What the next change costs") |
 | `GameLoop.stop()` joins without bound | the sound thread's stop, at the program's exit, waits 200 ms at most | nothing reads its state afterwards, and an exit must not hang on an audio driver |
-| `CLAUDE.md`: "a tick or frame build slower than the base gets a fix" | for this feature a slower tick or frame build is reported as a figure; only a broken absolute limit gets a fix. The rule's text stays | the owner's word, quoted under "Performance" |
+| `CLAUDE.md`: "a tick or frame build slower than the base gets a fix" | for this feature a slower tick or frame build is reported as a figure; only a broken absolute limit gets a fix. The rule's text stays | the owner's word, noted under "Performance" |
 
 ## Packages and types
 
@@ -599,11 +599,8 @@ master gain zero, also the buffer's delay, the late blocks and the longest pause
 
 ## Performance
 
-**Sound is built whole first and tuned afterwards.** Asked on 2026-12-23 whether the harness's row "Frame build" may rise by 0.2 ms and 64 KB for sound, the owner answered (in Czech; translated):
-
-> "I do not bother with thorough optimisation and frequent measuring of strict limits for now. Premature optimisation is the root of all evil. So do only healthy checks along
-> the way and implement with the best intent, but do not spend time on optimisation yet; finish the whole feature end to end. Since you will not be changing the graphics and rendering of
-> things already finished and optimised, performance and all metrics of sound can be tuned separately afterwards. We will make tools for that and attend to it later."
+**Sound is built whole first and tuned afterwards.** Asked on 2026-12-23 whether the harness's row "Frame build" may rise by 0.2 ms and 64 KB for sound, the owner answered: only healthy
+checks along the way, and no time on optimisation until the whole feature works end to end; its speed is then tuned on its own, with tools made for it.
 
 **What is read, and what it decides:**
 

@@ -3,7 +3,7 @@
 **Status:** implemented 2026-11-16 (the Beacon's own look with its rework); drafted 2026-11-10, reviewed with the whole bundle 2026-11-13; the art pass drew it the same day
 (`next-gen-art/`) in the raised view the user chose, and the enemies and ground zones already in the game were
 moved into the same look ("The rest of the board"). Part of `FEATURE-next-gen.md`, whose appendix
-holds the visual request as given; this doc owns its "all towers" parts, keyed to tiers.
+holds the visual request in short; this doc owns its "all towers" parts, keyed to tiers.
 
 **Implemented 2026-11-14 (everything a tower's rework draws from):** the calm board (the pips, chevrons, halos,
 gold barrel, the Beacon's lines and the XP ranks went; one upgrade arrow), the palette, every tower's foundation at
@@ -58,7 +58,7 @@ Every tower is drawn by `TowerSpriteFrameBuilder` (sprite and head) and `TowerEf
   `shipped/FEATURE-effect-visuals.md`): Sunder, Crack, Scorch, Bleed, Expose, Priority, Reveal, Chill, Freeze, Daze,
   Doom, Blight, Inversion, Vulnerable, Soulfire, Toll. The Obelisk's doc finds that Silence shows only in the enemy's
   pane.
-- An earlier art mock, "jTD Tower Revamp Previews" (https://claude.ai/artifact/So7xnUnVE6o6f3iUhmyUYH), tried two
+- An earlier art mock, "jTD Tower Revamp Previews" (https://claude.ai/artifact/So7xnUnVE6o6f3iUhmyUYH (private)), tried two
   directions (instruments around a core; a grounded workshop) and set freeform tier shapes against one shared tier
   grammar at 32 px cells. It is inspiration, not a decision.
 
@@ -137,7 +137,7 @@ names its own parts:
 - **A placed tower settles**: over a third of a second on the tick clock it grows out of its cell from under half
   its size, overshoots a little and settles back, a thin ring of dust running out from under it. A tower restored
   from a save does not.
-- **Idle life** (the user, 2026-11-14: "game looking alive is more important"). A tower with nothing to do carries
+- **Idle life** (the user, 2026-11-14: a game that looks alive matters more). A tower with nothing to do carries
   one small living light, on the wall clock (the tower visual polish, 2026-11-18, adds the Stormcaller's sparks, the
   Hexer's turning ball, the Obelisk's climbing runes, the Aerie's birds and its nest turning while it idles): the Sniper's lens and the Mortar's shell glint once in a while, the
   Scorcher's pilot flame flickers, the Stormcaller's ball, the Hexer's brew, the Aerie's tip and the Obelisk's rune
@@ -395,7 +395,7 @@ Each was in the delivered code or its notes, and is fixed unless it says otherwi
 
 ⭐ marks the preferred option.
 
-1. ✅ **XP ranks.** Dropped (the user, 2026-11-13: "drop, redone by the visual revamp anyway"). The tier is the
+1. ✅ **XP ranks.** Dropped (the user, 2026-11-13: the visual revamp redoes them anyway). The tier is the
    tower's rank, and the foundation shows it. The rank diamonds and the rank-up glow go, and the pane shows XP
    toward the next gate.
 2. ✅ **The tier unlock on the board.** The first option (the user, 2026-11-13), drawn frame by frame on
@@ -409,7 +409,7 @@ Each was in the delivered code or its notes, and is fixed unless it says otherwi
      top left on every tower, and a soft contact shadow under the foundation. Still no gradients but glows, still no
      image assets.
    - Flat as today, only more opaque, and richer by shape alone.
-4. ✅ **A tower's footprint.** It grows (the user, 2026-11-13: "try it visually and evaluate"). Both are drawn on
+4. ✅ **A tower's footprint.** It grows (the user, 2026-11-13: to be tried and judged by eye). Both are drawn on
    [the directions sheet](next-gen-art/directions.png), rows B and B2. At 1x and above both read; at the smallest
    zoom the plinth steps are under a pixel each and only the growing footprint still tells a Tier III tower from
    a Tier I. A constant footprint also makes a bare $15 tower as large as a finished one. The cost: a Tier III
@@ -434,7 +434,7 @@ Each was in the delivered code or its notes, and is fixed unless it says otherwi
 8. ✅ **Range nodes.** The request had range upgrades make a tower read bigger or taller; next-gen ties the
    foundation to the tier. The tier alone changes the foundation; a range node lengthens the head's barrel or nozzle
    a little where the tower has one, and the selection circle shows the reach (final review, autonomously).
-9. ✅ **Plan view or raised view.** Raised (the user, 2026-11-13: "I prefer B, a raised view"), drawn against the plan
+9. ✅ **Plan view or raised view.** Raised (the user, 2026-11-13), drawn against the plan
    view on [the directions sheet](next-gen-art/directions.png). The towers stand up: the coil, the spire, the
    Obelisk and the lighthouse read at once, and Tier III looks like a prize. What it asks of the board is under "Art
    direction": back-to-front painting, enemy marks over the towers, a cell that stays the tower's own square. The

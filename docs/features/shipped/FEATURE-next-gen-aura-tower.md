@@ -284,7 +284,7 @@ From the review rounds (2026-11-13):
 
 ## Open questions
 
-1. ✅ **The price.** $15, since it adds no damage (the user, 2026-11-13: "the cheapest tower"). The Sniper and the
+1. ✅ **The price.** $15, since it adds no damage (the user, 2026-11-13: the cheapest tower). The Sniper and the
    Burst cost $15 too in the drafts, so it shares the lowest price until the balance pass sets them all.
 2. ✅ **Showing what XP is worth.** A Lit tower's pane shows its XP bonus as a percentage with the Lesson's name,
    beside its XP toward the next gate (which every tower's pane shows once ranks go). No forecast of when the tier

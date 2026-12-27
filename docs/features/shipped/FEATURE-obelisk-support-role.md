@@ -328,8 +328,8 @@ Asked after the findings above:
     reveal shows and what each tower lands on a hidden kind once revealed, and the competent player counts both.
 21. ✅ **How do the field's effects reach the other towers' shots?** Options were a linger after leaving, a wider
     field, or stronger effects. ↳ Stronger effects at the same reach.
-22. ✅ **When are the levels retuned?** ↳ Not in this feature. 💬 "do not tune by % hp, tune by wave composition, but it
-    will be another feature I guess". Question 16's answer (by enemy health) is withdrawn.
+22. ✅ **When are the levels retuned?** ↳ Not in this feature: a later one tunes them, by what a
+    wave is made of and not by enemy health. Question 16's answer (by enemy health) is withdrawn.
 23. ✅ **What happens to the field's effects that no player buys, even stronger?** Options were a linger, larger
     numbers, or leaving them to the general repricing. ↳ They linger 2 s after the enemy leaves.
 
@@ -378,10 +378,8 @@ Each has two options and a preferred one (⭐).
    - B: nothing on entry, +20% a stack: the field rewards slowing and bends.
    - ↳ A, and past full when Toll stacks beyond five (Meltdown's cap of 10: 1.5x).
 10. ❌ **How long does the base reveal last after an enemy leaves?** Superseded: there is no base reveal.
-    💬 "I do not agree with revealing any unit instantly. Invisibility should be a late game mechanic so it is
-    fine that the game forces player to buy sonar tower or some other invisibility revealing option. I might
-    agree with adding a "reveal for half a second and daze for half a second" obelisk field option to head
-    upgrade after attune. But having invisibility revealing mechanics for "free" is not good."
+    Invisibility belongs to the late game, so the game may ask for a tower that reveals: no reveal is free. One of half a
+    second with a Daze as short may be an upgrade of the Obelisk's head, after Attune.
     - A ⭐: a moment (about 0.5 s), so a tower beside the field can finish its shot; longer is Phase Field
       II's and True Sight's.
     - B: only while inside.
@@ -396,7 +394,7 @@ Each has two options and a preferred one (⭐).
 13. ✅ **What does Event Horizon become?**
     - A ⭐: each death inside strengthens the field's effects, +5% up to +100%, until the wave ends.
     - B: each death inside Dazes everyone still inside for 0.5 s.
-    - ↳ Neither. 💬 "each death increases the range for this wave by 10% stacking to 200%": each death
+    - ↳ Neither: each death
       inside widens the field by 10% of its range until the wave ends, up to twice its range.
 14. ✅ **Node names.** The node ids stay either way.
     - A ⭐: rename only names that now lie: Overcharged Coils I and II become Resonant Coils I and II.
@@ -424,10 +422,10 @@ Each has two options and a preferred one (⭐).
       can't today.
     - B: the shroud rule stays; Phase Field II reveals continuously while inside (paid, mid-tree), the Obelisk
       the full answer and Wide Band the partial one.
-    - ↳ Neither. 💬 "make ghost cast once per 3s and make the invisibility last 3s as well": the shroud is
+    - ↳ Neither: the shroud is
       cast every 3 s and lasts 3 s, so a reveal holds until the next cast instead of under a second. The
       reveal rule stays; Wide Band and the bought Obelisk reveals become real answers.
-18. ✅ **Where does the Obelisk's small reveal go?** Proposed as 💬 suggested: the first Toll stack of a visit
+18. ✅ **Where does the Obelisk's small reveal go?** Proposed as the owner suggested: the first Toll stack of a visit
     reveals for 0.5 s and Dazes for 0.5 s; Phase Field II lengthens the reveal to 2 s, True Sight to 4 s with a
     2 s Daze.
     - A ⭐: Phase Field I (head I, after Attune, 25 credits, no XP): the detector is a commitment, exclusive

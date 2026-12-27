@@ -1,6 +1,6 @@
 # Feature Request: Effects in the painted hand
 
-Status: **ready for implementation**: every look and regression approved (2026-12-01, five reviews), then raised to
+Status: **implemented** (2026-12-03): every look and regression approved (2026-12-01, five reviews), then raised to
 8/10 by a final art review ("Decisions made"). The owner reopened what that review left open (2026-12-01); the
 redrawn looks were decided in the same review, and the owner approved the review of the Doom's bite (2026-12-02).
 The paint shares were moved onto the 2x paint and the zones simplified after a live measurement (2026-12-02,

@@ -425,52 +425,13 @@ A suggestion only: **the implementor re-evaluates it against the code and change
 
 ---
 
-## Appendix: the request as given
+## Appendix: the request in short
 
-Typos fixed. The options above came out of a design conversation on this request.
-
-> list me all enemy stats, list all invisible stats (there used to be "healing received", maybe there is some related to crit,
-> because tower abilities need them). My goal is to review it and do similar I did with spirit few commits earlier - I removed
-> shield and heal related hidden stats, all is driven by spirit only.
-
-> Help me simplify this. I am considering following changes. Goal is to simplify how the game reads, works internally, removing
-> edge cases, exceptions, conditions everywhere and places that implement/evaluate the same mechanics at multiple places in the
-> code.
->
-> Make agility go negative, and think up what it can mean, to replace something that other mechanic in the game does.
->
-> Make negative resilience weaker, it increases crit chance taken so -100 resilience means everything always crits, right? That
-> is too powerful. Resilience should keep doing crit potency, and positive resilience lowers crit chance taken. But negative
-> resilience needs rework.
->
-> Remove slow and other effects resists, introduce tenacity, or something like that, that does it all. But it may break some lore
-> enemies, such as frost themed ones, or fire themed ones. Is it a good change? Or perhaps introduce a mechanics - crit potency,
-> chill/burn/freeze resists, which are affected by resilience/agility/tenacity and traits.
->
-> I would like to remove some effect interactions, they make the game hard to read and hard to plan. Advise me please.
->
-> I want to remove diminishing returns completely. Perma daze and perma freeze should be prevented somehow. My idea is that perma
-> hard CC of grunt/soldier enemies will be possible, but each and every veteran+ enemy gets native trait that triggers when it is
-> hard CCd for significant portion of time and it buffs itself with tenacity, stronger per higher ranks. Tenacity makes all effects
-> last longer/shorter, longer for negative (if negative value is allowed).
->
-> I am considering removing chill slowing linearly, it instead slows full % of move speed for the duration of the effect, effects
-> do not stack, always the highest slow is applied only, and when it stops, the enemy is getting faster up to the base speed, based
-> either on agility, tenacity, or based on nothing. Opinion?
->
-> Having agility and tenacity go negative to -100 would make all main stats behave the same. But what it does when it is negative
-> needs to be thought of and balanced.
-
-> Recovery: I'd have none. - rethink this again, I would like to prevent speed jumps from 20% speed to 100% speed in one tick
->
-> remove diminishing returns - does it mean ending 0.3s daze prevent another 3s freeze from landing? The tenacity solution proposed
-> solves this by lowering upcoming perma cc, not by preventing it. Think again. What I want is to prevent seeker-only levels from
-> winning the game by perma cc everything.
->
-> questions:
-> 1 yes, review all texts and docs
-> 2 explain more
-> 3 yes, I will rethink hexes in the upcoming tower revamp feature. Make a note there.
-
-> when done, create a feature request doc, with many details, all suggestions, options and open questions, put many details there
-> as I will finalize it in another session, commit it, push it
+- List every stat of an enemy, the hidden ones too, and simplify them as the shield and heal stats became Spirit.
+- Agility may go below zero, and that must mean something. Resilience below zero is too strong as it is and needs another effect.
+- One stat, such as Tenacity, in place of the resistances to slows and other effects, if the frost and fire enemies keep their lore.
+- Fewer interactions between effects: they make the game hard to read and to plan.
+- No diminishing returns. A lasting stun or freeze is allowed on Grunts and Soldiers; from Veteran up an enemy held for long answers
+  with Tenacity, more with rank. Towers that only stun and freeze must not win a level.
+- Perhaps a Chill that slows in full and does not stack, with no jump back to full speed in one tick.
+- Hexes are thought through in the tower revamp.

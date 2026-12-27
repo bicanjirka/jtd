@@ -1,5 +1,7 @@
 # Feature Request: Key hints and HUD unification
 
+**Status: implemented.**
+
 ## Summary
 
 Every control in the game shows its keyboard shortcut as a small key chip, the way the upgrade nodes already show

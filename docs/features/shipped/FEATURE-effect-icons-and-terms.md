@@ -1,5 +1,7 @@
 # Feature Request: Effect Icons and Terms
 
+**Status: implemented.**
+
 ## Summary
 
 The enemy and tower panes have grown one text row per stat, trait, effect, immunity and

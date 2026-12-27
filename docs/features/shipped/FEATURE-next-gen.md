@@ -154,7 +154,7 @@ unlock, the one upgrade arrow, the enemy marks ([marks](next-gen-art/marks.png))
 palette and the tier colours ([icons](next-gen-art/icons.png)). The enemies, the ground zones, the shells and
 today's towers already stand in the same look in the game ([theme](next-gen-art/theme.png); looks, "The rest of
 the board"). The earlier art mock, "jTD Tower Revamp Previews"
-(https://claude.ai/artifact/So7xnUnVE6o6f3iUhmyUYH), stays as inspiration.
+(https://claude.ai/artifact/So7xnUnVE6o6f3iUhmyUYH (private)), stays as inspiration.
 
 ## Shared between towers
 
@@ -219,7 +219,7 @@ keys until those towers are built.
    it in review rounds. Its tables (Bare tower, Tiers, Upgrade tree, Open
    questions) follow run-jtd's `SKILL.md`, "PreviewUpgrades".
 2. After each round, `td.ui.PreviewUpgrades` rebuilds the review board (today's panel with its real hovers beside the
-   new tree, live) and `ledger.md`. Published board: https://claude.ai/artifact/1o1xr7PS8Wxmwjr3MRd32M
+   new tree, live) and `ledger.md`. Published board: https://claude.ai/artifact/1o1xr7PS8Wxmwjr3MRd32M (private)
 3. Build the tower's look from its sheets in `next-gen-art/` (its Look section names them). A look that
    changes is drawn on a sheet again first.
 4. Plan, then implement in phases with a commit each, giving every node an id after its new name (see "Decisions for
@@ -336,7 +336,7 @@ reopened.
 | The Burst's turning head (Burst, 5) | None: the thrower itself moves. | It throws at random enemies, so a head that turned would jump with every throw: motion that means nothing. |
 | A forked tower's stones (Burst, 6) | They take the fork's colour on the same arc. | The request asked for it, and the fork then reads in flight. |
 | Blight's name (Burst, 9) | It stays Blight, its meaning marked as changed. | It still poisons; its marker, its colour and Prism's list keep working. |
-| How far an unguided stone may miss (Burst, 14) | It aims at where its target stands and never leads it; no node mends that. | The user's own words ("where it stood"). The flight time is tuning, held to one constraint: a Walker is still in the 100% zone when the stone lands. |
+| How far an unguided stone may miss (Burst, 14) | It aims at where its target stands and never leads it; no node mends that. | The user's wish. The flight time is tuning, held to one constraint: a Walker is still in the 100% zone when the stone lands. |
 | The Aerie's free Tier II slot (Aerie, 1) | It stays empty; the plan doesn't wait for it. | A tier has no fixed count. The user may still fill it. |
 | Swift Wings (Aerie, 12) | It stays a cheap Tier I stat. | A weak node is a price, and prices are the balance pass's. |
 | Ice Wake's Chill (Aerie, 13) | 30%, the number the paper already assumes. | A placeholder is needed to build it; the balance pass owns the number. |
@@ -389,82 +389,15 @@ None. What each plan still carries:
 
 ---
 
-## Appendix: the visual request as given
+## Appendix: the visual request in short
 
-Kept from `FEATURE-tower-visual-revamp.md` (removed 2026-11-13; its handwritten notes, in Czech, are in git history
-before that date and are folded into the tower docs). Typos fixed; the mine line's second "if hex" read as "if arc".
-What became of each line: the looks doc for the board, the tower docs for their own towers, `TODO.md` for the
-tooltip; dropped with the split: "visuals only", the foundation keyed to Attune, Awaken and Transcendent (now to
-tiers), the Burst's hole and its mines, Potency's and Mastery's text, Spotter's rename and Ricochet's bounce timing.
+What became of each point: the looks doc for the board, the tower docs for their own towers, `TODO.md` for the tooltip. Dropped with
+the split: "visuals only", the foundation keyed to Attune, Awaken and Transcendent (now to tiers), the Burst's hole and its mines,
+Potency's and Mastery's text, Spotter's rename and Ricochet's bounce timing.
 
-> Revamps the towers visually, keeping the recent visual style of terms, effects, abilities, header
-> panel etc. Create new icons for the tower build panel, according to the tower visuals. Keep it
-> similarly simple as now, max 2 colors, distinctive visuals, minimalist shape.
->
-> Revamp visuals, not mechanics. Only certain shooting mechanics in terms of bullet speed, distance,
-> time will be changed. But not tower abilities, perks.
->
-> Remove all those upgrade symbols and upgrade circles of towers, they will have different visuals.
-> Each base upgrade will change the non-movable background of the tower that looks like basement, a
-> turret body, the static object. Range upgrades evoke that the tower is getting bigger or taller.
-> Awaken and Transcendent change the shape / complexity of the basement. Tower head is the movable
-> part, it should have some animation on shooting or reloading, depending on the style of the tower.
-> Specials will enhance the tower visuals in different out-of-the-box ways, depending on the special.
->
-> Goal is to make it visually nicer, but less distracting. Now with all those upgrade marks and aura
-> pulses, it clutters the gameboard a lot. Available upgrade should still have some visual, such as a
-> green arrow up, or some other symbol that is commonly used for such thing. Tower XP ranks may or may
-> not have visuals, it depends whether they are useful.
->
-> **Sniper tower**
-> - keep triangle-like look and feel, but more like a watchtower. Base looks like current triangle,
->   attuned looks like two triangles, facing up and down. Add more opacity to the basement in general.
->   Awaken looks like hexagon, Transcendent like hexagon that is made of triangles.
-> - a shot should look like it is flying, very fast, but it should take 2 or 3 ticks till the line
->   connects to the enemy, evoking the feel of very fast shot, and opacity decrease should be faster.
->   Critical is still a white line.
-> - steady aim should stack, verify. Or does it stack only for upgraded sniper?
-> - tower head should look more like a sniper. Longer weapon.
-> - fix a bug that happens when an ability hover is on two lines
-> - tradecraft II should add very light range marker showing 2/3 of the range
-> - silver rounds - the 3rd shot should have different line visual, and also the tower weapon should
->   look differently when the tower has "next shot will be silver round" effect
-> - Spotter uplink - rename to Spotter, add a light red aiming laser line when aiming at the enemy past
->   the 1x distance
-> - Focused optics II - Frenzy on tower does some frenzy effect such as a tower weapon shaking,
->   emitting red dots, or similar
-> - executioner - add visual to execution
-> - charged shot also has its own visual and a tower head holding a charged shot does something. Beware
->   that head can be charged from multiple sources, silver rounds & charged shot for example, so this
->   effect should be possible to combine
-> - Hasted tower should look similar as frenzy tower, similar visual representation
-> - ricochet - bouncing should be animated, looking like a bullet (or grenade) bouncing between
->   targets, bounces should do an arc, looking like it is flying between targets, similar as the new
->   projectile creates a flying arc
-> - headhunter tower head looks differently when firing at an elite/boss
-> - sunder rounds - add to TODO.md that this should change, sunder armor should be applied to every
->   shot, not crits only
-> - fix a bug - when upgrading a node and mouse is at the same button, the next upgrade node text is
->   written to the same popup, that is correct, but in case the text is longer, the popup does not
->   change the size, but it should
-> - same as charged shot, also Deadeye Round, by Fourth shot, should add some visual to tower head or
->   the bullet path
->
-> **Burst tower**
-> - should keep circle visual, but look more like a hole to the ground that emits projectiles
-> - the shot should become the projectile, a small red ball being shot from the ground hole at random
->   enemies
-> - all projectiles (not missiles) should fly on a curve, like it was shot to the air and it starts to
->   drop down, like a cannon ball, mortar projectile, etc.
-> - visual may be like a gravitational representation of the very heavy object, and
->   attune/awaken/transcendent will increase its "density" visually
-> - arc and hex change the visual completely, hex looks like a witch with a cauldron, arc looks like a
->   tesla coil, still shooting the same projectiles, but with different color and possibly a different
->   speed and/or curve
-> - mine should look like a red pond if neither hex/arc was bought, like an electric charge if arc,
->   like a cursed pond if hex
-> - Mastery and potency - show the upgrade option based on the arc/hex path chosen only, not the other
->   one
-> - arc lightning should chain with some delay
-> - hex casting should look like a curse flying in space, each hex has different color, hexed enemy
->   has a hex overlay so that it is visible it was cursed, the overlay should symbolize the curse
+- Towers redrawn in the style of the terms and panels: simple, two colours at most, each distinct, with build icons to match. Looks,
+  not mechanics, but for how shots fly.
+- No upgrade symbols or circles round a tower. The foot shows the tier and grows with range; the head moves and shows firing or
+  reloading; a special shows in a way of its own. The board gets calmer, and an upgrade one can afford still has a sign.
+- Each tower gets a character of its own, its shots a flight one can see, and what its upgrades do a sign on the tower, the shot or
+  the enemy.

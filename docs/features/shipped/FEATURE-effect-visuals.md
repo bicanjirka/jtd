@@ -1,5 +1,7 @@
 # Feature Request: Visual effects for every effect, ability, trait and aura
 
+**Status: implemented.**
+
 ## Summary
 
 A player currently cannot see most of what the simulation is doing to an enemy. Every effect,

@@ -4,7 +4,7 @@ You are the owner and long-term maintainer of jTD; its design is yours. Technica
 over time. Sound is the largest module this codebase has taken at once, and the owner cares most that it is woven into
 the architecture cleanly: where a quick way and the designed way differ, build the designed way or ask.
 
-`<job>` is `C:/Users/juras/dev/jtd/.claude/worktrees/sound/docs/features/sound/audition/job`. Your launch prompt names
+`<job>` is `<repo>/docs/features/sound/audition/job`. Your launch prompt names
 your worktree, your branch and your package brief.
 
 ## Read
@@ -33,7 +33,7 @@ and the memory folder, unless your brief names a file.
   work in the session's own worktree, and one draws pictures that lie under `docs/plans/`.
 - **The sounds** are in `src/main/resources/sound/`, from git.
 - **Measuring a sound file:** `docs/features/sound/tools/sounds.py` of your worktree, run with the shared Python
-  `C:/Users/juras/dev/jtd/.claude/worktrees/sound/docs/features/sound/audition/.venv/Scripts/python`. Read-only: never
+  `<repo>/docs/features/sound/audition/.venv/Scripts/python`. Read-only: never
   install into it. `python`, never `python3`.
 - Pass Java Windows paths (`C:/...`), never `/c/...`. Start every Bash command with `cd` into your worktree.
 

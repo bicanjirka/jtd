@@ -16,7 +16,7 @@ standstill and `boss.down` at its end until it has its own, and nothing else.
 - **Time 0 of a file is the tick of the change.** Where the picture's blow comes later, the file holds it at the time given ("blow at 1.2 s"). A one-shot answers at
   once all the same: something is heard within 0.1 s of a kill.
 - **An entrance** begins as the boss goes live, up to a cell outside the board: and the picture bursts at that moment: a new entrance has its blow at 0 s. The ones that swell first and have it at the time given were kept so by the owner in round 8.
-- **A standstill** (the last phase 2.4 s, an ending 3.6 s) stops every loop and lowers the music by 24 dB, so its sound stands alone and carries it. In the last
+- **A standstill** (the last phase 2.4 s, an ending 3.6 s) stops every loop and lowers any music but the fight's own by 24 dB, so its sound stands alone and carries it. In the last
   phase the boss gathers for 1.2 s and breaks out at 1.2 s; in an ending it falls at 1.8 s. The player may skip it, so nothing new begins after the blow.
 - **The round's signals wait for a fall.** `sig.wave.clear`, `sig.victory` and a spell's ready chime begin as an ending's standstill is over, and 3 s after a fall in play. What a fall in play still has to say after 3 s is soft enough to lie
   under them.
@@ -27,7 +27,7 @@ standstill and `boss.down` at its end until it has its own, and nothing else.
   and is never heard to come round. It has no start and no end file. Its flag at the wrap stands, with that reason.
 - **Levels.** Entrances, phases and falls are `big`. What comes every few seconds is `few`. A signature is `signal`. Loops are `loop`, and what the game puts them at is
   the mix's; a state in which the player must act now is made at -22 LUFS integrated. Where a row differs it says so.
-- **No two loops of the game share a length**, or they would come round together.
+- **No two loops of the game share a length**, or they would come round together. A wind-up, which never comes round, may.
 - **No voice speaks, sings or screams.** A breath, a growl or a snort of an animal is allowed where the row names it.
 - **High and thin is the owner's dislike**: glass, steel, sparks and bells have a body under them and their top is held down.
 - **What the player may not know stays unsaid:** what a boss will do next before its wind-up shows it, a body not yet on the board, how much a hidden store holds.
@@ -59,7 +59,7 @@ standstill and `boss.down` at its end until it has its own, and nothing else.
 
 ## The sounds
 
-The studies in `audition/b8/study` call some of them otherwise: `yeti` is here `winter` (its `winter` is `stands`), `magma` `caldera`, `golem` `landslide`, `fencer` `duellist`, `salamander` `regrowth`, `grandmaster` `king`, `falls` `fall`. Where they differ, this brief wins.
+The studies in `audition/b8/study` (not in git) call some of them otherwise: `yeti` is here `winter` (its `winter` is `stands`), `magma` `caldera`, `golem` `landslide`, `fencer` `duellist`, `salamander` `regrowth`, `grandmaster` `king`, `falls` `fall`. Where they differ, this brief wins.
 
 "Heard", "Kind", "Var", "Way" and "R" are `first-set.md`'s. "Way" is where to begin: natural matter from the model, game-like from code, a layer of the other where one alone
 falls short. A second version is made only where the direction is truly open.
@@ -96,7 +96,7 @@ clock's brass, sand through a narrow waist, thick glass, a mainspring. Turning b
 | `boss.keeper.glass` | A glass as large as the board is grasped, hangs full on its axle from 2.16 to 2.88 s, tips, and all its sand falls the other way until 4.8 s | r | one-shot, 4.8 s, dry by then | 1 | code and model | 8 |
 | `boss.keeper.fall` | The last hour runs out: the works race and stop, the glass breaks with its brass, sand pours, and the clock is quiet | r | one-shot, under 5 s; blow at 1.8 s | 1 | code and model | 8 |
 
-**His music** (`mus.keeper`, D minor, 80 BPM; `recipes/M3/keeper.py`; the owner's words in `verdicts/2026-12-26-keeper.json`) is one song in three
+**His music** (`mus.keeper`, D minor, 80 BPM; `recipes/M3/keeper.py`; the owner's notes in `verdicts/2026-12-26-keeper.json`) is one song in three
 states: `walk`, `stand` with a techno beat at 120 BPM under it and no louder, and `turned`, its bars and tune in the opposite order, 2 dB louder.
 All of it runs backward at its own pitch while he turns time back. Each state begins with a plain cut on a bar line, and the turn of time before it leads there: as that begins
 the music jumps, by half a bar at most, to where it comes to the bar line just as the turn ends. A turn of 1.5 s sets the song back by one bar exactly,
@@ -231,7 +231,7 @@ A runner who cannot stop, hunting the shadow of his own last lap: each lap less 
 ### The Grandmaster (the Knight's boss)
 
 A king off a chessboard who hardly fights: he makes moves. Take his pieces before the king. **Things:** ivory and turned stone, heavy at the foot, set on a great board; squares that click shut. The owner refused
-the Obelisk's rune as "wood knocked on wood": ivory and weight, never a wooden knock.
+the Obelisk's rune because it sounded like wood on wood: ivory and weight, never a wooden knock.
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
