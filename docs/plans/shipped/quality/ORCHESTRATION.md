@@ -1,5 +1,8 @@
 # Running the quality work: one orchestrator, many delegates
 
+> **Finished on 2026-11-29 (tag `quality-done`); a record of that work, not today's state.** The rules that bind are in the root `CLAUDE.md`,
+> `docs/DESIGN.md` and `checkstyle.xml`; what is still open is in `TODO.md`. `checkstyle-debts.xml`, cited here with lines, is empty since.
+
 For the agent that runs the whole cleanup, start to end. The review and its reasons are in
 [`README.md`](README.md); the work is in the nine module documents. This file says who does which part, in what
 order, and how the results come back onto `main`.

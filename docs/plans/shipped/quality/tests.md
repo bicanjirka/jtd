@@ -1,5 +1,8 @@
 # Quality work: the test tree and `td.fixtures`
 
+> **Finished on 2026-11-29 (tag `quality-done`); a record of that work, not today's state.** The rules that bind are in the root `CLAUDE.md`,
+> `docs/DESIGN.md` and `checkstyle.xml`; what is still open is in `TODO.md`. `checkstyle-debts.xml`, cited here with lines, is empty since.
+
 ## Open (2026-11-29, after the run)
 
 Every phase was carried out. One item of its "Done" is not met: `FakeEnemyMob` is 462 lines, not under a hundred. About 35 test classes need an enemy at a chosen point that records hits, and every unit they drive takes `EnemyMob`; it narrows when `TargetSelector.selectFrom` and `HitContext.target` take narrower types (ADR 0032 keeps the visitor for this reason). IntelliJ's whole-project *Unused declaration* inspection (phase 4.1) was swept by script instead: it is the user's.

@@ -1,5 +1,8 @@
 # Quality work: `td` (engine, loop, frame, dev controls) and `td.world`
 
+> **Finished on 2026-11-29 (tag `quality-done`); a record of that work, not today's state.** The rules that bind are in the root `CLAUDE.md`,
+> `docs/DESIGN.md` and `checkstyle.xml`; what is still open is in `TODO.md`. `checkstyle-debts.xml`, cited here with lines, is empty since.
+
 ## Open (2026-11-29, after the run)
 
 Every phase was carried out. One line its "Done" asks for is still in `checkstyle-debts.xml`: `TowerDefense` `fanOut` (39 types of 30); what is left is wiring. The live pass its "Done" asks for was not made: it is the user's (`PROGRESS.md`, "For the user").

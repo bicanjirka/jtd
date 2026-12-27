@@ -35,7 +35,7 @@ them. The base class is the one large structure that follows a different idea.
   the hit path, statuses and shot charges, abilities, upgrades, accounting, the sheet's content),
   each with its own state and a small interface. What a tower kind brings is a behaviour object
   that is handed the parts it uses and implements the small interfaces the parts call back.
-- The steps and their order are `docs/quality/tower.md`. Each step stands alone: a part
+- The steps and their order are `docs/plans/shipped/quality/tower.md`. Each step stands alone: a part
   extracted from the base is useful while the base still exists.
 - The same holds for the two small bases: `AbstractProjectile` (two leaves) and
   `AbstractCornerSmoothing` (two leaves, whose variation is one function).

@@ -1,5 +1,8 @@
 # Quality work: `td.tower`
 
+> **Finished on 2026-11-29 (tag `quality-done`); a record of that work, not today's state.** The rules that bind are in the root `CLAUDE.md`,
+> `docs/DESIGN.md` and `checkstyle.xml`; what is still open is in `TODO.md`. `checkstyle-debts.xml`, cited here with lines, is empty since.
+
 ## Open (2026-11-29, after the run)
 
 Every phase was carried out. Two lines its "Done" asks for are still in `checkstyle-debts.xml`: `fanOut` of `BurstTower` (37 types of 30) and `MortarTower` (43). What is left in each is the kind's fixed surface (the records the UI reads, the statics the save and the bench call, the `TowerKind` contract, the collaborators its blueprint hands over, its parts); a further cut would be a forwarder. They fall when the UI and the save read a part's records from the part. Also open: `MortarImpact` scans `getEnemies()` where `AllTargetQuery` exists; `TowerRecord.paid` is not read by `restore`.

@@ -1,5 +1,8 @@
 # Quality work: `td.enemy`
 
+> **Finished on 2026-11-29 (tag `quality-done`); a record of that work, not today's state.** The rules that bind are in the root `CLAUDE.md`,
+> `docs/DESIGN.md` and `checkstyle.xml`; what is still open is in `TODO.md`. `checkstyle-debts.xml`, cited here with lines, is empty since.
+
 ## Open (2026-11-29, after the run)
 
 Every phase was carried out. Two lines its "Done" asks for are still in `checkstyle-debts.xml`: `DefinedEnemyMob` `fileLength` (683 of 600) and `fanOut` (41 of 30); `TODO.md` says what pays them. The mob composes thirteen parts and answers 26 interface methods, plus read forwarders only the frame builders call: a part answering the interpolated pose would take those out. Also open: `DisruptionAura.radius` is still pixels (about twenty sites); one retime method on `Effect` would let `EffectAdmission` make one call.
@@ -7,7 +10,7 @@ Every phase was carried out. Two lines its "Done" asks for are still in `checkst
 For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applies to every phase here.
 
 **Scope:** `td.enemy`: 113 files, 7,800 lines, 316 tests in 4,900 lines.
-**Starts after:** [`effect.md`](../plans/shipped/quality/effect.md): both edit how a mob admits an effect.
+**Starts after:** [`effect.md`](effect.md): both edit how a mob admits an effect.
 **Read first:** `td/enemy/CLAUDE.md`, `td/effect/CLAUDE.md`, `td/stat/CLAUDE.md`, ADRs 0004, 0008, 0015, 0021.
 **Harness:** every phase touches per-tick code. A mob that is not observed must cost nothing more than today.
 

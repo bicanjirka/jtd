@@ -1,5 +1,8 @@
 # Code and design quality review, 2026-11-28
 
+> **Finished on 2026-11-29 (tag `quality-done`); a record of that work, not today's state.** The rules that bind are in the root `CLAUDE.md`,
+> `docs/DESIGN.md` and `checkstyle.xml`; what is still open is in `TODO.md`. `checkstyle-debts.xml`, cited here with lines, is empty since.
+
 A review of the rules, the guardrails and the architecture of jTD, what it fixed on the spot, and the plan for
 the rest: one work document per module. The plan and every decision in §7 were agreed on 2026-11-28.
 [`ORCHESTRATION.md`](ORCHESTRATION.md) says how the work is run: one orchestrator, 33 work packages, their
@@ -13,11 +16,11 @@ Measured at `fe3009ea` (before) and `7c120504` (after this review's two commits)
 | [`tower.md`](tower.md) | `td.tower` and its eleven sub-packages | 263 files, 17,600 lines |
 | [`ui.md`](ui.md) | `td.ui`, `td.ui.render` | 232 files, 29,000 lines |
 | [`enemy.md`](enemy.md) | `td.enemy` | 113 files, 7,800 lines |
-| [`effect.md`](../plans/shipped/quality/effect.md) | `td.effect` | 32 files, 3,100 lines |
+| [`effect.md`](effect.md) | `td.effect` | 32 files, 3,100 lines |
 | [`engine.md`](engine.md) | `td` (engine, loop, frame, dev controls), `td.world` | 23 files, 4,200 lines |
-| [`balance.md`](../plans/shipped/quality/balance.md) | `td.balance` | 26 files, 6,700 lines |
-| [`content.md`](../plans/shipped/quality/content.md) | `td.wave`, `td.level`, `td.save` | 39 files, 3,700 lines |
-| [`foundations.md`](../plans/shipped/quality/foundations.md) | `td.util`, `term`, `damage`, `board`, `path`, `stat`, `economy`, `cell`, `projectile`, `zone` | 89 files, 4,400 lines |
+| [`balance.md`](balance.md) | `td.balance` | 26 files, 6,700 lines |
+| [`content.md`](content.md) | `td.wave`, `td.level`, `td.save` | 39 files, 3,700 lines |
+| [`foundations.md`](foundations.md) | `td.util`, `term`, `damage`, `board`, `path`, `stat`, `economy`, `cell`, `projectile`, `zone` | 89 files, 4,400 lines |
 | [`tests.md`](tests.md) | `td.fixtures` and the test tree's shape | 12 fixture files, 256 test classes |
 
 ## 1. The answers in short

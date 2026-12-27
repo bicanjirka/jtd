@@ -1,5 +1,8 @@
 # Quality run: final report
 
+> **Finished on 2026-11-29 (tag `quality-done`); a record of that work, not today's state.** The rules that bind are in the root `CLAUDE.md`,
+> `docs/DESIGN.md` and `checkstyle.xml`; what is still open is in `TODO.md`. `checkstyle-debts.xml`, cited here with lines, is empty since.
+
 The cleanup of `README.md` in this directory, run by one orchestrator with delegates in worktrees
 (`ORCHESTRATION.md`), from `62e19d5b` (2026-11-28) to the tag `quality-done` (2026-11-29). 33 work packages and three
 extras, about 340 commits on `main`, none pushed. Main code went from 817 to 1,021 files; tests from 2,018 to 2,052.
