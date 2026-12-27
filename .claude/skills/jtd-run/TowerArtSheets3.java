@@ -291,7 +291,7 @@ final class TowerArtSheets3 {
                 boolean picks = row >= 2;
                 int tier = tiers ? c : picks && c > 0 ? 4 : 3;
                 double[] aims = picks ? new double[] {-35, -35, 90, -90, -35} : new double[] {90, -90, 180, 0, -35};
-                String[] captions = picks ? new String[] {"Tier III", "Tier IV", "toward you", "away", "fired"}
+                String[] captions = picks ? new String[] {"Tier III", "Tier IV", "Tier IV, toward you", "Tier IV, away", "Tier IV, fired"}
                         : new String[] {"toward you", "away", "left", "right", "fired"};
                 double aim = tiers ? -35 : aims[c];
                 td.ui.render.TowerPose pose = mortarPose(picks ? row - 2 : -1);
@@ -318,7 +318,7 @@ final class TowerArtSheets3 {
     /** The Mortar at rest with its {@code pick} of Barrage, Carpet Bombing and Quick Load, or none below zero. */
     private static td.ui.render.TowerPose mortarPose(int pick) {
         td.ui.render.LoadedShell normal = td.ui.render.LoadedShell.NORMAL;
-        List<td.ui.render.LoadedShell> stock = List.of(td.ui.render.LoadedShell.NAPALM, td.ui.render.LoadedShell.CRYO);
+        List<td.ui.render.LoadedShell> stock = List.of(td.ui.render.LoadedShell.NAPALM, td.ui.render.LoadedShell.FLARE);
         td.ui.render.TowerPose idle = td.ui.render.TowerPose.idle();
         List<td.ui.render.LoadedShell> volley = List.of(td.ui.render.LoadedShell.HEAVY, normal, normal);
         return switch (pick) {

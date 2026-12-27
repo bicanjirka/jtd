@@ -437,7 +437,7 @@ one size on every enemy, but for the chevrons, which shrink with a small body an
 where they would lie on a neighbour's. In a crowd a health bar that would touch the one beside it steps down a row.
 
 **The flat style.** Everything on the board moves, piece by piece, to one style: clean, clear and flat, few large
-masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/blasts.png`): whatever is
+masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/blasts.png`, rows Normal to Cryo): whatever is
 drawn or redrawn is put beside them, and the `jtd-visual-polish` skill is how it gets there. The Mortar's body is the
 benchmark for a tower (`docs/art/mortar.png`): cut from eight-sided masses with straight edges (`WorkCut`), its
 own colour at the part the eye goes to, dark where a mass must part from its neighbour. A head that turns keeps its tones:

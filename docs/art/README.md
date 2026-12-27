@@ -6,7 +6,7 @@ The sheets under `docs/features/shipped/` are the record of what each feature sh
 
 Every tower, shot, enemy and ground on a sheet is painted by the game: a tower by its family's work
 (`td.ui.tower.TowerWorks` names the family that draws each look) through `td.ui.tower.WorkSprites`, the rest by the
-game's own painters. A sheet's own pen draws only its frame: tiles, captions and, on `icons.png`, the panel's rows. So a
+game's own painters. A sheet's own pen draws only its frame: tiles and captions. So a
 sheet cannot show a thing the game would draw differently. What needs a tower at work (a tracer, a bolt, a blast, a
 spell, a hex, a rune's field, the Sundial) is on no sheet, but for the Mortar's blasts: record it.
 
@@ -16,10 +16,10 @@ spell, a hex, a rune's field, the Sundial) is on no sheet, but for the Mortar's 
 | `catalogue.png` | Every tower and identity at each tier it can stand at: 2.5x, 1x and 0.5x, with its mass count |
 | `heads.png` | Moving parts: idle, firing, reloading and what else shows on them; then the tier unlock, a placed tower settling and the life between waves, frame by frame |
 | `shots.png` | Every Mortar shell and every Aerie missile in flight |
-| `blasts.png` | Every blast of the Mortar over its drawing and at 1x, a row each: each shell's, the Nuke's, and the tremor and the Aftershock that follows it. The rows Normal to Cryo are the bar every new look is held to (`docs/UI.md`, "The flat style") |
+| `blasts.png` | Every blast of the Mortar over its drawing and, but for the Nuke, at 1x, a row each: each shell's, the Nuke's, and the tremor and the Aftershock that follows it. The rows Normal to Cryo are the bar every new look is held to (`docs/UI.md`, "The flat style") |
 | `mortar.png` | The Mortar at every tier, its three Loading picks, turned and firing, enlarged and at 1x: the bar for a tower's body |
 | `marks.png` | What an enemy wears under each effect, but for the hexes and the Effigy, which the casting Hexer paints |
-| `icons.png` | Toolbar icons, the upgrade arrow, the panel's tier thumbnails, the tier colours |
+| `icons.png` | Toolbar icons, the upgrade arrow |
 | `theme.png` | What the game itself paints in the same look: every enemy look, every ground zone, the towers at Tier I |
 | `numbers.png` | The damage numbers' digits in every tint and size, at 1x, 2x and 3.5x, over the darkest and the lightest floor |
 

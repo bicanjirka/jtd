@@ -111,7 +111,11 @@ public final class TowerArtGame {
 
     /** The "an upgrade is ready" arrow round the pen's origin. */
     public static void paintUpgradeArrow(Graphics2D g) {
-        PICTURES.paint(() -> TowerGroundPainter.paintUpgradeArrow(g, 1, EffectLooks.color(EffectLook.UPGRADE_READY)));
+        AffineTransform save = g.getTransform();
+        g.scale(1.0 / CELL, 1.0 / CELL);
+        TowerSpriteDraw tower = TowerSpriteDraw.still(TowerLook.MORTAR, 0, 0, 0, 0f, 0f, 0f);
+        PICTURES.paint(() -> new TowerGroundPainter().paintUpgradeArrow(g, tower, CELL));
+        g.setTransform(save);
     }
 
     private static td.ui.render.LoadedMissile missile(String kind) {
@@ -213,11 +217,6 @@ public final class TowerArtGame {
         PICTURES.paint(() -> TowerMarks.paint(g, look, 1));
     }
 
-    /** The Upgrades panel's thumbnail of a tier: the tower at rest, {@code cell} pixels to a cell, grey when locked. */
-    public static void paintThumbnail(Graphics2D g, TowerLook look, int tier, double cell, boolean locked) {
-        PICTURES.paint(() -> TowerSprites.paintStill(g, look, tier, cell, locked));
-    }
-
     /**
      * The game's {@code fire} from a nozzle at the pen's origin along +x, {@code range} cells long and {@code halfDegrees}
      * either side, its middle burning blue if {@code blue}; {@code flicker} picks its moment.
@@ -254,9 +253,5 @@ public final class TowerArtGame {
 
     public static Color color(TowerLook look) {
         return TowerLooks.color(look);
-    }
-
-    public static Color tierColor(TowerLook look, int tier) {
-        return TowerLooks.tierColor(look, tier);
     }
 }

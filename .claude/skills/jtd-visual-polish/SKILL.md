@@ -51,8 +51,8 @@ hold up.
 6. **Speed last** (below), then `mvn verify`, art sheets, one live pass.
 7. **Clear up after the owner's yes.** Ask the owner at the end whether the films can go; on yes run
    `git worktree remove <job>/before` (and `<job>/work` where there is one), then `films.py clean <job>`, which refuses
-   while a worktree is in the job's folder. The journal and measurements stay; a picture goes into
-   `docs/art/` only when it becomes the new bar. A later polish builds its own "before" from git.
+   while a worktree is in the job's folder. The journal and measurements stay; a look that
+   becomes the new bar gets a sheet in `TowerArtSheets` (`docs/art/README.md`). A later polish builds its own "before" from git.
 
 ## What to look at
 

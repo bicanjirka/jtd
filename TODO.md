@@ -574,7 +574,7 @@ Two critics who did not know which picture was the benchmark found these on the 
 - **Where:** `MortarBattery` and `MortarBody` (the barrels, the tiers), `NapalmBlastArt`, `FireballArt` and `FireGroundArt` (the crack),
   `TarBlastArt`; `docs/art/mortar.png` and `docs/art/blasts.png` show them.
 - **Approach:** a round of `jtd-visual-polish`: the three barrels set unevenly, the pool in an odd number of uneven lobes, the crack never
-  upright under the cloud, the tar lower or thinner sooner, one part of the body that changes at Tier III.
+  upright under the cloud, the tar lower or thinner sooner, Tier III's second pump large enough to read at 1x.
 
 ### Enemies on top of each other in a vertical file cannot be counted
 

@@ -36,32 +36,12 @@ final class TowerArt {
     static final int RUBY = rgb(TowerLook.RUBY);
     static final int SHADE = rgb(TowerLook.SHADE);
 
-    /** Tier colours for the Upgrades panel and the unlock ring: every tier from 0 up, a row per look. */
-    static final TowerLook[] TIER_LOOKS = {TowerLook.SNIPER, TowerLook.BURST, TowerLook.STORMCALLER, TowerLook.HEXER,
-        TowerLook.MORTAR, TowerLook.SCORCHER, TowerLook.AERIE, TowerLook.OBELISK, TowerLook.BEACON};
-    static final int[][] TIERS = tiers();
 
     private TowerArt() {
     }
 
     private static int rgb(TowerLook look) {
         return TowerArtGame.color(look).getRGB() & 0xffffff;
-    }
-
-    private static int[][] tiers() {
-        int[][] tiers = new int[TIER_LOOKS.length][TowerArtGame.TIERS];
-        for (int i = 0; i < TIER_LOOKS.length; i++) {
-            for (int t = 0; t < TowerArtGame.TIERS; t++) {
-                tiers[i][t] = TowerArtGame.tierColor(TIER_LOOKS[i], t).getRGB() & 0xffffff;
-            }
-        }
-        return tiers;
-    }
-
-    // ---- colour ----------------------------------------------------------------------------------------------
-
-    static Color col(int rgb) {
-        return new Color(rgb);
     }
 
     // ---- towers: the game's own -----------------------------------------------------------------------------
@@ -257,7 +237,7 @@ final class TowerArt {
 
     // ---- shared marks ----------------------------------------------------------------------------------------
 
-    /** The one "an upgrade is ready" mark, as the game draws it, for the cell's top-left corner. */
+    /** The one "an upgrade is ready" mark, as the game draws it over a tower whose ground centre is the pen's origin. */
     static void upgradeArrow(Graphics2D g) {
         td.ui.tower.TowerArtGame.paintUpgradeArrow(g);
     }

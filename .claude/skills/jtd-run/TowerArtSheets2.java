@@ -102,8 +102,8 @@ final class TowerArtSheets2 {
                         centre(3 + c, zoom), centre(8 + row, zoom), px);
             }
         }
-        TowerArtSheets.cell(g, centre(3, zoom) - 0.34 * px, centre(3, zoom) - 0.34 * px, px, () -> TowerArt.upgradeArrow(g));
-        TowerArtSheets.cell(g, centre(6, zoom) - 0.34 * px, centre(4, zoom) - 0.34 * px, px, () -> TowerArt.upgradeArrow(g));
+        TowerArtSheets.cell(g, centre(3, zoom), centre(2, zoom), px, () -> TowerArt.upgradeArrow(g));
+        TowerArtSheets.cell(g, centre(6, zoom), centre(2, zoom), px, () -> TowerArt.upgradeArrow(g));
         g.dispose();
         return img;
     }
