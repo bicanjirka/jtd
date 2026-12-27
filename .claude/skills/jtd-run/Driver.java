@@ -220,7 +220,7 @@ public class Driver {
         int scale = getGameWorld().getBoard().scale();
         td.ui.hud.BoardZoom view = gameBoard().zoom();
         Point loc = gameBoard().getLocationOnScreen();
-        Rectangle bounds = new Rectangle(loc.x + view.toView(cellX * scale), loc.y + view.toView(cellY * scale),
+        Rectangle bounds = new Rectangle(loc.x + view.toView(cellX * scale), loc.y + gameBoard().headroom() + view.toView(cellY * scale),
                 view.toView(cellsW * scale), view.toView(cellsH * scale));
         BufferedImage crop = robot.createScreenCapture(bounds);
         BufferedImage zoomed = new BufferedImage(bounds.width * zoom, bounds.height * zoom, BufferedImage.TYPE_INT_RGB);
@@ -866,7 +866,7 @@ public class Driver {
         td.ui.hud.BoardZoom view = gameBoard().zoom();
         Point loc = gameBoard().getLocationOnScreen();
         int cx = loc.x + view.toView(cellX * scale + scale / 2);
-        int cy = loc.y + view.toView(cellY * scale + scale / 2);
+        int cy = loc.y + gameBoard().headroom() + view.toView(cellY * scale + scale / 2);
         robot.mouseMove(cx, cy);
         Thread.sleep(80);
         robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);
@@ -935,7 +935,7 @@ public class Driver {
         td.ui.hud.BoardZoom view = gameBoard().zoom();
         Point loc = gameBoard().getLocationOnScreen();
         int cx = loc.x + view.toView((int) Math.round(mob.getX()));
-        int cy = loc.y + view.toView((int) Math.round(mob.getY()));
+        int cy = loc.y + gameBoard().headroom() + view.toView((int) Math.round(mob.getY()));
         robot.mouseMove(cx, cy);
         Thread.sleep(40);
         robot.mousePress(InputEvent.BUTTON1_DOWN_MASK);

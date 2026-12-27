@@ -21,6 +21,7 @@ import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.board.BoardRenderer;
+import td.ui.board.Headroom;
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
 import td.ui.enemy.TurnLengths;
@@ -792,6 +793,10 @@ public class PreviewBoard {
         double y = crop == null ? 0 : crop[1];
         int w = crop == null ? frame.maxX() : crop[2];
         int h = crop == null ? frame.maxY() : crop[3];
+        if (crop == null) {
+            y = -Headroom.pixels(frame.scale());
+            h += Headroom.pixels(frame.scale());
+        }
         if (followed != null) {
             w = followSize[0];
             h = followSize[1];

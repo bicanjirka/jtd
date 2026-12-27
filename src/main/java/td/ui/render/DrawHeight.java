@@ -64,6 +64,7 @@ enum DrawHeight {
             case BreachDraw _ -> GROUND;
             case ThrownLightDraw _ -> GROUND;
             case PlaneShadowDraw _ -> GROUND;
+            case EdgeDraw edge -> of(edge.draw());
         };
     }
 }

@@ -33,6 +33,7 @@ public enum PaintFamily {
             case ZoneStandingDraw _ -> ON_ZONES;
             case ScorchDraw _ -> GROUND_AND_FIELDS;
             case ProjectileDraw _, CritSparkDraw _, BlastGroundDraw _ -> SHOTS_IMPACTS_FIRE;
+            case EdgeDraw edge -> of(edge.draw());
         };
     }
 

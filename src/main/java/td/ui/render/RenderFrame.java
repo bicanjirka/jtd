@@ -43,6 +43,6 @@ public record RenderFrame(int scale, int maxX, int maxY,
 
     /** The enemy bodies, corpses and emissions in the scene, back to front. */
     public List<EnemyDraw> enemies() {
-        return this.scene.stream().filter(EnemyDraw.class::isInstance).map(EnemyDraw.class::cast).toList();
+        return this.scene.stream().map(BoardDraw::unedged).filter(EnemyDraw.class::isInstance).map(EnemyDraw.class::cast).toList();
     }
 }

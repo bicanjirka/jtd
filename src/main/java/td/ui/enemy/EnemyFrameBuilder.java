@@ -296,6 +296,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     public List<PlacedDraw> placed(List<TowerSpriteDraw> towers, int scale) {
         List<PlacedDraw> all = new ArrayList<>(this.placed);
         this.crowd.place(towers, scale, all);
+        all.replaceAll(draw -> draw.overEdge(scale));
         return all;
     }
 

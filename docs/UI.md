@@ -386,6 +386,8 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
    a faint haze toward the far (north) edge, where it leans toward the level's air colour. No darker: a boss's phase
    needs room to sink (rule 12). Its lightest stop is capped by rule 6. In place of the faint motif a finished level's floor
    bears the calm relief of its place ("A finished level's ground", below).
+   Over the far edge lies a strip one cell tall that is no ground: bare, from the window's background to the floor's colour
+   darkened, parted from the board by a dark line. Only what stands reaches into it; no lane, field or other ground mark does.
 4. **Light has colour.** A thing's top face (a painted being's base coat) keeps its exact identity colour, so the
    board, the toolbar and the Info pane agree. Its shaded side leans toward the level's shadow colour and its rim toward the key light (`SceneLight`). Cast
    shadows take the shadow colour. Panels and the art sheets paint unlit.

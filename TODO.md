@@ -466,7 +466,7 @@ like a saw blade.
 - exactly from the side the dark of its hood ends in a bare straight edge, like a black visor;
 - from the side the near sleeve can pass for a booted leg at 1x;
 - on a slanting bend the mist shows a few stepped lumps;
-- on a lane along the board's top edge the edge cuts off its hood, in every phase.
+- on a lane along the board's top edge the strip over the edge cuts off the tip of its hood while it faces the viewer.
 
 - **Where:** `HauntingShroud.cowl` and `arms`, `HauntingMistArt`.
 - **Approach:** the band round the dark painted with `sheet()` in place of `face()`, untried, looked at in every facing;

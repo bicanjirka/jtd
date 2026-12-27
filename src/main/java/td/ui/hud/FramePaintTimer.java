@@ -1,5 +1,6 @@
 package td.ui.hud;
 
+import td.ui.board.Headroom;
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
 import td.ui.paint.BodyPicturesTally;
@@ -65,11 +66,13 @@ public final class FramePaintTimer {
     public long paint(RenderFrame frame) {
         return onEventThread(() -> {
             int width = this.zoom.toView(frame.maxX());
-            int height = this.zoom.toView(frame.maxY());
+            int headroom = this.zoom.toView(Headroom.pixels(frame.scale()));
+            int height = headroom + this.zoom.toView(frame.maxY());
             if (this.canvas.getWidth() != width || this.canvas.getHeight() != height) {
                 this.canvas = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
             }
             Graphics2D g2 = this.canvas.createGraphics();
+            g2.translate(0, headroom);
             g2.scale(this.zoom.factor(), this.zoom.factor());
             long start = System.nanoTime();
             this.painter.paintBoard(g2, frame);

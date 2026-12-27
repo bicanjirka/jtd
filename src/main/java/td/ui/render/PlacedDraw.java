@@ -16,6 +16,8 @@ public record PlacedDraw(DrawHeight height, float foot, BoardDraw draw) {
      * nearer, with all that is laid on it, and too little to bring it before one that stands visibly nearer.
      */
     private static final float FOOTING_SHARE = 0.03f;
+    /** How far beyond the board's top edge a lane begins or ends, and an enemy there is not seen yet. */
+    private static final float EDGE_CELLS = 0.5f;
     /** The low bits of a draw's number hold its place in the list. */
     private static final int PLACE_BITS = 28;
     private static final long PLACE_MASK = (1L << PLACE_BITS) - 1;
@@ -23,6 +25,17 @@ public record PlacedDraw(DrawHeight height, float foot, BoardDraw draw) {
     public static PlacedDraw of(BoardDraw draw, float foot) {
         DrawHeight height = DrawHeight.of(draw);
         return new PlacedDraw(height, height == DrawHeight.GROUND ? 0f : foot, draw);
+    }
+
+    /**
+     * It, on cells of {@code scale}, shown as far as what it belongs to has come onto the board over the top edge; what lies
+     * flat stays as it is, since none of it shows beyond the edge.
+     */
+    public PlacedDraw overEdge(int scale) {
+        if (this.foot >= 0f || this.height == DrawHeight.GROUND) {
+            return this;
+        }
+        return new PlacedDraw(this.height, this.foot, new EdgeDraw(this.draw, Math.max(0f, 1f + this.foot / (EDGE_CELLS * scale))));
     }
 
     /** The row a body {@code size} big that stands at {@code foot} is painted at, and all that belongs to it. */

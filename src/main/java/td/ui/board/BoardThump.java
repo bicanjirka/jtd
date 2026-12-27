@@ -23,10 +23,12 @@ final class BoardThump {
             painting.run();
             return;
         }
-        // The strip it bares at the edge takes the floor's colour.
-        g2.setColor(new Color(frame.ground().floorRgb()));
-        int bared = (int) Math.ceil(Math.abs(frame.thump())) + 1;
-        g2.fillRect(0, thrown > 0 ? 0 : frame.maxY() - bared, frame.maxX(), bared);
+        // What it bares at the near edge takes the floor's colour; the strip over the far one ends in the window's own.
+        if (thrown < 0) {
+            g2.setColor(new Color(frame.ground().floorRgb()));
+            int bared = (int) Math.ceil(-frame.thump()) + 1;
+            g2.fillRect(0, frame.maxY() - bared, frame.maxX(), bared);
+        }
         AffineTransform moved = AffineTransform.getTranslateInstance(0, thrown);
         moved.concatenate(board);
         g2.setTransform(moved);

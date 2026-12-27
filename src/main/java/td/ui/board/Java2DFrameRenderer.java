@@ -14,6 +14,7 @@ import td.ui.render.BoardDraw;
 import td.ui.render.CellDraw;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.DamageNumberDraw;
+import td.ui.render.EdgeDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.OnZoneDraw;
@@ -37,6 +38,7 @@ import td.util.ThreadConfined;
 import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.Shape;
 import java.util.Optional;
 
 /**
@@ -46,6 +48,9 @@ import java.util.Optional;
  * <p>
  * {@code Panel*} components use AWT for layout and previews but never paint board content; they paint through the same
  * painters ({@link EnemyPainter}, {@code GlyphPainter}, {@link GroundMarkPainter}).
+ * <p>
+ * Over the board's top edge lies its {@link Headroom}: a {@code Graphics2D} with room there shows it, at the pixels above
+ * the board's first.
  * <p>
  * It tells its {@link PaintClock} what it paints: what is no part of the scene stage by stage, the scene draw by draw.
  * <p>
@@ -63,6 +68,7 @@ public final class Java2DFrameRenderer {
     private final TowerGroundPainter towerGround = new TowerGroundPainter();
     private final ZonePainter zones = new ZonePainter(new KeptPatches());
     private final GroundPainter groundPainter = new GroundPainter(this.zones);
+    private final EdgeLayer edge = new EdgeLayer();
     private SceneLight light = SceneLight.none();
     /** Empty until the first frame, so that frame's light is made whatever it is. */
     private Optional<BoardLight> lightFor = Optional.empty();
@@ -101,6 +107,9 @@ public final class Java2DFrameRenderer {
         // under HiDPI scaling.
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER));
+        Headroom.paint(g2, frame);
+        Shape all = g2.getClip();
+        g2.clip(Headroom.board(frame));
         // paint() skips super.paint(), so the ground's fill is what clears the previous frame.
         this.clock.enter(BoardStage.GROUND);
         this.light = this.lightOf(frame.ground().light());
@@ -139,11 +148,17 @@ public final class Java2DFrameRenderer {
             this.clock.leave();
         }
 
+        boolean onGround = true;
         for (BoardDraw draw : frame.scene()) {
+            if (onGround && !draw.liesOnGround()) {
+                onGround = false;
+                g2.setClip(all);
+            }
             this.clock.enter(draw);
-            this.paintDraw(g2, draw, frame.scale());
+            this.paintDraw(g2, draw, frame);
             this.clock.leave();
         }
+        g2.setClip(all);
         if (frame.boardFlash().isPresent()) {
             this.clock.enter(BoardStage.BOARD_FLASH);
             BoardLightPainter.paintLight(g2, frame);
@@ -152,7 +167,19 @@ public final class Java2DFrameRenderer {
         this.zones.endFrame();
     }
 
-    private void paintDraw(Graphics2D g2, BoardDraw draw, int scale) {
+    /** What {@code edge} shows, whole on the board, and as far as it is shown over its top edge. */
+    private void paintOverEdge(Graphics2D g2, EdgeDraw edge, RenderFrame frame) {
+        Shape all = g2.getClip();
+        g2.clip(Headroom.board(frame));
+        this.paintDraw(g2, edge.draw(), frame);
+        g2.setClip(all);
+        if (edge.shown() > 0f) {
+            this.edge.paint(g2, Headroom.strip(frame), edge.shown(), layer -> this.paintDraw(layer, edge.draw(), frame));
+        }
+    }
+
+    private void paintDraw(Graphics2D g2, BoardDraw draw, RenderFrame frame) {
+        int scale = frame.scale();
         switch (draw) {
             case TowerGroundDraw ground -> this.towerGround.paintTowerGround(g2, ground, scale, this.light);
             case BlastGroundDraw ground -> BlastArt.ground(g2, ground);
@@ -165,6 +192,7 @@ public final class Java2DFrameRenderer {
             case TowerEffectDraw effect -> this.towerEffects.paint(g2, effect, scale, this.light);
             case ProjectileDraw projectile -> ProjectilePainter.paint(g2, projectile, scale);
             case DamageNumberDraw number -> DamageNumberPainter.paint(g2, number, scale);
+            case EdgeDraw edged -> this.paintOverEdge(g2, edged, frame);
             case PlayerSpellDraw spell -> PlayerSpellPainter.paint(g2, spell, scale, this.light);
         }
     }

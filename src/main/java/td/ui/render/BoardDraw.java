@@ -6,5 +6,15 @@ package td.ui.render;
  */
 public sealed interface BoardDraw permits EnemyDraw, EnemyOverlayDraw, TowerEffectDraw, ProjectileDraw, TowerSpriteDraw,
         TowerGroundDraw, UpgradeArrowDraw, CritSparkDraw, BlastGroundDraw,
-        OnZoneDraw, DamageNumberDraw, PlayerSpellDraw {
+        OnZoneDraw, DamageNumberDraw, PlayerSpellDraw, EdgeDraw {
+
+    /** Whether it lies flat on the ground, under everything that stands; the scene holds all that does first. */
+    default boolean liesOnGround() {
+        return DrawHeight.of(this) == DrawHeight.GROUND;
+    }
+
+    /** What it shows, however much of that is seen yet. */
+    default BoardDraw unedged() {
+        return this;
+    }
 }

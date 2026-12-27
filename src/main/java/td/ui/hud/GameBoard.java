@@ -2,6 +2,7 @@ package td.ui.hud;
 
 
 import td.board.BoardGeometry;
+import td.ui.board.Headroom;
 import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
@@ -19,7 +20,7 @@ import java.io.Serial;
 import java.util.function.Consumer;
 
 /**
- * The board component, drawn at the zoom its size allows. {@link #paint} skips
+ * The board component, drawn at the zoom its size allows under its {@link Headroom}. {@link #paint} skips
  * {@code super.paint()} and hands the graphics to the frame painter, whose background fill clears
  * the previous frame.
  */
@@ -49,6 +50,7 @@ public class GameBoard extends JPanel {
         Graphics2D g2 = (Graphics2D) g.create();
         try {
             double factor = this.zoom().factor();
+            g2.translate(0, this.headroom());
             g2.scale(factor, factor);
             this.onPaint.accept(g2);
         } finally {
@@ -59,21 +61,26 @@ public class GameBoard extends JPanel {
     /** The zoom the board is drawn at, from the size the layout gave it. */
     public BoardZoom zoom() {
         BoardGeometry board = this.context.getBoard();
-        return BoardZoom.fit(new Dimension(board.pixelWidth(), board.pixelHeight()), this.getSize());
+        return BoardZoom.fit(new Dimension(board.pixelWidth(), board.pixelHeight() + Headroom.pixels(board.scale())), this.getSize());
     }
 
-    /** The board pixel under {@code evt}, whichever component received it. */
+    /** How far down the component the board begins, in its own pixels. */
+    public int headroom() {
+        return this.zoom().toView(Headroom.pixels(this.context.getBoard().scale()));
+    }
+
+    /** The board pixel under {@code evt}, whichever component received it; over the board's top edge it is negative. */
     public Point boardPixelAt(MouseEvent evt) {
         Point here = SwingUtilities.convertPoint(evt.getComponent(), evt.getPoint(), this);
         BoardZoom zoom = this.zoom();
-        return new Point(zoom.toBoard(here.x), zoom.toBoard(here.y));
+        return new Point(zoom.toBoard(here.x), zoom.toBoard(here.y - this.headroom()));
     }
 
     /** Sizes the board, at its natural zoom, for a level of {@code width} x {@code height} cells. */
     public void recalculateBoard(int width, int height) {
         int scale = this.context.getBoard().scale();
         int realW = width * scale;
-        int realH = height * scale;
+        int realH = height * scale + Headroom.pixels(scale);
         GroupLayout layout = new GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(

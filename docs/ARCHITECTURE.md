@@ -252,6 +252,9 @@ A builder and the painter of what it describes sit in one package and meet only 
 - **Thump.** A Menhir's strike throws the whole board a few pixels: `RenderFrame.thump`, worked out from the ticks since it
   landed and kept nowhere, moves everything the painter paints by whole device pixels. The panels round the board and the
   pointer's cells stay where they are.
+- **Headroom.** Over the board's top edge the view keeps a strip one cell tall (`Headroom`), at negative board pixels, where the
+  furthest rows' bodies show their tops; the simulation knows nothing of it. The ground and all that lies on it is clipped to
+  the board. What belongs to an enemy still beyond the edge travels as an `EdgeDraw`, which fades in or out over the strip.
 - **Dark.** Another is `BoardDarkClock`, the dark a boss's fight sweeps over the ground, on the wall clock (ADR 0042).
 - **Damage numbers.** A third is `DamageNumbers`: the numbers in the air and the counters of damage over time, on
   the wall clock, fed by the world's `HitFeed` while their mode is not Off. A number is a draw of its own at the top
