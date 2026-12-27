@@ -747,6 +747,19 @@ class GameEngineTest {
     }
 
     @Test
+    void anEscapeThatCostsNoLifeLeavesTheRoundItsClearBonus() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("weakling").paying(500),
+                RoundDefinition.of("weakling")), 100).withCustomEnemies(List.of(WEAKLING.withLeakCost(LeakCost.NOTHING))));
+
+        engine.nextWave();
+        tickUntilWaveCleared(engine);
+
+        assertThat(engine.waveProgress().rounds()).extracting(RoundSummary::leaked).containsExactly(false, false);
+        assertThat(engine.waveProgress().rounds().getFirst().bonusPaid()).isPositive();
+    }
+
+    @Test
     void aRoundAnEnemyEscapedReportsNoClearBonusPaid() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(RoundDefinition.of("walker").paying(500),
@@ -2169,7 +2182,7 @@ class GameEngineTest {
             engine.doTick(t);
         }
 
-        assertThat(engine.getGameWorld().enemies().leaks()).isEqualTo(1);
+        assertThat(engine.getGameWorld().enemies().aliveCount()).as("enemies still walking").isZero();
         assertThat(engine.getGameWorld().economy().getLives()).isEqualTo(initialLives);
     }
 

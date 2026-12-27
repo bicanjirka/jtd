@@ -400,7 +400,7 @@ final class HuntPlay {
                 } else if (mob.fate() == EnemyInspection.Fate.LEAKED) {
                     livesCost += mob.livesOnLeak();
                     scored -= mob.getBounty();
-                    this.leakSeen = true;
+                    this.leakSeen |= mob.livesOnLeak() > 0;
                 }
             }
         }

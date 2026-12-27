@@ -93,7 +93,8 @@ public final class LiveRoundMeter implements WalkEndListener {
             return;
         }
         if (walk.fate() == Fate.LEAKED) {
-            this.leaks++;
+            // One that takes no life is no leak to the round's bonus either.
+            this.leaks += walk.livesOnLeak() > 0 ? 1 : 0;
         } else {
             this.kills++;
             this.paid += walk.credits();

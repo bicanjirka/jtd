@@ -209,7 +209,7 @@ public class EnemyRoster implements EnemyRegistry {
      * {@link WalkEndListener} hears of it.
      */
     public void reportEnded(EnemyWalk walk) {
-        if (walk.fate() == EnemyInspection.Fate.LEAKED) {
+        if (walk.fate() == EnemyInspection.Fate.LEAKED && walk.livesOnLeak() > 0) {
             this.leaks.incrementAndGet();
         }
         this.count.decrementAndGet();
@@ -218,7 +218,10 @@ public class EnemyRoster implements EnemyRegistry {
         }
     }
 
-    /** Mobs that have reached the end of their path so far, in every wave: compare two readings. */
+    /**
+     * Mobs that have reached the end of their path so far, in every wave: compare two readings. One that takes no life there
+     * has another price, and spoils no round.
+     */
     public long leaks() {
         return this.leaks.get();
     }

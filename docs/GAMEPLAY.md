@@ -452,7 +452,7 @@ of its own:
   through.
 - **What gets through is the boss or its company.** The boss loses the level, and so does a body it fights on in where
   its entry says so. Its company, whatever it brings, calls, sheds or leaves, costs the lives of any other enemy, but for
-  the Haunting's Shades and the Regrowth's tails, which cost none: the healing they give their boss is their price. Its
+  the Haunting's Shades and the Regrowth's tails, which cost none and spoil no round: the healing they give their boss is their price. Its
   company pays nothing when killed; nor does what an unpaid body it called brings in turn. What falls with the one that
   called it leaves nothing behind: no split, no brood. An enemy's sheet tells which by the lives a leak costs: *all*, or
   a number.
