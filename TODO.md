@@ -52,6 +52,8 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Affixes as kept overlays**: an affix as a small kept overlay placed on a per-pose anchor, so an affixed body costs
   its plain pictures plus one overlay. It would always lie on top of the body and breaks the rule that a new part goes
   into the kept picture, so it needs an ADR. Idea only.
+- **A walk's XP shared among the towers it reached**: a narrow defence would open its tiers sooner than one of every tower,
+  which holds two to three times as much for a credit as any named team at Tier IV. It would move every gate. Idea only.
 - **Agility after Tier IV**: only the Sniper's and the Aerie's shots can still be dodged. Idea only.
 - **A jammed Obelisk's shadow**: a jam does not touch the shadow, which follows the shared clock; decide whether it
   should hit weaker. Idea only.
@@ -871,42 +873,12 @@ A credit spent in the team of every tower holds 11 times at Tier IV what it hold
 round's strength per credit it pays grows two to three times. So the last third of most levels is won with credits to
 spare: the best play never needs 72% of what The Amber Hive pays before its last round, 53% on The Storm Ridge, 42% on
 The Last Hour and 24% on Iron Crossing (`docs/TUNING.md`, "The levels played on these numbers"). The Rift is the
-exception: the players in code lose it, the owner has won it by hand. The towers' numbers and prices are settled but for
-the two entries on the team below; what is left is in the levels.
+exception: the players in code lose it, the owner has won it by hand. The towers' numbers and prices are settled by the final
+pass, the team's climb with them: synergy is wanted and has no cap. What is left is in the levels.
 
 - **Where:** the entries of this section; `docs/BALANCE.md` for the method.
-- **Approach:** (1) the owner's answers to "Tier III runs away in the team", "One of every tower beats every named team"
-  and "How hard a level should be is not decided"; (2) Iron Crossing's rounds 8 to 15; (3) the other levels, by hand in
-  the wave panel or by the room line, with their bosses and gates.
-
-### Tier III runs away in the team
-
-`towers.html` (sheet of 2026-12-27) warns `runaway` for the judged team at Tier II and Tier III: a credit holds 2.4 times
-the tier below at each. Tier IV adds 1.2 times. No tower is a keystone any more: without the Obelisk the team
-holds 51%, without the Aerie 53%, and more without any other. Alone, the Burst's, Scorcher's, Aerie's and Obelisk's Tier III
-warn `cheap tier` (1.5 to 1.7 times).
-
-- **Where:** the Tier II and III nodes of every `*Upgrades`; `TowerJudge.TEAM_GROWTH` is the bound.
-- **Approach:** ask the owner whether the climb may stay: the final pass set the prices by a finished tower's budget, not
-  by this bound. If not, first what the nodes do, read in the Teams table from one `TowerBench --towers <it> --teams` and
-  `TowerReport`, then prices, shown as a list before `TowerPriceWriter` writes them. `docs/TUNING.md` holds the values
-  already refused.
-
-### One of every tower beats every named team
-
-`towers.html`, Team strategies (sheet of 2026-12-27, Tier IV): a credit holds 2.1 Walkers in the team of all six, and 0.6
-to 1.1 in control, shred, burn and hex, and the six lead every scenario. Nothing favours a narrow team: the copy surcharge taxes a
-second tower of a kind, never a sixth kind, and a tower earns the whole bounty of every enemy it reached as XP
-however many towers reached it, so a wide defence opens its tiers as fast as a narrow one. A narrow team
-a tier ahead can beat the wide one (control at Tier III holds 700 for 685 credits, all six at Tier II 457 for 620).
-
-- **Where:** `td.tower.ExperienceAwarder` (what a tower earns of a walk's bounty); the gates in
-  `td.tower.upgrade.UpgradeTier`; `StrategyTeams` for the teams measured; the proof affixes for waves.
-- **Approach:** ask the user first; the proposal is to share a walk's XP among the towers that reached it (each
-  earns the bounty over the square root of their number, say), so a narrow defence reaches the next tier a round or
-  two before a wide one, and what is built first matters. Then read Team strategies at the tier each team would have
-  open by a given round, not all at the top. Fewer credits alone do not do it: at Tier IV the six hold two to
-  three times as much for a credit as any named team.
+- **Approach:** (1) Iron Crossing's rounds 8 to 15; (2) the other levels, by hand in the wave panel or by the room line,
+  with their bosses and gates; (3) each level's lives. The towers stay as they are.
 
 ### No level follows the room line to its end
 
@@ -947,16 +919,14 @@ Burst alone cleared The Storm Ridge with no leak, and the Mortar alone survived 
 - **Approach:** with each level's retune, whose stronger late rounds may close it alone; what remains asks for what that
   tower answers badly (the Profiles table of `towers.html`). `PlayCheck --level <it> --players burst` (or `mortar`) checks it.
 
-### How hard a level should be is not decided
+### How many lives a level gives is a pick
 
-The tools show that a level can be held and what can't hold it, not how it is for a person. Open: how much of what a level
-pays a good player should need, how often they should win the first level and the last, whether later levels start
-richer or only ask for more, and how many leaks each forgives. The lives are picks: 3 on Iron Crossing and The Rift, 4 on
-The Storm Ridge and The Last Hour, 5 on The Amber Hive and The Labyrinth.
+How hard a level should be is set: barely won by spending all it pays (`docs/BALANCE.md`, "Slack"). How many leaks it forgives
+is not: 3 lives on Iron Crossing and The Rift, 4 on The Storm Ridge and The Last Hour, 5 on The Amber Hive and The Labyrinth,
+none of them measured.
 
-- **Where:** `STARTING_LIVES` in each `td.level.*Level`; `docs/BALANCE.md`, "The targets" and "What this does not settle".
-- **Approach:** the owner plays one level to its end in the wave panel and says what felt right; that becomes a target in
-  "The targets", the rest follow it.
+- **Where:** `STARTING_LIVES` in each `td.level.*Level`; `docs/BALANCE.md`, "What this does not settle".
+- **Approach:** the owner sets them from play, after the level's retune.
 
 ### No check shows that a gate asks for its answer
 
@@ -1069,16 +1039,17 @@ lasts. The towers were tuned with it, but no fight showed it apart: at the floor
 - **Where:** the stacks' rows in `EffectKind`, `td.effect.PoolBurner`.
 - **Approach:** `BuildBench` with and without the stacks on a boss, where a pool burns longest.
 
-### The tower report still names 22 role breaches
+### The tower report warns by rules older than the final pass
 
-On the sheet of 2026-12-27 the Aerie is not the best buy against armor and plating at any tier (12 breaches; the Sniper, Scorcher
-and Obelisk lead it by up to 2.3 times), the Aerie and the Burst pass the Sniper on one target at Tier 0 (2), and at bare
-and Tier 0 towers stand under the Burst's floor or are far from equal to it (8). The final pass tuned to other
-targets, and nobody has said whether these rules still hold.
+The final pass settled the towers by targets of its own (`docs/BALANCE.md`, "The final pass"), yet `towers.html` (sheet of
+2026-12-27) still warns by older rules. `runaway` names the judged team at Tiers II and III, where a credit holds 2.4 times the
+tier below, though synergy has no cap. Roles names 22 breaches: the Aerie is not the best buy against armor and plating
+at any tier (12), the Aerie and the Burst pass the Sniper on one target at Tier 0 (2), and at bare and Tier 0 towers stand
+under the Burst's floor or are far from equal to it (8).
 
-- **Where:** `TowerJudge.RULES`; `docs/BALANCE.md`, "Verdicts", "The rules now"; the Roles table of `towers.html`.
-- **Approach:** ask the owner rule by rule. A rule that no longer holds leaves `TowerJudge` and `docs/BALANCE.md`; one that does
-  is met in the breaching tower, never in the Sniper.
+- **Where:** `TowerJudge.RULES` and `TEAM_GROWTH`; `docs/BALANCE.md`, "Verdicts" and "The rules now".
+- **Approach:** no tower changes for it. Drop or loosen `runaway`; the owner says which role rules still hold, the others leave
+  `TowerJudge` and `docs/BALANCE.md`.
 
 ### The tiers' XP gates are first guesses
 
