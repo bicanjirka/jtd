@@ -187,7 +187,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         dev.onNudgeSpeed(this.transport::nudge);
         dev.onResetTower(new TowerRebuilder(this.engine, this.devControls, this::unSelectTower,
                 this.screen.console()::selectTower, dev::showMessage)::rebuildSelected);
-        dev.onNumbersTuning(this.boardRenderer.damageNumbers()::setTuning);
         dev.setSounds(GameSound.names(), this.sound::heard, this.sound::lateBlocks);
         dev.onPlaySound(this.sound::play);
         dev.onReloadSounds(this.sound::reload);

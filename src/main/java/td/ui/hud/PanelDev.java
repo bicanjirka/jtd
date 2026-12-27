@@ -3,7 +3,6 @@ package td.ui.hud;
 import td.dev.CellReadout;
 import td.dev.DevControls;
 import td.ui.control.HudControls;
-import td.ui.number.DamageNumberTuning;
 import td.ui.paint.Hud;
 import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
@@ -46,7 +45,6 @@ public class PanelDev extends JPanel implements CellReadout {
     private final DevSpawnSection spawn;
     private final DevSelectedSection selected;
     private final DevBoardSection board;
-    private final DevNumbersSection numbers;
     private final DevSoundSection sound;
     private final DevStatusSection status;
     private final SectionColumn sections;
@@ -67,7 +65,6 @@ public class PanelDev extends JPanel implements CellReadout {
         this.spawn = new DevSpawnSection(controls, this.shortcuts, this.live, says);
         this.selected = new DevSelectedSection(controls, this.shortcuts, this.live, says);
         this.board = new DevBoardSection(this.shortcuts);
-        this.numbers = new DevNumbersSection(this.shortcuts, says);
         this.status = new DevStatusSection(this.shortcuts, this::showSounds);
         this.sound = new DevSoundSection(this.shortcuts, says, this.status::showSounds);
         Insets frame = this.getInsets();
@@ -78,7 +75,6 @@ public class PanelDev extends JPanel implements CellReadout {
         this.sections.add("Spawn", this.spawn.component());
         this.sections.add("Selected", this.selected.selectedName(), this.selected.component());
         this.sections.add("Board", this.board.component());
-        this.sections.add("Damage numbers", this.numbers.component());
         this.sounds = this.sections.add("Sound", this.sound.component());
         this.sounds.setVisible(false);
         this.add(this.sections.component(), BorderLayout.CENTER);
@@ -126,12 +122,6 @@ public class PanelDev extends JPanel implements CellReadout {
     public void onInfoText(Consumer<String> listener) {
         this.status.onInfoText(listener);
         this.spawn.onInfoText(listener);
-        this.numbers.onInfoText(listener);
-    }
-
-    /** Called with the damage numbers' tuning the Damage numbers' knobs are set to; it lasts the run only. */
-    public void onNumbersTuning(Consumer<DamageNumberTuning> listener) {
-        this.numbers.onTuning(listener);
     }
 
     /**

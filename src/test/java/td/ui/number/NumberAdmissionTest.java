@@ -47,6 +47,19 @@ class NumberAdmissionTest {
     }
 
     @Test
+    void withNoBarAHitShowsWhileItsRegionHasRoomHoweverSmall() {
+        DamageNumberTuning tuning = tuned("region=3 floor=0 ceiling=0");
+        Air nearlyFull = filled(9, REGION, 2);
+        NumberPressure loaded = new NumberPressure();
+        loaded.step(nearlyFull, tuning, 60);
+
+        List<Asking> shown = NumberAdmission.admitted(tuning, List.of(Asking.of(0, 1, REGION, 0.01f)), nearlyFull, loaded,
+                CEILING);
+
+        assertThat(shown).hasSize(1);
+    }
+
+    @Test
     void aCritIsShownWhateverTheBarAndTheCaps() {
         String crowded = "enemy=1 region=1 floor=50 ceiling=50";
         Asking crit = Asking.of(0, 1, REGION, 1f).asCritical();

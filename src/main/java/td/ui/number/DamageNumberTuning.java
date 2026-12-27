@@ -7,7 +7,7 @@ import java.util.StringJoiner;
 
 /**
  * A value of every {@link DamageNumberKnob}. It reads and writes the knobs as typed text, {@code enemy=2 region=5},
- * which is what the dev panel's field and the board previews take.
+ * which is what the {@code jtd.numbers} system property and the board previews take.
  */
 public final class DamageNumberTuning {
 

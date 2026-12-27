@@ -1,11 +1,15 @@
 package td;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import td.ui.board.BoardRenderer;
 import td.ui.hud.GameScreen;
 import td.ui.hud.PanelHeader;
 import td.ui.hud.SettingsPanel;
 import td.ui.hud.SideBar;
 import td.ui.hud.SoundSwitches;
+import td.ui.number.DamageNumberTuning;
+import td.ui.number.TuningReading;
 import td.util.ThreadConfined;
 import td.util.TickSpeed;
 
@@ -15,6 +19,10 @@ import td.util.TickSpeed;
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class ControlsWiring {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ControlsWiring.class);
+    /** The system property that sets the damage numbers' knobs for a run, to try others without a build. */
+    private static final String NUMBERS = "jtd.numbers";
 
     /**
      * What the ways out of a level ask for; each asks the player first where it should.
@@ -49,6 +57,7 @@ final class ControlsWiring {
     }
 
     private static void wireViews(SettingsPanel panel, BoardRenderer board, PlayerSettings settings) {
+        board.damageNumbers().setTuning(numbersOfThisRun());
         panel.damageNumbers().onChoice(mode -> {
             board.damageNumbers().setMode(mode);
             settings.keep(PlayerSettings.DAMAGE_NUMBERS, mode.word());
@@ -59,6 +68,17 @@ final class ControlsWiring {
             settings.keep(PlayerSettings.BOARD_READOUTS, readouts.word());
         });
         panel.boardReadouts().restore(settings.kept(PlayerSettings.BOARD_READOUTS));
+    }
+
+    private static DamageNumberTuning numbersOfThisRun() {
+        DamageNumberTuning defaults = DamageNumberTuning.defaults();
+        return switch (defaults.reading(System.getProperty(NUMBERS, ""))) {
+            case TuningReading.Read read -> read.tuning();
+            case TuningReading.Refused refused -> {
+                LOG.warn("{} changes nothing: {}. Its knobs:\n{}", NUMBERS, refused.problem(), defaults.listing());
+                yield defaults;
+            }
+        };
     }
 
     private static void wireSound(SoundSwitches switches, SideBar bar, GameSound sound) {

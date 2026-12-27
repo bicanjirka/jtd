@@ -1,20 +1,11 @@
 # Feature Request: Floating damage numbers
 
-> **Status: built; the live review is next.** The numbers, the counters, the header button and `n`, the kept choice
-> and every density parameter as a dev-panel knob are in the game (see "What was built"). The one step left is the
-> requester's live review: Q7 and Q8, the size share and the least height on screen. Its outcome is written back here
-> before the feature is done.
+**Status: implemented** (2026-12-27). The numbers, the counters, the switch and the kept choice were built on Dec 7 2026. The
+density review the request left open was handed to Claude, who measured it on real rounds: "The density review" holds its outcome
+and wins over anything said earlier in this document. The dev panel's section is gone; the knobs stay (`docs/TOOLING.md`,
+`-Djtd.numbers`).
 
-## Where we are
-
-- ✅ Settled: everything under "Decisions made". Each records what was picked, why, and what was turned down.
-- ❔ Open: Q7 and Q8 under "Open questions", with a starting point each for the review.
-- Next, in this order:
-  1. ✅ Plan and build it, with every density parameter on a dev-panel control.
-  2. The live review, with the requester: how to run it is under "What was built". Its outcome (the shape and its
-     numbers, the size share and the floor) is written back here as decisions before the feature is called done.
-
-Status marks: ✅ settled, ❌ dropped, ❔ needs the requester's answer.
+Status marks: ✅ settled, ❌ dropped.
 
 ## Summary
 
@@ -342,18 +333,17 @@ Answered by the requester on Dec 7 2026. Each line: what was picked, why, and wh
   dev-panel control, and the review is one of the plan's phases. *Turned down:* a throwaway prototype before
   planning, which would be most of the feature built twice.
 
-## Open questions
+## The questions the review answered
 
-For the live review inside the plan. Each has two options; ⭐ marks the reviewer's pick, which is only where the
-review starts.
+Each as it was put, ⭐ marking where the review started; the answers are in "The density review".
 
-**Q7 ❔ What "too many" is counted over.**
+**Q7 ✅ What "too many" is counted over.**
 - A ⭐: per screen region, with a board-wide ceiling as a backstop.
 - B: per enemy only.
 - Starting point: an enemy carries at most two rising numbers; a region the size of a few cells holds a handful;
   the board-wide ceiling is whatever the paint share allows.
 
-**Q8 ❔ Who keeps a number when over the limit.**
+**Q8 ✅ Who keeps a number when over the limit.**
 - A ⭐: crits always; kills come first but stay under the local cap; any other hit needs a rising share of its
   target's max health.
 - B: the biggest hits in points win.
@@ -400,7 +390,9 @@ How it is put together is in ADR 0040 (where the numbers live). The header's `Da
 its button and the `n` key both cycle it, and `TowerDefense` hands each choice to the board and to `PlayerSettings`,
 which keeps it (its Javadoc says where and why).
 
-### How to run the review
+### How the review was to be run
+
+The knobs' defaults here are the ones the review started from.
 
 - Switch the numbers with the header's `Dmg` button or `n`: Off, Auto, All. The choice is kept in
   `saves/settings.properties`, beside where the game is started, as the dev saves are.
@@ -513,11 +505,55 @@ Checked once in the real game, so the review need not repeat it:
 - The dev panel's Numbers row answers on the status line, names a knob it cannot read and keeps the focus, lists
   every knob in the info pane and restores the defaults.
 
-### What stays for the requester
+## The density review
 
-Whether the numbers read in motion in a real window; when the screen first feels busy; the choice of shape and its
-numbers (Q7, Q8); the size share and the least height; whether C1 to C4 stand; the counter's gap; the hand-over
-overlap above; and the harness at the settings the review chooses.
+Asked for on Dec 27 2026: the requester had got used to the numbers, had not turned the knobs, and handed the review over. It was done on
+15 rounds of the built-in levels, replayed headless with the balance tools' own towers: five early ones with three bare towers, six
+middle and late ones and four boss rounds with a full team; four of these again at fast. Each tuning saw the same hits. Motion was not judged by a person's eye; everything else here was measured or seen in pictures.
+
+### What was wrong
+
+- **Auto went quiet far too soon.** Its bar was a share of max health that rose with the first number in the air. A share of max
+  health is what a boss's hits never reach: a boss was being hit with no number over it for 63% of that time, and 13% of its
+  hits showed. Early rounds, with at most 9 numbers on screen, already hid a quarter of their hits, against the request's own "early game shows
+  everything".
+- **The clutter was not where the bar looked.** Late, most numbers that lay on each other were counters, which the bar never touched. And
+  two numbers side by side with no gap read as one: 559 and 502 as 559502.
+- **All is still a wall** late, over 40% of its numbers on top of another. It stays: it is how one tower is checked on one enemy.
+
+### What was chosen
+
+- ✅ **Q7: per region, with an enemy's cap inside it and the board's behind it.** As it started, with more room: 4 numbers on an enemy
+  (2 before) and 7 in a region (5 before).
+- ✅ **Q8: no bar.** `ceiling=0`: while the caps have room every hit shows, and where they don't, crits always show, then kills, then
+  the largest shares of max health. *Why:* the caps alone hold the count on screen, and the bar only took numbers from where there was
+  room. *Turned down:* a lower bar (`ceiling=1` to `5`), a bar that starts late, and one that lets an enemy's first number
+  through: each showed fewer of a boss's hits and hardly fewer numbers on screen.
+- ✅ **A gap beside every number** (`apart`, half a digit's height): a number starts that far clear of its neighbours. In Auto a counter also waits until
+  it stands clear of the counters shown, and until it reads at least 1.
+- ✅ **A number lives 0.7 s** (0.8 before): the shorter life makes room for more hits.
+- ✅ **Kept as they were:** the size share (16%) and the least height (8 px), the counters' cap (4) and gap (0.5 s), and C1 to C4.
+- ✅ **The knobs stay, their panel goes.** `-Djtd.numbers` and `PreviewBoard` turn them.
+
+| Mean over the rounds, Auto | Early | Middle and late | Boss rounds | Fast |
+|---|---|---|---|---|
+| Damage that showed as a number | 88 → 100% | 53 → 72% | 56 → 74% | 40 → 49% |
+| Time an enemy is hit with no number over it | 22 → 0% | 59 → 23% | 61 → 24% | 62 → 35% |
+| The same for a boss | | | 63 → 7% | 71 → 18% |
+| A boss's hits that showed | | | 13 → 66% | 8 → 32% |
+| Numbers on screen, 19 frames of 20 at most | 5 → 6 | 15 → 17 | 14 → 17 | 19 → 24 |
+| Numbers that run into another | 5 → 3% | 32 → 13% | 37 → 18% | 36 → 19% |
+
+`built-review.png` is one moment of a late round before (left) and after. The harness with `numbers=auto` found the new rule no slower
+than the old on any line.
+
+### What is still weak
+
+- At fast most hits still show no number: they land faster than the eye reads, and the caps hold.
+- A crowd under damage over time hides more counters than before (some 44% of the time one could show, against 33%), the price of each
+  shown one being readable.
+- A counter that leaves still counts as a rising number of its region until it has faded, and may lie on the next enemy's counter for
+  a few frames (`built-counter-handover.png`).
 
 ## Sources
 

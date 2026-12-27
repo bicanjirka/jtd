@@ -78,17 +78,6 @@ final class DevHelpText {
                 apply it. Hover one in the
                 list to see what it does.
 
-                Damage numbers tunes the
-                numbers over the enemies,
-                whose mode is the header's
-                Dmg button, for this run: type
-                knobs as word=value, as in
-                "enemy=2 region=5", and apply;
-                a cap takes "off". Show lists
-                every knob with its range and
-                what it does; Defaults puts
-                them all back.
-
                 Sound plays any sound once,
                 by the rules the game's own
                 obey, so one too close to its

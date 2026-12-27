@@ -5,7 +5,7 @@
 - Amends: [0027](0027-the-presentation-times-its-moments.md)
 
 ## Context
-Floating damage numbers (`docs/features/FEATURE-floating-damage-numbers.md`) show each hit's worth over the enemy it
+Floating damage numbers (`docs/features/shipped/FEATURE-floating-damage-numbers.md`) show each hit's worth over the enemy it
 hit, and a counter that sums an enemy's damage over time. Two of their parts have no owner under ADR 0027, where the
 frame build remembers nothing and a moment is a tick stamp its owner keeps: a number that outlives its enemy, and a
 counter's running total. The request decided they live in screen time, which breaks the rule that every moment runs on

@@ -43,6 +43,8 @@ public final class DamageNumbers {
     private static final float FADE_FROM = 0.6f;
     private static final double SIDE_SECONDS = 0.3;
     private static final float COUNTER_BELOW_CELLS = 0.3f;
+    // A counter grows after it is shown, so it asks for the room it will soon fill.
+    private static final int COUNTER_ROOM = 100;
     private static final float COUNTER_GAP_CELLS = 0.06f;
 
     private final HitFeed feed;
@@ -129,7 +131,7 @@ public final class DamageNumbers {
         this.count(landed, knobs, cellSize);
         this.fillAir(knobs, cellSize);
         this.pressure.step(this.air, knobs, elapsed);
-        this.showCounters(shownMode, knobs, cellSize);
+        this.showCounters(shownMode, knobs, cellSize, interpolationAlpha);
         this.bear(shownMode, knobs, landed, cellSize, interpolationAlpha);
         List<DamageNumberDraw> draws = this.describe(knobs, cellSize, interpolationAlpha, elapsed);
         this.onScreen = draws.size();
@@ -190,26 +192,51 @@ public final class DamageNumbers {
         }
     }
 
-    /** Shows the counters not yet shown where there is room, the largest first. */
-    private void showCounters(DamageNumberMode shownMode, DamageNumberTuning knobs, int cellSize) {
+    /** Shows the counters not yet shown: All every one, Auto those with room in the region and beside the others, the largest first. */
+    private void showCounters(DamageNumberMode shownMode, DamageNumberTuning knobs, int cellSize, double interpolationAlpha) {
         List<Counter> unseen = new ArrayList<>(0);
         for (Counter counter : this.counters.values()) {
             if (!counter.shown) {
                 unseen.add(counter);
             }
         }
+        if (unseen.isEmpty()) {
+            return;
+        }
         unseen.sort(Counter.LARGEST_FIRST);
         float perRegion = knobs.value(DamageNumberKnob.COUNTERS_PER_REGION);
+        float height = knobs.value(DamageNumberKnob.SIZE_PERCENT) / 100f * cellSize;
+        float apart = knobs.value(DamageNumberKnob.APART) * height;
+        int takenCount = this.markCounters(height);
         for (Counter counter : unseen) {
             if (this.air.onBoard() >= MOST_ON_SCREEN) {
                 return;
             }
             int region = counter.regionIn(cellSize, knobs);
-            if (shownMode == DamageNumberMode.ALL || this.air.countersIn(region) < perRegion) {
+            if (shownMode == DamageNumberMode.ALL) {
                 counter.shown = true;
                 this.air.counter(region);
+            } else if (counter.value() > 0 && this.air.countersIn(region) < perRegion) {
+                counter.place(EnemyFrameBuilder.bodyOf(counter.mob, interpolationAlpha), cellSize, height, 0);
+                float width = counter.room(height);
+                if (NumberSlots.isClear(counter.x, counter.y, width, height, apart, this.taken, takenCount)) {
+                    counter.shown = true;
+                    this.air.counter(region);
+                    takenCount = this.take(takenCount, counter.x, counter.y, width, height);
+                }
             }
         }
+    }
+
+    /** Fills {@link #taken} with where every shown counter was drawn last; returns how many. */
+    private int markCounters(float height) {
+        int count = 0;
+        for (Counter counter : this.counters.values()) {
+            if (counter.shown) {
+                count = this.take(count, counter.x, counter.y, counter.room(height), height);
+            }
+        }
+        return count;
     }
 
     /** Gives a number to each hit the mode admits, where it is clear of the numbers already rising. */
@@ -248,6 +275,7 @@ public final class DamageNumbers {
         }
         float regular = knobs.value(DamageNumberKnob.SIZE_PERCENT) / 100f * cellSize;
         float life = knobs.value(DamageNumberKnob.LIFE_SECONDS);
+        float apart = knobs.value(DamageNumberKnob.APART) * regular;
         int takenCount = this.markTaken(cellSize, regular);
         for (Asking one : admitted) {
             LandedHit hit = hits.get(one.hit());
@@ -260,11 +288,11 @@ public final class DamageNumbers {
             boolean lethal = hit.killed() && result.lethal();
             NumberTint tint = result.landed().type() == DamageType.MAGIC ? NumberTint.MAGIC : NumberTint.PHYSICAL;
             if (lethal) {
-                takenCount = this.born(0, true, tint, NumberSize.LARGE, body.x(), top, regular, alpha, life, one,
+                takenCount = this.born(0, true, tint, NumberSize.LARGE, body.x(), top, regular, apart, alpha, life, one,
                         takenCount);
             } else if (worth.isPresent()) {
                 NumberSize size = result.critical() ? NumberSize.LARGE : NumberSize.REGULAR;
-                takenCount = this.born(worth.getAsInt(), false, tint, size, body.x(), top, regular, alpha, life, one,
+                takenCount = this.born(worth.getAsInt(), false, tint, size, body.x(), top, regular, apart, alpha, life, one,
                         takenCount);
             }
             OptionalInt shield = shown.shield();
@@ -277,17 +305,17 @@ public final class DamageNumbers {
                     this.air.rising(one.enemy(), one.region());
                 }
                 takenCount = this.born(shield.getAsInt(), false, NumberTint.SHIELD, NumberSize.SMALL, body.x(), top,
-                        regular, alpha, life, one, takenCount);
+                        regular, apart, alpha, life, one, takenCount);
             }
         }
     }
 
     private int born(int value, boolean lethal, NumberTint tint, NumberSize size, float x, float top, float regular,
-            float alpha, float life, Asking one, int takenCount) {
+            float apart, float alpha, float life, Asking one, int takenCount) {
         float height = regular * size.scale();
         float width = DamageNumberDraw.width(value, lethal, height);
         float y = top - height / 2;
-        float placed = NumberSlots.clearOf(x, y, width, height, this.taken, takenCount);
+        float placed = NumberSlots.clearOf(x, y, width, height, apart, this.taken, takenCount);
         this.rising.add(new RisingNumber(value, lethal, tint, size, placed, y, alpha, life, one.enemy(),
                 one.region()));
         return this.take(takenCount, placed, y, width, height);
@@ -397,6 +425,10 @@ public final class DamageNumbers {
 
         int value() {
             return DamageFigures.wholePoints(this.physical + this.magic);
+        }
+
+        float room(float height) {
+            return DamageNumberDraw.width(Math.max(COUNTER_ROOM, this.value()), false, height);
         }
 
         NumberTint tint() {

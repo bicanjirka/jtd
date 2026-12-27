@@ -12,8 +12,7 @@ the live speed in ticks per second and nudges it by 1 or 5 (0 pauses), kills
 or clears the board, grants XP to, fills the ability bars of or resets the selected tower, lets upgrades ignore their gates, has
 every tower cast its player's spell itself at its own aim or leaves the spells to the player ("Spells cast themselves"),
 has the towers' player spells ready again at once ("No cooldown"),
-draws the cell grid with the path's cells shaded and the pointed-at cell's coordinates, and sets the damage
-numbers' density and look as typed knobs for the run (`enemy=2 region=5`; `Show` lists them all). Its Sound section, hidden until
+and draws the cell grid with the path's cells shaded and the pointed-at cell's coordinates. Its Sound section, hidden until
 "Sound…" at the foot or one of its own keys shows it, plays any
 sound by its name, under the rules the game's own sounds obey; lists the last sounds, the newest first, each with whether it
 played or why not; counts the blocks that came too late, each a gap one could hear; and with `Reload` reads the files of every
@@ -144,6 +143,11 @@ it does with one. Every tool that opens the game's window sets it; the `jtd-run`
 
 `-Djtd.sound.folder=<folder>` has takes tried without a build: where the folder holds `<sound>.1.wav` or `.ogg`, its takes
 of that sound are heard in place of all the game's own. One that cannot be read is logged, and the game's own are heard.
+
+`-Djtd.numbers="enemy=2 region=5"` sets the damage numbers' density and look for the run, without a build: `word=value` for each knob
+of `DamageNumberKnob`. A text it cannot read changes nothing and logs every knob with its range, so `-Djtd.numbers=help` lists them.
+`PreviewBoard`'s `numbers` command takes the same words, and what each was chosen for is in
+`docs/features/shipped/FEATURE-floating-damage-numbers.md`.
 
 ## Logging
 

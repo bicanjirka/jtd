@@ -668,8 +668,9 @@ A hit that kills outright, whatever health is left (the Sniper's execution, a de
 in its type's tint, as large as a crit's.
 
 The settings and `n` switch them between Off, Auto and All. All shows every hit up to a fixed
-ceiling on screen. Auto starts as All and shows fewer as the board fills, crits and kills first, the largest hits
-next; a number is only ever left out at birth, never cut short. The choice is kept for the next run.
+ceiling on screen. Auto shows every hit too while there is room for it: an enemy carries a few numbers at a time and each part of
+the board a few more, and where they are full, crits still show, then kills, then the hits that take the largest share of their target's
+health. Counters there wait until they can stand clear of one another. A number is only ever left out at birth, never cut short. The choice is kept for the next run.
 
 ## Bars and gauges
 

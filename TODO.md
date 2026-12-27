@@ -561,15 +561,6 @@ Even at the most poses a look keeps, a part of these moves so far between two of
 - **Approach:** a small flat flash at the bar; the tears' tone taken from the level or the boss's fight; the leaves nearest
   the Regrowth darker and clear of its outline.
 
-### Damage number density is on dev knobs until the live review
-
-**Where:** `td.ui.number.DamageNumberKnob` and `DamageNumberTuning`, the dev panel's `DevNumbersSection`, and the
-request's open questions Q7 and Q8 (`docs/features/FEATURE-floating-damage-numbers.md`). Every parameter of the
-density rule, the size share and the least height on screen is a typed knob, so the requester can try each shape live.
-**Approach:** after the review, the chosen shape's knobs become constants of the rule; the other knobs, the code only
-they reach and its tests are deleted, with `DevNumbersSection` if nothing is left to tune. The request records the
-outcome as decisions and moves to `shipped/`, and `docs/GAMEPLAY.md` says what Auto does in the player's words.
-
 ### No report measures dark things on dark ground
 
 `docs/UI.md`, section 8, rule 8 says how a dark thing stays visible on a dark ground, but only the eye checks it.
