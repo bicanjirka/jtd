@@ -200,7 +200,7 @@ class BreachSpellTest {
         SpellBar.Slot beforeItsRound = this.breachSlot();
         spells.roundWon();
         SpellBar.Slot onceWon = this.breachSlot();
-        spells.restore(spells.slots(), 0, OPEN_AFTER);
+        spells.restore(0, OPEN_AFTER);
         SpellBar.Slot putBack = this.breachSlot();
         spells.roundSent(OPEN_AFTER);
 

@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/** The spell bar as the window shows it: one slot a source, in the order each first had a spell to offer. */
+/** The spell bar as the window shows it: one slot a source, in the order of their keys, or none before the first spell. */
 public record SpellBar(List<Slot> slots) {
 
     private static final SpellBar EMPTY = new SpellBar(List.of());
@@ -51,7 +51,7 @@ public record SpellBar(List<Slot> slots) {
     }
 
     /**
-     * One source's slot: what it offers, nothing once no tower of it is left, how many casts are ready, and how many
+     * One source's slot: what it offers, nothing while no tower of it has a spell, how many casts are ready, and how many
      * casts the engine refused so far.
      *
      * @param untilReady       how long until a tower of it is ready, while none is; empty for a level's spell
@@ -61,7 +61,7 @@ public record SpellBar(List<Slot> slots) {
     public record Slot(SpellSource source, Optional<Offering> offering, int ready, Optional<Wait> untilReady,
                        boolean castsOnSelection, int refusals, OptionalInt opensWith) {
 
-        /** The slot of {@code source} with no tower left to cast it. */
+        /** The slot of {@code source} while no tower casts it. */
         public static Slot empty(SpellSource source) {
             return new Slot(source, Optional.empty(), 0, Optional.empty(), false, 0, OptionalInt.empty());
         }
@@ -117,7 +117,7 @@ public record SpellBar(List<Slot> slots) {
         WAITING,
         /** The level's spell opens only once enough rounds are won. */
         LOCKED,
-        /** Not one of its towers is left. */
+        /** No tower on the board casts it: none has its spell yet, or the last one was sold. */
         EMPTY
     }
 }

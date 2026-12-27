@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * How a tile's mark is drawn: flat layers on a grid a tile's side wide, each in one of three tones of the mark's colour.
@@ -49,11 +50,20 @@ final class MarkLayers {
 
     /** {@code layers} in the tones of {@code color}, centred on the pen, for a tile {@code size} wide. */
     static void paint(Graphics2D g2, List<Layer> layers, Color color, double size) {
+        paint(g2, layers, tone -> tone.of(color), size);
+    }
+
+    /** {@code layers} all in {@code color}, as one flat shape, centred on the pen, for a tile {@code size} wide. */
+    static void paintSilhouette(Graphics2D g2, List<Layer> layers, Color color, double size) {
+        paint(g2, layers, _ -> color, size);
+    }
+
+    private static void paint(Graphics2D g2, List<Layer> layers, Function<Tone, Color> colors, double size) {
         AffineTransform pen = g2.getTransform();
         g2.scale(size / UNIT, size / UNIT);
         g2.translate(-CENTRE, -CENTRE);
         for (Layer layer : layers) {
-            g2.setColor(layer.tone().of(color));
+            g2.setColor(colors.apply(layer.tone()));
             g2.fill(layer.shape());
         }
         g2.setTransform(pen);

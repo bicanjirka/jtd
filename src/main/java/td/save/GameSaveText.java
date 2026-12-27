@@ -40,7 +40,7 @@ import java.util.Set;
  * tower SNIPER 6 11 400 123456 40 paid=120 xp+=0.25 best=5400 sniper.head.x.1 sniper.head.x.2
  * tower AERIE 8 4 420 98000 31 paid=20 aerie.ruby aerie.moonstone
  * magazine 3 5 fired=TAR NORMAL HEAVY NORMAL NAPALM NORMAL NORMAL
- * spells 0 SNIPER BURST
+ * spells 2
  * breach 0 1 minotaur 6.5 6.48 1.5707963267948966
  * sold MORTAR 2 61000 12 best=3000 blast=14000x6
  * boss yeti 1320 KILLED 412
@@ -54,8 +54,8 @@ import java.util.Set;
  * whose bar is kept holds, in units, in the order bought, its biggest hit and its biggest blast with how many
  * enemies that caught), then the upgrades it owns in the order bought, a {@code +} before each one bought since the
  * last wave ran. A {@code magazine} line is the cell of a Mortar, the shell it fired last when it has fired one, and
- * the shells it had ready, front first. The {@code spells} line is the player's spell bar: a stock of casts kept
- * between waves, then the bar's slots in their order. A {@code breach} line is a wall down: its lane, its number on it, the enemy
+ * the shells it had ready, front first. The {@code spells} line is the stock of casts of the
+ * level's own spell; words after it, which older saves hold, say nothing. A {@code breach} line is a wall down: its lane, its number on it, the enemy
  * that brought it down, and where that one was, in cells, and faced. A {@code sold} line is what the towers of one
  * type sold so far did: how many, damage dealt, kills, and the best of them as on a tower line. A {@code boss} line
  * is a Boss fight that ended: the enemy, the game ticks it took, how it ended and what it scored. Every line but
@@ -119,9 +119,7 @@ public final class GameSaveText {
             text.append('\n');
         }
         if (!save.spells().isEmpty()) {
-            text.append("spells ").append(save.spells().stock());
-            save.spells().slots().forEach(slot -> text.append(' ').append(slot));
-            text.append('\n');
+            text.append("spells ").append(save.spells().stock()).append('\n');
         }
         for (BreachSave saved : save.breaches()) {
             Breach breach = saved.breach();
@@ -239,7 +237,7 @@ public final class GameSaveText {
                         if (stock < 0) {
                             return Read.problem("Not a stock: " + line);
                         }
-                        spells = new SpellsSave(stock, Arrays.asList(words).subList(2, words.length));
+                        spells = new SpellsSave(stock);
                     }
                     case "economy" -> economy = Optional.of(new EconomyState(Integer.parseInt(words[1]),
                             Integer.parseInt(words[2]), Integer.parseInt(words[3])));

@@ -145,7 +145,7 @@ public class PlayedActs implements SceneScripts.Script {
     }
 
     private void askForCast() {
-        this.engine.getGameWorld().spells().request(new CastRequest(SpellSource.OfTower.of(Type.SNIPER), 0, new AimInput.None()));
+        this.engine.getGameWorld().spells().request(new CastRequest(new SpellSource.OfTower(Type.SNIPER), 0, new AimInput.None()));
     }
 
     private void freeze() {

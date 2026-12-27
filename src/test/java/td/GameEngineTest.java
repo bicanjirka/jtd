@@ -73,7 +73,6 @@ import td.result.TypeTotals;
 import td.save.BreachSave;
 import td.save.GameSave;
 import td.save.GameSaveText;
-import td.save.SpellsSave;
 import td.save.TowerSave;
 import td.spell.AimInput;
 import td.spell.BreachSpell;
@@ -2391,41 +2390,6 @@ class GameEngineTest {
                 .contains(chain.getLast().id()));
         assertThat(loaded.getTowers()).singleElement().satisfies(rebuilt -> assertThat(rebuilt.upgrades().owns(
                 chain.getLast().id())).isFalse());
-    }
-
-    @Test
-    void aSaveNamingASpellThereIsNotLoadsTheOtherSlotsAndNamesIt() {
-        EnemyDefinition still = EnemyFixtures.simpleDefinition("still");
-        LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("still")), 100)
-                .withCustomEnemies(List.of(still));
-        GameEngine loaded = FakeGameHost.newBoundEngine();
-        loaded.loadLevel(level);
-        GameSave save = GameSave.of(level.name(), 1, new EconomyState(100, 0, 5), List.of())
-                .withSpells(new SpellsSave(0, List.of("CATAPULT", "SNIPER")));
-
-        Optional<String> problem = loaded.restore(save);
-
-        assertThat(problem).hasValueSatisfying(text -> assertThat(text).contains("CATAPULT"));
-        assertThat(loaded.getGameWorld().spells().slots())
-                .containsExactly(new SpellSource.OfTower(TowerFactory.Type.SNIPER));
-    }
-
-    @Test
-    void aSaveNamingASpellOfALevelsOwnThatTheLevelDoesNotGiveLoadsTheOtherSlotsAndNamesIt() {
-        LevelDefinition level = LevelFixtures.levelWith(List.of(RoundDefinition.of("still")), 100)
-                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("still")))
-                .withSpells(LevelSpellSet.basic(LevelSpell.MORALE));
-        GameEngine loaded = FakeGameHost.newBoundEngine();
-        loaded.loadLevel(level);
-        String notGiven = new SpellSource.OfLevel(LevelSpell.BREACH).word();
-        GameSave save = GameSave.of(level.name(), 1, new EconomyState(100, 0, 5), List.of())
-                .withSpells(new SpellsSave(0, List.of(notGiven, "SNIPER")));
-
-        Optional<String> problem = loaded.restore(save);
-
-        assertThat(problem).hasValueSatisfying(text -> assertThat(text).contains(notGiven));
-        assertThat(loaded.getGameWorld().spells().slots()).containsExactly(new SpellSource.OfLevel(LevelSpell.MORALE),
-                new SpellSource.OfTower(TowerFactory.Type.SNIPER));
     }
 
     @Test

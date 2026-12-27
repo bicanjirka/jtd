@@ -9,7 +9,6 @@ import td.enemy.DefinedEnemyMob;
 import td.enemy.ImmunityTrait;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
-import td.fixtures.FakeSpellCaster;
 import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
 import td.path.Vec2;
@@ -17,7 +16,6 @@ import td.stat.EnemyStat;
 import td.tower.ComposedTower;
 import td.tower.Tower;
 import td.tower.TowerStatRow;
-import td.tower.spell.AimShape;
 import td.tower.spell.SpellAim;
 import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
@@ -141,20 +139,18 @@ class MoraleSpellTest {
     }
 
     @Test
-    void aLevelWithSpellsHasTheirSlotsFirstCountingTheStockAndOneWithoutHasNone() {
+    void aLevelsSpellOpensTheBarWithNoTowerAndItsSlotCountsTheStock() {
         PlayerSpells plain = this.world.spells();
         plain.publishBar(CellHighlight.none());
-        List<SpellSource> none = plain.slots();
+        List<SpellBar.Slot> none = plain.bar().slots();
         this.world.installLevel(this.world.level().withSpells(LevelSpellSet.basic(LevelSpell.MORALE)));
-        this.world.towers().add(FakeTower.casting(this.world, 2, 2, FakeSpellCaster.cooling(AimShape.CIRCLE, 200, 100)));
 
         plain.castDue(CAST_TICK, true, CellHighlight.none());
         plain.roundWon();
         plain.publishBar(CellHighlight.none());
 
         assertThat(none).isEmpty();
-        assertThat(plain.slots()).first().isEqualTo(new SpellSource.OfLevel(LevelSpell.MORALE));
-        assertThat(plain.slots()).hasSize(2);
+        assertThat(plain.bar().slots().getFirst().source()).isEqualTo(new SpellSource.OfLevel(LevelSpell.MORALE));
         assertThat(plain.bar().slots().getFirst().ready()).as("the casts its stock holds")
                 .isEqualTo(Math.min(MoraleSpell.MOST_STOCK, MoraleSpell.STOCK_AT_START + 1));
     }

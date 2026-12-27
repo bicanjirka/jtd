@@ -207,7 +207,8 @@ final class HuntPlayer {
         } else if (roll < 71) {
             commands.add("click " + this.random.nextInt(width + 40) + " " + this.random.nextInt(height + 40));
         } else if (roll < 78) {
-            List<SpellBar.Slot> slots = this.play.engine.getGameWorld().spells().bar().slots();
+            List<SpellBar.Slot> slots = this.play.engine.getGameWorld().spells().bar().slots().stream()
+                    .filter(slot -> slot.state() != SpellBar.State.EMPTY).toList();
             if (slots.isEmpty() || this.random.nextInt(5) == 0) {
                 commands.add("aim");
             } else {

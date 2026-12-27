@@ -25,8 +25,7 @@ import java.util.function.Supplier;
  * The player's spells: the bar's slots, the casts the window asks for, and who casts them. A cast lands on the first
  * tick after it was asked for if that tick has enemies out, a wave's or ones no wave sent, and is refused otherwise; the
  * engine alone decides which tower casts it and on what, and a cast with nothing valid to land on is refused too. A
- * refused cast spends nothing. Only the game loop works it, but for
- * {@link #request}, {@link #bar} and {@link #save}.
+ * refused cast spends nothing. Only the game loop works it, but for the methods that say any thread may call them.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class PlayerSpells {
@@ -40,12 +39,10 @@ public final class PlayerSpells {
     private final Queue<CastRequest> requests = new ConcurrentLinkedQueue<>();
     // Made once: the house caster runs on every tick.
     private final Consumer<LevelSpell> castAtOwnAim = spell -> AutoCaster.castAtOwnAim(this.casterOf(spell));
-    // In the order each source first had a spell to offer, with the casts refused so far.
+    // The whole bar in its keys' order, with the casts refused so far; empty until there is a first spell to cast.
     private final Map<SpellSource, Integer> slots = new LinkedHashMap<>();
     // The render pulse's slots, filled again each pulse and copied only into a bar that differs from the published one.
     private final List<SpellBar.Slot> building = new ArrayList<>();
-    // The slots' order as a save reads it, from any thread; replaced whole as a slot is added.
-    private volatile List<SpellSource> order = List.of();
     private volatile SpellBar bar = SpellBar.empty();
     private volatile boolean lastAimLands;
     private volatile boolean aimBlocked;
@@ -92,7 +89,7 @@ public final class PlayerSpells {
         this.now = gameTime;
         this.morale.settle(gameTime);
         this.breach.settle(gameTime);
-        this.noteSlots();
+        this.openBar();
         for (CastRequest cast = this.requests.poll(); cast != null; cast = this.requests.poll()) {
             if (!enemiesOut || !this.land(cast, selection)) {
                 this.slots.computeIfPresent(cast.source(), (_, refused) -> refused + 1);
@@ -146,11 +143,11 @@ public final class PlayerSpells {
     }
 
     /**
-     * The render pulse: notes any source that has a spell to offer for the first time, and publishes the bar as it
-     * stands with {@code selection}, replacing the published one only when it changed.
+     * The render pulse: publishes the bar as it stands with {@code selection}, replacing the published one only when it
+     * changed.
      */
     public void publishBar(CellHighlight selection) {
-        this.noteSlots();
+        this.openBar();
         this.building.clear();
         this.slots.forEach((source, refused) -> this.building.add(this.slotOf(source, selection).withRefusals(refused)));
         if (!this.building.equals(this.bar.slots())) {
@@ -203,35 +200,26 @@ public final class PlayerSpells {
     }
 
     /**
-     * Gives the level's spells their slots ahead of every other, and every tower type that owns a spell now a slot, at
-     * the bar's end, if it has none yet. It runs on every tick and builds nothing but a slot: a tower of a type with a
-     * slot is not asked again.
+     * Gives every source its slot at once, as soon as the level or any tower has a spell, so no slot moves as another
+     * spell comes. It runs on every tick: once the bar is open it asks nobody.
      */
-    private void noteSlots() {
-        if (this.slots.isEmpty() && this.levelSpells.get().offersAny()) {
-            this.noteLevelSlots();
+    private void openBar() {
+        if (this.slots.isEmpty() && this.anySpell()) {
+            SpellSource.inKeyOrder(this.levelSpells.get()).forEach(source -> this.slots.put(source, 0));
+        }
+    }
+
+    private boolean anySpell() {
+        if (this.levelSpells.get().offersAny()) {
+            return true;
         }
         List<Tower> all = this.towers.all();
         for (int i = 0; i < all.size(); i++) {
-            Tower tower = all.get(i);
-            SpellSource source = SpellSource.OfTower.of(tower.getType());
-            if (!this.slots.containsKey(source) && tower.spellCaster().isPresent()) {
-                this.slots.put(source, 0);
-                this.order = List.copyOf(this.slots.keySet());
+            if (all.get(i).spellCaster().isPresent()) {
+                return true;
             }
         }
-    }
-
-    private void noteLevelSlots() {
-        LevelSpellSet level = this.levelSpells.get();
-        level.basic().ifPresent(this::noteLevelSlot);
-        level.advanced().ifPresent(this::noteLevelSlot);
-    }
-
-    private void noteLevelSlot(LevelSpell spell) {
-        if (this.slots.putIfAbsent(new SpellSource.OfLevel(spell), 0) == null) {
-            this.order = List.copyOf(this.slots.keySet());
-        }
+        return false;
     }
 
     /**
@@ -288,21 +276,13 @@ public final class PlayerSpells {
         return this.bar;
     }
 
-    /** Any thread: the slots in their order as the game loop last found them, which a save keeps. */
-    public List<SpellSource> slots() {
-        return this.order;
-    }
-
     /**
-     * Puts {@code saved} back: the level's slots first, then those, in their order, none refused, {@code stock} casts
-     * of Morale, and the Breach as {@code roundsDone} rounds over leave it; a cast asked for before is dropped.
+     * Puts {@code stock} casts of Morale back, and the Breach as {@code roundsDone} rounds over leave it; no cast counts
+     * as refused, and one asked for before is dropped.
      */
-    public void restore(List<SpellSource> saved, int stock, int roundsDone) {
+    public void restore(int stock, int roundsDone) {
         this.requests.clear();
         this.slots.clear();
-        this.noteLevelSlots();
-        saved.forEach(source -> this.slots.putIfAbsent(source, 0));
-        this.order = List.copyOf(this.slots.keySet());
         this.morale.restore(stock);
         this.breach.clear();
         this.roundsDone = roundsDone;
@@ -313,7 +293,6 @@ public final class PlayerSpells {
     public void clear() {
         this.requests.clear();
         this.slots.clear();
-        this.order = List.of();
         this.bar = SpellBar.empty();
         this.morale.restore(MoraleSpell.STOCK_AT_START);
         this.breach.clear();

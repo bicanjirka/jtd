@@ -543,7 +543,7 @@ public class PreviewBoard {
     }
 
     /**
-     * {@code aim <source> <x> <y> [<x2> <y2>]} or {@code aim off}: the spell of {@code source} (as a save names it,
+     * {@code aim <source> <x> <y> [<x2> <y2>]} or {@code aim off}: the spell of {@code source} (by its word,
      * {@code MORTAR} or {@code level.breach}) in the player's hand, aimed at that spot in cells, or drawn from the first
      * spot to the second.
      */

@@ -11,8 +11,6 @@ import td.save.MagazineLoad;
 import td.save.RoundHistory;
 import td.save.SpellsSave;
 import td.save.TowerSave;
-import td.spell.LevelSpellSet;
-import td.spell.SpellSource;
 import td.tower.BuiltTowers;
 import td.tower.Tower;
 import td.tower.TowerRecord;
@@ -64,7 +62,7 @@ final class GameRestorer {
                 .withDamage(this.gameWorld.damageTally().count())
                 .withSold(everBuilt.sold())
                 .withBosses(this.gameWorld.enemies().bossLog().rows())
-                .withSpells(new SpellsSave(this.gameWorld.spells().stock(), this.gameWorld.spells().slots().stream().map(SpellSource::word).toList()))
+                .withSpells(new SpellsSave(this.gameWorld.spells().stock()))
                 .withMagazines(magazines)
                 .withBreaches(breachesOf(this.gameWorld.level()));
     }
@@ -84,25 +82,6 @@ final class GameRestorer {
 
     private static Point cellOf(BoardGeometry board, Tower tower) {
         return new Point(board.cellX(tower.getX()), board.cellY(tower.getY()));
-    }
-
-    /**
-     * Puts the spell bar's slots back in their order, with {@code roundsDone} rounds over; a word that names no spell,
-     * or a spell of a level's own the level doesn't give, is a problem.
-     */
-    private List<RestoreProblem> restoreSpells(SpellsSave saved, int roundsDone) {
-        List<SpellSource> slots = new ArrayList<>();
-        List<RestoreProblem> missing = new ArrayList<>();
-        LevelSpellSet offered = this.gameWorld.level().spells();
-        saved.slots().forEach(word -> SpellSource.ofWord(word).ifPresentOrElse(source -> {
-            if (source.offeredBy(offered)) {
-                slots.add(source);
-            } else {
-                missing.add(new RestoreProblem.NoSuchLevelSpell(word));
-            }
-        }, () -> missing.add(new RestoreProblem.NoSuchSpell(word))));
-        this.gameWorld.spells().restore(slots, saved.stock(), roundsDone);
-        return missing;
     }
 
     /**
@@ -127,7 +106,7 @@ final class GameRestorer {
             rules.setUpgradeGatesIgnored(gatesIgnored);
         }
         save.magazines().forEach(magazine -> this.reload(magazine).ifPresent(missing::add));
-        missing.addAll(this.restoreSpells(save.spells(), save.nextWave() - 1));
+        this.gameWorld.spells().restore(save.spells().stock(), save.nextWave() - 1);
         this.gameWorld.economy().startEconomy(save.economy().credits(), save.economy().lives());
         this.gameWorld.economy().apply(EconomyDelta.score(save.economy().score()));
         return List.copyOf(missing);

@@ -264,34 +264,46 @@ class PlayerSpellsTest {
     }
 
     @Test
-    void aRestorePutsTheSlotsBackAndDropsACastAskedForBefore() {
+    void aRestoreDropsACastAskedForBefore() {
         FakeSpellCaster caster = FakeSpellCaster.readySince(AimShape.CIRCLE, 0);
         this.built(caster, 2, 2);
         this.spells.publishBar(CellHighlight.none());
-        List<SpellSource> saved = this.spells.slots();
 
         this.spells.request(at(cell(8, 8)));
-        this.spells.restore(saved, 0, 0);
+        this.spells.restore(0, 0);
         this.spells.castDue(TICK, true, CellHighlight.none());
 
-        assertThat(saved).containsExactly(SOURCE);
-        assertThat(this.spells.slots()).isEqualTo(saved);
         assertThat(caster.casts()).isEmpty();
     }
 
     @Test
-    void theSlotsStandInTheOrderEachTypeFirstHadASpell() {
-        this.world.towers().add(FakeTower.casting(this.world, 2, 2, FakeSpellCaster.cooling(AimShape.CIRCLE, 200, 100),
+    void theBarOpensWholeWithTheFirstSpellAndNoSlotMovesAsAnotherComes() {
+        this.spells.publishBar(CellHighlight.none());
+        SpellBar before = this.spells.bar();
+
+        this.world.towers().add(FakeTower.casting(this.world, 2, 2, FakeSpellCaster.readySince(AimShape.CIRCLE, 0),
                 TowerFactory.Type.BURST));
         this.spells.publishBar(CellHighlight.none());
-        this.built(FakeSpellCaster.cooling(AimShape.CIRCLE, 200, 100), 4, 2);
-        this.world.towers().add(FakeTower.casting(this.world, 6, 2, FakeSpellCaster.cooling(AimShape.CIRCLE, 200, 100),
-                TowerFactory.Type.BURST));
-
+        List<SpellBar.Slot> first = this.spells.bar().slots();
+        this.built(FakeSpellCaster.readySince(AimShape.CIRCLE, 0), 4, 2);
         this.spells.publishBar(CellHighlight.none());
 
-        assertThat(this.spells.bar().slots()).extracting(SpellBar.Slot::source).containsExactly(
-                new SpellSource.OfTower(TowerFactory.Type.BURST), SOURCE);
+        assertThat(before.slots()).isEmpty();
+        assertThat(first).hasSameSizeAs(TowerFactory.Type.values()).extracting(slot -> slot.source().key()).isSorted();
+        assertThat(first).filteredOn(slot -> slot.state() != SpellBar.State.EMPTY).extracting(SpellBar.Slot::source)
+                .containsExactly(new SpellSource.OfTower(TowerFactory.Type.BURST));
+        assertThat(this.spells.bar().slots()).extracting(SpellBar.Slot::source)
+                .containsExactlyElementsOf(first.stream().map(SpellBar.Slot::source).toList());
+    }
+
+    @Test
+    void aLevelsSpellsStandBeforeEveryTowersInTheOrderOfTheirKeys() {
+        LevelSpellSet given = LevelSpellSet.basic(LevelSpell.MORALE).withAdvanced(LevelSpell.BREACH, 1);
+
+        List<SpellSource> row = SpellSource.inKeyOrder(given);
+
+        assertThat(row).startsWith(new SpellSource.OfLevel(LevelSpell.MORALE), new SpellSource.OfLevel(LevelSpell.BREACH));
+        assertThat(row).extracting(SpellSource::key).isSorted().doesNotHaveDuplicates();
     }
 
     @Test

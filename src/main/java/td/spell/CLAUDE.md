@@ -5,5 +5,5 @@
 - A cast lands only on a tick with enemies out, a wave's or ones no wave sent; one met at any other time is refused
   and dropped, and a refused one spends nothing.
 - The book reaches a tower only through its `SpellCaster`, never a kind of tower or the world.
-- The bar's slots stand in the order each source first had a spell, and are build state the save keeps; everything
-  else of a spell is fight state.
+- The bar's slots stand in the order of their keys, all of them from the first spell on, so none ever moves. What a save
+  keeps of the spells is the level's stock; everything else of a spell is fight state.

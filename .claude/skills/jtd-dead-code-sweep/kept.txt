@@ -24,6 +24,7 @@ td/ui/render/TowerPose.fired
 td/ui/paint/TowerLooks.tierColor
 td/ui/board/Java2DFrameRenderer.paint
 td/GameEngine.requestSkipWave
+td/spell/SpellSource.ofWord
 
 # Read-only seams a test watches the game through.
 td/ui/enemy/EnemyFrameBuilder.buildOverlays

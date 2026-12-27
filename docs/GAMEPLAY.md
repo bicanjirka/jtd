@@ -294,9 +294,10 @@ target and untouched, its effects standing still, and still of its round, which 
 walks in again from the start of its lane with the health and every effect it left with. A shot flying at it does as
 at an enemy that hid. A circle over nobody it may take is refused, and `z` gives the round's cast back.
 
-The spell bar, left of the tower tiles in the Spells & Towers panel, has a tile for each of the level's spells, keyed `1` and `2`, then one for each
-tower type with such a spell, in the order they were first built, keyed `3` on in the toolbar's order. Its count is how
-many of those towers are ready to cast it, or how many casts a level's stock holds; with no tower ready it shows the
+The spell bar, left of the tower tiles in the Spells & Towers panel, appears with the first spell and has a tile for each of the level's
+spells, keyed `1` and `2`, then one for each tower type, keyed `3` to `9` in the toolbar's order. A spell no tower casts,
+not bought yet or its last tower sold, keeps its place, a grey silhouette of the tower that would, as long as the window has room for it. A tile's count is how
+many towers of its type are ready to cast it, or how many casts a level's stock holds; with no tower ready it shows the
 seconds until the first is, and a bar under it fills toward that. A level's spell not open yet shows no
 count, and its tooltip says the round it opens with. The tower that casts is the selected one if
 it is ready, else the one ready longest. A spell is aimed one of six ways: on an enemy (Long Shot, Effigy, Soul

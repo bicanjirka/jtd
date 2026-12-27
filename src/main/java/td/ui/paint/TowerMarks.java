@@ -4,6 +4,7 @@ import td.ui.paint.MarkLayers.Layer;
 import td.ui.paint.MarkLayers.Tone;
 import td.ui.render.TowerLook;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.EnumMap;
 import java.util.List;
@@ -92,5 +93,10 @@ public final class TowerMarks {
     /** {@code look}'s mark centred on the pen, for a tile {@code size} wide. */
     public static void paint(Graphics2D g2, TowerLook look, double size) {
         MarkLayers.paint(g2, MARKS.get(look), TowerLooks.color(look), size);
+    }
+
+    /** The outline of {@code look}'s mark filled in {@code color}, for where the tower is missing. */
+    public static void paintSilhouette(Graphics2D g2, TowerLook look, Color color, double size) {
+        MarkLayers.paintSilhouette(g2, MARKS.get(look), color, size);
     }
 }

@@ -737,7 +737,7 @@ class WaveSessionTest {
         if (isOut) {
             this.send();
         }
-        this.engine.getGameWorld().spells().restore(List.of(), held, 0);
+        this.engine.getGameWorld().spells().restore(held, 0);
 
         this.session.jumpTo(to);
         this.loop.comeToAStop();

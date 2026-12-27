@@ -12,7 +12,6 @@ import td.tower.TowerFactory;
 import td.tower.TowerTotals;
 import td.tower.mortar.ShellKind;
 
-import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -80,7 +79,7 @@ class GameSaveTextTest {
                 tower OBELISK 4 7 400 123456 40 paid=97 xp+=0.25 best=5400 blast=14000x6 base.attune +base.awaken
                 tower OBELISK 9 7 0 0 0 paid=112 unused=tower base.attune
                 magazine 2 2 fired=TAR NORMAL HEAVY NUKE NAPALM TAR CRYO FLARE NORMAL NORMAL HEAVY
-                spells 2 SNIPER BURST
+                spells 2
                 breach 1 2 breaker 6.5 0.1 -1.5707963267948966
                 sold SNIPER 2 61000 12 best=3000
                 sold MORTAR 1 90 0 best=30 blast=90x3
@@ -110,8 +109,22 @@ class GameSaveTextTest {
         assertThat(save.magazines().getFirst().lastFired()).hasValue(ShellKind.TAR);
         assertThat(save.breaches()).containsExactly(
                 new BreachSave(1, new Breach(2, "breaker", new Vec2(6.5, 0.1), -Math.PI / 2)));
-        assertThat(save.spells()).isEqualTo(new SpellsSave(2, List.of("SNIPER", "BURST")));
+        assertThat(save.spells()).isEqualTo(new SpellsSave(2));
         assertThat(GameSaveText.write(save)).isEqualTo(text);
+    }
+
+    @Test
+    void aSaveThatStillListsTheSpellBarsSlotsLoadsItsStock() {
+        String text = FORMAT_LINE + """
+                level Curly Path
+                wave 9
+                economy 120 3400 5
+                spells 2 SNIPER BURST
+                """;
+
+        GameSaveText.Read read = GameSaveText.read(text);
+
+        assertThat(read.save()).hasValueSatisfying(save -> assertThat(save.spells()).isEqualTo(new SpellsSave(2)));
     }
 
     @Test

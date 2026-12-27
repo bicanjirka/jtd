@@ -35,7 +35,7 @@ final class HuntDigest {
         text.append(" towers ").append(engine.getTowers().size()).append(':').append(hash);
         text.append(" shots ").append(engine.getGameWorld().projectiles().getProjectiles().size());
         text.append(" zones ").append(engine.getGameWorld().zones().zones().size());
-        text.append(" spells ").append(engine.getGameWorld().spells().stock()).append(engine.getGameWorld().spells().slots())
+        text.append(" spells ").append(engine.getGameWorld().spells().stock())
                 .append(engine.getGameWorld().spells().moraleMarks().size()).append(engine.getGameWorld().spells().breaches().size());
         if (engine.isWaveReady()) {
             engine.save().ifPresent(save -> text.append(" save ").append(GameSaveText.write(save).hashCode()));

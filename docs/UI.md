@@ -140,16 +140,20 @@ be clicked through to be found. The level select opens the same panel by a gear,
 header, whose figures play goes on by, and goes with a press anywhere else.
 
 **The spell bar.** One panel, "Spells & Towers", holds the spell tiles and, right of them, the tower tiles; the width they
-leave is three equal gaps: left of, between and right of the two groups. The bar is gone while it has no tile, so the tower
-tiles stand in the middle and shift right as the first spell appears. One tile per slot, in the order each source first had a spell, never in key order: the
-chip tells the key. A spell tile is a tower tile: bordered in the casting tower's colour (a Burst's in its fork's), its
+leave is three equal gaps: left of, between and right of the two groups. The bar is gone until there is a spell, the level's or
+a tower's, so the tower tiles stand in the middle and shift right once, as the first appears. From then on it holds a tile for
+every spell there can be, in the order of the keys, so a tile's place tells its key and none moves as another spell comes: the
+level's, on a level that gives them, then one per tower type in the toolbar's order. The place of a spell no tower casts, not
+bought yet or its last tower sold, shows its key, a border and the flat silhouette of the tower that would cast it, all in
+grey, never a question mark: which tower it is, is no secret. In a window too narrow for the whole row these places give
+way, so they never push a tower tile out. A spell tile is a tower tile: bordered in the casting tower's colour (a Burst's in its fork's), its
 mark the spell's (`SpellTileMarks`, in three tones of the spell's colour, drawn as `TowerMarks` are; its term and its node
 picture the same thing in one tone), and where a tower
 tile hangs its price, the count of its ready towers. With none ready the tile is dimmed and in place of the count shows
 the wait for the first that will be: the seconds, whole and rounded up, in bold on a dark plate over the mark, and a bar
 as wide as the tile, in its colour, filling toward ready. A bar full with no digits is a cooldown that is over on a tower
 in ice, or on one whose last cast is still at work. A level's own spell has no cooldown and keeps its count, grey at none,
-never the red of a price that can't be paid; a slot with no tower left is dimmed with nothing under it. The tile shows the spell of the tower
+never the red of a price that can't be paid. The tile shows the spell of the tower
 that would cast next, so a Scorcher's names its captive's. A tower whose player's spell is ready always
 shows its pip, enemy in sight or not: the cast is the player's to make.
 A tile whose press can't be taken, or whose cast the game refused, flashes its border in the problem red for a moment.
