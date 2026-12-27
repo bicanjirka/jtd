@@ -145,35 +145,8 @@ EOF
 
 ## Debugging a live game
 
-For a runtime fact that a trace doesn't record, with the IDE open. Follow the `ij-debugger` skill when the session
-lists it; its rules hold without it too (logpoint first, side-effect-free expressions, `execute_tool` when the IDE
-exposes it). What follows is what jTD adds.
-
-Give the Driver a debug port and enough ticks to attach before it quits. A long `waitfor` needs its own
-`ms`, or it gives up at the default. Start it in the background:
-
-```bash
-cat <<'EOF' | java -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5055 -cp "$CP" Driver
-level 0
-setlives 1000
-spawn knight
-waitfor ticks 500 40000
-enemies
-quit
-EOF
-```
-
-1. Set the logpoint first: `suspendPolicy: NONE`, a `logExpression`, and a `condition` such as
-   `gameTime % 40 == 0` on anything that runs every tick.
-2. Find the JVM's PID by the port in its command line (`Get-CimInstance Win32_Process -Filter "Name='java.exe'"`),
-   then `xdebug_attach_to_process`.
-3. Read with `xdebug_control_session` `DRAIN_EVENTS`. It still works after the game has quit.
-4. Remove your breakpoints: `xdebug_remove_breakpoints` with `owner: agent`. They outlive the session.
-
-A logpoint keeps the game at its normal tick rate. A breakpoint with `suspendPolicy: ALL` stops the game clock
-and the EDT together, so the window freezes and timing-dependent behaviour changes: use it only for a state
-no logpoint can show, and prefer a test, where nothing runs against the clock. Measure performance with
-`td.PerformanceHarness` or JFR, never under a debugger.
+For a runtime fact that a trace doesn't record, with the IDE open: read `DEBUGGER.md` in this directory first. It says how to give
+the Driver a debug port, attach and set a logpoint, which keeps the game at its normal tick rate.
 
 ## PreviewBoard - a board scene, headless
 
@@ -309,46 +282,9 @@ write a scratch class that registers a `RankedEnemy.cloneAs` copy with `EnemyCat
 
 ## EnemyRosterSheets - the beings' art, for iterating on it and reviewing it
 
-`java -Djava.awt.headless=true -cp "$CP" EnemyRosterSheets <outDir> <LOOK,LOOK,...|all> [gif] [floor=<level index>]`
-(`EnemyLook` names). Painted through the game's own painter, at each look's real body radius on its level's floor
-(`floor=` picks another; `line-up=<width>` writes only `line-up-1x.png` and `line-up-2x.png`, wrapped at that width): one `<look>.png` each with eight facings at 1x and 3x, the same at 2x as Grunt and as Champion (the turn sheet), the five ranks, every kept pose of its stride, a
-cast winding up, a death and the cloaked ghost; `line-up.png`, every given look as Grunt and Champion at 1x and 2x side by
-side; with `gif`, `walk.gif`, the first eight walking a ring.
-
-`java -Djava.awt.headless=true -cp "$CP" td.ui.enemy.EnemyStrides` prints how each look that is no boss's moves, one line
-a look, worst first, read from each look's own gait row and design (the roster sheets take theirs from it too):
-
-- `stride`: the ground one stride covers, in body radii.
-
-- `poses/s` at its lowest and highest rank: how often a second its picture changes as it walks at normal speed, its
-  speed over its stride length (body radius times the stride's body radii) times the poses of a stride that differ.
-  `(n of m poses differ)`: a design that draws two neighbouring poses alike shows one picture for both.
-- `slip`: how far the foot bearing the body (the lowest; of feet as low, the one moving back fastest) moves back
-  against the body over a stride, over the distance walked. 1.00 is planted; below 1 the foot slides forward with the
-  body, above 1 it slides back. `shown` is the same at the poses the game shows. `n/a (flies)` hovers all stride long;
-  `n/a (no feet)` has no ball or limb end near the ground that moves along the stride. The class's Javadoc holds the
-  whole rule.
-
-`java -cp "$CP" td.ui.enemy.PoseJumps [LOOK,LOOK,...] [zoom=2.16] [most=3]` prints how far the farthest part of each look,
-bosses included, moves on the screen from one kept pose to the next, at 12 poses a stride and at 24, at its lowest and
-highest rank, and whether its gait row has the count it needs: 24 where the move at 12 is over `most` pixels. Parts are
-matched to the nearest of their kind, never by index, since a design may add them in another order in another pose. What
-falls off a body is printed apart (`shed`), and so are `pops`: moves more poses do not shorten, such as a part that ends
-where the stride wraps, whose cure is the design. Run it after every change of a stride, and read `<- differs`.
-
-`java -cp "$CP" td.ui.enemy.TurnPrint [LOOK,LOOK,...] [zoom=2.16] [least=3] [lines=8] [gait=0]` prints what jumps in each
-look as it turns: between neighbouring facings, the parts that overlap and swap order and the flat planes that change
-tone, the largest first, in square pixels of the screen. It names the facings a turn sheet must show; it judges nothing.
-
-`java -Djava.awt.headless=true -cp "$CP" td.ui.enemy.PictureCost [zoom=2.16] [rounds=4]` times what one kept picture of a
-body costs: its first sight, by the picture, the megapixel and the mass, placed again, and the first sights of its
-outline, a rim, a halo and a heat. Several rounds; read the last. It is timed, so only on a quiet machine.
-
-`java -Djava.awt.headless=true -cp "$CP" td.PictureDemand [<loadout words of the harness>] [zoom=2.19] [perTick=3] [plays=1]`
-counts, untimed, the pictures of bodies a played loadout asks for (none named: the judged board, about two minutes): kept
-plain and coated in pictures and megapixels against their shelves, dropped ones, poses and outlines, and how many are
-first seen in a second of the game. Run it when a look gets more poses, a larger body or a new coat: a shelf that drops
-pictures repaints them.
+`EnemyRosterSheets` paints each look from every facing, rank and pose. `EnemyStrides`, `PoseJumps` and `TurnPrint` print what slips,
+pops or swaps as it walks and turns; `PictureCost` and `PictureDemand` say what its pictures cost and how many are asked for.
+Commands and how to read them: `ENEMY-SHEETS.md` in this directory.
 
 ## PreviewIcons - every term's face
 
@@ -359,30 +295,5 @@ new pictogram or look; the live states (stacks, time sweep, bar, ward) are cover
 ## PreviewUpgrades - the upgrade review board
 
 `java -Djava.awt.headless=true -cp "$CP" td.ui.upgrade.PreviewUpgrades [outDir]` (default `target/upgrade-board`), from the
-repository root. It is in package `td.ui.upgrade` to reach the Upgrades panel's package-private parts. It writes three things:
-
-- `index.html` (from `upgrade-board.html` here) shows every tower's Upgrades panel, painted by the game on a fresh
-  tower, and hovering a node shows its real sheet. Each tower with a `docs/features/FEATURE-next-gen-<type>-tower.md`
-  (`<type>` is the `TowerFactory.Type` constant in lower case) also gets an interactive mock of its tier tree. A node's
-  hover lists a sheet for each name its text uses: the doc's Terms row, another node, the passive, or the game
-  term as it reads today. The notes list every name the tree's text uses, a count of what a player must learn; a
-  forked tree counts them per side. A fork gate's mock shows a side's tree dimmed while its fork node is hovered, has
-  Jump to buttons that meet the gate and pick a side; from the fork's tier up, the nodes both sides share sit in a
-  column of their own.
-- `sheets/<type>.png` holds each panel and its sheets. Publish them beside the page.
-- `ledger.md` lists what retiring nodes leaves unused. A node is retired when its tower has a next-gen doc and no
-  row's Replaces names it. For mechanics, procs, hit bonuses, capabilities, targeting, stats, terms and node
-  pictograms, the ledger lists each one that only retired nodes still bring. A term the doc's text mentions counts as
-  used. The page shows the same list per tower.
-
-The doc's tables can sit under any heading level, and are found by their heading:
-
-| Heading | Columns |
-|---|---|
-| Bare tower | Stat, Value, Today (the old value, shown struck), Replaces. Write the row `Passive` as `Name: what it does`; a name that is a term's title gives the passive its glyph. |
-| Tiers | Tier (`0`, `I`, `II`...), Gate (`XP 60`, other text, or `-`; above Tier 0, `-` draws a "Gate not set" gate the mock can still meet), Unlock (`$20` or `-`), Colour (one hex, or two for a left-to-right blend), Fork (optional: a cluster of that tier drawn in its gate as a fork gate; every row after a member, directly or not, belongs to that side and shows only once it is picked or hovered). A tier with no rows draws as "not designed yet". |
-| Upgrade tree | Tier, Node, Kind (`stat` square / `ability` round), Cluster (rows sharing a name form one pick-one cluster), After (node or cluster names), Glyph (a node id from any tree, a term's title, or a node pictogram key kept after its tower left, such as `sonar.special.wide_band`), Colour, Cost (`3 Sparks`), Replaces (old node ids it carries over; once the tower is built, the row's own id, or the node reads as retired), Does and Notes (`<br>` splits lines). |
-| Terms (optional) | Term, Glyph (blank for a game term's own), Means. A new name, or a game term's new meaning. |
-| Open questions | A numbered list; `**Topic.**` starts an item. |
-
-The tool stops at an unknown tier, kind, glyph, After or Replaces, and names the file and row.
+repository root: every tower's Upgrades panel with each node's sheet, as `index.html` and as `sheets/<type>.png`. The mock of a
+tree still being designed, its doc's tables and the ledger of retired nodes: `UPGRADE-BOARD.md` in this directory.
