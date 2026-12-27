@@ -9,7 +9,6 @@ import td.ui.render.TowerSpriteDraw;
 
 import java.awt.Graphics2D;
 import java.awt.geom.AffineTransform;
-import java.awt.image.BufferedImage;
 import java.util.Optional;
 
 /**
@@ -23,11 +22,8 @@ public final class TowerSprites {
     // How far a shell's drawing reaches from its centre, in shell radii: its fins and its lit side.
     private static final double SHELL_REACH = 2.5;
 
-    /** Where a head points in a still picture, and the room a tower takes in one, in cells. */
-    static final double STILL_HEADING = Math.toRadians(-35);
-    private static final double STILL_ROOM_CELLS = 2.0;
-    private static final double DRAINED_LIGHT = 0.62;
-    private static final double DRAINED_ALPHA = 0.75;
+    /** Where a head points in a still picture. */
+    private static final double STILL_HEADING = Math.toRadians(-35);
 
     private TowerSprites() {
     }
@@ -64,48 +60,12 @@ public final class TowerSprites {
         WorkSprites.paintSinking(g2, look, TowerWorks.designOf(look), tier, x, y, heading, gone, scale, light);
     }
 
-    /** {@code look} at {@code tier} at rest at the pen's origin, a cell a unit, its head turned as a panel shows it. */
-    private static void paintStill(Graphics2D g2, TowerLook look, int tier) {
-        WorkSprites.paintStill(g2, look, TowerWorks.designOf(look), tier, STILL_HEADING, SceneLight.none());
-    }
-
-
-    /**
-     * {@code look} at {@code tier} at rest, for a panel: centred on the pen, a cell {@code cell} wide. {@code drained}
-     * takes its colour away, for a tier not reached yet.
-     */
-    static void paintStill(Graphics2D g2, TowerLook look, int tier, double cell, boolean drained) {
+    /** {@code look} at {@code tier} at rest, centred on the pen, a cell {@code cell} wide, its head turned as a sheet shows it. */
+    static void paintStill(Graphics2D g2, TowerLook look, int tier, double cell) {
         AffineTransform pen = g2.getTransform();
-        if (!drained) {
-            g2.scale(cell, cell);
-            paintStill(g2, look, tier);
-            g2.setTransform(pen);
-            return;
-        }
-        double device = cell * Math.max(1.0, pen.getScaleX());
-        int side = (int) Math.ceil(device * STILL_ROOM_CELLS);
-        BufferedImage picture = new BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = picture.createGraphics();
-        g.translate(side / 2.0, side / 2.0);
-        g.scale(device, device);
-        paintStill(g, look, tier);
-        g.dispose();
-        drain(picture);
-        g2.scale(cell / device, cell / device);
-        g2.drawImage(picture, -side / 2, -side / 2, null);
+        g2.scale(cell, cell);
+        WorkSprites.paintStill(g2, look, TowerWorks.designOf(look), tier, STILL_HEADING, SceneLight.none());
         g2.setTransform(pen);
-    }
-
-    private static void drain(BufferedImage picture) {
-        for (int y = 0; y < picture.getHeight(); y++) {
-            for (int x = 0; x < picture.getWidth(); x++) {
-                int argb = picture.getRGB(x, y);
-                int grey = (int) ((0.3 * ((argb >> 16) & 0xff) + 0.59 * ((argb >> 8) & 0xff) + 0.11 * (argb & 0xff))
-                        * DRAINED_LIGHT);
-                int alpha = (int) ((argb >>> 24) * DRAINED_ALPHA);
-                picture.setRGB(x, y, alpha << 24 | grey << 16 | grey << 8 | grey);
-            }
-        }
     }
 
     /**

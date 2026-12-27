@@ -14,14 +14,12 @@ td/ui/enemy/BlackoutPoses
 
 # Called by the skill tools, which compile against target/classes by hand.
 td/balance/BookPage.publish
-td/ui/tower/TowerGroundPainter.paintUpgradeArrow
 td/board/BoardGround.farFloorRgb
 td/ui/render/TowerSpriteDraw.still
 td/ui/tower/TowerSprites.paintStill
 td/enemy/EnemyCatalog.spawn
 td/ui/being/Being.shed
 td/ui/render/TowerPose.fired
-td/ui/paint/TowerLooks.tierColor
 td/ui/board/Java2DFrameRenderer.paint
 td/GameEngine.requestSkipWave
 td/spell/SpellSource.ofWord

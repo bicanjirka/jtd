@@ -87,11 +87,6 @@ public final class TowerGroundPainter {
                 sprite.centerY() - scale * UPGRADE_ARROW_LIFT + bob, h);
     }
 
-    /** The arrow round the pen's origin, {@code scale} pixels to a cell; the art sheets draw it with a scale of 1. */
-    static void paintUpgradeArrow(Graphics2D g2, int scale, Color fill) {
-        Symbols.arrow(g2, fill, 0f, 0f, scale * UPGRADE_ARROW_HEIGHT);
-    }
-
     /** The gold coin at the foot of a tower that still sells back in full. */
     static void paintRefundCoin(Graphics2D g2, RefundMarkDraw mark) {
         Symbols.coin(g2, EffectLooks.color(EffectLook.REFUND_COIN), mark.x(), mark.y(), mark.height(), 0f);

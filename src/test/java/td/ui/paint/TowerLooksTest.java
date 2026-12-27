@@ -3,6 +3,7 @@ package td.ui.paint;
 import org.junit.jupiter.api.Test;
 import td.ui.render.TowerLook;
 
+import java.awt.Color;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -12,9 +13,9 @@ class TowerLooksTest {
 
     @Test
     void aTableMissingALookIsRejectedByName() {
-        Map<TowerLook, TowerLooks.Row> rows = new EnumMap<>(TowerLook.class);
+        Map<TowerLook, Color> rows = new EnumMap<>(TowerLook.class);
         for (TowerLook look : TowerLook.values()) {
-            rows.put(look, TowerLooks.of(look));
+            rows.put(look, TowerLooks.color(look));
         }
         rows.remove(TowerLook.MORTAR);
 

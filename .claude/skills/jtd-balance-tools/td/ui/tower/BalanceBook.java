@@ -96,7 +96,7 @@ public final class BalanceBook {
         BufferedImage image = new BufferedImage(TOWER_PIXELS, TOWER_PIXELS, BufferedImage.TYPE_INT_ARGB);
         Graphics2D pen = pen(image);
         pen.translate(TOWER_PIXELS / 2.0, TOWER_PIXELS / 2.0);
-        TowerSprites.paintStill(pen, look, tier, TOWER_CELL, false);
+        TowerSprites.paintStill(pen, look, tier, TOWER_CELL);
         pen.dispose();
         return address(image);
     }
