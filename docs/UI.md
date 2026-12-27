@@ -447,7 +447,8 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
 - **Still while a wave is out.** Its life thins out within about a second of the send and comes back after the clear;
   nothing stops in the air, and what began in a wave is not shown late.
 - **Alive between waves**, on the ground only, under every tower and signal: one loud event at a time, seconds apart. All of
-  it is a function of the wall clock (`*Times`).
+  it is a function of the wall clock (`*Times`), which its sounds are told by too (`PlaceStirs`), so what is seen and what is heard
+  are one event. Nothing shows before its own beginning.
 - **It grows with the rounds past**, never by a stored state, so a load or a jump shows it right. The next stage spreads
   from the middle of the board once the wave is over; a mark of the level's sign, as its round is sent. A game begun or loaded
   shows its own ground at once.

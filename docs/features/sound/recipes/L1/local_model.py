@@ -148,6 +148,28 @@ SHATTER = shot("tw.shatter", "TrackType: SFX. A thin sheet of ice shatters, brit
                0.39, heard="f", level="few", rendered=3, unlined=True, reach=0.02, fade=0.7, seeds=(2, 4, 5, 6), below=3000, drive=3,
                listen_for="Is it ice that bursts, and not glass? Is it as cold as tw.aerie.hit?")
 
+# The ground of three levels, alive between two waves (recipes/E1/grounds.py has the timetable and the same sounds from code).
+NEAR_STRIKE = ("TrackType: SFX. Lightning strikes bare rock close by, one sudden dry ripping crack of thunder and a short hard thud. Outdoor field "
+               "recording, short, fast decay.")
+NEAR_ROLL = ("TrackType: SFX. Thunder rolls away behind a mountain ridge, one deep soft uneven rumble that swells and slowly dies down. Outdoor field "
+             "recording, dark, fading into silence.")
+# One wording gave the sand that is pushed and none of its weight, the other a deep rumble and no sand: so the worm is both.
+DRAGS = ("TrackType: SFX. Something huge and very heavy drags itself slowly through deep dry desert sand, a dense heavy mass of sand is pushed aside and slides "
+         "down, continuous and slow. Close dry recording, low and dark.")
+SLIDES = ("TrackType: SFX. A dense stream of heavy dry desert sand slides slowly down the side of a dune, one deep soft rushing rumble that never stops. Close "
+          "dry recording, low and dark, continuous.")
+TEARS = ("TrackType: SFX. The ground slowly tears open, a thick crust of rock grinds and splits apart with a deep low groan, a few small stones fall into "
+         "the depth. Close dry outdoor recording, dark and slow.")
+
+# No render kept to the 1.8 s in which the tear widens, slow, fast and slow; so what moves under it does.
+GAPES = kernel.sound(
+    "amb.rift.opens.gapes",
+    kernel.layer("mass", kernel.tone([(0, 88), (0.9, 70), (1.8, 60), (3.2, 55)], "triangle"),
+                 level=[(0, -26), (0.45, -11), (0.9, 0), (1.35, -9), (1.8, -20), (3.1, -60)], attack=0.02, gain=-5, drive=7),
+    kernel.layer("crust", kernel.noise("pink"), above=110, below=[(0, 240), (0.9, 1100), (1.8, 260)],
+                 level=[(0, -30), (0.45, -13), (0.9, 0), (1.35, -11), (1.8, -24), (2.3, -60)], attack=0.02, gain=-2, drive=3),
+    heard="r", level="big", seconds=3.3, air=-20)
+
 # A prompt names the source, what it does and for how long, and the recording, as the model's prompt guide asks, with the tag
 # that guide gives for effects. The model takes no "not": what must be absent is left unsaid or put as its opposite.
 BLOW = kernel.sound(
@@ -334,6 +356,25 @@ CUES = [
     flare(5000, "Is it a flare that burns, or only a hiss? Under amb.rain: is it told from the rain? Is it ever sharp?"),
     flare(2500, "Beside the plain version, the same fizz with less of its highs: which one can stay until the wave ends? Is this one still bright?",
           version="darker"),
+    shot("amb.thunder.near", NEAR_STRIKE, 1.5, heard="n", level=("L200", -22), rendered=3, unlined=True, reach=0.008, fade=0.75, below=3200, drive=6, seeds=(4, 5, 6),
+         parts=[part("roll", NEAR_ROLL, 2.6, at=0.82, over=-5, rendered=6, seeds=(4, 5, 6), reach=0.35, fade=0.75, attack=0.25, below=1200)],
+         listen_for="Meant as a bolt that strikes the board at once and a cloud that answers a second later: is it one crack or several blows, weather or an attack? "
+                    "Beside sp.thunderstrike and boss.thunder.clap: is it told from both? Against the other version: which one is real?"),
+    # Every render thins out toward its end: each lies beside another, half a round apart.
+    loop("amb.sand.worm", DRAGS, 17.3, heard="n", level="ambience", cross=1.5, unlined=True, slow=2, above=110, below=1300, seeds=(2,), tamed=(0.01, 8),
+         parts=[bed("second drag", DRAGS, 17.3, over=0, cross=1.5, seeds=(1,), slow=2, above=110, below=1300, tamed=(0.01, 8), turned=8.65, of="amb.sand.worm"),
+                bed("weight", SLIDES, 17.3, over=-7, cross=1.5, seeds=(1,), slow=2, turned=5, tamed=(0.3, 3), of="amb.sand.worm"),
+                bed("more weight", SLIDES, 17.3, over=-8, cross=1.5, seeds=(2,), slow=2, turned=13.65, tamed=(0.3, 3), of="amb.sand.worm")],
+         start=dict(prompt="TrackType: SFX. A great mound of dry sand slowly heaves up and slides apart, one soft heavy swell. Close dry recording, low and dark.",
+                    rendered=3, seconds=1.4, over=-1, blend=0.3, reach=0.7, fade=0.5, seeds=(1,)),
+         end=dict(prompt="TrackType: SFX. A heavy mass of dry sand sinks and closes over a hollow, a deep soft sigh of sliding sand that thins out and stops. "
+                  "Close dry recording, low and dark.", rendered=3, seconds=2.2, over=0, blend=0.3, reach=0.3, fade=0.95, seeds=(1,), below=1300),
+         listen_for="Meant as sand pushed aside by something huge that crawls. Against the other version: is it sand, or wind, and which one has the "
+                    "weight? Is there a groan in its start?"),
+    shot("amb.rift.opens", TEARS, 3.2, heard="r", level=("L200", -20), rendered=5, unlined=True, reach=0.9, fade=0.6, attack=0.4, below=2400, drive=8, seeds=(2,),
+         added=GAPES, adds="the mass and the crust that move with the widening", over=-1,
+         listen_for="Meant as a tear that widens, slow, fast, slow. Against the other version: which one is stone? Do its late knocks disturb? Beside "
+                    "boss.monolith.fall: is it clearly the smaller?"),
 ]
 # The reason for a flag left standing, by its name.
 AS_IT_CAME = "the render's own, left in: nothing of this first batch is filtered but what lies under 25 Hz"
@@ -347,6 +388,9 @@ STANDING = {
     ("boss.thunder.clap", "SOFTER"): "levelled by its peak, like all thunder",
     ("boss.thunder.rumble", "LOUDER"): "levelled by its peak, like all thunder",
     ("boss.thunder.rumble", "PULSE"): AS_IT_CAME,
+    ("amb.sand.worm", "SHORT"): "it lasts as long as the worm crawls, 14 s at the most, so it never comes round",
+    ("amb.sand.worm", "LATE"): "the sand heaves up out of nothing",
+    ("amb.sand.worm", "IDLE"): "the sand comes to rest: what is left lies under the loop's own fading",
     ("tw.mortar.blast", "LONG"): "its brief gives the towers' heaviest sound up to 0.9 s",
     ("tw.mortar.blast", "HELD"): "take 3 has one crest that high, and the three keep one level",
     ("ui.upgrade", "HELD"): "take 2's hit is that sharp, and the three keep one level",
@@ -647,7 +691,7 @@ def edge(cue, name, loop, wave):
     else:
         bed = kernel.filtered(loop[:n], "below", 14000 * (300 / 14000) ** way, 0.7, False) * kernel.silenced(kernel.SILENCE ** way)[:, None]
     x = kernel.filtered(wave.mean(axis=1, keepdims=True) if cue["channels"] == 1 else wave, "above", 25, 0.7, False)
-    x = event(asked | {"most": asked["seconds"]}, x)
+    x = event(asked | {"most": asked["seconds"]}, shaped(asked, x))
     x = x * kernel.amplitude(kernel.level_of(loop, "L200", True) + asked["over"] - kernel.level_of(x, "L200", False))
     ramp = min(round(asked["blend"] * kernel.RATE), len(x))
     x[:ramp] *= (np.sin(np.pi / 2 * np.arange(ramp) / ramp) ** 2)[:, None]

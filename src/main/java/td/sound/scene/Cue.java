@@ -6,8 +6,12 @@ package td.sound.scene;
  * run of the program to the next.
  */
 public enum Cue {
+    AMB_HOUR_BACK("amb.hour.back", CueKind.HELD),
     AMB_RAIN("amb.rain", CueKind.LOOP),
+    AMB_RIFT_OPENS("amb.rift.opens", CueKind.ONCE),
+    AMB_SAND_WORM("amb.sand.worm", CueKind.LOOP),
     AMB_THUNDER_FAR("amb.thunder.far", CueKind.SCATTERED),
+    AMB_THUNDER_NEAR("amb.thunder.near", CueKind.ONCE),
     AMB_WIND("amb.wind", CueKind.LOOP),
 
     SIG_BONUS("sig.bonus", CueKind.ONCE),

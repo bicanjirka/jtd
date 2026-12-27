@@ -83,7 +83,7 @@ final class StormPlace implements Place {
         double flash = StormTimes.flash(since) * place.loudness();
         OptionalInt struck = StormTimes.starStruck(stretch, place.stage());
         if (struck.isEmpty()) {
-            Glows.paint(g, this.wide * Noise.of(stretch, 501), -0.6, 5, CLOUD, flash * 0.5);
+            Glows.paint(g, this.wide * StormTimes.acrossSky(stretch), -0.6, 5, CLOUD, flash * 0.5);
         } else {
             Vec2 star = this.stars.get(struck.getAsInt());
             Glows.paint(g, star.x(), star.y(), 4.2, AIR, flash * 0.5);

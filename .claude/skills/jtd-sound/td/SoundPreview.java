@@ -114,10 +114,11 @@ public final class SoundPreview {
     }
 
     private static SceneScripts.Script play(List<String> asked) {
-        return new PlayScripts(word(asked, "round").map(Integer::parseInt).orElse(1),
+        return new PlayScripts(word(asked, "level").map(PlayScripts::level).orElseGet(PlayScripts::level), word(asked, "round").map(Integer::parseInt).orElse(1),
                 word(asked, "rounds").map(Integer::parseInt).orElse(2), word(asked, "speed").map(SoundPreview::speed).orElse(TickSpeed.NORMAL),
                 word(asked, "tier").map(Integer::parseInt).orElse(PlayScripts.TOP_TIER),
-                word(asked, "pick").map(picks -> Set.copyOf(Arrays.asList(picks.split(",")))).orElse(Set.of()));
+                word(asked, "pick").map(picks -> Set.copyOf(Arrays.asList(picks.split(",")))).orElse(Set.of()),
+                word(asked, "calm").map(Double::parseDouble).orElse(PlayScripts.PAUSE));
     }
 
     private static TickSpeed speed(String word) {

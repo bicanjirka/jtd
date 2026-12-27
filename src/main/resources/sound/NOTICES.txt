@@ -12,7 +12,9 @@ below name. Its text: https://polyformproject.org/licenses/noncommercial/1.0.0
 1. Made by a local model, wholly or in part
 -------------------------------------------
 
+amb.sand.worm
 amb.thunder.far
+amb.thunder.near
 boss.blackout.fall
 boss.caldera.arrive
 boss.caldera.erupts
@@ -207,7 +209,10 @@ The sources of the Ogg files
 The SHA-256 of the WAV each was encoded from. An encode gives other bytes each time, so ship.py leaves a file alone while
 its source is the one named here.
 
+amb.hour.back.1.ogg  b1eed1324ed0c729679cfd7a22e25138758564c462fe05ce0fedc65b6835ae0b
+amb.hour.back.2.ogg  14250d056cfa94cbc37bf3fb857a2dae4ea1f8b70fbe8c0c34d3f174ec52cbcd
 amb.rain.1.ogg  d4b26fd6fbe7e69e0254e90a0cf3c611f923946aebb31c63b4f2d7df5d3e4912
+amb.sand.worm.1.ogg  c69ac1ab14db0a2350b09d4e1280067fb069a4efffa796da6f2b307cf33111e3
 amb.thunder.far.1.ogg  da21af7dd3d2b4783781e74a4c2a980b038410537463ee32014fec117f0ae71a
 amb.thunder.far.2.ogg  926929a798adbc2a24c44eee6fdcf18acd84c69ef209acf50ca73e1cd0f90bbc
 amb.thunder.far.3.ogg  ebb9f5747edb8e2ed68fb03b59dfa36a3c7ec274cdb99d1a33e830a8714c3e50

@@ -11,7 +11,10 @@ import td.util.ThreadConfined;
 import java.util.Arrays;
 import java.util.List;
 
-/** Tells when what is scattered falls while its cue is listed. As the cue leaves the scene, what plays of it goes with it. */
+/**
+ * Tells when what is scattered falls while its cue is listed. As a cue that is scattered or held leaves the scene, what
+ * plays of it goes with it.
+ */
 @ThreadConfined(value = ThreadConfined.Owner.SOUND)
 final class ScatterClock {
 
@@ -24,20 +27,20 @@ final class ScatterClock {
     private final CueAdmission admission;
     private final SampleSource samples;
     private final SoundLog log;
-    private final Scattered[] scattered;
+    private final Passing[] passing;
 
     ScatterClock(CueRules rules, SceneFollower follower, CueAdmission admission, SampleSource samples, SoundLog log) {
         this.follower = follower;
         this.admission = admission;
         this.samples = samples;
         this.log = log;
-        this.scattered = Arrays.stream(Cue.values()).filter(cue -> cue.kind() == CueKind.SCATTERED)
-                .map(cue -> new Scattered(cue, rules.ruleOf(cue).bus())).toArray(Scattered[]::new);
+        this.passing = Arrays.stream(Cue.values()).filter(cue -> cue.kind() == CueKind.SCATTERED || cue.kind() == CueKind.HELD)
+                .map(cue -> new Passing(cue, rules.ruleOf(cue).bus())).toArray(Passing[]::new);
     }
 
-    /** A cue that is scattered, and how the block before had it. */
+    /** A cue that goes as it leaves the scene, and how the block before had it. */
     @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
-    private static final class Scattered {
+    private static final class Passing {
 
         private final Cue cue;
         private final SoundBus bus;
@@ -45,7 +48,7 @@ final class ScatterClock {
         /** As it was listed last. */
         private Sounding sounding;
 
-        Scattered(Cue cue, SoundBus bus) {
+        Passing(Cue cue, SoundBus bus) {
             this.cue = cue;
             this.bus = bus;
             this.sounding = Sounding.stands(cue, SoundSource.game());
@@ -54,7 +57,7 @@ final class ScatterClock {
 
     /** Adds to {@code starts} what falls into the block at {@code frame}, and lets go of what the scene lists no more. */
     void follow(List<Sounding> starts, SoundScene scene, SoundBank bank, long frame) {
-        for (Scattered each : this.scattered) {
+        for (Passing each : this.passing) {
             boolean before = each.listed;
             each.listed = this.follower.isListed(each.cue);
             if (each.listed) {
@@ -62,7 +65,7 @@ final class ScatterClock {
                 if (bank.takes(each.cue.id()).isEmpty()) {
                     this.samples.want(each.cue.id());
                 }
-                if (falls(each.cue, scene.game(), frame)) {
+                if (each.cue.kind() == CueKind.SCATTERED && falls(each.cue, scene.game(), frame)) {
                     starts.add(each.sounding);
                 }
             } else if (before) {
@@ -79,7 +82,7 @@ final class ScatterClock {
         return Long.remainderUnsigned(ofSlot, SLOTS_AN_EMPTY_ONE) != 0 && into <= 0 && into > -SoundDesk.BLOCK_FRAMES;
     }
 
-    private void end(Scattered gone, int fadeOut, long frame) {
+    private void end(Passing gone, int fadeOut, long frame) {
         if (this.admission.letGo(gone.cue, fadeOut)) {
             this.log.tell(frame, gone.cue.id(), gone.sounding.source(), SoundLog.Outcome.ENDED);
         }

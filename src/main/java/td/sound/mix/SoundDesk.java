@@ -2,7 +2,6 @@ package td.sound.mix;
 
 import td.board.GroundMotif;
 import td.sound.scene.Cue;
-import td.sound.scene.CueKind;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -102,21 +101,27 @@ public final class SoundDesk {
     }
 
     /**
-     * As the first scene comes that is not silent: all that sounds once, and the loops but the ambience's. Before that the
-     * program is still starting, and only the music is worth what loading takes from it. A level chosen meanwhile has its
-     * music loaded before what is left of them.
+     * As the first scene comes that is not silent: all that sounds once, and the loops but the ambience's; what sounds once of
+     * the ambience comes last, being long and rare. Before that the program is still starting, and only the music is worth
+     * what loading takes from it. A level chosen meanwhile has its music loaded before what is left of them.
      */
     private void wantEffects(SoundScene scene) {
         if (this.effectsWanted || scene.silent()) {
             return;
         }
         this.effectsWanted = true;
+        this.wantStarted(false);
+        this.loops.wantAllButAmbience();
+        this.wantStarted(true);
+    }
+
+    /** All that sounds once, of the {@code ambience} or of the rest. */
+    private void wantStarted(boolean ambience) {
         for (Cue cue : Cue.values()) {
-            if (cue.kind() == CueKind.ONCE) {
+            if (cue.kind().isStarted() && ambience == (this.rules.ruleOf(cue).bus() == SoundBus.AMBIENCE)) {
                 this.samples.wantAhead(cue.id());
             }
         }
-        this.loops.wantAllButAmbience();
     }
 
     /** What the menu's place rang out with goes on as the level opens. */

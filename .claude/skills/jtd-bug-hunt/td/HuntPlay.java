@@ -122,7 +122,7 @@ final class HuntPlay {
         this.renderer = new BoardRenderer(this.engine.getGameWorld(), this.engine::cellHighlight, () -> this.aiming,
                 this.dev::heldHexes, this.engine::getCurrentWaveIndex);
         this.renderer.damageNumbers().setMode(DamageNumberMode.values()[Math.floorMod(setup.seed(), DamageNumberMode.values().length)]);
-        this.pulse = new RenderPulse<>(this.engine, this.renderer::buildFrame, RenderFrame::askedMood, TurnLengths::seconds);
+        this.pulse = new RenderPulse<>(this.engine, this.renderer::buildFrame, RenderFrame::boardShow, TurnLengths::seconds);
         this.standstill = new Standstill(this.engine.getGameWorld().phaseTurn(), TurnLengths::seconds);
         this.engine.getGameWorld().economy().addEconomyListener(_ -> this.callback());
         this.engine.getGameWorld().enemies().addWalkEndListener(walk -> {

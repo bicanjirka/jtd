@@ -1,0 +1,52 @@
+{
+ "read": "2026-12-27, rounds 30 and 31, the ground of three levels, answered in two popups on clips of a real play",
+ "ratings": [],
+ "comparisons": [],
+ "notes": [
+  {
+   "id": "amb.thunder.near",
+   "where": "answered in a popup, on round 30, heard in clips of a real play",
+   "note": "the model's version is kept: no difference was heard between the two, and it is good"
+  },
+  {
+   "id": "amb.sand.worm",
+   "where": "answered in a popup, on round 30, heard in clips of a real play",
+   "note": "the model's version is chosen, with its start and its end"
+  },
+  {
+   "id": "amb.rift.opens",
+   "where": "answered in a popup, on round 30, heard in clips of a real play",
+   "note": "the version from code is chosen"
+  },
+  {
+   "id": "amb.hour.back",
+   "where": "answered in a popup, on round 30, heard in clips of a real play",
+   "note": "kept"
+  },
+  {
+   "id": "amb.rift.ghost",
+   "where": "answered in a popup, on round 30, heard in clips of a real play",
+   "note": "kept"
+  },
+  {
+   "id": "amb.rift.swell",
+   "where": "answered in a popup, on round 30, heard in clips of a real play",
+   "note": "to be made anew: it is rather like a tide coming in; wanted is something spiritual and energetic that vibrates"
+  },
+  {
+   "id": "amb.rift.swell",
+   "where": "answered in a later popup, on round 31, heard in clips of a real play",
+   "note": "the pure version is the better one, but it does not go into the game: the level needs no background sound, its music is fitting, deep, dark and slow as it is; both versions are to be kept stored"
+  },
+  {
+   "id": "amb.rift.ghost",
+   "where": "answered in a later popup, on round 31, heard in clips of a real play",
+   "note": "left out of the game by the same answer: no background sound on this level; its takes stay stored"
+  },
+  {
+   "id": "mus.rift.bed",
+   "where": "answered in a later popup, on round 31, heard in clips of a real play",
+   "note": "the swells do not sound out of tune with it"
+  }
+ ]
+}

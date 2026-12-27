@@ -186,7 +186,7 @@ All immutable, made on the game loop, read by the sound thread.
 | `Sounding` | record | `Cue cue`, `SoundSource source`, `OptionalLong number`, `OptionalDouble across`. Factories `happened(cue, source, number)` and `stands(cue, source)`; `at(double across)` places it | 60 | 1 |
 | `SoundSource` | sealed interface | whose sound it is: `Enemy(long id)`, `TowerCell(int x, int y)`, `Slot(String key)`, and `game()` for what has no owner | 40 | 1 |
 | `Cue` | enum | each sound's id and its `CueKind`: the first set's 56 values at once, 41 more in phase 11 as their sounds were kept (97 as built, 144 lines; 102 since round 6) | 110 | 1 |
-| `CueKind` | enum | `ONCE`, `LOOP`, `SCATTERED` | 15 | 1 |
+| `CueKind` | enum | `ONCE`, `LOOP`, `SCATTERED`; later `HELD`, let go as its scene no longer lists it | 15 | 1 |
 | `Situation` | record | `GroundMotif place`, `WaveStage wave`, `Optional<Fight> fight`, `boolean standstill`, `double speed`, `Ending ending`. Factory `at(place)` and `withX` copies; `menu()` is the place `GroundMotif.NONE`. **`isPaused()`** is true at the speed 0, as `TickSpeed` has it: the menu and a lost game are paused too, and an ending wins over it | 75 | 1 |
 | `WaveStage` | enum | `BUILDING`, `RUNNING` | 10 | 1 |
 | `Ending` | enum | `NONE`, `WON`, `LOST` | 10 | 1 |
@@ -252,7 +252,7 @@ fields of `SoundLog` that the EDT shares ("Threading"). None knows a thread, a f
 | `SoundRequest` | sealed interface | `Refused`, `Play(Cue)`, `Reload` | 30 | 2 |
 | `SoundLog` | class | the last 128 cues, played or not, with the reason: "played", "not loaded", "no voice free" and a loop's "ended" in phase 2, those of `CueAdmission` from phase 4 on. Also whether anyone watches, and how many blocks came late | 90 | 2 |
 | `CueAdmission` | class | which of the starts is heard, which waits, why one is not; each cue's places and the crowd's count; the clock of the hush | 340 | 4 |
-| `ScatterClock` | class | when what is scattered falls, by a hash and no chance; lets go of what plays of it as its cue leaves the scene | 85 | 4 |
+| `ScatterClock` | class | when what is scattered falls, by a hash and no chance; lets go of what plays of it, or is held, as its cue leaves the scene | 85 | 4 |
 | `BusLevels` | class | ducking, pause, standstill and the hush, bus by bus. It asks `Situation.isPaused()`, never the speed | 130 | 4 |
 | `LowPass` | class | the pause's filter | 75 | 4 |
 | `MusicSet` | record | tempo, bar, and per `MusicState` the gain of each stem; since phase 10 also its clock (the place's, or its own), how many bars its intro lasts, and for each stem how it plays (on and on, once, once to its end) and whose part of a fight it is | 205 | 9, 10 |
@@ -308,10 +308,10 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
 
 | Caller | Frame source | Mood | `game`, `speed` |
 |---|---|---|---|
-| `TowerDefense`, for `LoopDriver` | `boardRenderer::buildFrame` | `RenderFrame::askedMood`, the one place that says which mood of a frame is heard | the driver's `game`; `GameLoop.speedMultiplier()` |
+| `TowerDefense`, for `LoopDriver` | `boardRenderer::buildFrame` | `RenderFrame::boardShow`, the one place that says what of a frame is heard | the driver's `game`; `GameLoop.speedMultiplier()` |
 | `PerformanceHarness` | its `BoardRenderer` | the same | 0; 1 |
 | `SoundPreview` | its `BoardRenderer` | the same | the play's own count, raised where the game raises it ("Tools"); the script's speed |
-| `LoopDriverTest`, three places | the constants it has today | `_ -> BoardMood.calm()` | the driver's |
+| `LoopDriverTest`, three places | the constants it has today | `_ -> BoardMood.calm()` (now `BoardShow.calm()`) | the driver's |
 
 - The outcome is read by a switch on `engine.outcome()` without importing `LevelOutcome`, as `KeyCommandRunner.level()` does:
   the import map lets only six files of `td` import `td.level`, and this one needs no more than the switch.
@@ -330,7 +330,7 @@ the mood of that frame, the scene. The first two are the calls `LoopDriver.rende
 | `result/LevelResult` | a component `decidedAt`, and `withDecidedAt` | its other `withX` | ±12 | 1 |
 | `LevelResults` | passes the tick it is already given | | +1 | 1 |
 | `PerformanceHarness` (513) | `build` calls `RenderPulse.run(...).frame()` where it called `buildFrame` | | ±14 | 1 |
-| `ui/render/RenderFrame` | `askedMood()`: the mood the board is asked for, so that every maker of a pulse passes the same one | its other queries | +4 | 1 |
+| `ui/render/RenderFrame` | `boardShow()`: the mood the board is asked for and what stirs on its ground, so that every maker of a pulse passes the same one | its other queries | +4 | 1 |
 | `HarnessLoadout` | `funded(LevelDefinition)` becomes package-private, for the preview's real play ("Tools") | `newGame()` | ±1 | 2 |
 | `TowerDefense` (577 of 600) | makes the pulse and `GameSound`; starts it in `installLevel`; `showMenu` calls `driver.reset()`; passes on a refused payment, the window left and entered, the key, the switches and the dev row | its other wiring | +41 | 1, 3, 5, 8 |
 | `util/ThreadConfined`, `util/Threads` | the owner `SOUND`; the two threads' names | `GAME_LOOP` | +2, +2 | 2, 3 |

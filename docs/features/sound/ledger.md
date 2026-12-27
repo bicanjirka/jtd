@@ -316,3 +316,12 @@ A row that says Apache-2.0 is of jTD's own work from before the project went ove
 | `set1/M6/r*/mus.rift.calls*` | `recipes/M6/rift_calls.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M6/r*/mus.monolith.dark*` | `recipes/M6/monolith_dark.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M6/r*/mus.monolith.*` but the sketches | `recipes/M6/monolith.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/E1/r*/amb.thunder.near*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
+| `set1/E1/r*/amb.sand.worm*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
+| `set1/E1/r*/amb.hour.back*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
+| `set1/E1/r*/amb.rift.swell*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
+| `set1/E1/r*/amb.rift.ghost*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
+| `set1/E1/r*/amb.rift.opens*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
+| `set1/L1/r*/amb.thunder.near*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
+| `set1/L1/r*/amb.sand.worm*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
+| `set1/L1/r*/amb.rift.opens*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b); its coded layer PolyForm-Noncommercial-1.0.0 | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |

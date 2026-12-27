@@ -113,6 +113,7 @@ the start: `tw.obelisk.field` -16 dB, `tw.scorcher.flame` -2 dB with its start a
 - **Loops:** one voice a kind, however many sources; its place is the mean of theirs. The voice goes on while any source is listed.
 - **Pitch and gain of a crowd voice** vary by ±1 semitone and ±1 dB (craft: ±1 to 2, ±1 to 3), from the hash; linear interpolation, as in the trial.
 - **Which take:** a hash of the cue's id, the source and the number picks among all but the last one played. A cue with one take repeats it.
+- **What is held** (`HELD`): starts as a scene gives it a new number, never from its middle, and is let go as its cue leaves the scene, as weather thunder is.
 - **Weather thunder** (`SCATTERED`, in `ScatterClock`, which `SoundDesk` asks before the starts are judged): the desk's time, counted in frames from its first
   block, is cut into slots of 40 s *start*. A hash of the cue's id, the game's number and the slot says when in it a thunder falls, and in one of three slots that
   none does; so a render gives the same times twice, and a game heard live does not. It falls only while the cue is listed, and one that has begun goes with its
@@ -319,9 +320,9 @@ stateDiagram-v2
 | | Sounds once | Loops, ambience, music |
 |---|---|---|
 | Format | WAV, 16 bit, mono | Ogg Vorbis, quality 5; ambience and music stereo, a tower's or an enemy's loop mono |
-| Which | every cue of kind `ONCE`; a loop's start and end | every `LOOP`, every `mus.*`, and `amb.thunder.far`, which sounds once but is 13 to 15 s of stereo |
+| Which | every cue of kind `ONCE`; a loop's start and end | every `LOOP`, every `mus.*`, and two that sound once but are long and stereo: `amb.thunder.far` and `amb.hour.back` |
 | Read by | `WavFile`, which parses the file itself (below) | `VorbisFile`, with J-Ogg: `com.github.stephengold:j-ogg-vorbis:1.0.6`, 74 kB |
-| Loaded | at the desk's first block, all; tower and enemy loops with them | ambience as it is first listed, then the level's set, then its boss's set, once the scene names the place |
+| Loaded | at the desk's first block, all; tower and enemy loops with them | ambience as it is first listed, what sounds once of it after the effects on any level; then the level's set, then its boss's set, once the scene names the place |
 
 **Names.** `src/main/resources/sound/<name>.<take>.<wav or ogg>`, takes from 1:
 

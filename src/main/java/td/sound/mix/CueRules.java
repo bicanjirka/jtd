@@ -44,8 +44,12 @@ final class CueRules {
     /** What the game plays by. */
     static CueRules inGame() {
         return of(
+                row(Cue.AMB_HOUR_BACK, few().on(SoundBus.AMBIENCE).withSteadyPitch()),
                 row(Cue.AMB_RAIN, loop().on(SoundBus.AMBIENCE)),
+                row(Cue.AMB_RIFT_OPENS, few().on(SoundBus.AMBIENCE)),
+                row(Cue.AMB_SAND_WORM, loop()),
                 row(Cue.AMB_THUNDER_FAR, few().on(SoundBus.AMBIENCE)),
+                row(Cue.AMB_THUNDER_NEAR, few().on(SoundBus.AMBIENCE)),
                 row(Cue.AMB_WIND, loop().on(SoundBus.AMBIENCE)),
 
                 row(Cue.SIG_BONUS, announced()),

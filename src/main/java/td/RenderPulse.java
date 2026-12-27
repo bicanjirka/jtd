@@ -2,7 +2,7 @@ package td;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import td.board.BoardMood;
+import td.board.BoardShow;
 import td.enemy.EnemyInspection;
 import td.enemy.PhaseTurn;
 import td.result.LevelResult;
@@ -30,20 +30,20 @@ final class RenderPulse<F> {
 
     private final GameEngine engine;
     private final FrameSource<F> frames;
-    private final Function<F, BoardMood> mood;
+    private final Function<F, BoardShow> show;
     private final ToDoubleFunction<PhaseTurn.Occasion> standstillSeconds;
     private final SoundSceneBuilder scenes;
     private OptionalInt failedGame = OptionalInt.empty();
 
     /**
-     * @param mood              what a frame shows of the board's mood, so that what is heard of it is what is seen
+     * @param show              what a frame shows of the board, so that what is heard of it is what is seen
      * @param standstillSeconds how long the game stands still for an occasion
      */
-    RenderPulse(GameEngine engine, FrameSource<F> frames, Function<F, BoardMood> mood,
+    RenderPulse(GameEngine engine, FrameSource<F> frames, Function<F, BoardShow> show,
                 ToDoubleFunction<PhaseTurn.Occasion> standstillSeconds) {
         this.engine = engine;
         this.frames = frames;
-        this.mood = mood;
+        this.show = show;
         this.standstillSeconds = standstillSeconds;
         this.scenes = new SoundSceneBuilder(engine.getGameWorld());
     }
@@ -86,7 +86,7 @@ final class RenderPulse<F> {
         }
         try {
             double standstill = this.engine.getGameWorld().phaseTurn().lastsFor(this.standstillSeconds);
-            return this.scenes.build(PulseSight.at(game, time, this.round()).withSpeed(speed).withStandstill(standstill), this.mood.apply(frame));
+            return this.scenes.build(PulseSight.at(game, time, this.round()).withSpeed(speed).withStandstill(standstill), this.show.apply(frame));
         } catch (RuntimeException e) {
             this.failedGame = OptionalInt.of(game);
             LOG.error("The sound scene failed, so nothing is heard for the rest of this game", e);

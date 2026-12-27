@@ -103,7 +103,7 @@ final class SceneFollower {
     private void addStarts(SoundScene scene, List<Sounding> starts) {
         for (int i = 0; i < scene.soundings().size(); i++) {
             Sounding sounding = scene.soundings().get(i);
-            if (sounding.cue().kind() == CueKind.ONCE
+            if (sounding.cue().kind().isStarted()
                     && (this.gameHeard ? this.isNew(sounding, i) : this.rules.ruleOf(sounding.cue()).neverRestored())) {
                 starts.add(sounding);
             }
@@ -131,7 +131,7 @@ final class SceneFollower {
     }
 
     /**
-     * Whether the last scene lacks it, or has it with a lower number. A scene lists a cue and source once, so the look
+     * Whether the last scene lacks it, or has it with a lower number or none; what is held and has no number is under way. A scene lists a cue and source once, so the look
      * may begin anywhere: it begins at {@code place}, where the new scene has it, since scenes mostly keep their order.
      */
     private boolean isNew(Sounding sounding, int place) {
@@ -142,11 +142,11 @@ final class SceneFollower {
                 return isHigher(sounding.number(), held.number());
             }
         }
-        return true;
+        return sounding.cue().kind() != CueKind.HELD || sounding.number().isPresent();
     }
 
     private static boolean isHigher(OptionalLong number, OptionalLong before) {
-        return number.isPresent() && before.isPresent() && number.getAsLong() > before.getAsLong();
+        return number.isPresent() && (before.isEmpty() || number.getAsLong() > before.getAsLong());
     }
 
     /** Whether this block's scene is the first of another game than the block's before. */

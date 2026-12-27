@@ -26,9 +26,9 @@ when it has none. `at(across)` places either.
 
 ```mermaid
 flowchart TD
-    pulse[RenderPulse: PulseSight and the mood] --> b[SoundSceneBuilder]
+    pulse[RenderPulse: PulseSight and the board's show] --> b[SoundSceneBuilder]
     b --> r[RoundSoundings: clock, lives, outcome, refused casts]
-    b --> p[PlaceSoundings: the ground's ambience]
+    b --> p[PlaceSoundings: the ground's ambience and what stirs on it]
     b --> t[TowerSoundings: hands each tower on]
     b --> z[ZoneSoundings: the ground, a loop a kind]
     t --> k[a reader per tower kind]
@@ -57,7 +57,9 @@ preview's bytes; no rule of the mixer leans on it.
 `result()` (`LevelResult.decidedAt()`, empty while the level goes on) and `round().bonusesPaid().size()`.
 
 **The mood comes from the finished frame:** which mood wins over the board, and so whether the rain is washed away, is worked out in
-`td.ui.board.BoardDarkClock` alone, so rain heard and rain seen cannot differ.
+`td.ui.board.BoardDarkClock` alone, so rain heard and rain seen cannot differ. What stirs on a finished level's ground comes the
+same way, as `GroundStir`s in the frame's `BoardShow`: `td.ui.place` names them by the times it is painted by (`PlaceStirs`), so a
+bolt and its crack are one moment. No music gives the picture a beat: the sounds follow the picture.
 
 **The four tables from a role to its cue** are each built once, by one factory call that lists its rows:
 
@@ -88,6 +90,10 @@ for the first pilot's rule there are two more throws of the Burst and the hits `
 | `amb.rain` ● | `ground().motif() == RAIN`, and the pulse's `mood().groundOpened()` false | game | - | while | loop | as is |
 | `amb.wind` ● | the same motif, washed or not | game | - | while | loop | as is; wind exists in sound only (Q11 allows it) |
 | `amb.thunder.far` | the same motif, and no enemy of a twin's archetype in `getEnemies()`, alive, dead or not yet entered | game | - | while | crowd, every few seconds; its kind is `SCATTERED` | as is; when it falls is the mixer's (`mix.md`) |
+| `amb.thunder.near` | a `STRIKE` of the frame's `boardShow().stirs()`, unless its mood opened the ground: told as it begins, and only one bright enough to see | game | the strike's | as it begins | few | as is |
+| `amb.sand.worm` | a `WORM` | game | - | while it crawls | loop, with a start and an end; on the effects' bus, so that it ends with the worm; like every effect's loop it is silent in a pause, though the worm crawls on | as is |
+| `amb.hour.back` | an `HOUR_BACK` | game | the hour's as it begins, then none | while the hour runs back | few; its kind is `HELD` | as is |
+| `amb.rift.opens` | a `TEAR` | game | the round's | while it opens | few | as is |
 | `sig.wave.start` | `waves().clock()`: `out()` | game | `started()` | while the wave is out | announcement | as is |
 | `sig.wave.clear` | `clock()`: not `out()`, `endTick() > 0`, `Ending.NONE` | game | `started()` | until the next wave | announcement | as is |
 | `sig.bonus` | `RoundSight.bonusesPaid` above 0 | game | that count | while the game lasts | announcement | as is |

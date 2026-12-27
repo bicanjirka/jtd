@@ -24,7 +24,7 @@ SHIPPED = records.SOUND.parents[2] / "src" / "main" / "resources" / "sound"
 NOTICES = SHIPPED / "NOTICES.txt"
 RATE = 44100
 QUALITY = "5"
-STREAMED = ("amb.thunder.far",)  # sounds once, but long and in stereo
+STREAMED = ("amb.thunder.far", "amb.hour.back")  # sounds once, but long and in stereo
 BOSSES = ("B1", "B2", "B3", "B4")
 LONGEST_WAV_SECONDS = 2.0  # of a boss's sound: the catalogue served the longer ones as this same Ogg, so that is what the owner kept
 
@@ -72,6 +72,12 @@ EXCEPTIONS = (
     Row("mus.monolith.*", "sketches, made to choose a direction"),
     Row("amb.glassair", "the same answer: the level has no background sound"),
     Row("amb.sand", "the same"),
+    Row("amb.thunder.near", "the owner in a popup, 2026-12-27: kept, no difference heard between the two", "model", 30),
+    Row("amb.sand.worm", "the same: chosen of two", "model", 30),
+    Row("amb.rift.opens", "the same: chosen of two", "code", 30),
+    Row("amb.hour.back", "the same: kept", "code", 30),
+    Row("amb.rift.ghost", "a later popup, 2026-12-27: the level has no background sound, its music is enough; the takes are kept"),
+    Row("amb.rift.swell", "the same; of round 31 the pure version was the better one"),
     Row("tw.mortar.blast", "kept in its heavier take", "code, heavier", 1, ".heavier"),
     Row("loop.blind", "kept in its hollow take", "code, hollow", 5, ".hollow"),
     Row("loop.jam", "kept in its growling take", "code, growl", 6, ".growl"),

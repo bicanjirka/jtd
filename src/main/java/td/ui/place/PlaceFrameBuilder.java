@@ -6,6 +6,7 @@ import td.ui.render.PlaceStage;
 import td.util.TickRate;
 import td.wave.WaveClock;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -36,8 +37,11 @@ public final class PlaceFrameBuilder {
         boolean firstCalm = waves.endTick() == 0;
         double wakes = firstCalm ? 1 : Easing.inOut((sinceOver - RESTS) / WAKES);
         double life = waves.out() ? wakes * (1 - Easing.inOut(sinceSent / THINS)) : wakes;
-        double torn = opensNow(stages, past) && !firstCalm ? RiftTimes.torn(seconds(sinceOver)) : stage.get().opened() ? 1 : 0;
-        return Optional.of(new PlaceDraw(stage.get(), animationSeconds, firstCalm && !waves.out(), life, torn));
+        boolean opens = opensNow(stages, past) && !firstCalm;
+        double torn = opens ? RiftTimes.torn(seconds(sinceOver)) : stage.get().opened() ? 1 : 0;
+        PlaceDraw place = new PlaceDraw(stage.get(), animationSeconds, firstCalm && !waves.out(), life, torn, List.of());
+        double tears = opens ? RiftTimes.tears(seconds(sinceOver)) : RiftTimes.TEARS;
+        return Optional.of(place.withStirs(PlaceStirs.of(place, stages.width(), tears, !waves.out())));
     }
 
     /** Whether the round that was over last is the one that opened the ground. */

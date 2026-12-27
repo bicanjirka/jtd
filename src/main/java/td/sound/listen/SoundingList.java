@@ -65,6 +65,11 @@ final class SoundingList {
         this.add(Sounding.stands(cue, source).at(this.across(x)));
     }
 
+    /** {@code sounding} on the board's pixel column {@code x}. */
+    Sounding placed(Sounding sounding, double x) {
+        return sounding.at(this.across(x));
+    }
+
     /** Whether {@code tick} has come, and no longer ago than one of many alike stays listed. */
     boolean isRecent(long tick) {
         return tick <= this.time && this.time - tick <= CROWD_TICKS;

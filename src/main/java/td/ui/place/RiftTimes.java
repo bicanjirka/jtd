@@ -16,7 +16,8 @@ final class RiftTimes {
     private static final double BEAT = 1.5;
     /** In seconds: what the fallen boss leaves is dragged into the tear and lands there first. */
     private static final double TEARS_AFTER = 6.2;
-    private static final double TEARS = 1.8;
+    /** In seconds: how long it takes to open. */
+    static final double TEARS = 1.8;
 
     private RiftTimes() {
     }
@@ -40,8 +41,13 @@ final class RiftTimes {
         return 0.72 + 0.28 * Math.sin(2 * Math.PI * (seconds / BEAT - out * 0.22));
     }
 
-    /** How far the tear stands open {@code since} seconds after the round that opened the ground was over. */
+    /** How long ago the tear began to open {@code since} seconds after the round that opened the ground was over; negative before it does. */
+    static double tears(double since) {
+        return since - TEARS_AFTER;
+    }
+
+    /** How far it stands open then. */
     static double torn(double since) {
-        return Easing.inOut((since - TEARS_AFTER) / TEARS);
+        return Easing.inOut(tears(since) / TEARS);
     }
 }

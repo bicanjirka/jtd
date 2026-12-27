@@ -28,6 +28,7 @@ class SceneFollowerTest {
     private static final Cue ONCE = cueOf(CueKind.ONCE, 0);
     /** What sounds once and no game put back can hold. */
     private static final Cue NEW_IN_EACH_GAME = cueOf(CueKind.ONCE, 1);
+    private static final Cue HELD = cueOf(CueKind.HELD, 0);
     private static final Cue LOOP = cueOf(CueKind.LOOP, 0);
     private static final SoundSource SOMEONE = new SoundSource.Enemy(1);
     private static final SoundSource ANOTHER = new SoundSource.Enemy(2);
@@ -58,6 +59,17 @@ class SceneFollowerTest {
         this.startsOf(scene(1, stands(ONCE)));
 
         assertThat(this.startsOf(scene(1, stands(ONCE)))).isEmpty();
+    }
+
+    @Test
+    void whatIsHeldNeverStartsFromItsMiddle() {
+        Sounding underWay = Sounding.stands(HELD, SOMEONE);
+        this.startsOf(scene(1));
+
+        assertThat(this.startsOf(scene(1, underWay))).isEmpty();
+        assertThat(this.startsOf(scene(1, Sounding.happened(HELD, SOMEONE, 5)))).containsExactly(Sounding.happened(HELD, SOMEONE, 5));
+        assertThat(this.startsOf(scene(1, underWay))).isEmpty();
+        assertThat(this.startsOf(scene(1, Sounding.happened(HELD, SOMEONE, 6)))).containsExactly(Sounding.happened(HELD, SOMEONE, 6));
     }
 
     @Test

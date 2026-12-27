@@ -1,6 +1,6 @@
 # Feature Request: The ground of a finished level
 
-> **Status: the pictures are built (2026-12-27); their sounds come next.** ✅ settled by the requester.
+> **Status: built, pictures and sounds (2026-12-27).** ✅ settled by the requester.
 
 ## Summary
 
@@ -39,7 +39,7 @@ As built it stands in `docs/UI.md` §8, "A finished level's ground".
 |---|---|---|
 | More detail and depth in the kept picture | Yes: free in every frame | Rock cut in lit and dark planes, dunes with a slip face, a crust of plates over light |
 | Still in a wave, alive between | Yes, and the rules need it: rain in a fight would read as healing ground | As the standard, 3 and 4 |
-| Storm Ridge: rain, lightning, stronger each round | Yes | 36 to 166 drops, pools that grow, a strike every 9 s down to 4.5 s. From the third round on lightning hits the pale stars at the crossings, which so far had no visible cause; the cloud glows 1.1 s later |
+| Storm Ridge: rain, lightning, stronger each round | Yes | 36 to 166 drops, pools that grow, a strike every 9 s down to 4.5 s. From the third round on lightning hits the pale stars at the crossings, which so far had no visible cause; the cloud glows and thunder rolls 1.1 s later |
 | Last Hour: drifting dunes | In part: a dune that moves would repaint the ground every frame | Long ridges with a sharp crest and a dark slip face stand; the sand blows over them and falls at the waist |
 | Last Hour: a sand worm | ✅ Yes, crawling between dunes, never leaping | Seen from above it winds through the trough between two ridges, ringed, without a face; it comes out from under a small dune at one end of the trough and goes under another at the other, before a lane; once an hour |
 | Last Hour: something appears, time reverses, sand swallows it | Yes, the strongest idea, and it costs nothing: all is a function of time, so time runs back | ✅ No ribs. The hour lasts about 20 s: it runs forward for most of it, then sand, wind and worm run back within 5 s in the glass's blue |
@@ -53,9 +53,10 @@ the Monolith's black phase tears along the new crust's gaps (`TODO.md`).
 
 ## Sound ✅
 
-What stirs is to be seen and heard as one event, by one timetable (`StormTimes`, `HourTimes`, `RiftTimes`). The music gives no beat the
-game could read, so the sounds follow the picture and not the other way round. Four are ordered, rows of `docs/features/sound/first-set.md`:
-a near thunder, the worm, the hour turning back, the tear opening.
+What stirs is seen and heard as one event, by one timetable (`StormTimes`, `HourTimes`, `RiftTimes`). The music gives no beat the
+game could read, so the sounds follow the picture and not the other way round. There are four, rows of `docs/features/sound/first-set.md`:
+a near thunder, the worm, the hour turning back, the tear opening. The Rift's
+energy has none ("Tried and dropped").
 
 ## Measured
 
@@ -80,6 +81,7 @@ The limit is 8 ms. `td.PerformanceHarness` cannot tell the difference: its board
   their shape instead.
 - **Several spots of energy under the Rift**: one is calmer, reaches every corner and took a third off the paint between waves.
 - **A bolt drawn before its strike**: it stood there whole before its flash.
+- **Background sounds for the Rift**, swells and ghosts of its energy: its music is deep, dark and slow enough. The takes stay stored.
 
 ## Constraints
 

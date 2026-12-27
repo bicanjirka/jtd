@@ -36,7 +36,7 @@ java -cp "$CP" td.SoundPreview play round=1 rounds=2 line
 
 ## Options
 
-- **A real play** takes `round=` (1), `rounds=` (2), `speed=normal|fast|superfast` or a number of times normal speed, the towers' `tier=` (the highest) and `pick=<node id>,<node id>`. `name=` names the files: a plain name, not a path.
+- **A real play** takes `level=` (`"level=The Rift"`; The Storm Ridge), `calm=` (1: the seconds from a clear to the next wave, more to hear a level between waves), `round=` (1), `rounds=` (2), `speed=normal|fast|superfast` or a number of times normal speed, the towers' `tier=` (the highest) and `pick=<node id>,<node id>`. `name=` names the files: a plain name, not a path.
 - **With `film`** it also writes `<name>.film.mp4`, the board at each moment, silent and in time with the WAV (needs ffmpeg with libx264). Only a real play has one: scenes built by hand have no board.
 - **With `line`**, for a script or a play, it runs in its own time through the game's sound thread and opens the machine's audio
   line; it writes the list alone and prints each block that came late. Two things keep it unheard: the desk gets a master gain of zero, and the tool refuses to hand on a block that is not all zeros. Never weaken either. It ends with an error where the sound ends before the script, or where a sound cannot be loaded.

@@ -299,7 +299,7 @@
             <allow pkg="td.path"/>
             <allow pkg="td.util"/>
             <disallow pkg="td"/>
-            <file name=".*FrameBuilder|PlaceStages|.*Times" regex="true">
+            <file name=".*FrameBuilder|Place(Stages|Stirs)|.*Times" regex="true">
                 <disallow pkg="java.awt"/>
             </file>
         </subpackage>

@@ -65,7 +65,8 @@ Between waves the player builds in calm: towers sleep, and wake in a ripple as a
   faint howl. Distant thunder: nearly all under 120 Hz, irregular bumps over ten seconds and more, no
   separate crack. Nothing in a bed moves on a regular cycle: random targets and random holds, never a sine.
 - **Thunder means one thing at a time.** Before the twins come, thunder is weather, far and soft. While they
-  live the weather's thunder is silent: every thunder the player then hears is the boss's. A tower's
+  live the weather's thunder is silent: every thunder the player then hears is the boss's. One stroke of the weather is near, between two waves
+  alone (`amb.thunder.near`). A tower's
   lightning is a dry crack with no rolling boom, for the same reason.
 - **What is heavy must survive a laptop's speakers**, which play little under 250 Hz: thunder, blasts and the
   slow twin's drums carry a part above that, quieter than the low one. The owner checks both on speakers and
@@ -272,6 +273,22 @@ every boss gets an entrance of its own instead.
 | `sp.breach` | The Breach: the ground opens and swallows those on it | r | one-shot, under 1.4 s | 2 | code and model | 7 |
 | `sp.breach.return` | Those the Breach took walk in again: up out of the same ground, a warning | r | one-shot, under 0.65 s | 2 | code | 7 |
 | `ui.spell.ready.breach` | The Breach can be cast: the ready chime, and the ground that gives | n | one-shot, under 0.5 s | 1 | code | 7 |
+
+### Round 30: the ground of a finished level, alive between two waves
+
+Between two waves the ground of The Storm Ridge, The Last Hour and The Rift moves (`../FEATURE-finished-level-ground.md`); in a wave it stands still and
+is silent. Picture and sound read one timetable, so the times below are the picture's and a sound keeps to them. All of them are ambience: heard over
+the level's calm music for as long as the player builds, never like a tower, an enemy or a boss, never tiring. The first is the one near stroke of the
+weather's thunder (section 3), and is heard in no wave. What has a place on the board is mono, so that the game can put it there; the rest is stereo.
+
+| Id | What it must say | Heard | Kind | Var | Way | R |
+|---|---|---|---|---|---|---|
+| `amb.thunder.near` | A bolt strikes where the lanes cross: a crack at 0.0 s that is over with the bolt at 0.55 s, then the cloud answers, a soft roll from 1.1 s on. Weather, and no spell: told from `sp.thunderstrike`, smaller than `boss.thunder.clap`. Every 9 s early in the level, every 5 s late; -22 LUFS | n | one-shot, under 5 s | 3 | code and model | 30 |
+| `amb.sand.worm` | A huge worm crawls half sunk through the trough between two dunes: heavy sand pushed aside, slow and deep, no voice and no monster; longer than it ever crawls (14 s) | while it crawls | loop, 17.3 s, with a start and an end | 1 | code and model | 30 |
+| `amb.hour.back` | Time runs back over the board: wind and falling sand backward, slow at first, fastest at 2.5 s, still at 5.0 s. The idea of `boss.keeper.turns` without anything of the Keeper's: no brass, no strike, no tick. Every 20 s; -27 LUFS | n | one-shot, 5 s | 2 | code | 30 |
+| `amb.rift.swell` | Not in the game: the level's music is enough (owner, round 31); the takes are kept. Energy that vibrates beneath the crust, with something spiritual in it, and lights blocks from below: a low note with an open fifth of the level's own D and A, and no noise, which came as a tide (round 30). Out of nothing, strongest at 4.5 s, gone at 9 s, trembling the faster the stronger it is, with a soft beat every 1.5 s from 0.375 s on. A new one begins every 3 s and no take follows itself, so three takes always sound at once as a chord: no third, no strike, no drop; -33 LUFS each. Two versions, with few and with many overtones | n | one-shot, 9 s, let go when a wave is sent | 3 | code | 31 |
+| `amb.rift.ghost` | Not in the game either, by the same answer. The same once the Monolith has fallen: cold and hollow, each beat drawn back into the tear; no voice. The times and the level of `amb.rift.swell` | n | one-shot, 9 s | 3 | code | 30 |
+| `amb.rift.opens` | A long tear in the ground widens from a sliver to open within 1.8 s, slow, fast, slow: stone, and a depth under it. Smaller than any boss's fall; -20 LUFS | r | one-shot, under 3.5 s | 1 | code and model | 30 |
 
 Silent on purpose in this set: damage over time, a status put on or worn off, a heal, an enemy's steps, the
 money of a kill, hover, selection.

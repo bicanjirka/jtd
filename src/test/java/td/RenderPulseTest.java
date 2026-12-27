@@ -3,7 +3,7 @@ package td;
 import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.Test;
 import td.board.BoardGround;
-import td.board.BoardMood;
+import td.board.BoardShow;
 import td.board.GroundMotif;
 import td.economy.EconomyDelta;
 import td.economy.EconomyState;
@@ -73,7 +73,7 @@ class RenderPulseTest {
         GameEngine shown = defended();
         BoardRenderer renderer = new BoardRenderer(shown.getGameWorld(), shown::cellHighlight, Optional::empty, List::of,
                 shown::getCurrentWaveIndex);
-        RenderPulse<RenderFrame> pulse = new RenderPulse<>(shown, renderer::buildFrame, RenderFrame::askedMood, _ -> 1);
+        RenderPulse<RenderFrame> pulse = new RenderPulse<>(shown, renderer::buildFrame, RenderFrame::boardShow, _ -> 1);
 
         Played unseen = playedOut(alone, _ -> {
         });
@@ -235,11 +235,11 @@ class RenderPulseTest {
         return Played.of(engine);
     }
 
-    private static BoardMood moodFailingAtTwo(int time) {
+    private static BoardShow moodFailingAtTwo(int time) {
         if (time == 2) {
             throw new IllegalStateException("no mood");
         }
-        return BoardMood.calm();
+        return BoardShow.calm();
     }
 
     private static GameEngine loaded(int waves) {
@@ -285,7 +285,7 @@ class RenderPulseTest {
 
     /** What the pulse after {@code tick} lists. */
     private static List<Sounding> heard(GameEngine engine, int tick) {
-        SoundScene scene = new RenderPulse<>(engine, (_, _, _, _) -> tick, _ -> BoardMood.calm(), _ -> 1).run(GAME, tick, 0, 0, 1).scene();
+        SoundScene scene = new RenderPulse<>(engine, (_, _, _, _) -> tick, _ -> BoardShow.calm(), _ -> 1).run(GAME, tick, 0, 0, 1).scene();
         return scene.soundings();
     }
 

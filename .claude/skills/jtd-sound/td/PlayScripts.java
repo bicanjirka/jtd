@@ -26,14 +26,15 @@ final class PlayScripts implements SceneScripts.Script {
     static final int TOP_TIER = UpgradeTier.standard().size() - 1;
 
     private static final String LEVEL = "The Storm Ridge";
-    /** How many ticks after a clear the next wave is sent. */
-    private static final int PAUSE = Math.round(TickRate.TICKS_PER_SECOND);
+    /** In seconds: how long after a clear the next wave is sent, unless a play asks for more. */
+    static final double PAUSE = 1;
     /** What was heard last rings out. */
     private static final int TAIL = 3 * Sample.FRAMES_PER_SECOND;
 
     private final GameEngine engine;
     private final HarnessPlay play;
     private final PulsedGame game;
+    private final double calm;
     private final long wavesBefore;
     private final long lastWave;
     private OptionalLong clearedAt = OptionalLong.empty();
@@ -43,9 +44,10 @@ final class PlayScripts implements SceneScripts.Script {
      * @param rounds how many are played
      * @param tier   the highest tier whose nodes the towers buy
      * @param picks  the ids of nodes that the first tower of their kind takes before any other
+     * @param calm   in seconds: how long after a clear the next wave is sent
      */
-    PlayScripts(int round, int rounds, TickSpeed speed, int tier, Set<String> picks) {
-        this(round, rounds, speed, PairedTowers.of(HarnessLoadout.funded(level()), tier, picks));
+    PlayScripts(LevelDefinition level, int round, int rounds, TickSpeed speed, int tier, Set<String> picks, double calm) {
+        this(level, round, rounds, speed, PairedTowers.of(HarnessLoadout.funded(level), tier, picks), calm);
     }
 
     /**
@@ -54,13 +56,17 @@ final class PlayScripts implements SceneScripts.Script {
      * @param board  the towers that play them
      */
     PlayScripts(int round, int rounds, TickSpeed speed, HarnessBoard board) {
-        LevelDefinition level = level();
+        this(level(), round, rounds, speed, board, PAUSE);
+    }
+
+    private PlayScripts(LevelDefinition level, int round, int rounds, TickSpeed speed, HarnessBoard board, double calm) {
         if (round < 1 || rounds < 1 || round + rounds - 1 > level.rounds().size() || speed.isPaused()) {
             throw new IllegalArgumentException("Rounds " + round + " to " + (round + rounds - 1) + " at speed " + speed.multiplier()
                     + ": the level has " + level.rounds().size() + ", and a pause plays none");
         }
-        HarnessLoadout loadout = new HarnessLoadout(LEVEL, level, board,
+        HarnessLoadout loadout = new HarnessLoadout(level.name(), level, board,
                 HarnessSpan.FIGHT, HarnessLoadout.Judged.NONE, begun -> HarnessPlay.from(begun, round - 1));
+        this.calm = calm;
         this.engine = HarnessLoadout.newGame();
         this.play = loadout.begin(this.engine);
         this.game = new PulsedGame(this.engine, speed, this::sendDueWave);
@@ -68,7 +74,7 @@ final class PlayScripts implements SceneScripts.Script {
         this.lastWave = this.wavesBefore + rounds;
     }
 
-    /** The level every play is of. */
+    /** The level a play is of that names none. */
     static LevelDefinition level() {
         return level(LEVEL);
     }
@@ -105,7 +111,7 @@ final class PlayScripts implements SceneScripts.Script {
     private boolean isWaveDue() {
         WaveClock waves = this.waves();
         boolean first = waves.started() == this.wavesBefore;
-        return first || waves.started() < this.lastWave && !waves.out() && this.game.time() >= waves.endTick() + PAUSE;
+        return first || waves.started() < this.lastWave && !waves.out() && this.game.time() >= waves.endTick() + this.calm * TickRate.TICKS_PER_SECOND;
     }
 
     private boolean isPlayed() {

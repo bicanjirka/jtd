@@ -1,6 +1,6 @@
 package td.sound.listen;
 
-import td.board.BoardMood;
+import td.board.BoardShow;
 import td.enemy.EnemyMob;
 import td.sound.scene.Ending;
 import td.sound.scene.SoundScene;
@@ -25,14 +25,14 @@ public final class SoundSceneBuilder {
         this.world = world;
     }
 
-    /** The scene as {@code sight} finds it, {@code mood} being what the frame of the same pulse shows of the board. */
-    public SoundScene build(PulseSight sight, BoardMood mood) {
+    /** The scene as {@code sight} finds it, {@code show} being what the frame of the same pulse shows of the board. */
+    public SoundScene build(PulseSight sight, BoardShow show) {
         SoundingList heard = new SoundingList(sight.time(), this.world.getBoard());
         EnemyMob[] enemies = this.world.enemies().getEnemies();
         FallWait falls = FallWait.at(enemies, sight.time());
         BossSoundings bosses = new BossSoundings(enemies, this.bossCues, this.bossReaders, heard);
         new RoundSoundings(this.world, sight.round(), falls, heard).list();
-        new PlaceSoundings(this.world, sight.round(), mood, this.ambience, heard).list();
+        new PlaceSoundings(this.world, sight.round(), show, this.ambience, heard).list();
         // After a loss what still flies and burns goes on unheard, and nothing is built, bought or sold.
         if (sight.round().ending() != Ending.LOST) {
             new TowerSoundings(this.world.waves().clock(), heard).list(this.world.towers().all());

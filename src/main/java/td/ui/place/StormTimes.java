@@ -45,6 +45,11 @@ final class StormTimes {
         return stars == 0 || stage.past() < GATHERS ? OptionalInt.empty() : OptionalInt.of((int) (Noise.of(stretch, 500) * stars) % stars);
     }
 
+    /** How far across the sky the strike of {@code stretch} is where it hits no mark, from 0 to 1. */
+    static double acrossSky(int stretch) {
+        return Noise.of(stretch, 501);
+    }
+
     /** How long ago at {@code seconds} the strike of {@code stretch} began; negative before it. */
     static double since(int stretch, double seconds) {
         return seconds - stretch * STRETCH - EARLIEST - (LATEST - EARLIEST) * Noise.of(stretch, 505);

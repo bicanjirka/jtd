@@ -1,7 +1,7 @@
 package td.ui.render;
 
 import td.board.BoardGround;
-import td.board.BoardMood;
+import td.board.BoardShow;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,9 +30,10 @@ public record RenderFrame(int scale, int maxX, int maxY,
                           BoardDark dark,
                           GroundPlanDraw plan) {
 
-    /** The mood the board's ground is in, or is still turning to. */
-    public BoardMood askedMood() {
-        return this.dark.mood().asked();
+    /** What it shows of the board that is heard too, its ground's mood being the one it is in or is still turning to. */
+    public BoardShow boardShow() {
+        Optional<PlaceDraw> place = this.plan.place();
+        return new BoardShow(this.dark.mood().asked(), place.isPresent() ? place.get().stirs() : List.of());
     }
 
     /** The towers in the scene, back to front. */
