@@ -102,7 +102,7 @@ WAIL = sound(
           attack=0.02, gain=-1),
     cloth("folds", 0.8, at=0.05, gain=-8),
     heard="f", level="signal", seconds=1.18, variants=2, vary=dict(pitch=70, gain=2, time=6, colour=14), air=-14, drive=3, standing=SIGNAL,
-    listen_for="In place of boss.haunting.back from its second phase: the same air, now as a call? Is it hollow and not a voice, and would you look "
+    listen_for="As it comes into sight from its second phase on: the same air as its return, now as a call? Is it hollow and not a voice, and would you look "
                "away?")
 
 WAIL_AIR = version(
@@ -191,5 +191,23 @@ FALL = shot(
     listen_for="The cloth drops, for nobody held it up; then the cold, and lights that go out one by one: does the last light at 4.7 s end it, "
                "or come after the end?")
 
-SOUNDS = [WAIL, WAIL_AIR, OPENS, SHADES, EMPTY]
+HELD = sound(
+    "boss.haunting.held",
+    layer("rip", grains([(0, 260), (0.12, 120), (0.26, 0)], hz=(520, 1500), fall=(0.008, 0.03), spread=10), below=2300, attack=0.002, fall=0.32, gain=0),
+    cloth("caught", 0.34, gain=-2, low=300, high=1100),
+    layer("tug", noise("brown"), above=70, below=280, attack=0.004, hold=0.03, fall=0.22, gain=-3, drive=5),
+    *lamp("flinches", [(0, note("D3")), (0.1, note("D3") * 0.97), (0.42, note("A2"))], [(0, -14), (0.03, 0), (0.16, -9), (0.45, -60)], gain=-7),
+    heard="f", level="few", seconds=0.6, variants=2, vary=dict(pitch=60, gain=2, time=5, colour=14), air=-16, drive=2,
+    listen_for="Once on each stretch, as it is hurt enough there: a short tear and a lamp that flinches. Does it say that this stretch is yours?")
+
+HEALS = sound(
+    "boss.haunting.heals",
+    *drawn_in("home", 0.3, gain=-6, low=300, high=700),
+    *lamp("fed", [(0, note("A2")), (0.24, note("A2")), (0.32, note("D3"))], [(0, -26), (0.2, -8), (0.3, 0), (0.46, -8), (0.76, -60)], gain=-5),
+    *lamp("burns higher", [(0, note("D3")), (0.28, note("D3")), (0.36, note("A3"))], [(0, -40), (0.22, -14), (0.32, 0), (0.5, -7), (0.78, -60)], gain=0),
+    *lamp("fed below", note("D2"), [(0, -30), (0.25, -6), (0.33, 0), (0.7, -60)], gain=-12),
+    heard="f", level="few", seconds=0.82, variants=2, vary=dict(pitch=40, gain=2, time=4, colour=12), air=-15, drive=3, standing=SIGNAL,
+    listen_for="A Shade that got through goes home and the lamp burns higher: is it plainly bad news, and another thing than a Shade that dies?")
+
+SOUNDS = [WAIL, WAIL_AIR, OPENS, SHADES, EMPTY, HELD, HEALS]
 CUES = [ARRIVE, PASSES, MIST, BACK, LAST, FALL]

@@ -37,6 +37,10 @@ final class BusLevels {
     private static final int PAUSE_FRAMES = Sample.framesIn(0.4);
     /** Slow, so that what a level's place has in common with the menu's comes near as the level opens. */
     private static final int MENU_FRAMES = Sample.framesIn(2);
+    /** What a fight's music takes to go far off as its boss is seen no more, and to be near again, which is meant to be heard coming. */
+    private static final int GOES_FAR_FRAMES = Sample.framesIn(0.7);
+    private static final int COMES_NEAR_FRAMES = Sample.framesIn(1.3);
+    private static final int IS_LEFT_FRAMES = Sample.framesIn(0.2);
     private static final int STANDSTILL_FRAMES = Sample.framesIn(0.15);
     private static final SoundBus[] BUSES = SoundBus.values();
 
@@ -106,6 +110,8 @@ final class BusLevels {
     private float pause;
     /** How far the menu is there: 0 not at all, 1 wholly. */
     private float menu;
+    /** How far off the music is: 0 near, 1 as far as can be. */
+    private float far;
     private boolean hushed;
     private boolean begun;
 
@@ -140,8 +146,19 @@ final class BusLevels {
             this.mixer.setBus(bus, this.volumes[at] * this.shareOf(bus) * valley.gainOf(bus), frames);
         }
         this.mixer.setDullness(this.pause, frames);
+        this.mixer.setMusicFar(this.farOff(situation, course), frames);
         this.setMaster(levels.silent(), hush);
         this.begun = true;
+    }
+
+    /** A fight that holds the game still shows its boss, and an ending has none that is fought. */
+    private float farOff(Situation situation, Course course) {
+        boolean unseen = situation.ending() == Ending.NONE && course != Course.HELD
+                && situation.fight().isPresent() && situation.fight().get().unseen();
+        // Without a fight the game went elsewhere, where the music begins near.
+        int back = situation.fight().isPresent() ? COMES_NEAR_FRAMES : IS_LEFT_FRAMES;
+        this.far = this.moved(this.far, unseen ? 1 : 0, 1, unseen ? GOES_FAR_FRAMES : back);
+        return this.far;
     }
 
     /** What {@code bus} is at beside the player's volume. */

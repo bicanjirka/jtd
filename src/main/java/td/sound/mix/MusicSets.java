@@ -2,17 +2,21 @@ package td.sound.mix;
 
 import td.board.GroundMotif;
 import td.sound.mix.MusicSet.Stem;
+import td.sound.scene.FightTheme;
 import td.sound.scene.FightVoice;
 import td.util.GameStartupException;
 
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 
 import static td.sound.mix.MusicSet.in;
 import static td.sound.mix.MusicSet.stem;
 
-/** The table of which music a place has, by the ground it lies on; the menu lies on none. One without a row has none. */
+/**
+ * The tables of which music is played: a place's own by the ground it lies on, the menu lying on none, and a boss's by whose
+ * fight it is, wherever that is fought. What is in neither has none.
+ */
 public final class MusicSets {
 
     /** How long a level's music takes to come near, and to step back, in seconds. */
@@ -40,61 +44,76 @@ public final class MusicSets {
     /** How long the Monolith's music leads in, and over to each phase, in beats. */
     private static final int MONOLITH_LEADS = 16;
 
+    /** How long the Haunting's music leads in, and over to each phase, in beats. */
+    private static final int HAUNTING_LEADS = 16;
+    private static final int HAUNTING_TURNS = 8;
     private static final String KEEPER = "mus.keeper";
 
-    private final Map<GroundMotif, List<MusicSet>> rows;
+    private final List<Place> places;
+    private final List<Battle> fights;
 
-    private MusicSets(Map<GroundMotif, List<MusicSet>> rows) {
-        this.rows = rows;
+    private MusicSets(List<Place> places, List<Battle> fights) {
+        this.places = List.copyOf(places);
+        this.fights = List.copyOf(fights);
     }
 
     /**
-     * One line of the table.
+     * The music of one place.
      *
-     * @param sets the level's own, then its boss's where that has one: they are loaded in this order
+     * @param foughtHere whose fights are loaded as the place is entered, not first as they begin
      */
-    record Row(GroundMotif place, List<MusicSet> sets) {
+    record Place(GroundMotif ground, MusicSet own, List<FightTheme> foughtHere) {
+    }
 
-        /** How many bars a fight here is led in for; 0 where no set has an intro. */
+    /**
+     * The music of one boss's fight.
+     *
+     * @param sets in the order they are loaded
+     */
+    record Battle(FightTheme theme, List<MusicSet> sets) {
+
+        /** How many bars it is led in for; 0 where no set has an intro. */
         int introBars() {
             return this.sets.stream().mapToInt(MusicSet::introBars).max().orElse(0);
         }
 
-        /** How many bars a fight here leads over for as it grows harder; 0 where it goes there at once. */
+        /** How many bars it leads over for as it grows harder; 0 where it goes there at once. */
         int turnBars() {
             return this.sets.stream().mapToInt(MusicSet::turnBars).max().orElse(0);
         }
-
-        /** How many bars the way out of this place lasts; 0 where no set has one. */
-        int outBars() {
-            return this.sets.stream().mapToInt(MusicSet::outBars).max().orElse(0);
-        }
     }
 
-    /** The table of {@code rows}, one a place at most. */
-    static MusicSets of(Row... rows) {
-        Map<GroundMotif, List<MusicSet>> table = new EnumMap<>(GroundMotif.class);
-        for (Row row : rows) {
-            if (table.put(row.place(), row.sets()) != null) {
-                throw new GameStartupException("Two rows of music for the ground " + row.place());
-            }
+    /** The tables of {@code places} and {@code fights}: a ground and a theme at most once, and no place names a fight without music. */
+    static MusicSets of(List<Place> places, List<Battle> fights) {
+        List<FightTheme> themes = fights.stream().map(Battle::theme).toList();
+        if (places.stream().map(Place::ground).distinct().count() < places.size() || Set.copyOf(themes).size() < themes.size()) {
+            throw new GameStartupException("Two rows of music for one ground or one fight");
         }
-        return new MusicSets(table);
+        places.stream().filter(place -> !themes.containsAll(place.foughtHere())).findFirst().ifPresent(place -> {
+            throw new GameStartupException("No music for a fight of the ground " + place.ground());
+        });
+        return new MusicSets(places, fights);
     }
 
-    static Row row(GroundMotif place, MusicSet... sets) {
-        return new Row(place, List.of(sets));
+    static Place place(GroundMotif ground, MusicSet own, FightTheme... foughtHere) {
+        return new Place(ground, own, List.of(foughtHere));
+    }
+
+    static Battle fight(FightTheme theme, MusicSet... sets) {
+        return new Battle(theme, List.of(sets));
     }
 
     /** What the game plays. */
     public static MusicSets inGame() {
         return of(
-                row(GroundMotif.NONE, theme()),
-                row(GroundMotif.RAIN,
-                        betweenWaves("mus.ridge", 4),
-                        twins()),
-                row(GroundMotif.DUNES, betweenWaves("mus.hour", 4), keeper(), keepersLast()),
-                row(GroundMotif.FISSURES, betweenWaves("mus.rift", 1), monolith()));
+                List.of(place(GroundMotif.NONE, theme()),
+                        place(GroundMotif.RAIN, betweenWaves("mus.ridge", 4), FightTheme.TWINS),
+                        place(GroundMotif.DUNES, betweenWaves("mus.hour", 4), FightTheme.KEEPER),
+                        place(GroundMotif.FISSURES, betweenWaves("mus.rift", 1), FightTheme.MONOLITH, FightTheme.HAUNTING)),
+                List.of(fight(FightTheme.TWINS, twins()),
+                        fight(FightTheme.KEEPER, keeper(), keepersLast()),
+                        fight(FightTheme.MONOLITH, monolith()),
+                        fight(FightTheme.HAUNTING, haunting())));
     }
 
     /** The menu's. A bar of it is one beat here, for it is left on the next one whenever a level is chosen. */
@@ -158,13 +177,29 @@ public final class MusicSets {
                 .withClock(MusicSet.Clock.OF_ITS_OWN);
     }
 
-    /** What the files of every stem are named, of all places. */
-    public List<String> files() {
-        return this.rows.values().stream().flatMap(List::stream).flatMap(set -> set.stems().stream().map(set::fileOf)).toList();
+    /** A bar of it is one beat here too. It has nothing for its unseen stretches: the mix takes it far off then. */
+    private static MusicSet haunting() {
+        return MusicSet.of("mus.haunting", 100, 1,
+                in(MusicState.STANDS, BEGINS, stem("veil", 0)),
+                in(MusicState.HARDER, BEGINS, stem("many", 0)),
+                in(MusicState.HARDEST, BEGINS, stem("hood", 0)),
+                in(MusicState.FIGHT_OVER, TURNS, Stem.onceToItsEnd("end").at(0)))
+                .withIntro(HAUNTING_LEADS, BEGINS, Stem.once("intro").at(0))
+                .withTurns(HAUNTING_TURNS, TURNS, Stem.once("graves").at(0), Stem.once("wakes").at(0))
+                .withClock(MusicSet.Clock.OF_ITS_OWN);
     }
 
-    /** The rows, in the order of the grounds. */
-    List<Row> rows() {
-        return this.rows.entrySet().stream().map(row -> new Row(row.getKey(), row.getValue())).toList();
+    /** What the files of every stem are named, of all places and fights. */
+    public List<String> files() {
+        return Stream.concat(this.places.stream().map(Place::own), this.fights.stream().flatMap(fight -> fight.sets().stream()))
+                .flatMap(set -> set.stems().stream().map(set::fileOf)).toList();
+    }
+
+    List<Place> places() {
+        return this.places;
+    }
+
+    List<Battle> fights() {
+        return this.fights;
     }
 }

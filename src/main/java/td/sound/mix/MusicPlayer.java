@@ -1,14 +1,19 @@
 package td.sound.mix;
 
 import td.board.GroundMotif;
+import td.sound.scene.FightTheme;
 import td.sound.scene.Rewind;
 import td.sound.scene.Situation;
 import td.sound.scene.SoundSource;
 import td.util.ThreadConfined;
 
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Plays the music of the place: keeps each set's clock and has every stem as loud as the state asks, and as who still
@@ -19,6 +24,9 @@ import java.util.Optional;
  * <p>While time is turned back the music runs backward, counted here and not by the scenes, whose pulses are too coarse
  * for a beat, and no state is changed. Where the turn leads on, it comes to a bar line just as it ends: so what the fight
  * goes on with begins on the beat that led there.
+ *
+ * <p>A boss's music is its own wherever it is fought: it is heard beside the place's, which is then off, and it belongs to the
+ * place until the next fight with music there, or the next place.
  *
  * <p>Where a place has a way out, its music leads over to the next one's: it stays that place's until the way out is over,
  * though the scenes are of the next already.
@@ -32,17 +40,21 @@ final class MusicPlayer {
     private static final int EARLY_FRAMES = Sample.framesIn(0.1);
     /** What the music takes to be there as it begins at its beginning, which is as soft as it is meant to be. */
     private static final int BEGIN_FRAMES = Sample.framesIn(0.01);
+    /** How long a fight that is not loaded yet is waited for beyond its time. */
+    private static final int LATEST_FRAMES = Sample.framesIn(3);
     private static final int NO_TURN = -1;
 
     private final MusicDirector director;
     private final SoundMixer mixer;
     private final SampleSource samples;
     private final SoundLog log;
-    /** Every set of every place, those of one place in the order they are loaded. */
+    /** Every set of every place and then of every fight, those of one in the order they are loaded. */
     private final Part[] parts;
 
     /** Whose music it is; the scenes may be of the next place already. */
     private GroundMotif place = GroundMotif.NONE;
+    /** The last fight there that has music. */
+    private Optional<FightTheme> fought = Optional.empty();
     private MusicState state = MusicState.SILENT;
     /** The frame it went over to that state. */
     private long since;
@@ -63,27 +75,40 @@ final class MusicPlayer {
         this.mixer = mixer;
         this.samples = samples;
         this.log = log;
-        this.parts = sets.rows().stream().flatMap(row -> row.sets().stream().map(set -> new Part(row.place(), set))).toArray(Part[]::new);
+        this.parts = Stream.concat(
+                sets.places().stream().map(place -> new Part(place.ground(), EnumSet.of(place.ground()), place.own())),
+                sets.fights().stream().flatMap(fight -> fight.sets().stream().map(set -> new Part(fight.theme(), groundsOf(fight.theme(), sets), set))))
+                .toArray(Part[]::new);
+    }
+
+    /** The grounds that have the music of {@code fight} loaded ahead. */
+    private static Set<GroundMotif> groundsOf(FightTheme fight, MusicSets sets) {
+        return sets.places().stream().filter(place -> place.foughtHere().contains(fight)).map(MusicSets.Place::ground)
+                .collect(Collectors.toCollection(() -> EnumSet.noneOf(GroundMotif.class)));
     }
 
     /** One set, and its clock. */
     @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
     private static final class Part {
 
-        private final GroundMotif place;
+        /** Whose music it is: a {@link GroundMotif} or a {@link FightTheme}. */
+        private final Enum<?> owner;
+        /** Where it is loaded before it is asked for. */
+        private final Set<GroundMotif> loadedAt;
         private final MusicSet set;
         private final int barFrames;
         private final Stem[] stems;
         /** Whether its clock starts anew as a state is left, by the state's ordinal. */
         private final boolean[] startsAnewAfter;
-        /** Whether any of it was heard since its place was entered, or still was as it was. */
+        /** Whether any of it was heard since its place or fight was entered, or still was as it was. */
         private boolean heard;
         private MusicClock clock = MusicClock.from(0);
         /** The frame it went on from another place. */
         private long jumpedAt = -1;
 
-        Part(GroundMotif place, MusicSet set) {
-            this.place = place;
+        Part(Enum<?> owner, Set<GroundMotif> loadedAt, MusicSet set) {
+            this.owner = owner;
+            this.loadedAt = loadedAt;
             this.set = set;
             this.barFrames = set.barFrames();
             this.stems = set.stems().stream().map(stem -> new Stem(stem, set.fileOf(stem), set.gainsOf(stem))).toArray(Stem[]::new);
@@ -94,7 +119,7 @@ final class MusicPlayer {
             }
         }
 
-        /** Its place is entered at {@code frame}. What still fades there comes back, so its clock runs on. */
+        /** Its place or its fight is entered at {@code frame}. What still fades there comes back, so its clock runs on. */
         void enter(long frame) {
             this.heard = this.isLoopLeft();
             if (!this.heard) {
@@ -193,13 +218,13 @@ final class MusicPlayer {
     /** Has the music follow {@code now} in the block that begins at {@code frame}. */
     void follow(Situation now, SoundBank bank, long frame) {
         for (Part part : this.parts) {
-            if (part.place == now.place()) {
+            if (part.loadedAt.contains(now.place()) || now.fight().isPresent() && part.owner == now.fight().get().theme()) {
                 this.wantMissing(part, bank);
             }
         }
         this.followTurn(now, frame);
         if (frame >= this.forwardAt) {
-            this.goOn(now, frame);
+            this.goOn(now, bank, frame);
         }
         this.leaving = this.isLeavingIn(now);
         for (Part part : this.parts) {
@@ -207,23 +232,24 @@ final class MusicPlayer {
         }
     }
 
-    private void goOn(Situation now, long frame) {
+    private void goOn(Situation now, SoundBank bank, long frame) {
         if (this.isPlaceHeard() && this.director.leadsOver(this.place, now.place())) {
             MusicState before = this.state;
-            this.move(this.director.wayOut(before, this.place), frame);
+            this.move(this.director.wayOut(before, this.place), bank, frame);
             if (before == MusicState.LEAVES && this.state != before) {
                 this.enter(now.place(), frame);
             }
         } else {
             this.enter(now.place(), frame);
-            this.move(this.director.next(this.state, now), frame);
+            this.enterFight(now, frame);
+            this.move(this.director.next(this.state, now), bank, frame);
         }
     }
 
     /** Whether any music of the place was heard since it was entered: without that there is nothing to lead out of. */
     private boolean isPlaceHeard() {
         for (Part part : this.parts) {
-            if (part.place == this.place && part.heard) {
+            if (part.owner == this.place && part.heard) {
                 return true;
             }
         }
@@ -236,11 +262,33 @@ final class MusicPlayer {
             return;
         }
         this.place = next;
+        this.fought = Optional.empty();
+        this.enterThoseOf(next, frame);
+    }
+
+    /** Nothing where the fight has no music, or that is heard already. */
+    private void enterFight(Situation now, long frame) {
+        if (now.fight().isEmpty()) {
+            return;
+        }
+        FightTheme theme = now.fight().get().theme();
+        if (this.director.hasMusic(theme) && (this.fought.isEmpty() || this.fought.get() != theme)) {
+            this.fought = Optional.of(theme);
+            this.enterThoseOf(theme, frame);
+        }
+    }
+
+    private void enterThoseOf(Enum<?> owner, long frame) {
         for (Part part : this.parts) {
-            if (part.place == next) {
+            if (part.owner == owner) {
                 part.enter(frame);
             }
         }
+    }
+
+    /** Whether {@code part} is of the place, or of the last fight there. */
+    private boolean isOfHere(Part part) {
+        return part.owner == this.place || this.fought.isPresent() && part.owner == this.fought.get();
     }
 
     /** Whether the music fades to nothing as a fight ends, which must not be heard as a cut: it gives way to no sound then. */
@@ -257,7 +305,7 @@ final class MusicPlayer {
     private boolean isAsked(Situation now) {
         for (Part part : this.parts) {
             for (Stem stem : part.stems) {
-                if (part.place == this.place && stem.gainIn(this.state, now) > 0) {
+                if (this.isOfHere(part) && stem.gainIn(this.state, now) > 0) {
                     return true;
                 }
             }
@@ -290,15 +338,16 @@ final class MusicPlayer {
         this.leadsOn = rewind.leadsOn();
         this.forwardAt = frame + length;
         for (Part part : this.parts) {
-            if (part.place == this.place) {
+            if (this.isOfHere(part)) {
                 part.turnBack(frame, length, rewind.leadsOn());
             }
         }
     }
 
-    /** The files of every set of a level that is not of {@code level}. */
+    /** The files of every set that neither {@code level} nor the menu loads ahead. */
     List<String> filesOfOthersThan(GroundMotif level) {
-        return Arrays.stream(this.parts).filter(part -> part.place != level && part.place != GroundMotif.NONE).flatMap(part -> Arrays.stream(part.stems)).map(stem -> stem.file).toList();
+        return Arrays.stream(this.parts).filter(part -> !part.loadedAt.contains(level) && !part.loadedAt.contains(GroundMotif.NONE))
+                .flatMap(part -> Arrays.stream(part.stems)).map(stem -> stem.file).toList();
     }
 
     private void wantMissing(Part part, SoundBank bank) {
@@ -309,12 +358,27 @@ final class MusicPlayer {
         }
     }
 
-    private void move(MusicDirector.Change change, long frame) {
+    /** A fight is led in by what sounds once, which would be missed where it comes too late; anything else is never waited for. */
+    private boolean canLeadIn(MusicState next, SoundBank bank) {
+        if (next != MusicState.INTRO) {
+            return true;
+        }
+        for (Part part : this.parts) {
+            for (Stem stem : part.stems) {
+                if (this.isOfHere(part) && stem.plays.playsOnce() && stem.gains[next.ordinal()] > 0 && bank.takes(stem.file).isEmpty()) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private void move(MusicDirector.Change change, SoundBank bank, long frame) {
         if (!change.equals(this.asked)) {
             this.asked = change;
             this.due = change.bars() == 0 ? frame : frame + this.framesTo(change.bars(), frame);
         }
-        if (change.state() != this.state && frame >= this.due) {
+        if (change.state() != this.state && frame >= this.due && (frame >= this.due + LATEST_FRAMES || this.canLeadIn(change.state(), bank))) {
             for (Part part : this.parts) {
                 part.leave(this.state, frame);
             }
@@ -327,7 +391,7 @@ final class MusicPlayer {
     /** By the bars of the set that is heard; none where none is, so nothing is waited for. */
     private long framesTo(int bars, long frame) {
         for (Part part : this.parts) {
-            if (part.place == this.place && part.set.isHeardIn(this.state)) {
+            if (this.isOfHere(part) && part.set.isHeardIn(this.state)) {
                 return part.framesTo(bars, frame);
             }
         }
@@ -335,7 +399,7 @@ final class MusicPlayer {
     }
 
     private void sound(Part part, Situation now, SoundBank bank, long frame) {
-        boolean inItsPlace = part.place == this.place;
+        boolean inItsPlace = this.isOfHere(part);
         MusicState as = inItsPlace ? this.state : MusicState.SILENT;
         int fade = part.set.fadeTo(as);
         for (Stem stem : part.stems) {

@@ -48,6 +48,7 @@ Each family shipped by the `jtd-visual-polish` skill or a skill built on it.
 | A spell's pip under its tower, as the spell's own picture: its tile's or its node's | Shipped 2026-12-22 |
 | The Keeper's wind-up: the mark on its health bar, the dunes turned and the lanes' chevrons run backward | Shipped 2026-12-22 |
 | The bosses' fight effects: the Keeper, the Haunting, the Monolith, the Colossus, the Molten Core, Talos's shell, the Storm Twins, the Warden, the Untouchable, the Grandmaster, the Vigil, the Citadel, the Last Lap, the Long Winter, the Regrowth, the Pilgrimage, the Blackout, the Caldera, the Landslide | Shipped 2026-12-22 |
+| The Haunting to its end: seen whole before the veil closes, drawn out into a streak as it leaves, its lamp and its fall; its Shades as small soft hoods with a face, who come home as a rag or a flame | Shipped 2026-12-27 |
 | Scorched earth, under a breath and behind a loose dragon: crust plates that glow in their cracks and cool each from when the flame left it, in place of discs | Built 2026-12-24 |
 | The enemies: every look round and smooth, ranks as growth, affixes on the body | Shipped 2026-12-23, by `FEATURE-enemy-look-polish.md` |
 

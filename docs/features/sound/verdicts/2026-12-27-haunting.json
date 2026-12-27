@@ -1,0 +1,32 @@
+{
+ "read": "2026-12-27, round 33, the Haunting's music and its two new sounds, answered in a popup on two films of the whole fight",
+ "ratings": [],
+ "comparisons": [],
+ "notes": [
+  {
+   "id": "mus.haunting",
+   "where": "answered in a popup, on round 33, heard in films of the whole fight",
+   "note": "the bare version is chosen: no stroke, no acid line in the first phases, one long bass note a bar and a musical box out of tune"
+  },
+  {
+   "id": "mus.haunting",
+   "where": "answered in a popup, on round 33, heard in films of the whole fight",
+   "note": "far off while the boss is unseen, near as it is seen: kept as it is"
+  },
+  {
+   "id": "boss.haunting.held",
+   "where": "answered in a popup, on round 33, heard in films of the whole fight",
+   "note": "kept"
+  },
+  {
+   "id": "boss.haunting.heals",
+   "where": "answered in a popup, on round 33, heard in films of the whole fight",
+   "note": "kept"
+  },
+  {
+   "id": "boss.haunting.wail",
+   "where": "answered in a popup, on round 33, heard in films of the whole fight",
+   "note": "to come as the boss is seen, not as it returns unseen"
+  }
+ ]
+}

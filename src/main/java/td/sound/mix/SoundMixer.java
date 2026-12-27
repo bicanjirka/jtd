@@ -18,6 +18,7 @@ final class SoundMixer {
     private final Voice[] voices = new Voice[VOICES];
     private final GainRamp[] gains = new GainRamp[BUSES.length];
     private final LowPass lowPass = new LowPass();
+    private final Farness musicFarness = new Farness();
     private final GainRamp master = new GainRamp();
     private final SoftClip clip = new SoftClip();
     private final float[] busLeft;
@@ -117,6 +118,11 @@ final class SoundMixer {
         this.lowPass.moveTo(share, frames);
     }
 
+    /** Has the music sound from {@code far} off within {@code frames}, 0 being as near as it is made and 1 as far as can be. */
+    void setMusicFar(float far, int frames) {
+        this.musicFarness.moveTo(far, frames);
+    }
+
     /** Has the whole mix be at {@code gain} within {@code frames}. */
     void setMaster(float gain, int frames) {
         this.master.moveTo(gain, frames);
@@ -132,6 +138,7 @@ final class SoundMixer {
         Arrays.fill(this.left, 0);
         Arrays.fill(this.right, 0);
         this.add(SoundBus.MUSIC);
+        this.musicFarness.apply(this.left, this.right);
         this.add(SoundBus.AMBIENCE);
         this.add(SoundBus.EFFECTS);
         this.add(SoundBus.SIGNALS);

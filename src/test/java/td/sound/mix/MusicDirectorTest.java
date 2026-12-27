@@ -9,12 +9,12 @@ import td.sound.mix.MusicDirector.Change;
 import td.sound.scene.Ending;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
-import td.sound.scene.FightVoice;
+import td.sound.scene.FightTheme;
 import td.sound.scene.Situation;
 import td.sound.scene.WaveStage;
 
+import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,14 +22,15 @@ class MusicDirectorTest {
 
     private static final GroundMotif WITH_MUSIC = GroundMotif.COMB;
     private static final GroundMotif WITHOUT = GroundMotif.PLATES;
+    private static final FightTheme FIGHT_WITH_MUSIC = FightTheme.TWINS;
     private static final int INTRO_BARS = 3;
     private static final Situation LEVEL = Situation.at(WITH_MUSIC);
     private static final Situation FIGHT = LEVEL.withWave(WaveStage.RUNNING)
-            .withFight(Optional.of(new Fight(FightStage.STANDS, 0, Set.of(FightVoice.FIRST))));
+            .withFight(Optional.of(Fight.of(FIGHT_WITH_MUSIC, FightStage.STANDS, 0)));
 
-    private final MusicDirector director = new MusicDirector(MusicSets.of(MusicSets.row(WITH_MUSIC,
-            MusicSet.of("set", 90, 3, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0))),
-            MusicSet.of("fight", 90, 3).withIntro(INTRO_BARS, 1, MusicSet.Stem.once("intro").at(0)))));
+    private static final MusicSet OF_THE_PLACE = MusicSet.of("set", 90, 3, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)));
+
+    private final MusicDirector director = led(MusicSet.of("fight", 90, 3).withIntro(INTRO_BARS, 1, MusicSet.Stem.once("intro").at(0)));
 
     @ParameterizedTest
     @CsvSource({
@@ -63,7 +64,7 @@ class MusicDirectorTest {
             "HARDER,     LOST, SILENT",
             "FIGHT_OVER, LOST, SILENT"})
     void aFightWhoseEndWinsTheLevelIsToldToBeOverBeforeTheSilence(MusicState last, Ending ending, MusicState next) {
-        Situation over = LEVEL.withFight(Optional.of(new Fight(FightStage.OVER, 0, Set.of()))).withEnding(ending);
+        Situation over = LEVEL.withFight(Optional.of(Fight.of(FIGHT_WITH_MUSIC, FightStage.OVER, 0))).withEnding(ending);
 
         assertThat(this.director.next(last, over)).isEqualTo(new Change(next, 0));
     }
@@ -100,7 +101,7 @@ class MusicDirectorTest {
             "FIGHT_OVER, OVER,   1, FIGHT_OVER, 0"})
     void whereAFightStandsDecidesAndOnlyWhatFollowsItsIntroWaitsForABar(MusicState last, FightStage stage, int force,
                                                                        MusicState next, int bars) {
-        Situation fought = LEVEL.withWave(WaveStage.RUNNING).withFight(Optional.of(new Fight(stage, force, Set.of(FightVoice.SECOND))));
+        Situation fought = LEVEL.withWave(WaveStage.RUNNING).withFight(Optional.of(Fight.of(FIGHT_WITH_MUSIC, stage, force)));
 
         assertThat(this.director.next(last, fought)).isEqualTo(new Change(next, bars));
     }
@@ -120,9 +121,9 @@ class MusicDirectorTest {
             "TURNS_HARDEST, 2, HARDEST,       4",
             "HARDEST,       2, HARDEST,       0"})
     void whereTheMusicLeadsOverAFightGrowsHarderByATurnOfItsBars(MusicState last, int force, MusicState next, int bars) {
-        MusicDirector leading = new MusicDirector(MusicSets.of(MusicSets.row(WITH_MUSIC, MusicSet.of("fight", 90, 3)
-                .withTurns(4, 1, MusicSet.Stem.once("harder").at(0), MusicSet.Stem.once("hardest").at(0)))));
-        Situation fought = FIGHT.withFight(Optional.of(new Fight(FightStage.STANDS, force, Set.of())));
+        MusicDirector leading = led(MusicSet.of("fight", 90, 3)
+                .withTurns(4, 1, MusicSet.Stem.once("harder").at(0), MusicSet.Stem.once("hardest").at(0)));
+        Situation fought = FIGHT.withFight(Optional.of(Fight.of(FIGHT_WITH_MUSIC, FightStage.STANDS, force)));
 
         assertThat(leading.next(last, fought)).isEqualTo(new Change(next, bars));
     }
@@ -133,9 +134,27 @@ class MusicDirectorTest {
         assertThat(this.director.next(last, LEVEL)).isEqualTo(new Change(MusicState.CALM, 0));
     }
 
+    @Test
+    void aFightHasItsMusicOnAGroundThatHasNone() {
+        assertThat(this.director.next(MusicState.SILENT, Situation.at(WITHOUT).withFight(FIGHT.fight())))
+                .isEqualTo(new Change(MusicState.INTRO, 0));
+    }
+
+    @Test
+    void aFightWithoutMusicLeavesThatOfTheLevel() {
+        Situation fought = FIGHT.withFight(Optional.of(Fight.of(FightTheme.KEEPER, FightStage.STANDS, 1)));
+
+        assertThat(this.director.next(MusicState.CALM, fought)).isEqualTo(new Change(MusicState.BACK, 0));
+    }
+
     @ParameterizedTest
     @CsvSource({"CALM, 1", "BACK, 1", "SILENT, 0"})
     void aFightBeginsOnTheNextBarLineOfTheMusicThatIsHeard(MusicState last, int bars) {
         assertThat(this.director.next(last, FIGHT)).isEqualTo(new Change(MusicState.INTRO, bars));
+    }
+
+    private static MusicDirector led(MusicSet fight) {
+        return new MusicDirector(MusicSets.of(List.of(MusicSets.place(WITH_MUSIC, OF_THE_PLACE, FIGHT_WITH_MUSIC)),
+                List.of(MusicSets.fight(FIGHT_WITH_MUSIC, fight))));
     }
 }

@@ -69,7 +69,7 @@ final class BoardFilm {
             // H.264 takes even sides alone.
             int height = (int) Math.round(board.maxY() * zoom / 2) * 2;
             Process encoder = new ProcessBuilder(List.of("ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", WIDTH + "x" + height,
-                    "-r", String.valueOf(PICTURES_PER_SECOND), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "36", "-threads", "2",
+                    "-r", String.valueOf(PICTURES_PER_SECOND), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "37", "-threads", "2",
                     // It can be cut at every full second without being encoded again.
                     "-g", String.valueOf(PICTURES_PER_SECOND), "-sc_threshold", "0", "-bf", "0", "-pix_fmt", "yuv420p", "-movflags", "+faststart", file.toString()))
                     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.INHERIT).start();

@@ -9,12 +9,13 @@ import td.util.TickSpeed;
 public final class HauntingLeavesItsMist extends PlayedBoss {
 
     public HauntingLeavesItsMist() {
-        super(TickSpeed.NORMAL, 66, "boss ghost", "");
+        super(TickSpeed.NORMAL, 128, level("The Rift", "", "", "boss ghost"));
         this.send(1);
-        this.wear(16, BodyArchetype.HAUNTING, 0.05);
-        this.hurt(27, BodyArchetype.HAUNTING, 0.6);
-        this.hurt(38, BodyArchetype.HAUNTING, 0.3);
-        this.fell(46, BodyArchetype.SHADE);
-        this.fell(54, BodyArchetype.HAUNTING);
+        this.wear(26, BodyArchetype.HAUNTING, 0.05);
+        this.hurt(39, BodyArchetype.HAUNTING, 0.6);
+        this.hurt(51, BodyArchetype.HAUNTING, 0.3);
+        this.fell(81, BodyArchetype.SHADE);
+        this.wear(98, BodyArchetype.HAUNTING, 0.05);
+        this.fell(114, BodyArchetype.HAUNTING);
     }
 }

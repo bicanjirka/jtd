@@ -495,7 +495,9 @@ What each says is in `docs/features/sound/bosses.md`; every boss has its own, an
 | Id | Reads | Number | Listed | Tier |
 |---|---|---|---|---|
 | `boss.haunting.passes`, `.mist` | `CROSSED`, by the mark of the stretch it left, at that stretch's end | the tick | a second | few, announced |
-| `boss.haunting.back`, `.wail` | `CAME_BACK`; the wail where it struck on that tick. Not as its last phase begins | the tick | a second | few, announced |
+| `boss.haunting.back`, `.wail` | `CAME_BACK`, not as its last phase begins; the wail as it struck, half way along a stretch, alone where that is the tick it came back | the tick | a second | few, announced |
+| `boss.haunting.held` | `MobHaunt.coveredAt`: it was hurt enough on this stretch. Not where that blow opened a phase | the tick | a second | few |
+| `boss.haunting.heals` | the newest `LEAKED` of those it sent, from where that one was | the tick | a second | few |
 | `boss.haunting.opens` | phase 1 | the phase | as every phase | always |
 | `boss.haunting.shades` | phase 2 while it waits for those it sent | 1 for one Shade, 2 for more, which is the take | a second | always |
 | `boss.haunting.empty` | it waits for those it sent | - | while so | loop, -4 dB |

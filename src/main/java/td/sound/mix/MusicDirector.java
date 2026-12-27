@@ -4,12 +4,15 @@ import td.board.GroundMotif;
 import td.sound.scene.Ending;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
+import td.sound.scene.FightTheme;
 import td.sound.scene.Situation;
 import td.sound.scene.WaveStage;
 
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -26,17 +29,26 @@ final class MusicDirector {
     private static final Change CALM = Change.atOnce(MusicState.CALM);
     private static final Change LEAVE = Change.atBar(MusicState.LEAVES, 1);
 
-    /** What is done at each place that has music; at any other it is silent. Made once, for a block makes nothing. */
-    private final Map<GroundMotif, List<Row>> tables = new EnumMap<>(GroundMotif.class);
+    /** What is done where no fight has music of its own. */
+    private static final List<Row> OF_A_PLACE = List.of(new Row((_, now) -> now.ending() != Ending.NONE, SILENCE),
+            new Row((_, now) -> now.wave() == WaveStage.RUNNING, Change.atOnce(MusicState.BACK)));
+
+    /** The grounds that have music; at any other it is silent. */
+    private final Set<GroundMotif> places = EnumSet.noneOf(GroundMotif.class);
+    /** What is done in each fight that has music. Made once, for a block makes nothing. */
+    private final Map<FightTheme, List<Row>> fights = new EnumMap<>(FightTheme.class);
     /** How the way out ends, of each place that has one. */
     private final Map<GroundMotif, Change> arrivals = new EnumMap<>(GroundMotif.class);
 
     MusicDirector(MusicSets sets) {
-        for (MusicSets.Row place : sets.rows()) {
-            this.tables.put(place.place(), table(place.introBars(), place.turnBars()));
-            if (place.outBars() > 0) {
-                this.arrivals.put(place.place(), Change.atBar(MusicState.CALM, place.outBars()));
+        for (MusicSets.Place place : sets.places()) {
+            this.places.add(place.ground());
+            if (place.own().outBars() > 0) {
+                this.arrivals.put(place.ground(), Change.atBar(MusicState.CALM, place.own().outBars()));
             }
+        }
+        for (MusicSets.Battle fight : sets.fights()) {
+            this.fights.put(fight.theme(), table(fight.introBars(), fight.turnBars()));
         }
     }
 
@@ -72,7 +84,7 @@ final class MusicDirector {
      * @param last the state the music is in
      */
     Change next(MusicState last, Situation now) {
-        List<Row> table = this.tables.getOrDefault(now.place(), NO_MUSIC);
+        List<Row> table = this.tableFor(now);
         for (int i = 0; i < table.size(); i++) {
             Row row = table.get(i);
             if (row.when().holds(last, now)) {
@@ -82,9 +94,21 @@ final class MusicDirector {
         return CALM;
     }
 
+    private List<Row> tableFor(Situation now) {
+        if (now.fight().isPresent() && this.fights.containsKey(now.fight().get().theme())) {
+            return this.fights.get(now.fight().get().theme());
+        }
+        return this.places.contains(now.place()) ? OF_A_PLACE : NO_MUSIC;
+    }
+
+    /** Whether {@code fight} has music of its own; the place's goes on through one that has none. */
+    boolean hasMusic(FightTheme fight) {
+        return this.fights.containsKey(fight);
+    }
+
     /** Whether the music of {@code from} leads over to that of {@code to}: it has a way out, and there is some to come to. */
     boolean leadsOver(GroundMotif from, GroundMotif to) {
-        return from != to && this.arrivals.containsKey(from) && this.tables.containsKey(to);
+        return from != to && this.arrivals.containsKey(from) && this.places.contains(to);
     }
 
     /**
@@ -96,9 +120,8 @@ final class MusicDirector {
     }
 
     /**
-     * The table where a fight is led in for {@code introBars}, and leads over for {@code turnBars} as it grows harder. The first
-     * that holds is taken; where none does, it is calm.
-     * Where a fight stands decides, and not what it came by: only one that has just begun is led in.
+     * The table of a fight that is led in for {@code introBars}, and leads over for {@code turnBars} as it grows harder. The first
+     * that holds is taken. Where a fight stands decides, and not what it came by: only one that has just begun is led in.
      */
     private static List<Row> table(int introBars, int turnBars) {
         return Stream.of(
@@ -112,12 +135,11 @@ final class MusicDirector {
                 List.of(intoFight(MusicDirector::isOfLevel, Change.atBar(MusicState.INTRO, 1)),
                         intoFight(last -> last == MusicState.SILENT, Change.atOnce(MusicState.INTRO)),
                         intoFight(last -> last == MusicState.INTRO, Change.atBar(MusicState.STANDS, introBars)),
-                        inFight(_ -> true, Change.atOnce(MusicState.STANDS)),
-                        new Row((_, now) -> now.wave() == WaveStage.RUNNING, Change.atOnce(MusicState.BACK))))
+                        inFight(_ -> true, Change.atOnce(MusicState.STANDS))))
                 .flatMap(List::stream).toList();
     }
 
-    /** The rows for a fight that is as hard as {@code as} asks: to {@code there}, by {@code turns} where the place leads over. */
+    /** The rows for a fight that is as hard as {@code as} asks: to {@code there}, by {@code turns} where the fight leads over. */
     private static List<Row> harder(Predicate<Fight> as, int turnBars, MusicState turns, MusicState there) {
         if (turnBars == 0) {
             return List.of(inFight(as, Change.atOnce(there)));

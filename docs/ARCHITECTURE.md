@@ -425,7 +425,8 @@ SoundThread, a block at a time                       on sound
   no thread, file or device, and `td.sound.play` is the machine. Nothing in the engine or the domain knows of sound.
 - While the menu shows, `GameSound` hands on a scene of its own in place of the level's: `MenuSoundings` makes it of the places' `LivingGround`s, on the EDT, which owns
   what the menu shows, from the place that moves there. From the choice of a level on, that scene names the level's ground.
-- The music is keyed by the ground a level lies on, and the menu, on none, is a place like the others. A place whose set has a way
+- A level's music is keyed by the ground it lies on, and the menu, on none, is a place like the others; a boss's by whose fight it
+  is (`FightTheme`), wherever that is fought. A place whose set has a way
   out (`MusicSet.withWayOut`) keeps the music until that is over, though the scenes are of the next place already: `MusicPlayer`
   loads the next music meanwhile. A fight's set may lead over in the same way as the fight grows harder (`MusicSet.withTurns`).
 - What sounds once starts as it appears in a scene or as its number rises; what loops sounds while it is listed, and so does what is held, though it plays only once. So sound that is

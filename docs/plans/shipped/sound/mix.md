@@ -167,6 +167,7 @@ flowchart LR
 | Pan | equal power, at most ±0.5 of full, from `across`; none without one; none for a stereo sample | craft: ±0.3 to 0.6 |
 | Ducking | while a voice of the tiers `ALWAYS` or `ANNOUNCE` sounds: music and ambience -8 dB *start*, down in 20 ms, back in 500 ms. **Never the effects.** One duck at a time, never summed | craft: -6 to -12 dB, 10 to 50, 300 to 800 ms |
 | Pause | low-pass at 500 Hz, second order, and -6 dB, moved over 0.4 s, on **everything but own acts**, what rings into the pause included | Q6; density: Mindustry; the -6 dB is *start* |
+| A boss that is there and unseen (`Fight.unseen`: the Haunting gone between two stretches, or veiled) | its music goes far off, and nothing else: the cut glides from 16 kHz down to 620 Hz with a slow sway, -7 dB, a third of its width, an echo; there in 0.7 s, near again in 1.3 s. Not in a standstill, which shows the boss, nor under an ending | the owner's order; the values are *start* |
 | Standstill | a fight's music to its `HELD` stage, other music -24 dB; loops on the effects bus out; in 0.15 s. No filter | *start* |
 | Loops in a pause | on the effects bus out; on the ambience bus on, dulled. "Out" in a pause and in a standstill is a gain of its own for the loops of the effects bus, which `BusLevels` gives and `LoopPlayer` applies, since one-shots ring on on that bus: the voice runs on at zero while its loop is listed, so no end sound plays and no start is repeated | |
 | Loops fading | in 0.3 s, out 0.15 s; ambience in and out 3 s, but out 0.15 s in a standstill | *start* |
@@ -192,7 +193,8 @@ The sound thread keeps one clock per set, counted in frames. All its stems run i
 sample arrives late joins on the running clock**, at the frame the clock says. `WaveStage` and `Fight` are read afresh from each scene, so nothing waits for an event that
 was missed.
 
-**Which set** is a row of `MusicSets`, keyed by the ground's motif. Each motif belongs to one level today; a second level on the same ground would share its music, until the key says more.
+**Which set** is a row of `MusicSets`: a level's own by its ground's motif, a boss's by its `FightTheme`, wherever it is fought. Each motif belongs to one level today; a second level on the same ground would share its music, until the key says more. A place
+names the fights whose music is loaded as it is entered; any other is loaded as its fight is first seen, and is waited for up to 3 s so that its intro is heard from the beginning.
 
 `MusicDirector` answers one question and holds no audio: given the last state, the `Situation` and the frames since, which state is next, and does the change
 come at once or at the next bar line. `MusicPlayer` moves the volumes.

@@ -5,6 +5,7 @@ import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
+import td.sound.scene.FightTheme;
 import td.sound.scene.FightVoice;
 import td.sound.scene.Situation;
 import td.sound.scene.SoundScene;
@@ -35,7 +36,7 @@ public final class FightOnABarLine implements SceneScripts.Script {
     public SoundScene sceneAt(long frame) {
         WaveStage stage = WAVES.stream().anyMatch(wave -> wave.holds(frame)) ? WaveStage.RUNNING : WaveStage.BUILDING;
         Optional<Fight> fight = FIGHTS.stream().filter(span -> span.holds(frame)).findFirst()
-                .map(_ -> new Fight(FightStage.STANDS, 0, Set.of(FightVoice.FIRST, FightVoice.SECOND)));
+                .map(_ -> Fight.of(FightTheme.TWINS, FightStage.STANDS, 0).withVoices(Set.of(FightVoice.FIRST, FightVoice.SECOND)));
         return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(stage).withFight(fight), List.of());
     }
 

@@ -9,6 +9,7 @@ import td.board.GroundMotif;
 import td.sound.scene.Ending;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
+import td.sound.scene.FightTheme;
 import td.sound.scene.Rewind;
 import td.sound.scene.Situation;
 import td.sound.scene.WaveStage;
@@ -17,7 +18,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,12 +31,13 @@ class MusicPlayerTest {
     private static final Situation LED_OUT_OF = Situation.at(GroundMotif.RAIN);
     private static final Situation CALM = Situation.at(GroundMotif.COMB);
     private static final Situation WAVE = CALM.withWave(WaveStage.RUNNING);
-    private static final Situation WON_BY_THE_FIGHT = WAVE.withFight(Optional.of(new Fight(FightStage.OVER, 0, Set.of())))
+    private static final Situation WON_BY_THE_FIGHT = WAVE.withFight(Optional.of(Fight.of(FightTheme.MONOLITH, FightStage.OVER, 0)))
             .withEnding(Ending.WON);
 
-    private final MusicSets sets = MusicSets.of(MusicSets.row(GroundMotif.COMB, MusicSet.of("set", 90, 3,
-            MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)), MusicSet.in(MusicState.BACK, 1, MusicSet.stem("stem", -6))),
-            MusicSet.of("fight", 90, 3, MusicSet.in(MusicState.FIGHT_OVER, 1, MusicSet.Stem.onceToItsEnd("end").at(0)))));
+    private final MusicSets sets = MusicSets.of(List.of(MusicSets.place(GroundMotif.COMB, MusicSet.of("set", 90, 3,
+            MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)), MusicSet.in(MusicState.BACK, 1, MusicSet.stem("stem", -6))))),
+            List.of(MusicSets.fight(FightTheme.MONOLITH, MusicSet.of("fight", 90, 3,
+                    MusicSet.in(MusicState.FIGHT_OVER, 1, MusicSet.Stem.onceToItsEnd("end").at(0))))));
     private SoundBank bank = SoundBank.empty().with(Map.of("set.stem", List.of(new Sample(new short[BLOCK], 1)),
             "fight.end", List.of(new Sample(new short[Sample.FRAMES_PER_SECOND], 1))));
     private final SoundMixer mixer = new SoundMixer(BLOCK);
@@ -96,7 +97,7 @@ class MusicPlayerTest {
     @Test
     void aHarderFightsMusicWaitsForTheEndOfTheTurnOfTimeThatLeadsToIt() {
         int blocks = 20;
-        Situation harder = WAVE.withFight(Optional.of(new Fight(FightStage.STANDS, 1, Set.of())));
+        Situation harder = WAVE.withFight(Optional.of(Fight.of(FightTheme.MONOLITH, FightStage.STANDS, 1)));
         Situation turning = harder.withRewind(Optional.of(new Rewind(1, (double) blocks * BLOCK / Sample.FRAMES_PER_SECOND, true)));
         this.follow(WAVE, 1);
 
@@ -110,7 +111,7 @@ class MusicPlayerTest {
 
     @Test
     void aTurnOfTimeThatIsSkippedLetsTheMusicGoOnAtOnce() {
-        Situation harder = WAVE.withFight(Optional.of(new Fight(FightStage.STANDS, 1, Set.of())));
+        Situation harder = WAVE.withFight(Optional.of(Fight.of(FightTheme.MONOLITH, FightStage.STANDS, 1)));
         this.follow(WAVE, 1);
         this.follow(harder.withRewind(Optional.of(new Rewind(1, 5, true))), 3);
 
@@ -164,17 +165,17 @@ class MusicPlayerTest {
     void aHarderFightIsLedOverToFromABarLineAndItsMusicBeginsItsBarsAfterThat() {
         int blocksABar = 60 * 100 / 120;
         int turn = 3;
-        MusicSets led = MusicSets.of(MusicSets.row(GroundMotif.COMB, MusicSet.of("led", 120, 1,
+        MusicSets led = MusicSets.of(List.of(), List.of(MusicSets.fight(FightTheme.MONOLITH, MusicSet.of("led", 120, 1,
                         MusicSet.in(MusicState.STANDS, 0.01, MusicSet.stem("first", 0)),
                         MusicSet.in(MusicState.HARDER, 0.01, MusicSet.stem("second", 0)))
                 .withTurns(turn, 0.01, MusicSet.Stem.once("over").at(0), MusicSet.Stem.once("further").at(0))
-                .withClock(MusicSet.Clock.OF_ITS_OWN)));
+                .withClock(MusicSet.Clock.OF_ITS_OWN))));
         SoundBank all = SoundBank.empty().with(Map.of("led.first", List.of(new Sample(new short[BLOCK], 1)),
                 "led.second", List.of(new Sample(new short[BLOCK], 1)), "led.further", List.of(new Sample(new short[BLOCK], 1)),
                 "led.over", List.of(new Sample(new short[turn * blocksABar * BLOCK], 1))));
         MusicPlayer leading = new MusicPlayer(led, this.mixer, new LoadedSamples(all), this.log);
-        Situation begun = WAVE.withFight(Optional.of(new Fight(FightStage.STANDS, 0, Set.of())));
-        Situation harder = WAVE.withFight(Optional.of(new Fight(FightStage.STANDS, 1, Set.of())));
+        Situation begun = WAVE.withFight(Optional.of(Fight.of(FightTheme.MONOLITH, FightStage.STANDS, 0)));
+        Situation harder = WAVE.withFight(Optional.of(Fight.of(FightTheme.MONOLITH, FightStage.STANDS, 1)));
 
         // An intro of no bars is over with the block it begins in, so the fight's clock starts one block late.
         for (int block = 0; block < 10 * blocksABar; block++) {
@@ -190,10 +191,10 @@ class MusicPlayerTest {
 
     /** From {@link #LED_OUT_OF} to {@link #CALM} in {@code barsOut}, and what is led out of fades for two of its bars. */
     private void playWithWayOut(int barsOut) {
-        MusicSets led = MusicSets.of(
-                MusicSets.row(GroundMotif.RAIN, MusicSet.of("led", 120, 1, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)))
+        MusicSets led = MusicSets.of(List.of(
+                MusicSets.place(GroundMotif.RAIN, MusicSet.of("led", 120, 1, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)))
                         .withWayOut(barsOut, 1, MusicSet.Stem.onceIntoTheNext("out").at(0))),
-                MusicSets.row(GroundMotif.COMB, MusicSet.of("set", 90, 3, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)))));
+                MusicSets.place(GroundMotif.COMB, MusicSet.of("set", 90, 3, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0))))), List.of());
         this.bank = this.bank.with(Map.of("led.stem", List.of(new Sample(new short[BLOCK], 1)),
                 "led.out", List.of(new Sample(new short[Sample.FRAMES_PER_SECOND * 3], 1))));
         this.player = new MusicPlayer(led, this.mixer, new LoadedSamples(this.bank), this.log);

@@ -103,6 +103,8 @@ final class CueRules {
                 row(Cue.BOSS_HAUNTING_BACK, few()),
                 row(Cue.BOSS_HAUNTING_EMPTY, loop().withDecibels(-4)),
                 row(Cue.BOSS_HAUNTING_FALL, always()),
+                row(Cue.BOSS_HAUNTING_HEALS, few()),
+                row(Cue.BOSS_HAUNTING_HELD, few().withDecibels(3)),
                 row(Cue.BOSS_HAUNTING_LAST, always()),
                 row(Cue.BOSS_HAUNTING_MIST, announced()),
                 row(Cue.BOSS_HAUNTING_OPENS, always()),

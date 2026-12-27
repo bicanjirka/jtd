@@ -65,6 +65,8 @@ public enum Cue {
     BOSS_HAUNTING_BACK("boss.haunting.back", CueKind.ONCE),
     BOSS_HAUNTING_EMPTY("boss.haunting.empty", CueKind.LOOP),
     BOSS_HAUNTING_FALL("boss.haunting.fall", CueKind.ONCE),
+    BOSS_HAUNTING_HEALS("boss.haunting.heals", CueKind.ONCE),
+    BOSS_HAUNTING_HELD("boss.haunting.held", CueKind.ONCE),
     BOSS_HAUNTING_LAST("boss.haunting.last", CueKind.ONCE),
     BOSS_HAUNTING_MIST("boss.haunting.mist", CueKind.ONCE),
     BOSS_HAUNTING_OPENS("boss.haunting.opens", CueKind.ONCE),

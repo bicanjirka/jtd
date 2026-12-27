@@ -15,6 +15,7 @@ import td.enemy.PhaseTurn;
 import td.sound.scene.Cue;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
+import td.sound.scene.FightTheme;
 import td.sound.scene.FightVoice;
 import td.sound.scene.SoundSource;
 
@@ -141,9 +142,10 @@ final class TwinsFightReader {
         }
         if (this.survivor.isPresent()) {
             FightStage stage = this.isHeldFor(this.survivor.get()) ? FightStage.HELD : FightStage.COUNTS;
-            return Optional.of(new Fight(stage, 0, this.standing()));
+            return Optional.of(Fight.of(FightTheme.TWINS, stage, 0).withVoices(this.standing()));
         }
-        return Optional.of(new Fight(this.areAllDown() ? FightStage.OVER : FightStage.STANDS, this.force(), this.standing()));
+        FightStage stage = this.areAllDown() ? FightStage.OVER : FightStage.STANDS;
+        return Optional.of(Fight.of(FightTheme.TWINS, stage, this.force()).withVoices(this.standing()));
     }
 
     /**

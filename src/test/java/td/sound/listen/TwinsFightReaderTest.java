@@ -26,6 +26,7 @@ import td.fixtures.WorldFixtures;
 import td.sound.scene.Cue;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
+import td.sound.scene.FightTheme;
 import td.sound.scene.FightVoice;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -86,7 +87,7 @@ class TwinsFightReaderTest {
 
         assertThat(halves).hasSize(2);
         assertThat(unborn).isEqualTo(new Read(Optional.empty(), List.of()));
-        assertThat(born.fight()).contains(new Fight(FightStage.STANDS, 0, Set.of(FightVoice.FIRST)));
+        assertThat(born.fight()).contains(Fight.of(FightTheme.TWINS, FightStage.STANDS, 0).withVoices(Set.of(FightVoice.FIRST)));
         assertThat(born.sourcesOf(Cue.BOSS_ARRIVE)).containsExactly(sourceOf(halves.get(0)), sourceOf(halves.get(1)));
     }
 
@@ -117,8 +118,8 @@ class TwinsFightReaderTest {
         int fell = this.clock.now();
         this.clock.tick(HOLD);
 
-        assertThat(before.fight()).contains(new Fight(FightStage.STANDS, 0, BOTH));
-        assertThat(asTheyFall.fight()).contains(new Fight(FightStage.OVER, 0, Set.of()));
+        assertThat(before.fight()).contains(Fight.of(FightTheme.TWINS, FightStage.STANDS, 0).withVoices(BOTH));
+        assertThat(asTheyFall.fight()).contains(Fight.of(FightTheme.TWINS, FightStage.OVER, 0));
         assertThat(asTheyFall.soundings()).as("a death without its tick yet has no number to be told by").isEmpty();
         assertThat(after.fight()).isEqualTo(asTheyFall.fight());
         assertThat(after.cues()).containsExactly(Cue.BOSS_END);
@@ -138,8 +139,8 @@ class TwinsFightReaderTest {
         this.clock.tick(1);
         Read joined = this.read();
 
-        assertThat(alone).isEqualTo(new Read(Optional.of(new Fight(FightStage.STANDS, 0, Set.of())), List.of()));
-        assertThat(joined.fight()).contains(new Fight(FightStage.STANDS, 0, Set.of(FightVoice.SECOND)));
+        assertThat(alone).isEqualTo(new Read(Optional.of(Fight.of(FightTheme.TWINS, FightStage.STANDS, 0)), List.of()));
+        assertThat(joined.fight()).contains(Fight.of(FightTheme.TWINS, FightStage.STANDS, 0).withVoices(Set.of(FightVoice.SECOND)));
         assertThat(joined.sourcesOf(Cue.BOSS_ARRIVE)).containsExactly(sourceOf(lightning));
     }
 
@@ -159,11 +160,11 @@ class TwinsFightReaderTest {
         Read skipped = this.read();
 
         assertThat(List.of(beforeTheStandstill, inIt, nearItsEnd)).allSatisfy(held -> {
-            assertThat(held.fight()).contains(new Fight(FightStage.HELD, 0, Set.of(FightVoice.FIRST)));
+            assertThat(held.fight()).contains(Fight.of(FightTheme.TWINS, FightStage.HELD, 0).withVoices(Set.of(FightVoice.FIRST)));
             assertThat(held.numbersOf(Cue.BOSS_TWIN_FALLS)).containsExactly((long) fell);
             assertThat(held.cues()).doesNotContain(Cue.BOSS_BOND_COUNT);
         });
-        assertThat(skipped.fight()).contains(new Fight(FightStage.COUNTS, 0, Set.of(FightVoice.FIRST)));
+        assertThat(skipped.fight()).contains(Fight.of(FightTheme.TWINS, FightStage.COUNTS, 0).withVoices(Set.of(FightVoice.FIRST)));
         assertThat(skipped.numbersOf(Cue.BOSS_TWIN_FALLS)).containsExactly((long) fell);
         assertThat(skipped.numbersOf(Cue.BOSS_BOND_COUNT)).containsExactly(1L);
         assertThat(skipped.sourcesOf(Cue.BOSS_BOND_COUNT)).containsExactly(sourceOf(thunder));
@@ -184,7 +185,7 @@ class TwinsFightReaderTest {
 
         assertThat(counted.stream().distinct()).containsExactlyElementsOf(LongStream.rangeClosed(1, PULSES).boxed().toList());
         assertThat(counted).isSorted();
-        assertThat(reborn.fight()).contains(new Fight(FightStage.STANDS, 1, BOTH));
+        assertThat(reborn.fight()).contains(Fight.of(FightTheme.TWINS, FightStage.STANDS, 1).withVoices(BOTH));
         assertThat(reborn.cues()).containsExactly(Cue.BOSS_ARRIVE, Cue.BOSS_REBORN);
     }
 
@@ -203,7 +204,7 @@ class TwinsFightReaderTest {
         this.clock.tick(TICKS_A_PULSE + 1);
 
         assertThat(before.numbersOf(Cue.BOSS_BOND_COUNT)).containsExactly(2L);
-        assertThat(held.fight()).contains(new Fight(FightStage.COUNTS, 0, Set.of(FightVoice.FIRST)));
+        assertThat(held.fight()).contains(Fight.of(FightTheme.TWINS, FightStage.COUNTS, 0).withVoices(Set.of(FightVoice.FIRST)));
         assertThat(held.numbersOf(Cue.BOSS_BOND_COUNT)).containsExactly(2L);
         assertThat(this.read().numbersOf(Cue.BOSS_BOND_COUNT)).containsExactly(3L);
     }
@@ -224,7 +225,7 @@ class TwinsFightReaderTest {
         this.world.phaseTurn().end();
 
         assertThat(stillInIce).isFalse();
-        assertThat(inIce.fight()).contains(new Fight(FightStage.HELD, 0, Set.of(FightVoice.FIRST)));
+        assertThat(inIce.fight()).contains(Fight.of(FightTheme.TWINS, FightStage.HELD, 0).withVoices(Set.of(FightVoice.FIRST)));
         assertThat(inIce.cues()).contains(Cue.BOSS_TWIN_FALLS).doesNotContain(Cue.BOSS_BOND_COUNT);
         assertThat(stillAfterwards).isTrue();
         assertThat(this.read().numbersOf(Cue.BOSS_BOND_COUNT)).containsExactly(1L);
@@ -246,9 +247,9 @@ class TwinsFightReaderTest {
         this.clock.tick(1);
         Read over = this.read();
 
-        assertThat(oneLeft.fight()).contains(new Fight(FightStage.STANDS, 1, Set.of(FightVoice.SECOND)));
+        assertThat(oneLeft.fight()).contains(Fight.of(FightTheme.TWINS, FightStage.STANDS, 1).withVoices(Set.of(FightVoice.SECOND)));
         assertThat(oneLeft.cues()).containsExactly(Cue.BOSS_REBORN);
-        assertThat(over.fight()).contains(new Fight(FightStage.OVER, 1, Set.of()));
+        assertThat(over.fight()).contains(Fight.of(FightTheme.TWINS, FightStage.OVER, 1));
         assertThat(over.sourcesOf(Cue.BOSS_END)).containsExactly(sourceOf(reborn));
     }
 

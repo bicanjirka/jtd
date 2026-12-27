@@ -66,7 +66,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   boss's fight, as The Storm Ridge, The Last Hour and The Rift have them, and an ambience where the place asks for one; what it costs is in `docs/plans/shipped/sound.md`, "What the next
   change costs". The menu's theme leads into any level that has music by one bar in D: a level's music starts from
   there, or brings a way in of its own. Idea only.
-- **Music for the Haunting's fight**: it closes The Rift, and only the Monolith has music there. Idea only.
 - **Music for the Caldera's fight**: the owner likes the beat of `boss.caldera.opens` and could imagine it as
   the music of its fight (`docs/features/sound/verdicts/2026-12-26.json`). Idea only.
 - **No trumpet as a boss's fight begins**: it disturbs the owner there, who may drop it one day; most likely it is
@@ -377,17 +376,6 @@ As the Monolith's fight opens the ground, long cracks run over the crust's plate
 - **Approach:** lift the Eclipse's horns and the Gale's wisps off the veil and lay the Herald's cap point lower; a
   smaller swing of the Colossus's fist; a light of the Core's last phase that grows clear of its body.
 
-### The Shade is the one small enemy not round and smooth
-
-The Haunting's small one is cut from its boss's faceted cloth: grey-green planes, no eyes, a blurred light in the hood
-at Champion, beside beings that are round, smooth and faced. At 1x a Grunt is a pale chip with a dark hole. It draws no
-affix on its body.
-
-- **Where:** `td/ui/enemy/HauntingBeing.java` (`shade`), `HauntingShroud`.
-- **Approach:** a small round hood with a trailing rag on the smooth hand, in the Haunting's pale green-greys, two pale
-  eyes in the hood's dark that read at 1x, no halo, the ranks told by sleeves and rag as now; seats for a helm and a
-  plate. The Haunting's own body stays faceted. By `jtd-visual-polish-of-enemy`, with its review rounds.
-
 ### An affix is told by its pip alone on the smallest bodies
 
 At 1x the part an affix lays on a body is not read on these, and the pip over the enemy tells it:
@@ -399,7 +387,8 @@ At 1x the part an affix lays on a body is not read on these, and the pip over th
 - an Iron Templar Grunt loses its ivory to the helm and is told by its shield;
 - seen from behind, a Champion Skirmisher's and a Champion Relay's plate jumps before the part they carry in one step of
   a turn;
-- the Shade and the Regrowth's tail draw no affix at all.
+- an Armored Shade walking sideways or down;
+- the Regrowth's tail draws no affix at all.
 
 - **Where:** `td/ui/enemy/AffixLooks.java` and the seat each look gives it.
 - **Approach:** leave the pip to tell it there, or the overlay under "Feature ideas"; a larger part would hide the
@@ -476,10 +465,12 @@ like a saw blade.
 
 - exactly from the side the dark of its hood ends in a bare straight edge, like a black visor;
 - from the side the near sleeve can pass for a booted leg at 1x;
-- on a slanting bend the mist shows a few stepped lumps.
+- on a slanting bend the mist shows a few stepped lumps;
+- on a lane along the board's top edge the edge cuts off its hood, in every phase.
 
 - **Where:** `HauntingShroud.cowl` and `arms`, `HauntingMistArt`.
 - **Approach:** the band round the dark painted with `sheet()` in place of `face()`, untried, looked at in every facing;
+  the cut hood by a rule in `MobHaunt` that begins no stretch so near the edge, which changes where it is fought;
   the others only if the owner finds them in play.
 
 ### Weak spots of the Grandmaster's squares

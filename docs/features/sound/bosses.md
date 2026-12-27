@@ -191,12 +191,19 @@ draught through it that has no chest and no throat, one lamp's hollow tone.
 | `boss.haunting.passes` | A draught is drawn in and the cloth goes after it: gone | every 11 s, as it leaves | one-shot, under 0.9 s; level `few` | 2 | code and model | 8 |
 | `boss.haunting.mist` | The same, but colder, and it takes something along: you let it pass | every 11 s at the most, in place of `passes` | one-shot, under 1.1 s; level `signal` | 1 | code and model | 8 |
 | `boss.haunting.back` | It is let out somewhere else: cloth and air, no body | every 11 s, as it returns, 1.5 s after it left | one-shot, under 0.8 s; level `few` | 2 | code and model | 8 |
-| `boss.haunting.wail` | The same draught let out as a call, hollow and low in the folds of the cloth, and the towers look away | every 11 s from its second phase, in place of `back` | one-shot, under 1.2 s; level `signal` | 2 | code | 8 |
+| `boss.haunting.wail` | The same draught let out as a call, hollow and low in the folds of the cloth, and the towers look away | every 11 s from its second phase, as it comes into sight | one-shot, under 1.2 s; level `signal` | 2 | code | 8 |
 | `boss.haunting.opens` | The shroud parts, and the lamp looks at you | r | one-shot, under 1.8 s; blow at 0 s | 1 | code | 8 |
+| `boss.haunting.held` | The cloth catches and rips a little, and the lamp flinches: this stretch is yours, no mist stays on it | once a stretch at the most, as it was hurt enough there | one-shot, under 0.6 s; level `few`, 3 dB up | 2 | code | 33 |
 | `boss.haunting.shades` | Every grave you left opens at once: many small breaths and cloth out of the ground, one after another within half a second | r | one-shot, under 3 s; blow at 0 s | 2, by their number: one grave; many | code and model | 8 |
-| `boss.haunting.empty` | A lamp left burning in an empty room: it is not dead | while its Shades walk, up to a minute | loop, 7.9 s | 1 | code | 8 |
+| `boss.haunting.empty` | A lamp left burning in an empty room: it is not dead | while its Shades walk, 80 s and more where none is killed | loop, 7.9 s | 1 | code | 8 |
+| `boss.haunting.heals` | A draught goes home and the lamp burns higher: a Shade got through, and it is healed | while its Shades walk, one for all that get through on a tick | one-shot, under 0.9 s; level `few` | 2 | code | 33 |
 | `boss.haunting.last` | The hood is worn again; at 1.2 s the cloth tears to strips and the lamp burns through | r | one-shot, 2.4 s | 1 | code and model | 8 |
 | `boss.haunting.fall` | The cloth drops, for nobody held it up; the cold goes out over the board, and small lights rise and go out one by one | r | one-shot, under 6 s; the drop at 0.1 s | 1 | code and model | 8 |
+
+**Its music** (`mus.haunting`, D minor, 100 BPM; `recipes/M7/haunting.py`) is a lament and belongs to the boss, not to The Rift. Under all of it one bass sinks by half steps from D to A, and the heart
+beats in one rhythm from its first phase to the end of its Shades. The low cello is the boss itself: it has the lament while the boss is fought (`veil`), is silent while only the Shades walk (`many`: the lament in small pieces
+from every side). A musical box out of tune remembers it in both, a step behind; the cello stands up in octaves over driven sixteenths and an acid line in the last phase (`hood`). `graves` and `wakes` lead over; the beat stops while the game stands still for its return. **While it is gone or veiled the game
+takes the music far off** (`Farness`: duller, softer, narrower, more echo), and it draws near and clears as the boss is seen again; a pause dulls the whole mix instead.
 
 ### The Pilgrimage (the Walker's boss)
 
