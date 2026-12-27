@@ -36,8 +36,8 @@ flowchart LR
 
 ## 2. A tick
 
-`GameLoop` runs on the `game-loop` thread with two cadences: ticks (none while paused, several in a
-row when fast) and frames (a steady rate, so the board redraws while paused). Falling behind runs
+`GameLoop` runs on the `game-loop` thread with two cadences: ticks (none while paused, several between two
+frames when fast) and frames (a steady rate, so the board redraws while paused). Falling behind runs
 one tick and resyncs. A boss's turn holds the ticks too: `LoopDriver` holds the loop after a tick that began the
 world's `PhaseTurn`, `Standstill` carries the turn on the wall clock at each frame, the same at every speed
 ([0045](adr/0045-a-bosss-turn-holds-the-loop.md)).
@@ -108,7 +108,7 @@ flowchart LR
     panels -->|whether its sounds show| heard
     desk -->|names wanted| decode -->|publishes| bank -->|reads| desk
     frame[(RenderFrame<br/>one volatile)]
-    stats[(TowerStats<br/>one volatile per tower)]
+    stats[(TowerStats<br/>one AtomicReference per tower)]
     cells[(cells)]
     ledger[(EconomyLedger<br/>computes under its lock)]
     tick --> build --> listen
@@ -124,16 +124,18 @@ flowchart LR
 ```
 
 - The owning thread publishes, and the other reads only what was published. Correlated fields
-  cross as one immutable snapshot behind one `volatile`.
+  cross as one immutable snapshot behind one `volatile`; a tower's stats, which both threads republish, behind one
+  `AtomicReference`.
 - The EDT owns the cells and recalculates tower stats; the game loop owns everything else and
   builds each frame.
 - `EconomyLedger` is written from both threads, computes under its lock, and fires outside it.
 - A level's end crosses as one `LevelResult`, built on the deciding tick and never changed (`GameEngine.result()`).
 - The engine's round state crosses as one `RoundState`, and the dev panel's round commands are
   requests the tick applies ([0019](adr/0019-edt-commands-are-requests.md)); a rebuild of the level
-  stops the loop instead ([0022](adr/0022-rebuilding-the-level-stops-the-loop.md)). The hover and
+  stops the loop instead ([0022](adr/0022-rebuilding-the-level-stops-the-loop.md)), and `LevelLifecycle` waits for that on a
+  thread of its own, never on the EDT. The hover and
   selection highlight crosses as one `CellHighlight`, which `TowerPlacement` publishes. A player's cast crosses as a
-  request of board points the next tick with enemies out resolves, and the spell bar comes back as one `SpellBar`
+  request of board points the next tick resolves, or refuses while no enemy is out, and the spell bar comes back as one `SpellBar`
   the game loop publishes ([0053](adr/0053-a-players-cast-is-a-request-the-engine-resolves.md)). The spell in hand
   crosses the other way as one `Optional<CastRequest>` behind one `volatile` (`SpellInput.shown()`), which the frame
   build resolves through `PlayerSpells.sight` exactly as a cast would; whether that last aim would land comes back as an
@@ -215,8 +217,10 @@ A builder and the painter of what it describes sit in one package and meet only 
 | `TowerSpriteFrameBuilder` | tower look, tier, pose, head heading, upgrade arrow, life (wake, drained, glint, change); towers sinking away | `TowerVisitor` |
 | `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones, each through its kind's `*EffectFrameBuilder`; the gauge at a tower's foot (`TowerGaugeFrameBuilder`) | `TowerVisitor` |
 | `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
+| `LaneFrameBuilder` | the lanes: their markers, the signals running along them, their walls, the level's sign, what bosses left at them, the ends an Alarm lights | geometry, and the enemies on them |
 | `PathMarkerFrameBuilder` | the path trail and moving chevrons, run back while a boss winds time up | geometry, and each enemy's `MobCasting` |
 | `HeldAim` | the spell in hand: its marks on the ground, the units it would take, the tower that would cast, how far its lock has closed | one `AimSight`, and the one clock of ADR 0056 |
+| `LevelSpellFrameBuilder` | what the level's own spells show: Morale's marks, the Breach's opening | the marks `PlayerSpells` keeps |
 
 - All art is vector, keyed by a role, each role a table of rows: `EnemyLook` for enemy bodies (a being per look,
   `EnemyBeings`, and `EnemyLooks` for what every look shares),
@@ -241,13 +245,13 @@ A builder and the painter of what it describes sit in one package and meet only 
   shows, never by how strongly it shows: a fade is the composite's. What a painter keeps is its own: `Java2DFrameRenderer` owns one `KeptPictures`,
   which the art reaches only inside the paint it opens, on the one thread that paints with it (ADR 0038); every first
   drawing in a paint of the board takes from its one allowance.
-- **Light.** Each level has its own light (`SceneLight`); one of the three values the frame build keeps from frame to
+- **Light.** Each level has its own light (`SceneLight`); one of the few values the frame build keeps from frame to
   frame is `BoardLightClock`, a Nuke's brightening on the wall clock, at most one beginning a second.
 - **Thump.** A Menhir's strike throws the whole board a few pixels: `RenderFrame.thump`, worked out from the ticks since it
   landed and kept nowhere, moves everything the painter paints by whole device pixels. The panels round the board and the
   pointer's cells stay where they are.
 - **Dark.** Another is `BoardDarkClock`, the dark a boss's fight sweeps over the ground, on the wall clock (ADR 0042).
-- **Damage numbers.** The third is `DamageNumbers`: the numbers in the air and the counters of damage over time, on
+- **Damage numbers.** A third is `DamageNumbers`: the numbers in the air and the counters of damage over time, on
   the wall clock, fed by the world's `HitFeed` while their mode is not Off. A number is a draw of its own at the top
   height, `NUMBER`, over everything else on the board (ADR 0040).
 - **Order and families.** `DrawHeight.of` places every board draw in the paint order (height by height, far edge to near, the larger of two
@@ -260,7 +264,7 @@ A builder and the painter of what it describes sit in one package and meet only 
   builder turns it into a 0..1 progress. A tower keeps a moment it made for `MomentMemory.TICKS`.
 - `LoopDriver` publishes each frame through one `volatile`, and `TowerDefense.paintBoard` paints only what was
   published. `AsciiBoardRenderer` is a real second backend, which keeps the seam honest.
-- The live enemy info sheet is built with the frame and travels in it.
+- The live info sheet of the selected enemy or tower is built with the frame and travels in it.
 - Records: [0003](adr/0003-frames-are-described-then-painted.md),
   [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0027](adr/0027-the-presentation-times-its-moments.md),
   [0029](adr/0029-the-board-paints-by-height-then-depth.md),
@@ -317,8 +321,8 @@ A builder and the painter of what it describes sit in one package and meet only 
 ## 7. Stats, effects and hits
 
 One stat formula (`td.stat`) serves both sides:
-- A tower's `TowerStats` folds its base, its owned nodes, its statuses, what auras emit to it, and
-  disruption.
+- A tower's `TowerStats` folds its base, its owned nodes, its statuses, its standing hit bonuses, what auras emit
+  to it, and disruption.
 - An enemy's `StatSheet` folds its rank's base stats, its traits and its effects, each through its
   `EffectRule`.
 - `HitResolution` is the one hit formula.
@@ -341,7 +345,8 @@ and raised through `TallyKeeper`; whoever acts on a count acts on the multiples 
 What a tower casts itself has a bar and what the player casts through it a cooldown (`td.tower.ability`). What the tower
 earns goes into every bar at once through `AbilityBars.earn`, and a bar is spent only through `castReady`. A cooldown is
 run by the tower each tick (`SpellCooldowns`), shortened by the kind's work, and started over by the tower's
-`SpellCaster` for a cast that took (an aimed one as it fires), which also remembers the cast for the presentation. Both are
+`SpellCaster` for a cast that took (an aimed one as it fires); starting it over also remembers the cast for
+the presentation. Both are
 fight state: they live with the mechanic that brought them, replaced as a wave starts.
 
 Records: [0015](adr/0015-stats-drive-buffs-towers-stay-code.md),
@@ -366,11 +371,11 @@ flowchart LR
     engine -.->|public state, after every tick| rec[RunRecorder]
 ```
 
-- **Balance.** `td.balance` measures enemies, towers and waves headless, each stage reading what the one before
+- **Balance.** `td.balance` measures enemies, bosses, towers and waves headless, each stage reading what the one before
   stored, and plays a level with players that try before they buy (`docs/BALANCE.md`). In the tower stage
   `NodePricer` prices the bench's rows and `TowerJudge` gives their verdicts; neither prints or reads a file.
 - **Harnesses.** `td.PerformanceHarness` times ticks, frame builds, paints and the side panels' pulse on a late-game board against the budget in root `CLAUDE.md` and against a stored run of the code before (`HarnessVerdict`, `HarnessBase`), after timing a fixed CPU loop against the fastest this PC has seen (`td.MachineSpeedProbe`), so a slow machine gets no verdict.
-  On `--shares` it paints each sampled frame a third time at 2x, through a `PaintClock` that `Java2DFrameRenderer`
+  On `--shares` it paints each sampled frame once more at 2x, through a `PaintClock` that `Java2DFrameRenderer`
   tells what it paints, and reports each `PaintFamily`'s time; on `--draws` it does so
   by the kind of draw (`DrawKindReport`). The game paints with `PaintClock.none()`.
 - **The dev panel.** `td.dev` holds the playtesting cheats: `DevControls` behind `PanelDev` queues every one for
@@ -432,4 +437,5 @@ SoundThread, a block at a time                       on sound
 - `SampleLoader` decodes the files of `src/main/resources/sound` as the desk asks for them by name, and keeps them. The effects are asked for once the menu shows. A long file
   can be heard from its first seconds on, while the rest of it is decoded.
 - Records: [0054](adr/0054-sound-ships-as-finished-files.md),
-  [0055](adr/0055-a-sound-scene-is-described-then-played.md).
+  [0055](adr/0055-a-sound-scene-is-described-then-played.md),
+  [0060](adr/0060-the-menu-describes-its-own-sound-scene.md).

@@ -88,7 +88,7 @@ What each package hides today:
 | `cell` | which squares can be built on, and what stands on them |
 | `board` | the board's scale and cell↔pixel math, and the ground it is painted on |
 | `wave` | the wave-script language, and what a round sends |
-| `level` | each built-in level's content |
+| `level` | each built-in level's content, and the text file its rounds are written in |
 | `save` | the save text, and the text of what was measured of a level's rounds |
 | `result` | what is told of a level once it is over |
 | `term` | the game's vocabulary and the text that mentions it |
@@ -104,7 +104,7 @@ What each package hides today:
 | `ui.board` | how a frame is put together and painted |
 | `ui.menu` | what the place of each level looks like behind the level select, and how one gives way to the next |
 | `ui.hud` | how the game is operated: the screen, its panels, the readouts, the dev panel |
-| `sound.scene` | what a moment's sound consists of, as values |
+| `sound.scene` | what a moment's sound consists of, as values, and what is heard of the menu |
 | `sound.listen` | where in the world each sound is read |
 | `sound.mix` | what is heard of a scene: policy, music, arithmetic |
 | `sound.play` | the machine: the thread that plays, the audio line and what stands in for it, files, decoder |
@@ -260,8 +260,8 @@ field, a fake. The consumers that use only that part are changed to take it; a p
 is folded back into what extended it, under a line that says its job. Reading as one role is not enough:
 nothing can check a reading.
 A contract one family of implementers fills in whole (`TowerKind`, `TowerVisitor`, `UpgradeCondition`,
-`Hex`, `BossBody`) is as wide as the family's job: splitting it only moves its methods into super-interfaces nobody
-takes alone. So is the whole of an actor, for what holds whole actors (`Tower`, `EnemyMob`). Such an interface is exempted
+`Hex`, `BossBody`, `AbilityActions`) is as wide as the family's job: splitting it only moves its methods into
+super-interfaces nobody takes alone. So is the whole of an actor, for what holds whole actors (`Tower`, `EnemyMob`). Such an interface is exempted
 by name beside the rule in `checkstyle.xml`, with its reason;
 a wide interface that consumers take is a debt in `checkstyle-debts.xml`, not an exemption. A sealed
 interface over enums (`Affix`) is a row type, not a consumer port: nothing outside can implement or fake
@@ -290,8 +290,7 @@ inspector), hand it a snapshot or read-only view, not a chain of getters into li
 (`DefinedEnemyMob` composes motion, moments, health and effects), and it delegates to them. Code is
 shared by a part the owner holds, never by a base class: a base's `protected` members are an
 interface nothing narrows, and the order it calls its hooks in is a contract the code cannot show.
-Checkstyle rejects a new `abstract class` and a `protected` field; the bases that exist are debts
-(record 0031).
+Checkstyle rejects an `abstract class` and a `protected` field (record 0031).
 
 **Small, and knowing little.** A class holds one decision (§2) and is handed the few collaborators
 that decision needs. Three numbers are checked because they are where that goes wrong first: how
@@ -356,7 +355,7 @@ Randomness, time and threads are inputs: an injected `RandomSource`, explicit ti
 ## 8. Concurrency is a design choice
 
 - **One owner per piece of mutable state.** The game-loop thread owns the simulation, the EDT owns
-  Swing and the cells. Whatever crosses threads is a published, immutable snapshot.
+  Swing and the cells, the sound thread the voices. Whatever crosses threads is a published, immutable snapshot.
 - **Correlated fields cross as one value.** Fields that must agree with each other cross in one
   snapshot behind one `volatile`, read through one accessor. Several separate `volatile`s that must
   agree are a torn read waiting to happen.

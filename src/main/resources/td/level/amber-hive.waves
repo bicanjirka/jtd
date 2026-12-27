@@ -63,7 +63,7 @@ round
 w12 elite (column 12 drone e champion commanding broodNurse 2 hiveGuard e 8 hornet e drip 8 larva e swarm 12 mite)
 
 # 16 - gate and boss: the Warden, in five phases, with the Nurses she calls herself; the round stands far
-#     under the level's line and the players in code lose it: flagged, not fixed, played by hand; its numbers
+#     under the level's line and the players in code clear it only with their spells cast: flagged, not fixed, played by hand; its numbers
 #     are estimates (TODO.md)
 round
 elite (warden 8 e column 10 drone 6 e column 10 drone 8 e column 8 drone 6 e column 8 drone)

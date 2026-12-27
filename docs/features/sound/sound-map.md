@@ -1,5 +1,9 @@
 # The sound map
 
+**A study of December 22 and 23, 2026, made before any sound was built.** Its content and its numbers are the game's of those days, and its
+ids working names. What the game plays now is `td.sound.scene.Cue`; what each sound must say is in [`first-set.md`](first-set.md) and
+[`bosses.md`](bosses.md).
+
 Everything in jTD that a player perceives and that could carry a sound, with a proposed tier. It is the scope to
 judge and approve, not a description of how anything sounds. Music is not listed here; the first set's stems are in
 [`first-set.md`](first-set.md).
@@ -405,7 +409,7 @@ Of the whole game's sounds, 41 are first-set ids. The shared arrival, phase chan
 
 ## 9. Answered since by the code study
 
-The study of the code (Dec 23; its notes are in the memory archive `archive/sound-session-2026-12/research/study/`) settles some of section 8 and corrects this map in two places.
+The study of the code (Dec 23; its notes are not in the repository) settles some of section 8 and corrects this map in two places.
 
 - **Speeds.** A tick is 50 ms of game time at every speed; fast runs 3.33 times and super fast 16.7 times as
   many ticks a second.

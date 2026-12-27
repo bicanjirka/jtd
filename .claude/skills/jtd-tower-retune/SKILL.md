@@ -54,8 +54,8 @@ clean` deletes them. The pairs and teams take about an hour: the owner's own ter
 - **Absolute stats.** Damage, range, area, durations, stacks, armor penetration and per-tier growth are flat
   amounts (`TowerModifiers.damage(8f)`, `range(0.5f)`), never percentages of base. These stay relative: attack
   speed (`+x` of the rate), crit chance and crit multiplier (already points on one scale for every tower), and debuff
-  factors (jam, Vulnerable). A damage or range percent left in a tree (`damagePercent`, `rangePercent`, `*Times`)
-  is converted to a flat amount in that tower's retune, unless the user names the factor (Dragon's Breath). Any other move between relative and absolute gets discussed
+  factors (jam, Vulnerable). A damage percent or factor in a tree (`damagePercent`, `damageTimes`)
+  is converted to a flat amount in that tower's retune, unless the user names the factor. Any other move between relative and absolute gets discussed
   with the user first.
 - **Per-tier stats** are a tower's own flat bonuses, one set for each tier from I on, authored as the tier's
   bonus (`UpgradeTier.gated(xp).withBonus(...)` in the tower's `withTiers`). The tree turns each into the tier's

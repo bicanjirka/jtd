@@ -115,7 +115,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0052](0052-after-the-outcome-the-game-plays-on-and-the-ledger-is-closed.md) | After the outcome the game plays on and the ledger is closed |
 | [0053](0053-a-players-cast-is-a-request-the-engine-resolves.md) | A player's cast is a request of board points, and the engine alone resolves it |
 | [0054](0054-sound-ships-as-finished-files.md) | Sound ships as finished files beside their recipes; the build renders none |
-| [0055](0055-a-sound-scene-is-described-then-played.md) | A sound scene is described each pulse, then played; there are no sound events, and a lost line is silence tried again |
+| [0055](0055-a-sound-scene-is-described-then-played.md) | A sound scene is described, then played; there are no sound events, and a lost line is silence tried again |
 | [0056](0056-the-aims-lock-closes-on-the-wall-clock.md) | The aim's lock closes on the wall clock, kept by the frame build |
 | [0057](0057-a-count-rule-asks-for-an-answer.md) | A count rule asks for an answer, not for a split |
 | [0058](0058-a-tower-kind-is-put-together-by-its-factory.md) | A tower kind is put together by its factory |

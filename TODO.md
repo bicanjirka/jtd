@@ -254,12 +254,12 @@ Seen with every polished family on one floor at one scale, and in no package of 
 - Lightfall's pip, ready at 1x, reads as a plus over a line;
 - Backlash's arrowheads are clear only at 2x;
 - Lightfall, Arc and Soul Hunt are weak at 1x until they are ready;
-- Arc has two pictures: its node and pip show the Stormcaller's coil, its term two balls joined by lightning;
+- Arc has two pictures: its node and term show two balls joined by lightning, its pip the Stormcaller's coil;
 - Thunderstrike's pip is a bare bolt, its term and node a cloud with a bolt;
 - Fourth Shot's node (three rounds and a spark) and its term (a round in a ring) are two pictures.
 
-- **Where:** `SpellLooks`, `PerkPictograms` (`burst.arc`), `UpgradeTree.artNodeOf`, `TowerTermPictograms` (`tower.arc`).
-- **Approach:** for Arc, give the node its own art, then cut the pip from it; the others only if the owner asks.
+- **Where:** `SpellLooks`, `PerkPictograms` (`burst.arc`), `TowerTermPictograms` (`tower.arc`).
+- **Approach:** for Arc, cut the pip from its node's art; the others only if the owner asks.
 
 ### Weak spots of the Walker's, the Golem's and the Drone's look
 
@@ -561,15 +561,6 @@ Even at the most poses a look keeps, a part of these moves so far between two of
 - **Approach:** a small flat flash at the bar; the tears' tone taken from the level or the boss's fight; the leaves nearest
   the Regrowth darker and clear of its outline.
 
-### No report measures dark things on dark ground
-
-`docs/UI.md`, section 8, rule 8 says how a dark thing stays visible on a dark ground, but only the eye checks it.
-
-**Where:** `LookChecks` reports the contrast of towers, enemies and chevrons on each level's floor; none of an effect, a
-shot or a shadow, and nothing on the ground of a boss's phase (`GroundMoods`).
-**Approach:** report `EffectLooks`' tones against every floor, and everything again on each phase's ground. Until then
-judge on all six floors side by side and in a boss's darkest phase, at 1x and squinted: one floor hides every fault.
-
 ### Enemies on top of each other in a vertical file cannot be counted
 
 **Where:** `td.ui.enemy`: small enemies packed on a lane that runs up or down the screen (late rounds of Iron Crossing). Their
@@ -579,8 +570,14 @@ lie over each other at full strength and the rest fainter; judge at 1x in a late
 
 ## Architecture and correctness
 
-The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
-is wrong, the document says in which order it is paid.
+### Small places where the code does not keep its rule
+
+- **Where:** `ZoneEffects` holds how long a flare reveals and a boon lasts, which `td/zone/CLAUDE.md` wants on the zone or its kind;
+  `SituationReader` makes a lambda in the render pulse (`td/sound/CLAUDE.md`); `UpgradeNode.withNote` and `NodeEffects.withNote` serve only a
+  test, since no node carries a note; a wave script takes a count of 0 (`0 walker`) and sends nothing; `ToolArguments` offers `--full` to
+  `RoundBench`, which has none.
+- **Approach:** each is a few lines: move the times to `ZoneKind`, take the lambda out, delete the notes with their tests
+  and their line in the `jtd-dead-code-sweep` skill's `kept.txt`, refuse the 0, and name `--full` only where a tool takes it.
 
 ### A gap in the sound lasts longer than the late block
 
@@ -616,14 +613,14 @@ than the stored base; the sound has no part in it, since the code before round 7
 
 ### Controls that do the same come in several families
 
-A setting that is on or off has two looks: a toggle button that stays lit (the dev panel, the side column's icons) and a
+A setting that is on or off has two looks: a toggle button that stays lit (the dev panel, the side bar's icons) and a
 knob in a track before its words (`HudSwitch`: the settings, the wave panel's XP). One of several is a row of toggle buttons in
 the settings (`ModeSwitch`) and a list that opens in the dev panel. So the look does not say what a click will do, nor whether something is on. The owner wants the families
 unified, buttons first, then the other controls: the pickers of one of several (the dev panel's rank and path), the
 text fields, the sliders, the clickable rows and tiles that are painted by hand.
 
 - **Where:** `td.ui.control` (`HudButton`, `HudToggleButton`, `HudSwitch`, `ControlFace`, `HudTextField`, `HudTextArea`,
-  `HudSlider`); `ModeSwitch`, `SettingsPanel`, `SideColumn`, `RoundTable`, the dev panel's sections
+  `HudSlider`); `ModeSwitch`, `SettingsPanel`, `SideBar`, `RoundTable`, the dev panel's sections
   (`td.ui.hud`); `docs/UI.md`, "Controls".
 - **Approach:** first a sheet of every control in every state, as `PreviewIcons` makes of the icons, for the owner to
   judge. Then one look for each thing a control does: a command, on or off, one of several, a value, something to buy.
@@ -631,8 +628,8 @@ text fields, the sliders, the clickable rows and tiles that are painted by hand.
 
 ### The audio line stays open while nothing sounds
 
-From the game's start on the sound thread mixes a block and writes it to the line until the program ends: in the menu,
-muted, and with another window in front, where it writes silence. The work is small. Not known: whether an open,
+From the game's start on the sound thread mixes a block and writes it to the line until the program ends: also while
+muted and with another window in front, where it writes silence. The work is small. Not known: whether an open,
 playing line keeps Windows from putting an idle machine to sleep, as a running audio stream usually does.
 
 - **Where:** `SoundThread.run`, `RetryingOutput` (`td.sound.play`).
@@ -644,7 +641,7 @@ playing line keeps Windows from putting an idle machine to sleep, as a running a
 ### The audio in the repository has a budget
 
 44 MiB are committed. All six levels and their nine boss fights at today's lengths come to about 72 MiB, and the twelve bosses no
-level sends yet to 31 more. The owner's budget is 80 MiB (2026-12-26; it was 40), replaced versions not counted.
+level sends yet to 31 more. The owner's budget is 80 MiB (2026-12-26), replaced versions not counted.
 
 - **Where:** `src/main/resources/sound`, written by `docs/features/sound/tools/ship.py`, which prints the sum.
 - **Approach:** ship only what the owner has kept. The twelve share two or three fights' music instead of one each.
@@ -715,7 +712,7 @@ random selling, casting and loading is proved by nothing yet.
 
 ### `FakeEnemyMob` is one fake for every role
 
-**Where:** `td.fixtures.FakeEnemyMob` (462 lines) implements all of `EnemyMob`. The seven tower tests, `ZoneRosterTest`
+**Where:** `td.fixtures.FakeEnemyMob` (551 lines) implements all of `EnemyMob`. The seven tower tests, `ZoneRosterTest`
 and `AerieEffectFrameBuilderTest` put it in an `EnemyRegistry` and land hits on it through `TowerHits`, which take the
 whole mob, so it stays. The targeting tests use it only because `TargetSelector.selectFrom` and `TargetQuery.matching`
 are typed on `EnemyMob`; the proc tests because `ProcPayload.run` is, and payloads reach `TowerHits.applyStacks`.
@@ -792,10 +789,6 @@ Opaque puffs, fewer of them, or each puff kept as a picture of its own (`StillPi
 allocates on a full board.
 **Approach:** the roster as one immutable list behind its `volatile`, replaced whole when a mob comes or goes, as
 `TowerRoster.all` is; only if the tick's time needs it, since the tick has no allocation budget.
-
-Findings from the architecture audits of 2026-09-17, highest-severity first. The threading
-group and the external audit's critical/high/moderate findings have landed; what remains is
-listed below.
 
 ### A command queue would make the simulation a true single writer
 
@@ -940,11 +933,11 @@ wave sends one as a Champion, so the play check has not met them.
 
 ### The level-select screen fits six levels
 
-Every card sits in one row, because a second row leaves a card too little height at the menu's size for its preview,
-name, description and stats; a seventh level would make each card too narrow for its stats.
+The cards stand three in a row, so six levels fill two rows; a seventh would start a third, which leaves a card too little
+height at the window's size for its preview, name, description and stats.
 
-- **Where:** `td.ui.hud.PanelLevelSelect` (`CARDS_PER_ROW`), `td.TowerDefense` (`MENU_WIDTH`, `MENU_HEIGHT`)
-- **Approach:** past six, page the row with `HudButton` arrows (and the digit keys moving the page), or switch to a
+- **Where:** `td.ui.hud.PanelLevelSelect` (`CARDS_PER_ROW`), `td.ui.hud.LevelCard`, `td.ui.hud.WindowSize`
+- **Approach:** past six, page the cards with `HudButton` arrows (and the digit keys moving the page), or switch to a
   list of one-line rows - preview thumbnail, name, stats - with the description in the hovered row only.
 
 ### The level card shows the credits and rounds read at startup
@@ -996,30 +989,23 @@ Dead Zone Obelisk could not show a gain on waves that already hold. Both measure
 report.
 
 The earlier measure on the old Curly Path, before the restoration rework: Dead Zone was on an enemy for about 140
-enemy-ticks against 1,100 under heals, since it works only inside its field. The answers are either local (a field) or
-hit-by-hit (EMP, Nullifier), and raw damage beat a heal-heavy wave sooner than any of them.
+enemy-ticks against 1,100 under heals, since it works only inside its field. Raw damage beat a
+heal-heavy wave sooner than any of that time's answers. Today's are local (a field, a pool of tar) or work on the
+enemies they hit; only the Nuke's Radiation reaches the whole board, and it caps regeneration alone.
 
-- **Where:** `ObeliskTower`'s Hush (`HushMechanic`, Silence in its field), the Hexer's Blight and
-  Backlash, `CauterizeMechanic`, `EmpPayload`, the Nullifier.
+- **Where:** the Obelisk's Hush (`HushMechanic`, Silence in its field), the Hexer's Backlash and Choking Hexes
+  (`BacklashHex`, `ChokingHexesMechanic`), the Mortar's Tar Shell and Nuke (`ShellKind`: Wither, Dead Zone).
 - **Approach:** decide first whether any wave should require it. If one should, a design pass: one answer that reaches
   a stretch of path wide enough to matter, then prove it on that wave with `PlayCheck` (`docs/BALANCE.md`). The wave
   has to pressure the best player, or the answer has nothing to improve. Iron Crossing and The Last Hour's Rewind are
   not measured.
-
-### The Info pane's Targets value runs into its label
-
-A Headhunter's "Elites, Champions and Bosses first" starts right after "Targets" without a space and breaks onto a line of its own.
-
-- **Where:** the stat rows of the tower's Info pane.
-- **Approach:** a shorter value ("Elites and above first"), or a row of full width for a value that does not fit its column.
 
 ### Balance the spells left out of the spells' balance
 
 The towers' spells are measured and priced (`docs/TUNING.md`, "What a player spell adds, and its price"). Still first guesses:
 the Rift's Morale and Breach.
 
-- **Where:** `docs/plans/shipped/player-spells/values.md` lists each number, its source and the constant it lives in,
-  but for the cooldowns, which `docs/TUNING.md` lists.
+- **Where:** the constants of `MoraleSpell` and `BreachSpell` (`td.spell`); `RiftLevel` gives both.
 - **Approach:** through `PlayCheck` on the Rift.
 
 ### Whether a long burn takes too much resilience is not judged

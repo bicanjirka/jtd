@@ -15,7 +15,8 @@
   - any other lambda or method reference;
   - a field that outlives the pulse: a reader is made anew for each;
   - an accessor that is not the game loop's to read. The import map lets a reader see the whole world.
-- An enemy that has not entered, or is unborn, gives no entry: sound tells no more than the board shows.
+- An enemy that has not entered, or is unborn, gives no entry: sound tells no more than the board shows. The one exception is a
+  boss whose approach is heard (`BossMoment.APPROACH`).
 
 ### A boss's own sounds
 

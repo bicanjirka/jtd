@@ -23,7 +23,7 @@ import java.util.stream.Stream;
  * that power asks for. A tool run on demand, not a test: several minutes.
  * <p>
  * Usage: {@code EnemyPowerReport [--kinds walker,golem] [--ranks grunt,elite] [--fit golem=1.7,yeti=1.7]}. A full run
- * stores {@code enemy-power.tsv}, {@code enemy-baseline.tsv} and {@code enemies.html} in {@code target/balance/}. {@code --fit} prints, in place of the table, the health at which
+ * stores {@code enemy-power.tsv}, {@code enemy-baseline.tsv}, {@code bench-enemies.tsv} and {@code enemies.html} in {@code target/balance/}. {@code --fit} prints, in place of the table, the health at which
  * each enemy named weighs the number given at the low ranks, and that times {@link EnemyMeter#weightGrowthAt} above them.
  */
 public final class EnemyPowerReport {

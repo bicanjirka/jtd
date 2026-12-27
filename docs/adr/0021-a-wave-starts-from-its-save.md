@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-09
+- Supersedes: 0011
 
 ## Context
 ADR 0011 kept saves to what exists between rounds and dropped the fight state, so a loaded game played

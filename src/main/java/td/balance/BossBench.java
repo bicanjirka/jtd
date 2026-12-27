@@ -28,8 +28,8 @@ import java.util.Set;
  * boss: a ceiling a player who knows the boss may reach, and its credit boundary: the least purse with which the panel's
  * best team still beats it at its own health.
  * <p>
- * {@code mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench -Dexec.args="--boss yeti"}; with no
- * {@code --boss} it measures every type boss, {@code --boss yeti,magma} some; {@code --credits 1500} sets another purse,
+ * {@code mvn -q compile exec:java -Dexec.mainClass=td.balance.BossBench -Dexec.args="--boss yeti"};
+ * {@code --boss yeti,magma} measures some type bosses, {@code --full} every one; {@code --credits 1500} sets another purse,
  * {@code --ceiling} also searches the ceiling, {@code --trials 800} capping each climb of it, {@code --boundary} also
  * searches the credit boundary, and
  * {@code --judged-from 201} judges on other seeds, for another sample. It stores

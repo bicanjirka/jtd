@@ -16,7 +16,7 @@ when they are learning what works. A header button and a key switch the numbers 
 choice is kept between runs. Late game, so many hits land that showing all of them would bury the board, so the game
 raises its bar for what is worth a number as the board fills. That bar is this request's hard problem.
 
-## Current state (what exists today)
+## Current state (before this feature, December 7 2026)
 
 **Where a hit is known**
 - Every hit and every damage-over-time tick ends in one place, an enemy's hit landing. It knows:
@@ -386,17 +386,17 @@ before the feature is done.
 
 ## What was built
 
-How it is put together is in ADR 0040 (where the numbers live). The header's `DamageNumbersSwitch` owns the mode:
-its button and the `n` key both cycle it, and `TowerDefense` hands each choice to the board and to `PlayerSettings`,
+How it is put together is in ADR 0040 (where the numbers live). The settings panel (`SettingsPanel`) owns the mode:
+its switch and the `n` key both set it, and `ControlsWiring` hands each choice to the board and to `PlayerSettings`,
 which keeps it (its Javadoc says where and why).
 
 ### How the review was to be run
 
 The knobs' defaults here are the ones the review started from.
 
-- Switch the numbers with the header's `Dmg` button or `n`: Off, Auto, All. The choice is kept in
+- Switch the numbers in the settings (`Esc`) or with `n`: Off, Auto, All. The choice is kept in
   `saves/settings.properties`, beside where the game is started, as the dev saves are.
-- Open the dev panel (`Ctrl`+`Shift`+`D`). Its Numbers row takes knobs as `word=value` (`Alt`+`A` focuses it): type a
+- Open the dev panel (`Ctrl`+`Shift`+`D`). Its Damage numbers section takes knobs as `word=value` (`Alt`+`A` focuses it): type a
   line and press Enter; a cap takes `off`. `Show` (`Alt`+`Shift`+`A`) lists every knob with its value, range and
   meaning; `Defaults` (`Alt`+`Z`) puts them back. A tuning lasts the run only.
 - Reach late game with the panel's jump-to-wave or a dev save. The harness's board (every buildable cell a tower) is
@@ -495,7 +495,7 @@ run's, not measurements.
 
 ### What the live window showed
 
-Checked once in the real game, so the review need not repeat it:
+Checked once in the real game on December 7 2026, with the switch still a button in the header:
 
 - The header shows the button beside the speed buttons with its `N` chip. The button and `n` both go round Off, Auto,
   All; with the dev panel open, `Alt`+`N` still skips a wave and leaves the mode alone.

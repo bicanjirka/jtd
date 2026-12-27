@@ -158,10 +158,8 @@
     "sp.eagles": "The Eagles now take any enemy anywhere, not only near the exit. They leave on the cast as before, so by the figures it fits."
   },
   "missing": [
-    {"id": "music-bosses", "group": "Next: music", "name": "Boss music", "shows": "The fight of every boss but the twins.", "now": "The boss's own sounds, over the level's music on The Storm Ridge and over nothing elsewhere."},
-    {"id": "music-menu", "group": "Later: music and places", "name": "Music in the main menu", "shows": "The menu and the choice of a level.", "now": "Silence."},
-    {"id": "music-hour", "group": "Later: music and places", "name": "Music and a place for The Last Hour", "shows": "The level, and its fight with the Keeper.", "now": "No music and no ambience."},
-    {"id": "music-levels", "group": "Later: music and places", "name": "Music and a place for the other levels", "shows": "The Amber Hive, The Labyrinth, The Rift and Iron Crossing.", "now": "No music and no ambience."},
+    {"id": "music-bosses", "group": "Next: music", "name": "Boss music", "shows": "The fight of every boss but the twins, the Keeper of Hours and the Monolith.", "now": "The boss's own sounds, over the level's music on The Storm Ridge and over nothing elsewhere."},
+    {"id": "music-levels", "group": "Later: music and places", "name": "Music and a place for the other levels", "shows": "The Amber Hive, The Labyrinth and Iron Crossing.", "now": "No music and no ambience."},
     {"id": "menhir-fall", "group": "Small moments that came after the sounds", "name": "The Menhir's stone falls", "shows": "Half a second in the air before it strikes.", "now": "Nothing until the strike."},
     {"id": "captive-goes", "group": "Small moments that came after the sounds", "name": "A Scorcher's captive vanishes", "shows": "It falls in on itself in its tower, 0.2 s before its spell begins.", "now": "Nothing."},
     {"id": "captive-back", "group": "Small moments that came after the sounds", "name": "A Scorcher's captive forms again", "shows": "It takes shape in its tower for 0.8 s after its spell.", "now": "Nothing."},

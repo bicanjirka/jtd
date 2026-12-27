@@ -48,6 +48,6 @@ Anything still undecided that planning needs an answer to before or during desig
 
 ---
 
-*After planning and implementation, update this document rather than deleting it (see the
-root `CLAUDE.md`'s documentation map): mark it implemented, prune resolved open questions, and
+*After planning and implementation, update this document rather than deleting it: mark it
+implemented in a status line at its top, move it to `docs/features/shipped/`, prune resolved open questions, and
 either promote deferred scope to a new request or note it's still wanted for a later version.*

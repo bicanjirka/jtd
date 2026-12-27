@@ -1,5 +1,8 @@
 # The first set: The Storm Ridge
 
+**The set is made and in the game**, with rounds 4 to 7 after it (section 5). This stays the brief for a new sound: the rules, the palette, the
+levels, the formats and the rows. What it says of rounds and of what is not final yet is of the set's beginning.
+
 The brief for everyone who makes a sound of the first set, and the scope the owner hears first. One whole
 level: its ambience, its music in layers, its boss fight, its big moments and the common effects with
 variants. The owner listens in the catalogue and gives feedback in rounds; nothing here is final until the
@@ -121,17 +124,17 @@ version is its round folder.
 |---|---|---|---|---|---|
 | `amb.rain` | Steady rain on rock; the level's bed | always | loop, 20 s | 1 | 1+ |
 | `amb.wind` | Wind over a ridge, gusts that come and go | always | loop, 30 s | 1 | 1+ |
-| `amb.thunder.far` | Distant thunder rolling away; laid over the bed at random, never while the twins live | r | one-shot, 14 to 20 s | 4 | 1+ |
+| `amb.thunder.far` | Distant thunder rolling away; laid over the bed at random, never while the twins live | r | one-shot, 14 to 20 s | 3 | 1+ |
 | `sig.wave.start` | A wave begins, the towers wake: a short rising call | r | one-shot, about 1 s | 2 | 1 |
 | `sig.wave.clear` | The wave is over, the board settles: the call answered, falling | r | one-shot, about 1 s | 1 | 2 |
 | `sig.bonus` | The round's bonus pays: small and bright | r | one-shot, under 0.5 s | 1 | 2 |
 | `sig.life.lost` | An enemy got through and a life is gone: low, dull, unmistakable, never harsh | n | one-shot, under 0.8 s | 3 | 1 |
 | `sig.life.last` | One life is left: a warning heard once | r | one-shot, about 1.5 s | 1 | 2 |
-| `sig.victory` | The level is won: a cadence that resolves in D | r | one-shot, 4 to 6 s | 1 | 2 |
+| `sig.victory` | The level is won: a cadence that resolves in D | r | one-shot, 4 to 6 s | 3 | 2 |
 | `sig.defeat` | The level is lost: a short fall that does not resolve | r | one-shot, 3 to 4 s | 1 | 2 |
 | `boss.arrive` | The Thunder opens the last round and the Lightning follows it in; the board stays calm while both stand: a low swell under a bright crackle | r | one-shot, 3 to 4 s | 1 | 2 |
-| `boss.thunder.rumble` | The Thunder's rumble jams the towers near it: a low growl under everything | while it lasts | loop, 8 s | 1 | 2 |
-| `boss.thunder.clap` | The Thunderclap that blinds the towers: one huge near clap, the level's loudest sound | r | one-shot, 4 to 6 s | 1 | 1+ |
+| `boss.thunder.rumble` | The Thunder's rumble jams the towers near it: a low growl under everything | while it lasts | loop, 8 s | 3 | 2 |
+| `boss.thunder.clap` | The Thunderclap that blinds the towers: one huge near clap, the level's loudest sound | r | one-shot, 4 to 6 s | 3 | 1+ |
 | `boss.lightning.sprint` | The Lightning sprints after a dodge: a quick zip and crackle | f | one-shot, under 0.5 s | 3 | 2 |
 | `boss.twin.falls` | One twin falls: a hit, then everything is gone; the rain has stopped | r | one-shot, 2.5 s, ending in near silence | 1 | 1 |
 | `boss.bond.count` | The standing twin counts ten seconds toward calling the other back: one pulse on D for each second counted, each a step tighter than the last, the same whichever way they end. The game plays one a counted second, since a Freeze or a Silence on the twin holds its count | r | ten one-shots played in order, each under 0.6 s | 10, in order | 1 |
@@ -153,7 +156,7 @@ version is its round folder.
 | `tw.mortar.launch` | A shell leaves the tube: a hollow thump | f | one-shot, under 0.3 s | 3 | 2 |
 | `tw.mortar.blast` | The shell lands: a low blast with falling debris; the towers' heaviest sound | f | one-shot, under 0.9 s | 4 | 1+ |
 | `tw.mortar.nuke` | Two fused shells land as one: a far wider, heavier blast and a flash over the whole board; a big moment. Its file begins with exactly 0.2 s of silence (8,820 frames), in which the game's mix holds everything else down | r | one-shot, under 3 s | 1 | 2 |
-| `tw.scorcher.flame` | A flamethrower's stream, with its lighting and its dying away | while it fires | loop, 4 s, with a start and an end | 1 | 2 |
+| `tw.scorcher.flame` | A flamethrower's stream, with its lighting and its dying away | while it fires | loop, 4 s, with a start and an end | 3 | 2 |
 | `tw.aerie.launch` | A small homing missile leaves its nest; since 2026-12-25 the four takes made for `tw.obelisk.shadow`, by the owner's choice | m | one-shot, under 0.25 s | 4 | 2 |
 | `tw.aerie.hit` | The missile hits and freezes: packed snow, a muffled thump and a faint arcane glimmer | m | one-shot, under 0.33 s | 4 | 2 |
 | `tw.obelisk.field` | A magic field that hurts what stands in it: a low hum, barely there | while enemies are in it | loop, 6 s | 1 | 2 |
@@ -169,7 +172,7 @@ version is its round folder.
 | `ui.tier` | A tower opens a new tier: two rising tones and no more | r | one-shot, under 0.5 s | 1 | 2 |
 | `ui.sell` | A tower is sold: coins drop into a sack, deep and muffled | n | one-shot, under 0.6 s | 2 | 2 |
 | `ui.refuse` | Not enough money: a short dull double tap, never an alarm | n | one-shot, under 0.25 s | 2 | 2 |
-| `ui.spell.ready` | A spell is ready to cast: a soft chime on D; the family of the eleven below, each the chime with an echo of its spell | n | one-shot, under 0.5 s | 1 | 2 |
+| `ui.spell.ready` | A spell is ready to cast: a soft chime on D; the family of the eleven below, each the chime with an echo of its spell. Not in the game itself: every spell but Morale has its own | n | one-shot, under 0.5 s | 1 | 2 |
 | `ui.spell.ready.longshot` | Long Shot: a breath held, a rifle's bolt closed | n | one-shot, under 0.5 s | 1 | 3 |
 | `ui.spell.ready.stormcloud` | Storm Cloud: a far crackle in a small rumble | n | one-shot, under 0.5 s | 1 | 3 |
 | `ui.spell.ready.effigy` | Effigy: a cord pulled tight round a doll, a minor third | n | one-shot, under 0.5 s | 1 | 3 |
@@ -181,7 +184,7 @@ version is its round folder.
 | `ui.spell.ready.iceshockwave` | Ice Shockwave: the frost of `tw.aerie.hit`, spreading | n | one-shot, under 0.5 s | 1 | 3 |
 | `ui.spell.ready.menhir` | Menhir: a heavy stone set down | n | one-shot, under 0.5 s | 1 | 3 |
 | `ui.spell.ready.lightfall` | Lightfall: its bloom and open chord, small | n | one-shot, under 0.5 s | 1 | 3 |
-| `ui.click` | A button: the smallest sound of the set | n | one-shot, under 0.08 s | 2 | 2 |
+| `ui.click` | A button: the smallest sound of the set. Not in the game: buttons are silent | n | one-shot, under 0.08 s | 2 | 2 |
 
 ### Round 4: the rest of The Storm Ridge that sounds once
 
@@ -232,7 +235,7 @@ The other 14 of the 46. Each plays for as long as its state stands and several m
 the music: every one is quiet and narrow, at a tower's loop level (-28 LUFS), mono, seamless by construction, and their lengths
 differ so that no two wrap together: no two rows below have one length, and a length that the game does not fix (the aim's
 two seconds, the shadow's five, the stream's two pulses a second) is not a round one. With them the level's two beds grow to their final lengths: `amb.rain` to 90 s and
-`amb.wind` to 77 s, from the recipes the owner kept, rendered into round 5 for the owner to keep or not.
+`amb.wind` to 77 s, from the recipes the owner kept, rendered into round 5; the game plays the beds of round 1 (20 s and 30 s).
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
@@ -292,9 +295,10 @@ the piece's identity, where its high point is and by what means, what each secti
 | | `end` | The cadence that resolves the fight | both down |
 | `mus.menu.theme`, "Rise and Acid", 56 bars at 105 BPM (128 s), D Dorian | `bed` | The game's theme: a deep cello alone, a tune that leaps an octave and is answered by acid lines, a climax; it dies away before it begins again | the menu |
 | | `out.bed` | One bar with a tail (11.4 s): the cello falls to D | a level with music is chosen; that level's music begins a bar later |
+| `mus.hour`, 32 bars at 60 BPM (128 s), D minor | `bed` | The Keeper's tune slowed: a far cello over pads and rubbed glass, a bare middle, then the way back | between the waves of The Last Hour |
 | `mus.rift`, 32 bars at 60 BPM (128 s), D minor | `bed` | Dark and deep: calls out of a tear, a low cello that answers and goes on alone | between the waves of The Rift |
 
-This table is the order of round 1. What the game plays of the level's music is less: the one stem `bed` of direction C as
+The Keeper's and the Monolith's music are in [`bosses.md`](bosses.md). The two `mus.ridge` rows are the order of round 1. What the game plays of the Ridge's music is less: the one stem `bed` of direction C as
 round 2 made it (60 BPM, 32 bars, 128 s), near while no wave is out and far back under a wave, since the owner found music under a wave too much
 (`verdicts/`; `../../plans/shipped/sound/mix.md`, "The level's music"). `pulse`, `danger` and direction B are not shipped.
 

@@ -1,6 +1,7 @@
-Model: claude-opus-5-6
-
 # Write the sound, let the owner listen
+
+**A research report of December 2026, written by a model (`claude-opus-5-6`) before any sound of the game was made.** What it says of jTD, its
+licence (then Apache-2.0) included, is of that day.
 
 The best bet for jTD is to make its sound mainly from sources that Claude can read: effects written as recipes in code, and music written as a score and rendered with free instruments. Real recordings under CC0 should cover what code does badly (thunder, creatures, metal). It is a bet, because no way of making sound has yet passed the owner's ear, and the evidence on quality is weakest for code and scores. The fallbacks are CC0 recordings now, and a music service once payment is allowed. The reason for the bet is that no Claude model can hear: a sound made from readable text is the only kind the agent can inspect and correct itself. The route costs no money and fits a public Apache-2.0 repository; its price is the owner's listening time, roughly 3 to 9 hours for the whole game [review estimate]. ElevenLabs does not fit today: its terms forbid offering its output as isolated files, which is what a public asset folder does, and a paid plan does not lift that clause. The craft matters more than the tool. A tower defense fails by repetition, by one sound that fires too often, and by everything playing at once, so the limits on what sounds are part of the design. A small pilot on The Storm Ridge should test the bet, the epic boss theme above all, before a full set is made.
 

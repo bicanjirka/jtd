@@ -28,7 +28,7 @@ import java.util.stream.IntStream;
  * <p>
  * {@code mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck -Dexec.args="--level hive --boss yeti"};
  * {@code --round 8} and {@code --lane 2}, each counted from 1, send it elsewhere than where the
- * level last writes it, or, where it never does, than the longest lane of the last round. It needs the level's stored play script ({@code PlayCheck --level hive}) and adds its row to
+ * level last writes it, or, where it never does, than the longest lane of the last round. It needs the level's stored play script ({@code PlayCheck --level hive --players best}) and adds its row to
  * {@code boss-placement.tsv} and {@code boss-placement.html}, in place of an earlier one of the same place.
  */
 public final class BossCheck {

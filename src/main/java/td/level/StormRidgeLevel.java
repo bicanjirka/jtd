@@ -107,7 +107,7 @@ final class StormRidgeLevel {
                             new Point(2, 8), new Point(16, 8)), SMOOTHING)
             .withColor(THUNDER_COLOR);
 
-    /** The short lane, cutting the road twice: where the quick half of the storm strikes. */
+    /** The short lane, down across the road and back up: where the quick half of the storm strikes. */
     private static final PathColor LIGHTNING_COLOR = PathColor.of(255, 225, 70);
     private static final PathDefinition LIGHTNING_LANE = PathDefinition.smoothed(
                     List.of(

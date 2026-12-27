@@ -5,11 +5,13 @@ The tools around the game: the in-game dev panel, the headless performance harne
 ## Dev panel
 
 The dev panel ships in the jar, behind the settings' Developer tools switch and `Ctrl`+`Shift`+`D` rather than a build flag, to
-make manual playtesting cheap. It stands in the column left of the board, where the wave panel edits and replays the rounds. It sets credits and lives, keeps them topped up, spawns any wave
+make manual playtesting cheap. It stands in the column left of the board, where the wave panel edits and replays the rounds. It sets credits and lives, makes building free or lives endless, spawns any wave
 script on any path with a live preview (enemies spawned between waves hold the next wave back until
 they are gone), restarts the level, steps one tick, shows
 the live speed in ticks per second and nudges it by 1 or 5 (0 pauses), kills
-or clears the board, grants XP to, fills the ability bars of or resets the selected tower, lets upgrades ignore their gates, has
+or clears the board, sets the health of new enemies in percent, grants XP to, fills the ability bars of or resets the selected
+tower, puts a buff or debuff on it or an effect on the selected enemy, heals, kills or removes that enemy, writes to the log all
+that happens to an enemy it observes (Observe), lets upgrades ignore their gates, has
 every tower cast its player's spell itself at its own aim or leaves the spells to the player ("Spells cast themselves"),
 has the towers' player spells ready again at once ("No cooldown"),
 and draws the cell grid with the path's cells shaded and the pointed-at cell's coordinates. Its Sound section, hidden until

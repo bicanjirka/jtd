@@ -64,7 +64,7 @@ into another window; `place` presses its shop key the same way, and `click` and 
 | `clickat <x> <y>` | `pointer` to window pixel (x, y), then a left click there: for a popup with no index, such as the script field's suggestion list. |
 | `rclickat <x> <y>` | `pointer` to window pixel (x, y), then a right click there. |
 | `text <n>` | Prints a text component's full content. Use it on the Info pane instead of a screenshot. |
-| `key <c>` | Presses a key or chord through `Robot`: `q w e r t y u` build a tower, `space` pause (or play on and send the waiting wave), `h j k` normal/fast/super fast (each sends a waiting wave), `delete` sells the selected tower, `m` menu, `z` the last wave again, `x` the level again and `esc` the menu opened or closed, and once the level is over the results sheet lifted or back, `n` damage numbers Off, Auto, All; with Dev on (below) `ctrl+shift+d` opens the dev panel and `ctrl+shift+w` the wave panel; `alt+<letter>` runs a dev panel control (`alt+h` lists them in the Info pane). A part is one character or a `KeyEvent` name without `VK_` (`enter`, `esc`, `tab`, `space`, `delete`, `period`, `comma`, `left`, `f5`); an unknown name prints `ERROR` and presses nothing. |
+| `key <c>` | Presses a key or chord through `Robot`: `q w e r t y u` build a tower, `space` pause (or play on and send the waiting wave), `h j k` normal/fast/super fast (each sends a waiting wave), `delete` sells the selected tower, `m` menu, `z` the last wave again, `x` the level again and `esc` the settings opened or closed, and once the level is over the results sheet lifted or back, `n` damage numbers Off, Auto, All, `b` bars and gauges On, Selected, Off, `v` sound off and on; with Dev on (below) `ctrl+shift+d` opens the dev panel and `ctrl+shift+w` the wave panel; `alt+<letter>` runs a dev panel control (`alt+h` lists them in the Info pane). A part is one character or a `KeyEvent` name without `VK_` (`enter`, `esc`, `tab`, `space`, `delete`, `period`, `comma`, `left`, `f5`); an unknown name prints `ERROR` and presses nothing. |
 | `keydown <k>`, `keyup <k>` | Holds one key down or lets it go, for what shows only while a key is held: `keydown alt`, `ss`, `keyup alt` for the dev panel's chips. |
 | `focus` | Prints what has the keyboard focus: a field, or the frame (the board's keys). |
 | `type <text>` | Replaces the focused text field's content, such as a dev panel field after `key alt+s`; `key enter` then applies it. |
@@ -84,6 +84,8 @@ into another window; `place` presses its shop key the same way, and `click` and 
 | `kill` | Deals lethal damage to every enemy through the real hit path, so on-death abilities fire. |
 | `setcredits <n>`, `setlives <n>` | Economy cheats. |
 | `waitfor ticks <n> [ms]` | Waits until the game clock advances `n` ticks (20 per second; pausing stops it). |
+| `waitfor ready [ms]` | Waits until a wave can be sent. |
+| `mark`, `at <n>` | `mark` notes the game tick; `at` waits until `n` ticks after it, for a burst of shots timed from one moment. |
 | `waitfor alive <n> [ms]` | Waits until exactly `n` enemies are alive. |
 | `waitfor text <n> <substring>` | Waits until text component `n` contains the substring. |
 | `ss <path>` | Screenshots the whole window. |
@@ -160,9 +162,9 @@ player casts the spell of that tower type (once it is ready), at the cell `x y`,
 give `ready` and `cast` before the next `tick`, or the tower casts it at its own aim first),
 `tier <x> <y> <n>` (gives the tower there the XP of tier `n`, so it looks and acts as one that earned it; `gates off` only waives the gates),
 `nodes <x> <y>` (its nodes to buy: tier, name, cluster, what each needs first), `select <x> <y>` and `sell <x> <y>` (the tower at a cell, as a click on it or on Sell does; `record` shows it leave), `unselect` (drops the outline a click or a purchase leaves),
-`spawn <id> [rank]`, `script <wave script>` (spawns it on the first path as the dev spawn box does, so affixes and shapes show), `crit` (hits every enemy with a crit that takes next to nothing), `effect` and `enemies` (as the Driver's), `zone <kind> <x> <y> [radiusCells] [ticks]`
-(a ground zone no tower owns, of any `ZoneKind`: `burning_ground`, `rain`, `jamming_field`...), `wave`, `jump <n>` (clears the board and makes round `n` the next to send, as the dev panel's jump does), `tick <n>`, `kill [id]` (every enemy, or every one of that id),
-`grid [off]` (the dev cell grid), `hoverplace <tower> <x> <y> [range cells]` (the placement highlight on a cell, with its range circle),
+`spawn <id> [rank]`, `script <wave script>` (spawns it as the dev spawn box does, so affixes and shapes show, on the first path or the one `path <i>` chose, counted from 0), `crit` (hits every enemy with a crit that takes next to nothing), `effect` and `enemies` (as the Driver's), `zone <kind> <x> <y> [radiusCells] [ticks]`
+(a ground zone no tower owns, of any `ZoneKind`: `burning_ground`, `rain`, `jamming_field`...), `wave`, `jump <n>` (clears the board and makes round `n` the next to send, as the dev panel's jump does), `tick <n>`, `kill [id]` (every enemy, or every one of that id), `hurt <percent>` (as the Driver's),
+`grid [off]` (the dev cell grid), `ground [floor=RRGGBB] [motif=RRGGBB] [haze=<share>] [air=RRGGBB] [key=RRGGBB] [shadow=RRGGBB]` (loads the level anew, its board empty, with these colours of its ground and light), `hoverplace <tower> <x> <y> [range cells]` (the placement highlight on a cell, with its range circle),
 `aim <source> <x> <y> [<x2> <y2>]|off` (the spell of a source, by its word, `MORTAR` or `level.breach`, in the player's hand, aimed at that spot in cells or drawn from the first spot to the second: what the board shows before a cast), `cast` (casts the aim in hand as a click would, on the next tick, and drops it), `click <i>` (clicks alive enemy `i`, which a Beacon's Spotlight then holds in its light), `selfcast off|on` (whether every ready spell casts itself at its own aim, as the balance tools play; on at start, so turn it off to hold an aim through ticks),
 `render <path>`, `record <path.gif> <ticks> [frames per tick] [frames=<dir>]` (`frames=` also writes every frame as `<dir>/000.png`..., a film for `films.py`), `zoom <z>`, `crop <x> <y> <w> <h>|off` (board
 pixels), `squint [off]`, `numbers <off|auto|all> [word=value ...]` (damage numbers in that mode, with knobs of `DamageNumberKnob`),
@@ -250,13 +252,14 @@ build. Several kinds are one run each into the same `<films>`.
 
 ## tower_sheets.py - every picture a tower is judged by
 
-`python .claude/skills/jtd-run/tower_sheets.py <TOWER> <out dir> [sheets=tiers,nodes,states,fire,block] [old=<worktree>] [only=<text>]`,
+`python .claude/skills/jtd-run/tower_sheets.py <TOWER> <out dir> [sheets=tiers,nodes,states,fire,block] [old=<worktree>] [level=5] [at=13,3] [only=<text>]`,
 run from the root of the worktree under work after "Build". It reads the nodes from the tower's own tree, so it fits every
 tower, and lays out one picture a sheet (`fire` one for every four strips): tiers and picks; every node alone; every state
 and the fullest sets; each pick firing, frame by frame round its busiest moment; a block in a fight, also as `block.gif`.
 Whole, it takes about two minutes. It also says which nodes leave the standing tower unchanged and which picks fire alike.
 
-`old=` puts a compiled worktree of an earlier commit above today's in the same fight. `only=` renders just the tiles or
+`old=` puts a compiled worktree of an earlier commit above today's in the same fight, on every sheet but `nodes`. `level=` is the level it stands on, `at=` a cell
+beside the path with free cells round it. `only=` renders just the tiles or
 strips whose name holds the text: use it in a round, and the whole set at a part's end. The single pictures stay in
 `<out dir>/raw`. Read the sheets, not those.
 
@@ -289,7 +292,7 @@ Commands and how to read them: `ENEMY-SHEETS.md` in this directory.
 ## PreviewIcons - every term's face
 
 `java -cp "$CP" PreviewIcons [out.png]` (default `shots/icons.png`). A contact sheet of every effect, tower
-term, trait, ability, affix and perk-line face, each at 40 px and at 20 px with its title under it. Use it to check a
+term, trait, ability, affix, status and perk-line face, each at 40 px and at 20 px with its title under it. Use it to check a
 new pictogram or look; the live states (stacks, time sweep, bar, ward) are covered by `TermIconPainterTest`.
 
 ## PreviewUpgrades - the upgrade review board

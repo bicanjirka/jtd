@@ -23,7 +23,7 @@ accepted.
 - **Judge at 1x and at 2x.** 1x is the smallest board, 2x about the maximized window. What does not read at 1x is not
   drawn there; 3x sheets are for drawing, never for judging.
 - **It faces its way and steps with the ground.** Feet move with the distance walked, planted while the body passes:
-  `EnemyRosterSheets` prints each look's foot-slip and pose changes a second; a look is done when both are within the
+  `EnemyStrides` prints each look's foot-slip and pose changes a second; a look is done when both are within the
   foundation's numbers. A fast walker runs, a slow one plods; a wiggle is a part within the stride, never a turn of the
   whole body.
 - **Smooth at every zoom**, by the motion the owner picked; `films.py motion` cannot read a walker, the print can.

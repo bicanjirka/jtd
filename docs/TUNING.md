@@ -148,7 +148,7 @@ without the Aerie it holds 41%, without the Obelisk 45%, without any other 68 to
 - Refused, since none was needed or helped: Aftershock at 100, 125 and 150% in the Nuke's build -11, -12 and -15%; after 0.4 to 0.6 s in place of 1 s, -15 and -16%; Normals with 12, 25 and 40
   more damage at Tier IV, -14, -13 and -6%.
 
-**Prices.** A tower's budget (190 to 260 credits finished, mean about 226) shared by each node's worth in `TowerReport`, a cluster by its strongest member; what no fight shows keeps
+**Prices.** A tower's budget (205 to 260 credits finished, mean about 223) shared by each node's worth in `TowerReport`, a cluster by its strongest member; what no fight shows keeps
 its price. By hand: Flare 15, since it shows the hidden to the team and reads nothing alone; Executioner by its sibling. Bare towers by their worth: Burst
 20 (reads 22), Mortar 20 (21), the Sniper kept at 25 (29); the Beacon 25 is the owner's leaning.
 
@@ -228,7 +228,7 @@ The Eagles against lone Champions, 24 seeds: near the exit only +2%; anywhere, a
 **Waves.** Every round has about 3% more room but the last ones: The Amber Hive 16, The Rift 11 and 12 ask for more than the credits hold (0.70 to 0.75). The old sheet's
 Tier IV team was measured with player spells, so those rounds lean on spells: judge them after the spells.
 
-**The levels played on these numbers** (2026-12-26, `PlayCheck --full`, one seed; the house caster casts every spell). "Never needed" is the unspent credits, and their share of what the
+**The levels played on these numbers** (2026-12-26, before the change of physical and magic damage, `PlayCheck --full`, one seed; the house caster casts every spell). "Never needed" is the unspent credits, and their share of what the
 level paid before its last round. The last column is the same purchases with no spell cast: they were bought counting on the spells, so it shows how far that play leans on them, not that a
 level asks for them. `BossCheck` on the same plays, four seeds: the most power the round holds with no life lost, against 100 as written, by the best of forty-one ways to spend.
 

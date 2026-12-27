@@ -10,8 +10,8 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Path2D;
 
 /**
- * The piece a family of casts is told by, flat in two tones: a leaf heals, a plate shields, a chevron quickens, a dart
- * calls, a gust shoves, an arrow run back rewinds, a crooked bolt hexes and a splinter of ice freezes. Each is drawn a
+ * The piece a family of casts is told by, flat in two tones: a leaf heals, a plate shields, a chevron quickens, a tear
+ * calls, a gust shoves, an arrow run back rewinds, a winding wisp hexes and a splinter of ice freezes. Each is drawn a
  * unit long round its middle, its way out to the right.
  */
 final class CastPieces {

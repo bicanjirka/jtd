@@ -25,24 +25,22 @@ Read when a Driver or preview step misbehaves. Each item cost a past session a r
   buttons; a Robot click at their centre did not register. Use `level <n>`.
 - **`list`'s `visible=` is `Component.isVisible()`, not "on screen".** The content pane is a
   `CardLayout`; the hidden card's components still report `visible=true`.
-- **`list` indices shift.** Selecting a tower makes its upgrade buttons visible and a second
-  wave-preview row appears once a wave has started. Filter (`list panelenemy`) right before use.
+- **`list` indices shift.** A panel or a popup that opens adds components. Filter (`list roundgrid`, the wave
+  preview) right before use.
 - **Leaks end the game.** Starting lives are small (The Amber Hive: 5). A script that starts real
   waves without towers, or lets spawned mobs walk, hits game over and then sits there. Run
   `setlives 1000` first, and reach late content with `spawn <id>` or, with Dev on, the wave panel's "Jump here" (`key ctrl+shift+w`).
 - **`spawn` places a mob at the raw path start**, which some levels put one cell off the board so
-  a moving mob walks in. A zero-speed mob (a Warden egg) spawned that way stays off screen; reach
-  it with `spawn warden`, `waitfor ticks 40`, `kill`, which drops the egg where the Warden died.
-- **A frozen mob cannot cast.** Aeries next to a Warden egg keep it frozen, so it never hatches.
+  a moving mob walks in. A zero-speed mob (a Cocoon) spawned that way stays off screen; reach
+  it with `spawn larva`, which spins its cocoon where it stands.
+- **A frozen mob cannot cast.** A tower that keeps freezing a Cocoon keeps it from hatching.
   Test abilities with no freezing tower in range.
-- **The inspector keeps a hatched egg's last stats** with no status line, so the panel looking
-  unchanged after a hatch does not mean the hatch failed - check `enemies` or a screenshot.
 - **Selecting picks the nearest valid enemy.** Clicking an invisible mob with another a few pixels
   away selects the other one; confirm with `text`.
 - **The Info pane scrolls.** A long stat block opens scrolled, hiding the header and the
   `Killed`/`Leaked` line in a screenshot. Assert with `text <n>`.
-- **Wave-preview slots are 32 px wide**, narrower when a wave's types don't fit, and `hover` picks
-  by x only; hover at 16, 48, 80 for the first three slots of an uncrowded row.
+- **Wave-preview slots share their row's width equally** (a named row's as if it had at least five), and a round of many
+  kinds has several rows, so `hover <n> dx dy` needs a point inside the slot in both directions. Read it off an `ss`.
 - **The pointer stays where the last run left it.** A run that starts over a preview slot opens its
   tooltip at once, and a later `hover` that ends inside that tooltip keeps it open. Start with
   `pointer 300 300` before hovering.

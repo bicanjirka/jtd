@@ -142,7 +142,7 @@ say in the report, per kind, which it uses and whether it is kept or live.
    painted; a picture known to come next is asked for ahead (`want`); a picture is as large as its marks, no larger.
 4. A coat (outline, rim, halo) is made from the kept body and its outline, not painted again.
 5. A look on the tick clock that costs more than a placed picture goes through `StillPictures` in a boss's turn and a
-   pause, its box holding its widest glow, checked by the pixel compare above.
+   pause, its box holding its widest glow, checked by the pixel compare below.
 6. A moment moves between ticks: it adds the frame's `interpolationAlpha` to its tick count, so it doesn't step.
 7. Still ground goes into the ground's kept picture; a new ground is laid over a few paints, never whole in one frame.
 8. A light is kept and its box fitted to its content; many alike shapes are one fill; shapes turned alike are turned once

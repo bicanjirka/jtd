@@ -54,8 +54,8 @@ rank   := grunt | soldier | veteran | elite | champion | boss<power>?
 
 A slot takes at most two counts: one first, which repeats the whole slot (`3 knight e 4 walker`,
 `3 elite swarm 4 walker`), and one right after a spawn shape, its member count, which `swarm`, `line`, `column` and
-`drip` need and `flank` refuses. A bracket takes the first only. A count anywhere else fails, and none repeats more
-than 100 times.
+`drip` need, from 1 to 12, and `flank` refuses. A bracket takes the first only. A count anywhere else fails, and none
+repeats more than 100 times.
 
 ## Ranks
 
@@ -159,7 +159,7 @@ The player never sees the percent. The name stays the plain word; the board's pi
   swarm, whose every member would cast it; United, which only counts its allies, does.
 - A Boss, such as a boss chain, takes no affix. An affix that changes nothing on its enemy still loads
   (Fireproof on an enemy that never burns); only Exalted on an enemy with nothing to strengthen and Jamming on one
-  that cannot jam fail the load, which says why.
+  that jams already fail the load, which says why.
 - Only Rich and Poor change the bounty. An affix that measures health measures what one member of the slot is sent
   with, so a swarm member's share is its own; Huge and Tough count first, so the others measure the extra health.
 
@@ -210,7 +210,7 @@ The player never sees the percent. The name stays the plain word; the board's pi
 |---|---|---|
 | Commanding | `commanding` | While it lives, the allies near it have Resolve: 10% less damage taken at Grunt, up to 30% at Champion; it fades soon after the Commander falls |
 | Screaming | `screaming` | As it dies, the allies near it Sprint: 1.5 s at Grunt, up to 4 s at Champion |
-| Warding | `warding` | Every 5 s, the allies near it get a Shield against physical hits only: 40 points at Grunt, up to 640 at Champion; magic goes straight through |
+| Warding | `warding` | Every 5 s, the allies near it get a Shield against physical hits only: 22 points at Grunt, up to 720 at Champion; magic goes straight through |
 | Healing | `healing` | While it lives, the allies near it Heal, more with rank; less than a Mender heals |
 | Jamming | `jamming` | Jams the towers near it: they fire 30% slower and see 0.6 cells less far at Grunt, up to 50% and a cell at Champion |
 
@@ -222,7 +222,7 @@ The player never sees the percent. The name stays the plain word; the board's pi
 | Exalted | `exalted` | Stronger in every stat it has off its default (not speed): a strength twice as far from it, a weakness half as far | |
 | Shielded | `shielded` | A shield worth 30% of its health once below half of it | |
 | Rotting | `rotting` | 130% of its speed, but loses 2% of its health every second, so what holds it back kills it | |
-| Taunting | `taunting` | Every tower that picks one target aims at it while it is in range | an enemy carrying Priority still comes first |
+| Taunting | `taunting` | Every tower that picks one target aims at it while it is in range | an enemy carrying Priority or about to leak still comes first |
 | Adapting | `adapting` | Armor and plating against physical, or magic resist and insulation against magic, against whichever type the level dealt most: nothing at an even split, up to +400 and +40 at Champion for a defence of one type, climbing with rank | a mixed defence |
 | Invisible | `invisible` | Never seen: no tower can aim at it until something reveals it, and it hides again once the reveal ends | Reveal (a Beacon's Lantern, a Flare), Burn and Soulfire, area damage, the Scorcher's cone, the Obelisk's field |
 | Enraged | `enraged` | Faster as it is hurt, up to x1.5 its speed near death, the same at every rank | burst, executes, slows |
@@ -247,21 +247,24 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 | `e`       | spacer: takes a spawn slot, spawns nothing               |
 | `warden`  | the Warden, its boss (The Amber Hive only)               |
 | `drone`, `hiveGuard`, `broodNurse`, `wardenNurse`, `larva`, `cocoon`, `hornet` | The Amber Hive's own enemies (The Amber Hive only); `wardenNurse` is the Brood Nurse the Warden calls, at twice the pace |
-| `raincloud`, `raindrop`, `gale`, `thunder`, `lightning` | The Storm Ridge's own enemies (The Storm Ridge only) |
+| `raincloud`, `raindrop`, `gale`, `thunder`, `lightning`, `thunderReborn`, `lightningReborn` | The Storm Ridge's own enemies (The Storm Ridge only); a twin `Reborn` is the one the survivor calls back |
 | `sandling`, `timekeeper`, `glassSentinel`, `sandReaver`, `keeperOfHours` | The Last Hour's own enemies (The Last Hour only) |
-| `ironColossus` | the Iron Colossus boss (Iron Crossing only)         |
-| `mirage`, `herald`, `eclipse`, `monolith` | The Rift's own enemies (The Rift only) |
+| `ironColossus`, `moltenCore`, `ember` | the Iron Colossus boss, the Molten Core inside it and the Core's Embers (Iron Crossing only) |
+| `mirage`, `mirrorImage`, `herald`, `eclipse`, `monolith` | The Rift's own enemies (The Rift only); `mirrorImage` is what a Mirage leaves when it dodges |
 | `bronzeBull`, `talos`, `minotaur` | The Labyrinth's own enemies (The Labyrinth only) |
 | `juggernaut` | Juggernaut (slow, huge plating)                       |
 | `mite`    | Mite (tiny; send in a `swarm`; Veteran+ broods on death) |
+| `miteBroodling`, `miteHatchling` | What a Mite bursts into, and what that bursts into |
 | `courier` | Courier (very fast, fragile, high bounty)                |
 | `salamander` | Salamander (burn-immune)                              |
 | `regrowthTail` | What the Regrowth sheds; always a Boss, healing nothing by itself, paying nothing and costing no life |
 | `yeti`    | Yeti (immune to freeze and chill)                        |
 | `magma`   | Magma (slow, burn-proof; its trail heals)                |
 | `golem`   | Golem (slow, heavily armored; shields itself when hurt)  |
+| `golemite` | Golemite, what a Golem splits into                     |
 | `landslideHalf`, `landslideQuarter`, `landslideEighth` | What the Landslide breaks into; each always a Boss, and paying nothing by itself |
 | `shade`   | Shade, what rises out of the Haunting's mist; a leak costs no life, and it pays nothing when it rises |
+| `squire`  | Squire, what a Champion Knight calls                     |
 | `orderKnight` | What the Grandmaster sends in its place; a leak loses the level, and it pays nothing when called |
 | `formationKnight` | What walks in formation round the Grandmaster in its first phase; the same Knight, but a leak costs lives as any enemy's does |
 | `skirmisher` | Skirmisher (nimble: dodges aimed shots)               |

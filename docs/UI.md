@@ -21,7 +21,7 @@ Every colour is exactly one of these. Decide which before choosing a value.
 | Kind | Means | Examples | Rule |
 |---|---|---|---|
 | **Chrome** | Nothing: it structures the screen | Text, borders, fills, popups | Only the ramp in section 4. Never add a hue, never a new grey by hand |
-| **Signal** | One fixed fact, everywhere | A problem, a damage type, an upgrade slot | Spent rarely. One colour, one meaning, on every surface |
+| **Signal** | One fixed fact, everywhere | A problem, a damage type, an upgrade tier | Spent rarely. One colour, one meaning, on every surface |
 | **Identity** | One particular thing | A tower, an enemy, an effect, a level's lanes | The thing wears it everywhere it appears. It says who, never how good |
 
 ## 3. Rules
@@ -35,7 +35,7 @@ Every colour is exactly one of these. Decide which before choosing a value.
 3. **Colour is never the only signal.** Shape, glyph or position carries the meaning first. Several sets of colours here
    merge for colour-blind players (section 6), so a design that needs colour alone is wrong, not unlucky.
 4. **No pure primaries.** A new colour never pairs a channel at 0 with a channel at 255. This is what reads as a 1990s web
-   page. Section 5 lists the ones that remain.
+   page.
 5. **Readable first.** See section 7's floors. A colour that fails as text keeps its value for borders and shapes, and
    its text uses a lighter tint of the same hue.
 6. **Reuse before adding.** A new thing related to an existing one takes that one's colour: a Sniper's shot is the
@@ -44,8 +44,7 @@ Every colour is exactly one of these. Decide which before choosing a value.
 
 ## 4. Chrome and signals
 
-Contrast is against the background. Each grey reads as well as the green-tinted one it replaces did on black, except main
-text, which had more contrast than it needs (19.4:1).
+Contrast is against the background.
 
 | Chrome | Value | Contrast | Used for |
 |---|---|---|---|
@@ -59,7 +58,7 @@ text, which had more contrast than it needs (19.4:1).
 | Border, hover | `#9E9EA1` | 7.2:1 | |
 | Text, disabled | `#717173` | 4.0:1 | Exempt from the text floors |
 | Text, gloss | `#8D8D90` | 5.8:1 | Fine print beside a value |
-| Text, dim | `#A9A9AC` | 8.3:1 | Captions, stat names |
+| Text, dim | `#A9A9AC` | 8.2:1 | Captions, stat names |
 | Text, prose | `#ACACAF` | 8.5:1 | Sentences |
 | Text | `#EAEAEF` | 16.1:1 | Everything read first, values included |
 
@@ -153,7 +152,8 @@ tile hangs its price, the count of its ready towers. With none ready the tile is
 the wait for the first that will be: the seconds, whole and rounded up, in bold on a dark plate over the mark, and a bar
 as wide as the tile, in its colour, filling toward ready. A bar full with no digits is a cooldown that is over on a tower
 in ice, or on one whose last cast is still at work. A level's own spell has no cooldown and keeps its count, grey at none,
-never the red of a price that can't be paid. The tile shows the spell of the tower
+never the red of a price that can't be paid; one its level has not opened yet is dimmed with nothing under it. The tile
+shows the spell of the tower
 that would cast next, so a Scorcher's names its captive's. A tower whose player's spell is ready always
 shows its pip, enemy in sight or not: the cast is the player's to make.
 A tile whose press can't be taken, or whose cast the game refused, flashes its border in the problem red for a moment.
@@ -200,15 +200,15 @@ broader where they hold it, its reach a ring in its own colour, paled.
 
 **Free nodes and the buy popup.** A tier's free node is an octagon, a tower's own foot (`HandMarks.eightSided`), not a tile, in every tier, Tier 0 too: it carries
 the glyph of what it gives (the pictogram of its mechanic or perk, the icon of its stat for a tier that gives only
-stats) and never a numeral. The numerals I to IV stand only in the tier band's strip, all one size and on one line. A
+stats, or the tower's own art for that tier) and never a numeral. The numerals I to IV stand only in the tier band's strip, all one size and on one line. A
 tower tile's popup shows three groups of terms: **Free**, what the tower applies from the free nodes of every tier, read
 from its tree, never written by hand; **To buy**, a fixed list of at most six things its paid nodes add; and **Your
 spells**, every spell its nodes may give the player to cast. Under them, two short sentences: what the tower does, then
 when to build it.
 
-**A group of terms.** Wherever a popup lists terms, it is one component (`SheetLine.TermGroup`): a dim caption with a
-hairline running on from it, then each term as its face with its title beside it, in two aligned columns, a gap before the
-next group. Every entry is a term, so every one opens what it means, beside the popup. In a run of stats the values stand
+**A group of terms.** Wherever a popup lists terms, it is one component (`SheetLine.TermBand`): a dim caption with a
+hairline running on from it, then each term as its face with its title beside it, in as many aligned columns as the width
+holds, two in a tooltip, a gap before the next group. Every entry is a term, so every one opens what it means, beside the popup. In a run of stats the values stand
 under each other, and so do the units after them.
 
 **What a popup explains.** A term's text says what the term does for the player in a sentence or two and names other terms
@@ -251,10 +251,10 @@ pane write them. Lifted, it leaves one button at the top of the board's room.
 | Problem | `#FF6B6B` | 7.0:1 | Can't pay, or something is wrong. Unmet gates use its neighbour `#FF7878` |
 | Physical damage | `#E69646` | 8.1:1 | Physical, on every surface |
 | Magic damage | `#5ABEFF` | 9.4:1 | Magic, on every surface |
-| Core slot | `#7FD4FF` | 11.7:1 | Upgrades in the Core slot |
-| Base slot | `#E1E1E6` | 14.8:1 | Upgrades in the Base slot. Deliberately close to text: the foundation |
-| Head slot | `#FFC83C` | 12.5:1 | Upgrades in the Head slot |
-| Special slot | `#C864FF` | 6.2:1 | Upgrades in the Special slot. A border and shape colour, not for small text |
+| Tier III and above | `#7FD4FF` | 11.7:1 | Upgrades of these tiers |
+| Tier 0 | `#E1E1E6` | 14.8:1 | What a tower has from Tier 0. Deliberately close to text: the foundation |
+| Tier I | `#FFC83C` | 12.5:1 | Upgrades of Tier I |
+| Tier II | `#C864FF` | 6.2:1 | Upgrades of Tier II. A border and shape colour, not for small text |
 | Affixed | `#00C391` | 8.5:1 | An enemy's affixes: its pips on the board and their icons. (The one affix a body wears keeps its own matter: §8.) One colour for all of them; the pictogram says which. Nearest is the Mender, 10.2 |
 | Disruption | `#EB5AC8` | 6.3:1 | Something hostile working on a tower: a jammed or blinded tower's band round its body (wider the stronger, never a corner mark) and what holds it at its foot, a jamming enemy's aura and a hex cast. 4.4:1 on the lightest floor stop |
 | Hidden | `#C4CCE0` | 12.0:1 | An invisible enemy's ghost, whatever made it invisible: one pale tone for every body, so the shape says what it is and the tone says towers can't see it. 8.4:1 on the lightest floor stop |
@@ -315,9 +315,10 @@ ground, so that it reads over any scene: the level, the round, the lane and the 
 A level started from a card opens out of it (`MenuLeave`): the chosen card's words and border go first, the other cards drift
 away from it and fade, its place comes nearer, and the level shows through from the place's middle outward. The menu stands
 still until the level is loaded, so the load never shows as a jerk; what is under the menu is never painted twice.
-In play the tint is the level's voice, in these places and no others: the game title, the panel titles, the selected
-speed button, the XP bar of a selected tower, and in the settings the switches that are on, the chosen modes and the sliders. Every panel stays
-Graphite.
+In play the tint is the level's voice, in these places and no others: the panel titles, the selected
+speed button, the XP bar of a selected tower, the open panel's icon in the side bar, in the wave panel the open line, the arrow
+and the switch, and in the settings the switches that are on, the chosen modes and the sliders. Every panel stays in the
+ramp's greys.
 
 | Level | Card lane | Lane colour | Text tint | Floor |
 |---|---|---|---|---|
@@ -325,7 +326,7 @@ Graphite.
 | The Labyrinth | Stone | `#C8AA78` | same (8.7:1) | `#201C14`, far `#2C281F` |
 | The Last Hour | Glass | `#8CD7E1` | same (11.9:1) | `#131F21`, far `#1F2E31` |
 | The Storm Ridge | Thunder | `#5F73EB` | `#8796F0` (7.0:1) | `#161D2B`, far `#212A3A` |
-| The Rift | Violet | `#A05AE6` | `#B985EC` (7.0:1) | `#22172E`, far `#2C203B` |
+| The Rift | Violet | `#A05AE6` | `#B985ED` (7.0:1) | `#22172E`, far `#2C203B` |
 | Iron Crossing | Rush | `#EB5F2D` | `#EF7C53` (7.1:1) | `#1B1D21`, far `#242528` |
 
 ## 6. What each hue already means
@@ -337,15 +338,15 @@ hard to tell from its neighbours, and "open" means it has room.
 |---|---|---|---|
 | 0–30 | Red, rose | **Problem**, lives, Burst, mines, bleeding, backlash, the Ruby missile, the Sniper's aim, the Iron affix's crest | Crowded, and reserved: red says something is wrong |
 | 30–60 | Orange | Scorcher, burn, ash, damage over time | Busy |
-| 60–90 | Amber, gold, brown | Obelisk, Mortar, **Head slot**, **physical damage**, score, ranks, many enemies | **The most crowded** |
+| 60–90 | Amber, gold, brown | Mortar, Beacon, **Tier I**, **physical damage**, score, ranks, many enemies | **The most crowded** |
 | 90–120 | Yellow | Daze, shields | Busy |
-| 120–150 | Green, lime | Sniper, healing, regeneration, poison, blight | Busy, and split between tower and heal |
-| 150–180 | Mint | Mender, haste, **affixes** | Open |
-| 180–210 | Teal | A few enemies, The Last Hour's glass lane, Malaise | **Open: the most room in the game** |
-| 210–240 | Sky | **Core slot**, frost, freeze | Some room, but it reads as cold |
-| 240–270 | Blue | Stormcaller, Aerie, **magic damage**, control | Crowded, and reads as magic |
-| 270–300 | Periwinkle | Chill, silence, several enemies, The Storm Ridge's lanes | Some room, no tower yet |
-| 300–330 | Violet | Hexer, **Special slot**, doom, weakness, The Rift's lanes | Busy |
+| 120–150 | Green, lime | Sniper, healing, regeneration, poison | Busy, and split between tower and heal |
+| 150–180 | Mint | Mender, sprinting, blight, Shade, **affixes** | Open |
+| 180–210 | Teal | A few enemies, haste, The Last Hour's glass lane | **Open: the most room in the game** |
+| 210–240 | Sky | Aerie, **Tier III and above**, frost, freeze | Some room, but it reads as cold |
+| 240–270 | Blue | **magic damage**, control, chill | Crowded, and reads as magic |
+| 270–300 | Periwinkle | Stormcaller, Obelisk, Soulfire, silence, several enemies, The Storm Ridge's lanes | Busy |
+| 300–330 | Violet | Hexer, **Tier II**, doom, weakness, The Rift's lanes | Busy |
 | 330–360 | Pink | Disruption, hexes, vulnerable | Some room, but it reads as hostile |
 
 **Known compromises:** thunder and violet merge for colour-blind players (distance 0.9 to 2.3), so level cards rely on

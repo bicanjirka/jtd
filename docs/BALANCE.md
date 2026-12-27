@@ -61,8 +61,8 @@ Run the narrowest one that can answer the question, and the long ones once, when
 | A type's boss | `BossBench --boss <it>`: a minute or two | nothing more |
 | A level's own boss | `BossCheck --level <it> --boss <boss>` on the level's stored play: minutes | nothing more |
 
-- `TowerBench`, `WavePowerReport`, `PlayCheck` and `BossBench` must be told what they measure; told nothing, they stop and
-  print this table. `--full` is the whole stage: in the background, once, by whoever leads the work, and the bench's only
+- `TowerBench`, `RoundBench`, `WavePowerReport`, `PlayCheck` and `BossBench` must be told what they measure; told nothing, they stop and
+  print this table. `--full` (`RoundBench` has none) is the whole stage: in the background, once, by whoever leads the work, and the bench's only
   when something every tower shares has changed (eight minutes).
 - Reading a figure: against a search with four times the seeds, three figures in four are within 4 %, nine in ten within
   6 %, and a rare one is far off. A single build that
@@ -92,7 +92,7 @@ A stage stores a tab-separated sheet for the next stage and an HTML page for a p
 | --- | --- | --- | --- |
 | 1 Enemies | `EnemyPowerReport` (no `--kinds` or `--ranks`) | `enemy-power.tsv`: one row per enemy and rank, its power on every axis as a multiple of the Walker; `enemy-baseline.tsv`: what the Walker of each rank takes, which turns those multiples into damage a second; `bench-enemies.tsv`: how tough the enemies only the bench fights are | `enemies.html` |
 | 2 Towers, measured | `TowerBench` (reads `bench-enemies.tsv`; with `--towers` it replaces only those towers' rows and keeps the stored pairs and teams, unless `--teams`) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `node-fights.tsv`: each node against one enemy of a fixed health, with and without it; `tower-pairs.tsv`: every two towers side by side; `tower-teams.tsv`: one of every tower together, bought whole to each tier, and that team less one tower, with a second one, and with two of each; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
-| 3 Towers, judged | `TowerReport` (reads the bench's three sheets; rerun it after every bench run) | `tower-prices.tsv`: one row per tower and node, its price, worth, fair and suggested price and verdict; `tower-stages.tsv`: each tower bought whole to each tier, its cost, power, worth and value; `tower-rounds.tsv`: each tower against the median before each round of Iron Crossing (reads `wave-power.tsv` when it exists) | `towers.html` |
+| 3 Towers, judged | `TowerReport` (reads the bench's sheets; rerun it after every bench run) | `tower-prices.tsv`: one row per tower and node, its price, worth, fair and suggested price and verdict; `tower-stages.tsv`: each tower bought whole to each tier, its cost, power, worth and value; `tower-rounds.tsv`: each tower against the median before each round of Iron Crossing (reads `wave-power.tsv` when it exists) | `towers.html` |
 | 4 Waves | `WavePowerReport --full` (reads `tower-teams.tsv`) | `wave-power.tsv`: one row per level and round, its strength, pay, bank, need, room, the experience a tower has by then, what it asks for and its verdict | `waves.html` |
 | 5 Play | `PlayCheck --full` (reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script-<level>.tsv`: every purchase, in the words a play script replays, and the play's seed, stored whenever the best effort plays | `play.html` |
 
@@ -179,7 +179,7 @@ which it weighs a given number of Walkers, when a rank needs one found.
 The report's `fair` column is **the Walker's bounty at that rank × blind power − what its spawns pay**: within a rank
 it is linear in power; up the ranks it is sublinear because the Walker's is. A bounty is written against it, not to
 it: the higher ranks pay less than their power asks, so a late round is harder without paying more. A bounty never
-falls as rank rises, so the Relay, whose calls pay more of its share the higher it stands, holds its Soldier bounty. Reinforcements a
+falls as rank rises, so the Relay, whose calls pay more of its share the higher it stands, pays no more as a Veteran than as a Soldier. Reinforcements a
 caller sends on a timer pay nothing (`AbilitySpawnShape.unpaid()`), so what a round pays is bounded.
 
 ### Where the table stands
@@ -240,6 +240,7 @@ where they cross. Whether a level at these rooms is won and by whom is the play 
   its strength grows by Elites.
 - A round is **set what to pay** above its enemies' worth only where kills alone leave the next round short, and the
   bonus that makes is never more than 0.6 of that round's bounty. A level whose rooms hold the line on bounties has none.
+  Some rounds of The Last Hour and The Rift give more, since they were set to what they already paid ([`TUNING.md`](TUNING.md), "What a round is set to pay").
 - A level's **last round pays nothing** (the level build's rule): no round is left to spend it on.
 
 No level meets these to its end yet: most open near the line and climb to two to seven times it (`TODO.md`, "No level follows
@@ -349,7 +350,7 @@ Every scenario is fought twice: alone, and beside two fixed partners, a bare Sni
 Snipers for tank, or those the table names (the column ending in `+`, counting what all of them hold; `tower-scenarios.tsv` has what the partners hold by themselves). The
 second is where a tower that only helps others shows, and where a tower that holds nothing alone shows what it adds. A Mortar starts each fight with its magazine drawn from its build, as a wave long after the purchase finds it, not with the shells it held before its nodes.
 
-The builds are read off each tower's tree, so a new tier, node, cluster or tower needs no change to the tool. A node only a strategy buys (`BenchBuilds.STRATEGY_ONLY`, the Mortar's Flare) is in no tier, cluster or whole-tree build, only its own line and its strategy. The one exception is a `strategy`: a build a tower's retune names, listed by its nodes in `StrategyBuilds`:
+The builds are read off each tower's tree, so a new tier, node, cluster or tower needs no change to the tool. A node only a strategy buys (`BenchBuilds.STRATEGY_ONLY`, the Mortar's Flare and Fire for Effect) is in no tier, cluster or whole-tree build, only its own line and a strategy that names it. The one exception is a `strategy`: a build a tower's retune names, listed by its nodes in `StrategyBuilds`:
 
 | Role | Build | Set against (`versus`) |
 | --- | --- | --- |
@@ -498,10 +499,10 @@ median or rule counts it. Taking it off that list is all it needs to be judged.
 judges the new prices only after it. A price change moves no power, only cost, and with it value, the roles and the
 price verdicts; a change to what a node does moves its worth, and its neighbours' shares with it. A new tier or
 tower is priced the same way, with no change to the tools. The gates are the same on every tower and level: Tiers I
-to III open at 60, 120 and 200 XP (each tower's `*Upgrades`), Tier IV at 350 (`UpgradeTier.TIER_FOUR_XP`). The numbers no balance run has set yet (the
-Tier IV gate, the spells' numbers, the reworked nodes' values) are listed, each with where it lives in code, in
-[`plans/shipped/tier-four/values.md`](plans/shipped/tier-four/values.md); the player's spells' cooldowns, in place of
-their costs there, in [`TUNING.md`](TUNING.md).
+to III open at 60, 120 and 200 XP (each tower's `*Upgrades`), Tier IV at 350 (`UpgradeTier.TIER_FOUR_XP`). The values
+Tier IV started from (its gate, the spells' numbers, the reworked nodes) are in
+[`plans/shipped/tier-four/values.md`](plans/shipped/tier-four/values.md); those chosen since, and the player's spells'
+cooldowns in place of their costs there, in [`TUNING.md`](TUNING.md).
 
 **Rounds and gates.** The Stages table compares towers bought whole to a tier, which no player does by a given
 round. `TowerRounds` asks what the bank before each round of Iron Crossing buys in copies of one tower, each copy
@@ -594,7 +595,7 @@ over a twentieth and its verdict adds `WARN`, with the credits never needed. The
 for every round (`idle`): a round near 0 took all the level had paid, and a run of rounds well above it is where
 the level pays more than it asks.
 
- The page also lists every node the best effort bought, what share of its spending went to
+The page also lists every node the best effort bought, what share of its spending went to
 upgrades in each third of the level (`WARN` under 15%), each round's purchases and what leaked, and the towers
 left standing. A purchase is judged by what it does on this board against this round, so a new tower, tier or
 level needs no change to the tool, and a tower taken off `TowerSheet.SUPPORT` gets its own player.

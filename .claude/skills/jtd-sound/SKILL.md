@@ -68,7 +68,7 @@ then, **r** rare:
 | `tw.*` or `en.*`, plays once, heard **n** | `few` as well: its level is that class's, and `rare` checks no length, no HARSH or BRIGHT and no timing among variants |
 | `ui.*` | `interface` |
 | a loop: `amb.*`, any other | `ambience`, `loop` |
-| music: a stem that loops; one played once (`mus.twins.intro`, `mus.twins.end`) | `music`, `piece` |
+| music: a stem that loops; one played once (such as `mus.twins.intro`, `mus.monolith.breaks`, `mus.menu.theme.out.bed`) | `music`, `piece` |
 | `<loop>.start`, `<loop>.end` | `any` (faults only; CUT HEAD and CUT TAIL are meant there) |
 
 `amb.thunder.far` plays once in spite of its name and its `.ogg`: `rare`. A flag is a question, not a verdict: `first-set.md` may

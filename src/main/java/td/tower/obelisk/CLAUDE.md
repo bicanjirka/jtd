@@ -9,7 +9,8 @@
   strike, and whom Yesterday put back on its backward day. A day Yesterday turns back is the wave's tick's too: it turns
   the stone's sun the other way from noon to noon.
 - A rune strikes on the enemy's Toll tally, never on a count the stone keeps: the strikes due are what `StoneSky` read of
-  the tally, once a tick, and a strike takes no Toll away. What a strike does is its `RuneStrike`, data the rune's
+  the tally, once a tick, and a strike takes no Toll away. The one strike no Toll makes due is a knell, at noon. What a
+  strike does is its `RuneStrike`, data the rune's
   mechanic sets, never a check for which rune it is.
 - A Menhir holds its crowd's Toll through `holdStacks` as the field does. A day ends for its cooldown at noon, by the
   wave's tick, as for everything the sun decides.

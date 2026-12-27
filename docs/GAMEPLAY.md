@@ -67,7 +67,7 @@ Every button that has a key shows it on a chip in its top-left corner.
 | `x`                             | Restart the level from its first wave (asks to confirm mid-level)                                    |
 | `Enter`                         | Confirm a question                                                                                   |
 | `n`                             | Damage numbers: Off, Auto, All, and round again                                                      |
-| `b`                             | Bars and gauges: On, Selected only, Off (the belts at enemies' feet and the gauges at towers')       |
+| `b`                             | Bars and gauges: On, Selected, Off (the belts at enemies' feet and the gauges at towers')       |
 | `v`                             | Sound off, or on again                                                                               |
 | `1`–`9` on the level select     | Start that level                                                                                     |
 | `Ctrl`+`Shift`+`D`              | With Dev on: open or close the dev panel (playtesting controls; hold `Alt` to see their keys)        |
@@ -75,7 +75,7 @@ Every button that has a key shows it on a chip in its top-left corner.
 
 **Dev** is the switch "Developer tools" at the foot of the settings, off until it is turned on, and kept. It can be switched in a
 level too: a round already out is then not measured. With it off nothing of a developer's tools is seen and none of their keys answers. With it on two more icons at the foot of the bar left of the board
-open the same two panels; towers and upgrades sell for all they cost; and `z` restarts a round without asking. Turning it
+open the same two panels; towers and upgrades sell for all they cost; and `z` and `x` restart without asking. Turning it
 off ends every cheat.
 
 In a field of the wave panel `Enter` applies what is typed and gives the keys back to the board, and `Esc` drops it. Leaving
@@ -172,7 +172,7 @@ The shop and the board call the towers Sniper, Burst, Mortar, Scorcher, Aerie, O
 (keys `q` `w` `e` `r` `t` `y` `u`, in that order). A Burst that forks is called a Stormcaller or a Hexer.
 
 An attack-speed bonus adds to the attacks a second, so +100% is twice as fast; bonuses add up, and a Jamming enemy
-takes 30% away and shrinks range by 0.6 cells. The rate need not be a whole number of ticks: a tower remembers
+takes 30% away and shrinks range by 0.6 cells, up to 50% and a whole cell from a Champion. The rate need not be a whole number of ticks: a tower remembers
 what is left over, so +10% on the Obelisk, which hits every tick, gives 22 hits in 20 ticks and a second hit in
 the tick the fractions add up. No tower runs more than ten times faster than its
 base, or slower than a quarter of it.
@@ -285,7 +285,7 @@ while the Obelisk is frozen.
 
 A level may give spells of its own, apart from the towers': The Rift gives Morale, and the Breach once its
 eighth round is won. Morale is a stock, not a
-bar: the level starts with one cast, each round won adds one, at most two are held, and a save keeps them. Cast on an
+bar: the level starts with one cast, each round won adds one, and at most two are held. Cast on an
 enemy, a hidden one too, it holds it for 3 s: Daze, if the enemy doesn't shrug it off, and Priority and Reveal, which
 hold on any enemy, a Boss too. Cast on a tower that attacks, it gives Haste for 9 s: +30% attack speed, on top of a Frenzy. The Breach is cast once a round,
 on a circle of 2 cells' radius: the floor opens and takes every enemy inside that walks on its feet, a Champion and a
@@ -336,7 +336,7 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
 - **Stats** are the numbers every enemy has, zero or not: Move speed (cells/s), Armor and Magic resist (a hit
   keeps `100 / (100 + armor)` of itself), Plating and Insulation (dmg every physical or magic hit loses;
   Crack and Singe take them away, and Shadow damage passes insulation), Resilience (against crits; 100 is crit-immune, a negative value makes crits stronger), Agility
-  (aimed shots miss; a negative value means no dodges and more crits), Physical, Magic and Damage over time taken (%), Spirit (what its regeneration restores and its shields hold),
+  (aimed shots miss; a negative value means no dodges and more crits), Physical, Magic and Damage over time taken (%), Cast speed (%), Spirit (what its regeneration restores and its shields hold),
   Regeneration (hp/s; at a negative value it crumbles, losing health on its own) and Tenacity (how long its debuffs last: `100 / (100 + t)` of their time at a positive
   value, `1 - t / 100` at a negative one; it cuts a pool's damage with its time). An immunity is a trait of its own: that effect never takes hold.
   A wave preview's hover lists the ones off their default, each with its unit and, where the number alone says
@@ -368,9 +368,10 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
   how long until it is done or due again, and what breaks it.
 - **Effects** are timed statuses on an enemy, from a tower or an ability. Each shows in a fixed place on the enemy (below).
 
-From Elite every enemy carries some of each stat, small where it is off its identity; the exceptions are
-plating and insulation (only the enemies built around them), agility on the heaviest (below zero on the Juggernaut, the
-Elite Golem and the Warden) and resilience on the Warden.
+From Elite most enemies carry some of each stat, small where it is off its identity. Plating and insulation are only on
+the enemies built around them, and a weak side may be nothing or below zero: agility on the heaviest (the Juggernaut, the
+Golem from Elite, the Warden), resilience on the brittle (the Hornet, the Cocoon, the Glass Sentinel).
+
 ### Rank
 
 Every enemy spawns at one of six named ranks — **Grunt, Soldier, Veteran, Elite, Champion, Boss** — shown
@@ -391,10 +392,11 @@ Sandling stop at Veteran, the Larva and the Cocoon at Elite), and a slot that as
 its top rank in full — its badge, stats, bounty, score and freeze drain — so a `boss courier` is a Champion Courier: the Courier has no boss.
 The higher its rank, the less of the time a Freeze can hold it (Status effects, Freeze). Hover the rank's badge or
 name in an enemy's sheet for its rules: what a kill scores and how much of the time a Freeze can hold it.
-Every enemy gains traits or abilities as it climbs. What an ability calls in (Squires, Broodlings, Raindrops, Embers,
+Most enemies gain traits or abilities as they climb. What an ability calls in (Squires, Broodlings, Raindrops, Embers,
 Mirror Images, Knights of the Order) is a ladder of its own and comes at its caster's rank, held to its own top, unless the ability names a
 rank. The Sniper's Headhunter and its hunted-first aim reach Elites, Champions and Bosses; its Executioner spares
-Champions and Bosses. Elite and Champion Walkers and Menders and the Champion Knight carry adaptive armor: it resists
+Champions and Bosses. Walkers and Menders from Elite, Salamanders from Veteran and the Champion Knight, and the level
+enemies built on them, carry adaptive armor: it resists
 whichever damage type (physical or magic) has landed most this level, from not at all at an even split up to full
 strength against a one-type defence.
 
@@ -444,7 +446,7 @@ of its own:
   boss walks on its own way. While the lanes stay turned, the boss that turned them calls packs of its level's own
   enemies, one lane after another, in where each lane now begins: out of what were the exits. They pay nothing, cost
   lives as any enemy does if they get through, and fall with it. Time turned back takes no enemy back past where it turned. A wall cannot be
-  charged on a lane turned over. A saved game never holds one: the lanes run forward again in it.
+  charged on a lane turned over. A round restarted with `z` has its lanes running forward again.
 - **One that breaks apart** is one fight however many bodies it goes on in: the pieces are thrown apart along the lane,
   never off the board, and it pays and scores once, as the last of them is killed, or not at all if that one gets
   through.
@@ -506,7 +508,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as true shadow damage: no resist or debuff changes it, only the Warden's whole shell and the Keeper of Hours' stasis cut it. A Hexer holds one at a time for each enemy a cast curses. |
 | Blight | Hex | Debuff | It brings Poison, and a slow that grows to its strongest as it ends. |
 | Backlash | Hex | Debuff | What would heal or shield it, up to the points the hex holds, strikes it as magic damage instead, for what it would have given and when it would have given it: its Regeneration, a Heal and Rewinds as they come, a Shield at once for what it would hold. What is left of one past those points lands, a Shield thinner, and once they are spent the hex ends. Tenacity shrinks the points, not its time. |
-| Effigy | Affliction | Debuff | While it lasts it also loses a share of the health every other enemy round it loses, whoever took it, as true damage; what it loses so is never passed on again. An enemy carries one Effigy. |
+| Effigy | Affliction | Debuff | While it lasts it also loses a share of the health every other enemy round it loses, whoever took it, as true shadow damage; what it loses so is never passed on again. An enemy carries one Effigy. |
 | Silence | Control | Debuff | Its abilities don't fire and what it is casting breaks; abilities on death and auras still do. |
 | Anchor | Control | Debuff | Holds Move speed to at most 75% of its base, whatever raises it, and it comes back over its last 0.5 s. |
 | Unravel | Weakness | Debuff | Each stack: Magic resist -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
@@ -524,6 +526,9 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Hasten | Boon | Buff | Move speed and Cast speed x2; Freeze and Daze still stop it. |
 | En Garde | Boon | Buff | Agility +100 for each stack until it dies. |
 | Resolve | Boon | Buff | Each stack: Physical damage taken and Magic damage taken -1%, held at as many stacks as the ally that gives it has to give; away from it, it loses a stack every 1 s. |
+| Spellproof | Boon | Buff | Each stack: Magic resist +1, up to 200 stacks; what adds stacks holds them 5 s, hardening ground holds them while the enemy stands on it and 1 s more; then it loses a stack every 1 s. |
+| Unyielding | Boon | Buff | Armor, Magic resist, Resilience, Tenacity and Spirit +100. |
+| Seal | Boon | Buff | It neither moves nor acts, and nothing shortens or lengthens it: the Warden's, while she is sealed. |
 
 ### Tower terms
 
@@ -558,6 +563,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path with the middle one where the target stands. |
 | Air Strike | Buff | A Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops a fixed row of its shells round it, the Magazine untouched. |
 | Nest | Buff | The missiles it holds ready: it loads one whenever it has room, so it is full at every wave start, and with an enemy in range they launch one after another, each picking its own target. |
+| True Damage | Buff | Damage that no defence and nothing that makes the enemy take more or less changes, but for a boss's shell or stasis that says it does; it keeps its type, which a Shield goes by. |
 | Shadow | Buff | Magic damage that goes past Shield and insulation; magic resist still holds. |
 | Frost | Buff | The plain missile: it applies Freeze to the enemy it hits. |
 | Ruby | Buff | A missile that deals more damage, and whose Freeze also holds an enemy immune to it. |
@@ -594,7 +600,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Yesterday | Buff | Every few turns the Sundial runs backward: each enemy its shadow passes, but a Boss, is put back along its lane, farther the more Toll it carries. |
 | Frailty | Buff | Each stack of Toll makes the enemy take more damage from every source. |
 | Menhir | Buff | An Obelisk's spell: a stone dropped on a path that no enemy walks into while it stands; the crowd waiting behind it gains Toll, and a Boss waiting there soon breaks it. |
-| Kinship | Buff | Towers in a Beacon's Light learn faster for every other kind of tower in the same light. |
+| Kinship | Buff | A Beacon and the towers in its Light learn faster for every other kind of tower in the same light, the Beacon counting as one. |
 | Mentor | Buff | The tower in the light that has learned least learns twice as fast. |
 | Breakthrough | Buff | A tower in the light opening a tier teaches every other tower in it a little. |
 | Daylight | Buff | An enemy in the light gives its allies no aura: no shroud, command, mending, ward or jam reaches out of it. |
@@ -636,12 +642,12 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 | Fallout        | Mortar's Nuke              | Drains their spirit and leaves them in a Dead Zone |
 | Flare          | Mortar's Flare             | Reveals them for 3 s; it lasts until the wave is over, and a Mortar keeps only its newest three |
 | Healing ground | Magma, from Veteran; an Elite Raincloud; the Molten Core | Heals them; it lasts 4 to 6 s |
-| Haste ground   | Runner, from Veteran       | Hastens them (twice the speed) for a second after each pulse; it lasts until the wave is over |
+| Haste ground   | Runner, from Veteran; Herald | Hastens them (twice the speed) for a second after each pulse; it lasts until the wave is over |
 | Ward mine      | Knight, from Elite         | Armed a second after it is laid; the first enemy to step on it gets a Shield, and it is gone; it lasts 8 s |
-| Blinding field | Juggernaut, from Veteran   | Works on towers, not enemies: every tower inside misses 75% of its hits, whatever hits them again; fields never stack, the strongest counts; it lasts until the wave is over |
+| Blinding field | Juggernaut, from Veteran; a Champion Ghost and the Haunting; the Blinding affix; the Storm Twins | Works on towers, not enemies: every tower inside misses 75% of its hits (35% in the Twins'), whatever hits them again; fields never stack, the strongest counts; a Juggernaut's and the Twins' last until the wave is over, the affix's 6 s, a Ghost's 2 s |
 | Hardening ground | Magma, from Champion     | Heals them, and gives them Spellproof while they stand on it |
 | Rain           | Raincloud, at Champion     | Heals them and puts out every Burn and Soulfire on them |
-| Parcel         | Courier, from Champion, and Herald | Armed a second after it is dropped; the first enemy to step on it gets Sprinting, and it is gone |
+| Parcel         | Courier, from Champion, and Herald | Armed a second after it is dropped; the first enemy to step on it gets Sprint, and it is gone |
 | Jamming field  | Hornet, from Champion      | Works on towers, not enemies: every tower inside fires slower and reaches less far; two jamming fields never stack, the strongest counts, but a jamming and a blinding field add up; it lasts until the wave is over |
 
 An Airborne enemy is not reached by burning ground, tar, frost ground or fallout; every other zone, shot and effect
@@ -675,7 +681,7 @@ health. Counters there wait until they can stand clear of one another. A number 
 ## Bars and gauges
 
 The settings and `b` switch the belts at enemies' feet and the gauges at towers' together:
-On shows them all, Selected only only the selected tower's and the inspected enemy's, Off none. The info panes show
+On shows them all, Selected only the selected tower's and the inspected enemy's, Off none. The info panes show
 the same in every mode, and the towers' own art is never hidden. The choice is kept for the next run.
 
 ## Sound
@@ -701,7 +707,7 @@ Only a hit can crit: a shot, a blast, a beam pass. Damage over time (a burn, a p
 never does, and a stream is no hit. Each tower has its
 own Crit damage (200% unless an upgrade raises it). A guaranteed crit lands whenever the enemy's
 resilience is below 100; at 100 nothing crits. Negative resilience makes crits hit harder, and negative agility multiplies their chance (-50 turns 20% into 30%);
-Each stack of Expose takes 25 agility and 25 resilience. Armor and magic resist never go below 0.
+each stack of Expose takes 25 agility and 25 resilience. Armor and magic resist never go below 0.
 
 An enemy with agility can dodge a hit aimed at it alone: the Sniper's shot and its Ricochet bounces, the Aerie's
 missiles. A dodged shot does not bounce on, and the hits along a Long Shot's line are never dodged.
@@ -709,4 +715,4 @@ The chance is `agility / (agility + 100)` (25 dodges 20%, 100 dodges 50%),
 after the tower's accuracy, which cancels agility point for point. A dodged hit deals nothing, can't
 crit and sets off nothing a hit would. Area damage,
 damage over time, arcs, the Sundial's shadow and the Mortar's shells are never dodged, and neither is a
-guaranteed crit, so a Marked enemy can't dodge. A frozen or Dazed enemy can't dodge at all.
+guaranteed crit, such as a Snap Shot. A frozen or Dazed enemy can't dodge at all.

@@ -16,12 +16,15 @@ with no image assets in the game. The sheet below is rendered by the game's own 
 - **6 levels**, most with several lanes that run their rounds together
 - **Over 40 enemies** at six ranks, from Grunt to Champion and Boss, with stats, traits and abilities; 43 affixes in
   five families, the stat affixes in three tiers, and 6 spawn shapes vary them inside a wave
+- **Boss fights** in phases, each with a trait, a look and sounds of its own
 - **Status effects and ground zones**: burns, chills, freezes, shields and heals, and ground that keeps working
   after the shot that made it
 - **Headless balance tools** that play every level with simulated players over many seeds
 - **Floating damage numbers** over each hit and a counter for damage over time, Off, Auto or All, with Auto
   thinning them as the board fills
-- **An in-game dev panel** (`Ctrl`+`Shift`+`D`) for playtesting
+- **Sound and music**: every tower, spell and boss is heard; the menu has a theme that leads into the music of a level, and three
+  boss fights have music that follows the fight
+- **An in-game dev panel** for playtesting: turn Dev on in the settings, then `Ctrl`+`Shift`+`D`
 
 ## Quick start
 
@@ -36,10 +39,13 @@ mvn verify                # formatting, Checkstyle and the whole test suite
 | Key                         | Action                                            |
 |-----------------------------|---------------------------------------------------|
 | `q` `w` `e` `r` `t` `y` `u` | Pick a tower, then click a cell to place it       |
+| `1` to `9`                  | Cast a spell; on the menu, start that level       |
 | `Space`                     | Pause, or send the next wave                      |
 | `h` `j` `k`                 | Normal, fast, super fast                          |
 | `a` `s` `d` `f` `g`         | Buy the selected tower's affordable tier upgrades |
 | `Delete`                    | Sell the selected tower                           |
+| `v`                         | Sound off, or on again                            |
+| `Esc`                       | Cancel; with nothing to cancel, the settings      |
 
 The full controls are in [`docs/GAMEPLAY.md`](docs/GAMEPLAY.md#controls).
 
@@ -56,8 +62,8 @@ The full controls are in [`docs/GAMEPLAY.md`](docs/GAMEPLAY.md#controls).
   and `Java2DFrameRenderer` alone turns them into pixels
   ([0003](docs/adr/0003-frames-are-described-then-painted.md)).
 - **Runs reproduce.** A tick always runs in the same order, randomness comes from an injected seeded
-  source, and whatever the simulation iterates keeps a fixed order. A save between waves replays the
-  next wave tick for tick ([0021](docs/adr/0021-a-wave-starts-from-its-save.md)).
+  source, and whatever the simulation iterates keeps a fixed order. The state kept between waves
+  replays the next wave tick for tick ([0021](docs/adr/0021-a-wave-starts-from-its-save.md)).
 - **Balance is measured, not guessed.** Enemies, towers and waves are measured headless on one scale, prices are
   computed from what towers hold, and a player that tries before it buys checks that a level can be cleared with no
   leak while bare towers alone lose ([0039](docs/adr/0039-balance-is-measured-in-stages-on-one-scale.md)).
@@ -80,9 +86,8 @@ aiming for clean code and a clean architecture. The `CLAUDE.md` files hold the c
 
 Claude wrote the sound files too, as [recipes in code and scores](docs/features/sound/recipes/README.md), and I judged each by
 ear. Two sources come from outside. The music is played by the sampled instruments of the soundfont MuseScore_General. A local
-model, Stable Audio 3 Small SFX, made thirteen of the sounds, wholly or in part: the far thunder, the Thunder's clap and rumble,
-the end of the twins' fight, the Thunderstrike, the Aerie's launch and hit, the Scorcher's flame, the big enemies' death, the
-raincloud's burst, the raindrop's death, the upgrade and the victory.
+model, Stable Audio 3 Small SFX, made a good part of the effects, wholly or in part, most of them the bosses';
+[`NOTICES.txt`](src/main/resources/sound/NOTICES.txt) names each.
 
 ## Documentation
 

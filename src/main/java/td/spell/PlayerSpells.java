@@ -75,7 +75,7 @@ public final class PlayerSpells {
         };
     }
 
-    /** Any thread: asks for {@code cast}, which lands on the next tick with enemies out. */
+    /** Any thread: asks for {@code cast}, which the next tick lands or refuses. */
     public void request(CastRequest cast) {
         this.requests.add(cast);
     }

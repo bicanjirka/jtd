@@ -31,8 +31,8 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
   `TowerModifiers` factory that takes points (as `HEAVY_DAMAGE`); never a field added to `stats.damage()`, which is in
   damage units.
 - Ask a tower (`buffFor`, `prismMark()`, `aimsSingleShots()`), never test its type: `BeaconTower.lights`' one check stays the only one. A
-  kind finds a tower of its own kind only through `TowerVisitor.beaconOf`/`mortarOf`, never a visitor of its own (it
-  would name every kind).
+  kind finds a tower of its own kind only through `TowerVisitor.beaconOf`/`mortarOf`/`scorcherOf`, never a visitor of its
+  own (it would name every kind).
 
 ## Targeting
 
@@ -60,7 +60,8 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
   never takes the place of the normal attack, but a spell that takes aim holds it silent while it aims. A bar is
   fight state.
 - A player's spell waits out a cooldown (`Mechanic.cooldown()`) instead: the tower runs it (`SpellCooldowns`), the kind's
-  work shortens it through `cooldowns.shorten`, and `cooldowns.startOver` starts it again once the cast took (an aimed
+  work shortens it through `cooldowns.shorten` (or, as it starts, by `cooldownCutSeconds()`), and `cooldowns.startOver`
+  starts it again once the cast took (an aimed
   spell as it fires). It is fight state. What shortens it is asked of the work alone (a kind of shell, a leg that
   lands), never of who or which spell did it.
 - A player's spell is cast only when the player asks (ADR 0053), never in the kind's turn. Where the tower would cast
@@ -79,15 +80,15 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
   in the spec of the mechanic the node adds.
 - A node that adds a mechanic brings a `*Mechanic` class in the kind's package, listed in its `MechanicCatalogue`.
   Mechanics are pure: no tower, no world.
-- Never hand-write a node's bonus into a tower's description (`UpgradeNode.bonuses()` derives it); a node carries no
-  note. A number a mechanic's words quote lives in the mechanic, or in the rule it describes, never in the tower class.
+- Never hand-write a node's bonus into a tower's description (`NodeEffects.statRows()` and `sentences()` derive it);
+  a node carries no note. A number a mechanic's words quote lives in the mechanic, or in the rule it describes, never in the tower class.
 - The mechanic of a tier's own node leads its words with the term it is about, and lists in `applies()` every effect
   it puts on enemies or towers: the shop's "Free" row names that first term, then what the mechanic applies.
 - Every attacking tower applies `arming.adjustment(...)` to each hit it computes and reports each landed attack with
   `arming.report(...)` after its mechanics settled it; a dodge is never reported. A hit aimed at one enemy is
   `asAimed()` and lands through `hits.land`.
 - A dead zone goes on the `Reach` (`withDeadZone`), never `and`ed onto the query.
-- Nodes change only through `buyUpgrade`, `buyPath` and `downgrade`, the UI's included; each is check-and-act, so don't
+- Nodes change only through `buyUpgrade`, `buyPath`, `switchTo` and `downgrade`, the UI's included; each is check-and-act, so don't
   pre-check affordability.
 - Saves store the ids a tower owns: keep a surviving node's id, and raise `GameSaveText.FORMAT` when a change moves,
   removes or re-gates nodes (ADR 0023).
