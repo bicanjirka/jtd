@@ -1,6 +1,7 @@
 package td.balance;
 
 import org.junit.jupiter.api.Named;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import td.enemy.Ability;
@@ -34,10 +35,11 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Random legal play, sells and upgrades included, on one built-in level per test, so each level has the time budget
- * of a test: whatever a player does, every round clears, credits never go negative, and every enemy that walks in
- * ends exactly once, killed or leaked.
+ * Random legal play, sells and upgrades included, on one built-in level per test: whatever a player does, every round
+ * clears, no round starts with negative credits, and every enemy that walks in ends exactly once, killed or leaked.
+ * The time budget is wider than a test's usual one, since the first level also pays for a cold JVM.
  */
+@Timeout(30)
 class RandomPlayInvariantTest {
 
     private static final int SEEDS = 3;
@@ -60,16 +62,19 @@ class RandomPlayInvariantTest {
         boolean everyEnemyEnds = !someEnemyHatches(level);
 
         for (PlayRecord play : randomPlays(level)) {
-            assertThat(play.result().roundsCleared()).as("rounds cleared").isEqualTo(play.result().roundCount());
+            long seed = play.play().seed();
+            assertThat(play.result().roundsCleared()).as("rounds cleared with seed %d", seed).isEqualTo(play.result().roundCount());
             for (PlayRecord.Round round : play.rounds()) {
                 long ended = play.ends().stream().filter(end -> end.round() == round.number())
                         .mapToLong(end -> end.foe().maxHealth()).sum();
-                assertThat(round.economy().creditsAtStart()).as("credits at round %d", round.number()).isNotNegative();
+                assertThat(round.economy().creditsAtStart()).as("credits at round %d with seed %d", round.number(), seed)
+                        .isNotNegative();
                 if (everyEnemyEnds) {
-                    assertThat(ended).as("health that ended in round %d", round.number())
+                    assertThat(ended).as("health that ended in round %d with seed %d", round.number(), seed)
                             .isEqualTo(round.pressure().healthIn());
                 } else {
-                    assertThat(ended).isLessThanOrEqualTo(round.pressure().healthIn());
+                    assertThat(ended).as("health that ended in round %d with seed %d", round.number(), seed)
+                            .isLessThanOrEqualTo(round.pressure().healthIn());
                 }
             }
         }
