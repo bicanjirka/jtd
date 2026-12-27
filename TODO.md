@@ -11,9 +11,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Statistics per tower per node**: what each ability or node of a tower did over the level, in the tower panel and
   the end sheet of `docs/features/shipped/FEATURE-level-end.md`, so a player sees what a node is worth in their play. Needs a
   rule for who is credited with damage a node only raises (a crit, a debuff). Idea only.
-- **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
-  played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
-  Request written; the towers are built.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
 - **The host's eyes** (`docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md`, "The board's mood"): the eyes of the
   host whose hood the dark of a boss's phase is, waiting for how the bosses look. Idea only.
@@ -870,83 +867,105 @@ ability named after the effect it gives.
 
 ### The late game is over-supplied: the order of work
 
-A credit spent in the team of every tower holds about twenty times at Tier III what it holds bare (`towers.html`,
-Teams: 1.1, 1.9, 2.3, then 4.4 times from tier to tier), while a round's strength per credit it pays grows two to
-three times. So the last third of every level is won with credits to spare: on Iron Crossing the play check's best
-effort clears with no leak holding a third to a half of its credits from round 9 on. The entries below are the
-parts; this is their order, each step read in `book.html` (Overview and Teams) before the next.
+A credit spent in the team of every tower holds 11 times at Tier IV what it holds bare (`towers.html`, Teams), while a
+round's strength per credit it pays grows two to three times. So the last third of most levels is won with credits to
+spare: the best play never needs 72% of what The Amber Hive pays before its last round, 53% on The Storm Ridge, 42% on
+The Last Hour and 24% on Iron Crossing (`docs/TUNING.md`, "The levels played on these numbers"). The Rift is the
+exception: the players in code lose it, the owner has won it by hand. The towers' numbers and prices are settled but for
+the two entries on the team below; what is left is in the levels.
 
-- **Where:** the entries "Tier III runs away in the team", "One of every tower beats every named team" and "Iron
-  Crossing's rounds 8 to 15 pay several times what they ask" below; `docs/BALANCE.md` for the method.
-- **Approach:** (1) bring Tier III's climb
-  in the Teams table under the judge's bound, by the picks named there and by Tier II and III prices, in that
-  order, and only then write prices with `TowerPriceWriter`; (2) rerun `EnemyPowerReport` with every rank's freeze
-  drain; (3) retune Iron Crossing's rounds 8 to 15 to the room line and the play check's `idle`; (4) the other five
-  levels; (5) the Tier IV trees' numbers, which the same tables judge with no change to the tools.
+- **Where:** the entries of this section; `docs/BALANCE.md` for the method.
+- **Approach:** (1) the owner's answers to "Tier III runs away in the team", "One of every tower beats every named team"
+  and "How hard a level should be is not decided"; (2) Iron Crossing's rounds 8 to 15; (3) the other levels, by hand in
+  the wave panel or by the room line, with their bosses and gates.
 
 ### Tier III runs away in the team
 
-`towers.html` warns `runaway` for the judged team at Tier II (a credit holds 2.3 times the tier below) and Tier III
-(4.4 times), and `cheap tier` for Tier III of every tower alone (1.3 to 1.7 times). The team's builds as the search
-picked them are the Hexer, Ricochet, Dragon's Breath, Rich Mix and Deep Toll; putting any one back to its
-cluster's first member costs the team a tenth to a third, and they multiply. Team shares warns `keystone` three
-times: the team holds 42% without the Obelisk, 46% without the Burst and 48% without the Aerie. In the team the Hexer's Doom build
-holds half again what the Stormcaller does on a stream and on a group alike, and twice on a boss; the user means
-Doom as the answer to one strong enemy, so its worth on a group is the part to look at (Reckoning, Contagion, Twin
-Hex spread it). The nerf retune kept each tower's top state near what it was and cut the early ones, which is what
-steepened the climb.
+`towers.html` (sheet of 2026-12-27) warns `runaway` for the judged team at Tier II and Tier III: a credit holds 2.4 times
+the tier below at each. Tier IV adds 1.2 times. No tower is a keystone any more: without the Obelisk the team
+holds 51%, without the Aerie 53%, and more without any other. Alone, the Burst's, Scorcher's, Aerie's and Obelisk's Tier III
+warn `cheap tier` (1.5 to 1.7 times).
 
-- **Where:** the Tier II and III nodes of every `*Upgrades`; `TowerJudge.TEAM_GROWTH` and `STRONG` are the bounds;
-  `StrategyTeams` for what the search may pick; the prices `TowerReport` suggests (`tower-prices.tsv`): about twice
-  the written price for most Tier II and III nodes of the Sniper, Mortar and Scorcher, Hard Stones 10 to 50, Heavy
-  Rounds 20 to 60, Golden Flame 20 to 40.
-- **Approach:** first what the nodes do (Deep Toll with the Obelisk; how far a Doom spreads), each change read in
-  the Teams table from one `TowerBench --towers <it> --teams` and `TowerReport`; then prices, shown to the user as a list
-  of price, worth and suggestion before `TowerPriceWriter` writes them. A price moves cost only, so the team's
-  "a credit holds" answers at once.
+- **Where:** the Tier II and III nodes of every `*Upgrades`; `TowerJudge.TEAM_GROWTH` is the bound.
+- **Approach:** ask the owner whether the climb may stay: the final pass set the prices by a finished tower's budget, not
+  by this bound. If not, first what the nodes do, read in the Teams table from one `TowerBench --towers <it> --teams` and
+  `TowerReport`, then prices, shown as a list before `TowerPriceWriter` writes them. `docs/TUNING.md` holds the values
+  already refused.
 
 ### One of every tower beats every named team
 
-`towers.html`, Team strategies: a credit holds 2.75 Walkers in the team of all six, and 0.46 to 0.64 in control,
-shred, burn and hex, and the six lead every scenario. Nothing favours a narrow team: the copy surcharge taxes a
+`towers.html`, Team strategies (sheet of 2026-12-27, Tier IV): a credit holds 2.1 Walkers in the team of all six, and 0.6
+to 1.1 in control, shred, burn and hex, and the six lead every scenario. Nothing favours a narrow team: the copy surcharge taxes a
 second tower of a kind, never a sixth kind, and a tower earns the whole bounty of every enemy it reached as XP
-however many towers reached it, so a wide defence opens its tiers as fast as a narrow one. At equal cost a narrow
-team a tier ahead is already level with the wide one (hex at Tier III holds 418 for 685 credits, all six at Tier II
-351 for 675).
+however many towers reached it, so a wide defence opens its tiers as fast as a narrow one. A narrow team
+a tier ahead can beat the wide one (control at Tier III holds 700 for 685 credits, all six at Tier II 457 for 620).
 
 - **Where:** `td.tower.ExperienceAwarder` (what a tower earns of a walk's bounty); the gates in
   `td.tower.upgrade.UpgradeTier`; `StrategyTeams` for the teams measured; the proof affixes for waves.
 - **Approach:** ask the user first; the proposal is to share a walk's XP among the towers that reached it (each
   earns the bounty over the square root of their number, say), so a narrow defence reaches the next tier a round or
   two before a wide one, and what is built first matters. Then read Team strategies at the tier each team would have
-  open by a given round, not all at the top. Fewer credits alone do not do it: under any budget the six still hold
-  four times as much for a credit.
+  open by a given round, not all at the top. Fewer credits alone do not do it: at Tier IV the six hold two to
+  three times as much for a credit as any named team.
 
-### Only Iron Crossing's opening follows the room line
+### No level follows the room line to its end
 
-Iron Crossing starts on 80 credits and its rounds 1 to 8 stand at rooms 1.2 to 1.6 on the team yardstick; the play
-check's best effort clears the level with no leak. The other five levels were tuned against the paper reference
-tower: they open at 1.3 to 2.6 and end at 2.4 to 7.3, and their bosses' rounds were never played by the check.
+On the stored sheet of 2026-12-19 Iron Crossing's rooms start under the line (0.8 to 1.1 through round 7) and climb to
+3.4 at round 14. The others open at 1.2 to 1.3, near the line, and climb away from it: The Amber Hive to 6.7, The Storm
+Ridge to 3.9, The Last Hour to 2.5, The Rift to 2.1. The final pass's towers add about 3% to every room but the last ones: The
+Amber Hive 16 and The Rift 11 and 12 ask for more than the credits hold (`docs/TUNING.md`, "Waves"). Most bosses fall far
+too easily: the best play still holds the Iron Colossus at 766 power, Thunder at 673, the Warden at 367 and the Keeper at
+295, each written at 100.
 
-- **Where:** the wave files (`src/main/resources/td/level/*.waves`) other than `iron-crossing.waves`; `WardenEnemy`, `StormTwinsEnemy`, `KeeperEnemy` and the other bosses' numbers.
-- **Approach:** after the steps above it in "the order of work". Per level, `WavePowerReport --levels <it>` and the
-  targets in `docs/BALANCE.md`: set the starting credits to about 1.4 times the first round's need, raise ranks in
-  place of counts until room follows 1.4 down to 1.0, drop the set pay the line no longer needs; then
-  `PlayCheck --level <it>`.
+- **Where:** the wave files (`src/main/resources/td/level/*.waves`); `docs/BALANCE.md`, "The targets"; a boss's power is
+  written in its round's script.
+- **Approach:** after the steps above it in "the order of work". Per level, `WavePowerReport --levels <it>`: set the
+  starting credits to about 1.4 times the first round's need, raise ranks in place of counts until room follows 1.4 down to
+  1.0, drop the set pay the line no longer needs. Then the boss's power by `BossCheck`, and `PlayCheck --level <it>`. The
+  Labyrinth pays while it runs and the players in code buy only between rounds: it is tuned by hand.
 
 ### Iron Crossing's rounds 8 to 15 pay several times what they ask
 
-On the team yardstick its rooms climb from 1.2 at round 8 to about 4 at round 15, and the play check's best effort
-has 29% to 58% of everything paid unspent from round 7 on (1114 credits as the last round starts): once Tier II
-opens a credit holds several times what it held, and the rounds grow by count, which pays for itself.
+Its rooms climb from 1.3 at round 8 to 3.4 at round 14 (sheet of 2026-12-19), and the best play has 470 credits it never needs,
+24% of what the level paid before its last round (2026-12-26): once Tier II opens a credit holds several times what it
+held, and the rounds grow by count, which pays for itself.
 
-- **Where:** `IronCrossingLevel` rounds 8 to 15; the room line in `docs/BALANCE.md` ("The targets");
-  `PlayJudge.slackVerdict` is the judge.
-- **Approach:** after the towers and the ranks' freeze drains above, which move every round's need. Harder for the same
-  pay: rank (Veteran to Elite) and affixes (`stubborn50`, `unstoppable`, `armored50`, `warding`) in place of counts.
-  Loop `WavePowerReport --levels iron`, then `PlayCheck --players best`, until room follows the line, the best
-  effort still clears with no leak and its `idle` column stays under about 0.1 from round 8 on and under 0.05 at
-  the last round. Then the full `PlayCheck`: bare towers and every single tower must still lose.
+- **Where:** `src/main/resources/td/level/iron-crossing.waves`, rounds 8 to 15; the room line in `docs/BALANCE.md` ("The
+  targets"); `PlayJudge.slackVerdict` is the judge.
+- **Approach:** harder for the same pay: rank (Veteran to Elite) and affixes (`stubborn50`, `unstoppable`, `armored50`,
+  `warding`) in place of counts. Loop `WavePowerReport --levels iron`, then `PlayCheck --players best`, until room follows
+  the line, the best effort still clears with no leak and its `idle` column stays under about 0.1 from round 8 on and under
+  0.05 at the last round. Then the full `PlayCheck`: bare towers and every single tower must still lose.
+
+### One tower type alone wins two levels
+
+A player who builds one type alone must lose (`docs/BALANCE.md`, "Whether the level is won"). On 2026-12-26, one seed, the
+Burst alone cleared The Storm Ridge with no leak, and the Mortar alone survived The Last Hour with 1 leak of its 4 lives.
+
+- **Where:** `storm-ridge.waves` and `last-hour.waves` in `src/main/resources/td/level/`; `docs/TUNING.md`, "The levels
+  played on these numbers".
+- **Approach:** with each level's retune, whose stronger late rounds may close it alone; what remains asks for what that
+  tower answers badly (the Profiles table of `towers.html`). `PlayCheck --level <it> --players burst` (or `mortar`) checks it.
+
+### How hard a level should be is not decided
+
+The tools show that a level can be held and what can't hold it, not how it is for a person. Open: how much of what a level
+pays a good player should need, how often they should win the first level and the last, whether later levels start
+richer or only ask for more, and how many leaks each forgives. The lives are picks: 3 on Iron Crossing and The Rift, 4 on
+The Storm Ridge and The Last Hour, 5 on The Amber Hive and The Labyrinth.
+
+- **Where:** `STARTING_LIVES` in each `td.level.*Level`; `docs/BALANCE.md`, "The targets" and "What this does not settle".
+- **Approach:** the owner plays one level to its end in the wave panel and says what felt right; that becomes a target in
+  "The targets", the rest follow it.
+
+### No check shows that a gate asks for its answer
+
+`docs/BALANCE.md`, "The gates", says what each gate checks. The room only says that a gate is tight, not that the answer it
+was written for is the one that passes it, nor that at least two builds do.
+
+- **Where:** the gates' table; the notes above the gates in the wave files; `td.balance.RoundBench`.
+- **Approach:** after a level's retune, `RoundBench` on its gates with a team that has the answer, the same team without it, and
+  a second team that answers another way: the first and the last hold, the middle one leaks.
 
 ### Three Champions far over their old Boss are unplayed
 
@@ -1049,6 +1068,17 @@ lasts. The towers were tuned with it, but no fight showed it apart: at the floor
 
 - **Where:** the stacks' rows in `EffectKind`, `td.effect.PoolBurner`.
 - **Approach:** `BuildBench` with and without the stacks on a boss, where a pool burns longest.
+
+### The tower report still names 22 role breaches
+
+On the sheet of 2026-12-27 the Aerie is not the best buy against armor and plating at any tier (12 breaches; the Sniper, Scorcher
+and Obelisk lead it by up to 2.3 times), the Aerie and the Burst pass the Sniper on one target at Tier 0 (2), and at bare
+and Tier 0 towers stand under the Burst's floor or are far from equal to it (8). The final pass tuned to other
+targets, and nobody has said whether these rules still hold.
+
+- **Where:** `TowerJudge.RULES`; `docs/BALANCE.md`, "Verdicts", "The rules now"; the Roles table of `towers.html`.
+- **Approach:** ask the owner rule by rule. A rule that no longer holds leaves `TowerJudge` and `docs/BALANCE.md`; one that does
+  is met in the breaching tower, never in the Sniper.
 
 ### The tiers' XP gates are first guesses
 

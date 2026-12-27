@@ -1,5 +1,9 @@
 # Feature Request: The second balance pass, once the next-gen towers are in code
 
+**Status: superseded** (2026-12-27), never built as one pass. The towers were tuned by the final pass (`docs/BALANCE.md`,
+"The final pass"; `docs/TUNING.md`). What is left, the levels' waves, bosses, gates, lives and difficulty, is in `TODO.md`,
+"Levels". The text below is as it was written in November 2026: the tools and numbers it names are gone.
+
 ## Summary
 
 The first balance pass set the shape of every level against a tower that exists only on paper. Once the next-gen
@@ -47,7 +51,7 @@ Out of scope: new towers, new enemies, new levels.
 
 - `FEATURE-next-gen.md` and every next-gen tower doc: this pass starts when their towers are in code and does not
   change their designs; a tower that breaches the floor or the ceiling goes back to its own doc.
-- `shipped/FEATURE-balance-before-next-gen-towers.md`: the roster this pass tunes, final: the Templar, the insulated
+- `FEATURE-balance-before-next-gen-towers.md`: the roster this pass tunes, final: the Templar, the insulated
   Relay, reinforcements on a timer that pay nothing. The Warden and The Labyrinth are proved in play.
 - `TODO.md`, "Waves and clear bonuses are tuned on paper, not in play": this request closes it.
 

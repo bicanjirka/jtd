@@ -134,7 +134,7 @@ What it taught, and what a rewrite must keep:
 
 ## Interconnections
 
-- `docs/features/FEATURE-balance-after-next-gen-towers.md` and `TODO.md`, "Levels": the tuning this tool is for.
+- `TODO.md`, "Levels": the tuning this tool is for.
 - `TODO.md`, "`TowerDefense` has little room left": a feature that wires more there makes the cut first. This one does.
 - `TODO.md`, "Only a Java-code level catalog exists": the wave files are its first part.
 

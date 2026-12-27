@@ -242,9 +242,8 @@ where they cross. Whether a level at these rooms is won and by whom is the play 
   bonus that makes is never more than 0.6 of that round's bounty. A level whose rooms hold the line on bounties has none.
 - A level's **last round pays nothing** (the level build's rule): no round is left to spend it on.
 
-Only Iron Crossing's opening is tuned to these on the team yardstick: 80 credits, rooms 1.2 to 1.6 through round
-8. From there its rooms climb to about 4 at its last round; the other levels, tuned on the paper reference tower,
-stand at 1.3 to 2.6 early and 2.4 to 7.3 late (`TODO.md`, "The late game is over-supplied").
+No level meets these to its end yet: most open near the line and climb to two to seven times it (`TODO.md`, "No level follows
+the room line to its end").
 
 ### The gates
 
@@ -600,10 +599,9 @@ upgrades in each third of the level (`WARN` under 15%), each round's purchases a
 left standing. A purchase is judged by what it does on this board against this round, so a new tower, tier or
 level needs no change to the tool, and a tower taken off `TowerSheet.SUPPORT` gets its own player.
 
-Where Iron Crossing stands: the best effort clears with no leak, three quarters of its spending in upgrades. Its
-first six rounds take most of what the level has paid; from round 7 on it holds 29% to 58% of everything paid
-unspent, 1114 credits as the last round starts, so the slack verdict warns: the late rounds wait to be made
-stronger for the same pay (`TODO.md`).
+Where the levels stand is in [`TUNING.md`](TUNING.md), "The levels played on these numbers": on Iron Crossing the best effort
+clears with no leak and never needs 470 credits, 24% of what the level paid before its last round, so the slack verdict
+warns: the late rounds wait to be made stronger for the same pay (`TODO.md`).
 
 The best effort is a floor on what the level allows, not a person: it rehearses every round before it buys. A
 level it clears with nothing to spare is one a person loses.

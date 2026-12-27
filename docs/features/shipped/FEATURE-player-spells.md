@@ -228,7 +228,7 @@ cannot move and takes double damage for a while (the opposite of the Keeper's St
   and promised that Tier IV spreads power without adding any; the three new spells add some.
 - **Bosses** (`docs/features/shipped/FEATURE-champion-rank-and-type-bosses.md`): the Breach, the Menhir, Eagles and the Tether treat
   bosses apart, and a boss's turn holds the loop.
-- **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): every tower spell's
+- **Balance after the next-gen towers** (`docs/features/shipped/FEATURE-balance-after-next-gen-towers.md`): every tower spell's
   worth changes once the player chooses when and where.
 - **Board clarity** (`docs/features/shipped/FEATURE-board-clarity.md`): aiming looks, ready-charge markers, the Menhir and the
   plane are new things on the board. The Charge gauge already lights a ready spell's pip (hidden by `b`).

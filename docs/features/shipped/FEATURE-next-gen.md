@@ -1,7 +1,7 @@
 # Feature bundle: Next-gen towers
 
-**Status:** implemented: every doc below is built and its code review closed (2026-11-19). Only the second balance
-pass (`../FEATURE-balance-after-next-gen-towers.md`) is still open; it is its own request. The art is drawn in the
+**Status:** implemented: every doc below is built and its code review closed (2026-11-19). The second balance
+pass (`FEATURE-balance-after-next-gen-towers.md`) was its own request, since superseded. The art is drawn in the
 raised view the user chose (`next-gen-art/`). The
 root of the bundle: it began as the tower visual revamp, whose request is kept in the appendix, and grew to take in
 the towers' mechanics too.
@@ -37,7 +37,7 @@ Beacon. The Radar leaves the game ("The last three towers").
 | `FEATURE-next-gen-seeker-tower.md` | The Aerie (was the Hive) | tiers, looks; the Mortar's weighted draw | implemented |
 | `FEATURE-next-gen-pulse-tower.md` | The Obelisk, with the Radar's beam as its Sundial | tiers, looks | implemented |
 | `FEATURE-next-gen-aura-tower.md` | The Beacon, with the Radar's reveal | tiers, looks; every other tower's mark (Prism) | implemented |
-| `../FEATURE-balance-after-next-gen-towers.md` | The second balance pass, played by the built towers | every tower above in code | written; the towers are built |
+| `FEATURE-balance-after-next-gen-towers.md` | The second balance pass, played by the built towers | every tower above in code | superseded |
 | `FEATURE-next-gen-final-code-review.md` | The code review of the finished bundle: the Sniper's smells as questions for every tower, shared fixes, new rules | every tower above in code | implemented |
 | (none) | The Radar (`sonar`) leaves the game: "The last three towers" below | | done |
 
@@ -230,7 +230,7 @@ keys until those towers are built.
 ## Closing the bundle
 
 - **Balance**: first every bare tower roughly equal per credit, then tiers and prices, in
-  `../FEATURE-balance-after-next-gen-towers.md`. The placeholder entries in `TODO.md` ("Upgrade-tree node numbers", the
+  `FEATURE-balance-after-next-gen-towers.md`. The placeholder entries in `TODO.md` ("Upgrade-tree node numbers", the
   lab's ceiling) are judged then.
 - **Final sweep**: the ledger with every tower converted, then a manual pass over effects, glyphs, traits, statuses
   and `Palette` entries nothing reaches any more. The Radar left four tower-agnostic pieces with no node using them:

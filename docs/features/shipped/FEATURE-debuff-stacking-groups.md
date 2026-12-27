@@ -204,7 +204,7 @@ on the next feature for its source. A tenacity debuff idea is one line under "Fe
 
 ## Interconnections
 
-- `FEATURE-balance-after-next-gen-towers.md` (written, not shipped): every number here moves tower value. Sunder's
+- `FEATURE-balance-after-next-gen-towers.md` (since superseded): every number here moves tower value. Sunder's
   strip doubles, Unravel's doubles, Crack loses insulation, the Scorcher gains Singe, a lone Hexer's Vulnerable falls,
   pools last 2.3 times longer, and the Magma's Spell Ward grows stronger (its stack counts are enemy content to
   retune there). That pass should start after this one ships, or be told what moved.
