@@ -27,6 +27,7 @@ and their sources are in [`plans/shipped/tier-four/values.md`](plans/shipped/tie
 | 80 Walkers alone and 3,000 for the team at Tier IV, within 15%, without player spells; the team ranks first | A tower is weighed by itself, a spell by its player | 2026-12-23 |
 | Heavy Rack serves the Heavy and the Nuke, Aftershock the many Normals and the Heavy with Rich Mix | Each pick needs a home build | 2026-12-23 |
 | Frost is one rule for the player, whichever tower gave it: Chill 40% for 2 s, twice the damage to a frozen enemy, every 4th pulse freezes for 1 s where a node lets it freeze. Damage and area may differ | Cryo ground and the Yeti share one count on the enemy, and simple rules without exceptions come first (`td.zone.Frost`). The owner allows them to part where it can't be tuned; it could | 2026-12-18 (R15), 2026-12-24 |
+| Matter deals physical damage, energy and the supernatural magic: bullets, shells, bleeding, poison, radiation and the Obelisk's field against fire, frost, lightning, the Aerie, Shadow and Doom | Four fifths of what the usual team dealt was magic, so a player had no real choice between the types, and an enemy that adapts to the leading type always met magic | 2026-12-27 |
 | A Flare is a Normal shell that also leaves a flare | Same damage, load, blast and Aftershock. Only Coated Shells and Rich Mix tell them apart; whether Coated Shells should is open | 2026-12-24 |
 | An Air Strike's shells are fixed by the nodes, never drawn, and always cover 4 cells: Normal, Heavy, Normal; with Rich Mix always four; with Fusion one Nuke | The plain strike and Rich Mix's follow one simple rule, and the player knows what falls. A Flare takes the place of the first Normal and a payload of the second, so owning one more kind never costs a Heavy: Flare, payload, Normal, Heavy was refused, 4,100 from one cast against 5,800 | 2026-12-25 |
 
@@ -98,6 +99,21 @@ which is seeds 1-5 only. Every refused value is (1).
 | Soulbrand; Thunderstrike; Sharp Sting II, damage | 6; 145; 12 | 12; 200; 17 | Fork T1 95, Storm and Apex level | |
 | Burst and Aerie, free damage at Tier IV | 0 | +8 each | the team 2,570 to 2,860, lone Burst 34-46 to 48-63, Aerie 45-52 to 57-63, and no rule node carries a second stat | +8 on Charged Stones, Moonstone and Bloodstone instead: the same strength, two effects on a node |
 | Cryo's and Tar's ground, a pulse | 6, 22 | 4.5, 18 | Flare teams 3,560 to 3,380-3,520; a Mortar of nothing but payloads 108-125 alone to 100-108; Payload T1 90/98, T2 93/93 | Carpet Bombing at x2 for the same end: only Carpet falls (Loading T3 79%) |
+
+**Physical and magic damage** (2026-12-27, all with seeds 1-5 alone and in the team and 1-12 on real rounds, Tier IV). The magic share on eight late
+rounds: the usual team 79% to 68%, one built for physical with Tar and Dragon's Breath 66% to 38%, with Cryo and the Yeti 64% to 43%. The usual team
+holds about 4% more. On the bench the judged team gains 1 to 5% at every tier; only against enemies that fade out of sight does it lose, 18 and 15%
+at Tiers III and IV, not shown to be more than chance. Prices stay: no node's share of its tower's worth left its price. Bosses, whole levels and
+other seeds are not measured.
+
+| Number | Before | Chosen | Why | Refused |
+| --- | --- | --- | --- | --- |
+| Bleed on an enemy slowed or held | by cells walked, nothing when held | as one cell a second at least | a team that slows and freezes made Bleed worthless. On real rounds against the usual team, whose Sniper takes Silver Round and Mortar Concussion: Hollow Point -2.5% to +1.0%, Shrapnel -7.2% to -1.5% | shares raised without the rule, Hollow Point and Shrapnel at 20 and 40%: -3.2 and -4.8%; 30 and 60%: -0.2 and -5.4%, and Hollow Point 96 alone |
+| Hollow Point's and Shrapnel's share a cell | 10 and 20% | as today | with the rule both are level with their rivals | 15 and 30% with the rule: +4.3 and -0.7%, and the Heavy with Shrapnel 66 alone to 50 with Concussion |
+| Obelisk's field | magic | physical, past armor and plating | the team about +1%; alone 78 to 80 | physical that armor and plating hold: 70 alone, and against plating a bare Obelisk holds nothing and a finished one 60 Walkers in place of 123; true damage: it would lose the Obelisk's own Toll |
+| Tar and Blight, poison | magic, 18 a pulse and 21 | physical, the same | Tar +2.9% on real rounds, Blight +8.1%; Tar alone 78 to 43 against plating and 48 to 63 against magic resist, a choice | Tar 20 and 22: +3.3 and +4.7%, still 43 against plating; Blight 24 and 28: +11.8 and +12.9%, further ahead of Doom |
+| Radiation | 50 magic a second | 64 true physical damage | the owner's: one dose for the whole board, which also goes past the Warden's shell and the Knight's great shield, as Doom does. The Nuke's build with all of this table -15.0 to -11.6% on real rounds, alone 78 to 89 over five fights | 50, with nothing else changed: physical -16.4%, past armor and plating -14.4%; the latter with all of this table -11.3% and 79 alone |
+| Cryo and the Yeti | magic | as today | frost and fire are both heat | physical: the Yeti alone 84 to 12 against plating |
 
 **Clusters under 85% that no number mends.** The owner accepted them on 2026-12-24.
 

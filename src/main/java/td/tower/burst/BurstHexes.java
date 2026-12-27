@@ -251,7 +251,7 @@ final class BurstHexes {
 
         @Override
         public void poison(EnemyMob target, float points) {
-            Damage fuel = Damage.magic(DamageUnits.ofPoints(points));
+            Damage fuel = Damage.physical(DamageUnits.ofPoints(points));
             BurstHexes.this.hits.apply(target, sink -> Effect.poison(fuel, sink));
         }
     }

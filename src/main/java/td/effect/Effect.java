@@ -38,6 +38,8 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     /** A duration that never runs out: the effect holds until it breaks, something removes it, or its carrier dies. */
     public static final int LASTING_TICKS = Integer.MAX_VALUE;
     public static final int BLEED_TICKS = Math.round(4 * TickRate.TICKS_PER_SECOND);
+    /** The pace a Bleed counts at least, in cells a second, so what holds an enemy never stops its Bleed. */
+    public static final float BLEED_LEAST_PACE = 1f;
     private static final EffectDynamics FLAG = new EffectDynamics.Flag();
 
     /** Takes {@code strength} of base speed away for {@code durationTicks} (0.5 is half speed). */
@@ -246,7 +248,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
 
     /**
      * Physical damage for every cell the enemy travels while it lasts ({@link #BLEED_TICKS}, whoever applies it),
-     * {@code damagePerCell} (in damage units) each, carried in {@code damagePerTick}, which a bleed never deals.
+     * {@code damagePerCell} (in damage units) each, and never for fewer than {@link #BLEED_LEAST_PACE} gives.
      */
     public static Effect bleeding(int damagePerCell, int durationTicks, DamageSink sink) {
         return of(EffectKind.BLEEDING, durationTicks, sink, new EffectDynamics.Distance(Damage.physical(damagePerCell)));
@@ -278,11 +280,11 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     }
 
     /**
-     * Radiation: {@code pointsPerSecond} of magic damage that halves every {@code halfLifeTicks}, and lasts until it is
+     * Radiation: {@code pointsPerSecond} of true physical damage that halves every {@code halfLifeTicks}, and lasts until it is
      * spent; a second dose adds to what is left of the first.
      */
     public static Effect irradiated(float pointsPerSecond, int halfLifeTicks, DamageSink sink) {
-        EffectDynamics.Dose dose = new EffectDynamics.Dose(DamageType.MAGIC,
+        EffectDynamics.Dose dose = new EffectDynamics.Dose(DamageType.PHYSICAL,
                 DamageUnits.ofPoints(pointsPerSecond) / TickRate.TICKS_PER_SECOND, halfLifeTicks);
         return of(EffectKind.IRRADIATED, dose.ticksLeft(), sink, dose);
     }

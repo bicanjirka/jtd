@@ -485,7 +485,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Effect | Group | Side | What it does |
 |---|---|---|---|
 | Chill | Control | Debuff | Slows by what its source gives; only the strongest slow counts, and speed comes back over its last 0.5 s. |
-| Burn | Affliction | Debuff | A pool of fuel that it deals in full, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in; it adds a stack of Scorch every 0.5 s while it lasts, and every tower can see and aim at it. |
+| Burn | Affliction | Debuff | A pool of fuel that it deals in full as magic damage, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in; it adds a stack of Scorch every 0.5 s while it lasts, and every tower can see and aim at it. |
 | Freeze | Control | Debuff | Stops it where it stands, keeps its abilities from firing and breaks what it is casting; it can't dodge: its Agility counts as none unless it is lower still; time under it shortens the next one, and walking wins that back, more slowly at higher rank, so over time a Freeze holds a Grunt at most 75% of the time, a Soldier 67%, a Veteran 56%, an Elite 44%, a Champion 33% and a Boss 25%. |
 | Shield | Boon | Buff | Takes a hit before armor does, until its amount is spent or it runs out; more Spirit makes it hold more, shields from different sources add up, and damage over time goes past it, unless it is a shield against all damage. |
 | Kneel | Boon | Buff | Stands where it is for 3 s; nothing shortens or lengthens it, and a Freeze or a Daze on it runs beside it. If it still lives when that ends, its health is brought up to a third of full. |
@@ -493,9 +493,9 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Heal | Boon | Buff | Adds to its Regeneration while it lasts; heals from different sources add up. |
 | Vulnerable | Weakness | Debuff | Each stack: Physical damage taken and Magic damage taken +15%, up to 3 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Reveal | Mark | Debuff | Every tower can see and aim at it, and it can't gain Invisibility. |
-| Poison | Affliction | Debuff | A pool of fuel that it deals in full, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in; it adds a stack of Sicken every 0.5 s while it lasts. |
+| Poison | Affliction | Debuff | A pool of fuel that it deals in full as physical damage, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in; it adds a stack of Sicken every 0.5 s while it lasts. |
 | Scorch | Weakness | Debuff | Each stack: Resilience -1, up to 200 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
-| Radiation | Affliction | Debuff | Magic damage that halves at a steady pace as it runs, until it deals under 0.5 a second; a second dose adds to what is left of the first; while it lasts its Regeneration can't rise above 0, so a Heal restores nothing. |
+| Radiation | Affliction | Debuff | True physical damage, which nothing an enemy has reduces or raises, that halves at a steady pace as it runs, until it deals under 0.5 a second; a second dose adds to what is left of the first; while it lasts its Regeneration can't rise above 0, so a Heal restores nothing. |
 | Sicken | Weakness | Debuff | Each stack: Spirit -1, up to 200 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Sunder | Weakness | Debuff | Each stack: Armor -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Expose | Mark | Debuff | Each stack: Agility and Resilience -25, more and stronger crits on it, up to 3 stacks; each tower keeps its own share for as long as it keeps it up. |
@@ -515,8 +515,8 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Crack | Weakness | Debuff | Each stack: Plating -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Singe | Weakness | Debuff | Each stack: Insulation -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Tar | Weakness | Debuff | Slows by 40%; only the strongest slow counts, and speed comes back over its last 0.5 s. |
-| Bleed | Affliction | Debuff | Physical damage for every cell it travels, ignoring Armor and Plating; standing still, it takes none. |
-| Soulfire | Affliction | Debuff | A pool of fuel that it deals in full, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in, its own beside Burn and Poison; it adds a stack of Scorch and Sicken every 0.5 s while it lasts, and every tower can see and aim at it. |
+| Bleed | Affliction | Debuff | Physical damage for every cell it travels, ignoring Armor and Plating; slowed or held, it never takes less than if it walked one cell a second. |
+| Soulfire | Affliction | Debuff | A pool of fuel that it deals in full as magic damage, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in, its own beside Burn and Poison; it adds a stack of Scorch and Sicken every 0.5 s while it lasts, and every tower can see and aim at it. |
 | Ages | Weakness | Debuff | Tenacity -15: what is put on it while it lasts lasts longer, and its fuel comes in stronger. |
 | Sprint | Boon | Buff | Move speed +60%. |
 | Hasten | Boon | Buff | Move speed and Cast speed x2; Freeze and Daze still stop it. |
@@ -545,7 +545,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Splash | Buff | Where a shot lands it bursts: every enemy within the blast's edge takes a share of its hit, every enemy within its radius all of it. |
 | Heavy | Buff | A shell that hits harder than a Normal one and flies slower. |
 | Nuke | Buff | Two Heavy shells fused: a harder hit in a wider Splash that leaves fallout applying Dead Zone and Sicken, and a flash that gives every enemy on the board Radiation. |
-| Payload | Buff | A special shell: the Mortar's damage as magic, and ground it leaves where it lands. |
+| Payload | Buff | A special shell: the Mortar's damage, physical from tar and magic from fire and frost, and ground it leaves where it lands. |
 | Napalm | Buff | A Payload that leaves flames that apply Burn. |
 | Tar Shell | Buff | A Payload that leaves tar applying Tar and Poison, and holding Wither on whatever stands in it. |
 | Cryo | Buff | A Payload that leaves frost dealing magic damage, more to an enemy under Freeze, and applying Chill, and Freeze to an enemy once it has taken enough pulses of frost. |

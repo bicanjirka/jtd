@@ -309,11 +309,11 @@ time it buys, a kill for what it triggers, a miss for the leak it causes.
 | stream | eight Veteran Walkers, five seconds apart | sustained single-target damage |
 | group | twelve Soldier Walkers in a tight column | area damage |
 | boss | one Champion Walker | one target at the top of the ladder |
-| armored, plated, resist | a stream of Walkers with armor, with plating, with magic resist | each defence; resist is fought beside a bare Obelisk and a bare Scorcher, since the two partners deal no magic |
+| armored, plated, resist | a stream of Walkers with armor, with plating, with magic resist | each defence; resist is fought beside a bare Obelisk and a bare Scorcher, since the usual two partners deal no magic; of these two only the Scorcher does |
 | hidden, fast, elusive | a stream of Walkers that fade out of sight once hit, that run faster the more they are hurt, that dodge | each trick |
 | regen | a stream of Walkers whose health comes back all the time | what turns a heal into damage |
 | tank | a stream of Veteran Walkers at a little over half their speed, fought beside five bare Snipers | what a hex or a mark adds to focused fire; the stream's kills feed what a tower earns by killing |
-| controlled | a stream of Veteran Walkers, fought beside a bare Obelisk, Sniper and Aerie | enemies slowed and frozen by other towers, as on most boards: a bleed that runs on cells walked is worth less, a stop that lengthens another is worth more |
+| controlled | a stream of Veteran Walkers, fought beside a bare Obelisk, Sniper and Aerie | enemies slowed and frozen by other towers, as on most boards: a bleed that runs on cells walked falls to its least pace, a stop that lengthens another is worth more |
 | mending | a stream of Walkers that heal themselves by a short cast | what turns the heal, or breaks or silences the cast |
 | shielding | a stream of Walkers that shield themselves again and again | what breaks or ignores a shield |
 | jamming | a stream of Walkers that weaken the towers near them | reach, and what protects a tower |

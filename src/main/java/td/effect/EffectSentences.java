@@ -18,14 +18,14 @@ final class EffectSentences {
     static TermText of(EffectKind kind) {
         return switch (kind) {
             case CHILL -> slowing("slows by what its source gives");
-            case IRRADIATED -> TermText.of("magic damage that halves at a steady pace; a second dose adds to what is left of the "
+            case IRRADIATED -> TermText.of("true physical damage that halves at a steady pace; a second dose adds to what is left of the "
                     + "first; while it lasts its ").plus(EnemyStat.REGENERATION).plus(" can't rise above 0, as under ")
                     .plus(EffectKind.WITHERED);
             case AGES -> changes(TermNumbers.signed(perStack(kind, EnemyStat.TENACITY)), EnemyStat.TENACITY)
                     .plus(": what is put on it while it lasts lasts longer, and its fuel comes in stronger");
             case WITHERED -> TermText.of("while it lasts its ").plus(EnemyStat.REGENERATION)
                     .plus(" can't rise above 0, so a ").plus(EffectKind.HEAL).plus(" restores nothing");
-            case BURN -> pool().plus("; it adds ")
+            case BURN -> pool("magic").plus("; it adds ")
                     .plus(earned(kind)).plus(" while it lasts, and every tower can see and aim at it");
             case FREEZE -> TermText.of("stops it, keeps its abilities from firing and breaks what it is casting; it can't dodge; "
                     + "time under it shortens the next one, and walking wins that back, more slowly at higher rank");
@@ -40,7 +40,7 @@ final class EffectSentences {
                     .plus(inShares(kind));
             case REVEALED -> TermText.of("every tower can see and aim at it, and it can't gain ")
                     .plus(EffectKind.INVISIBLE);
-            case POISON -> pool().plus("; it adds ")
+            case POISON -> pool("physical").plus("; it adds ")
                     .plus(earned(kind)).plus(" while it lasts");
             case SCORCHED -> TermText.of("each stack: ")
                     .plus(changes(TermNumbers.signed(perStack(kind, EnemyStat.RESILIENCE)), EnemyStat.RESILIENCE))
@@ -89,8 +89,9 @@ final class EffectSentences {
                     .plus(inShares(kind));
             case TARRED -> slowing("slows by what its source gives");
             case BLEEDING -> TermText.of("physical damage for every cell it travels, ignoring ").plus(EnemyStat.ARMOR)
-                    .plus(" and ").plus(EnemyStat.PLATING).plus("; standing still, it takes none");
-            case SOULFIRE -> pool().plus("; it runs beside ").plus(EffectKind.BURN)
+                    .plus(" and ").plus(EnemyStat.PLATING).plus("; slowed or held, it never takes less than if it walked "
+                            + TermNumbers.cells(Effect.BLEED_LEAST_PACE) + " a second");
+            case SOULFIRE -> pool("magic").plus("; it runs beside ").plus(EffectKind.BURN)
                     .plus(" and ").plus(EffectKind.POISON).plus(", adds ")
                     .plus(earned(kind)).plus(" while it lasts, and every tower can see and aim at it");
             case SPRINTING -> changes(
@@ -117,9 +118,9 @@ final class EffectSentences {
         };
     }
 
-    /** What every pool does with its fuel. */
-    private static TermText pool() {
-        return TermText.of("a pool of fuel that it deals in full, faster the more it holds; fuel adds up with no cap, and ")
+    /** What every pool does with its fuel, which it deals as {@code type}. */
+    private static TermText pool(String type) {
+        return TermText.of("a pool of fuel that it deals in full as " + type + " damage, faster the more it holds; fuel adds up with no cap, and ")
                 .plus(EnemyStat.TENACITY).plus(" shrinks what comes in");
     }
 

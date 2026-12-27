@@ -17,6 +17,7 @@ import td.zone.ZonePulse;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -42,11 +43,11 @@ public enum ShellKind {
             Optional.of(TowerStat.HEAVY_DAMAGE), ShellKind.NUKE_HEAVIES, Blast.of(1.6f, 1.6f, 0.75f), 0.75f,
             Optional.of(Ground.ofBlast(ZoneKind.FALLOUT, "fallout", 0.8f, 140, 0f)),
             Set.of(EffectKind.DEAD_ZONE, EffectKind.SICKENED, EffectKind.IRRADIATED), false),
-    /** A payload deals magic: its blast burns, and the ground where it lands too. */
+    /** A payload's blast deals what its ground does: fire and frost magic, tar physical. */
     NAPALM(ShellLook.NAPALM, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.NAPALM_SHELL), DamageType.MAGIC,
             Optional.empty(), 1f, Blast.NORMAL, 1.25f,
             Optional.of(Ground.fixed(ZoneKind.BURNING_GROUND, "flames", 1f, 60, 26f)), Set.of(EffectKind.BURN), false),
-    TAR(ShellLook.TAR, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.TAR_SHELL), DamageType.MAGIC,
+    TAR(ShellLook.TAR, TowerStat.PAYLOAD_LOAD, Optional.of(TowerTerm.TAR_SHELL), DamageType.PHYSICAL,
             Optional.empty(), 1f, Blast.NORMAL, 1.25f,
             Optional.of(Ground.fixed(ZoneKind.TAR, "tar", 1.2f, 60, 18f).withSlow(0.4f, 1f)),
             Set.of(EffectKind.TARRED, EffectKind.POISON, EffectKind.WITHERED), false),
@@ -63,8 +64,8 @@ public enum ShellKind {
     /** How many Heavies' damage a Nuke deals: less than the two it is made of. */
     public static final float NUKE_HEAVIES = 1.7f;
 
-    /** The magic damage a second of the Radiation a Nuke's flash gives, as it starts. */
-    public static final float RADIATION_POINTS_PER_SECOND = 50f;
+    /** The true damage a second of the Radiation a Nuke's flash gives, as it starts. */
+    public static final float RADIATION_POINTS_PER_SECOND = 64f;
     /** How long that Radiation takes to fall to half. */
     public static final int RADIATION_HALF_LIFE_TICKS = Math.round(2 * TickRate.TICKS_PER_SECOND);
 
@@ -144,7 +145,7 @@ public enum ShellKind {
     /** What its flash gives every enemy on the board, said after "its flash gives every enemy on the board". */
     public TermText flashText() {
         return TermText.of(EffectKind.IRRADIATED).plus(" of " + TermNumbers.number(RADIATION_POINTS_PER_SECOND)
-                + " magic damage a second, halving every "
+                + " points a second of physical ").plus(TowerTerm.TRUE_DAMAGE).plus(", halving every "
                 + TermNumbers.seconds(RADIATION_HALF_LIFE_TICKS / TickRate.TICKS_PER_SECOND));
     }
 
@@ -172,10 +173,10 @@ public enum ShellKind {
         return Math.round(this.times * (stats.damage() + this.bonus.map(stats::value).orElse(0f)));
     }
 
-    /** What it hits for, said after "each deals": "the Mortar's damage", "the Mortar's damage as magic". */
+    /** What it hits for, said after "each deals": "the Mortar's damage", and for a payload its type too. */
     public String damageText() {
-        return "the Mortar's damage" + (this.damageType == DamageType.MAGIC ? " as magic" : "")
-                + (this.isPayload() ? " (no Normal bonus)" : "");
+        return "the Mortar's damage" + (this.isPayload()
+                ? " as " + this.damageType.name().toLowerCase(Locale.ROOT) + " (no Normal bonus)" : "");
     }
 
     /** Its name as the player reads it: "Normal", or its term. */
@@ -289,7 +290,7 @@ public enum ShellKind {
     public record Ground(ZoneKind kind, String noun, float radiusCells, float blastShare, int lifetimeTicks,
                          ZonePulse pulse) {
 
-        /** Ground {@code radiusCells} wide whose pulses deal {@code pulsePoints} points of magic damage; 0 for none. */
+        /** Ground {@code radiusCells} wide whose pulses are worth {@code pulsePoints} points, as its kind takes them; 0 for none. */
         static Ground fixed(ZoneKind kind, String noun, float radiusCells, int lifetimeTicks, float pulsePoints) {
             return new Ground(kind, noun, radiusCells, 0f, lifetimeTicks, ZonePulse.of(DamageUnits.ofPoints(pulsePoints)));
         }

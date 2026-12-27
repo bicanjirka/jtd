@@ -84,7 +84,7 @@ public enum EffectKind implements Term {
             .perStack(EnemyStat.INSULATION, -DamageUnits.ofPoints(5f))),
     /** Stuck in tar: a plain slow, as strong as its source gives. */
     TARRED("Tar", EffectRule.of(EffectCategory.DEBUFF).tagged(EffectTag.ONLY_SLOWS)),
-    /** Takes physical damage for every cell it travels; a stopped enemy takes none. */
+    /** Takes physical damage for every cell it travels, and never less than at a slow walk, whatever holds it. */
     BLEEDING("Bleed", EffectRule.of(EffectCategory.DAMAGE_OVER_TIME)),
     /** A third fuel pool: it stacks with burn and poison, burns what is immune to fire and marks resilience and spirit. */
     SOULFIRE("Soulfire", EffectRule.of(EffectCategory.DAMAGE_OVER_TIME).asAPool()
@@ -104,7 +104,7 @@ public enum EffectKind implements Term {
     /** No regeneration above zero while it lasts, so a heal over time gives nothing. */
     WITHERED("Wither", EffectRule.of(EffectCategory.DEBUFF)
             .perStack(EnemyStat.REGENERATION, StatModifier.capAtShareOfBase(0f))),
-    /** Radiation: magic damage that halves as it runs, and no regeneration above zero while it does. */
+    /** Radiation: true damage that halves as it runs, and no regeneration above zero while it does. */
     IRRADIATED("Radiation", EffectRule.of(EffectCategory.DAMAGE_OVER_TIME).asADose()
             .perStack(EnemyStat.REGENERATION, StatModifier.capAtShareOfBase(0f))),
     /** Less damage taken of either type, a stack a point; what gives it holds it at its own stacks. */

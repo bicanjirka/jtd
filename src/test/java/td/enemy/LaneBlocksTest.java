@@ -9,12 +9,14 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Vec2;
 import td.stat.EnemyStat;
+import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** A stone on the lanes: no walker steps into it, the crowd waits behind it, and everything else goes where it goes. */
 class LaneBlocksTest {
@@ -119,16 +121,16 @@ class LaneBlocksTest {
     }
 
     @Test
-    void aBleedingWalkerWaitingAtTheStoneLosesNothingWhileItStands() {
+    void aBleedingWalkerWaitingAtTheStoneBleedsNoFasterThanOneStandingStill() {
         DefinedEnemyMob mob = this.walker();
         this.stone();
         this.walk(REACH_TICKS);
         List<Damage> bled = new ArrayList<>();
 
         mob.applyEffect(Effect.bleeding(100, 1000, bled::add));
-        this.walk(20);
+        this.walk(Math.round(TickRate.TICKS_PER_SECOND));
 
-        assertThat(bled).isEmpty();
+        assertThat((float) bled.stream().mapToInt(Damage::amount).sum()).isCloseTo(100 * Effect.BLEED_LEAST_PACE, within(1f));
     }
 
     @Test

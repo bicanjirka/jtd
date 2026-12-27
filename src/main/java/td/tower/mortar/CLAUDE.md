@@ -11,8 +11,8 @@
   Normals it calls (`FiredShell.called`) are past the magazine's.
 - What the pane says of a kind is a `ShellProfile` the tower works out from what it would fire now, and its chances
   come from `MagazineSpec.chances()`: never the kind's constants or the weights read in the UI.
-- A shell's ground's pulse is flat points, never a share of the damage; a payload's blast is the Mortar's damage as
-  magic, never a Normal's bonus.
+- A shell's ground's pulse is flat points, never a share of the damage; a payload's blast is the Mortar's damage in
+  its kind's own type, never a Normal's bonus.
 - A coated Normal puts a share of a pulse of its payload's ground on what its blast reaches, through the ground's own
   `ZoneEffects.touch`: never a zone of its own, never a second hit.
 - The reload art reads the reload under way (`getCoolDownFraction`, `reloadTicks`), never one period.

@@ -209,7 +209,7 @@ public final class MobSeal implements MobMechanic {
     @Override
     public Optional<TraitEntry> traitEntry(DefinedEnemyMob mob) {
         TermText rule = TermText.of("while it lies sealed in a whole shell, only " + TermNumbers.percent(this.rule.shell().taken())
-                + " of each hit gets through, damage over time as much as any, and nothing goes past that");
+                + " of each hit gets through, damage over time as much as any, and only true damage goes past that");
         if (!this.open || !this.whole) {
             return Optional.of(TraitEntry.of(TraitTerm.AMBER_SHELL, rule).asDormant());
         }

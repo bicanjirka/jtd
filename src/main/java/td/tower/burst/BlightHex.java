@@ -21,7 +21,7 @@ public final class BlightHex implements Hex {
     private static final float SECONDS = 4f;
     /** The slow it has grown to when it ends, as it was cast. */
     static final float SLOW_AT_END = 0.3f;
-    /** The poison's fuel, in points of magic damage. */
+    /** The poison's fuel, in points of physical damage. */
     private static final float POISON_POINTS = 21f;
     /** How much its slow grows a tick, as cast. */
     public static final float SLOW_PER_TICK = SLOW_AT_END / (SECONDS * TickRate.TICKS_PER_SECOND);
@@ -60,7 +60,7 @@ public final class BlightHex implements Hex {
     public TermText describe() {
         return TermText.of(EffectKind.BLIGHT, TermText.of("for " + TermNumbers.seconds(SECONDS) + ": ")
                 .plus(EffectKind.POISON).plus(" of " + TermNumbers.number(POISON_POINTS)
-                        + " magic damage, and a slow that grows steadily to "
+                        + " physical damage, and a slow that grows steadily to "
                         + TermNumbers.percent(SLOW_AT_END) + " at its end; cast again, it starts over and never slows less"));
     }
 }

@@ -41,7 +41,7 @@ public enum TowerTerm implements Term {
     HEAVY_SHELL("Heavy", Side.BUFF, "a shell that hits harder than a Normal one and flies slower"),
     NUKE_SHELL("Nuke", Side.BUFF, "two {} shells fused: a harder hit in a wider {}, fallout with {} and {}, and a flash that gives "
             + "every enemy on the board {}", HEAVY_SHELL, SPLASH, EffectKind.DEAD_ZONE, EffectKind.SICKENED, EffectKind.IRRADIATED),
-    PAYLOAD("Payload", Side.BUFF, "a special shell: the Mortar's damage as magic, and ground it leaves where it lands"),
+    PAYLOAD("Payload", Side.BUFF, "a special shell: the Mortar's damage, magic or physical by its kind, and ground it leaves where it lands"),
     NAPALM_SHELL("Napalm", Side.BUFF, "a {} that leaves flames that apply {}", PAYLOAD, EffectKind.BURN),
     TAR_SHELL("Tar Shell", Side.BUFF, "a {} that leaves tar applying {} and {}, and holding {} on whatever stands in it", PAYLOAD, EffectKind.TARRED, EffectKind.POISON, EffectKind.WITHERED),
     CRYO_SHELL("Cryo", Side.BUFF, "a {} that leaves frost: {}, magic damage that is higher under {}, and a {} after "

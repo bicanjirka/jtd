@@ -15,6 +15,6 @@ interface HexHand {
     /** Blight for {@code ticks}: a slow growing by {@code slowPerTick} from {@code start}. */
     void blight(EnemyMob target, int ticks, float slowPerTick, float start);
 
-    /** Poison whose fuel is {@code points} of magic damage. */
+    /** Poison whose fuel is {@code points} of physical damage. */
     void poison(EnemyMob target, float points);
 }

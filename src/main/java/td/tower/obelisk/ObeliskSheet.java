@@ -28,7 +28,7 @@ final class ObeliskSheet implements TowerSheetContent {
 
     @Override
     public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
-        return rows.byField(DamageType.MAGIC, stats, parts);
+        return rows.byField(DamageType.PHYSICAL, stats, parts);
     }
 
     /** The pace of Toll, which a field that builds none would list: what builds Toll says it. */

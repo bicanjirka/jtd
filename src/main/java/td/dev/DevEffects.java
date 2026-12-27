@@ -106,7 +106,7 @@ public final class DevEffects {
         return switch (kind) {
             case CHILL -> one(List.of(SECONDS, SLOW), in -> Effect.chill(in.value(1) / 100f, in.ticks(0), in.sink()));
             case BURN -> one(List.of(FUEL), in -> Effect.burn(in.magic(0), in.sink()));
-            case POISON -> one(List.of(FUEL), in -> Effect.poison(in.magic(0), in.sink()));
+            case POISON -> one(List.of(FUEL), in -> Effect.poison(in.physical(0), in.sink()));
             case SOULFIRE -> one(List.of(FUEL), in -> Effect.soulfire(in.magic(0), in.sink()));
             case BLEEDING -> one(List.of(SECONDS, DAMAGE_PER_CELL),
                     in -> Effect.bleeding(DamageUnits.ofPoints(in.value(1)), in.ticks(0), in.sink()));
@@ -150,7 +150,7 @@ public final class DevEffects {
                     in -> Effect.backlash(in.ticks(0), DamageUnits.ofPoints(in.value(1)), in.sink()));
             case BLIGHT -> new Builds<>(List.of(SECONDS, FUEL), in -> List.of(
                     Effect.blight(in.ticks(0), BlightHex.SLOW_PER_TICK, 0f, 0f, in.sink()),
-                    Effect.poison(in.magic(1), in.sink())));
+                    Effect.poison(in.physical(1), in.sink())));
         };
     }
 
@@ -243,6 +243,10 @@ public final class DevEffects {
         /** A field in points, as magic damage in units. */
         Damage magic(int field) {
             return Damage.magic(DamageUnits.ofPoints(this.value(field)));
+        }
+
+        Damage physical(int field) {
+            return Damage.physical(DamageUnits.ofPoints(this.value(field)));
         }
     }
 

@@ -33,7 +33,7 @@ import java.util.OptionalInt;
 
 
 /**
- * The Obelisk: a kill box. Every enemy in its field, hidden ones included, takes a little magic damage every tick and
+ * The Obelisk: a kill box. Every enemy in its field, hidden ones included, takes a little physical damage every tick and
  * the field's drag, whether or not a visible one is there to trigger it. Once its spec says so it builds Toll on those
  * inside: each stack deepens the drag and makes it take more damage from every source. Toll is the enemy's, so fields that overlap add to
  * the same stacks and the deeper drag holds. Its worth is how long it holds the enemies and how much harder every

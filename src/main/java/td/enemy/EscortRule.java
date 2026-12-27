@@ -55,7 +55,7 @@ public record EscortRule(SpawnEnemiesAction guards, float bare, float each) impl
 
     TermText said() {
         return TermText.of("through phase 1 of its fight it carries a great shield: it takes " + TermNumbers.percent(this.bare)
-                + " less from every hit, damage over time as much as any, and " + TermNumbers.percent(this.each)
+                + " less from every hit but true damage, damage over time as much as any, and " + TermNumbers.percent(this.each)
                 + " less again for each of its " + this.guards.shape().members() + " guards that lives");
     }
 }

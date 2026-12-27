@@ -3,6 +3,7 @@ package td.tower;
 import org.junit.jupiter.api.Test;
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.damage.Delivery;
 import td.effect.DamageSink;
@@ -116,7 +117,7 @@ class ObeliskTowerTest {
     }
 
     @Test
-    void theFieldHitsEveryEnemyInsideForMagicEveryTickHiddenOnesIncludedAndNoneOutside() {
+    void theFieldHitsEveryEnemyInsideForPhysicalPastArmorAndPlatingEveryTickHiddenOnesIncludedAndNoneOutside() {
         ComposedTower<ObeliskTower> tower = this.obelisk();
         FakeEnemyMob visible = FakeEnemyMob.at(tower.getX(), tower.getY());
         FakeEnemyMob hidden = FakeEnemyMob.ghostAt(tower.getX(), tower.getY());
@@ -126,10 +127,12 @@ class ObeliskTowerTest {
         tower.doTick(1);
         tower.doTick(2);
 
-        Damage tick = Damage.magic(Math.round(tower.parts().published().stats().damage() / TickRate.TICKS_PER_SECOND));
+        Damage tick = Damage.physical(Math.round(tower.parts().published().stats().damage() / TickRate.TICKS_PER_SECOND));
         assertThat(visible.hits()).containsExactly(tick, tick);
         assertThat(hidden.hits()).containsExactly(tick, tick);
         assertThat(outside.hits()).isEmpty();
+        assertThat(visible.attackers()).allMatch(dealtBy -> dealtBy.penetrate(DamageType.PHYSICAL, 50f) == 0f
+                && dealtBy.penetrateFlatReduction(200f) == 0f);
     }
 
     @Test
@@ -148,7 +151,7 @@ class ObeliskTowerTest {
     }
 
     private static Damage perTick(int damageASecond) {
-        return Damage.magic(Math.round(damageASecond / TickRate.TICKS_PER_SECOND));
+        return Damage.physical(Math.round(damageASecond / TickRate.TICKS_PER_SECOND));
     }
 
     @Test

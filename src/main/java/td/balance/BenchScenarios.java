@@ -40,7 +40,7 @@ final class BenchScenarios {
             new BenchLane.Stand(TowerFactory.Type.OBELISK, new Point(2, 3), List.of()),
             new BenchLane.Stand(TowerFactory.Type.SNIPER, BenchLane.THIRD, List.of()),
             new BenchLane.Stand(TowerFactory.Type.AERIE, BenchLane.SECOND, List.of()));
-    /** Two towers that deal magic damage: the two cheapest deal none, and would hold a resistant enemy like a plain one. */
+    /** Two towers with one that deals magic damage: the two cheapest deal none, and would hold a resistant enemy like a plain one. */
     private static final List<BenchLane.Stand> MAGIC = List.of(
             new BenchLane.Stand(TowerFactory.Type.OBELISK, BenchLane.THIRD, List.of()),
             new BenchLane.Stand(TowerFactory.Type.SCORCHER, BenchLane.SECOND, List.of()));

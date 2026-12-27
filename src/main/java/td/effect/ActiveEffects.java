@@ -29,6 +29,9 @@ public final class ActiveEffects {
     /** Speed comes back over this last stretch of a slow's own time. */
     public static final int SLOW_FADE_TICKS = Math.round(TickRate.TICKS_PER_SECOND / 2f);
 
+    /** The cells a bleed counts for a tick at least. */
+    private static final float BLEED_LEAST_CELLS = Effect.BLEED_LEAST_PACE / TickRate.TICKS_PER_SECOND;
+
     private static final List<EffectKind> POOLS = Arrays.stream(EffectKind.values()).filter(EffectKind::isFuelPool).toList();
 
     private final Map<EffectKind, Effect> active = new EnumMap<>(EffectKind.class);
@@ -446,10 +449,10 @@ public final class ActiveEffects {
         this.holds.clear();
     }
 
-    /** Deals the damage owed for {@code cellsMoved}, keeping the part of a unit that is not yet whole. */
+    /** Deals the damage owed for {@code cellsMoved}, or for the least a bleed counts, keeping the part of a unit that is not yet whole. */
     private void bleed(Effect bleeding, EffectDynamics.Distance distance, float cellsMoved) {
         int slot = bleeding.kind().ordinal();
-        float owed = this.progress[slot] + distance.perCell().amount() * cellsMoved;
+        float owed = this.progress[slot] + distance.perCell().amount() * Math.max(cellsMoved, BLEED_LEAST_CELLS);
         int whole = (int) owed;
         this.progress[slot] = owed - whole;
         if (whole > 0) {
@@ -464,7 +467,7 @@ public final class ActiveEffects {
         int whole = (int) owed;
         this.progress[slot] = owed - whole;
         if (whole > 0) {
-            dosed.sink().apply(new Damage(whole, dose.type()));
+            dosed.sink().apply(Damage.trueDamage(dose.type(), whole));
         }
     }
 

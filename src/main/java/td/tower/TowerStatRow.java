@@ -85,7 +85,7 @@ public enum TowerStatRow implements StatTerm {
             case PHYSICAL_DAMAGE -> TermText.of("what one hit deals, before armor and plating");
             case MAGIC_DAMAGE -> TermText.of("what one hit deals, before magic resist and insulation");
             case PHYSICAL_FIELD_DAMAGE -> TermText.of("what it deals each second to every enemy in its field, "
-                    + "before armor and plating");
+                    + "whatever its armor and plating");
             case MAGIC_FIELD_DAMAGE -> TermText.of("what it deals each second to every enemy in its field, "
                     + "before magic resist and insulation");
             case FIRE_RATE -> TermText.of("how often it attacks");

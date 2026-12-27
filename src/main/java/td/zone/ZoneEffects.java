@@ -37,10 +37,9 @@ public final class ZoneEffects {
         boolean frozen = enemy.hasEffect(EffectKind.FREEZE);
         int strength = frozen ? pulse.strengthOnFrozen() : pulse.strength();
         if (strength > 0) {
-            Damage magic = Damage.magic(strength);
-            kind.pool().ifPresent(pool -> owner.applyEffect(enemy, sink -> pool.fedWith(magic, sink)));
+            kind.pool().ifPresent(pool -> owner.applyEffect(enemy, sink -> pool.fedWith(strength, sink)));
             if (kind.hitsDirectly()) {
-                owner.dealPeriodicDamage(enemy, magic);
+                owner.dealPeriodicDamage(enemy, Damage.magic(strength));
             }
         }
         ZonePulse.Slow slow = pulse.slow();

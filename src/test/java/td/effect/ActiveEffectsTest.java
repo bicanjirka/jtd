@@ -634,7 +634,7 @@ class ActiveEffectsTest {
         double halvings = Math.log(DamageUnits.ofPoints(pointsPerSecond) / TickRate.TICKS_PER_SECOND
                 / EffectDynamics.Dose.SPENT_PER_TICK) / Math.log(2);
         assertThat(dose.remainingTicks()).isEqualTo((int) Math.ceil(halvings * halfLife));
-        assertThat(first).allMatch(hit -> hit.type() == DamageType.MAGIC);
+        assertThat(first).allMatch(hit -> hit.type() == DamageType.PHYSICAL && hit.measure() == Damage.Measure.TRUE);
         assertThat(dealtFirst).isPositive();
         assertThat((float) dealtSecond).isCloseTo(dealtFirst / 2f, within(2f));
         tickTimes(effects, dose.remainingTicks());
@@ -1165,16 +1165,20 @@ class ActiveEffectsTest {
     }
 
     @Test
-    void bleedingDealsPhysicalDamageForEveryCellTravelledAndNothingWhileStopped() {
+    void bleedingDealsPhysicalDamageForEveryCellTravelledAndAtItsLeastPaceWhileStopped() {
         ActiveEffects effects = new ActiveEffects();
         List<Damage> received = new ArrayList<>();
         effects.apply(Effect.bleeding(100, 100, recordingSink(received)));
 
         effects.tick(0.5f);
-        effects.tick(0f);
-        effects.tick(0.5f);
+        List<Damage> walking = List.copyOf(received);
+        received.clear();
+        tickTimes(effects, Math.round(TickRate.TICKS_PER_SECOND));
 
-        assertThat(received).containsExactly(Damage.physical(50), Damage.physical(50));
+        assertThat(walking).containsExactly(Damage.physical(50));
+        assertThat(received).allMatch(hit -> hit.type() == DamageType.PHYSICAL);
+        assertThat((float) received.stream().mapToInt(Damage::amount).sum())
+                .isCloseTo(100 * Effect.BLEED_LEAST_PACE, within(1f));
     }
 
     @Test
@@ -1184,10 +1188,10 @@ class ActiveEffectsTest {
         effects.apply(Effect.bleeding(10, 100, recordingSink(received)));
 
         for (int i = 0; i < 6; i++) {
-            effects.tick(0.04f);
+            effects.tick(0.09f);
         }
 
-        assertThat(received.stream().mapToInt(Damage::amount).sum()).isEqualTo(2);
+        assertThat(received.stream().mapToInt(Damage::amount).sum()).isEqualTo(5);
     }
 
     @Test

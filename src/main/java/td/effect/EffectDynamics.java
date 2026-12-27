@@ -310,7 +310,7 @@ public sealed interface EffectDynamics {
     }
 
     /**
-     * A dose: damage every tick that halves every {@code halfLifeTicks}, spent once it deals under {@link #SPENT_PER_TICK}.
+     * A dose: true damage every tick that halves every {@code halfLifeTicks}, spent once it deals under {@link #SPENT_PER_TICK}.
      * What it deals in all is bounded, however long it is given to run.
      *
      * @param perTick the damage units it deals this tick, the part of a unit left over carried to the next

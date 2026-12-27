@@ -16,7 +16,7 @@ import td.util.TickRate;
 
 import java.util.List;
 
-/** How an Obelisk's field works on one enemy inside it: its shots' damage, and what holds the enemy there. */
+/** How an Obelisk's field works on one enemy inside it: its shots' damage, which no armor or plating holds, and what holds the enemy there. */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class FieldStriker {
 
@@ -42,7 +42,7 @@ final class FieldStriker {
                 adjustment = this.arming.adjustment(enemy, HitKind.FIELD, shot);
             }
             int perTick = Math.round(shot.damage() / TickRate.TICKS_PER_SECOND * adjustment.damageFactor());
-            this.hits.deal(enemy, Damage.magic(perTick), shot.attack().asPeriodic());
+            this.hits.deal(enemy, Damage.physical(perTick), shot.attack().pastArmorAndPlating().asPeriodic());
         }
     }
 
