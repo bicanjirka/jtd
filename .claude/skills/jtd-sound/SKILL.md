@@ -113,7 +113,7 @@ get them back.
    (cd docs/features/sound && audition/.venv/Scripts/python -m recipes.M1.ridge_c2 draft)                       # a score; a number for a round
    ```
 
-   The model's command is below. Each file gets its line in `ledger.md`: `render.py` and the model's script write theirs, a score's is
+   The model's command is in `NEW-SOUNDS.md` beside this file. Each file gets its line in `ledger.md`: `render.py` and the model's script write theirs, a score's is
    written by hand.
 3. **Measure.** `stats` over the round's folder, `readout` of what is in doubt, `compare <old> <new>` for a changed sound, one
    `sheet` a family. In the round's folders the manifest gives the kind; a `tw.*` or `en.*` sound heard **n** is measured once more with
@@ -139,7 +139,8 @@ get them back.
    Then `docs/features/sound/audition/.venv/Scripts/python docs/features/sound/tools/takes.py pack`, a commit in `<sound>/audition/takes` and a push of
    it: the owner wants the takes of every round there. The model's weights and `audition/hf-login.cmd` never go there.
 6. **The owner's ear.** They rate each sound keep, change or drop, with a note and a gain. Their time is the scarce part: a sitting is fifteen
-   minutes at most. Only their "keep" lets a sound in; silence is not a yes.
+   minutes at most. Only their "keep" lets a sound in; silence is not a yes. A level's new music is given to them with the change from
+   the menu into it, as a clip: `scene=MenuIntoLevels` of the preview.
 7. **The verdicts.** Read the page's store (the collections `ratings`, `comparisons` and `notes`) into `verdicts/<date>.json`, in the shape of the
    file there. A rating, a choice and a gain are copied as they are; **a note is put down in short, never as the owner wrote it**, since the
    repository is public: what is liked, refused or wanted, and nothing that judges no sound. The same holds for recipes, documents and
@@ -198,65 +199,11 @@ A change alters what the note names and leaves the rest. Most keeps came without
 
 ## What only making new sounds needs
 
-None of it is in git, and none is needed to measure. Each lies under `<sound>/audition/`; if it is there, leave it alone.
-
-- **The soundfont** MuseScore_General 0.2 (MIT) in `soundfonts/MuseScore_General/`, and **FluidSynth** 2.6.4 in `tools/fluidsynth/`: only for
-  scores. Their addresses are in `ledger.md`; the exact paths in `recipes/music/sampler.py`.
-- **The local model**, Stable Audio 3 Small SFX, from <https://huggingface.co/stabilityai/stable-audio-3-small-sfx>, in `models/sa3-small-sfx/`. The download
-  is gated: the owner accepts its licences with their own account, and an agent never does. Its code and the further
-  libraries are named at the top of `recipes/L1/local_model.py`. Its outputs carry a licence term of their own, which the script writes into each record.
-
-**The model runs on the slow cores at low priority, and never beside a join or a timed run.** One process has it at a time; another waits for its turn. Without `--round` it makes a draft,
-which writes no record and no ledger line. An id is matched by its start, as in `render.py`: `sp.menhir` also runs `sp.menhir.end`.
-A render of 3 s takes about 15 s (the first about 30 s) and 3 to 6 GB of memory.
-
-Most of the work is the wording and the seed: draft four or five seeds a wording (`--seeds`), `stats` and one `sheet`, then the
-chosen seeds go into the cue. `raw/` keeps every render, so a change of the cut alone (`--cut`) needs no model. The model's
-decoder leaves steady thin lines at multiples of 172.27 Hz, which `readout` lists among its tones: they are the model's, not the
-sound's, and the script takes them out of a new take. The kept sounds of the first three rounds still have them, as the owner
-kept them.
-
-```bash
-cmd //c "start /b /wait /low /affinity FF000 docs\features\sound\audition\.venv\Scripts\python.exe -I docs\features\sound\recipes\L1\local_model.py ui.sell --round 4"
-```
+The soundfont and FluidSynth for a score, the local model, its command and how its seeds are chosen: read `NEW-SOUNDS.md` in this directory
+before step 2 of a round. The model runs on the slow cores at low priority, one process at a time, and never beside a join or a timed run.
 
 ## How to run the preview
 
-`td.SoundPreview` sends scenes through the game's own mixer and writes `target/sound/<name>.wav`, and `<name>.cues.tsv` with every sound, its time, its source and what came of it. Nothing is heard. Build it from the root of the checkout, in Git Bash, and again after a change of the game or of a script:
-
-```bash
-mvn -q compile dependency:build-classpath -Dmdep.outputFile=target/runtime-classpath.txt
-mkdir -p target/sound-preview
-javac -proc:none -cp "target/classes;$(cat target/runtime-classpath.txt)" -d target/sound-preview .claude/skills/jtd-sound/td/*.java .claude/skills/jtd-sound/td/scripts/*.java
-CP="target/classes;target/sound-preview;$(cat target/runtime-classpath.txt)"
-```
-
-Then, in the same shell (`CP` is gone in the next one):
-
-```bash
-java -cp "$CP" td.SoundPreview scene=SixWaves
-java -cp "$CP" td.SoundPreview scene=PlayerActs
-java -cp "$CP" td.SoundPreview scene=TwinsCountRunsOut
-java -cp "$CP" td.SoundPreview play
-java -cp "$CP" td.SoundPreview play round=10 rounds=3 speed=superfast tier=2 name=late
-java -Djtd.sound.folder=target/sound/tried -cp "$CP" td.SoundPreview scene=TakeReloaded
-java -cp "$CP" td.SoundPreview play round=1 rounds=2 line
-```
-
-- **A script** is a class in `td/scripts/`, named by `scene=`: it says what each moment's scene holds. Copy one of those there; it needs no entry anywhere. Its first scene counts as heard already, as after a game was loaded, so begin with one that has a place and holds nothing (`SoundScene.silent` counts as no scene).
-- **`scene=PlayerActs`** is a script that is a play, not scenes built by hand: a real play of the player's acts (building, buying, tiers, selling, refused casts, ready spells), which prints each act with its time, to be read beside the list.
-- **`scene=MenuIntoLevels`** goes from the menu into a level and back, once for each level that has music and once for one that has none: the change of music into every level that has some.
-  A level's new music is given to the owner with this change, as a clip.
-- **The twins' fight** is four real plays of their round with nobody else in it, each twin brought down at a set moment: `TwinsFallInTime`, `TwinsCountRunsOut`, `TwinsCountIsHeld` and `TwinsAtSuperFast`. Each prints what the scenes say of the fight with its time, to be read beside the list. A fifth is a class of a few lines over `td/PlayedTwins.java`.
-- **Sounds a real play seldom reaches** have plays of their own, each a few lines over the towers it plays: `UpgradesAtWork` (`td/PlayedUpgrades.java`: the Sniper's, the Burst's and the Scorcher's upgrades and the enemies' casts), `EaglesAtTheExit`, `SpellsOfTheStones` (`td/PlayedTowers.java`: the Aerie, the Obelisk, the Mortar and the ground), `TowersOneByOne` (each tower alone, for its shot, landing and burst), `ThunderstrikeOnAPack`, `RunesAndAuras` (runes, tar, breaking shields, auras), `StoppedTowers` (`td/PlayedStops.java`), `BossBreaksAndFalls`, `SpellsOfTheRift` and `SpellsAsTheWaveEnds`, which casts every tower spell on its wave's last tick. `EaglesAtSuperFast`, `StoppedAtSuperFast` and `SpellsAsTheWaveEndsAtSuperFast` are the same at super fast, where a mark kept too short is missed between two pulses.
-- **A boss by its own sounds** has a script over `td/PlayedBoss.java`, which wears it down, lays effects on it and fells it at set times and prints how its fight stands: `KeeperTurnsTheHour`, `VigilKeepsWatch`, `RegrowthThrowsItsTails`, `ImmaculateIsSoiled`, `WinterWalksIn`, `CalderaOpensAndShuts`, `LandslideComesApart`, `UntouchableIsTouched`, `WardenSealsHerself`, `ColossusOpensItsDoor` (the Molten Core with it), `MonolithGoesHome`, `TalosThrowsItsShell`, `MinotaurRunsAtTheWalls`, `HauntingLeavesItsMist`, `PilgrimageRingsItsBell`, `LastLapChasesItsShadow`, `GrandmasterMovesHisPieces`, `BlackoutTakesTheLight`, `CitadelIsBreached`.
-- **A boss's music before the game can play it** is laid under a real fight outside the game: `KeeperUnderFire` is his fight with towers firing, and `recipes/M3/keeper_in_his_fight.py` mixes the music of `keeper.py` under it, running backward while time turns back. His is in the game now, and its render by `KeeperUnderFire` is that mix.
-- **A real play** takes `round=` (1), `rounds=` (2), `speed=normal|fast|superfast`, the towers' `tier=` (the highest) and `pick=<node id>,<node id>`. `name=` names the files: a plain name, not a path.
-- **With `film`** it also writes `<name>.film.mp4`, the board at each moment, silent and in time with the WAV (needs ffmpeg with libx264). Only a real play has one: scenes built by hand have no board.
-- **With `line`**, for a script or a play, it runs in its own time through the game's sound thread and opens the machine's audio
-  line; it writes the list alone and prints each block that came late. Two things keep it unheard: the desk gets a master gain of zero, and the tool refuses to hand on a block that is not all zeros. Never weaken either. It ends with an error where the sound ends before the script, or where a sound cannot be loaded.
-- **To try a take in the game's mix**, lay it as `<sound>.1.wav` in a folder and name that folder with `-Djtd.sound.folder=`. It takes the place of all the game's takes of that sound.
-- **Look at the render** with `sounds.py`, as at any WAV. Its flags are made for one sound: silence in front and behind is no fault here.
-- **A loop in the list** has a line as it begins, as it comes back before it has faded, and as it ends; its start and its end have lines of their own, under the names of their files. One that finds no voice says so once, however long it waits.
-- **The music in the list** has a line as it goes over to another state, named `mus.<state>` (`mus.calm`, `mus.back`, `mus.silent`, `mus.leaves` as the menu is left for a level with music; in a fight `mus.intro`, `mus.stands`, `mus.held`, `mus.counts`, `mus.harder`, `mus.hardest`, `mus.turns.harder`, `mus.turns.hardest`, `mus.fight.over`), at the frame of the change. Each stem has lines like a loop's, under the name of its file (`mus.ridge.bed`); one that only gets louder or softer has none, and one that plays once has none as it comes to its end.
-- `not loaded` in the list is a sound that plays once and whose file could not be read (the log above says why), or whose sample a script holds back. A loop without its file, or a start or an end without one, has no line.
+`td.SoundPreview` renders what the game would play to a file, unheard, with a list of every sound: scenes built by hand, a boss's fight, the
+player's acts, or a real play of some rounds. It also tries a take in the game's mix. The build, the commands, which script holds what and how to read the list:
+`PREVIEW.md` in this directory.

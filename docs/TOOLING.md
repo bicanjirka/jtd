@@ -127,7 +127,7 @@ Further flags, with any loadout:
 
 ## Sound preview
 
-`td.SoundPreview`, in the skill `jtd-sound` (its last section has the commands), renders what the game would play to
+`td.SoundPreview`, in the skill `jtd-sound` (its `PREVIEW.md` has the commands), renders what the game would play to
 `target/sound/<name>.wav` and lists every sound with its time, its source and what came of it in `<name>.cues.tsv`,
 a loop as it begins and as it ends, and its start and its end sound each on a line of its own. The scenes come from a script,
 or from a real play of a round. Nothing is heard, and two runs give the same bytes. It prints what a block takes in time and
