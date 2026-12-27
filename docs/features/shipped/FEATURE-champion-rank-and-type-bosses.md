@@ -523,15 +523,16 @@ save that of its own: that one comes last, once no other is left, and escaping t
 
 - **The length:** about 4 cells. Its own path is cut into a whole number of segments, which sets the length; every other
   path is cut from its start, and its last whole segment and what is left over are its finish. On the Rift, entering on
-  the spiral: 19 segments there and 1 on each short lane, 21 in all, so an unhurt segment heals about 5%.
+  the spiral: 17 segments there and 1 on each short lane, 19 in all, so an unhurt segment heals about 5%.
 - **The Rift's own path is the spiral:** it has the one finish far from the tear.
 - **How far it has got,** for its score and for "70 to 90% of its path", is the share of its segments walked. It keeps
   one pace on every lane, whatever the lane's own.
-- **Where it goes is shown:** mist gathers where it will reappear while it is gone, so a tower's range can be judged.
+- **Where it goes is shown:** a crack opens where it will reappear, from half way along the stretch before, so a tower's range can be judged.
   Two segments that follow on from each other never come one after the other, since there it would not seem to jump.
 - **A Soldier Ghost** walks the lane it rose on. On a short lane it leaks soon, which is what haunting that lane costs.
 
-- **I:** as above. **II:** it also blinds the towers wherever it reappears.
+- **I:** as above. **II:** it also blinds the towers wherever it comes into sight, half way along a stretch (2026-12-27; before, as it
+  reappeared, when most towers could not aim at it anyway).
 - **III:** it disappears, and a Soldier Ghost rises on every cell of its misty segments, about 4 each, taking the mist with it,
   and one where it stands (2026-12-11). One that
   leaks costs no life (✅ 2026-12-16; before, one) and heals the boss 2%. Each has a share of the boss's full health, 1% to start with.

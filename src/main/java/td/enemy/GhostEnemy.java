@@ -117,8 +117,9 @@ final class GhostEnemy {
                 new CleanseAction(new SelfTarget(), Cleanse.invisibility()));
     }
 
+    /** As it can be aimed at again: until then most towers have nothing to miss. */
     private static Ability wailFromPhase(int first) {
-        return new Ability(AbilityTerm.WAIL, MomentTrigger.comesBack(),
+        return new Ability(AbilityTerm.WAIL, MomentTrigger.halfWay(),
                 LeaveZoneAction.blindingField(2f, 40, 0.75f)).inPhases(PhaseSpan.from(first));
     }
 

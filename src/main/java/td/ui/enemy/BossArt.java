@@ -54,7 +54,7 @@ final class BossArt {
             case GrandmasterBossDraw grandmaster -> GrandmasterArt.paintOf(g2, grandmaster, scale);
             case RegrowthBossDraw regrowth -> RegrowthArt.paintOf(g2, regrowth, scale);
             case LastLapBossDraw lastLap -> LastLapArt.paintOf(g2, lastLap, scale, light);
-            case HauntingBossDraw haunting -> HauntingArt.paintOf(g2, haunting, scale);
+            case HauntingBossDraw haunting -> HauntingArt.paintOf(g2, haunting, scale, light);
             case BlackoutBossDraw blackout -> BlackoutArt.paintOf(g2, blackout, scale);
             case ImmaculateBossDraw immaculate -> ImmaculateArt.paintOf(g2, immaculate, scale);
             case LandslideBossDraw landslide -> LandslideArt.paintOf(g2, landslide, scale);

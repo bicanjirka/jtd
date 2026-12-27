@@ -134,6 +134,15 @@ final class BeingSprites {
         placed(g2, body, design, at, Flat.of(dark), SceneLight.none(), darkness * (1f - body.cloakProgress()));
     }
 
+    /**
+     * {@code body} as a loose thing nobody holds up: {@code wide} and {@code tall} of itself, {@code lift} board pixels over
+     * its ground point and turned over by {@code radians} round there, {@code alpha} opaque.
+     */
+    static void paintSlumped(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, float wide, float tall, float lift, float radians,
+            SceneLight light, float alpha) {
+        placed(g2, body, design, placement(body).squashed(wide, tall).turned(radians).slid(0f, -lift), Skin.SOLID, light, alpha);
+    }
+
     /** {@code body} {@code gone} of the way through dying (0 to 1), fading as it goes. */
     static void paintDeath(Graphics2D g2, EnemyBodyDraw body, WalkingDesign design, SceneLight light, float gone) {
         int step = Math.clamp((int) (gone * DEATH_STEPS) + 1, 1, DEATH_STEPS);

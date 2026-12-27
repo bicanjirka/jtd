@@ -174,7 +174,7 @@ public final class TermLooks {
             case STEPPED_BACK -> Palette.TERM_SPAWN;
             case ADRENALINE -> Palette.TRAIT_ICON_HURT_SPEED;
             case FOOTWORK -> MarkerLook.EN_GARDE;
-            case QUICKSTEP, BEATEN_TRACK, BLOODLUST -> MarkerLook.SPRINTING;
+            case QUICKSTEP, BEATEN_TRACK, BLOODLUST, RESTLESS -> MarkerLook.SPRINTING;
             case SKITTISH -> Palette.TRAIT_ICON_HURT_AGILITY;
             case ADAPTATION -> Palette.TRAIT_ICON_PERCENT_RESIST;
             case JAM -> MarkerLook.DISRUPTION;

@@ -5,10 +5,14 @@ import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.Noise;
+import td.ui.paint.SceneLight;
 import td.ui.render.EnemyLook;
 import td.ui.render.HauntingBossDraw;
+import td.ui.render.HauntingClothDraw;
 import td.ui.render.HauntingDraw;
+import td.ui.render.HauntingLeavesDraw;
 import td.ui.render.HauntingMistDraw;
+import td.ui.render.HauntingScrapsDraw;
 import td.ui.render.HauntingSeamsDraw;
 import td.ui.render.HauntingTrackDraw;
 import td.util.ThreadConfined;
@@ -24,17 +28,12 @@ final class HauntingArt {
 
     private static final Color PALE = new Color(0xE2F5EA);
     private static final Color GLASS = BossLooks.of(EnemyLook.HAUNTING).light();
-    private static final Color CLOTH = HauntingShroud.HOOD;
     private static final Color CLOTH_SHADE = new Color(0xA9BFB3);
-    private static final Color CLOTH_DARK = BossLooks.of(EnemyLook.HAUNTING).material().dark();
     private static final Color NOTHING = BossLooks.of(EnemyLook.HAUNTING).dark();
-    private static final double[][] HOOD_RIM = {{-0.62, 0.35}, {-0.78, -0.25}, {-0.5, -0.85}, {0.05, -1.25}, {0.55, -0.8}, {0.74, -0.2}, {0.6, 0.35}};
-    private static final double[][] HOOD_LIT = {{-0.62, 0.35}, {-0.78, -0.25}, {-0.5, -0.85}, {0.05, -1.25}, {-0.2, -0.4}, {-0.35, 0.35}};
-    private static final double[][] HOOD_MOUTH = {{-0.36, 0.3}, {-0.44, -0.2}, {-0.26, -0.62}, {0.04, -0.86}, {0.34, -0.58}, {0.46, -0.16}, {0.38, 0.3}};
-    /** How far up from where it lies the hood was worn. */
-    private static final double WORN_UP = 1;
-    private static final double[][] PUDDLE = {{-1.25, 0.12}, {-0.95, -0.2}, {-0.45, -0.34}, {0.3, -0.4}, {0.85, -0.28}, {1.5, -0.12}, {1.2, 0.08},
-        {1.75, 0.3}, {0.95, 0.36}, {0.35, 0.52}, {-0.35, 0.46}, {-0.8, 0.34}};
+    private static final Color CLOTH_FOLD = new Color(0x718F83);
+    /** A torn scrap, and its darker half, which is folded over. */
+    private static final double[][] RAG = {{-1, -0.5}, {0.1, -0.7}, {1.3, -0.2}, {0.6, 0.1}, {1, 0.6}, {-0.3, 0.5}, {-0.9, 0.7}};
+    private static final double[][] RAG_FOLD = {{-1, -0.5}, {0.1, -0.7}, {0.5, -0.5}, {-0.1, 0.05}, {-0.8, 0.1}};
     /** The rock the ground is torn down through, seen on the far side of the tear. */
     private static final Color ROCK = new Color(0x2F7A67);
     /** The tear where it comes back: along it and across it, its near side below; one end is blunt, the other runs out long. */
@@ -55,11 +54,14 @@ final class HauntingArt {
     private HauntingArt() {
     }
 
-    static void paintOf(Graphics2D g2, HauntingBossDraw draw, int scale) {
+    static void paintOf(Graphics2D g2, HauntingBossDraw draw, int scale, SceneLight light) {
         switch (draw) {
             case HauntingSeamsDraw seams -> seams(g2, seams);
             case HauntingMistDraw mist -> HauntingMistArt.paint(g2, mist, scale);
             case HauntingTrackDraw track -> HauntingTrackArt.paint(g2, track, scale);
+            case HauntingClothDraw cloth -> HauntingClothArt.paint(g2, cloth, light);
+            case HauntingLeavesDraw leaves -> leaves(g2, leaves, light);
+            case HauntingScrapsDraw shed -> BossDebrisArt.paint(g2, shed.scraps());
             case HauntingDraw piece -> {
                 switch (piece.piece()) {
                     case NEXT -> slit(g2, piece, piece.share());
@@ -67,9 +69,9 @@ final class HauntingArt {
                     case SHUTS -> shuts(g2, piece);
                     case WISP -> wisp(g2, piece);
                     case FLASH -> flash(g2, piece);
-                    case HOOD -> hood(g2, piece);
+                    case RAG -> rag(g2, piece);
+                    case FEEDS -> feeds(g2, piece);
                     case TRAIL -> trail(g2, piece);
-                    case SHROUD -> shroud(g2, piece);
                 }
             }
         }
@@ -152,6 +154,12 @@ final class HauntingArt {
         return new double[] {draw.x() + Math.cos(angle) * far, draw.y() + Math.sin(angle) * far * 0.8};
     }
 
+    /** Its cloth pulled up thin and away, with nobody in it to stay. */
+    private static void leaves(Graphics2D g2, HauntingLeavesDraw draw, SceneLight light) {
+        double gone = Easing.inOut(draw.gone());
+        EnemySprites.paintSlumped(g2, draw.body(), 1 - 0.85 * gone, 1 + 0.35 * gone, draw.body().scale() * gone, 0, light, 1 - gone * gone);
+    }
+
     /** A streak of pale cloth from where it left to where it comes back. */
     private static void wisp(Graphics2D g2, HauntingDraw draw) {
         double dx = draw.toX() - draw.x();
@@ -162,7 +170,7 @@ final class HauntingArt {
             double tail = Easing.inOut(draw.share() * 1.2 - 0.05 * i - 0.1);
             g2.setColor(EnemyEffects.faded(i == 0 ? PALE : CLOTH_SHADE, 0.9 - 0.14 * i));
             g2.fill(FlatShapes.sliver(draw.x() + dx * head, draw.y() + dy * head - Math.sin(Math.PI * head) * bow, draw.x() + dx * tail,
-                    draw.y() + dy * tail - Math.sin(Math.PI * tail) * bow, draw.reach() * (0.22 - 0.03 * i)));
+                    draw.y() + dy * tail - Math.sin(Math.PI * tail) * bow, draw.reach() * (0.22 - 0.03 * i) * (1 + 1.6 * Easing.clamp01(1 - 3 * draw.share()))));
         }
     }
 
@@ -180,36 +188,61 @@ final class HauntingArt {
         }
     }
 
-    private static void hood(Graphics2D g2, HauntingDraw draw) {
-        double alpha = 1 - Easing.inOut(0.85, 1, draw.share());
-        double fell = Easing.out(draw.share() * 12);
-        double r = draw.reach() * (0.8 - 0.14 * fell);
-        // It drops from where it was worn, narrower there than it lies.
-        double worn = draw.share() > 0 ? 1 - fell : 0;
-        AffineTransform board = g2.getTransform();
-        g2.translate(0, -draw.reach() * WORN_UP * worn);
-        g2.rotate(-0.5 * fell, draw.x(), draw.y());
-        g2.translate(draw.x() * 0.2 * worn, 0);
-        g2.scale(1 - 0.2 * worn, 1);
-        g2.setColor(EnemyEffects.faded(CLOTH_SHADE, alpha));
-        g2.fill(FlatShapes.polygonAt(HOOD_RIM, draw.x(), draw.y(), r, 1));
-        g2.setColor(EnemyEffects.faded(CLOTH, alpha));
-        g2.fill(FlatShapes.polygonAt(HOOD_LIT, draw.x(), draw.y(), r, 1));
-        g2.setColor(EnemyEffects.faded(NOTHING, alpha));
-        g2.fill(FlatShapes.polygonAt(HOOD_MOUTH, draw.x(), draw.y(), r, 1));
-        g2.setTransform(board);
+    /** A scrap of what was killed flutters home and lies there, dull all the way. */
+    private static void rag(Graphics2D g2, HauntingDraw draw) {
+        double t = Easing.inOut(draw.share());
+        double flies = Math.sin(Math.PI * t);
+        double flutter = flies * Math.sin(draw.share() * 17 + draw.count());
+        double x = draw.x() + (draw.toX() - draw.x()) * t + flutter * draw.reach() * 0.25;
+        double y = draw.y() + (draw.toY() - draw.y()) * t - flies * draw.reach() * 1.1;
+        double r = draw.reach() * (0.28 + 0.07 * Noise.of(draw.count() + 2)) * Easing.clamp01(draw.share() * 6);
+        double turn = Noise.of(draw.count()) * EnemyEffects.TAU + 5 * t;
+        double cos = Math.cos(turn);
+        double sin = Math.sin(turn);
+        // Seen edge on now and then as it turns over in the air, and flat on the ground in the end.
+        double flat = 0.6 + 0.4 * flutter;
+        for (int side = 0; side < 2; side++) {
+            double[][] corners = side == 0 ? RAG : RAG_FOLD;
+            double[][] placed = new double[corners.length][];
+            for (int i = 0; i < corners.length; i++) {
+                double along = corners[i][0] * r;
+                double across = corners[i][1] * r;
+                placed[i] = new double[] {x + along * cos - across * sin, y + (along * sin + across * cos) * flat};
+            }
+            g2.setColor(side == 0 ? CLOTH_SHADE : CLOTH_FOLD);
+            g2.fill(FlatShapes.polygon(placed));
+        }
     }
 
-    /** The cloth it was, flat round the hood. */
-    private static void shroud(Graphics2D g2, HauntingDraw draw) {
-        double alpha = 1 - Easing.inOut(0.85, 1, draw.share());
-        double spread = draw.reach() * (0.4 + 0.75 * Easing.out(draw.share() * 5));
-        g2.setColor(EnemyEffects.faded(CLOTH_DARK, alpha));
-        g2.fill(FlatShapes.polygonAt(PUDDLE, draw.x(), draw.y() + 0.26 * draw.reach(), spread * 0.92, 1));
-        g2.setColor(EnemyEffects.faded(CLOTH_SHADE, alpha));
-        g2.fill(FlatShapes.polygonAt(PUDDLE, draw.x(), draw.y() + 0.18 * draw.reach(), spread * 0.84, 1));
-        g2.setColor(EnemyEffects.faded(CLOTH, alpha));
-        g2.fill(FlatShapes.polygonAt(PUDDLE, draw.x(), draw.y() + 0.1 * draw.reach(), spread * 0.5, 1));
+    /** What one that got through brings: the ground flares where it left, and its light runs to the hood, all of it bright. */
+    private static void feeds(Graphics2D g2, HauntingDraw draw) {
+        double t = draw.share();
+        Color light = BossLooks.of(EnemyLook.HAUNTING).lastLight();
+        double head = Easing.inOut(0.12, 1, t);
+        double tail = Easing.inOut(0.3, 1.18, t);
+        double dx = draw.toX() - draw.x();
+        double dy = draw.toY() - draw.y();
+        double x = draw.x() + dx * head;
+        double y = draw.y() + dy * head;
+        double r = draw.reach() * 0.34 * Easing.clamp01(t * 6) * (1 - 0.6 * Easing.inOut(0.8, 1, t));
+        Glows.paint(g2, draw.x(), draw.y(), draw.reach() * 2, light, 0.9 * (1 - Easing.clamp01(t * 2.5)));
+        Glows.paint(g2, x, y, r * 3, light, 0.45);
+        // A flame blown flat by its own way: its foot runs ahead and its tongue trails.
+        double back = Math.max(r * 1.6, Math.hypot(dx, dy) * (head - tail) * 0.7);
+        AffineTransform flown = AffineTransform.getTranslateInstance(x, y);
+        flown.rotate(Math.atan2(dy, dx) - Math.PI / 2);
+        flown.scale(1, back / (r * 2.9));
+        double lean = 0.4 * Math.sin(t * 22);
+        AuraShapes.fill(g2, light, 1, flame(flown, r * 0.8, lean));
+        flown.translate(0, r * 0.2);
+        AuraShapes.fill(g2, PALE, 1, flame(flown, r * 0.42, lean));
+    }
+
+    private static Path2D.Double flame(AffineTransform at, double r, double lean) {
+        Path2D.Double path = AuraShapes.path();
+        AuraShapes.addTongues(path, 0, 0, r, lean);
+        path.transform(at);
+        return path;
     }
 
     /** A streak behind it for each that got through. */

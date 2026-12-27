@@ -10,6 +10,7 @@ import td.ui.paint.MomentLength;
 import td.ui.render.BossDraw;
 import td.ui.render.BossLightDraw;
 import td.ui.render.BossWaveDraw;
+import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
 
 import java.util.ArrayList;
@@ -60,7 +61,8 @@ final class BossFrameBuilder {
     /** Whose bodies are drawn on their way to where they stand. */
     private static final Map<BodyArchetype, BossFlight> FLIGHTS = new EnumMap<>(Map.of(
             BodyArchetype.REGROWTH_TAIL, ThrownTails::flight,
-            BodyArchetype.KEEPER, (mob, x, y, _, _) -> KeeperFrameBuilder.flight(mob, x, y)));
+            BodyArchetype.KEEPER, (mob, x, y, _, _) -> KeeperFrameBuilder.flight(mob, x, y),
+            BodyArchetype.HAUNTING, (mob, x, y, _, into) -> HauntingFrameBuilder.flight(mob, x, y, into)));
 
     /** The bosses of whose own things some stand before them, over the shock on their bodies. */
     private static final Set<EnemyLook> STAND_OVER_SHOCK = EnumSet.of(EnemyLook.VIGIL, EnemyLook.IMMACULATE);
@@ -186,6 +188,11 @@ final class BossFrameBuilder {
     /** How far its light reaches beside that of a whole boss: all it can break into light as much ground as it did. */
     private float lightShare() {
         return this.mob.appearance().fight().brokeOffAt().isEmpty() ? 1f : (float) Math.pow(2, -this.mob.appearance().phase().shown() / 2.0);
+    }
+
+    /** Where the badge row over the boss drawn as {@code drawn} stands, as {@link BossBody#badgeRow} says. */
+    Vec2 badgeRow(EnemyBodyDraw drawn, float above) {
+        return this.body().badgeRow(drawn, above, this.mob.cellSize());
     }
 
     /** What stands before the boss. */

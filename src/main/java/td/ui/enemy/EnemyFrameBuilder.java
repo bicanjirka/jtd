@@ -437,10 +437,15 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
         // Only a boss has anything round it: no other enemy builds the means to ask.
         List<BossDraw> before = List.of();
+        float badgeX = x;
+        float badgeBottom = y - above;
         if (mob.appearance().phase().isFight()) {
             BossFrameBuilder boss = this.bossOf(mob, look);
             this.addBoss(boss.under(at, y));
             before = boss.before(at, y);
+            Vec2 row = boss.badgeRow(body, above);
+            badgeX = (float) row.x();
+            badgeBottom = (float) row.y();
         }
         this.addIfAny(this.draws, EnemyRisingFrameBuilder.bleeding(mob, active, at, this.gameTime, this.interpolationAlpha));
         for (int i = 0; i < EnemyHoldFrameBuilder.HOLDS.size(); i++) {
@@ -488,8 +493,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime, this.interpolationAlpha,
                 at.signAlpha(), at.seed()));
         int badged = this.badgeDraws.size();
-        RankBadgeDraw badge = EnemyBadgeFrameBuilder.addRow(mob, scale, x,
-                y - above - EnemyBadgeFrameBuilder.RANK_BADGE_GAP, visibility, this.badgeDraws);
+        RankBadgeDraw badge = EnemyBadgeFrameBuilder.addRow(mob, scale, badgeX,
+                badgeBottom - EnemyBadgeFrameBuilder.RANK_BADGE_GAP, visibility, this.badgeDraws);
         this.crowd.addBadge(badge, this.row);
         for (int i = badge != null ? badged + 1 : badged; i < this.badgeDraws.size(); i++) {
             this.place(this.badgeDraws.get(i));

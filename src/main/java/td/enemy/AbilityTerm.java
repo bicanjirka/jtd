@@ -71,7 +71,7 @@ public enum AbilityTerm implements Term {
     COMMAND("Command", "lowers the damage the allies near it take"),
     VENGEANCE("Vengeance", "hurries the allies near it on as it dies"),
     TRAILBLAZER("Trailblazer", "once badly hurt, the ground it runs over turns to haste ground behind it until the wave is over"),
-    WAIL("Wail", "blinds the towers near it for a moment as it comes back"),
+    WAIL("Wail", "blinds the towers near it for a moment as it comes into sight"),
     CLEANSE("Cleanse", "lifts its strongest debuff from time to time, casting on the move"),
     ABLUTION("Ablution", "washes its strongest debuffs off from time to time, and heals for each it can't find"),
     SIGNAL_AHEAD("Signal Ahead", "its call for help, once badly hurt, lands further along its path"),

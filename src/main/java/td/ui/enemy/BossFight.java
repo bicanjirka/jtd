@@ -114,10 +114,16 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into, 
 
     /** What flies off it round ({@code x, footY}) as it breaks into a phase, lying there until the turn is over. */
     List<BossDraw> shed(float x, float footY) {
+        BossDebrisDraw pieces = this.pieces(x, footY);
+        return pieces == null ? List.of() : List.of(pieces);
+    }
+
+    /** What {@link #shed} lists, or null outside a turn. */
+    BossDebrisDraw pieces(float x, float footY) {
         float broken = this.broken();
         Vec2 at = this.brokeAt(x, footY);
-        return gathered(this.mob) < 1f || broken >= 1f ? List.of() : List.of(new BossDebrisDraw(this.look, (float) at.x(), (float) at.y(),
-                SHED_CELLS * this.mob.cellSize(), Math.min(1f, broken / SHED_LANDS), 1f - (float) Easing.inOut(SHED_LIES, 1, broken), 0f));
+        return gathered(this.mob) < 1f || broken >= 1f ? null : new BossDebrisDraw(this.look, (float) at.x(), (float) at.y(),
+                SHED_CELLS * this.mob.cellSize(), Math.min(1f, broken / SHED_LANDS), 1f - (float) Easing.inOut(SHED_LIES, 1, broken), 0f);
     }
 
     /**

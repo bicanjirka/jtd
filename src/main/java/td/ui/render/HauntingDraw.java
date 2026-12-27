@@ -23,21 +23,20 @@ public record HauntingDraw(Piece piece, float x, float y, float reach, float toX
         WISP,
         /** Its lamp, seen all at once. */
         FLASH,
-        /** The hood it left standing. */
-        HOOD,
+        /** A scrap of cloth, from one that was killed back to the hood that sent it, where it stays. */
+        RAG,
+        /** A light, from the lane's end where one got through to the hood it feeds. */
+        FEEDS,
         /** What trails it, one for each that got through. */
-        TRAIL,
-        /** Where it fell. */
-        SHROUD
+        TRAIL
     }
 
     @Override
     public DrawHeight drawHeight() {
         return switch (this.piece) {
-            case NEXT, RETURNS, SHUTS, TRAIL, SHROUD -> DrawHeight.GROUND;
-            case HOOD -> DrawHeight.STANDING;
-            case WISP -> DrawHeight.HIGH_AIR;
-            case FLASH -> DrawHeight.LOW_AIR;
+            case NEXT, RETURNS, SHUTS, TRAIL, FLASH -> DrawHeight.GROUND;
+            case RAG -> DrawHeight.STANDING;
+            case WISP, FEEDS -> DrawHeight.HIGH_AIR;
         };
     }
 }

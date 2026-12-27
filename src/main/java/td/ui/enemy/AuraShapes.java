@@ -101,6 +101,18 @@ final class AuraShapes {
         into.closePath();
     }
 
+    /** Adds a small fire on ({@code x, y}), {@code r} wide at its foot: a tall tongue bent {@code lean} of that aside and a short one beside it. */
+    static void addTongues(Path2D into, double x, double y, double r, double lean) {
+        double tip = x + lean * r;
+        into.moveTo(tip, y - r * 2.9);
+        into.curveTo(tip - r * 0.05, y - r * 1.9, x + r * 0.55, y - r * 1.6, x + r * 0.42, y - r * 0.85);
+        into.curveTo(x + r * 0.62, y - r * 1.05, x + r * 0.8, y - r * 1.3, x + r * (0.85 + 0.35 * lean), y - r * 1.75);
+        into.curveTo(x + r * 1.05, y - r * 1.1, x + r * 1.1, y - r * 0.4, x + r * 0.85, y + r * 0.35);
+        into.curveTo(x + r * 0.55, y + r, x - r * 0.55, y + r, x - r * 0.85, y + r * 0.35);
+        into.curveTo(x - r * 1.15, y - r * 0.7, x - r * 0.35, y - r * 1.3, tip, y - r * 2.9);
+        into.closePath();
+    }
+
     /** The corners of a block round ({@code x, y}), {@code along} and {@code across} half its sides, turned by {@code turn}. */
     static double[][] block(double x, double y, double along, double across, double turn) {
         double cx = Math.cos(turn) * along;

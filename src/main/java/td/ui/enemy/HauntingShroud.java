@@ -33,6 +33,7 @@ final class HauntingShroud {
     private static final double[][] COWL = {{-0.34, 0, 0.55}, {-0.7, 0.6, -0.12}, {-0.54, 1.25, 0.05}, {0, 1.95, 0.26}, {0.54, 1.25, 0.05},
         {0.7, 0.6, -0.12}, {0.34, 0, 0.55}};
     private static final int BROW = 3;
+    private static final double LINING = 0.17;
     private static final int FOOT = 3;
 
     private final BeingSketch being;
@@ -146,9 +147,9 @@ final class HauntingShroud {
             double[] d = back(i, swing, up, size);
             this.face(i == 0 || i == COWL.length - 2 ? HOOD_SHADE : HOOD, a, b, c, d);
             this.face(HOOD_SHADE, d, c, peak);
-            double[] in = cowl(i, 0.84, swing, up, size);
-            double[] next = cowl(i + 1, 0.84, swing, up, size);
-            this.face(MANTLE, a, b, next, in);
+            double[] in = lining(i, swing, up, size);
+            double[] next = lining(i + 1, swing, up, size);
+            this.sheet(MANTLE, a, b, next, in);
         }
         this.nothing(swing, up, size);
     }
@@ -158,7 +159,7 @@ final class HauntingShroud {
         double[][] corners = new double[COWL.length + FOOT][];
         for (int i = 0; i < COWL.length; i++) {
             int rim = (BROW + i) % COWL.length;
-            corners[rim < BROW ? i + FOOT : i] = cowl(rim, 0.84, swing, up, size);
+            corners[rim < BROW ? i + FOOT : i] = lining(rim, swing, up, size);
         }
         // Its foot counts often, so that it sorts under the flame.
         int left = COWL.length - 1 - BROW;
@@ -178,6 +179,12 @@ final class HauntingShroud {
 
     private static double[] cowl(int i, double share, double swing, double up, double size) {
         return new double[] {COWL[i][2] * size, swing + COWL[i][0] * share * size, up + (0.7 + (COWL[i][1] - 0.7) * share) * size};
+    }
+
+    /** The rim's cloth turned in: it runs back too, so that its far edge shows from the side. */
+    private static double[] lining(int i, double swing, double up, double size) {
+        double[] rim = cowl(i, 0.84, swing, up, size);
+        return from(rim, -LINING * size, 0, 0);
     }
 
     /** The hood, its foot at {@code up}, and the nothing in it, {@code open} of the way to its rim. */

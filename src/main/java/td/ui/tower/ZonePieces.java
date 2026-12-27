@@ -78,8 +78,11 @@ final class ZonePieces {
         }
     }
 
-    /** A piece scattered over each disc, out to {@code spread} of its radius, at most {@code most} a disc whatever its area. */
-    record Scattered(Piece piece, float spread, int most) {
+    /**
+     * A piece scattered over each disc, from {@code clear} out to {@code spread} of its radius, at most {@code most} a disc
+     * whatever its area.
+     */
+    record Scattered(Piece piece, float clear, float spread, int most) {
     }
 
     /** How a piece moves and how many times a second, and how high it stands or rises, in cells. */
@@ -101,7 +104,12 @@ final class ZonePieces {
         }
 
         private static Row scattered(Piece piece, float spread, int most) {
-            return new Row(List.of(new Scattered(piece, spread, most)), List.of());
+            return new Row(List.of(new Scattered(piece, 0f, spread, most)), List.of());
+        }
+
+        /** Off the middle, where the enemy that left it stands. */
+        private static Row round(Piece piece, float clear, float spread, int most) {
+            return new Row(List.of(new Scattered(piece, clear, spread, most)), List.of());
         }
 
         private static Row centred(Piece... pieces) {
@@ -174,7 +182,8 @@ final class ZonePieces {
             float phase = phaseOf(piece, disc, k);
             double angle = k * TURN + (flat ? Noise.of(seed, 0) * Math.TAU + FLAT_STRAYS * (Noise.of(seed, k) * 2 - 1)
                     : Noise.of(seed, k) * Math.TAU);
-            double out = disc.radius() * scattered.spread() * Math.sqrt((k + 0.5) / count);
+            double out = disc.radius() * Math.sqrt(scattered.clear() * scattered.clear()
+                    + (scattered.spread() * scattered.spread() - scattered.clear() * scattered.clear()) * (k + 0.5) / count);
             double x = disc.centerX() + Math.cos(angle) * out;
             double y = disc.centerY() + Math.sin(angle) * out;
             if (!coveredEarlier(discs, index, x, y)) {
@@ -227,13 +236,13 @@ final class ZonePieces {
         rows.put(ZoneLook.FLARE, Row.centred(new Flat(FlatPiece.FLARE, 0.55f, 0.4f)));
         rows.put(ZoneLook.HEALING, Row.scattered(new Flat(FlatPiece.LEAVES, 0.4f, 0.4f), 0.66f, 4));
         rows.put(ZoneLook.HARDENING, new Row(List.of(
-                new Scattered(new Flat(FlatPiece.COLUMNS, 0.42f, 0.4f), 0.62f, 2),
-                new Scattered(new Flat(FlatPiece.LEAVES, 0.28f, 0.4f), 0.66f, 2)), List.of()));
+                new Scattered(new Flat(FlatPiece.COLUMNS, 0.42f, 0.4f), 0f, 0.62f, 2),
+                new Scattered(new Flat(FlatPiece.LEAVES, 0.28f, 0.4f), 0f, 0.66f, 2)), List.of()));
         rows.put(ZoneLook.RAIN, Row.scattered(new Flat(FlatPiece.RAIN, 0.3f, 0.8f), 0.62f, 4));
         rows.put(ZoneLook.HASTE, Row.scattered(new Flat(FlatPiece.WIND, 0.42f, 0.7f), 0.62f, 2));
         rows.put(ZoneLook.WARD, Row.centred(new Flat(FlatPiece.MINE, 0.3f, 0.25f)));
         rows.put(ZoneLook.PARCEL, Row.centred(new Flat(FlatPiece.PARCEL, 0.3f, 0.25f)));
-        rows.put(ZoneLook.BLINDING, Row.scattered(new Flat(FlatPiece.MIRROR, 0.46f, 0.35f), 0.82f, 5));
+        rows.put(ZoneLook.BLINDING, Row.round(new Flat(FlatPiece.MIRROR, 0.46f, 0.35f), 0.55f, 0.85f, 5));
         rows.put(ZoneLook.JAMMING, Row.scattered(new Flat(FlatPiece.STING, 0.55f, 0.6f), 0.6f, 3));
         rows.put(ZoneLook.FIELD, Row.none());
         rows.put(ZoneLook.FIELD_AGES, Row.none());

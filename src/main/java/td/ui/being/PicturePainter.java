@@ -14,6 +14,8 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
+import java.awt.geom.Path2D;
+import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.Raster;
@@ -34,6 +36,9 @@ final class PicturePainter {
     private static final Color GHOST_TONE = new Color(0xB8, 0xC0, 0xD4);
     private static final int GHOST_FILL_ALPHA = 82;
     private static final float GHOST_RIM_SHARE = 0.1f;
+    /** How many of its rim a gap in a hidden being is wide at least to be drawn. */
+    private static final double GHOST_RIMS_WIDE = 3;
+    private static final double PINHOLE_FLATNESS = 0.05;
     /** How dark char lies over a body just touched by fire and over one as hot as fire gets. */
     private static final float CHAR_COOL = 0.5f;
     private static final float CHAR_HOT = 0.72f;
@@ -274,9 +279,10 @@ final class PicturePainter {
         g.fill(crescent);
     }
 
-    /** A hidden being: its {@code outline} filled in one pale tone, no light or shadow, its edge drawn whole. */
-    static Picture ghost(Shape outline, float scale, float device) {
+    /** A hidden being: its outline {@code whole} filled in one pale tone, no light or shadow, its edge drawn whole. */
+    static Picture ghost(Shape whole, float scale, float device) {
         float rim = Math.max(1f / device, scale * GHOST_RIM_SHARE);
+        Shape outline = withoutPinholes(whole, GHOST_RIMS_WIDE * rim);
         Canvas canvas = Canvas.over(grown(outline.getBounds2D(), rim / 2), device);
         Graphics2D g = canvas.g();
         g.setColor(new Color(GHOST_TONE.getRed(), GHOST_TONE.getGreen(), GHOST_TONE.getBlue(), GHOST_FILL_ALPHA));
@@ -285,5 +291,40 @@ final class PicturePainter {
         g.setStroke(new BasicStroke(rim, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(outline);
         return canvas.done();
+    }
+
+    /** {@code outline} without its paths less than about {@code wide} across: a gap between two parts, lined all round, reads as an eye. */
+    private static Path2D withoutPinholes(Shape outline, double wide) {
+        Path2D kept = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        Path2D path = new Path2D.Double();
+        double[] at = new double[6];
+        double[] from = new double[2];
+        double[] last = new double[2];
+        double area = 0;
+        double round = 0;
+        for (PathIterator i = outline.getPathIterator(null, PINHOLE_FLATNESS); !i.isDone(); i.next()) {
+            int segment = i.currentSegment(at);
+            if (segment == PathIterator.SEG_MOVETO) {
+                path = new Path2D.Double();
+                path.moveTo(at[0], at[1]);
+                System.arraycopy(at, 0, from, 0, 2);
+                area = 0;
+                round = 0;
+            } else {
+                double[] to = segment == PathIterator.SEG_CLOSE ? from : at;
+                area += (last[0] * to[1] - to[0] * last[1]) / 2;
+                round += Math.hypot(to[0] - last[0], to[1] - last[1]);
+                if (segment == PathIterator.SEG_CLOSE) {
+                    path.closePath();
+                    if (4 * Math.abs(area) >= wide * round) {
+                        kept.append(path, false);
+                    }
+                    continue;
+                }
+                path.lineTo(at[0], at[1]);
+            }
+            System.arraycopy(at, 0, last, 0, 2);
+        }
+        return kept;
     }
 }

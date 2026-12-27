@@ -5,6 +5,8 @@ import td.enemy.AffixPower;
 import td.enemy.BodyArchetype;
 import td.enemy.CarriedAffix;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.MobMoments.Moment;
+import td.enemy.MobPhase;
 import td.enemy.Rank;
 import td.stat.EnemyStat;
 import td.ui.paint.MomentLength;
@@ -27,6 +29,8 @@ import java.util.OptionalInt;
 public final class EnemyBadgeFrameBuilder {
 
     static final int CLOAK_FADE_DURATION_TICKS = MomentLength.SHORT.ticks();
+    /** How long a boss that broke into a phase is seen before what hides it closes over it. */
+    private static final int TURN_SEEN_TICKS = MomentLength.BEAT.ticks();
     /** From the head to the bottom of the badge row. */
     static final float RANK_BADGE_GAP = 1.5f;
     /** From one full pip's centre to the next, against a pip's height. */
@@ -154,8 +158,7 @@ public final class EnemyBadgeFrameBuilder {
      * 0 (solid) to 1 (cloaked), from whether towers can see it, so every way of hiding and every reveal reads alike. It
      * ramps as an invisibility comes or goes, and snaps for what has no such moment: a reveal, or a stealth of its own.
      * <p>
-     * Clamped at 0 because an ability can apply invisibility after this tick's transitions were observed, leaving the
-     * gain unrecorded for one tick; unclamped, that produced an invalid alpha.
+     * What an ability gives or takes is recorded a tick later; until then it stands where the ramp starts from.
      */
     static float cloakProgress(DefinedEnemyMob mob, int gameTime, double interpolationAlpha) {
         if (mob.isHidden()) {
@@ -164,13 +167,34 @@ public final class EnemyBadgeFrameBuilder {
             if (!fades) {
                 return 1f;
             }
+            if (!mob.moments().hadAsItsTickBegan(EffectKind.INVISIBLE)) {
+                return 0f;
+            }
             int gained = mob.moments().ticksSinceEffectGained(EffectKind.INVISIBLE, gameTime).orElse(0);
-            return (float) Math.clamp((gained + interpolationAlpha) / CLOAK_FADE_DURATION_TICKS, 0, 1);
+            return Math.min((float) Math.clamp((gained + interpolationAlpha) / CLOAK_FADE_DURATION_TICKS, 0, 1),
+                    closedOver(mob, gameTime, interpolationAlpha));
         }
         if (mob.activeEffectKinds().contains(EffectKind.REVEALED)) {
             return 0f;
         }
+        if (!mob.isDead() && mob.moments().hadAsItsTickBegan(EffectKind.INVISIBLE) && !mob.activeEffectKinds().contains(EffectKind.INVISIBLE)) {
+            return 1f;
+        }
         OptionalInt lost = mob.moments().effectLostWithin(EffectKind.INVISIBLE, gameTime, CLOAK_FADE_DURATION_TICKS - 1);
         return lost.isPresent() ? 1f - (float) ((lost.getAsInt() + interpolationAlpha) / CLOAK_FADE_DURATION_TICKS) : 0f;
+    }
+
+    /**
+     * How far what hides a boss has closed over it since it broke into a phase, 0 to 1: its new form is seen first, hidden
+     * or not.
+     */
+    private static float closedOver(DefinedEnemyMob mob, int gameTime, double interpolationAlpha) {
+        MobPhase phase = mob.appearance().phase();
+        if (!phase.isFight() || phase.reached() == 0 || phase.cameQuietly()) {
+            return 1f;
+        }
+        OptionalInt began = mob.moments().ticksSince(Moment.PHASE_BEGAN, gameTime);
+        return began.isEmpty() ? 1f
+                : (float) Math.clamp((began.getAsInt() + interpolationAlpha - TURN_SEEN_TICKS) / CLOAK_FADE_DURATION_TICKS, 0, 1);
     }
 }

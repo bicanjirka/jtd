@@ -125,6 +125,11 @@ public final class MobMoments {
         return this.effects.lastActive();
     }
 
+    /** Whether it had {@code kind} as its last tick began: what an ability gave or took since is not in it yet. */
+    public boolean hadAsItsTickBegan(EffectKind kind) {
+        return this.effects.wasActive(kind);
+    }
+
     /** What it remembers of its last ticks. */
     MobPast past() {
         return this.past;

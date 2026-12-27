@@ -2,12 +2,15 @@ package td.enemy;
 
 import td.enemy.MobMoments.Moment;
 import td.path.Vec2;
+import td.term.TermNumbers;
+import td.term.TermText;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
@@ -133,6 +136,15 @@ public final class MobHaunt implements MobMechanic {
         if (mob.moments().isNow(Moment.CROSSED, gameTime) && this.leave(mob, gameTime)) {
             mob.mend(1f / this.stretches.size(), "mist");
         }
+    }
+
+    @Override
+    public Optional<TraitEntry> traitEntry(DefinedEnemyMob mob) {
+        int count = this.stretches.size();
+        return Optional.of(TraitEntry.of(TraitTerm.RESTLESS, TermText.of("walks " + count + " stretches of the level's lanes, each once and"
+                + " seldom one after the next, and gets through only at the end of its own lane, which is the last of them; one that"
+                + " stays in mist heals it by " + TermNumbers.percent(1f / count) + "; now on stretch "
+                + Math.min(count, mob.motion().piece() + 1))));
     }
 
     private long takenHere(DefinedEnemyMob mob) {

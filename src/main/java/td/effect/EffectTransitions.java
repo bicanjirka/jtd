@@ -37,6 +37,11 @@ public final class EffectTransitions {
         this.previouslyActive.addAll(nowActive);
     }
 
+    /** Whether {@code kind} was active at the last call. */
+    public boolean wasActive(EffectKind kind) {
+        return this.previouslyActive.contains(kind);
+    }
+
     /** The kinds active at the last call. */
     public Set<EffectKind> lastActive() {
         return EnumSet.copyOf(this.previouslyActive);

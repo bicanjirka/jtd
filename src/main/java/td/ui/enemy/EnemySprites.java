@@ -111,6 +111,16 @@ public final class EnemySprites {
                 (float) darkness);
     }
 
+    /**
+     * {@code body} as a loose thing nobody holds up: {@code wide} and {@code tall} of itself, {@code lift} board pixels over
+     * its ground point and turned over by {@code radians} round there, {@code alpha} opaque.
+     */
+    static void paintSlumped(Graphics2D g2, EnemyBodyDraw body, double wide, double tall, double lift, double radians, SceneLight light,
+            double alpha) {
+        BeingSprites.paintSlumped(g2, body, EnemyBeings.of(body.look()), (float) wide, (float) tall, (float) lift, (float) radians, light,
+                (float) alpha);
+    }
+
     /** {@code look} as an icon centred on the origin, reaching about {@code size} from it, unlit, turned toward the eye. */
     public static void paintIcon(Graphics2D g2, EnemyLook look, float size) {
         BodyExtent extent = EnemyExtents.of(look, RankLook.GRUNT);

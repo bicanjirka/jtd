@@ -30,11 +30,10 @@ final class EnemyBodyLooks {
 
     /**
      * Whether the ranks of {@code look} grow out of the one body its lowest has, so what is placed by the body stays where
-     * it is at every rank. A boss is drawn at a single rank and measured at that one; a look left out besides is cut to
-     * another length as it ranks up.
+     * it is at every rank. A boss is drawn at a single rank and measured at that one.
      */
     static boolean growsOnOneBody(EnemyLook look) {
-        return !BOSSES.contains(look) && look != EnemyLook.SHADE;
+        return !BOSSES.contains(look);
     }
 
     static EnemyLook lookFor(BodyArchetype archetype) {

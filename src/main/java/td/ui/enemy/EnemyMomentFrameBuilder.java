@@ -64,10 +64,19 @@ final class EnemyMomentFrameBuilder {
         if (since < 0 || since > CAST_RELEASE_DURATION_TICKS) {
             return null;
         }
+        // One that answers its own walk is told by what is seen of that: it closes over, opens, or its lamp lights all it blinds.
+        if (isAt(mob, Moment.CAME_BACK, gameTime, since) || isAt(mob, Moment.HALF_WAY, gameTime, since)) {
+            return null;
+        }
         float radius = cast.radius() > 0 ? cast.radius() : scale * SELF_RELEASE_RADIUS_FRACTION;
         CastLook look = lookFor(cast.family());
         return new CastReleaseDraw(look, x, y, radius, (float) (since + interpolationAlpha) / CAST_RELEASE_DURATION_TICKS,
                 colorOf(cast.gives(), look), alpha, seed);
+    }
+
+    private static boolean isAt(DefinedEnemyMob mob, Moment moment, int gameTime, int since) {
+        OptionalInt ago = mob.moments().ticksSince(moment, gameTime);
+        return ago.isPresent() && ago.getAsInt() == since;
     }
 
     /** The gathering on a caster winding up an ability, faint while it hides. */
