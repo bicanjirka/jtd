@@ -347,6 +347,13 @@ Left after the soldiers' redraw, none of them hides what the player acts on:
   points at the crown's front; each needs a look from every facing, since the closer eyes were tried once and changed
   the front face.
 
+### The Rift's torn cracks do not follow its crust
+
+As the Monolith's fight opens the ground, long cracks run over the crust's plates, though the crust has gaps of its own between them.
+
+- **Where:** `GroundMotifs.fissures`, `GroundTears`; the gaps are `td.ui.place.Crust.gaps()`.
+- **Approach:** tear the gaps wide from the middle out, and keep the hole they meet in. It changes a shipped look, so a draft goes to the owner first.
+
 ### Weak spots of the storm's, the rift's and the forge's look and the Colossus's and the Core's bodies
 
 - the Eclipse Champion and the small Gales stand over their veils with hardly a pixel of floor;

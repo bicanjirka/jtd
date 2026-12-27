@@ -26,6 +26,11 @@ public final class FirstSightAllowance {
         this.open = false;
     }
 
+    /** Whether a paint of the board in a loop runs, so that what takes long may take several of them: a still render waits for nothing. */
+    public boolean isOpen() {
+        return this.open;
+    }
+
     /**
      * Whether a first sight estimated to take {@code nanos} may be painted now without passing the allowance. A paint
      * that has spent nothing yet affords one of any size: one larger than the whole allowance would otherwise wait in

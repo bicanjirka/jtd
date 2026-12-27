@@ -8,6 +8,7 @@ import td.ui.paint.BodyPicturesTally;
 import td.ui.paint.KeptPatches;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
+import td.ui.place.PlacePainter;
 import td.ui.render.BlastGroundDraw;
 import td.ui.render.BoardDraw;
 import td.ui.render.CellDraw;
@@ -16,6 +17,7 @@ import td.ui.render.DamageNumberDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.OnZoneDraw;
+import td.ui.render.PlaceDraw;
 import td.ui.render.PlayerSpellDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
@@ -102,8 +104,15 @@ public final class Java2DFrameRenderer {
         // paint() skips super.paint(), so the ground's fill is what clears the previous frame.
         this.clock.enter(BoardStage.GROUND);
         this.light = this.lightOf(frame.ground().light());
-        this.groundPainter.paint(g2, GroundPainter.Layout.of(frame.ground(), frame.scale(), frame.maxX(), frame.maxY())
-                .withWalls(frame.plan().walls()).withSigns(frame.plan().signs()), GroundCover.of(frame), frame.dark(), this.light);
+        GroundPainter.Layout layout = GroundPainter.Layout.of(frame.ground(), frame.scale(), frame.maxX(), frame.maxY())
+                .withWalls(frame.plan().walls()).withSigns(frame.plan().signs()).withStage(frame.plan().stage());
+        if (frame.plan().place().filter(PlaceDraw::begun).isPresent()) {
+            this.groundPainter.leaveOtherThan(layout);
+        }
+        this.groundPainter.paint(g2, layout, GroundCover.of(frame), frame.dark(), this.light,
+                frame.plan().place().map(PlaceDraw::seconds).orElse(0.0));
+        frame.plan().place().ifPresent(place -> PlacePainter.paintLife(g2, place, new PlacePainter.Board(frame.scale(), frame.maxX(), frame.maxY(),
+                frame.dark().mood().turned()), frame.dark()));
         frame.plan().cracks().forEach(crack -> CrackPainter.paint(g2, crack, frame.scale()));
         frame.cellGrid().ifPresent(grid -> this.groundMarks.paintCellGrid(g2, grid, frame));
         this.clock.leave();

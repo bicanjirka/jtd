@@ -73,15 +73,20 @@ final class MonolithSeamArt {
         g2.setStroke(stroke);
     }
 
-    /** The mouth at its path's end closing on the masses its stones fell into, its edge going out. */
+    /** The mouth at its path's end closing on the masses its stones fell into: once they lie in it, its edge has gone out. */
     static void paintWedged(Graphics2D g2, MonolithDraw mouth) {
         double r = mouth.reach();
         Color gold = LOOK.light(true);
-        double ember = 0.2 + 0.55 * (1 - mouth.share());
-        Glows.paint(g2, mouth.x(), mouth.y(), r * 1.8, gold, 0.3 * ember);
+        double ember = 0.75 * (1 - mouth.share());
         Path2D.Double hole = BossShapes.jagged(mouth.x(), mouth.y(), r, MOUTH_TIPS, 0.55);
+        if (ember > 0) {
+            Glows.paint(g2, mouth.x(), mouth.y(), r * 1.8, gold, 0.3 * ember);
+        }
         g2.setColor(LOOK.dark());
         g2.fill(hole);
+        if (ember <= 0) {
+            return;
+        }
         Stroke stroke = g2.getStroke();
         stroke(g2, hole, r * 0.07, EnemyEffects.faded(gold, ember));
         g2.setStroke(stroke);

@@ -14,7 +14,7 @@ import java.util.Optional;
 
 /**
  * Lays a boss's dark over the ground's picture: the floor sinks toward black in its own hue, and where the fight opens
- * the ground, its motif tears wide and lights what is left, or is washed from the floor, in the light as in the dark.
+ * the ground, it tears wide and lights what is left, or its walls sink, in the light as in the dark.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class GroundDark {
@@ -39,7 +39,7 @@ final class GroundDark {
             Opening opening = openingOf(layout, mood);
             Optional<GroundTears> tears = switch (opening) {
                 case Opening.Torn(Shape lines, double mouth) when share > 0f -> Optional.of(new GroundTears(layout, lines, mouth, share));
-                case Opening.Torn _, Opening.Washed _, Opening.Unwalled _, Opening.TurnedOver _, Opening.Kept _ ->
+                case Opening.Torn _, Opening.Unwalled _, Opening.TurnedOver _, Opening.Kept _ ->
                         Optional.empty();
             };
             return new Dark(mood, opening, tears);
@@ -62,7 +62,6 @@ final class GroundDark {
     static void lay(Graphics2D g2, GroundPainter.Layout layout, Dark dark) {
         float share = dark.mood().share();
         switch (dark.opening()) {
-            case Opening.Washed _ -> GroundPainter.paintWashed(g2, layout);
             case Opening.TurnedOver _ -> GroundPainter.paintTurnedOver(g2, layout);
             case Opening.Unwalled _ -> GroundPainter.paintUnwalled(g2, layout);
             case Opening.Torn _, Opening.Kept _ -> {
@@ -79,7 +78,7 @@ final class GroundDark {
         dark.tears().ifPresent(tears -> tears.paint(g2));
         switch (dark.opening()) {
             case Opening.TurnedOver _ -> layTurnedMotif(g2, layout, share);
-            case Opening.Torn _, Opening.Washed _, Opening.Unwalled _, Opening.Kept _ -> {
+            case Opening.Torn _, Opening.Unwalled _, Opening.Kept _ -> {
             }
         }
     }

@@ -25,13 +25,13 @@ import java.util.Optional;
 /**
  * Describes what bosses left on the board past the rounds they fell in, drawn by each one's {@link BossRemains}: from what
  * the level keeps of one (a wall it brought down), or, for one whose remains lie where its lane ends, from the rounds
- * sent alone.
+ * past, once its body is gone.
  */
 public final class RemainsFrameBuilder {
 
     /** Those that lie where they fell, which the level keeps as the wall they brought down. */
     private static final Map<EnemyLook, BossRemains> REMAINS = Map.of(EnemyLook.TALOS, TalosFrameBuilder.FALL);
-    /** Those that leave what they leave where their lane ends, once the round after theirs is sent. */
+    /** Those that leave what they leave where their lane ends, once their round is past. */
     private static final Map<EnemyLook, BossRemains> AT_LANE_END = Map.of(EnemyLook.MONOLITH, MonolithFrameBuilder.STONES);
 
     private RemainsFrameBuilder() {
@@ -45,8 +45,11 @@ public final class RemainsFrameBuilder {
     public record LeftWhereItFell(String by, List<PlacedDraw> placed) {
     }
 
-    /** What a boss leaves where its lane ends, laid once the round after {@code round}, its own, is sent. */
-    public record LeftAtLaneEnd(int round, List<PlacedDraw> placed) {
+    /**
+     * What the boss of id {@code by} leaves where its lane ends, laid once {@code round}, its own, is past and its body is
+     * gone from the board.
+     */
+    public record LeftAtLaneEnd(String by, int round, List<PlacedDraw> placed) {
     }
 
     /** What {@code level} keeps of its bosses and what its script has them leave: neither changes while it is the same level. */
@@ -76,20 +79,17 @@ public final class RemainsFrameBuilder {
         float cell = level.board().scale();
         for (int round = 0; round < level.waveCount(); round++) {
             for (PathRuntime path : level.paths()) {
-                List<PlacedDraw> placed = atLaneEnd(path, path.waves().get(round), cell);
-                if (!placed.isEmpty()) {
-                    left.add(new LeftAtLaneEnd(round, placed));
-                }
+                left.addAll(atLaneEnd(path, round, cell));
             }
         }
         return List.copyOf(left);
     }
 
     /**
-     * What lies on the board of {@code remains} with {@code enemies} listed and {@code sent} rounds sent: none of a boss
+     * What lies on the board of {@code remains} with {@code enemies} listed and {@code past} rounds past: none of a boss
      * whose body is still listed among them.
      */
-    public static List<PlacedDraw> build(OnLevel remains, EnemyMob[] enemies, int sent) {
+    public static List<PlacedDraw> build(OnLevel remains, EnemyMob[] enemies, int past) {
         List<PlacedDraw> placed = new ArrayList<>();
         for (LeftWhereItFell left : remains.whereTheyFell()) {
             if (!isListed(left.by(), enemies)) {
@@ -97,7 +97,7 @@ public final class RemainsFrameBuilder {
             }
         }
         for (LeftAtLaneEnd left : remains.atLaneEnds()) {
-            if (left.round() + 1 < sent) {
+            if (left.round() < past && !isListed(left.by(), enemies)) {
                 placed.addAll(left.placed());
             }
         }
@@ -114,21 +114,23 @@ public final class RemainsFrameBuilder {
         return List.copyOf(placed);
     }
 
-    /** What the boss {@code wave} sends down {@code path} leaves where it ends, if it leaves any there. */
-    private static List<PlacedDraw> atLaneEnd(PathRuntime path, Wave wave, float cell) {
+    /** What the bosses of {@code round} sent down {@code path} leave where it ends. */
+    private static List<LeftAtLaneEnd> atLaneEnd(PathRuntime path, int round, float cell) {
+        Wave wave = path.waves().get(round);
         Optional<ArcLengthPath> course = path.lane().course();
         if (wave.highestRank() != Rank.BOSS || course.isEmpty()) {
             return List.of();
         }
-        List<PlacedDraw> placed = new ArrayList<>();
+        List<LeftAtLaneEnd> left = new ArrayList<>();
         for (EnemyDefinition definition : wave.enemySet()) {
             BossRemains remains = AT_LANE_END.get(EnemyFrameBuilder.lookFor(definition.archetype()));
             if (remains != null && wave.rankFor(definition) == Rank.BOSS) {
                 PathPose end = course.get().poseAt(course.get().totalLength());
-                placed.addAll(placed(remains, new BossRemains.Left(end.position(), end.facingRadians(), Optional.empty()), cell));
+                left.add(new LeftAtLaneEnd(definition.id(), round,
+                        placed(remains, new BossRemains.Left(end.position(), end.facingRadians(), Optional.empty()), cell)));
             }
         }
-        return List.copyOf(placed);
+        return left;
     }
 
     private static Optional<BossRemains> remainsOf(LoadedLevel level, String id) {

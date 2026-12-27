@@ -95,6 +95,7 @@ What each package hides today:
 | `ui.render` | what a frame contains (AWT-free) |
 | `ui.paint` | what every painter shares: role colours, tones and type, light, kept pictures, pictograms |
 | `ui.being` | how a set of painted masses is drawn and kept: the hands that paint enemies, towers and effects |
+| `ui.place` | what the place a finished level lies in looks like from above: its still relief, and its life between waves |
 | `ui.enemy` | how an enemy looks |
 | `ui.tower` | how a tower looks, and what it sends and leaves on the ground |
 | `ui.number` | which hits earn a damage number, the numbers in the air, their painter |

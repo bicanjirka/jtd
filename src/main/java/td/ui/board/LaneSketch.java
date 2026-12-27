@@ -6,6 +6,7 @@ import td.path.PathColor;
 import td.path.Shortcut;
 import td.path.Vec2;
 import td.ui.enemy.RemainsFrameBuilder;
+import td.ui.place.PlaceStages;
 import td.ui.render.GroundSignDraw;
 import td.ui.render.WallPlan;
 import td.world.LoadedLevel;
@@ -17,8 +18,8 @@ import java.util.Optional;
 
 /**
  * What the frame build draws of a level's lanes that nothing but the lanes change: each lane's course and its end, the
- * plan of its walls, the walls that still stand, what its ground's sign lays after each count of rounds sent and what
- * its bosses leave on it. A change of lane publishes a new {@link LoadedLevel}, so one sketch serves
+ * plan of its walls, the walls that still stand, what its ground's sign lays after each count of rounds sent, the stages
+ * its place goes through and what its bosses leave on it. A change of lane publishes a new {@link LoadedLevel}, so one sketch serves
  * every frame of the level it was made of; it is a pure function of that level, not state kept between frames.
  */
 final class LaneSketch {
@@ -32,6 +33,7 @@ final class LaneSketch {
     private final WallPlan walls;
     private final List<Shortcut> standing;
     private final List<List<GroundSignDraw>> signs;
+    private final PlaceStages stages;
     private final RemainsFrameBuilder.OnLevel remains;
 
     /** A lane's course as it runs now, and its colour. */
@@ -39,7 +41,8 @@ final class LaneSketch {
     }
 
     private LaneSketch(LoadedLevel level, List<Course> courses, List<ArcLengthPath> lines, List<List<Vec2>> ends, boolean turned,
-            WallPlan walls, List<Shortcut> standing, List<List<GroundSignDraw>> signs, RemainsFrameBuilder.OnLevel remains) {
+            WallPlan walls, List<Shortcut> standing, List<List<GroundSignDraw>> signs, PlaceStages stages,
+            RemainsFrameBuilder.OnLevel remains) {
         this.level = level;
         this.courses = courses;
         this.lines = lines;
@@ -48,6 +51,7 @@ final class LaneSketch {
         this.walls = walls;
         this.standing = standing;
         this.signs = signs;
+        this.stages = stages;
         this.remains = remains;
     }
 
@@ -72,8 +76,10 @@ final class LaneSketch {
             }
             standing.addAll(lane.lane().standing());
         }
+        List<List<GroundSignDraw>> signs = SignFrameBuilder.byRoundsSent(level);
+        PlaceStages stages = PlaceStages.of(level, signs.getLast(), SignFrameBuilder.bossRound(level));
         return new LaneSketch(level, List.copyOf(courses), List.copyOf(lines), List.copyOf(ends), turned,
-                WallFrameBuilder.plan(level), List.copyOf(standing), SignFrameBuilder.byRoundsSent(level), RemainsFrameBuilder.of(level));
+                WallFrameBuilder.plan(level), List.copyOf(standing), signs, stages, RemainsFrameBuilder.of(level));
     }
 
     /** Whether it was made of {@code now}. */
@@ -123,6 +129,11 @@ final class LaneSketch {
     /** What its ground's sign lays with {@code sent} rounds sent: the same list for the same count, so the kept picture holds. */
     List<GroundSignDraw> signs(int sent) {
         return this.signs.get(Math.clamp(sent, 0, this.signs.size() - 1));
+    }
+
+    /** The stages of the place it lies in. */
+    PlaceStages stages() {
+        return this.stages;
     }
 
     /** What its bosses leave on it. */

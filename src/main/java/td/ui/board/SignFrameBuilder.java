@@ -103,7 +103,11 @@ final class SignFrameBuilder {
         return List.copyOf(plans);
     }
 
-    /** The first round that sends the boss its sign is for. */
+    /** The first round of {@code level} that sends the boss its sign is for. */
+    static OptionalInt bossRound(LoadedLevel level) {
+        return new SignFrameBuilder(level).bossRound();
+    }
+
     private OptionalInt bossRound() {
         for (int round = 0; round < this.level.waveCount(); round++) {
             for (Wave wave : this.level.wavesAt(round)) {

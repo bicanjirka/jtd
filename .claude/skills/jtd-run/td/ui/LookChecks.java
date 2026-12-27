@@ -85,9 +85,9 @@ public final class LookChecks {
 
     private static int readability(StringBuilder out, LevelDefinition level) {
         BoardGround ground = level.ground();
-        Color lightest = lighter(new Color(ground.floorRgb()), new Color(ground.farFloorRgb()));
-        out.append(String.format(Locale.ROOT, "%n%s: floor #%06X, far #%06X (luminance %.3f)%n", level.name(),
-                ground.floorRgb(), ground.farFloorRgb(), luminance(lightest)));
+        PhaseFloor.Lightest lightest = PhaseFloor.lightest(level, Darkness.NONE, LookChecks::luminance);
+        out.append(String.format(Locale.ROOT, "%n%s: floor #%06X, far #%06X, lightest tone #%06X, under its lanes #%06X%n", level.name(),
+                ground.floorRgb(), ground.farFloorRgb(), lightest.anywhere().getRGB() & 0xFFFFFF, lightest.underLanes().getRGB() & 0xFFFFFF));
         Reading reading = Reading.of(level, lightest);
         out.append(String.format(Locale.ROOT, "  weakest tower %.2f, weakest enemy %.2f (body or lit rim, need %.1f)%n",
                 reading.tower(), reading.enemy(), READABLE));
@@ -99,7 +99,8 @@ public final class LookChecks {
     /** How the weakest of what stands or lies on {@code level} reads on a floor, and each that reads too little. */
     private record Reading(double tower, double enemy, double lane, List<String> failing) {
 
-        static Reading of(LevelDefinition level, Color floor) {
+        static Reading of(LevelDefinition level, PhaseFloor.Lightest lightest) {
+            Color floor = lightest.anywhere();
             SceneLight light = SceneLight.of(level.ground().light());
             List<String> failing = new ArrayList<>();
             double weakestTower = Double.MAX_VALUE;
@@ -123,7 +124,7 @@ public final class LookChecks {
             double weakestLane = Double.MAX_VALUE;
             for (var path : level.paths()) {
                 Color lane = new Color(path.color().r(), path.color().g(), path.color().b());
-                double c = contrast(over(lane, CHEVRON_ALPHA, floor), floor);
+                double c = contrast(over(lane, CHEVRON_ALPHA, lightest.underLanes()), lightest.underLanes());
                 weakestLane = Math.min(weakestLane, c);
                 if (c < LANE_READABLE) {
                     failing.add(String.format(Locale.ROOT, "lane #%06X %.2f", lane.getRGB() & 0xFFFFFF, c));
@@ -136,11 +137,15 @@ public final class LookChecks {
     // ---- measures: a report, never a failure -------------------------------------------------------------------
 
     /** A level's floor in the level's own light or in a boss's phase, at its lightest stop. */
-    private record Floor(LevelDefinition level, Darkness darkness, Color lightest) {
+    private record Floor(LevelDefinition level, Darkness darkness, PhaseFloor.Lightest tones) {
+
+        Color lightest() {
+            return this.tones.anywhere();
+        }
 
         static List<Floor> all() {
             return new BuiltInLevelCatalog().levels().stream().flatMap(level -> Arrays.stream(Darkness.values())
-                    .map(darkness -> new Floor(level, darkness, PhaseFloor.lightest(level.ground(), darkness, LookChecks::luminance))))
+                    .map(darkness -> new Floor(level, darkness, PhaseFloor.lightest(level, darkness, LookChecks::luminance))))
                     .toList();
         }
     }
@@ -162,7 +167,7 @@ public final class LookChecks {
         out.append("\nMeasured, not checked: on each level's lightest floor stop in its own light, then in a boss's phase\n")
                 .append("(dim, dark, black), where only the ground darkens. Nothing below fails.\n");
         Map<Floor, Reading> readings = new LinkedHashMap<>();
-        floors.forEach(floor -> readings.put(floor, Reading.of(floor.level(), floor.lightest())));
+        floors.forEach(floor -> readings.put(floor, Reading.of(floor.level(), floor.tones())));
         out.append(String.format(Locale.ROOT, "%nThe checks above in every phase (contrast, need %.1f; a lane %.1f):%n", READABLE,
                 LANE_READABLE));
         table(out, floors, 1, List.of(
@@ -334,10 +339,6 @@ public final class LookChecks {
         return new Color(Math.round(top.getRed() * a + under.getRed() * (1 - a)),
                 Math.round(top.getGreen() * a + under.getGreen() * (1 - a)),
                 Math.round(top.getBlue() * a + under.getBlue() * (1 - a)));
-    }
-
-    private static Color lighter(Color a, Color b) {
-        return luminance(a) >= luminance(b) ? a : b;
     }
 
     static double contrast(Color a, Color b) {

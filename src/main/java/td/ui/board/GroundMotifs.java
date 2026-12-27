@@ -35,11 +35,7 @@ final class GroundMotifs {
         record Torn(Shape lines, double mouth) implements Opening {
         }
 
-        /** The motif gone from the floor. */
-        record Washed() implements Opening {
-        }
-
-        /** Every mark of the motif turned over. */
+        /** The place the level lies in turned over. */
         record TurnedOver() implements Opening {
         }
 
@@ -47,28 +43,21 @@ final class GroundMotifs {
         record Unwalled() implements Opening {
         }
 
-        /** Nothing: a motif so dense that, lit, it would drown the paths. */
+        /** Nothing: a motif so dense that, lit, it would drown the paths, or a ground with nothing in it to open. */
         record Kept() implements Opening {
         }
     }
 
     /** The motif of {@code ground} over a board of {@code width} by {@code height} pixels. */
     static void paint(Graphics2D g2, BoardGround ground, int scale, int width, int height) {
-        paint(g2, ground, false, scale, width, height);
-    }
-
-    /** The same, turned over where {@code turned}: {@link #turnedOver} says which motif shows it. */
-    static void paint(Graphics2D g2, BoardGround ground, boolean turned, int scale, int width, int height) {
         if (ground.motif() == GroundMotif.NONE || scale <= 0) {
             return;
         }
         Shape lines = switch (ground.motif()) {
-            case NONE -> new GeneralPath();
+            // The ground of a place is its relief (td.ui.place), not a motif of marks.
+            case NONE, RAIN, DUNES, FISSURES -> new GeneralPath();
             case COMB -> comb(scale, width, height);
-            case RAIN -> rain(scale, width, height);
-            case DUNES -> dunes(scale, width, height, turned ? 1 : 0, false);
             case PLATES -> plates(scale, width, height);
-            case FISSURES -> fissures(scale, width, height, 0);
             case FLAGSTONES -> flagstones(scale, width, height);
         };
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -78,22 +67,20 @@ final class GroundMotifs {
     }
 
     /**
-     * What a boss's fight makes of {@code layout}'s motif as it opens it, {@code share} of the way: the rain stops, the
-     * cracks join up, the plates part at their seams and the ripples turn over.
+     * What a boss's fight makes of {@code layout}'s ground as it opens it, {@code share} of the way: cracks run out from
+     * the middle or the plates part at their seams.
      */
     static Opening opened(GroundPainter.Layout layout, float share) {
         int scale = layout.scale();
         return switch (layout.ground().motif()) {
             case FISSURES -> new Opening.Torn(fissures(scale, layout.width(), layout.height(), share), CRACKS_MOUTH);
             case PLATES -> new Opening.Torn(seams(scale, layout.width(), layout.height()), 0);
-            case DUNES -> new Opening.Torn(dunes(scale, layout.width(), layout.height(), share, share > 0), 0);
-            case RAIN -> new Opening.Washed();
             case FLAGSTONES -> new Opening.Unwalled();
-            case NONE, COMB -> new Opening.Kept();
+            case NONE, COMB, RAIN, DUNES -> new Opening.Kept();
         };
     }
 
-    /** What a fight that turns the lanes over makes of {@code ground}'s motif: only ripples have a way to lie. */
+    /** What a fight that turns the lanes over makes of {@code ground}: only dunes have a way to lie. */
     static Opening turnedOver(BoardGround ground) {
         return ground.motif() == GroundMotif.DUNES ? new Opening.TurnedOver() : new Opening.Kept();
     }
@@ -125,58 +112,6 @@ final class GroundMotifs {
                 p.lineTo(x, y);
             }
         }
-    }
-
-    /** Short slanting streaks, scattered the same way every frame so the rain holds still. */
-    private static GeneralPath rain(int scale, int width, int height) {
-        GeneralPath p = new GeneralPath();
-        float step = scale * 0.5f;
-        float length = scale * 0.35f;
-        int row = 0;
-        for (float y = 0; y < height; y += step, row++) {
-            int column = 0;
-            for (float x = 0; x < width; x += step, column++) {
-                int hash = (row * 73_856_093) ^ (column * 19_349_663);
-                if ((hash & 3) != 0) {
-                    continue;
-                }
-                float jx = ((hash >> 4) & 15) / 15f * step;
-                float jy = ((hash >> 8) & 15) / 15f * step;
-                p.moveTo(x + jx, y + jy);
-                p.lineTo(x + jx - length * 0.35f, y + jy + length);
-            }
-        }
-        return p;
-    }
-
-    /**
-     * Short arched ripples in loose rows, like sand ripple marks, each row's gaps off the last's, each turned over
-     * by {@code turned}, 0 to 1; only those that tear where {@code torn}.
-     */
-    private static GeneralPath dunes(int scale, int width, int height, double turned, boolean torn) {
-        GeneralPath p = new GeneralPath();
-        float rowStep = scale * 0.6f;
-        float rise = scale * 0.1f * (float) (1 - 2 * turned);
-        int pieces = 6;
-        int row = 0;
-        for (float y = rowStep / 2f; y < height + rowStep; y += rowStep, row++) {
-            float x = -scale * (1f + (float) jitter(row, 0));
-            int ripple = 0;
-            while (x < width) {
-                float length = scale * (0.9f + 0.35f * (float) jitter(row, ripple + 1));
-                float dy = scale * 0.08f * (float) jitter(row, ripple + 100);
-                if (!torn || tears(row, ripple + 300, x + length / 2, y, width, height)) {
-                    p.moveTo(x, y + dy);
-                    for (int i = 1; i <= pieces; i++) {
-                        float t = i / (float) pieces;
-                        p.lineTo(x + length * t, y + dy - rise * (float) Math.sin(Math.PI * t));
-                    }
-                }
-                x += length + scale * (0.45f + 0.3f * (float) jitter(row, ripple + 200));
-                ripple++;
-            }
-        }
-        return p;
     }
 
     /**

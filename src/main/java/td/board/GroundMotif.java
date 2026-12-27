@@ -5,13 +5,13 @@ public enum GroundMotif {
     NONE,
     /** A honeycomb of hexagons. */
     COMB,
-    /** Slanting streaks of rain. */
+    /** Wet rock under a storm. */
     RAIN,
-    /** Short arched ripples, like wind-blown sand. */
+    /** Dunes. */
     DUNES,
     /** Steel plates. */
     PLATES,
-    /** Jagged cracks running out from the middle of the board. */
+    /** A broken crust over a rift. */
     FISSURES,
     /** Rows of uneven paving stones. */
     FLAGSTONES

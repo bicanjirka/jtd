@@ -384,7 +384,8 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
    as separate bands of value.
 3. **The floor is a dark, calm ground in the level's hue**, at an OKLCH lightness of about 0.23, with a faint motif and
    a faint haze toward the far (north) edge, where it leans toward the level's air colour. No darker: a boss's phase
-   needs room to sink (rule 12). Its lightest stop is capped by rule 6.
+   needs room to sink (rule 12). Its lightest stop is capped by rule 6. In place of the faint motif a finished level's floor
+   bears the calm relief of its place ("A finished level's ground", below).
 4. **Light has colour.** A thing's top face (a painted being's base coat) keeps its exact identity colour, so the
    board, the toolbar and the Info pane agree. Its shaded side leans toward the level's shadow colour and its rim toward the key light (`SceneLight`). Cast
    shadows take the shadow colour. Panels and the art sheets paint unlit.
@@ -435,6 +436,24 @@ and steps as it walks, holding still when it stands. An Aerie's
 birds and the missiles in flight are in the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
 one size on every enemy, but for the chevrons, which shrink with a small body and go
 where they would lie on a neighbour's. In a crowd a health bar that would touch the one beside it steps down a row.
+
+**A finished level's ground.** A level that has its music lies in its place, the one its menu card shows, seen from above
+(`td.ui.place`; a new one is a `Place` of its own, keyed by the ground's motif). What a place keeps to:
+
+- **Relief** in at most five flat tones of the level's own hue: few large masses, no texture. It lies in the ground's kept
+  picture, so it costs no frame anything. Rule 6 holds on its lightest tone.
+- **The lanes lie calm in it**: relief dies out toward a lane, and no unbroken line is as loud as a lane's dashes. A lane's
+  chevron keeps 2.5:1 on what lies under the lanes.
+- **Still while a wave is out.** Its life thins out within about a second of the send and comes back after the clear;
+  nothing stops in the air, and what began in a wave is not shown late.
+- **Alive between waves**, on the ground only, under every tower and signal: one loud event at a time, seconds apart. All of
+  it is a function of the wall clock (`*Times`).
+- **It grows with the rounds past**, never by a stored state, so a load or a jump shows it right. The next stage spreads
+  from the middle of the board once the wave is over; a mark of the level's sign, as its round is sent. A game begun or loaded
+  shows its own ground at once.
+- **It is the level's lore** and prepares its boss, and it is never like something that acts: no face, no bar, no ring,
+  no enemy's colours. Rain falls between waves only, since in a fight falling drops mean a Raincloud's ground.
+- **Nothing slower in a wave**; between waves a typical frame of a calm board stays under half the paint limit.
 
 **The flat style.** Everything on the board moves, piece by piece, to one style: clean, clear and flat, few large
 masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/blasts.png`, rows Normal to Cryo): whatever is

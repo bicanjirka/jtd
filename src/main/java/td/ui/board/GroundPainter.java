@@ -2,9 +2,12 @@ package td.ui.board;
 
 import td.board.BoardGround;
 import td.ui.paint.ColorAlpha;
+import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
+import td.ui.place.PlacePainter;
 import td.ui.render.BoardDark;
 import td.ui.render.GroundSignDraw;
+import td.ui.render.PlaceStage;
 import td.ui.render.WallPlan;
 import td.ui.render.ZonePatchDraw;
 import td.ui.tower.ZonePainter;
@@ -23,7 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Paints a board's floor with its motif ({@link GroundMotifs}), its walls and its air, under everything else on the board,
+ * Paints a board's floor with its motif ({@link GroundMotifs}) or the relief of its place, its walls and its air, under everything else on the board,
  * and keeps it as a picture.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
@@ -32,6 +35,8 @@ public final class GroundPainter {
     private final ZonePainter zones;
     private final GroundMoods moods;
     private Optional<Painted> painted = Optional.empty();
+    /** The next stage of its place, while it is laid. */
+    private Optional<ComingGround> coming = Optional.empty();
 
     /** The fields on the ground are painted by {@code zones}. */
     GroundPainter(ZonePainter zones) {
@@ -39,29 +44,39 @@ public final class GroundPainter {
         this.moods = new GroundMoods(zones);
     }
 
-    /** Everything the image of a ground depends on. */
+    /**
+     * Everything the image of a ground depends on.
+     *
+     * @param stage what the relief of the place it lies in is cut from, for a ground that has one
+     */
     record Layout(BoardGround ground, int scale, int width, int height, double zoomX, double zoomY, WallPlan walls,
-                  List<GroundSignDraw> signs) {
+                  List<GroundSignDraw> signs, Optional<PlaceStage> stage) {
 
-        /** A board of {@code width} by {@code height} pixels, unzoomed, with no walls and no sign. */
+        /** A board of {@code width} by {@code height} pixels, unzoomed, with no walls, no sign and no place. */
         static Layout of(BoardGround ground, int scale, int width, int height) {
-            return new Layout(ground, scale, width, height, 1, 1, WallPlan.none(), List.of());
+            return new Layout(ground, scale, width, height, 1, 1, WallPlan.none(), List.of(), Optional.empty());
         }
 
         Layout withZoom(double x, double y) {
-            return new Layout(this.ground, this.scale, this.width, this.height, x, y, this.walls, this.signs);
+            return new Layout(this.ground, this.scale, this.width, this.height, x, y, this.walls, this.signs, this.stage);
         }
 
         Layout withWalls(WallPlan walls) {
-            return new Layout(this.ground, this.scale, this.width, this.height, this.zoomX, this.zoomY, walls, this.signs);
+            return new Layout(this.ground, this.scale, this.width, this.height, this.zoomX, this.zoomY, walls, this.signs, this.stage);
         }
 
         Layout withSigns(List<GroundSignDraw> signs) {
-            return new Layout(this.ground, this.scale, this.width, this.height, this.zoomX, this.zoomY, this.walls, signs);
+            return new Layout(this.ground, this.scale, this.width, this.height, this.zoomX, this.zoomY, this.walls, signs, this.stage);
         }
 
-        Layout withGround(BoardGround ground) {
-            return new Layout(ground, this.scale, this.width, this.height, this.zoomX, this.zoomY, this.walls, this.signs);
+        Layout withStage(Optional<PlaceStage> stage) {
+            return new Layout(this.ground, this.scale, this.width, this.height, this.zoomX, this.zoomY, this.walls, this.signs, stage);
+        }
+
+        /** Whether it is {@code before} with its place in a later stage or other marks of the level's sign. */
+        boolean isLaterStageOf(Layout before) {
+            return this.stage.isPresent() && before.stage.isPresent() && this.stage.get().past() >= before.stage.get().past() && !this.equals(before)
+                    && this.withStage(before.stage).withSigns(before.signs).equals(before);
         }
 
         int imageWidth() {
@@ -79,39 +94,71 @@ public final class GroundPainter {
 
     /**
      * Fills the whole board, so it is also what clears the previous frame. A motif is too many marks to draw again for
-     * every frame, so they are drawn once into an image the size of the board on screen, which lands on whole pixels.
+     * every frame, so they are drawn once into an image the size of the board on screen, which lands on whole pixels. A
+     * place's next stage spreads over the one before it by {@code seconds}, the wall clock.
      */
-    void paint(Graphics2D g2, Layout board, GroundCover cover, BoardDark dark, SceneLight light) {
+    void paint(Graphics2D g2, Layout board, GroundCover cover, BoardDark dark, SceneLight light, double seconds) {
         AffineTransform view = g2.getTransform();
         Layout layout = board.withZoom(view.getScaleX(), view.getScaleY());
         GraphicsConfiguration configuration = g2.getDeviceConfiguration();
         g2.setTransform(AffineTransform.getTranslateInstance(Math.round(view.getTranslateX()),
                 Math.round(view.getTranslateY())));
-        this.moods.paint(g2, new GroundMoods.Scene(this.bare(layout, configuration), cover, light, configuration), dark);
+        this.moods.paint(g2, new GroundMoods.Scene(this.bare(layout, configuration, !dark.isSettled() || this.moods.isSpreading()), cover, light, configuration), dark, seconds);
         g2.setTransform(view);
         for (ZonePatchDraw field : cover.fields()) {
             this.zones.keepPatch(field, layout.scale(), layout.zoomX());
         }
     }
 
-    /** The bare ground of {@code layout}: the one it already has, unless the layout changed. */
-    private Painted bare(Layout layout, GraphicsConfiguration configuration) {
-        Painted kept = this.painted.filter(painted -> painted.layout().equals(layout))
-                .orElseGet(() -> new Painted(layout, render(layout, configuration)));
-        this.painted = Optional.of(kept);
-        return kept;
+    /** Forgets the ground of the game before one that has only begun, unless it was {@code board} unzoomed: no stage of it leads to this one. */
+    void leaveOtherThan(Layout board) {
+        if (this.painted.filter(kept -> kept.layout().withZoom(1, 1).equals(board)).isEmpty()) {
+            this.painted = Optional.empty();
+            this.coming = Optional.empty();
+            this.moods.forget();
+        }
+    }
+
+    /**
+     * The bare ground of {@code layout}: the one it already has, unless the layout changed. A place's next stage is laid over
+     * some paints, and the ground before it is given until then; while the ground {@code sweeps} from one mood or stage to another it waits.
+     */
+    private Painted bare(Layout layout, GraphicsConfiguration configuration, boolean sweeps) {
+        Optional<Painted> before = this.painted.filter(kept -> layout.isLaterStageOf(kept.layout()));
+        if (before.isPresent() && KeptPictures.current().allowance().isOpen()) {
+            if (!sweeps && this.layOn(layout, configuration)) {
+                this.painted = this.coming.map(ComingGround::whole);
+                this.coming = Optional.empty();
+            }
+        } else if (this.painted.filter(kept -> kept.layout().equals(layout)).isEmpty()) {
+            this.painted = Optional.of(new Painted(layout, render(layout, configuration)));
+            this.coming = Optional.empty();
+        }
+        return this.painted.orElseThrow();
+    }
+
+    /** Lays a little more of the ground that comes; whether it is whole. */
+    private boolean layOn(Layout layout, GraphicsConfiguration configuration) {
+        ComingGround next = this.coming.filter(begun -> begun.isOf(layout)).orElseGet(() -> new ComingGround(layout, configuration));
+        this.coming = Optional.of(next);
+        return next.layOn();
     }
 
     private static BufferedImage render(Layout layout, GraphicsConfiguration configuration) {
         BufferedImage image = configuration.createCompatibleImage(layout.imageWidth(), layout.imageHeight());
         Graphics2D g2 = image.createGraphics();
         try {
-            g2.scale(layout.zoomX(), layout.zoomY());
-            paintGround(g2, layout);
+            paintBare(g2, layout);
         } finally {
             g2.dispose();
         }
         return image;
+    }
+
+    /** The bare ground of {@code layout}; {@code g2} draws in the pixels of its picture. */
+    static void paintBare(Graphics2D g2, Layout layout) {
+        g2.scale(layout.zoomX(), layout.zoomY());
+        paintGround(g2, layout);
     }
 
     private static void paintGround(Graphics2D g2, Layout layout) {
@@ -127,7 +174,10 @@ public final class GroundPainter {
         paintHaze(g2, layout.ground(), layout.width(), layout.height());
     }
 
-    /** Between walls the floor is bare: the motif, {@code turned} over or not, lies only on the cells they run round. */
+    /**
+     * What lies on the floor: a place's relief, {@code turned} over or not, or a motif. Between walls the floor is bare: a
+     * motif lies only on the cells they run round.
+     */
     static void paintMotif(Graphics2D g2, Layout layout, boolean turned) {
         Shape clip = g2.getClip();
         if (!layout.walls().isNone()) {
@@ -136,8 +186,10 @@ public final class GroundPainter {
             layout.walls().free().forEach(cell -> free.append(new Rectangle(cell.x() * scale, cell.y() * scale, scale, scale), false));
             g2.clip(free);
         }
-        GroundMotifs.paint(g2, layout.ground(), turned, layout.scale(), layout.width(), layout.height());
+        GroundMotifs.paint(g2, layout.ground(), layout.scale(), layout.width(), layout.height());
         g2.setClip(clip);
+        layout.stage().ifPresent(stage -> PlacePainter.paintRelief(g2, stage,
+                new PlacePainter.Board(layout.scale(), layout.width(), layout.height(), turned)));
     }
 
     /**
@@ -158,13 +210,8 @@ public final class GroundPainter {
         paintGround(g2, layout.withWalls(WallPlan.none()));
     }
 
-    /** {@code layout}'s ground with its motif turned over. */
+    /** {@code layout}'s ground with its relief turned over. */
     static void paintTurnedOver(Graphics2D g2, Layout layout) {
         paintGround(g2, layout, true);
-    }
-
-    /** {@code layout}'s floor, its walls and its air, with no motif on it. */
-    static void paintWashed(Graphics2D g2, Layout layout) {
-        paintGround(g2, layout.withGround(layout.ground().withoutMotif()));
     }
 }

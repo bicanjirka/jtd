@@ -173,7 +173,10 @@ first round (`GroundSign`): a hairline crack down the Rift's silent lane until t
 the tear once its round is past; pale stars where the Storm Ridge's lanes cross; old husks in the Hive's comb beside
 its lane; a scorched iron plate wherever Iron Crossing's rush lane cuts the steel one, laid as the Colossus's round is sent; and at
 The Last Hour's waist a thread of sand over a heap that grows with every round sent, with an inlay at each place the Keeper
-may stand laid as its round is sent. A level can define more than one enemy path, each with its own color
+may stand laid as its round is sent. Three of the grounds are their level's place seen from above, still while a wave is out and alive between
+the rounds: wet rock under a storm that gathers with every round, whose lightning strikes the stars at the crossings; dunes with a worm in the trough
+between two of them, until the hour turns and sand, wind and worm run backward; and a crust over the rift's energy, lit from beneath plate by plate, which goes cold with the tear
+standing open once the Monolith's round is won. A level can define more than one enemy path, each with its own color
 and pace; every built-in level but The Amber Hive and The Labyrinth does. A lane may start or end inside the board, run faster or
 slower than the others (`PathDefinition.withSpeed`) and send nothing in a round (a wave of just `e`). A level's
 waves are written round by round (`RoundDefinition`), one script per path in the order of its paths - starting a

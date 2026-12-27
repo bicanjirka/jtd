@@ -3,8 +3,8 @@ package td.board;
 /**
  * What a boss's fight makes of the board it is fought on.
  *
- * @param groundOpened whether the ground's own motif opens and gives off light in the dark: for a boss that belongs to
- *                     the level whose ground it is
+ * @param groundOpened whether the ground opens in the dark as its motif does, its cracks torn and lit or its storm still:
+ *                     for a boss that belongs to the level whose ground it is
  */
 public record BoardMood(Darkness darkness, boolean groundOpened) {
 

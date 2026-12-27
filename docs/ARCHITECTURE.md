@@ -197,6 +197,7 @@ The UI is one package per subject, each importing only those above it in this ta
 | `td.ui.render` | the frame's records and their order |
 | `td.ui.paint` | what every painter shares: role colours, tones and type, light, kept pictures, pictograms |
 | `td.ui.being` | the beings' painter: a being's masses, how they are painted, and the pictures kept of them |
+| `td.ui.place` | the place a finished level lies in, from above: its stages, its still relief, its life between waves |
 | `td.ui.enemy` | an enemy's frame builder, looks, sprites and painters |
 | `td.ui.tower` | a tower's builders, works, sprites and art; its projectiles, effects and zones |
 | `td.ui.number` | which hits earn a damage number, the numbers in the air, their painter |
@@ -239,7 +240,8 @@ A builder and the painter of what it describes sit in one package and meet only 
   (`GroundPainter`, `GroundCoverLayer`): a settled tower's shadow travels as one of the frame's `shadows`, a field as
   one of its `zones`, and the ground is laid anew only where one came, went or changed, or whole when the ground changes; a tower landing or rising casts its shadow live,
   with its ground draw. The moods a fight puts the ground in lately are a picture each (`GroundMoods`); one that comes is
-  laid over a few paints, outside the allowance, while the ground shows the one before. A maze's walls and the marks of the level's sign lie in the same picture: the frame's `plan`
+  laid over a few paints, outside the allowance, while the ground shows the one before. A finished level's place (`PlaceStage`, one a count of rounds past) lies in the same picture; its next stage is
+  laid the same way (`ComingGround`) and spreads over the one before, and its life is painted over the ground live, between waves only. A maze's walls and the marks of the level's sign lie in the same picture: the frame's `plan`
   holds the walls' plan, worked out from the lanes, what the sign (`GroundSign`, the level's ground declares it) lays
   after the rounds sent, and the cracks in the walls that may still fall, whose light is painted live. A picture is keyed by what it
   shows, never by how strongly it shows: a fade is the composite's. What a painter keeps is its own: `Java2DFrameRenderer` owns one `KeptPictures`,

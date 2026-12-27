@@ -58,7 +58,7 @@ class GroundPainterTest {
         try {
             g2.translate(shift, shift);
             g2.scale(zoom, zoom);
-            this.painter.paint(g2, GroundPainter.Layout.of(ground, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none());
+            this.painter.paint(g2, GroundPainter.Layout.of(ground, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none(), 0);
         } finally {
             g2.dispose();
         }
@@ -83,7 +83,7 @@ class GroundPainterTest {
         g2.scale(1.5, 1.5);
         var before = g2.getTransform();
 
-        this.painter.paint(g2, GroundPainter.Layout.of(COMB, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none());
+        this.painter.paint(g2, GroundPainter.Layout.of(COMB, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none(), 0);
 
         assertThat(g2.getTransform()).isEqualTo(before);
         g2.dispose();
@@ -110,7 +110,7 @@ class GroundPainterTest {
         Graphics2D g2 = canvas.createGraphics();
         try {
             this.painter.paint(g2, GroundPainter.Layout.of(PALE, frame.scale(), frame.maxX(), frame.maxY()),
-                    GroundCover.of(frame), BoardDark.none(), SceneLight.of(PALE.light()));
+                    GroundCover.of(frame), BoardDark.none(), SceneLight.of(PALE.light()), 0);
         } finally {
             g2.dispose();
         }
@@ -210,7 +210,7 @@ class GroundPainterTest {
         Graphics2D g2 = canvas.createGraphics();
         try {
             g2.scale(zoom, zoom);
-            painter.paint(g2, layout, cover(shadows), BoardDark.none(), SceneLight.of(layout.ground().light()));
+            painter.paint(g2, layout, cover(shadows), BoardDark.none(), SceneLight.of(layout.ground().light()), 0);
         } finally {
             g2.dispose();
         }

@@ -692,7 +692,7 @@ window is in front the game is silent, and the sound comes back with the game's 
 
 Towers, enemies, spells, the round's signals and what you build, buy and sell are heard on every level. The Storm Ridge,
 The Last Hour and The Rift have music between the rounds, which steps far back while a wave is out, and music of its own for a
-boss's fight; the Keeper of Hours' runs backward while he turns time back, and the Monolith's changes on the beat as it breaks and as it opens. Weather is heard on The Storm Ridge only. Nothing is told by sound alone: whatever is
+boss's fight; the Keeper of Hours' runs backward while he turns time back, and the Monolith's changes on the beat as it breaks and as it opens. Weather is heard on The Storm Ridge only, and seen there between the rounds. Nothing is told by sound alone: whatever is
 heard is on the screen too.
 
 The menu has the game's theme, "Rise and Acid". A level with music takes over from it without a gap: on the next beat after
