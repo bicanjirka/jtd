@@ -103,7 +103,8 @@ public final class SoundDesk {
 
     /**
      * As the first scene comes that is not silent: all that sounds once, and the loops but the ambience's. Before that the
-     * program is still starting, and only the music is worth what loading takes from it.
+     * program is still starting, and only the music is worth what loading takes from it. A level chosen meanwhile has its
+     * music loaded before what is left of them.
      */
     private void wantEffects(SoundScene scene) {
         if (this.effectsWanted || scene.silent()) {
@@ -112,7 +113,7 @@ public final class SoundDesk {
         this.effectsWanted = true;
         for (Cue cue : Cue.values()) {
             if (cue.kind() == CueKind.ONCE) {
-                this.samples.want(cue.id());
+                this.samples.wantAhead(cue.id());
             }
         }
         this.loops.wantAllButAmbience();

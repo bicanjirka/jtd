@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SceneFollowerTest {
 
     private static final int BLOCK = 441;
+    private static final int A_MINUTE = Sample.framesIn(60);
     /** What sounds once and is taken as heard with a game put back. */
     private static final Cue ONCE = cueOf(CueKind.ONCE, 0);
     /** What sounds once and no game put back can hold. */
@@ -114,21 +115,35 @@ class SceneFollowerTest {
     }
 
     @Test
-    void aGameNobodyDescribesIsOverAndAMenuWhereNothingMovesIsNot() {
+    void aMenuWhereNothingMovesStands() {
         SoundScene menu = SoundScene.ofMenu(Situation.menu(), List.of());
-        SoundScene game = SoundScene.of(2, Situation.at(GroundMotif.COMB), List.of());
-        int aMinute = Sample.framesIn(60);
+        this.startsOf(menu);
 
-        this.follower.follow(menu, 1, new ArrayList<>());
-        this.follower.follow(menu, aMinute, new ArrayList<>());
+        this.follower.follow(menu, A_MINUTE, new ArrayList<>());
+
         assertThat(this.follower.stands()).isEqualTo(Situation.menu());
+    }
 
-        this.follower.follow(SoundScene.silent(2), 1, new ArrayList<>());
-        assertThat(this.follower.stands()).as("before the game's first scene").isEqualTo(Situation.menu());
+    @Test
+    void theMenuStandsUntilTheFirstSceneOfAGame() {
+        SoundScene game = SoundScene.of(2, Situation.at(GroundMotif.COMB), List.of());
+        this.startsOf(SoundScene.ofMenu(Situation.menu(), List.of()));
 
-        this.follower.follow(game, 1, new ArrayList<>());
+        this.startsOf(SoundScene.silent(2));
+        Situation beforeIt = this.follower.stands();
+        this.startsOf(game);
+
+        assertThat(beforeIt).isEqualTo(Situation.menu());
         assertThat(this.follower.stands()).isEqualTo(game.situation());
-        this.follower.follow(game, aMinute, new ArrayList<>());
+    }
+
+    @Test
+    void aGameNobodyDescribesAnyMoreIsOver() {
+        SoundScene game = SoundScene.of(2, Situation.at(GroundMotif.COMB), List.of());
+        this.startsOf(game);
+
+        this.follower.follow(game, A_MINUTE, new ArrayList<>());
+
         assertThat(this.follower.stands().ending()).isNotEqualTo(Ending.NONE);
     }
 

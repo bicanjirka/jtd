@@ -1,6 +1,6 @@
 # 0055. A sound scene is described, then played; there are no sound events
 
-- Status: Accepted
+- Status: Accepted; amended by 0060
 - Date: 2026-12-23
 - Amends: [0009](0009-logging-and-one-fatal-boundary.md)
 

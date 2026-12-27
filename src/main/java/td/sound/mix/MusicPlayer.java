@@ -47,7 +47,7 @@ final class MusicPlayer {
     /** The frame it went over to that state. */
     private long since;
     /** What the director asked for last; until {@link #due} it is waited for. */
-    private MusicState asked = MusicState.SILENT;
+    private MusicDirector.Change asked = MusicDirector.Change.atOnce(MusicState.SILENT);
     private long due;
     /** The turn of time that is followed, or was last. */
     private int turn = NO_TURN;
@@ -76,7 +76,7 @@ final class MusicPlayer {
         private final Stem[] stems;
         /** Whether its clock starts anew as a state is left, by the state's ordinal. */
         private final boolean[] startsAnewAfter;
-        /** Whether any of it was heard since its place was entered. */
+        /** Whether any of it was heard since its place was entered, or still was as it was. */
         private boolean heard;
         private MusicClock clock = MusicClock.from(0);
         /** The frame it went on from another place. */
@@ -94,10 +94,21 @@ final class MusicPlayer {
             }
         }
 
-        /** Its place is entered at {@code frame}. */
+        /** Its place is entered at {@code frame}. What still fades there comes back, so its clock runs on. */
         void enter(long frame) {
-            this.heard = false;
-            this.startAnew(frame);
+            this.heard = this.isLoopLeft();
+            if (!this.heard) {
+                this.startAnew(frame);
+            }
+        }
+
+        private boolean isLoopLeft() {
+            for (Stem stem : this.stems) {
+                if (!stem.plays.playsOnce() && stem.voice.state() != Voice.State.OVER) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /** The music goes over from {@code before} at {@code frame}. */
@@ -299,15 +310,15 @@ final class MusicPlayer {
     }
 
     private void move(MusicDirector.Change change, long frame) {
-        if (change.state() != this.asked) {
-            this.asked = change.state();
+        if (!change.equals(this.asked)) {
+            this.asked = change;
             this.due = change.bars() == 0 ? frame : frame + this.framesTo(change.bars(), frame);
         }
-        if (this.asked != this.state && frame >= this.due) {
+        if (change.state() != this.state && frame >= this.due) {
             for (Part part : this.parts) {
                 part.leave(this.state, frame);
             }
-            this.state = this.asked;
+            this.state = change.state();
             this.since = frame;
             this.log.tell(frame, this.state.id(), SoundSource.game(), SoundLog.Outcome.PLAYED);
         }

@@ -26,6 +26,9 @@ import static org.assertj.core.api.Assertions.tuple;
 class MusicPlayerTest {
 
     private static final int BLOCK = SoundDesk.BLOCK_FRAMES;
+    /** Of the music that has a way out, whose bar is one beat. */
+    private static final int BLOCKS_A_BAR = 60 * 100 / 120;
+    private static final Situation LED_OUT_OF = Situation.at(GroundMotif.RAIN);
     private static final Situation CALM = Situation.at(GroundMotif.COMB);
     private static final Situation WAVE = CALM.withWave(WaveStage.RUNNING);
     private static final Situation WON_BY_THE_FIGHT = WAVE.withFight(Optional.of(new Fight(FightStage.OVER, 0, Set.of())))
@@ -38,7 +41,7 @@ class MusicPlayerTest {
             "fight.end", List.of(new Sample(new short[Sample.FRAMES_PER_SECOND], 1))));
     private final SoundMixer mixer = new SoundMixer(BLOCK);
     private final SoundLog log = new SoundLog();
-    private final MusicPlayer player = new MusicPlayer(this.sets, this.mixer, new LoadedSamples(this.bank), this.log);
+    private MusicPlayer player = new MusicPlayer(this.sets, this.mixer, new LoadedSamples(this.bank), this.log);
     private long frame;
 
     @BeforeEach
@@ -118,27 +121,43 @@ class MusicPlayerTest {
 
     @Test
     void aWayOutBeginsOnABarLineAndTheNextPlacesMusicItsBarsAfterThat() {
-        int blocksABar = 60 * 100 / 120;
         int barsOut = 2;
-        MusicSets led = MusicSets.of(
-                MusicSets.row(GroundMotif.RAIN, MusicSet.of("led", 120, 1, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)))
-                        .withWayOut(barsOut, 1, MusicSet.Stem.onceIntoTheNext("out").at(0))),
-                MusicSets.row(GroundMotif.COMB, MusicSet.of("set", 90, 3, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)))));
-        SoundBank all = this.bank.with(Map.of("led.stem", List.of(new Sample(new short[BLOCK], 1)),
-                "led.out", List.of(new Sample(new short[Sample.FRAMES_PER_SECOND * 3], 1))));
-        MusicPlayer leading = new MusicPlayer(led, this.mixer, new LoadedSamples(all), this.log);
+        this.playWithWayOut(barsOut);
 
-        for (int block = 0; block < 10 * blocksABar; block++) {
-            leading.follow(block < blocksABar / 2 ? Situation.at(GroundMotif.RAIN) : CALM, all, (long) block * BLOCK);
-            this.mixer.mix(new byte[SoundDesk.BLOCK_BYTES]);
-        }
-        this.log.publish();
+        this.follow(LED_OUT_OF, BLOCKS_A_BAR / 2);
+        this.follow(CALM, 9 * BLOCKS_A_BAR);
 
         assertThat(this.log.entries()).filteredOn(entry -> !entry.name().startsWith("mus."))
-                .extracting(SoundLog.Entry::name, SoundLog.Entry::outcome, entry -> entry.frame() / BLOCK / blocksABar)
+                .extracting(SoundLog.Entry::name, SoundLog.Entry::outcome, entry -> entry.frame() / BLOCK / BLOCKS_A_BAR)
                 .containsExactly(tuple("led.stem", SoundLog.Outcome.PLAYED, 0L),
                         tuple("led.stem", SoundLog.Outcome.ENDED, 1L), tuple("led.out", SoundLog.Outcome.PLAYED, 1L),
                         tuple("set.stem", SoundLog.Outcome.PLAYED, 1L + barsOut));
+    }
+
+    @Test
+    void aPlaceComeBackToWhileItsMusicStillFadesIsLedOutOfAgain() {
+        this.playWithWayOut(1);
+        this.follow(LED_OUT_OF, BLOCKS_A_BAR / 2);
+        this.follow(CALM, 2 * BLOCKS_A_BAR);
+
+        this.follow(LED_OUT_OF, 1);
+        this.follow(CALM, 2 * BLOCKS_A_BAR);
+
+        assertThat(this.states()).containsExactly(MusicState.CALM.id(), MusicState.LEAVES.id(), MusicState.CALM.id(),
+                MusicState.LEAVES.id(), MusicState.CALM.id());
+    }
+
+    @Test
+    void aWayOutThatIsTakenBackIsWaitedForNoLonger() {
+        this.playWithWayOut(4);
+        this.follow(LED_OUT_OF, BLOCKS_A_BAR / 2);
+        this.follow(CALM, BLOCKS_A_BAR);
+        String onItsWay = this.latestState();
+
+        this.follow(LED_OUT_OF, 1);
+
+        assertThat(onItsWay).isEqualTo(MusicState.LEAVES.id());
+        assertThat(this.latestState()).isEqualTo(MusicState.CALM.id());
     }
 
     @Test
@@ -167,6 +186,17 @@ class MusicPlayerTest {
         assertThat(this.log.entries()).filteredOn(entry -> !entry.name().startsWith("mus.") && entry.outcome() == SoundLog.Outcome.PLAYED)
                 .extracting(SoundLog.Entry::name, entry -> entry.frame() / BLOCK / blocksABar)
                 .containsExactly(tuple("led.first", 0L), tuple("led.over", 2L), tuple("led.second", 2L + turn));
+    }
+
+    /** From {@link #LED_OUT_OF} to {@link #CALM} in {@code barsOut}, and what is led out of fades for two of its bars. */
+    private void playWithWayOut(int barsOut) {
+        MusicSets led = MusicSets.of(
+                MusicSets.row(GroundMotif.RAIN, MusicSet.of("led", 120, 1, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)))
+                        .withWayOut(barsOut, 1, MusicSet.Stem.onceIntoTheNext("out").at(0))),
+                MusicSets.row(GroundMotif.COMB, MusicSet.of("set", 90, 3, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)))));
+        this.bank = this.bank.with(Map.of("led.stem", List.of(new Sample(new short[BLOCK], 1)),
+                "led.out", List.of(new Sample(new short[Sample.FRAMES_PER_SECOND * 3], 1))));
+        this.player = new MusicPlayer(led, this.mixer, new LoadedSamples(this.bank), this.log);
     }
 
     private void follow(Situation situation, int blocks) {

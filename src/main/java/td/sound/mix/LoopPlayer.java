@@ -8,6 +8,7 @@ import td.util.ThreadConfined;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /** Has each loop sound for as long as the scenes list it: one voice a loop, with the start and the end that belong to it. */
@@ -62,11 +63,11 @@ final class LoopPlayer {
         }
     }
 
-    /** Has all but the ambience loaded, which is long and is wanted once it is listed. */
+    /** Has all but the ambience loaded ahead of its need; that is long and is wanted once it is listed. */
     void wantAllButAmbience() {
         for (Loop loop : this.loops) {
             if (loop.rule.bus() != SoundBus.AMBIENCE) {
-                this.want(loop);
+                want(loop, this.samples::wantAhead);
             }
         }
     }
@@ -86,7 +87,7 @@ final class LoopPlayer {
             List<Sample> loaded = bank.takes(loop.cue.id());
             switch (this.follower.stepOf(loop.cue, !loaded.isEmpty(), loop.voice.state())) {
                 case NONE -> loop.waits = false;
-                case WANT -> this.want(loop);
+                case WANT -> want(loop, this.samples::want);
                 case BEGIN -> this.begin(loop, loaded, bank, stand, frame);
                 case RETURN -> {
                     loop.setLevel(stand);
@@ -109,10 +110,10 @@ final class LoopPlayer {
     }
 
     /** The loop itself last, so that its edges are there once it is. */
-    private void want(Loop loop) {
-        this.samples.want(loop.cue.startId());
-        this.samples.want(loop.cue.endId());
-        this.samples.want(loop.cue.id());
+    private static void want(Loop loop, Consumer<String> by) {
+        by.accept(loop.cue.startId());
+        by.accept(loop.cue.endId());
+        by.accept(loop.cue.id());
     }
 
     /** Where no voice is free it is asked again at the next block. */

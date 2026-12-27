@@ -16,15 +16,18 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 /**
- * Decodes the sounds that are wanted, name by name in the order they are asked for, and keeps them until it is told to forget
- * them. The executor does the work, one task at a time; whoever asks never waits. A long sound that has one take is in the
- * bank as soon as its first seconds are decoded. The rest is written into the same sample, far faster than it is heard, and
- * a bank published after each stretch of it makes that stretch seen by whoever reads the bank before it reads the frames.
+ * Decodes the sounds that are wanted, name by name in the order they are asked for, those wanted ahead after all others, and
+ * keeps them until it is told to forget them. The executor does the work, one task at a time; whoever asks never waits. A
+ * long sound that has one take is in the bank as soon as its first seconds are decoded. The rest is written into the same
+ * sample, far faster than it is heard, and a bank published after each stretch of it makes that stretch seen by whoever reads
+ * the bank before it reads the frames.
  */
 public final class SampleLoader implements SampleSource {
 
@@ -38,6 +41,9 @@ public final class SampleLoader implements SampleSource {
     private final Executor executor;
     /** Every name asked for so far and not forgotten; it stays with the thread that asks. */
     private final Set<String> asked = new LinkedHashSet<>();
+    /** What the executor is to do, in its order; it does what is ahead of its need only while nothing else is left. */
+    private final Queue<Runnable> tasks = new ConcurrentLinkedQueue<>();
+    private final Queue<Runnable> tasksAhead = new ConcurrentLinkedQueue<>();
     /** Published by the executor's tasks alone. */
     private volatile SoundBank bank = SoundBank.empty();
 
@@ -59,16 +65,37 @@ public final class SampleLoader implements SampleSource {
 
     @Override
     public void want(String name) {
+        this.want(name, this.tasks);
+    }
+
+    /** Never for a name that is forgotten again: it could be loaded after that. */
+    @Override
+    public void wantAhead(String name) {
+        this.want(name, this.tasksAhead);
+    }
+
+    private void want(String name, Queue<Runnable> lane) {
         if (this.asked.add(name)) {
-            this.executor.execute(() -> this.load(List.of(name), begun -> this.bank = this.bank.with(Map.of(name, List.of(begun)))));
+            this.hand(lane, () -> this.load(List.of(name), begun -> this.bank = this.bank.with(Map.of(name, List.of(begun)))));
         }
+    }
+
+    /** One turn of the executor for each task, whichever of them it then takes. */
+    private void hand(Queue<Runnable> lane, Runnable task) {
+        lane.add(task);
+        this.executor.execute(this::doNext);
+    }
+
+    private void doNext() {
+        Runnable next = this.tasks.poll();
+        (next == null ? this.tasksAhead.remove() : next).run();
     }
 
     @Override
     public void forget(Collection<String> names) {
         List<String> known = names.stream().filter(this.asked::remove).toList();
         if (!known.isEmpty()) {
-            this.executor.execute(() -> this.drop(known));
+            this.hand(this.tasks, () -> this.drop(known));
         }
     }
 
@@ -81,7 +108,7 @@ public final class SampleLoader implements SampleSource {
     @Override
     public void reload() {
         List<String> names = List.copyOf(this.asked);
-        this.executor.execute(() -> this.load(names, NOT_BEFORE_ALL));
+        this.hand(this.tasks, () -> this.load(names, NOT_BEFORE_ALL));
     }
 
     private void load(List<String> names, Consumer<Sample> begun) {
