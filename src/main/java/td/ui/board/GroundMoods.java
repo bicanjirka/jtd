@@ -4,6 +4,7 @@ import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.render.BoardDark;
 import td.ui.render.GroundMood;
+import td.ui.render.PlaceDraw;
 import td.ui.tower.ZonePainter;
 import td.util.ThreadConfined;
 
@@ -20,14 +21,15 @@ import java.util.stream.Stream;
  * The ground in the moods a boss's fight has lately put it in, each its own kept picture. A mood that comes is laid a
  * little in each paint, and the ground stays in the mood it was in until the new one is whole: laid in one paint, it
  * would hold the fight's loudest moment up. The sweep then starts from nothing and still ends when the fight's does. The next
- * stage of a level's place comes the same way, spreading from the middle of the board over the one before it.
+ * stage of a level's place comes the same way, spreading from the middle of the board over the one before it, no farther
+ * than whatever brings it lets it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class GroundMoods {
 
     /** As many as a fight goes round in, so one that comes back is there already. */
     private static final int KEPT = 3;
-    /** In seconds: how long a place's next stage takes to spread. */
+    /** In seconds: how long a place's next stage takes to spread at the least. */
     private static final double SPREADS = 1.6;
 
     /** The one shown least lately first. */
@@ -51,8 +53,11 @@ final class GroundMoods {
         }
     }
 
-    /** The ground {@code before} a place's next stage, which spreads over it {@code since} a moment on the wall clock, once it is whole. */
-    private record Change(GroundPainter.Painted before, OptionalDouble since) {
+    /**
+     * The ground {@code before} a place's next stage, which has spread {@code far} of the way over it as of {@code seconds} on
+     * the wall clock; it waits until it is whole.
+     */
+    private record Change(GroundPainter.Painted before, double far, OptionalDouble seconds) {
     }
 
     /** What a paint of the ground is made from: the bare ground, and what lies on it, in {@code light}. */
@@ -67,16 +72,24 @@ final class GroundMoods {
         }
     }
 
-    /** Paints {@code scene} in {@code dark} on {@code g2}, which draws in device pixels, {@code seconds} on the wall clock. */
-    void paint(Graphics2D g2, Scene scene, BoardDark dark, double seconds) {
+    /** How far a place's stage may have spread by now, 1 for all the way, and what the wall clock says. */
+    record Spread(double most, double seconds) {
+
+        static Spread of(Optional<PlaceDraw> place) {
+            return place.map(now -> new Spread(now.spread(), now.seconds())).orElseGet(() -> new Spread(1, 0));
+        }
+    }
+
+    /** Paints {@code scene} in {@code dark} on {@code g2}, which draws in device pixels, a stage that comes as far as {@code spread} says. */
+    void paint(Graphics2D g2, Scene scene, BoardDark dark, Spread spread) {
         if (KeptPictures.current().allowance().isOpen()) {
             this.shown.filter(last -> scene.layout().isLaterStageOf(last.layout()))
-                    .ifPresent(last -> this.change = Optional.of(new Change(last.bare(), OptionalDouble.empty())));
+                    .ifPresent(last -> this.change = Optional.of(new Change(last.bare(), 0, OptionalDouble.empty())));
         }
         // Another level or a board of another size has nothing of the ground before it to show.
-        this.change = this.change.filter(last -> dark.isSettled() && scene.layout().isLaterStageOf(last.before().layout())).flatMap(last -> this.goOn(last, scene, dark.mood(), seconds));
+        this.change = this.change.filter(last -> dark.isSettled() && scene.layout().isLaterStageOf(last.before().layout())).flatMap(last -> this.goOn(last, scene, dark.mood(), spread));
         if (this.change.isPresent()) {
-            this.paintChange(g2, this.change.get(), scene, dark.mood(), seconds);
+            this.paintChange(g2, this.change.get(), scene, dark.mood());
         } else {
             this.paintIn(g2, scene, dark);
         }
@@ -94,19 +107,22 @@ final class GroundMoods {
     }
 
     /** {@code last} a paint later: it waits for {@code scene}'s ground to be whole, then spreads it; empty once that is done. */
-    private Optional<Change> goOn(Change last, Scene scene, GroundMood mood, double seconds) {
-        if (last.since().isEmpty()) {
-            return Optional.of(this.layOn(scene, mood) ? new Change(last.before(), OptionalDouble.of(seconds)) : last);
+    private Optional<Change> goOn(Change last, Scene scene, GroundMood mood, Spread spread) {
+        if (last.seconds().isEmpty()) {
+            return Optional.of(this.layOn(scene, mood) ? new Change(last.before(), 0, OptionalDouble.of(spread.seconds())) : last);
         }
-        return Optional.of(last).filter(going -> seconds - going.since().getAsDouble() < SPREADS);
+        double further = last.far() + (spread.seconds() - last.seconds().getAsDouble()) / SPREADS;
+        return Optional.of(new Change(last.before(), Math.max(last.far(), Math.min(spread.most(), further)), OptionalDouble.of(spread.seconds())))
+                .filter(going -> going.far() < 1);
     }
 
-    private void paintChange(Graphics2D g2, Change change, Scene scene, GroundMood mood, double seconds) {
+    private void paintChange(Graphics2D g2, Change change, Scene scene, GroundMood mood) {
         GroundPainter.Layout layout = scene.layout();
         this.shown = Optional.of(new Shown(scene.bare(), mood));
         g2.drawImage(this.picture(scene.on(change.before()), mood), 0, 0, null);
-        change.since().ifPresent(since -> GroundSweep.paint(g2, this.picture(scene, mood), layout.width() / 2f, layout.height() / 2f,
-                (float) ((seconds - since) / SPREADS), layout));
+        if (change.far() > 0) {
+            GroundSweep.paint(g2, this.picture(scene, mood), layout.width() / 2f, layout.height() / 2f, (float) change.far(), layout);
+        }
     }
 
     private void paintIn(Graphics2D g2, Scene scene, BoardDark dark) {

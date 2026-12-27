@@ -31,7 +31,11 @@ public final class PhaseTurn {
     /** What the game stands still for. */
     public enum Occasion {
         PHASE_BEGAN,
+        /** A phase began that is led over to at length. */
+        LONG_PHASE_BEGAN,
         FIGHT_ENDED,
+        /** A fight ended, and what is left of its boss is taken off the board. */
+        BOSS_TAKEN,
         /** A boss turned time back a little. */
         TIME_REWOUND,
         /** A boss turned time back far, as it came to its stand. */

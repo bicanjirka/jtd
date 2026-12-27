@@ -427,7 +427,8 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
    more of it each phase and changed in its last; what it draws in as it turns and bursts out with over the board; a
    footfall's worth as it enters; a burst as its shield breaks; and over the whole board, the largest of all, as it
    falls. No boss's moment is a thin ring, and where its own effects tell a moment it has no other. The dark sweeps out
-   as the boss breaks into its phase, which the game stands still for only at the fight's last.
+   as the boss breaks into its phase, which the game stands still for only at the fight's last, or at each phase that has a melody
+   of its own (`Phases.withLongPause`): then what is seen lasts as long as the melody and moves on its beats.
    Each boss's light is its own: no light of one boss is near any light of another's, and its last phase's light
    reads as a change from its first (`BossLooks`).
 

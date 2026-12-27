@@ -89,7 +89,7 @@ class EnemySoundingsTest {
     private List<Sounding> heard() {
         SoundingList heard = new SoundingList(this.clock.now(), this.world.getBoard());
         EnemyMob[] enemies = this.world.enemies().getEnemies();
-        BossSoundings bosses = new BossSoundings(enemies, BossCues.of(Map.of()), BossReaders.of(Map.of()), heard);
+        BossSoundings bosses = new BossSoundings(enemies, BossCues.of(Map.of()), BossReaders.of(Map.of()), 0, heard);
         new EnemySoundings(enemies, EnemyVoices.builtIn(), bosses, new RoundSight(Ending.NONE, OptionalInt.empty(), 0), heard).list();
         return heard.all();
     }

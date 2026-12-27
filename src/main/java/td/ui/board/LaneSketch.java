@@ -34,7 +34,7 @@ final class LaneSketch {
     private final List<Shortcut> standing;
     private final List<List<GroundSignDraw>> signs;
     private final PlaceStages stages;
-    private final RemainsFrameBuilder.OnLevel remains;
+    private final List<RemainsFrameBuilder.LeftWhereItFell> remains;
 
     /** A lane's course as it runs now, and its colour. */
     record Course(ArcLengthPath line, PathColor color) {
@@ -42,7 +42,7 @@ final class LaneSketch {
 
     private LaneSketch(LoadedLevel level, List<Course> courses, List<ArcLengthPath> lines, List<List<Vec2>> ends, boolean turned,
             WallPlan walls, List<Shortcut> standing, List<List<GroundSignDraw>> signs, PlaceStages stages,
-            RemainsFrameBuilder.OnLevel remains) {
+            List<RemainsFrameBuilder.LeftWhereItFell> remains) {
         this.level = level;
         this.courses = courses;
         this.lines = lines;
@@ -137,7 +137,7 @@ final class LaneSketch {
     }
 
     /** What its bosses leave on it. */
-    RemainsFrameBuilder.OnLevel remains() {
+    List<RemainsFrameBuilder.LeftWhereItFell> remains() {
         return this.remains;
     }
 }

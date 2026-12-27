@@ -8,12 +8,12 @@ import td.util.TickSpeed;
 public final class MonolithGoesHome extends PlayedBoss {
 
     public MonolithGoesHome() {
-        super(TickSpeed.NORMAL, 48, level("The Rift", "", "", "boss monolith"));
+        super(TickSpeed.NORMAL, 64, level("The Rift", "", "", "boss monolith"));
         this.send(1);
         this.hurt(9, BodyArchetype.MONOLITH, 0.65);
-        this.wear(16, BodyArchetype.MONOLITH, 0.05);
-        this.hurt(21, BodyArchetype.MONOLITH, 0.32);
-        this.hurt(31, BodyArchetype.MONOLITH, 0.07);
-        this.fell(35, BodyArchetype.MONOLITH);
+        this.wear(21, BodyArchetype.MONOLITH, 0.05);
+        this.hurt(27, BodyArchetype.MONOLITH, 0.32);
+        this.hurt(42, BodyArchetype.MONOLITH, 0.07);
+        this.fell(46, BodyArchetype.MONOLITH);
     }
 }

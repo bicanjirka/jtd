@@ -11,13 +11,14 @@ import java.util.List;
  * @param begun   whether the game has only begun or been loaded, so that nothing went before it
  * @param life    how much of it stirs: 1 between waves, 0 while one is out
  * @param torn    how far an opened ground's tear stands open
+ * @param spread  how far this stage may have spread over the one before it, 1 for as far as it goes
  * @param stirs   what of it is heard too
  */
-public record PlaceDraw(PlaceStage stage, double seconds, boolean begun, double life, double torn, List<GroundStir> stirs) {
+public record PlaceDraw(PlaceStage stage, double seconds, boolean begun, double life, double torn, double spread, List<GroundStir> stirs) {
 
     /** The same with {@code stirs} on it. */
     public PlaceDraw withStirs(List<GroundStir> stirs) {
-        return new PlaceDraw(this.stage, this.seconds, this.begun, this.life, this.torn, stirs);
+        return new PlaceDraw(this.stage, this.seconds, this.begun, this.life, this.torn, this.spread, stirs);
     }
 
     /** How much of what is loud stirs: it goes well before the rest does as a wave is sent, and comes back after it. */

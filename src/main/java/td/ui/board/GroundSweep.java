@@ -1,6 +1,7 @@
 package td.ui.board;
 
 import td.ui.paint.Easing;
+import td.ui.paint.SweepReach;
 import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;
@@ -16,8 +17,6 @@ import java.awt.image.BufferedImage;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class GroundSweep {
 
-    /** In cells. */
-    private static final double EDGE = 4.5;
     private static final int EDGE_RINGS = 14;
     /** In device pixels: how high a band is, so how coarse a step the border between two rings takes. */
     private static final int BAND = 4;
@@ -32,9 +31,10 @@ final class GroundSweep {
     static void paint(Graphics2D g2, BufferedImage over, float fromX, float fromY, float swept, GroundPainter.Layout layout) {
         double x = fromX * layout.zoomX();
         double y = fromY * layout.zoomY();
-        double edge = EDGE * layout.scale() * layout.zoomX();
+        double cell = layout.scale() * layout.zoomX();
+        double edge = SweepReach.EDGE * cell;
         double farthest = Math.hypot(Math.max(x, over.getWidth() - x), Math.max(y, over.getHeight() - y));
-        double reach = (farthest + edge) * Easing.out(swept);
+        double reach = SweepReach.of(swept, farthest / cell) * cell;
         Composite composite = g2.getComposite();
         for (int i = EDGE_RINGS; i >= 0; i--) {
             double inner = i == EDGE_RINGS ? 0 : reach - edge * (i + 1) / EDGE_RINGS;

@@ -3,6 +3,7 @@ package td.ui.board;
 import td.enemy.EnemyMob;
 import td.path.ArcLengthPath;
 import td.ui.enemy.RemainsFrameBuilder;
+import td.ui.enemy.TakenBoss;
 import td.ui.place.PlaceFrameBuilder;
 import td.ui.render.GroundPlanDraw;
 import td.ui.render.PathMarkerDraw;
@@ -42,11 +43,11 @@ final class LaneFrameBuilder {
         SignalLaneFrameBuilder signals = new SignalLaneFrameBuilder(sketch, enemies, gameTime, interpolationAlpha);
         return new Lanes(signals.lit(PathMarkerFrameBuilder.build(sketch, scale, animationSeconds,
                         PathMarkerFrameBuilder.ranBack(enemies, gameTime, interpolationAlpha))),
-                placed(signals.signals(), RemainsFrameBuilder.build(sketch.remains(), enemies, waves.out() ? sent - 1 : sent),
+                placed(signals.signals(), RemainsFrameBuilder.build(sketch.remains(), enemies),
                         LaneEndFrameBuilder.build(sketch, alarmed, scale, animationSeconds)),
                 new GroundPlanDraw(sketch.walls(), sketch.signs(sent),
                         WallFrameBuilder.build(sketch, enemies, gameTime, interpolationAlpha, animationSeconds),
-                        PlaceFrameBuilder.build(sketch.stages(), waves, sent, gameTime, interpolationAlpha, animationSeconds)),
+                        PlaceFrameBuilder.build(sketch.stages(), waves, sent, TakenBoss.seconds(enemies), gameTime, interpolationAlpha, animationSeconds)),
                 sketch.turned());
     }
 

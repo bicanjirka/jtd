@@ -6,43 +6,73 @@ import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
 import td.ui.paint.Glows;
 import td.ui.paint.Noise;
+import td.ui.render.BossLightDraw;
 import td.ui.render.BossWaveDraw;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 
 /**
- * The Monolith's light: a ring of standing stones round it, more each phase, light of its last phase showing between
- * them. They slide in and stand up as it turns, and tears open in the board's ground as it bursts; its own tear is its
- * fall.
+ * The Monolith's light: a ring of slabs torn out of the ground that float round it, more each phase, light of its last
+ * phase showing between them. It tears more out and draws them in as it turns, and tears open in the board's ground as it bursts;
+ * its own tear is its fall.
  */
 final class MonolithAura implements BossAura {
 
     private static final BossLook LOOK = BossLooks.of(EnemyLook.MONOLITH);
     private static final Color STONE = LOOK.material().lit();
     private static final Color SIDE = LOOK.material().dark();
+    private static final Color SHADOW = new Color(0x05030A);
+    /** Where the ring's first slab is, and how far out they float, in shares of the light. */
+    private static final double FIRST = 0.2;
+    private static final double OUT = 0.72;
+    /** How many chunks it tears out of the ground as it gathers itself. */
+    private static final int GATHERED = 14;
 
     @Override
     public void lying(Graphics2D g2, double r, boolean last, double stage) {
         Glows.paint(g2, 0, 0, r * 0.9, LOOK.light(last), 0.6);
-        SolidPieces stones = new SolidPieces();
-        int n = 5 + (int) Math.round(4 * stage);
-        for (int i = 0; i < n; i++) {
-            double angle = i * EnemyEffects.TAU / n + 0.2;
-            double[] at = AuraShapes.round(0, 0, angle, r * 0.72);
-            stones.add(r * 0.1, AuraShapes.block(at[0], at[1], r * 0.055, r * 0.1, angle));
-        }
-        stones.paint(g2, STONE, SIDE, 0.85);
         if (last) {
+            int n = slabs(stage);
             Path2D.Double light = AuraShapes.path();
             for (int i = 0; i < n; i++) {
-                double angle = (i + 0.5) * EnemyEffects.TAU / n + 0.2;
+                double angle = (i + 0.5) * EnemyEffects.TAU / n + FIRST;
                 AuraShapes.addKite(light, 0, 0, angle, r * 0.5, r * 0.95, r * 0.08, 0.4);
             }
             AuraShapes.fill(g2, LOOK.lastLight(), 0.75, light);
         }
+    }
+
+    private static int slabs(double stage) {
+        return 5 + (int) Math.round(4 * stage);
+    }
+
+    /**
+     * The slabs, each in a time of its own: it rises and sinks over its shadow, falls behind the boss and catches up, and
+     * rocks as it goes.
+     */
+    @Override
+    public void stirring(Graphics2D g2, BossLightDraw light, double shows) {
+        double r = light.radius();
+        int n = slabs(light.stage());
+        Path2D.Double shadows = AuraShapes.path();
+        SolidPieces stones = new SolidPieces();
+        for (int i = 0; i < n; i++) {
+            double own = 0.8 + 0.45 * Noise.of(i + 11);
+            double at = i * 2.4;
+            double angle = i * EnemyEffects.TAU / n + FIRST + 0.1 * Math.sin(light.seconds() * 0.45 * own + at);
+            double[] ground = AuraShapes.round(light.x(), light.y(), angle, r * (OUT + 0.05 * Math.sin(light.seconds() * 0.6 * own + at * 1.3)));
+            double lift = r * (0.13 + 0.045 * Math.sin(light.seconds() * 1.35 * own + at));
+            double turn = angle + 0.22 * Math.sin(light.seconds() * 0.7 * own + at * 0.7);
+            double wide = r * 0.12 - 0.2 * lift;
+            shadows.append(new Ellipse2D.Double(ground[0] - wide, ground[1] + r * 0.06 - wide * 0.45, wide * 2, wide * 0.9), false);
+            stones.add(r * 0.06, AuraShapes.stone(ground[0], ground[1] - lift, r * 0.1, turn, i));
+        }
+        AuraShapes.fill(g2, SHADOW, 0.45 * shows, shadows);
+        stones.paint(g2, STONE, SIDE, 0.9 * shows);
     }
 
     @Override
@@ -61,16 +91,21 @@ final class MonolithAura implements BossAura {
             }
             case GATHERS -> {
                 Glows.paint(g2, wave.x(), wave.y(), cell * 1.8, LOOK.light(wave.last()), 0.8 * t * t);
+                Path2D.Double shadows = AuraShapes.path();
                 SolidPieces stones = new SolidPieces();
-                for (int i = 0; i < 9; i++) {
-                    double in = Easing.inOut(Math.clamp(t * 1.2 - 0.2 * Noise.of(i), 0, 1));
-                    double angle = i * EnemyEffects.TAU / 9 + 0.2;
-                    double[] at = AuraShapes.round(wave.x(), wave.y(), angle, wave.reach() * (1 - in) + cell * 1.4 * in);
-                    // Lying flat as they come, standing up as they arrive.
-                    double stands = Easing.inOut(0.6, 1, t);
-                    stones.add(cell * 0.6 * stands, AuraShapes.block(at[0], at[1] - cell * 0.3 * stands, cell * (0.3 - 0.12 * stands), cell * 0.22, angle + (1 - in) * 1.5));
+                // Pulled in a step with each note, each in its own time after it.
+                for (int i = 0; i < GATHERED; i++) {
+                    double in = MonolithBeats.gathered((float) Math.max(0, t - 0.05 * Noise.of(i)));
+                    double up = Easing.out(t * 4 - 0.8 * Noise.of(i + 21));
+                    double angle = (i + 0.4 * Noise.of(i + 31)) * EnemyEffects.TAU / GATHERED + 0.2 + 0.9 * in;
+                    double[] ground = AuraShapes.round(wave.x(), wave.y(), angle, wave.reach() * (0.8 + 0.2 * Noise.of(i)) * (1 - in) + cell * 1.1 * in);
+                    double lift = cell * up * (0.25 + 0.75 * in);
+                    double size = cell * (0.17 + 0.12 * Noise.of(i + 41)) * up;
+                    shadows.append(new Ellipse2D.Double(ground[0] - size, ground[1] - size * 0.45, size * 2, size * 0.9), false);
+                    stones.add(size * 0.7, AuraShapes.stone(ground[0], ground[1] - lift, size, i + 2.5 * in, i + 9));
                 }
-                stones.paint(g2, STONE, SIDE, Math.min(1, t * 3));
+                AuraShapes.fill(g2, SHADOW, 0.45, shadows);
+                stones.paint(g2, STONE, SIDE, Math.min(1, t * 6));
             }
             case BURSTS -> tears(g2, wave, cell, t);
             case SHIELD_BREAKS -> {

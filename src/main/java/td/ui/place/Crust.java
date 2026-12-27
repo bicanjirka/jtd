@@ -26,14 +26,14 @@ final class Crust {
     private static final Color[] PLATE = {new Color(0x1D1328), new Color(0x22172E), new Color(0x281C37)};
     private static final Color SIDE = new Color(0x120B1A);
     private static final Color EDGE = new Color(0x8D70B8);
-    private static final Color COLD_PLATE = new Color(0x191C27);
-    private static final Color COLD_SIDE = new Color(0x0D1017);
-    private static final Color COLD_EDGE = new Color(0x8FA9B8);
-    private static final float COLD = 0.6f;
+    private static final Color COLD_PLATE = new Color(0x16301F);
+    private static final Color COLD_SIDE = new Color(0x08150E);
+    private static final Color COLD_EDGE = new Color(0x86D3A4);
+    private static final float COLD = 0.92f;
     private static final Color HEART = new Color(0x3B2D59);
     private static final Color FAR = new Color(0x1A1224);
-    private static final Color COLD_HEART = new Color(0x22343D);
-    private static final Color COLD_FAR = new Color(0x0C0A14);
+    private static final Color COLD_HEART = new Color(0x1F5A3C);
+    private static final Color COLD_FAR = new Color(0x07130D);
     /** In cells: how far apart the plates' middles lie, and how near the tear only wedges do. */
     private static final double STEP = 1.75;
     private static final double WEDGES_WITHIN = 2.3;

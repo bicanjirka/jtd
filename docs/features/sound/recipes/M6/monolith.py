@@ -9,7 +9,7 @@ under its beginning its own end still rings.
   whole   5-36       until it breaks: one sixteenth of bass between two kicks
   breaks  37-40      as it breaks: the beat goes, the cello has its melody
   broken  41-72      two
-  opens   73-76      as it opens: no kick for six beats, which is as long as the game stands still
+  opens   73-76      as it opens: no kick for six beats; the game stands still for all four bars
   open    77-108     three
   end     109-113    it falls
 
@@ -163,7 +163,7 @@ CLAIMS = [
     ('the bass has one sixteenth a beat, then two, then three', lambda s: [a_beat(s, span) for span in PHASES] == [{1}, {2}, {3}]),
     ('no bass note falls on a kick', lambda s: not {n.start for n in of(s, 'bass')} & {n.start for n in of(s, 'kick')}),
     ('in the phases no cello is over B flat 2', lambda s: all(n.pitch <= pitch('Bb2') for name in ('cello', 'low cellos', 'driving cellos') for span in PHASES for n in of(s, name, span))),
-    ('no kick in the six beats of the standstill, nor after the fall', lambda s: not [n for n in of(s, 'kick') if 0 <= n.start - beat(OPENS[0]) < 6 or n.start >= beat(FALLS)]),
+    ('no kick in the first six beats as it opens, nor after the fall', lambda s: not [n for n in of(s, 'kick') if 0 <= n.start - beat(OPENS[0]) < 6 or n.start >= beat(FALLS)]),
     ("the level's riff, D A B flat, opens the fight, and the first melody holds its half step", lambda s: motif(COMES, (7, 1)) == [3] and motif(FIRST, (7, 1)) == [BREAKS[0]]),
     ('each phase goes round: its sixteen bars are the same twice', goes_round),
 ]

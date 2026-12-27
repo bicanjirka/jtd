@@ -1,13 +1,14 @@
 package td.ui.place;
 
 import td.ui.paint.Easing;
+import td.ui.paint.RiftFall;
 import td.ui.render.PlaceDraw;
 import td.ui.render.PlaceStage;
-import td.util.TickRate;
 import td.wave.WaveClock;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * Describes how a finished level's place lives in a frame: wholly between two waves and not at all while one is out, so
@@ -23,10 +24,15 @@ public final class PlaceFrameBuilder {
     private PlaceFrameBuilder() {
     }
 
-    /** {@code stages}' place {@code gameTime} ticks and {@code alpha} of one into the level, with {@code sent} rounds sent. */
-    public static Optional<PlaceDraw> build(PlaceStages stages, WaveClock waves, int sent, int gameTime, double alpha, double animationSeconds) {
-        // What a round changes of the ground comes once it is over.
-        int past = waves.out() ? sent - 1 : sent;
+    /**
+     * {@code stages}' place {@code gameTime} ticks and {@code alpha} of one into the level, with {@code sent} rounds sent;
+     * {@code taken} is for how many seconds the game has stood still while the rift takes its boss, if it does.
+     */
+    public static Optional<PlaceDraw> build(PlaceStages stages, WaveClock waves, int sent, OptionalDouble taken, int gameTime, double alpha,
+            double animationSeconds) {
+        // What a round changes of the ground comes once it is over, and what its boss's fall changes with that.
+        boolean over = !waves.out() && (taken.isEmpty() || RiftFall.isGroundDue(taken.getAsDouble()));
+        int past = over ? sent : sent - 1;
         Optional<PlaceStage> stage = stages.at(past);
         if (stage.isEmpty()) {
             return Optional.empty();
@@ -37,21 +43,10 @@ public final class PlaceFrameBuilder {
         boolean firstCalm = waves.endTick() == 0;
         double wakes = firstCalm ? 1 : Easing.inOut((sinceOver - RESTS) / WAKES);
         double life = waves.out() ? wakes * (1 - Easing.inOut(sinceSent / THINS)) : wakes;
-        boolean opens = opensNow(stages, past) && !firstCalm;
-        double torn = opens ? RiftTimes.torn(seconds(sinceOver)) : stage.get().opened() ? 1 : 0;
-        PlaceDraw place = new PlaceDraw(stage.get(), animationSeconds, firstCalm && !waves.out(), life, torn, List.of());
-        double tears = opens ? RiftTimes.tears(seconds(sinceOver)) : RiftTimes.TEARS;
-        return Optional.of(place.withStirs(PlaceStirs.of(place, stages.width(), tears, !waves.out())));
-    }
-
-    /** Whether the round that was over last is the one that opened the ground. */
-    private static boolean opensNow(PlaceStages stages, int past) {
-        Optional<PlaceStage> now = stages.at(past);
-        Optional<PlaceStage> before = stages.at(past - 1);
-        return now.isPresent() && before.isPresent() && now.get().opened() && !before.get().opened();
-    }
-
-    private static double seconds(double ticks) {
-        return ticks / TickRate.TICKS_PER_SECOND;
+        double open = taken.isPresent() ? RiftFall.torn(taken.getAsDouble()) : 1;
+        double spread = taken.isPresent() ? RiftFall.spread(taken.getAsDouble()) : 1;
+        PlaceDraw place = new PlaceDraw(stage.get(), animationSeconds, firstCalm && !waves.out(), life, stage.get().opened() ? open : 0,
+                spread, List.of());
+        return Optional.of(place.withStirs(PlaceStirs.of(place, stages.width(), taken, !waves.out())));
     }
 }

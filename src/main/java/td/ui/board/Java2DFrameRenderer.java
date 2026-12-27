@@ -119,7 +119,7 @@ public final class Java2DFrameRenderer {
             this.groundPainter.leaveOtherThan(layout);
         }
         this.groundPainter.paint(g2, layout, GroundCover.of(frame), frame.dark(), this.light,
-                frame.plan().place().map(PlaceDraw::seconds).orElse(0.0));
+                GroundMoods.Spread.of(frame.plan().place()));
         frame.plan().place().ifPresent(place -> PlacePainter.paintLife(g2, place, new PlacePainter.Board(frame.scale(), frame.maxX(), frame.maxY(),
                 frame.dark().mood().turned()), frame.dark()));
         frame.plan().cracks().forEach(crack -> CrackPainter.paint(g2, crack, frame.scale()));

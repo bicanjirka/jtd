@@ -217,11 +217,9 @@ Left after the player spells' polish (`docs/plans/shipped/player-spells/looks.md
 `docs/features/shipped/FEATURE-board-clarity.md`, sections 9 and 10):
 
 - every Menhir cracks alike, and its last wear step darkens it more than its rune's light explains;
-- a Menhir, like the Obelisk's own stones, is gone at once when a wave ends or its Obelisk is sold;
-- the Breach's return opens over the Rift's slate stones without parting them.
+- a Menhir, like the Obelisk's own stones, is gone at once when a wave ends or its Obelisk is sold.
 
-- **Where:** `MenhirArt` (cracks per seed, the wear steps); the domain's end of a stone, which no frame sees;
-  the Breach's return hole in `td.ui` and the Rift's tear.
+- **Where:** `MenhirArt` (cracks per seed, the wear steps); the domain's end of a stone, which no frame sees.
 - **Approach:** a stone that ends gets a short sinking as a domain fact the frame reads, the same for the Obelisk's own
   stones (the owner left it for a later polish, 2026-12-22); the cracks vary by the stone's seed.
 

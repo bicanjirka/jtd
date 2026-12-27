@@ -135,6 +135,10 @@ Shipped; what the requester settled, all on 2026-12-20:
 - ✅ **No shared moment where the boss's own effects tell it:** the Long Winter's, the Grandmaster's and the Monolith's
   fall, the Grandmaster's and the Caldera's burst, Talos's and the Untouchable's shield break. The Vigil's last phase
   bursts in its own cross of light.
+- ✅ **The Monolith, finished 2026-12-27:** its stones and the chunks of ground in its light float, each over its own shadow
+  and in its own time; the game stands still for both its later phases, for as long as their melody, and it tears stones
+  out of the ground on the melody's beats; at its fall the floor at the end of its way shatters as under the Breach, which
+  its round unlocks, and swallows its last three stones.
 - ✅ **A fall waits** for the standstill the boss's own fall holds the game for.
 
 ### 8. The bodies of four bosses
@@ -180,7 +184,7 @@ review the same day.
   off the board.
 - ✅ **The shatter takes about five frames**, and the hole stays at the spell's reach (2026-12-22).
 - Weak: a tower inside the circle stands over the open pit on nothing until the crust is back.
-- Weak neighbours seen: the Rift's tear is a heap of slate stones the return opens over without parting them; an enemy
+- Weak neighbours seen: an enemy
   Morale breaks wears the daze's stars, Priority's red glow and flag and Reveal's eye besides the discs, crowded at 1x;
   a round's end or the enemy's death puts its discs out at once.
 

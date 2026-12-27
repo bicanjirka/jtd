@@ -95,15 +95,15 @@ public final class GroundPainter {
     /**
      * Fills the whole board, so it is also what clears the previous frame. A motif is too many marks to draw again for
      * every frame, so they are drawn once into an image the size of the board on screen, which lands on whole pixels. A
-     * place's next stage spreads over the one before it by {@code seconds}, the wall clock.
+     * place's next stage spreads over the one before it as {@code spread} says.
      */
-    void paint(Graphics2D g2, Layout board, GroundCover cover, BoardDark dark, SceneLight light, double seconds) {
+    void paint(Graphics2D g2, Layout board, GroundCover cover, BoardDark dark, SceneLight light, GroundMoods.Spread spread) {
         AffineTransform view = g2.getTransform();
         Layout layout = board.withZoom(view.getScaleX(), view.getScaleY());
         GraphicsConfiguration configuration = g2.getDeviceConfiguration();
         g2.setTransform(AffineTransform.getTranslateInstance(Math.round(view.getTranslateX()),
                 Math.round(view.getTranslateY())));
-        this.moods.paint(g2, new GroundMoods.Scene(this.bare(layout, configuration, !dark.isSettled() || this.moods.isSpreading()), cover, light, configuration), dark, seconds);
+        this.moods.paint(g2, new GroundMoods.Scene(this.bare(layout, configuration, !dark.isSettled() || this.moods.isSpreading()), cover, light, configuration), dark, spread);
         g2.setTransform(view);
         for (ZonePatchDraw field : cover.fields()) {
             this.zones.keepPatch(field, layout.scale(), layout.zoomX());

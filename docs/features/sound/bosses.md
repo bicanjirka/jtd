@@ -136,14 +136,15 @@ old stone, low and resonant, and the light within, a wide soft chord on D that i
 | `boss.monolith.arrive` | A stone that has walked this way before walks it again: a very great weight comes to rest over half a second, with no knock, one long low groan of stone, and small stones lift for it | r | one-shot, under 4 s; at rest by 1.3 s | 1 | code | 8 |
 | `boss.monolith.tear` | The tear at the end of its way calls, and a breath later the stone answers: a call and an answer, never one steady hum | the whole fight, a minute | loop, 7.7 s | 1 | code | 8 |
 | `boss.monolith.breaks` | It is not solid: a crack goes through a hill, and there is light where more stone should be | r | one-shot, under 1.8 s; blow at 0 s | 1 | code and model | 8 |
-| `boss.monolith.skin` | Slabs slide home and the light is shut in: your blows go to the skin now | twice | one-shot, under 1 s; shut by 0.1 s; level `signal`; time 0 is the cast's release, half a second after `breaks` and after the standstill of `opens` | 1 | code and model | 8 |
+| `boss.monolith.skin` | Slabs slide home and the light is shut in: your blows go to the skin now | twice | one-shot, under 1 s; shut by 0.1 s; level `signal`; time 0 is the cast's release, after the standstill of `breaks` and of `opens` | 1 | code and model | 8 |
 | `boss.monolith.opens` | At 1.2 s the last leaf swings aside and what it carried hangs in the open: wide, gold, almost beautiful; behind it a gate rises. The chord hangs open and does not resolve; only the fall closes it | r | one-shot, 2.4 s | 1 | code | 8 |
 | `boss.monolith.fall` | Not a death: its stones hang in the air to 1 s, the rift breathes in to 2.4 s and shuts at 2.7 s; then three heavy stones are dragged home, and it is closed for good | r | one-shot, under 6.6 s; no beat after 2.7 s but a slow drag | 1 | code | 8 |
 
 **Its music** (`mus.monolith`, D, 150 BPM; `recipes/M6/monolith.py`; the owner's notes in `verdicts/2026-12-26-rift.json` and `verdicts/2026-12-27.json`) is dark full-on psytrance on the riff of
 the level's own (`mus.rift`). The bass has one sixteenth between two kicks, then two as it is broken, then three as it is open: `whole`, `broken` and `open`, 16 bars
-each. The cellos play low riffs there; a whole melody comes only in `breaks` and `opens`, four bars that lead over from the next beat after the blow. In `opens` no
-kick falls for six beats, which is as long as the game stands still: **who changes the tempo or that standstill breaks it.** `intro` and `end` frame the fight.
+each. The cellos play low riffs there; a whole melody comes only in `breaks` and `opens`, four bars that lead over from the next beat after the blow. The game stands
+still for both, as long as the melody and the half beat it waits for on average (`TurnLengths`), and they play 3 dB louder than the parts they lead between; the stones it draws in
+move on the melody's beats (`MonolithBeats`). **Who changes the tempo or that standstill breaks it.** `intro` and `end` frame the fight.
 The bass is to be felt: it sounds in two octaves, 37 and 73 Hz, the kick rings at 55 Hz between them, and the cellos and the acid line leave that range free.
 
 ### Talos (The Labyrinth)

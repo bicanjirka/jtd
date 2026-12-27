@@ -68,7 +68,7 @@ public final class MobPhase {
         this.bornAt = gameTime;
         if (first && this.born && this.phases.isStill(this.reached)) {
             this.moments.record(Moment.PHASE_BEGAN, gameTime);
-            this.take(turn, PhaseTurn.Occasion.PHASE_BEGAN);
+            this.take(turn, this.phases.occasionOf(this.reached));
         }
     }
 
@@ -79,10 +79,10 @@ public final class MobPhase {
 
     /** Its fight ended as it was killed: it takes {@code turn} for that, if the game stands still for it. */
     void fell(PhaseTurn turn) {
-        if (this.phases.stillAtEnd()) {
+        if (this.phases.end() != Phases.End.PLAYS_ON) {
             this.before = this.reached;
             this.fellStill = true;
-            this.take(turn, PhaseTurn.Occasion.FIGHT_ENDED);
+            this.take(turn, this.isTaken() ? PhaseTurn.Occasion.BOSS_TAKEN : PhaseTurn.Occasion.FIGHT_ENDED);
         }
     }
 
@@ -109,6 +109,16 @@ public final class MobPhase {
     /** Whether the game stood still, or does, as its fight ended with it. */
     public boolean fellStill() {
         return this.fellStill;
+    }
+
+    private boolean isTaken() {
+        return this.phases.end() == Phases.End.IS_TAKEN;
+    }
+
+    /** How far the game is through standing still while what is left of it is taken away, 0 to 1; empty at any other time. */
+    public OptionalDouble takenShare() {
+        return this.fellStill && this.isTaken() && this.turning.isPresent() && this.turning.get().isTakenBy(this)
+                ? OptionalDouble.of(this.turning.get().share()) : OptionalDouble.empty();
     }
 
     /** It is dead, and any turn it took for that is over: what another takes is none of its own. */
@@ -167,7 +177,7 @@ public final class MobPhase {
     /** It takes {@code turn} for the phase the game stands still for. */
     void standStill(PhaseTurn turn) {
         this.owesTurn = false;
-        this.take(turn, PhaseTurn.Occasion.PHASE_BEGAN);
+        this.take(turn, this.phases.occasionOf(this.reached));
     }
 
     /**
@@ -230,10 +240,15 @@ public final class MobPhase {
 
     /**
      * How far it is through the turn into its phase, 0 to 1; 1 once it is through. One that is away since has not let go of
-     * the turn it took, which may hold the game for another by now.
+     * the turn it took, which may hold the game for another by now. One that is taken away at its end is past the break from
+     * the start, since it broke as it was killed.
      */
     public float turnShare() {
-        return this.turning.isPresent() && this.turning.get().isTakenBy(this) ? this.turning.get().share() : 1f;
+        if (this.turning.isEmpty() || !this.turning.get().isTakenBy(this)) {
+            return 1f;
+        }
+        float share = this.turning.get().share();
+        return this.takenShare().isPresent() ? PhaseTurn.BREAK_SHARE + (1f - PhaseTurn.BREAK_SHARE) * share : share;
     }
 
     /** Whether the phase it shows came without a sign. */

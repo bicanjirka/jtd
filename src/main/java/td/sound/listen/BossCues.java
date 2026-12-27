@@ -4,8 +4,10 @@ import td.enemy.BodyArchetype;
 import td.sound.scene.Cue;
 
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static java.util.Map.entry;
 import static td.sound.listen.BossMoment.APPROACH;
@@ -18,6 +20,11 @@ import static td.sound.listen.BossMoment.phase;
  * without a line {@link BossSoundings} says what is heard.
  */
 final class BossCues {
+
+    /** In seconds: how long a phase's sound winds up to its blow, unless it begins with that. */
+    private static final double WINDS_UP = 1.2;
+    /** Those of a phase the game stands still for at length that begin with their blow. */
+    private static final Set<Cue> BEGIN_WITH_THE_BLOW = EnumSet.of(Cue.BOSS_MONOLITH_BREAKS);
 
     private final Map<BodyArchetype, Map<BossMoment, Cue>> rows;
 
@@ -132,6 +139,11 @@ final class BossCues {
                         phase(3), Cue.BOSS_WARDEN_SEAL,
                         phase(4), Cue.BOSS_WARDEN_FRENZY,
                         END, Cue.BOSS_WARDEN_FALL))));
+    }
+
+    /** How long before the boss is seen to break into its phase {@code cue} begins, in seconds. */
+    static double leads(Cue cue) {
+        return BEGIN_WITH_THE_BLOW.contains(cue) ? 0 : WINDS_UP;
     }
 
     /** The own sound of a boss of the kind {@code body} for {@code moment}. */

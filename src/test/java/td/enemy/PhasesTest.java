@@ -18,6 +18,7 @@ import td.term.TermText;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -203,6 +204,43 @@ class PhasesTest {
         assertThat(inIce).isFalse();
         assertThat(out).isTrue();
         assertThat(world.phaseTurn().isOn()).isFalse();
+    }
+
+    @Test
+    void theGameStandsStillForEachPhaseThatAsksForALongPause() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss")
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.6f, DARK).withLongPause().thenAtHealth(0.3f, DARK)));
+        boss.doTick(1);
+
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        boss.doTick(2);
+        Set<PhaseTurn.Occasion> asTheSecondBegins = world.phaseTurn().occasions();
+        world.phaseTurn().end();
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        boss.doTick(3);
+
+        assertThat(asTheSecondBegins).containsExactly(PhaseTurn.Occasion.LONG_PHASE_BEGAN);
+        assertThat(world.phaseTurn().occasions()).containsExactly(PhaseTurn.Occasion.PHASE_BEGAN);
+    }
+
+    @Test
+    void aBossTakenAtItsEndHoldsTheGameButNoLongerStands() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss")
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.6f, DARK).takenAtEnd()));
+        boss.doTick(1);
+
+        boss.doDamage(Damage.physical(boss.getHealth()));
+        boss.doTick(2);
+        MobPhase phase = boss.appearance().phase();
+        Set<PhaseTurn.Occasion> held = world.phaseTurn().occasions();
+        float shareAtTheStart = phase.turnShare();
+        world.phaseTurn().end();
+
+        assertThat(held).containsExactly(PhaseTurn.Occasion.BOSS_TAKEN);
+        assertThat(shareAtTheStart).isGreaterThanOrEqualTo(PhaseTurn.BREAK_SHARE);
+        assertThat(phase.takenShare()).isEmpty();
     }
 
     @Test

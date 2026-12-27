@@ -10,7 +10,7 @@ import td.ui.paint.Stamps;
 import td.ui.render.EnemyLook;
 import td.ui.render.MonolithBossDraw;
 import td.ui.render.MonolithDraw;
-import td.ui.render.MonolithMassDraw;
+import td.ui.render.MonolithRiftDraw;
 import td.ui.render.MonolithSeamDraw;
 import td.ui.render.MonolithStonesDraw;
 import td.ui.render.MonolithStonesDraw.Half;
@@ -23,10 +23,11 @@ import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 
-/** Paints the stones that stand round the Monolith, and the rift it opens: black, its torn edge alight. */
+/** Paints the stones that float round the Monolith, and the rift it opens: black, its torn edge alight. */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class MonolithArt {
 
@@ -46,7 +47,7 @@ final class MonolithArt {
     private static final int GATE_CORNERS = 9;
     private static final int VOID_TIPS = 7;
     private static final int MAW_TIPS = 11;
-    private static final int TAKEN_STONES = 11;
+    private static final int TAKEN_STONES = 8;
     /** The rift that takes it: the outline of it, shares of its width and its height. */
     private static final double[][] RIFT = {{0, -1}, {0.5, -0.5}, {0.35, -0.3}, {1, 0.06}, {0.4, 0.42}, {0, 0.75}, {-0.5, 0.4},
         {-0.42, 0.24}, {-1, -0.1}, {-0.42, -0.5}};
@@ -54,6 +55,20 @@ final class MonolithArt {
     private static final double HANGS = 0.34;
     private static final double DRAWN_IN = 0.8;
     private static final double SHUT = 0.9;
+
+    /**
+     * Each stone floats in a time of its own, all in shares of its height: how high over the ground, how far up and down
+     * and how fast, how far it drifts aside of its place and how fast, and how far it tilts, in radians.
+     */
+    private static final double FLOATS = 0.3;
+    private static final double BOBS = 0.13;
+    private static final double BOB_RATE = 1.5;
+    private static final double DRIFTS = 0.12;
+    private static final double DRIFT_RATE = 0.7;
+    private static final double TILTS = 0.13;
+    private static final Color SHADOW = new Color(0x05030A);
+    /** How dark a stone's shadow is, less the higher it floats. */
+    private static final double SHADE = 0.5;
 
     /** In cells: the thinnest a slab's vein and its edge are drawn, and the room its picture has round it. */
     private static final double LEAST_VEIN = 0.01875;
@@ -71,6 +86,18 @@ final class MonolithArt {
     private record Standing(double angle, double grown) {
     }
 
+    /** Where a stone floats aside of its place, how far down of where it hangs, and how it tilts: {@code size} tall at {@code seconds}. */
+    private record Floating(double aside, double along, double bob, double tilt) {
+
+        static Floating of(int stone, double seconds, double size) {
+            // No two rates are alike, so no two stones ever move as one.
+            double rate = 0.8 + 0.4 * Noise.of(stone + 51);
+            double at = stone * 2.4;
+            return new Floating(size * DRIFTS * Math.sin(seconds * DRIFT_RATE * rate + at), size * DRIFTS * Math.cos(seconds * DRIFT_RATE * 1.3 * rate + at * 1.7),
+                    size * BOBS * Math.sin(seconds * BOB_RATE * rate + at), TILTS * Math.sin(seconds * 0.9 * rate + at * 0.6));
+        }
+    }
+
     private record SlabPicture(Slab slab, int size, int scale) {
     }
 
@@ -82,7 +109,7 @@ final class MonolithArt {
             case MonolithStonesDraw stones -> paintStones(g2, stones, scale);
             case MonolithDraw monolith -> paint(g2, monolith, scale);
             case MonolithSeamDraw seam -> MonolithSeamArt.paintSeam(g2, seam);
-            case MonolithMassDraw mass -> MonolithSeamArt.paintMass(g2, mass);
+            case MonolithRiftDraw rift -> MonolithRiftArt.paint(g2, rift, scale);
         }
     }
 
@@ -91,7 +118,6 @@ final class MonolithArt {
             case VOID -> paintVoid(g2, draw, VOID_TIPS);
             case MAW -> paintVoid(g2, draw, MAW_TIPS);
             case TAKEN -> paintTaken(g2, draw, scale);
-            case WEDGED -> MonolithSeamArt.paintWedged(g2, draw);
         }
     }
 
@@ -106,7 +132,7 @@ final class MonolithArt {
         double spacing = EnemyEffects.TAU / (old + MonolithStonesDraw.JOINING * stones.grown());
         for (int i = 0; i < stones.count(); i++) {
             double angle = stones.turn() + i * spacing;
-            double grown = i < old ? 1 : stones.grown();
+            double grown = i < old ? 1 : Easing.clamp01(stones.grown() * MonolithStonesDraw.JOINING - (i - old));
             boolean behind = stones.gate() > 0.5f || Math.sin(angle) < 0;
             if (grown >= 0.05 && behind == (stones.half() == Half.BEHIND)) {
                 paintStone(g2, stones, i, new Standing(angle, grown), light, scale);
@@ -121,22 +147,53 @@ final class MonolithArt {
         boolean lit = i < stones.lit();
         // One that has gone out hangs loose of the gate.
         double out = stones.radius() * (stones.gate() > 0f && !lit ? 1.14 : 1);
-        double bob = Math.sin(stones.turn() * 4 + i * 1.7) * stones.size() * 0.05;
-        float x = (float) (stones.x() + cos * out);
-        float y = (float) (stones.y() + sin * out * (RING_TILT + (GATE_TILT - RING_TILT) * stones.gate()) + bob);
+        Floating floats = Floating.of(i, stones.seconds(), stones.size());
+        double loose = 1 - 0.7 * stones.gate();
+        double groundX = stones.x() + cos * out + floats.aside() * loose;
+        double groundY = stones.y() + sin * out * (RING_TILT + (GATE_TILT - RING_TILT) * stones.gate()) + floats.along() * loose;
+        // One that joins comes up out of the ground.
+        double lift = stones.size() * (FLOATS * stands.grown() - 0.35 * (1 - stands.grown())) * (1 - stones.gate()) - floats.bob() * loose;
+        float x = (float) groundX;
+        float y = (float) (groundY - lift);
         // Nearer is a little larger.
         int size = Math.max(2, (int) Math.round(stones.size() * stands.grown() * (1 + 0.16 * sin * (1 - stones.gate()))
                 * (lit ? 1.08 : 0.94)));
         Slab slab = new Slab(i % SLAB_SHAPES, lit, light, stones.gate());
+        if (stones.gate() < 1f) {
+            shadow(g2, groundX, groundY + 0.5 * size, size, lift, (1 - stones.gate()) * stands.grown());
+        }
+        if (stones.flare() > 0f && lit) {
+            Glows.paint(g2, x, y, size * 0.9, light, 0.7 * stones.flare());
+        }
         if (stones.gate() <= 0f) {
-            Stamps.paint(g2, new SlabPicture(slab, size, scale), x, y, size / 2f + ROOM_CELLS * scale,
+            float reach = size / 2f + ROOM_CELLS * scale;
+            Stamps.paintTurned(g2, new SlabPicture(slab, size, scale), x, y, floats.tilt(), -reach, -reach, reach, reach,
                     g -> drawSlab(g, slab, size, scale));
             return;
         }
         AffineTransform board = g2.getTransform();
         g2.translate(x, y);
-        g2.rotate(Math.atan2(sin, cos) * stones.gate());
+        g2.rotate(Math.atan2(sin, cos) * stones.gate() + floats.tilt() * loose);
         drawSlab(g2, slab, size, scale);
+        g2.setTransform(board);
+    }
+
+    /** The shadow a stone {@code size} tall casts on the ground at ({@code x}, {@code y}) from {@code lift} over it. */
+    private static void shadow(Graphics2D g2, double x, double y, double size, double lift, double shown) {
+        double high = Easing.clamp01(lift / size);
+        double wide = size * (0.3 - 0.08 * high);
+        g2.setColor(EnemyEffects.faded(SHADOW, SHADE * (1 - 0.5 * high) * shown));
+        g2.fill(new Ellipse2D.Double(x - wide, y - wide * 0.4, 2 * wide, 2 * wide * 0.4));
+    }
+
+    /** One of the stones the rift leaves as it takes it: loose, floating, then dragged down into the dark of {@code deep}. */
+    static void paintLoose(Graphics2D g2, MonolithRiftDraw.Stone stone, Color deep, int scale) {
+        shadow(g2, stone.x(), stone.y(), stone.size(), stone.lift() * 0.6, 1 - stone.down());
+        AffineTransform board = g2.getTransform();
+        g2.translate(stone.x(), stone.y() - stone.lift());
+        g2.rotate(stone.turn());
+        Color light = BeingPainter.mix(BossArt.lightOf(EnemyLook.MONOLITH, true), deep, stone.down());
+        drawSlab(g2, new Slab(stone.number() % SLAB_SHAPES, stone.down() < 0.9f, light, stone.down()), stone.size(), scale);
         g2.setTransform(board);
     }
 

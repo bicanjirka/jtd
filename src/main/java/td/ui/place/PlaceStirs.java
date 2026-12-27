@@ -2,10 +2,12 @@ package td.ui.place;
 
 import td.board.GroundStir;
 import td.path.Vec2;
+import td.ui.paint.RiftFall;
 import td.ui.render.PlaceDraw;
 import td.ui.render.PlaceStage;
 
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
 /** Names what stirs on a place's ground at a moment, by the same times it is painted by. */
@@ -22,14 +24,14 @@ final class PlaceStirs {
     }
 
     /**
-     * What of {@code place}, on a board {@code width} pixels wide, stirs now: only the tear, which began to open
-     * {@code tears} seconds ago, unless it is {@code calm} between two waves.
+     * What of {@code place}, on a board {@code width} pixels wide, stirs now: only the tear, which opens
+     * as a rift has {@code taken} its boss for some seconds, unless it is {@code calm} between two waves.
      */
-    static List<GroundStir> of(PlaceDraw place, double width, double tears, boolean calm) {
+    static List<GroundStir> of(PlaceDraw place, double width, OptionalDouble taken, boolean calm) {
         return switch (place.stage().motif()) {
             case RAIN -> calm ? strikes(place, width) : List.of();
             case DUNES -> calm ? hours(place) : List.of();
-            case FISSURES -> tears(place.stage(), tears);
+            case FISSURES -> tears(place.stage(), taken);
             case NONE, COMB, PLATES, FLAGSTONES -> List.of();
         };
     }
@@ -59,12 +61,13 @@ final class PlaceStirs {
                 ? List.of(GroundStir.goesOn(GroundStir.Kind.WORM)) : List.of();
     }
 
-    private static List<GroundStir> tears(PlaceStage stage, double tears) {
-        if (tears < 0 || tears >= RiftTimes.TEARS) {
+    private static List<GroundStir> tears(PlaceStage stage, OptionalDouble taken) {
+        if (taken.isEmpty() || RiftFall.sinceOpening(taken.getAsDouble()) < 0) {
             return List.of();
         }
         Vec2 at = stage.lanes().getFirst().points().getFirst();
-        return List.of(GroundStir.beginsAt(GroundStir.Kind.TEAR, stage.past(), at.x()));
+        // Told by one number for as long as it opens, whatever stage the ground is in meanwhile.
+        return List.of(GroundStir.beginsAt(GroundStir.Kind.TEAR, stage.rounds(), at.x()));
     }
 
     private static GroundStir stir(GroundStir.Kind kind, long number, double since) {

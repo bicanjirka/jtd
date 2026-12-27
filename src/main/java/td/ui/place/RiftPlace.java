@@ -5,7 +5,9 @@ import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
 import td.ui.paint.Glows;
 import td.ui.paint.Noise;
+import td.ui.paint.RiftLights;
 import td.ui.paint.Stamps;
+import td.ui.paint.SweepReach;
 import td.ui.paint.Tones;
 import td.ui.render.BoardDark;
 import td.ui.render.PlaceDraw;
@@ -26,19 +28,22 @@ import java.awt.geom.Rectangle2D;
 final class RiftPlace implements Place {
 
     private static final Color LIGHT = new Color(0x8A72B8);
-    private static final Color COLD = new Color(0x82AAB4);
     private static final Color RIM = new Color(0x4A3A70);
-    private static final Color COLD_RIM = new Color(0x4F727C);
+    private static final Color COLD_RIM = new Color(0x3F7A5C);
     private static final Color SUNK_RIM = new Color(0x0A0810);
     private static final Color VOID = new Color(0x07040D);
     private static final Color SHARD = new Color(0x4A366A);
-    private static final Color WISP = new Color(0x9DB9C1);
+    private static final Color WISP = new Color(0xA6D2B6);
     private static final BasicStroke RIM_STROKE = new BasicStroke(0.1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 3f);
     /** A light fainter than this is not seen. */
     private static final double FAINTEST = 0.012;
     /** How see-through the light on a plate is at its strongest. */
     private static final double PLATE_LIGHT = 0.22;
     private static final double GAP_LIGHT = 0.65;
+    /** How strongly a ground that spreads lights the plates its front passes, and the gaps, and how far to each side, in cells. */
+    private static final double FRONT_PLATE = 0.4;
+    private static final double FRONT_GAP = 0.95;
+    private static final double FRONT_WIDE = 1.7;
     private static final int SHARDS = 26;
     private static final int WISPS = 3;
     private static final int WISP_JOINTS = 14;
@@ -61,7 +66,7 @@ final class RiftPlace implements Place {
         this.tall = site.tall();
         this.opened = site.stage().opened();
         this.grown = site.stage().grown();
-        this.light = this.opened ? COLD : LIGHT;
+        this.light = this.opened ? RiftLights.HAUNTED : LIGHT;
     }
 
     @Override
@@ -82,7 +87,33 @@ final class RiftPlace implements Place {
                 this.shards(g, place);
             }
         }
+        if (this.opened && place.spread() > 0 && place.spread() < 1) {
+            this.front(g, SweepReach.front(place.spread(), Math.hypot(this.wide, this.tall) / 2));
+        }
         this.tear(g, place, breath, dark.share());
+    }
+
+    /** The light that runs under the crust where this ground, spreading from its middle, has come {@code out} cells far. */
+    private void front(Graphics2D g, double out) {
+        Composite composite = g.getComposite();
+        for (Crust.Plate plate : this.crust.plates()) {
+            this.lightPlate(g, plate, FRONT_PLATE * this.passed(plate.x(), plate.y(), out));
+        }
+        g.setComposite(composite);
+        for (Crust.Gap gap : this.crust.gaps()) {
+            double lit = FRONT_GAP * this.passed(gap.x(), gap.y(), out);
+            if (lit > FAINTEST) {
+                g.setColor(ColorAlpha.faded(this.light, lit));
+                g.fill(gap.shape());
+            }
+        }
+    }
+
+    /** How near the front {@code out} cells far is to {@code x, y}, 1 on it to 0. */
+    private double passed(double x, double y, double out) {
+        double off = Math.hypot(x - this.wide / 2, y - this.tall / 2) - out;
+        // It comes up fast ahead and goes out slowly behind.
+        return Easing.inOut(1 - Math.abs(off) / (off > 0 ? FRONT_WIDE : 2 * FRONT_WIDE));
     }
 
     private void energy(Graphics2D g, PlaceDraw place, double strength) {

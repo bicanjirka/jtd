@@ -1,10 +1,7 @@
 package td.ui.place;
 
-import td.ui.paint.Easing;
-
 /**
- * How the energy under a rift moves: one spot of it that wanders under the whole ground, beating as it goes, and the tear
- * that opens once the round that broke the ground is over.
+ * How the energy under a rift moves: one spot of it that wanders under the whole ground, beating as it goes.
  */
 final class RiftTimes {
 
@@ -14,10 +11,6 @@ final class RiftTimes {
     private static final double DOWN = 53;
     private static final double DOWN_TOO = 23;
     private static final double BEAT = 1.5;
-    /** In seconds: what the fallen boss leaves is dragged into the tear and lands there first. */
-    private static final double TEARS_AFTER = 6.2;
-    /** In seconds: how long it takes to open. */
-    static final double TEARS = 1.8;
 
     private RiftTimes() {
     }
@@ -39,15 +32,5 @@ final class RiftTimes {
     /** The beat of the ground {@code out} cells from its middle at {@code seconds}: it runs outward. */
     static double beat(double seconds, double out) {
         return 0.72 + 0.28 * Math.sin(2 * Math.PI * (seconds / BEAT - out * 0.22));
-    }
-
-    /** How long ago the tear began to open {@code since} seconds after the round that opened the ground was over; negative before it does. */
-    static double tears(double since) {
-        return since - TEARS_AFTER;
-    }
-
-    /** How far it stands open then. */
-    static double torn(double since) {
-        return Easing.inOut(tears(since) / TEARS);
     }
 }

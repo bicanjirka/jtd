@@ -1,6 +1,5 @@
-package td.ui.board;
+package td.ui.paint;
 
-import td.ui.paint.Noise;
 import td.util.ThreadConfined;
 
 import java.awt.Shape;
@@ -11,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The floor a breach shatters, round its middle in board pixels, the same for the same seed: shards between cracks that
+ * A floor that shatters, round its middle in board pixels, the same for the same seed: shards between cracks that
  * run from the middle to the true radius, broken across at uneven depths. The outer ones stay as the hole's jagged rim.
  *
  * @param hole  what opens once every shard but the rim's has dropped
@@ -19,7 +18,7 @@ import java.util.List;
  * @param deep  the hole below that wall
  * @param teeth slabs hanging from the hole's far rim, down its wall
  */
-record BreachCrust(List<Shard> shards, Path2D.Double hole, Shape wall, Shape deep, Shape teeth) {
+record CrackedCrust(List<Shard> shards, Path2D.Double hole, Shape wall, Shape deep, Shape teeth) {
 
     private static final int RAYS = 13;
     private static final double RAY_JITTER = 0.36;
@@ -75,7 +74,7 @@ record BreachCrust(List<Shard> shards, Path2D.Double hole, Shape wall, Shape dee
         }
     }
 
-    static BreachCrust of(int seed, double radius) {
+    static CrackedCrust of(int seed, double radius) {
         Scatter random = new Scatter(seed);
         double turn = random.between(0, 2 * Math.PI);
         List<Ray> rays = new ArrayList<>(RAYS);
@@ -117,7 +116,7 @@ record BreachCrust(List<Shard> shards, Path2D.Double hole, Shape wall, Shape dee
             }
         }
         hole.closePath();
-        return new BreachCrust(List.copyOf(shards), hole, within(hole, lowered(hole, LIT * radius)),
+        return new CrackedCrust(List.copyOf(shards), hole, within(hole, lowered(hole, LIT * radius)),
                 within(hole, lowered(hole, WALL * radius)), within(hole, teeth(radius, random)));
     }
 

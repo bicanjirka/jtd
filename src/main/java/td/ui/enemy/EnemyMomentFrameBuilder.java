@@ -6,6 +6,7 @@ import td.enemy.CastFamily;
 import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments.Moment;
+import td.enemy.MobPhase;
 import td.ui.paint.MomentLength;
 import td.ui.render.ArrivalDraw;
 import td.ui.render.AuraBreathDraw;
@@ -55,8 +56,9 @@ final class EnemyMomentFrameBuilder {
     static CastReleaseDraw release(DefinedEnemyMob mob, float x, float y, float scale, int gameTime, double interpolationAlpha,
             float alpha, float seed) {
         Optional<AbilityCast> last = mob.moments().lastAbilityCast();
-        // The turn a cast came with shows it; held still there, its ring would only hang.
-        if (last.isEmpty() || mob.appearance().phase().turnShare() < 1f) {
+        // The turn a cast came with shows it; held still there, its ring would only hang, or come long after the fall.
+        MobPhase phase = mob.appearance().phase();
+        if (last.isEmpty() || phase.turnShare() < 1f || phase.fellStill()) {
             return null;
         }
         AbilityCast cast = last.get();

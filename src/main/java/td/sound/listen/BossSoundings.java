@@ -7,6 +7,7 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
 import td.enemy.MobMoments.Moment;
 import td.enemy.MobPhase;
+import td.enemy.PhaseTurn;
 import td.sound.scene.Cue;
 import td.sound.scene.SoundSource;
 import td.util.TickRate;
@@ -26,12 +27,15 @@ final class BossSoundings {
     private final EnemyMob[] enemies;
     private final BossCues cues;
     private final BossReaders readers;
+    private final double standstill;
     private final SoundingList heard;
 
-    BossSoundings(EnemyMob[] enemies, BossCues cues, BossReaders readers, SoundingList heard) {
+    /** @param standstill how long the standstill the game is in lasts, in seconds; 0 for none */
+    BossSoundings(EnemyMob[] enemies, BossCues cues, BossReaders readers, double standstill, SoundingList heard) {
         this.enemies = enemies;
         this.cues = cues;
         this.readers = readers;
+        this.standstill = standstill;
         this.heard = heard;
     }
 
@@ -93,7 +97,7 @@ final class BossSoundings {
 
     /**
      * Numbered by the phase, so that each is heard once. One the game stands still for is the game's own sound, since the
-     * pieces a boss breaks into share one standstill, and is heard for every boss; one that begins in play only by its own cue.
+     * pieces a boss breaks into share one standstill, and is heard for every boss, its blow as the boss is seen to break; one that begins in play only by its own cue.
      */
     private void listPhase(DefinedEnemyMob mob) {
         MobPhase phase = mob.appearance().phase();
@@ -102,7 +106,10 @@ final class BossSoundings {
         }
         Optional<Cue> own = this.ownCue(mob, BossMoment.phase(phase.reached()));
         if (phase.turnShare() < 1f) {
-            this.heard.addKept(own.orElse(Cue.BOSS_PHASE), SoundSource.game(), phase.reached(), mob.getX());
+            Cue cue = own.orElse(Cue.BOSS_PHASE);
+            if ((PhaseTurn.BREAK_SHARE - phase.turnShare()) * this.standstill <= BossCues.leads(cue)) {
+                this.heard.addKept(cue, SoundSource.game(), phase.reached(), mob.getX());
+            }
         } else if (own.isPresent() && this.beganInPlay(mob)) {
             this.heard.addKept(own.get(), new SoundSource.Enemy(mob.id()), phase.reached(), mob.getX());
         }

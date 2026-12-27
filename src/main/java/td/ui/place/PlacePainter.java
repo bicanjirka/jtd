@@ -51,7 +51,7 @@ public final class PlacePainter {
 
     /** What stirs of {@code place} on {@code board}, whose ground is in {@code dark}. */
     public static void paintLife(Graphics2D g2, PlaceDraw place, Board board, BoardDark dark) {
-        if (place.life() > 0 || place.torn() > 0) {
+        if (place.life() > 0 || place.torn() > 0 || place.spread() < 1) {
             inCells(g2, board, () -> kept(place.stage(), board).paintLife(g2, place, dark));
         }
     }

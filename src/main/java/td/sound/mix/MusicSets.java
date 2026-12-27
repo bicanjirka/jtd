@@ -43,6 +43,8 @@ public final class MusicSets {
 
     /** How long the Monolith's music leads in, and over to each phase, in beats. */
     private static final int MONOLITH_LEADS = 16;
+    /** How much louder than it was made it leads over, alone while the game stands still, in decibels. */
+    private static final double LEADS_OVER = 3;
 
     /** How long the Haunting's music leads in, and over to each phase, in beats. */
     private static final int HAUNTING_LEADS = 16;
@@ -173,7 +175,7 @@ public final class MusicSets {
                 in(MusicState.HARDEST, BEGINS, stem("open", 0)),
                 in(MusicState.FIGHT_OVER, TURNS, Stem.onceToItsEnd("end").at(0)))
                 .withIntro(MONOLITH_LEADS, BEGINS, Stem.once("intro").at(0))
-                .withTurns(MONOLITH_LEADS, TURNS, Stem.once("breaks").at(0), Stem.once("opens").at(0))
+                .withTurns(MONOLITH_LEADS, TURNS, Stem.once("breaks").at(LEADS_OVER), Stem.once("opens").at(LEADS_OVER))
                 .withClock(MusicSet.Clock.OF_ITS_OWN);
     }
 

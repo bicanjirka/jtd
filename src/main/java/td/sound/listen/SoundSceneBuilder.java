@@ -30,7 +30,7 @@ public final class SoundSceneBuilder {
         SoundingList heard = new SoundingList(sight.time(), this.world.getBoard());
         EnemyMob[] enemies = this.world.enemies().getEnemies();
         FallWait falls = FallWait.at(enemies, sight.time());
-        BossSoundings bosses = new BossSoundings(enemies, this.bossCues, this.bossReaders, heard);
+        BossSoundings bosses = new BossSoundings(enemies, this.bossCues, this.bossReaders, sight.standstill(), heard);
         new RoundSoundings(this.world, sight.round(), falls, heard).list();
         new PlaceSoundings(this.world, sight.round(), show, this.ambience, heard).list();
         // After a loss what still flies and burns goes on unheard, and nothing is built, bought or sold.

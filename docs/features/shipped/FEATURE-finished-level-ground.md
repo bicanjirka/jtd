@@ -46,9 +46,9 @@ As built it stands in `docs/UI.md` §8, "A finished level's ground".
 | Rift: pulsing energy, cracks that rip and close | Yes | ✅ In calm violet; no crack opens at random: one spot of energy wanders under the whole crust and lights several blocks side by side |
 | Rift: surges from the middle | Small, in the gaps alone | A faint light runs outward from the tear through the gaps between the plates; once the ground is opened it runs inward |
 | Rift after the Monolith: radiant | No ✅ | Dropped |
-| Rift after the Monolith: dark and ghostly | Yes, but cold instead of darker: the Haunting's phase needs room to sink | ✅ Violet goes to slate, the gaps to dim teal; the Monolith's stones lie in the tear as soon as its round is over and its body is gone, then a long uneven tear opens and draws the light in; three thin wisps |
+| Rift after the Monolith: dark and ghostly | Yes, but cold instead of darker: the Haunting's phase needs room to sink | ✅ Violet goes to a haunted green (slate until 2026-12-27), spreading outward with each of the Monolith's stones the rift swallows as it falls; then a long uneven tear opens and draws the light in; three thin wisps |
 
-On top ✅: the opened ground appears as the Monolith's dark lifts, so its fall uncovers a changed world. Not built:
+On top ✅: the ground changes from the end of the Monolith's way outward while the game still stands still for its fall (`RiftFall`). Not built:
 the Monolith's black phase tears along the new crust's gaps (`TODO.md`).
 
 ## Sound ✅

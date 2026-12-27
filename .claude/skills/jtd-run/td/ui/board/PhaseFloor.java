@@ -25,6 +25,7 @@ import java.awt.image.BufferedImage;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.function.BiPredicate;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.IntStream;
@@ -55,7 +56,7 @@ public final class PhaseFloor {
         LaneSketch sketch = LaneSketch.of(loaded);
         Area lanes = underLanes(loaded);
         List<Lightest> tones = Stream.of(0, loaded.waveCount())
-                .map(sent -> PlaceFrameBuilder.build(sketch.stages(), engine.getGameWorld().waves().clock(), sent, 0, 1, 0).map(PlaceDraw::stage))
+                .map(sent -> PlaceFrameBuilder.build(sketch.stages(), engine.getGameWorld().waves().clock(), sent, OptionalDouble.empty(), 0, 1, 0).map(PlaceDraw::stage))
                 .map(stage -> floor(loaded, stage, darkness))
                 .map(floor -> new Lightest(lightest(floor, (_, _) -> true, lightness), lightest(floor, lanes::contains, lightness))).toList();
         Comparator<Color> lighter = Comparator.comparingDouble(lightness);

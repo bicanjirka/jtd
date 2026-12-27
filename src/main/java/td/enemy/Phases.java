@@ -9,14 +9,14 @@ import java.util.stream.Stream;
 
 /**
  * The phases a boss fights through, each with the mood it puts the board in. The first begins as the boss enters; each
- * later one at its {@link Mark}. The game stands still once, as the last one that is not quiet begins. An enemy that is
- * no boss has {@link #none()}.
+ * later one at its {@link Mark}. The game stands still once, as the last one that is not quiet begins, and at each that
+ * asks for a long pause. An enemy that is no boss has {@link #none()}.
  *
- * @param later      the phases after the first, in the order they begin: each at a lower share of health than the one before
- * @param stillAtEnd whether the game stands still as the fight ends with its last body killed
- * @param heldDown   whether no heal takes it past the mark of a phase it has come to
+ * @param later    the phases after the first, in the order they begin: each at a lower share of health than the one before
+ * @param end      what the game does as the fight ends with its last body killed
+ * @param heldDown whether no heal takes it past the mark of a phase it has come to
  */
-public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boolean heldDown) {
+public record Phases(BoardMood first, List<Phase> later, End end, boolean heldDown) {
 
     private static final Phases NONE = startingIn(BoardMood.calm());
 
@@ -73,8 +73,27 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
         }
     }
 
-    /** One phase after the first; a {@code quiet} one begins without a sign on the board but its mood, there at once. */
-    public record Phase(Mark mark, BoardMood mood, boolean quiet) {
+    /** One phase after the first. */
+    public record Phase(Mark mark, BoardMood mood, Pause pause) {
+    }
+
+    /** Whether the game stands still for a phase that begins. */
+    public enum Pause {
+        /** Only if no phase after it is anything but quiet. */
+        IF_LAST,
+        /** Never: it begins without a sign on the board but its mood, there at once. */
+        NEVER,
+        /** Always, and for long. */
+        LONG
+    }
+
+    /** What the game does as a fight ends with its last body killed. */
+    public enum End {
+        PLAYS_ON,
+        /** It stands still while the boss gathers itself and breaks. */
+        BREAKS,
+        /** It stands still for long while what is left of the boss, broken at once, is taken off the board. */
+        IS_TAKEN
     }
 
     public Phases {
@@ -98,7 +117,7 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
     }
 
     public static Phases startingIn(BoardMood mood) {
-        return new Phases(mood, List.of(), false, false);
+        return new Phases(mood, List.of(), End.PLAYS_ON, false);
     }
 
     public Phases thenAtHealth(float share, BoardMood mood) {
@@ -133,31 +152,49 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
     }
 
     private Phases then(Mark mark, BoardMood mood) {
-        return this.withLater(Stream.concat(this.later.stream(), Stream.of(new Phase(mark, mood, false))));
+        return this.withLater(Stream.concat(this.later.stream(), Stream.of(new Phase(mark, mood, Pause.IF_LAST))));
     }
 
     /** The last phase so far begins quietly: no standstill, no wave, and the board in its mood at once. */
     public Phases withoutPause() {
+        return this.withLastPausing(Pause.NEVER);
+    }
+
+    /** The game stands still for long as the last phase so far begins, whatever comes after it. */
+    public Phases withLongPause() {
+        return this.withLastPausing(Pause.LONG);
+    }
+
+    private Phases withLastPausing(Pause pause) {
         if (this.later.isEmpty()) {
-            throw new IllegalStateException("The first phase begins with no pause to go without");
+            throw new IllegalStateException("The first phase begins with no pause");
         }
         int last = this.later.size() - 1;
-        Phase loud = this.later.get(last);
-        return this.withLater(Stream.concat(this.later.stream().limit(last), Stream.of(new Phase(loud.mark(), loud.mood(), true))));
+        Phase phase = this.later.get(last);
+        return this.withLater(Stream.concat(this.later.stream().limit(last), Stream.of(new Phase(phase.mark(), phase.mood(), pause))));
     }
 
     /** The game stands still as the last body of the fight is killed. */
     public Phases pausingAtEnd() {
-        return new Phases(this.first, this.later, true, this.heldDown);
+        return this.withEnd(End.BREAKS);
+    }
+
+    /** The game stands still for long as the last body of the fight is killed, which breaks at once and is taken away. */
+    public Phases takenAtEnd() {
+        return this.withEnd(End.IS_TAKEN);
+    }
+
+    private Phases withEnd(End end) {
+        return new Phases(this.first, this.later, end, this.heldDown);
     }
 
     /** No heal takes it past the mark of a phase it has come to: each stays won. */
     public Phases holdingItDown() {
-        return new Phases(this.first, this.later, this.stillAtEnd, true);
+        return new Phases(this.first, this.later, this.end, true);
     }
 
     private Phases withLater(Stream<Phase> later) {
-        return new Phases(this.first, later.toList(), this.stillAtEnd, this.heldDown);
+        return new Phases(this.first, later.toList(), this.end, this.heldDown);
     }
 
     /**
@@ -188,12 +225,21 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
 
     /** Whether the game stands still as phase {@code reached}, a later one, begins. */
     boolean isStill(int reached) {
-        return !this.isQuiet(reached) && this.later.stream().skip(reached).allMatch(Phase::quiet);
+        return switch (this.later.get(reached - 1).pause()) {
+            case IF_LAST -> this.later.stream().skip(reached).allMatch(phase -> phase.pause() == Pause.NEVER);
+            case NEVER -> false;
+            case LONG -> true;
+        };
+    }
+
+    /** What the game stands still for as phase {@code reached} begins, if it does. */
+    PhaseTurn.Occasion occasionOf(int reached) {
+        return this.later.get(reached - 1).pause() == Pause.LONG ? PhaseTurn.Occasion.LONG_PHASE_BEGAN : PhaseTurn.Occasion.PHASE_BEGAN;
     }
 
     /** Whether phase {@code reached}, a later one, begins without a sign. */
     boolean isQuiet(int reached) {
-        return this.later.get(reached - 1).quiet();
+        return this.later.get(reached - 1).pause() == Pause.NEVER;
     }
 
     /** The mood of phase {@code reached}, the first being 0. */

@@ -38,6 +38,8 @@ class GroundPainterTest {
     private static final BoardGround PALE = BoardGround.floor(0xC0C0C0);
     private static final BoardGround COMB = BoardGround.of(FLOOR, GroundMotif.COMB, 0xA0B0C0);
 
+    private static final GroundMoods.Spread AT_ONCE = new GroundMoods.Spread(1, 0);
+
     private final GroundPainter painter = newPainter();
 
     private static GroundPainter newPainter() {
@@ -58,7 +60,7 @@ class GroundPainterTest {
         try {
             g2.translate(shift, shift);
             g2.scale(zoom, zoom);
-            this.painter.paint(g2, GroundPainter.Layout.of(ground, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none(), 0);
+            this.painter.paint(g2, GroundPainter.Layout.of(ground, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none(), AT_ONCE);
         } finally {
             g2.dispose();
         }
@@ -83,7 +85,7 @@ class GroundPainterTest {
         g2.scale(1.5, 1.5);
         var before = g2.getTransform();
 
-        this.painter.paint(g2, GroundPainter.Layout.of(COMB, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none(), 0);
+        this.painter.paint(g2, GroundPainter.Layout.of(COMB, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none(), AT_ONCE);
 
         assertThat(g2.getTransform()).isEqualTo(before);
         g2.dispose();
@@ -110,7 +112,7 @@ class GroundPainterTest {
         Graphics2D g2 = canvas.createGraphics();
         try {
             this.painter.paint(g2, GroundPainter.Layout.of(PALE, frame.scale(), frame.maxX(), frame.maxY()),
-                    GroundCover.of(frame), BoardDark.none(), SceneLight.of(PALE.light()), 0);
+                    GroundCover.of(frame), BoardDark.none(), SceneLight.of(PALE.light()), AT_ONCE);
         } finally {
             g2.dispose();
         }
@@ -210,7 +212,7 @@ class GroundPainterTest {
         Graphics2D g2 = canvas.createGraphics();
         try {
             g2.scale(zoom, zoom);
-            painter.paint(g2, layout, cover(shadows), BoardDark.none(), SceneLight.of(layout.ground().light()), 0);
+            painter.paint(g2, layout, cover(shadows), BoardDark.none(), SceneLight.of(layout.ground().light()), AT_ONCE);
         } finally {
             g2.dispose();
         }
