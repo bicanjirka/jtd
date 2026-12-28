@@ -60,7 +60,9 @@ final class MainRoad {
         FOREST.lay(layers, this.road, this.back - TURNS / 2, this.river + 0.6, TURNS, 0.2, this::isVerge, 833);
         layers.beds().lay(this.road.band(0, this.paved + LOOSE * 0.5, 0, LOOSE * 0.8, (along, side) -> 0.4 + 0.05 * Ribbon.wander(along, 0.8, 834 + side)), Pavement.LAID.mortar());
         Pavement.LAID.lay(layers.wear(), this.road, 0, this.paved + LOOSE, along -> 1.05 - Math.max(0, along - this.paved + 0.5) / LOOSE);
-        new CombTrail(this.map.swarms()).lay(layers, this.road, this.river + 0.45, this.road.length(), 840);
+        CombTrail trail = new CombTrail(this.map.swarms());
+        trail.begin(layers, this.road, this.river + 0.2, this.river + 0.7);
+        trail.lay(layers, this.road, this.river + 0.45, this.road.length(), 840);
         this.wheels(layers.wear());
         RoadThings.trodden(layers.middles(), this.road, this.paved + LOOSE * 0.7, this.river - 0.6, TRODDEN, 842);
         RoadThings.roots(layers.wear(), this.road, this.intoWood + 1, this.outOfWood - 1.2, 843);

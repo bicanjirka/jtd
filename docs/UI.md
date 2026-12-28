@@ -480,7 +480,8 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
   where that round was played to its end; loaded or jumped past, the new ground is there at once. It holds nothing up: a round
   sent into it runs the rest out in a moment. Then the ground spreads from where the place says, and what stands may turn by
   a motion of its own. A level won may turn it over too: its roads' chevrons fade for good, since nobody comes by them any more,
-  and the results come only once the ground has turned.
+  what a boss's fall left lying there calms down to a dark, quiet tone of itself (`TurnTimes.quieted`), so the place that comes
+  back to life is the loudest thing, and the results come only once the ground has turned.
 - **It is the level's lore** and prepares its boss, and it is never like something that acts: no face, no bar, no ring,
   no enemy's colours. Rain falls between waves only, since in a fight falling drops mean a Raincloud's ground.
 - **Nothing slower in a wave**; between waves a typical frame of a calm board stays under half the paint limit.

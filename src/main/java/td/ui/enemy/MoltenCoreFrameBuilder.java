@@ -131,7 +131,7 @@ final class MoltenCoreFrameBuilder implements BossBody {
         Vec2 middle = mob.appearance().stoodBack(from + half);
         double reaches = half + (2 * (ColossusBossDraw.SIGNS_CELLS + SlagPoses.FURTHEST) + ASIDE_CELLS) * cell;
         List<ArcLengthPath> near = new ArrayList<>(4);
-        for (ArcLengthPath lane : fight.lanes()) {
+        for (ArcLengthPath lane : fight.ground().lanes()) {
             for (ArcLengthPath.Span span : lane.spansWithin(middle.x(), middle.y(), reaches)) {
                 near.add(lane.around(span));
             }

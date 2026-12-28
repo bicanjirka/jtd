@@ -27,6 +27,7 @@ final class CombTrail {
     private static final double UNEVEN = 0.7;
     private static final double MOST = 0.5;
     private static final double SMOOTH = 0.225;
+    private static final double DUST = 0.21;
 
     private static final Look DEAD = new Look(new Tones(new Color(0x17110B), new Color(0x231A11), new Color(0x342B1E)), new Color(0x2D2418), new Color(0x35291C),
             new Color(0x211810));
@@ -44,6 +45,13 @@ final class CombTrail {
     CombTrail(boolean lives) {
         this.lives = lives;
         this.look = lives ? ALIVE : DEAD;
+    }
+
+    /** Lays the dust of a dead comb over the earth that {@code road} brings onto it; the brood treads that into its honey. */
+    void begin(RoadLayers layers, Ribbon road, double from, double to) {
+        if (!this.lives) {
+            layers.middles().lay(road.band(from, to, 0, 0.2, (_, _) -> DUST), this.look.way());
+        }
     }
 
     void lay(RoadLayers layers, Ribbon road, double from, double to, int seed) {

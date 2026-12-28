@@ -1,7 +1,7 @@
 package td.ui.board;
 
 import td.enemy.EnemyMob;
-import td.path.ArcLengthPath;
+import td.ui.enemy.BossGround;
 import td.ui.enemy.RemainsFrameBuilder;
 import td.ui.enemy.TakenBoss;
 import td.ui.enemy.WaitingBoss;
@@ -95,9 +95,10 @@ final class LaneFrameBuilder {
         return stages.standsNothing() ? Scenery.none() : stages.standing(PlaceFrameBuilder.past(waves, sent, TakenBoss.seconds(enemies)));
     }
 
-    /** Where each lane of {@code level} runs, of those long enough to have a course: the same list in every frame of it. */
-    List<ArcLengthPath> lines(LoadedLevel level) {
-        return this.sketchOf(level).lines();
+    /** The ground of {@code level} as what a boss leaves on it is told by it, in the frame that shows {@code lanes}. */
+    BossGround bossGround(LoadedLevel level, Lanes lanes) {
+        Optional<PlaceDraw> place = lanes.plan().place();
+        return new BossGround(this.sketchOf(level).lines(), place.isPresent() ? (float) TurnTimes.quieted(place.get()) : 0f);
     }
 
     private LaneSketch sketchOf(LoadedLevel level) {

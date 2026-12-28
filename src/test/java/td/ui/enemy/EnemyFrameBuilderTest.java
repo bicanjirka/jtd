@@ -214,7 +214,7 @@ class EnemyFrameBuilderTest {
         EnemyFrameBuilder builder = new EnemyFrameBuilder(0, 1.0, Optional.empty(), Set.of(), 0.0,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
                 new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of(), List.of(), underpasses);
+                Map.of(), BossGround.none(), underpasses);
         mob.accept(builder);
         return builder.placed(List.of(), context.level().board().scale()).stream()
                 .filter(placed -> placed.draw() instanceof EnemyBodyDraw).findFirst().orElseThrow().foot();
@@ -247,7 +247,7 @@ class EnemyFrameBuilderTest {
         EnemyFrameBuilder builder = new EnemyFrameBuilder(0, 0.0, Optional.of(jammer), Set.of(), 0.0,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
                 new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of(), List.of(), Underpasses.none());
+                Map.of(), BossGround.none(), Underpasses.none());
 
         jammer.accept(builder);
 

@@ -12,6 +12,7 @@ import td.stat.DisruptionAura;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.mortar.BlastMark;
+import td.ui.enemy.BossGround;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.BoardReadouts;
 import td.ui.render.EnemyHeatDraw;
@@ -61,7 +62,7 @@ class TowerEffectFrameBuilderTest {
         EnemyFrameBuilder enemies = new EnemyFrameBuilder(0, 1.0, Optional.empty(), Set.of(), 0.0, heat,
                 EnemyFrameBuilder.AuraBreaths.none(),
                 new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of(), List.of(), Underpasses.none());
+                Map.of(), BossGround.none(), Underpasses.none());
         caught.accept(enemies);
         outside.accept(enemies);
 

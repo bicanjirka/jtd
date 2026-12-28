@@ -135,13 +135,17 @@ public final class BoardRenderer {
         }
         effectFrameBuilder.addTowerlessHexes(this.towerlessHexes.get());
 
+        LaneFrameBuilder.Lanes lanes = this.lanes.build(level, enemies, this.world.waves().clock(), this.roundsSent.getAsInt(),
+                effectFrameBuilder.alarmSounds() ? this.world.watches().exits()::lastHeld : LaneFrameBuilder.NO_LANE, gameTime,
+                interpolationAlpha, animationSeconds);
+
         // What burns is known only once every tower is: the enemies are visited after them.
         List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world, gameTime, interpolationAlpha, animationSeconds);
         Optional<EnemyMob> selected = inspection.isPresent() ? this.world.enemySelection().selectedAlive() : Optional.empty();
         EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected,
                 selection.focusAmong(towers), animationSeconds, effectFrameBuilder.heat(),
                 EnemyFrameBuilder.AuraBreaths.of(enemies, selected, gameTime, interpolationAlpha, animationSeconds),
-                effectFrameBuilder.hexMarks(), shown, effectFrameBuilder.runeMarks(), this.lanes.lines(level),
+                effectFrameBuilder.hexMarks(), shown, effectFrameBuilder.runeMarks(), this.lanes.bossGround(level, lanes),
                 standing.underpasses());
         for (EnemyMob enemy : enemies) {
             enemy.accept(enemyFrameBuilder);
@@ -154,10 +158,6 @@ public final class BoardRenderer {
         }
 
         BoardGeometry board = level.board();
-        LaneFrameBuilder.Lanes lanes = this.lanes.build(level, enemies, this.world.waves().clock(), this.roundsSent.getAsInt(),
-                effectFrameBuilder.alarmSounds() ? this.world.watches().exits()::lastHeld : LaneFrameBuilder.NO_LANE, gameTime,
-                interpolationAlpha, animationSeconds);
-
         Optional<InfoSheet> enemySheet = inspection
                 .map(found -> this.enemySheetCache.live(found, new StatWording(board.scale())));
 

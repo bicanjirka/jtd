@@ -26,7 +26,7 @@ import java.util.OptionalInt;
  * Describes what the Warden brings with her: a thread of wax to each attendant that walks in step behind her; round each seal
  * a ring of comb that fills with amber as its clock, a cord of honey from each feeder tied to it and red cells for what
  * they fed, and the shards of its shell as it breaks; husks where she lay once she is
- * out; drops of amber behind her frenzy; and, as she is killed, amber closing over her for good.
+ * out; drops of amber behind her frenzy; and, as she is killed, amber closing over her for good, which calms down with the place.
  */
 final class WardenFrameBuilder implements BossBody {
 
@@ -245,7 +245,7 @@ final class WardenFrameBuilder implements BossBody {
             }
         }
         if (since.isPresent()) {
-            draws.add(new WardenAmberDraw(x, footY, BLOCK_CELLS * mob.cellSize(), mob.appearance().headingRadians(), closed));
+            draws.add(new WardenAmberDraw(x, footY, BLOCK_CELLS * mob.cellSize(), mob.appearance().headingRadians(), closed, fight.ground().quiet()));
         }
         return draws;
     }

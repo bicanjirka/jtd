@@ -31,6 +31,9 @@ public final class TurnTimes {
     private static final double MARKS_COME = 4.9;
     private static final double MARKS_RUN = 14;
     private static final double MARKS_EDGE = 3;
+    /** From when on what lies there for good calms down, until the ground has turned: a fall that won the level is seen to its end first. */
+    private static final double CALMS = 1.5;
+    private static final int CALMS_IN = 32;
     private static final double ENDS = 6.6;
     private static final double LIFE_COMES = 5.4;
     private static final double LIFE_IS_WHOLE = 7.4;
@@ -102,6 +105,17 @@ public final class TurnTimes {
     /** Whether {@code place} is one whose level is won for good, so that nobody walks its roads any more. */
     public static boolean endsRoads(PlaceDraw place) {
         return isTurned(place.stage()) && isWon(place.stage());
+    }
+
+    /**
+     * How far {@code place} has gone quiet, 0 to 1, for what a fight left lying there: not at all until its level is won, then
+     * as the ground turns, and for good. It goes in few steps, so what is kept of such a thing is seldom drawn again.
+     */
+    public static double quieted(PlaceDraw place) {
+        if (!endsRoads(place)) {
+            return 0;
+        }
+        return place.scene().isEmpty() ? 1 : Math.rint(CALMS_IN * Easing.inOut(CALMS, SETS_OUT + RUNS, place.scene().get().seconds())) / CALMS_IN;
     }
 
     /** How strongly the arrows of the roads of a level won still show in {@code place}. */

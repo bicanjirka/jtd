@@ -67,7 +67,7 @@ final class EnemyHiddenArt {
     }
 
     /** The longest of {@code outline}'s paths: a hole between two limbs would read as a ring of its own. */
-    private static Path2D outerEdge(Shape outline) {
+    static Path2D outerEdge(Shape outline) {
         Path2D longest = new Path2D.Double();
         double most = 0;
         Path2D path = new Path2D.Double();

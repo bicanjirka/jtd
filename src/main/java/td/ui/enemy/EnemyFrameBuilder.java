@@ -8,7 +8,6 @@ import td.enemy.EnemyMobVisitor;
 import td.enemy.MobMoments.Moment;
 import td.enemy.Rank;
 import td.enemy.SupportAura;
-import td.path.ArcLengthPath;
 import td.path.Path;
 import td.path.Vec2;
 import td.stat.DisruptionAura;
@@ -94,14 +93,14 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final HexMarks hexMarks;
     private final BoardReadouts readouts;
     private final Map<EnemyMob, RuneMark> runes;
-    private final List<ArcLengthPath> lanes;
+    private final BossGround ground;
     private final Underpasses underpasses;
     /** The row the enemy being visited is painted at, with all that belongs to it. */
     private BodyRow row;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
         this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none(),
-                new HexMarks(), BoardReadouts.ON, Map.of(), List.of(), Underpasses.none());
+                new HexMarks(), BoardReadouts.ON, Map.of(), BossGround.none(), Underpasses.none());
     }
 
     /**
@@ -109,12 +108,12 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
      * applies, forward on every belt, burns each enemy {@code heat} names, lights the allies {@code breaths} names and fades
      * the shield's egg and shows on each health bar what {@code hexMarks} name; emissions run on
      * {@code animationSeconds}; a belt shows as {@code readouts} has it; a rune's count shows over each enemy
-     * {@code runes} names. What a boss leaves on the ground keeps off {@code lanes}, the course of each lane of the level.
+     * {@code runes} names. What a boss leaves lies on {@code ground}.
      * An enemy under what stands on the level's place, by {@code underpasses}, is painted under it.
      */
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, Set<EffectKind> focus,
             double animationSeconds, HeatSources heat, AuraBreaths breaths, HexMarks hexMarks, BoardReadouts readouts,
-            Map<EnemyMob, RuneMark> runes, List<ArcLengthPath> lanes, Underpasses underpasses) {
+            Map<EnemyMob, RuneMark> runes, BossGround ground, Underpasses underpasses) {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.selected = selected;
@@ -125,7 +124,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.hexMarks = hexMarks;
         this.readouts = readouts;
         this.runes = runes;
-        this.lanes = lanes;
+        this.ground = ground;
         this.underpasses = underpasses;
     }
 
@@ -405,7 +404,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     private BossFrameBuilder bossOf(DefinedEnemyMob mob, EnemyLook look) {
-        return new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha, this.lanes);
+        return new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha, this.ground);
     }
 
     /** Adds a body that was killed and still stands as it breaks apart. */

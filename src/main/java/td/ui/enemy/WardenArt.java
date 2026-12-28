@@ -80,6 +80,10 @@ final class WardenArt {
     /** Its corners, each how far behind its foremost and how far across her; it lies back to {@link #FRONT_WIDE} either side. */
     private static final double[][] FRONT = {{0.6, -1.7}, {0, -0.34}, {0.08, 0.42}, {0.6, 1.7}};
     private static final double FRONT_WIDE = 1.7;
+    /** What lies over all of the lump once its place is quiet, and how much of the lump it hides: she still shows in it. */
+    private static final Shape WHOLE = EnemyHiddenArt.outerEdge(LUMP);
+    private static final Color DUSK = new Color(0x160D06);
+    private static final double DUSKY = 0.63;
     /** The front's lit edge and the dark one before it. */
     private static final double FRONT_LIT = 0.07;
     private static final double FRONT_DARK = 0.06;
@@ -227,7 +231,7 @@ final class WardenArt {
 
     /**
      * The lump of amber she lay sealed in, coming over her from her sting to her crown: behind its front it is as it will stay, before
-     * it she lies bare.
+     * it she lies bare. Its place gone quiet, it is a darker gold.
      */
     private static void paintBlock(Graphics2D g2, WardenAmberDraw block) {
         double radius = block.size() / 2;
@@ -244,6 +248,9 @@ final class WardenArt {
             fill(g2, AmberLump.LIGHT, 1, edge(front, front - FRONT_LIT, block.heading(), radius));
         } else {
             BeingPainter.paint(g2, WardenBeing.entombed(block.heading()), 0, radius, SceneLight.none(), 0);
+        }
+        if (block.quiet() > 0f) {
+            fill(g2, DUSK, DUSKY * block.quiet(), AffineTransform.getScaleInstance(radius, radius).createTransformedShape(WHOLE));
         }
         g2.setTransform(board);
     }
