@@ -122,7 +122,7 @@ of the main road (measured: 59, 72, 80, 54 and 63 to 64).
 - 🔧 Which roads are open is known for every round before the level begins, and is shown from the moment the round before is won.
 - ⭐ **Each side road opens with the first round that sends something down it,** so the player sees it open one building phase ahead. Until then
   it shows as closed. The forest track opens with the turn. An opened road stays open to the end of its half, also in a round that sends nothing down it.
-- ⭐ A side road's first round sends what a tower without upgrades can hold; each side road carries its round's main threat at least once.
+- ⭐ A side road's first round is light: a defence that already stands at the join holds it, with no tower built for it alone; each side road carries its round's main threat at least once.
 - **No cell changes its use in play**: what either half's roads need is closed to building from the start, and the player sees why.
   ⭐ Every road, open or closed, has a faint worn strip under it, so that a closed road's cells do not look free. The overgrown
   forest track of the Siege is the exception: its undergrowth says it.

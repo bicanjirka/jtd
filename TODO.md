@@ -866,8 +866,8 @@ ability named after the effect it gives.
 
 A credit spent in the team of every tower holds 11 times at Tier IV what it holds bare (`towers.html`, Teams), while a
 round's strength per credit it pays grows two to three times. So the last third of most levels is won with credits to
-spare: the best play never needs 72% of what The Amber Hive pays before its last round, 53% on The Storm Ridge and 42% on
-The Last Hour (`docs/TUNING.md`, "The levels played on these numbers"). Two are not: Iron Crossing, whose late rounds were
+spare: the best play never needs 53% of what The Storm Ridge pays before its last round and 42% on
+The Last Hour (`docs/TUNING.md`, "The levels played on these numbers"). The Amber Hive has new rounds, not yet played (below). Two are not: Iron Crossing, whose late rounds were
 retuned, and The Rift, which the players in code lose and the owner has won by hand. The towers' numbers and prices are settled by the final
 pass, the team's climb with them: synergy is wanted and has no cap. What is left is in the levels.
 
@@ -875,13 +875,25 @@ pass, the team's climb with them: synergy is wanted and has no cap. What is left
 - **Approach:** (1) the other levels, by hand in the wave panel or as Iron Crossing was done (`docs/TUNING.md`, "Iron
   Crossing's late rounds"), with their bosses and gates; (2) each level's lives. The towers stay as they are.
 
+### The Amber Hive's rounds are a first draft
+
+Its sixteen rounds, their pay, the starting credits and the Grandmaster's power were written with the new map (2026-12-28) from the strengths of the
+rounds before them and one `WavePowerReport`. No player, in code or by hand, has played them, but a few in a thousand defences
+drawn by lot for each gate's purse hold rounds 8 and 10 with no life lost, and one in three round 16. That report weighs round 8's Champion Golem
+at 529 Walkers, six times the whole round before it, and gives rounds 11 to 14 a room of 2.1 to 4.2.
+
+- **Where:** `src/main/resources/td/level/amber-hive.waves`; the table of rounds in `docs/features/FEATURE-amber-hive-siege-and-swarming.md`.
+- **Approach:** package H of `docs/plans/amber-hive-siege.md`. No single tower without upgrades holds what a side road opens with, all
+  Grunts but the forest track's Hornets (each attacking type tried on every free cell, that road alone, one seed), so what
+  "a tower without upgrades can hold" asks is settled there too.
+
 ### No level follows the room line to its end
 
 Iron Crossing's rooms start under the line (0.8 to 1.0 through round 8), stand at 1.1 to 1.6 from round 10 to 14, but for the
-Caldera's 0.31 in round 12, and end at 0.68; its Caldera stands at the most its best plays hold, so it waits for nothing. On the stored sheet of 2026-12-19 the others open at 1.2 to 1.3, near the line, and climb away from it: The Amber Hive to 6.7, The Storm
+Caldera's 0.31 in round 12, and end at 0.68; its Caldera stands at the most its best plays hold, so it waits for nothing. On the stored sheet of 2026-12-19 the others open at 1.2 to 1.3, near the line, and climb away from it: The Storm
 Ridge to 3.9, The Last Hour to 2.5, The Rift to 2.1. The final pass's towers add about 3% to every room but the last ones: The
-Amber Hive 16 and The Rift 11 and 12 ask for more than the credits hold (`docs/TUNING.md`, "Waves"). Most bosses fall far
-too easily: the best play still holds Thunder at 673 power, the Warden at 367 and the Keeper at
+Rift 11 and 12 ask for more than the credits hold (`docs/TUNING.md`, "Waves"). Most bosses fall far
+too easily: the best play still holds Thunder at 673 power and the Keeper at
 295, each written at 100.
 
 - **Where:** the wave files (`src/main/resources/td/level/*.waves`); `docs/BALANCE.md`, "The targets"; a boss's power is
@@ -978,7 +990,7 @@ sweep finds them again; they stay until the node lands or the plan is dropped.
 
 ### No tower denies heals or shields along a whole lane
 
-No wave needs anti-sustain yet. On The Amber Hive (8 seeds) the strong player brings no anti-sustain node to the Brood
+No wave needs anti-sustain yet. On The Coil's rounds, The Amber Hive's until 2026-12-28 (8 seeds), the strong player brings no anti-sustain node to the Brood
 Nurse waves 11, 12 and 15 and does not leak heavily on them, and removing other roles matters far more on the wave
 where it does lose: denied anti-sustain it leaks heavily on wave 16 in 5 seeds of 8 against 4 with nothing denied,
 and denied single-target, area or anti-physical in all 8. Those leaks are mostly Drones and the Warden, not Nurses.
@@ -1045,9 +1057,7 @@ never fires against the rig, which never leaves an enemy alone.
   and Nurses it calls), the Runner
   Champion's Recover in `RunnerEnemy`, the other unique enemies under `td.level`.
 - **Approach:** `PlayCheck --level hive` on several seeds for the Warden encounter, reading the last round's leaks
-  and how close the best effort comes; the dev panel's wave script box spawns it on demand. Separately, the Mortar
-  alone survives The Amber Hive on some seeds (seed 2, before and after this tuning), which the play check's rule
-  forbids.
+  and how close the best effort comes; the dev panel's wave script box spawns it on demand.
 
 ### The Warden's health and price are picks
 
@@ -1056,9 +1066,9 @@ Its health is the sum of the three bodies it replaced, and its price a first gue
 - **Where:** `WardenEnemy.warden`.
 - **Approach:** the owner sets both from play of The Amber Hive's last round, as for every boss's health.
 
-### Only two levels send a type boss
+### Only three levels send a type boss
 
-The Ghost's boss ends the Rift's last round and the Magma's walks in Iron Crossing's twelfth. The other eleven are reachable only from the dev panel, so how they meet a
+The Ghost's boss ends the Rift's last round, the Magma's walks in Iron Crossing's twelfth and the Knight's ends The Amber Hive's first act. The other ten are reachable only from the dev panel, so how they meet a
 round has not been played: one with an escort, one whose company gets through with lives to spare, two at once.
 
 - **Where:** the wave files (`src/main/resources/td/level/*.waves`); the feature request's "Still open"

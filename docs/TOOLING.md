@@ -25,7 +25,7 @@ control has an `Alt` shortcut.
 ## Performance harness
 
 `td.PerformanceHarness` builds the board a strong player ends a level with, two towers of every type with every node
-the two can have between them, plays the last rounds of the level with the most buildable cells against it several times
+the two can have between them, plays the last rounds of The Coil ([`BALANCE.md`](BALANCE.md), "The bench level") against it several times
 with the same seed, and judges ticks, frame builds and headless paints by the budget in `CLAUDE.md`. A play is measured
 from when its towers have landed: they are placed all at once, which no player can do. The figure beside a limit is the
 p50 of every sample or the median of the measured passes' p99, printed with their spread. "Frame build" and "Frame alloc"

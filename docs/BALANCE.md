@@ -53,7 +53,7 @@ Run the narrowest one that can answer the question, and the long ones once, when
 | A price only | nothing: a price moves no power, so the stored worth still holds | `TowerBench --towers <it>`, `TowerReport` |
 | A tower or a node | `TowerBench --towers <it> --nodes <ids>`, then `TowerReport --tower <it>`: under a minute, stored; without `--nodes` when a base stat changed: a minute | `TowerBench --towers <it> --teams`, `TowerReport`: four minutes |
 | Which of two builds, or what a node is worth to a team | `BuildBench --builds <tower>=<build>`, with `--each-node` for every node of it: half a minute a build | nothing more |
-| A spell's number (a tower's spell, its cooldown or what shortens it) | `RoundBench --builds <it>=<build> --spells`: a minute or two; a spell for a boss, the same with `--rounds iron/15,ridge/12,hive/16` | `BossCheck` or `PlayCheck`, where the house caster casts it at its own aim |
+| A spell's number (a tower's spell, its cooldown or what shortens it) | `RoundBench --builds <it>=<build> --spells`: a minute or two; a spell for a boss, the same with `--rounds iron/15,ridge/12,coil/16` | `BossCheck` or `PlayCheck`, where the house caster casts it at its own aim |
 | A level's own spell (the Rift's Morale and Breach) | `PlayCheck --level <it> --replay`: seconds | `PlayCheck --level <it> --players best` |
 | An enemy | `EnemyPowerReport --kinds <it>`: seconds | `EnemyPowerReport`; nothing after it unless the owner asks |
 | A wave or a level's pay | `WavePowerReport --levels <it>`: half a minute; then `PlayCheck --level <it> --replay`: seconds | `WavePowerReport --full`: six minutes; then `PlayCheck --level <it> --players best`: twenty minutes, more than an hour where the best player leaks and goes back for another way |
@@ -226,7 +226,7 @@ loss from every hit, so a heavy hit goes through them; magic resist takes a shar
 
 Need is a yardstick, not a forecast. It buys for one round with full hindsight and at the average tower's rate;
 a player buys ahead of what comes, but picks the tower that counters it and lets one tower guard two lanes
-where they cross. Whether a level at these rooms is won and by whom is the play check's to show.
+where they cross. On The Amber Hive, whose roads share most of their ground, need therefore reads too high. Whether a level at these rooms is won and by whom is the play check's to show.
 
 ### The targets
 
@@ -254,7 +254,7 @@ Each level's wave file notes its gates and boss rounds above them; a change to t
 | --- | --- |
 | Iron Crossing | 5: the first Veteran on the long lane · 10: armor and plating · 12: the Caldera: cold · 13: Champion Templars under a commander: magic resist · 15: the Colossus |
 | The Storm Ridge | 6: the first jamming Raincloud · 8: a healing cloud over a column · 10: an Elite cloud and Gale-pushed Knights · 12: the twins |
-| The Amber Hive | 5: a Veteran larva rush · 9: swarms round an Elite Brood Nurse · 12: Elite Hive Guards and Elite drones · 16: the Warden |
+| The Amber Hive | 8: a Champion Golem, last and alone: lasting damage through armor and shields · 10: the Grandmaster · 13: larvae and mites under lines of Hornets: damage that needs no aim · 15: a commanding Champion Hive Guard that every bee on the board hardens · 16: the Warden |
 | The Rift | 5: the third lane opens · 6: an Elite Ghost behind an Eclipse, so something must see the hidden · 7: a dark, shielded Elite Juggernaut: damage that outpaces its sustain · 8: the Monolith · 9: jamming Ghosts behind a Juggernaut · 12: a Boss Ghost behind two Elite lanes |
 | The Last Hour | 4: Soldiers on three lanes · 8: Timekeepers on every lane · 11: an Elite on every lane · 12: the Keeper |
 
@@ -407,8 +407,8 @@ no more than a few leak, and compares. The bench above sends a dozen enemies at 
   tower's. A cast comes up to a second after the spell is ready, by the seed, since a caster on the tick meets a round's
   crowds, or misses them, every time alike.
 - `--tier 2` or `3` asks the same of a team bought to that tier, on the rounds at which a level's XP has just opened it.
-- `--rounds hive/14,ridge/11` fights others; `--seeds` takes more dice, `--first-seed` others. A round with a level's own boss
-  (`iron/15,ridge/12,hive/16`) is lost as soon as the boss gets out: run those by themselves, for a spell meant for a boss. A round whose
+- `--rounds coil/14,ridge/11` fights others; `--seeds` takes more dice, `--first-seed` others. A round with a level's own boss
+  (`iron/15,ridge/12,coil/16`) is lost as soon as the boss gets out: run those by themselves, for a spell meant for a boss. A round whose
   paths a single team can't all see (the Rift's) tells nothing.
 - Tougher enemies do not always leak more: Elite Golems that die at the exit leave Golemites that get out, and at more health they die elsewhere. A search for
   one edge lands in either gap by luck (it read Cryo at -70% on `iron/14`), so figures measured before the ladder (2026-12-25) are not set beside newer ones.
@@ -557,7 +557,7 @@ lost. `boss-placement.tsv` and `boss-placement.html` hold a row per place.
 
 **The boss benchmark.** `BossBench` guesses each type boss's health at 100, a starting point the owner rounds and
 sets by hand; a boss changed later keeps it, and a narrator moves the power written in a script instead. The board is
-the Amber Hive's lane, empty, a purse to spend (`--credits`, 1,600 unless asked), every tower with the XP that opens its
+The Coil's lane (below), empty, a purse to spend (`--credits`, 1,600 unless asked), every tower with the XP that opens its
 last tier, so any node may be bought, and one round with the boss alone. A boss is measured against the general panel
 (`GeneralPanel`): five teams of a few kinds, each placed where its kinds cover most lane with the purse split evenly,
 none searched for the boss, so a boss with one hard counter is not levelled against that counter. A defence is judged
@@ -579,6 +579,12 @@ defence, and `boss-bench.html` the page. No tool writes a health into the source
 into the boss step of a new boss and plays it. The healths at 100 in the game were set once this way (three runs at
 1,600 credits, rounded); how, and each run's numbers, are in the champion-rank feature request, so the bench need not be
 run again to know where they came from.
+
+**The bench level.** The Coil (`CoilLevel`, `coil.waves`) is a level no player sees: the board and the rounds The Amber Hive had
+before it was played in two acts. The boss benchmark takes its lane, `RoundBench` fights its rounds (`coil/14`) and
+`td.PerformanceHarness` its last ones, on 186 free cells. It is never tuned, so what was measured there stays comparable; its brood
+has the health it was measured with, half of The Amber Hive's (`HiveBrood`). `--levels coil` weighs it; a `--full` run and the lists of levels leave it out. A figure of The Amber Hive's
+rounds dated before 2026-12-28 is one of The Coil's.
 
 **What a boss's parts are worth.** `BossMechanicWeigher` (`--boss knight`) measures a boss's limit on the same arena
 whole and with one part of its fight taken away: a trait, an ability term or a mechanic. It measures against the defence

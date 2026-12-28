@@ -7,7 +7,9 @@ towers, enemies and levels are in [`CONTENT.md`](CONTENT.md); what a wave script
 ## A level
 
 The game opens on a level-select screen. Pick a level to start it; each level brings its own
-board size, path, wave list, starting credits and starting lives.
+board size, path, wave list, starting credits and starting lives. A level may be played in acts, as The Amber Hive is: each act has
+roads of its own, and a road opens with its first round and stays open to the act's end, so roads change only between rounds. No tower
+stands on a road of any act, open or not, nor where something of the place stands or lies.
 
 While nothing is selected the side panel shows the rules in short; what it says is written in `RulesSheetText`, so a change to a
 rule here is checked there too.

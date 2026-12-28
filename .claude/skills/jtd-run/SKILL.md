@@ -106,7 +106,7 @@ waitfor ticks 40
 clickenemy 0
 list SheetPane   # the Info pane's index, which moves whenever a panel is added
 text 62
-ssboard .claude/skills/jtd-run/shots/selected.png 0 9 4 4
+ssboard .claude/skills/jtd-run/shots/selected.png 14 0 4 4
 quit
 EOF
 ```
@@ -188,7 +188,7 @@ wall clock alone. `tick` then prints how many numbers are on screen.
 cat <<'EOF' | java -cp "$CP" PreviewBoard
 level 0
 credits 5000
-place sniper 6 11
+place sniper 15 2
 spawn walker elite
 tick 60
 render .claude/skills/jtd-run/shots/scene.png

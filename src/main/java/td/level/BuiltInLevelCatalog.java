@@ -12,7 +12,15 @@ public class BuiltInLevelCatalog implements LevelCatalog {
 
     @Override
     public List<LevelDefinition> levels() {
-        LevelWaveFiles files = LevelWaveFiles.builtIn();
+        return in(LevelWaveFiles.builtIn());
+    }
+
+    /** The level the balance tools and the performance harness measure on: not one of {@link #levels}, so no player sees it. */
+    public LevelDefinition bench() {
+        return in(LevelWaveFiles.bench()).getFirst();
+    }
+
+    private static List<LevelDefinition> in(LevelWaveFiles files) {
         return files.names().stream().map(files::read)
                 .map(written -> written.level().orElseThrow(() -> new GameStartupException(written.problem()))).toList();
     }

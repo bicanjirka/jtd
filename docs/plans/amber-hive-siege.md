@@ -90,7 +90,10 @@ Checked in the code by the planner unless a line says who reported it.
 | `HivePlace`, `HiveTimes` | `td.ui.place` | new | The hive's relief and its life between waves |
 | `HiveScenery` (and its pieces' art) | `td.ui.place` | new | Which pieces stand in a stage and how each is painted |
 | `CoilLevel` | `td.level` | new | Today's hive board and rounds, frozen as the bench |
-| `BuiltInLevelCatalog.bench()` | `td.level` | new method | The levels tools measure on and the player never sees |
+| `BuiltInLevelCatalog.bench()` | `td.level` | new method | The one level tools measure on and the player never sees |
+| `HiveBrood` | `td.level` | new | The hive's own enemies, for `AmberHiveLevel` at twice their health, pay and wards (`BROOD_TOUGHNESS`, which package H tunes) and for `CoilLevel` as they were. The Warden's Drones and Nurses are clones of their own (`wardenDrone`, `wardenNurse`), as tough as before on both |
+| `BuiltInLevels.asked(words)` | `td.balance` | new method | The levels a tool's `--levels` names, the bench among them only when named; `WavePowerReport` asks it |
+| `LevelDefinition.scatterSeed`, `withScatterOf(levelName)` | `td.level` | new | What a level's swarms are scattered by, its name's hash unless told: The Coil under a new name scattered them anew, and its round 9 read 255.31 Walkers for 256.49 |
 
 Removed once nothing reads them: the flat comb in `GroundMotifs`, `GroundSign.HUSKS` with `SignFrameBuilder`'s and `GroundSignDraw`'s
 part of it, and `HarnessLoadout.mostBuildable`.
@@ -244,8 +247,8 @@ figure; the heading keeps both marks at a crossing, which other levels have. The
 - The turn is the stage of ten rounds past after the stage of nine: the one stage of the second act whose `past` is its
   `began`. Its scene is timed from the tick the round ended on (`PlaceDraw.calm`), and what stands turns as the spreading
   ground passes it (`PlacePainter.Seen.coming`). A game
-  begun or loaded past it has `begun`, keeps no ground before, and shows the second half at once; a dev jump over it is a
-  change of stage like any other and plays it.
+  begun or loaded past it has `begun`, keeps no ground before, and shows the second half at once; so does a dev jump over it:
+  the scene plays only when the act's last round is over in play.
 - A level won is `past == rounds`: after a loss the wave never ends, so the last stage is not reached.
 - The amber's shape is the Warden's. If `HiveScenery` shares geometry with `td.ui.enemy.AmberLump`, the shared part moves down
   to `td.ui.paint`; the layer map is not widened.
@@ -360,7 +363,7 @@ Corners by cell, as the request's "The agreed roads" gives them. `M` is the main
 | | 4 | Village hive | 14 | 18,11 · 17,11 · 16,10, then `M` reversed from 16,10 | 33.4, 54% |
 
 ⭐ The main road keeps today's honey colour, `PathColor.of(240, 175, 40)`, in both acts: it is one road, and the card's colour is
-a lane's. The six side roads each get a colour of their own by `docs/UI.md` §6 and §7; package C picks them, and package D
+a lane's. The five side roads each have a colour of their own by `docs/UI.md` §6 and §7, at least 15 CIEDE2000 from every other road's; package C picked them, and package D
 measures a chevron's 2.5:1 on the dull comb and on the lit honey with `LookChecks` and may move them.
 
 | Round | Lines in the wave file, in order | What changes on the board before it |
@@ -475,12 +478,13 @@ lookup per walker that is more than a comparison of a few numbers; the layer map
 
 **Scope.** (1) `CoilLevel`: today's `COIL_PATH`, enemies, floor colour and light, without motif or sign; `coil.waves` is today's
 `amber-hive.waves`, moved. `BuiltInLevelCatalog.bench()`; `BuiltInLevels.named` finds bench levels too. `BossArena.LEVEL`,
-`RoundBench`'s rounds (`coil/4,5,6,7,12,14,15`) and `HarnessLoadout`'s crowded boards name it; `mostBuildable` goes. Docs and
+`RoundBench`'s rounds (`coil/4,5,6,7,12,14,15`) and `HarnessLoadout`'s crowded boards name it; `mostBuildable` goes, and a boss's board is placed for the lanes of its round. Docs and
 skills that say `hive/...` for a bench say `coil/...` (`docs/BALANCE.md`, `docs/TUNING.md`, `jtd-balance-tools`, `jtd-run`).
 (2) `AmberHiveLevel` on the new map: the two acts and seven roads of section 4, the landmarks of the request's table plus
-bridge, barricade, cart, rubble and wax where the stills have them, six new lane colours, the Siege's cast from the enemies the
+bridge, barricade, cart, rubble and wax where the stills have them (the hurdle before the village hive at 17,11 has no kind yet), five new lane colours, the Siege's cast from the enemies the
 game has. `amber-hive.waves` with sixteen rounds that send what the request's table says on the lines of section 4; counts and
-ranks are a first draft from today's rounds of the same number, and package H tunes them. The sound script that plays the
+ranks are a first draft, and package H tunes them. The Swarming's ranks follow the brood's doubled health: Soldier in rounds 11 and 12, Veteran with few
+Elites in 13 and 14, Elites round the Champion in 15, Veteran and Elite files round the Warden in 16. The sound script that plays the
 Warden sealing herself names this level and her round: it is run once on the new road and fitted if it no longer plays her
 sealing (`jtd-sound`).
 `docs/CONTENT.md`, `docs/GAMEPLAY.md`'s level text, `TODO.md` entries that name the hive.

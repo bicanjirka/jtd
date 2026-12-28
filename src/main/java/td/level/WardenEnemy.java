@@ -78,7 +78,7 @@ final class WardenEnemy {
     /** {@code drones} Elite drones called to her side every few seconds while she walks between her seals. */
     private static Ability droneCall(int drones, PhaseSpan between) {
         return new Ability(AbilityTerm.REINFORCE, new PeriodicTrigger(100),
-                new SpawnEnemiesAction("drone", new AbilitySpawnShape(drones, DRONE_SPACING).unpaid(), false).atRank(Rank.ELITE))
+                new SpawnEnemiesAction("wardenDrone", new AbilitySpawnShape(drones, DRONE_SPACING).unpaid(), false).atRank(Rank.ELITE))
                 .withCast(CastTime.focused(20)).inPhases(between);
     }
 }

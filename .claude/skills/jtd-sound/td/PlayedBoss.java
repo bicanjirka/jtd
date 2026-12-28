@@ -39,9 +39,13 @@ public abstract class PlayedBoss extends PlayedTowers {
         super(speed, overAt, level);
     }
 
-    /** The level called {@code name}, which alone knows its own boss, with one round: {@code lanes}, a wave script a lane. */
+    /**
+     * The level called {@code name}, which alone knows its own boss, with one round on the lanes of its last: {@code lanes},
+     * a wave script for each lane open then.
+     */
     protected static LevelDefinition level(String name, String... lanes) {
-        return PlayScripts.level(name).withRounds(List.of(RoundDefinition.of(lanes)));
+        LevelDefinition whole = PlayScripts.level(name);
+        return whole.fromRound(whole.rounds().size()).withRounds(List.of(RoundDefinition.of(lanes)));
     }
 
     protected static int ticks(double seconds) {

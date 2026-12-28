@@ -26,6 +26,9 @@ import java.util.List;
  * <p>
  * {@code customEnemies} and {@code customRankedEnemies} are registered into the level's catalog
  * after the built-ins and before any wave is parsed, so wave scripts name them like built-ins.
+ * <p>
+ * {@code scatterSeed} is what the places of a swarm's members across the lane are rolled from, the same in every game of
+ * the level: its name's hash, unless it is given another level's.
  */
 public record LevelDefinition(
         String name,
@@ -40,7 +43,8 @@ public record LevelDefinition(
         int startingLives,
         BoardGround ground,
         PathColor cardColor,
-        LevelSpellSet spells) {
+        LevelSpellSet spells,
+        int scatterSeed) {
 
     public LevelDefinition {
         acts = List.copyOf(acts);
@@ -89,7 +93,7 @@ public record LevelDefinition(
     public static LevelDefinition inActs(String name, int width, int height, List<ActDefinition> acts,
                                          List<RoundDefinition> rounds) {
         return new LevelDefinition(name, "", width, height, acts, rounds, List.of(), List.of(), 100, 5, BoardGround.plain(),
-                acts.getFirst().lanes().getFirst().color(), LevelSpellSet.none());
+                acts.getFirst().lanes().getFirst().color(), LevelSpellSet.none(), name.hashCode());
     }
 
     /** Every lane of every act, as authored: all the ground the level's roads cover, whichever of them are open. */
@@ -114,7 +118,7 @@ public record LevelDefinition(
     public LevelDefinition fromRound(int round) {
         return new LevelDefinition(this.name, this.description, this.width, this.height,
                 this.acts.stream().map(act -> act.sooner(round - 1)).toList(), this.rounds.subList(round - 1, this.rounds.size()),
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells);
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells, this.scatterSeed);
     }
 
     /** The last of {@code acts} that has begun by round {@code round}; they stand in the order they begin. */
@@ -130,53 +134,60 @@ public record LevelDefinition(
 
     public LevelDefinition withDescription(String description) {
         return new LevelDefinition(this.name, description, this.width, this.height, this.acts, this.rounds,
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells);
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells, this.scatterSeed);
     }
 
     public LevelDefinition withStartingCredits(int startingCredits) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.acts, this.rounds,
-                this.customEnemies, this.customRankedEnemies, startingCredits, this.startingLives, this.ground, this.cardColor, this.spells);
+                this.customEnemies, this.customRankedEnemies, startingCredits, this.startingLives, this.ground, this.cardColor, this.spells, this.scatterSeed);
     }
 
     public LevelDefinition withStartingLives(int startingLives) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.acts, this.rounds,
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, startingLives, this.ground, this.cardColor, this.spells);
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, startingLives, this.ground, this.cardColor, this.spells, this.scatterSeed);
     }
 
     /** Single-rank enemies this level adds to its catalog. */
     public LevelDefinition withCustomEnemies(List<EnemyDefinition> customEnemies) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.acts, this.rounds,
-                customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells);
+                customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells, this.scatterSeed);
     }
 
     /** Ranked enemies this level adds to its catalog. */
     public LevelDefinition withCustomRankedEnemies(List<RankedEnemy> customRankedEnemies) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.acts, this.rounds,
-                this.customEnemies, customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells);
+                this.customEnemies, customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells, this.scatterSeed);
     }
 
     /** Other rounds down the same lanes, opening as they do. */
     public LevelDefinition withRounds(List<RoundDefinition> rounds) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.acts, rounds,
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells);
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor, this.spells, this.scatterSeed);
     }
 
     /** What the board is painted on. */
     public LevelDefinition withGround(BoardGround ground) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.acts, this.rounds,
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, ground, this.cardColor, this.spells);
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, ground, this.cardColor, this.spells, this.scatterSeed);
     }
 
     /** The lane colour that stands for this level on its card and in the HUD. */
     public LevelDefinition withCardColor(PathColor cardColor) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.acts, this.rounds,
-                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, cardColor, this.spells);
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, cardColor, this.spells, this.scatterSeed);
     }
 
     /** The spells the level gives the player, apart from the towers'. */
     public LevelDefinition withSpells(LevelSpellSet spells) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.acts, this.rounds,
                 this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground,
-                this.cardColor, spells);
+                this.cardColor, spells, this.scatterSeed);
+    }
+
+    /** Its swarms scattered as those of the level named {@code levelName} are, round by round and lane by lane. */
+    public LevelDefinition withScatterOf(String levelName) {
+        return new LevelDefinition(this.name, this.description, this.width, this.height, this.acts, this.rounds,
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground,
+                this.cardColor, this.spells, levelName.hashCode());
     }
 }

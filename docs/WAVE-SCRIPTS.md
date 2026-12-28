@@ -7,7 +7,8 @@ ids, and what a load refuses; and the files the levels' scripts stand in. What a
 ## Wave files
 
 Each level's starting credits and rounds are a text file, `src/main/resources/td/level/<id>.waves`, with the id
-`amber-hive`, `labyrinth`, `last-hour`, `storm-ridge`, `rift` or `iron-crossing`. The rest of a level is in its class
+`amber-hive`, `labyrinth`, `last-hour`, `storm-ridge`, `rift` or `iron-crossing`, or `coil`, the level only the tools play
+([`BALANCE.md`](BALANCE.md), "The bench level"). The rest of a level is in its class
 (`td.level`).
 
 ```
@@ -248,8 +249,8 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 | `mender`  | Mender (heals allies)                                    |
 | `relay`   | Relay (calls Walkers when hurt)                          |
 | `e`       | spacer: takes a spawn slot, spawns nothing               |
-| `warden`  | the Warden, its boss (The Amber Hive only)               |
-| `drone`, `hiveGuard`, `broodNurse`, `wardenNurse`, `larva`, `cocoon`, `hornet` | The Amber Hive's own enemies (The Amber Hive only); `wardenNurse` is the Brood Nurse the Warden calls, at twice the pace |
+| `warden`  | the Warden, its boss (The Amber Hive and the bench level only)               |
+| `drone`, `hiveGuard`, `broodNurse`, `wardenDrone`, `wardenNurse`, `larva`, `cocoon`, `hornet` | The Amber Hive's own enemies (The Amber Hive and the bench level only); `wardenDrone` and `wardenNurse` are those the Warden calls, with half the health of the level's own, the Nurse at twice the pace |
 | `raincloud`, `raindrop`, `gale`, `thunder`, `lightning`, `thunderReborn`, `lightningReborn` | The Storm Ridge's own enemies (The Storm Ridge only); a twin `Reborn` is the one the survivor calls back |
 | `sandling`, `timekeeper`, `glassSentinel`, `sandReaver`, `keeperOfHours` | The Last Hour's own enemies (The Last Hour only) |
 | `ironColossus`, `moltenCore`, `ember` | the Iron Colossus boss, the Molten Core inside it and the Core's Embers (Iron Crossing only) |

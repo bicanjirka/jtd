@@ -47,7 +47,7 @@ scripted enemies are worth.
 
 | Level | Round | Worth | Set to pay | The clear bonus before |
 | --- | --- | --- | --- | --- |
-| The Amber Hive | 12 | 254 | 264 | 10 |
+| The Coil, then The Amber Hive | 12 | 254 | 264 | 10 |
 | The Last Hour | 3 | 29 | 46 | 15 |
 | The Last Hour | 4 | 52 | 84 | 30 |
 | The Last Hour | 7 | 77 | 119 | 40 |
@@ -65,6 +65,16 @@ round 10 before. That one paid 252, or 261 when an enemy lived on after its firs
 
 Refused: the worth plus the bonus before. What a fight brings pays nothing in a round that is set what to pay, so nine of the twelve would have
 paid less than before: The Storm Ridge's round 7 124 for 160, The Rift's round 11 519 for 531, the others 2 to 9 less.
+
+The Amber Hive's round 10 is worth 31, its Grandmaster's bounty, and set to pay 150 (2026-12-28, a guess): it pays ahead for the first towers of the
+level's second act. That is a bonus of 119, more than the 0.6 of a round's bounty `BALANCE.md` allows, since the round sends one boss and nothing else. The Grandmaster stands at
+15 power: of a thousand defences drawn by lot for the round's 762 credits, with the XP earned by then and no spell cast, 15 hold him at 15, 82 at 10 and none at 20,
+25 or 30 (a scratch run). A player who chooses holds more, so the figure is a floor to be raised by `BossCheck`.
+
+The Amber Hive's brood (Drone, Hive Guard, Brood Nurse, Hornet, Cocoon, Larva) has twice the health, pay and wards it had (2026-12-28, the owner's decision; the
+factor is `BROOD_TOUGHNESS`, a start to be tuned). The bees are clones of common enemies met only in the second act, so their ranks rise as the act goes on and no
+round needs an Elite or a Champion to be strong enough. What the Warden calls stays as it was, since her fight was tuned with it, and so does the brood of The Coil. The
+Nurse's heal stays the Mender's, so it is worth half as much beside the health it mends.
 
 ## What the final pass changed
 
@@ -142,7 +152,7 @@ without the Aerie it holds 41%, without the Obelisk 45%, without any other 68 to
 
 - Tiers II and III: every whole build between -13% and +8%. The weakest are Aftershock in the Nuke's build, -9% and -10%, and at Tier III the Aerie's Shatter -12% and Sharp Sting II -13%.
 - Tier IV: between -15% and +5%. The weakest is the Obelisk's Shadow, -15%, by one round (Iron Crossing 14, -46%). Blight is level on the whole and far
-  ahead on The Amber Hive 14 and 15, +63% and +32%.
+  ahead on The Coil 14 and 15, +63% and +32%.
 - The Mortar, nine late rounds: Cryo -2%, Tar -1% against Napalm. Aftershock in the Nuke's build -12% to -18%. A whole Mortar of Normals (Packed Charge, Aftershock, Quick Load,
   Flare, Rich Mix) +3% (error 3), and 4 points ahead of the same with Heavy Rack: each pick has its home. `strategy:normal` buys 95 credits of nodes and not 225, so its -33% says nothing.
 - Refused, since none was needed or helped: Aftershock at 100, 125 and 150% in the Nuke's build -11, -12 and -15%; after 0.4 to 0.6 s in place of 1 s, -15 and -16%; Normals with 12, 25 and 40
@@ -225,7 +235,7 @@ cast Bloodstone holds 5 to 7% less than Moonstone (Quick Brood); the ring of thr
 The Eagles against lone Champions, 24 seeds: near the exit only +2%; anywhere, again and again, +72% at 50 s, +31% at 60 s, +6% at 75 s; each enemy once, +43% at 50 s, +28% at 60 s
 (chosen). The Champions of that fight come at fixed times, so the steps are partly its own.
 
-**Waves.** Every round has about 3% more room but the last ones: The Amber Hive 16, The Rift 11 and 12 ask for more than the credits hold (0.70 to 0.75). The old sheet's
+**Waves.** Every round has about 3% more room but the last ones: The Coil 16, The Rift 11 and 12 ask for more than the credits hold (0.70 to 0.75). The old sheet's
 Tier IV team was measured with player spells, so those rounds lean on spells: judge them after the spells.
 
 **The levels played on these numbers** (2026-12-26, before the change of physical and magic damage, `PlayCheck --full`, one seed; the house caster casts every spell). "Never needed" is the unspent credits, and their share of what the
@@ -237,7 +247,7 @@ level asks for them. `BossCheck` on the same plays, four seeds: the most power t
 | Iron Crossing, before its late rounds were retuned (below) | clear | 470 (24%) | none survives | Iron Colossus 766 | leaks in 12 to 15 |
 | The Storm Ridge | clear | 854 (53%) | the Burst clears with no leak | Thunder 673, Lightning 183 | leaks in 11 and 12 |
 | The Last Hour | clear | 636 (42%) | the Mortar survives, 1 leak of 4 lives | Keeper of Hours 295 | leaks in 10 to 12 |
-| The Amber Hive | clear | 1,757 (72%) | none survives | Warden 367 | leaks from 11 on |
+| The Coil, then The Amber Hive | clear | 1,757 (72%) | none survives | Warden 367 | leaks from 11 on |
 | The Rift | lost in 11, its only leaking round: 9 leaks, all Champions | 117 | none survives | Monolith 100; no play reaches the Ghost alive | leaks in 8 to 12 |
 
 A boss's figure belongs to its play: on the best play of the day before, the Lightning held at 100 and no more. The Rift's player goes into round 11 with 82 credits left and lost there on

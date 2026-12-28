@@ -28,7 +28,7 @@ import java.util.stream.Stream;
  *
  * A build is named as {@link BuildBench} takes it, and stands in the team in place of the tower of its kind; its gain is
  * over the team as it is. With {@code --spells} the gain is what casting the build's own spell adds to the same team.
- * {@code --everyone} casts the spell of every tower of the team. {@code --rounds hive/14,ridge/11} fights other rounds,
+ * {@code --everyone} casts the spell of every tower of the team. {@code --rounds coil/14,ridge/11} fights other rounds,
  * {@code --seeds} takes more dice, {@code --first-seed} others. {@code --tier 2} asks the same of a team bought to that tier,
  * on the rounds at which a level's XP has just opened it.
  */
@@ -40,9 +40,9 @@ public final class RoundBench {
      * none on a board whose paths one team can't all see: what leaks there tells nothing of the team.
      */
     private static final Map<Integer, String> ROUNDS = Map.of(
-            2, "iron/7,iron/8,hive/4,hive/5,ridge/5,ridge/6",
-            3, "iron/9,iron/10,hive/6,hive/7,ridge/7,ridge/8",
-            4, "iron/12,iron/13,iron/14,hive/12,hive/14,hive/15,ridge/10,ridge/11,labyrinth/2");
+            2, "iron/7,iron/8,coil/4,coil/5,ridge/5,ridge/6",
+            3, "iron/9,iron/10,coil/6,coil/7,ridge/7,ridge/8",
+            4, "iron/12,iron/13,iron/14,coil/12,coil/14,coil/15,ridge/10,ridge/11,labyrinth/2");
     /** The team, each tower whole to the tier written in for the {@code #}. */
     private static final String TEAM = "obelisk=full:#,sniper=full:#:sniper.ricochet_on_crit,burst=full:burst.hexer:#,"
             + "scorcher=full:#:scorcher.dragons_breath,aerie=full:#,mortar=full:#";

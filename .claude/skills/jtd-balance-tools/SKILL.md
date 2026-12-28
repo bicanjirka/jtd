@@ -10,7 +10,7 @@ the targets a verdict checks. Read it before judging a number. For a per-tower r
 mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport   # --kinds golem,yeti --ranks grunt,elite --fit golem=1.7
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers sniper"   # --nodes sniper.x,sniper.y --teams --scenarios stream,group; or --full
 mvn -q compile exec:java -Dexec.mainClass=td.balance.BuildBench -Dexec.args="--builds sniper=strategy:crit --each-node"   # named builds, alone and in a team, with a real boss; --team burst=full:4,... --scenarios hidden,mending --bosses knight,ghost; --spells casts the player's spells
-mvn -q compile exec:java -Dexec.mainClass=td.balance.RoundBench -Dexec.args="--builds aerie=full:4 --spells"   # named builds in a team on late rounds of real levels; --everyone casts every spell; --rounds hive/14 --seeds 12 --first-seed 13
+mvn -q compile exec:java -Dexec.mainClass=td.balance.RoundBench -Dexec.args="--builds aerie=full:4 --spells"   # named builds in a team on late rounds of real levels; --everyone casts every spell; --rounds coil/14 --seeds 12 --first-seed 13
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerReport        # --tower sniper prints one tower's rows
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes the report's prices into the towers' sources
 mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport -Dexec.args="--levels rift"   # or --full

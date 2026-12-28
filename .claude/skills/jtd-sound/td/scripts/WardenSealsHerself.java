@@ -8,7 +8,7 @@ import td.util.TickSpeed;
 public final class WardenSealsHerself extends PlayedBoss {
 
     public WardenSealsHerself() {
-        super(TickSpeed.NORMAL, 60, level("The Amber Hive", "warden"));
+        super(TickSpeed.NORMAL, 60, level("The Amber Hive", "warden", "", "", ""));
         this.send(1);
         this.hurt(12, BodyArchetype.WARDEN, 0.49);
         this.fell(15, BodyArchetype.NURSE);

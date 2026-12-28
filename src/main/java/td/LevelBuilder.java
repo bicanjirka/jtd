@@ -131,7 +131,7 @@ final class LevelBuilder {
     private static Wave wave(LevelDefinition level, GameWorld world, List<WaveContent> lanes, int round, int lane) {
         // Deterministic per level, lane and round across runs and JVMs: String.hashCode is
         // specified by the JLS.
-        long scatterSeed = ((long) level.name().hashCode() * 31L + lane) * 31L + round;
+        long scatterSeed = ((long) level.scatterSeed() * 31L + lane) * 31L + round;
         int worth = lanes.stream().mapToInt(WaveContent::bounty).sum();
         int before = lanes.subList(0, lane).stream().mapToInt(WaveContent::bounty).sum();
         // Nothing is left to buy once the last round is sent, so its kills pay nothing; they still score.

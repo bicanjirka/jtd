@@ -5,7 +5,6 @@ import td.MeasuringRun;
 import td.balance.DefencePricer.Ground;
 import td.balance.DefencePricer.Yardstick;
 import td.balance.RoundMeter.RoundPower;
-import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.wave.PathDefinition;
 import td.wave.RoundPay;
@@ -41,19 +40,13 @@ public final class WavePowerReport {
     /**
      * What the command line asks.
      *
-     * @param levels the words of level names {@code --levels} gives, in lower case; every level when empty
+     * @param levels the words of level names {@code --levels} gives; every level when empty
      */
     record Options(Set<String> levels) {
 
         static Options of(String[] args) {
             return new Options(ToolArguments.of(args, Set.of("--levels"), Set.of(ToolArguments.FULL)).scopedBy("--levels")
                     .words("--levels"));
-        }
-
-        /** Whether {@code level} is one asked for. */
-        boolean asks(LevelDefinition level) {
-            String name = level.name().toLowerCase(Locale.ROOT);
-            return this.levels.isEmpty() || this.levels.stream().anyMatch(name::contains);
         }
     }
 
@@ -65,10 +58,7 @@ public final class WavePowerReport {
         Yardstick yardstick = Yardstick.of(TeamSheet.stored());
         List<List<String>> stored = new ArrayList<>();
         List<ReportPage.Table> tables = new ArrayList<>();
-        for (LevelDefinition level : new BuiltInLevelCatalog().levels()) {
-            if (!options.asks(level)) {
-                continue;
-            }
+        for (LevelDefinition level : BuiltInLevels.asked(options.levels())) {
             List<Ground> grounds = Ground.ofRounds(level, yardstick);
             int rounds = level.rounds().size();
             List<RoundPay> said = PowerBench.said(level);

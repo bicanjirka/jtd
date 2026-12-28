@@ -51,7 +51,7 @@ class LevelDefinitionTest {
 
     @Test
     void aLevelNeedsAtLeastOnePath() {
-        assertThatThrownBy(() -> new LevelDefinition("Test", "", 5, 5, List.of(), List.of(), List.of(), List.of(), 100, 5, BoardGround.plain(), PathColor.DEFAULT, LevelSpellSet.none()))
+        assertThatThrownBy(() -> new LevelDefinition("Test", "", 5, 5, List.of(), List.of(), List.of(), List.of(), 100, 5, BoardGround.plain(), PathColor.DEFAULT, LevelSpellSet.none(), 0))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

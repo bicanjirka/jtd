@@ -4,187 +4,108 @@ import td.board.BoardGround;
 import td.board.BoardLight;
 import td.board.GroundMotif;
 import td.board.GroundSign;
-import td.effect.ShieldTemplate;
-import td.effect.SprintTemplate;
-import td.enemy.Ability;
-import td.enemy.AbilityTerm;
-import td.enemy.ApplyEffectAction;
-import td.enemy.BodyArchetype;
-import td.enemy.CastTime;
-import td.enemy.EnemyCatalog;
-import td.enemy.EnemyDefinition;
-import td.enemy.HivemindTrait;
-import td.enemy.HurtSpeedTrait;
-import td.enemy.IdentifiedAbility;
-import td.enemy.IdentifiedTrait;
-import td.enemy.LeaveZoneAction;
-import td.enemy.MomentTrigger;
-import td.enemy.OnDeathTrigger;
-import td.enemy.OnceTrigger;
-import td.enemy.PeriodicTrigger;
-import td.enemy.RadiusTarget;
-import td.enemy.Rank;
-import td.enemy.RankGrowth;
-import td.enemy.RankedEnemy;
-import td.enemy.SelfTarget;
-import td.enemy.SpawnEnemiesAction;
+import td.board.Landmark;
+import td.board.LandmarkKind;
 import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * The Amber Hive: one lane coiling through a comb, and a brood that is only strong together. Its workers and guards
- * harden for every ally beside them, so a defence has to break the pack apart; its larvae spin cocoons and hatch into
- * hornets if they are let walk; and at the end the Warden, who calls the brood to its side.
+ * The Amber Hive: a story in two acts on one map. In the first the city's Order marches through a village to the queen
+ * sealed in her amber; in the second the woken brood pours out along the same main road against the village and the city.
+ * The side roads differ between the acts and open one by one.
  */
 final class AmberHiveLevel {
 
     /** What its wave file is called. */
     static final String WAVES = "amber-hive";
     private static final String LEVEL_NAME = "The Amber Hive";
-    private static final String LEVEL_DESCRIPTION = "A trail coils through a comb of amber cells. The brood marches "
-            + "together - pick it apart, or it will not fall. The Warden walks last.";
+    private static final String LEVEL_DESCRIPTION = "The queen heals, sealed in amber, and the city's Order marches "
+            + "through the village to finish her. Keep her hive - no soldier may reach her chamber.";
     private static final int STARTING_LIVES = 5;
-
-    /** A Walker that never walks alone: tougher for every ally beside it, and as a Champion its death rouses them. */
-    private static final RankedEnemy DRONE = EnemyCatalog.builtIn().ranked("walker").cappedAt(Rank.CHAMPION).cloneAs("drone",
-            (rank, simple) -> {
-                EnemyDefinition drone = simple
-                        .withDisplayName("Drone")
-                        .withArchetype(BodyArchetype.DRONE)
-                        .withDescription("A worker of the hive. Never alone, and never as weak as it looks.")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", HivemindTrait.near(4f, 10))));
-                return rank == Rank.CHAMPION ? drone.withAdditionalAbilities(List.of(IdentifiedAbility.named("alarm",
-                        new Ability(AbilityTerm.ALARM_PHEROMONE, new OnDeathTrigger(),
-                                new ApplyEffectAction(new SprintTemplate(60), new RadiusTarget(2.5f)))))) : drone;
-            });
-
-    /** A slow, thick-shelled drone that hardens far more in company, and as a Champion in the company of the whole wave. */
-    private static final RankedEnemy HIVE_GUARD = EnemyCatalog.builtIn().ranked("walker").cappedAt(Rank.CHAMPION).cloneAs("hiveGuard",
-            (rank, simple) -> {
-                EnemyDefinition guard = simple
-                        .withDisplayName("Hive Guard")
-                        .withArchetype(BodyArchetype.HIVE_GUARD)
-                        .withDescription("A beetle in amber chitin. Alone it is slow; in a crowd it is a wall.")
-                        .withHealthAndPrice(Math.round(simple.baseHealth() * 2.8f), simple.price() * 2)
-                        .withBaseSpeed(simple.baseSpeed() / 2f)
-                        .withPlating(5f);
-                return rank == Rank.CHAMPION
-                        ? guard.withTenacity(60f).withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", HivemindTrait.wholeHive(9f))))
-                        : guard.withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", HivemindTrait.near(9f, 10))));
-            });
-
-    /**
-     * The hive's Menders: from Veteran they also ward the allies near them with a shield that takes every damage type,
-     * so the answer is to deny heals and shields, or to reach the nurse first.
-     */
-    private static final RankedEnemy NURSE = EnemyCatalog.builtIn().ranked("mender").cappedAt(Rank.CHAMPION).cloneAs("broodNurse",
-            (rank, mender) -> {
-                EnemyDefinition nurse = mender
-                        .withDisplayName("Brood Nurse")
-                        .withArchetype(BodyArchetype.NURSE)
-                        .withDescription("Tends the brood on the march: heals it, and from Veteran wards it.");
-                return switch (rank) {
-                    case GRUNT, SOLDIER -> nurse;
-                    case VETERAN -> warding(nurse, 140f);
-                    case ELITE -> warding(nurse, 350f);
-                    case CHAMPION, BOSS -> warding(nurse, 720f);
-                };
-            });
-
-    /** The Nurses the Warden calls to walk behind her: the hive's own, at twice their pace, so they catch her up. */
-    static final RankedEnemy WARDEN_NURSE = NURSE.cloneAs("wardenNurse", (_, nurse) -> nurse.withBaseSpeed(2 * nurse.baseSpeed()));
-
-    /**
-     * What a cocoon breaks open into: quick and nimble, faster still once it is hurt; as a Champion its sting stays in the
-     * ground where it falls.
-     */
-    private static final RankedEnemy HORNET = RankedEnemy
-            .startingAt(EnemyDefinition.of("hornet", "Hornet", 69, 3, 2.0f, BodyArchetype.HORNET)
-                    .withDescription("What the cocoon was keeping. It does not walk the coil; it flies it.")
-                    .withAgility(30f)
-                    .withTenacity(10f)
-                    .withResilience(-20f)
-                    .withIdentifiedTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(1.4f)))),
-                    RankGrowth.stepped(117, 359, 880, 2765).paying(5, 8, 11, 20))
-            .thenAt(Rank.SOLDIER, e -> e.withAgility(40f))
-            .thenAt(Rank.VETERAN, e -> e
-                    .withAgility(50f)
-                    .withTenacity(15f)
-                    .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", HivemindTrait.near(6f, 10))))
-                    .withAdditionalAbilities(List.of(IdentifiedAbility.named("sidestep", new Ability(AbilityTerm.SIDESTEP,
-                            MomentTrigger.dodges(), new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())).withCooldown(20)))))
-            .thenAt(Rank.ELITE, e -> e
-                    .withStats(40f, 40f, 0f, 0f, 65f, 25f, -30f, 30f)
-                    .withAdditionalTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(2.2f)))))
-            .thenAt(Rank.CHAMPION, e -> e
-                    .withStats(55f, 55f, 0f, 0f, 75f, 40f, -30f, 30f)
-                    .withAdditionalAbilities(List.of(IdentifiedAbility.named("deathSting", new Ability(AbilityTerm.DEATH_STING,
-                            new OnDeathTrigger(), LeaveZoneAction.jammingField(1.2f, 0.4f, 0.8f))))))
-            .build();
-
-    /** A larva left to walk long enough: still, armored and soft to a crit, and hatching unless it is broken open. */
-    private static final RankedEnemy COCOON = RankedEnemy
-            .startingAt(EnemyDefinition.of("cocoon", "Cocoon", 240, 3, 0f, BodyArchetype.COCOON)
-                    .withDescription("Silk wound round something that is still changing. It will not be still for long.")
-                    .withStats(30f, 0f, 4f, 0f, -20f, -20f, -40f, 0f)
-                    .withIdentifiedAbilities(List.of(IdentifiedAbility.named("hatch", new Ability(AbilityTerm.HATCH,
-                            new OnceTrigger(120), new SpawnEnemiesAction("hornet", 1, true))))),
-                    RankGrowth.of(14f))
-            .thenAt(Rank.SOLDIER, e -> e.withArmor(60f))
-            .thenAt(Rank.VETERAN, e -> e.withStats(90f, 10f, 10f, 0f, -30f, -30f, -40f, 0f))
-            .thenAt(Rank.ELITE, e -> e.withStats(140f, 25f, 15f, 5f, -35f, -35f, -40f, -10f))
-            .build()
-            .cappedAt(Rank.ELITE);
-
-    /** A soft grub that crawls a while, then spins a cocoon where it stands. */
-    private static final RankedEnemy LARVA = EnemyCatalog.builtIn().ranked("walker").cloneAs("larva",
-            simple -> simple
-                    .withDisplayName("Larva")
-                    .withArchetype(BodyArchetype.LARVA)
-                    .withDescription("Soft, slow and nothing to fear - if it dies before it spins.")
-                    .withHealthAndPrice(Math.round(simple.baseHealth() * 0.9f), simple.price())
-                    .withBaseSpeed(simple.baseSpeed() * 0.7f)
-                    .withAdditionalAbilities(List.of(IdentifiedAbility.named("pupate", new Ability(AbilityTerm.PUPATE,
-                            OnceTrigger.within(120, 280), new SpawnEnemiesAction("cocoon", 1, true)).withCast(CastTime.focused(20))))))
-            .cappedAt(Rank.ELITE);
+    /** The brood is met late, so it is tough by itself and its ranks rise as the act goes on, not because balance forces them. */
+    private static final float BROOD_TOUGHNESS = 2f;
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.22, 8);
 
-    private static final PathColor HONEY_COLOR = PathColor.of(240, 175, 40);
-    private static final PathDefinition COIL_PATH = PathDefinition.smoothed(
-                    List.of(
-                            new Point(-1, 10), new Point(2, 10), new Point(3, 9), new Point(3, 2),
-                            new Point(2, 1), new Point(1, 2), new Point(1, 9), new Point(2, 10),
-                            new Point(11, 10), new Point(13, 11), new Point(15, 11), new Point(17, 10),
-                            new Point(18, 8), new Point(18, 6), new Point(17, 4), new Point(15, 3),
-                            new Point(13, 3), new Point(11, 4), new Point(10, 6), new Point(10, 8),
-                            new Point(6, 8), new Point(6, 3), new Point(7, 2), new Point(11, 2), new Point(11, -1)), SMOOTHING)
-            .withColor(HONEY_COLOR);
+    /** From the city's gate round the village into the queen's chamber; the brood walks it the other way. */
+    private static final List<Point> MAIN_ROAD = List.of(
+            new Point(17, 1), new Point(8, 1), new Point(7, 2), new Point(7, 6),
+            new Point(9, 6), new Point(10, 4), new Point(12, 3), new Point(14, 3), new Point(16, 4), new Point(17, 6),
+            new Point(17, 8), new Point(16, 10), new Point(14, 11), new Point(12, 11), new Point(10, 10),
+            new Point(7, 10), new Point(2, 10), new Point(1, 9), new Point(1, 3), new Point(2, 2), new Point(4, 2),
+            new Point(5, 3), new Point(5, 5), new Point(4, 6), new Point(3, 6));
+    private static final List<Point> WAY_OUT = MAIN_ROAD.reversed();
 
-    /** The drone first, so the Warden's reinforcements name a registered id. */
-    private static final List<RankedEnemy> ENEMIES = List.of(DRONE, HIVE_GUARD, NURSE, WARDEN_NURSE, HORNET, COCOON, LARVA, WardenEnemy.warden());
+    private static final PathColor HONEY_COLOR = PathColor.of(240, 175, 40);
+    private static final PathDefinition CITY_ROAD = road(HONEY_COLOR, MAIN_ROAD);
+    /** Under the bridge that carries the city road. */
+    private static final PathDefinition MOUNTAIN_ROAD = road(PathColor.of(225, 130, 185),
+            joining(MAIN_ROAD, new Point(14, 3), new Point(13, -1), new Point(13, 3)));
+    private static final PathDefinition FARM_ROAD = road(PathColor.of(95, 185, 230),
+            joining(MAIN_ROAD, new Point(17, 8), new Point(20, 7), new Point(18, 7)));
+
+    private static final PathDefinition HIVE_ROAD = road(HONEY_COLOR, WAY_OUT);
+    /** Off the main road before the village and back on it behind: the way the Order had barred. */
+    private static final PathDefinition FOREST_TRACK = road(PathColor.of(140, 215, 100),
+            Stream.concat(WAY_OUT.stream().limit(WAY_OUT.indexOf(new Point(7, 10)) + 1L),
+                    joining(WAY_OUT, new Point(7, 6)).stream()).toList());
+    private static final PathDefinition LOWER_OPENING = road(PathColor.of(60, 205, 190),
+            joining(WAY_OUT, new Point(7, 10), new Point(-1, 12), new Point(5, 12), new Point(6, 11)));
+    private static final PathDefinition VILLAGE_HIVE_ROAD = road(PathColor.of(190, 150, 240),
+            joining(WAY_OUT, new Point(16, 10), new Point(18, 11), new Point(17, 11)));
+
+    private static final List<ActDefinition> ACTS = List.of(
+            ActDefinition.of("The Siege", LaneOpening.in(1, CITY_ROAD), LaneOpening.in(4, MOUNTAIN_ROAD),
+                    LaneOpening.in(6, FARM_ROAD)),
+            ActDefinition.of("The Swarming", LaneOpening.in(11, HIVE_ROAD), LaneOpening.in(11, FOREST_TRACK),
+                    LaneOpening.in(12, LOWER_OPENING), LaneOpening.in(14, VILLAGE_HIVE_ROAD)));
+
+    /** Those from the bridge on lie on roads, whose cells are closed without them. */
+    private static final List<Landmark> LANDMARKS = List.of(
+            Landmark.at(LandmarkKind.CITY, 17, 0).over(3, 3),
+            Landmark.at(LandmarkKind.CHAMBER, 2, 5).over(2, 2),
+            Landmark.at(LandmarkKind.POND, 12, 6).over(3, 3),
+            Landmark.at(LandmarkKind.VILLAGE_HIVE, 18, 10).over(2, 2),
+            Landmark.at(LandmarkKind.HOUSE, 12, 5), Landmark.at(LandmarkKind.HOUSE, 15, 5),
+            Landmark.at(LandmarkKind.HOUSE, 11, 8), Landmark.at(LandmarkKind.HOUSE, 15, 8),
+            Landmark.at(LandmarkKind.HOUSE, 13, 10), Landmark.at(LandmarkKind.HOUSE, 18, 4),
+            Landmark.at(LandmarkKind.HOUSE, 19, 8),
+            Landmark.at(LandmarkKind.PEAK, 9, 0).over(2, 1), Landmark.at(LandmarkKind.PEAK, 15, 0).over(2, 1),
+            Landmark.at(LandmarkKind.TREE, 6, 0), Landmark.at(LandmarkKind.TREE, 6, 8), Landmark.at(LandmarkKind.TREE, 8, 9),
+            Landmark.at(LandmarkKind.TREE, 7, 11), Landmark.at(LandmarkKind.TREE, 8, 11), Landmark.at(LandmarkKind.TREE, 8, 12),
+            Landmark.at(LandmarkKind.BRIDGE, 13, 1).over(1, 2),
+            Landmark.at(LandmarkKind.BARRICADE, 7, 7).over(1, 3),
+            Landmark.at(LandmarkKind.CART, 19, 7),
+            Landmark.at(LandmarkKind.RUBBLE, 13, 2),
+            Landmark.at(LandmarkKind.WAX, 0, 12).over(6, 1));
 
     private AmberHiveLevel() {
     }
 
     /** The level with the waves its file holds. */
     static LevelDefinition of(LevelWaves written) {
-        return LevelDefinition.of(LEVEL_NAME, 20, 13, List.of(COIL_PATH), written.rounds())
+        return LevelDefinition.inActs(LEVEL_NAME, 20, 13, ACTS, written.rounds())
                 .withDescription(LEVEL_DESCRIPTION)
                 .withStartingCredits(written.startingCredits())
                 .withStartingLives(STARTING_LIVES)
                 .withGround(BoardGround.of(0x27190E, GroundMotif.COMB, 0x302011)
                         .withLight(BoardLight.of(0xFFE0A0, 0x1E1430, 0x8A7450)).withHaze(0.2f)
-                        .withSign(GroundSign.HUSKS, "warden"))
-                .withCustomRankedEnemies(ENEMIES);
+                        .withSign(GroundSign.HUSKS, "warden")
+                        .withLandmarks(LANDMARKS))
+                .withCustomRankedEnemies(HiveBrood.enemies(BROOD_TOUGHNESS));
     }
 
-    private static EnemyDefinition warding(EnemyDefinition nurse, float points) {
-        return nurse.withAdditionalAbilities(List.of(IdentifiedAbility.named("ward", new Ability(AbilityTerm.WARD,
-                new PeriodicTrigger(100), new ApplyEffectAction(new ShieldTemplate(points, 60), new RadiusTarget(2.5f))).withCast(CastTime.walking(15)))));
+    private static PathDefinition road(PathColor color, List<Point> corners) {
+        return PathDefinition.smoothed(corners, SMOOTHING).withColor(color);
+    }
+
+    /** The corners of a side road that walks {@code own}, then {@code road} from its corner {@code at} on, to the same exit. */
+    private static List<Point> joining(List<Point> road, Point at, Point... own) {
+        return Stream.concat(Stream.of(own), road.stream().skip(road.indexOf(at))).toList();
     }
 }

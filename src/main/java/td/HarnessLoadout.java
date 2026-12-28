@@ -1,6 +1,5 @@
 package td;
 
-import td.cell.CellGrid;
 import td.economy.EconomyDelta;
 import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
@@ -14,7 +13,6 @@ import td.world.GameHost;
 import td.world.LoadedLevel;
 
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -37,8 +35,8 @@ import java.util.stream.IntStream;
  * <li>{@code enemies}: the {@link EnemyCrowd} against two of every tower with only their free nodes.
  * </ul>
  * With any of them, {@code pick=<node id>[,<node id>]} has those nodes bought before any other. Every loadout but a
- * boss's plays the last rounds of the built-in level with the most cells to build on, the rounds with the most on the
- * board; {@code rounds=all} plays the whole level, but for a boss and the crowd of enemies.
+ * boss's plays the last rounds of the bench level, which has more cells to build on than any other, the rounds with the
+ * most on the board; {@code rounds=all} plays the whole level, but for a boss and the crowd of enemies.
  *
  * @param plays starts what comes against the towers, once they stand
  */
@@ -119,23 +117,23 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessBoard board, Ha
             case "nukes" -> CrowdedTowers.nukes();
             default -> throw new IllegalArgumentException("Nothing is called " + asked + USAGE);
         };
-        return onMostBuildable("a crowd of " + asked, towers.withPicks(picks), Judged.NONE, whole);
+        return onTheBench("a crowd of " + asked, towers.withPicks(picks), Judged.NONE, whole);
     }
 
     private static HarnessLoadout paired(Set<String> picks, boolean whole) {
-        return onMostBuildable(PAIRED, PairedTowers.of(funded(mostBuildable()), TOP_TIER, picks),
+        return onTheBench(PAIRED, PairedTowers.of(funded(bench()), TOP_TIER, picks),
                 whole ? Judged.WORST_ONLY : Judged.ALL, whole);
     }
 
-    private static HarnessLoadout onMostBuildable(String name, HarnessBoard board, Judged judged, boolean whole) {
-        LevelDefinition level = mostBuildable();
+    private static HarnessLoadout onTheBench(String name, HarnessBoard board, Judged judged, boolean whole) {
+        LevelDefinition level = bench();
         int first = whole ? 0 : level.rounds().size() - LAST_ROUNDS;
         return new HarnessLoadout(name + (whole ? ", every round" : ", the last " + LAST_ROUNDS + " rounds"), level, board,
                 whole ? HarnessSpan.WHOLE_LEVEL : HarnessSpan.LAST_ROUNDS, judged, engine -> HarnessPlay.from(engine, first));
     }
 
     private static HarnessLoadout enemies(Set<String> picks) {
-        LevelDefinition level = mostBuildable();
+        LevelDefinition level = bench();
         EnemyCrowd crowd = EnemyCrowd.of(new BuiltInLevelCatalog().levels().stream()
                 .map(each -> loaded(each).getGameWorld().getEnemyCatalog()).toList());
         return new HarnessLoadout("a crowd of enemies", level, PairedTowers.of(funded(level), 0, picks), HarnessSpan.FIGHT,
@@ -152,7 +150,7 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessBoard board, Ha
         LoadedLevel loaded = loaded(level).getGameWorld().level();
         return IntStream.range(0, loaded.waveCount())
                 .filter(round -> loaded.wavesAt(round).stream().anyMatch(wave -> sendsBoss(wave, id))).boxed().findFirst()
-                .map(round -> fought("boss " + id + " in round " + (round + 1), level, picks,
+                .map(round -> fought("boss " + id + " in round " + (round + 1), level, round + 1, picks,
                         engine -> HarnessPlay.round(engine, round)));
     }
 
@@ -162,18 +160,21 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessBoard board, Ha
     }
 
     private static HarnessLoadout alone(String id, Set<String> picks) {
-        LevelDefinition level = mostBuildable();
+        LevelDefinition level = bench();
         EnemyCatalog catalog = loaded(level).getGameWorld().getEnemyCatalog();
         if (!catalog.contains(id) || catalog.ranked(id).effectiveRank(Rank.BOSS) != Rank.BOSS) {
             throw new IllegalArgumentException("No boss is called " + id + USAGE);
         }
-        return fought("boss " + id + " sent alone", level, picks, engine -> HarnessPlay.alone(engine, id));
+        return fought("boss " + id + " sent alone", level, 1, picks, engine -> HarnessPlay.alone(engine, id));
     }
 
-    /** {@code plays} on {@code level} against the weakest board that holds it, or the strongest where none does. */
-    private static HarnessLoadout fought(String fight, LevelDefinition level, Set<String> picks,
+    /**
+     * {@code plays} on {@code level} against the weakest board that holds it, or the strongest where none does, its towers
+     * placed for the lanes of round {@code round}, counted from 1.
+     */
+    private static HarnessLoadout fought(String fight, LevelDefinition level, int round, Set<String> picks,
                                          Function<GameEngine, HarnessPlay> plays) {
-        PairedTowers whole = PairedTowers.of(funded(level), TOP_TIER, picks);
+        PairedTowers whole = PairedTowers.of(funded(level.fromRound(round)), TOP_TIER, picks);
         IntFunction<HarnessLoadout> upTo = tier -> new HarnessLoadout(whole.named() + " to " + UpgradeTier.nameOf(tier) + ", " + fight,
                 level, whole.to(tier), HarnessSpan.FIGHT, Judged.ALL, plays);
         return IntStream.range(0, TOP_TIER).mapToObj(upTo).filter(HarnessLoadout::letsNothingBy).findFirst()
@@ -191,23 +192,8 @@ record HarnessLoadout(String name, LevelDefinition level, HarnessBoard board, Ha
         return play.isOver() && engine.getGameWorld().enemies().leaks() == 0;
     }
 
-    private static LevelDefinition mostBuildable() {
-        return new BuiltInLevelCatalog().levels().stream().max(Comparator.comparingInt(HarnessLoadout::buildableCells))
-                .orElseThrow();
-    }
-
-    /** How many of {@code level}'s cells a tower may stand on before anything is built. */
-    private static int buildableCells(LevelDefinition level) {
-        CellGrid grid = loaded(level).cells();
-        int buildable = 0;
-        for (int x = 0; x < grid.width(); x++) {
-            for (int y = 0; y < grid.height(); y++) {
-                if (grid.at(x, y).buildable()) {
-                    buildable++;
-                }
-            }
-        }
-        return buildable;
+    private static LevelDefinition bench() {
+        return new BuiltInLevelCatalog().bench();
     }
 
     /** A new game of {@code level} in which every tower and node can be bought and no leak ends it. */

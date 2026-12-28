@@ -189,7 +189,7 @@ public final class BossBench {
         ReportPage.Table table = ReportPage.Table.of("Boss benchmark", HEADER, rows).noted(NOTE);
         ReportPage.store(SHEET, table);
         ReportPage.store(DEFENCES, ReportPage.Table.of("Defences", DEFENCE_HEADER, defences));
-        ReportPage.publish(SHEET, "Boss benchmark", "Every type boss on the Amber Hive's lane, alone, against general"
+        ReportPage.publish(SHEET, "Boss benchmark", "Every type boss on The Coil's lane, alone, against general"
                 + " teams of " + credits + " credits, every tier open.", List.of(table));
     }
 

@@ -47,7 +47,7 @@ final class PlayScripts implements SceneScripts.Script {
      * @param calm   in seconds: how long after a clear the next wave is sent
      */
     PlayScripts(LevelDefinition level, int round, int rounds, TickSpeed speed, int tier, Set<String> picks, double calm) {
-        this(level, round, rounds, speed, PairedTowers.of(HarnessLoadout.funded(level), tier, picks), calm);
+        this(level, round, rounds, speed, PairedTowers.of(HarnessLoadout.funded(level.fromRound(round)), tier, picks), calm);
     }
 
     /**

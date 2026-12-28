@@ -44,7 +44,7 @@ final class RoundStage {
         this.survey = survey;
     }
 
-    /** The round {@code words} name: a word of the level's name and the round, {@code hive/14}. */
+    /** The round {@code words} name: a word of the level's name and the round, {@code coil/14}. */
     static RoundStage named(String words) {
         String[] parts = words.split("/", 2);
         LevelDefinition level = BuiltInLevels.named(parts[0]);

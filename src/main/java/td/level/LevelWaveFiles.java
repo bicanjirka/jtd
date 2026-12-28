@@ -87,6 +87,15 @@ public final class LevelWaveFiles {
                 new LevelSource(StormRidgeLevel.WAVES, StormRidgeLevel::of),
                 new LevelSource(RiftLevel.WAVES, RiftLevel::of),
                 new LevelSource(IronCrossingLevel.WAVES, IronCrossingLevel::of));
+        return shipped(levels);
+    }
+
+    /** The level the tools measure on, which is none of the built-in ones. */
+    static LevelWaveFiles bench() {
+        return shipped(List.of(new LevelSource(CoilLevel.WAVES, CoilLevel::of)));
+    }
+
+    private static LevelWaveFiles shipped(List<LevelSource> levels) {
         return new LevelWaveFiles(sourcesBehind(levels.getFirst().file()), levels);
     }
 

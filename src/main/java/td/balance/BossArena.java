@@ -43,7 +43,7 @@ final class BossArena {
     private static final long JUDGED = 12;
     /** The share of its seeds, in percent, a defence must win to win. */
     private static final int WINS_PERCENT = 85;
-    private static final String LEVEL = "hive";
+    private static final String LEVEL = "coil";
 
     private final LevelDefinition lane;
     private final String bossId;
