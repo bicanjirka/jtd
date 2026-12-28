@@ -601,7 +601,7 @@ left standing. A purchase is judged by what it does on this board against this r
 level needs no change to the tool, and a tower taken off `TowerSheet.SUPPORT` gets its own player.
 
 Where the levels stand is in [`TUNING.md`](TUNING.md), "The levels played on these numbers": on Iron Crossing the best effort
-clears with no leak and needs all but 7 to 30% of what the level paid before its last round, by the seed; on the other levels
+clears with no leak and needs all but 10 to 21% of what the level paid before its last round, by the seed; on the other levels
 it clears, the late rounds wait to be made stronger for the same pay (`TODO.md`).
 
 The best effort is a floor on what the level allows, not a person: it rehearses every round before it buys. A

@@ -878,7 +878,7 @@ pass, the team's climb with them: synergy is wanted and has no cap. What is left
 ### No level follows the room line to its end
 
 Iron Crossing's rooms start under the line (0.8 to 1.0 through round 8), stand at 1.1 to 1.6 from round 10 to 14, but for the
-Caldera's 0.35 in round 12, and end at 0.74; both its bosses stand at what its best plays hold, so it waits for nothing. On the stored sheet of 2026-12-19 the others open at 1.2 to 1.3, near the line, and climb away from it: The Amber Hive to 6.7, The Storm
+Caldera's 0.31 in round 12, and end at 0.68; its Caldera stands at the most its best plays hold, so it waits for nothing. On the stored sheet of 2026-12-19 the others open at 1.2 to 1.3, near the line, and climb away from it: The Amber Hive to 6.7, The Storm
 Ridge to 3.9, The Last Hour to 2.5, The Rift to 2.1. The final pass's towers add about 3% to every room but the last ones: The
 Amber Hive 16 and The Rift 11 and 12 ask for more than the credits hold (`docs/TUNING.md`, "Waves"). Most bosses fall far
 too easily: the best play still holds Thunder at 673 power, the Warden at 367 and the Keeper at

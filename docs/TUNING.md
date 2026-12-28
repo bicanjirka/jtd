@@ -245,27 +245,30 @@ the numbers of 2026-12-24 too. The Labyrinth is not in the table: it pays while 
 
 ## Iron Crossing's late rounds
 
-Rounds 8 to 15 ask for more at the same pay (2026-12-28): 1,948 credits before the last round, 1,936 before. The lanes keep their kinds of enemy; rank
+Rounds 8 to 15 ask for more at the same pay (2026-12-28): 1,951 credits before the last round, 1,936 before. The lanes keep their kinds of enemy; rank
 and affixes took the place of counts. Strength in Walkers, by `WavePowerReport`:
 
 | Round | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
 |---|---|---|---|---|---|---|---|---|
 | Before | 109 | 146 | 197 | 210 | 269 | 370 | 425 | 1,738 |
-| Now | 169 | 329 | 387 | 714 | 5,174 | 1,052 | 1,323 | 4,108 |
+| Now | 169 | 329 | 387 | 714 | 6,236 | 1,322 | 1,742 | 4,479 |
 
-Round 12 is the Caldera's, two rounds clear of the finale. Its 5,174 is what it is worth to a team that has not bought cold for it; one that has holds it.
+Round 12 is the Caldera's, two rounds clear of the finale. Its 6,236 is what it is worth to a team that has not bought cold for it; one that has holds it.
+Round 10 pays 364, 114 over its kills with no leak; rounds 13 and 14 are set to pay 236 and 204, less than their kills are worth, and round 12 has a Champion
+Golem fewer: the purse before the Caldera is 1,277 instead of 1,163, before the Colossus the same.
 
-The best effort clears with no leak on three seeds and never needs 585, 412 and 129 credits (30, 21 and 7%); without the Caldera, rounds 12 to 14 at 924,
-1,237 and 1,742, it was 3, 141 and 220 (0, 7 and 11%). Bare towers lose in round 8, each tower type alone by round 5: measured before the Caldera came,
-in rounds it does not touch. `BossCheck` on the three plays, four dice each: the Caldera's limit is 80, 48 and 53, the Colossus's 336, 476 and 13. So what is
-left over is no room for a stronger boss: the last play holds the Colossus on its own dice and hardly on others.
+The best effort clears with no leak on three seeds and never needs 197, 188 and 418 credits (10, 10 and 21%). It was 0, 7 and 11% without the Caldera, with rounds
+12 to 14 at 924, 1,237 and 1,742. Bare towers lose in round 8, each tower type alone by round 5: measured before the Caldera came, in rounds it does not
+touch. On the three plays, four dice each (`BossCheck`), the Colossus is held at 500 on all four, and the Caldera at 65 on four, one and four: round 12 is the
+tight one. The Colossus's limit is no use here: a play that holds 500 can lose at 200.
 
 | Number | For | Refused |
 |---|---|---|
-| The Colossus at 430 | the last credits go into the last round | 500: one seed of three found no clean play in 25 minutes; 600: every try leaked 3 or more; 200 and 400 with the old escort: 46% and 13% never needed |
+| The Colossus at 500 | the last credits go into the last round | 430, with rounds 13 and 14 at 1,052 and 1,323: 8, 0 and 28% never needed, and the Colossus fell about halfway; 600, before the Caldera: every try leaked 3 or more |
 | Round 11 at 714 | a step up from the gate before it | a Champion Knight in place of the Elite one: 1,760, for the Squires it calls, and 7 to 20 leaks; a Champion Runner and Champion Golem: 991, and 2 leaks however it was bought |
-| The Caldera at 50 | what a defence that buys cold by round 12 holds | 100: 3 leaks in round 12, however it was bought (seed 1). A defence bought without knowing of it does not hold it at 10 |
-| Round 14 at 1,323 | the last step before the boss, for a purse the Caldera has emptied | the two Champion Golems of before, 1,742: no clean play in 25 minutes (seed 1); a Champion Knight: 3,185 |
+| The Caldera at 65 | the most that clears on three seeds | with round 10's pay: 72: past round 12 in 1 of 36 tries, then 3 leaks in round 15 (seed 2); 80: 3 leaks in all 7 tries (seed 2). Without it: 100: 3 leaks in round 12, however it was bought (seed 1). A defence bought without knowing of it does not hold it at 10 |
+| Round 14 at 1,742 | the last step before the boss | one Champion Golem, 1,323: loose once round 10 pays ahead; without that pay 1,742 found no clean play in 25 minutes (seed 1); a Champion Knight: 3,185 |
+| Round 13 at 1,322 | a step on the way from round 11 to 14 | one Champion Golem fewer, 1,052: a dip after the Caldera |
 | Round 8 at 169 | the first Elites | one more Elite Walker: 176. The lower number is a guess: round 8 still leaks on a first try on most seeds, one enemy, and is then held |
 
 **One play's slack is noisy.** A stronger level once read 46% unspent where a weaker one had read 28%: the player had come upon upgrades that multiply

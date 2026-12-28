@@ -47,8 +47,9 @@ round
 veteran (elite magma e warding armored50 knight 2 elite armored50 knight e 2 frostproof salamander e 2 elite stubborn50 golem)
 veteran (swarm 12 mite e 2 ghost e 2 elite tough50 runner)
 
-# 10 - gate: armor and plating, Elite on both lanes
-round
+# 10 - gate: armor and plating, Elite on both lanes; it pays ahead for the cold the Caldera asks for, and the
+#     two rounds after it give it back
+round pays 364
 elite (3 plated50 golem e 2 stubborn50 juggernaut e 2 armored50 knight e column 4 tough walker)
 elite (veteran drip 4 courier e line 3 skirmisher)
 
@@ -60,23 +61,23 @@ elite (tough runner e veteran swarm 12 mite e 2 ghost e 2 tough50 skirmisher)
 # 12 - boss: the Caldera, the furnace on legs, down the steel lane; only cold opens its crust. Its power is
 #     what a defence holds that has to buy its cold by now, far under the finale's
 round
-elite (boss50 magma e 2 armored50 knight e mender e 2 champion golem)
+elite (boss65 magma e 2 armored50 knight e mender e champion golem)
 elite (2 tough skirmisher e ghost e champion runner)
 
 # 13 - gate: Champion Templars under a commander: magic resist; the Yetis with them shrug off the cold
 #     bought for the Caldera
-round
-elite (2 tough50 yeti e commanding knight 2 armored50 knight e mender e 2 champion templar e 2 champion tough golem)
+round pays 236
+elite (2 tough50 yeti e commanding knight 2 armored50 knight e mender e 2 champion poor templar e 3 champion poor tough golem)
 elite (veteran drip 2 courier e line 3 tough skirmisher)
 
 # 14
-round
-elite (2 tough unstoppable juggernaut warding armored50 knight e champion tough golem e armored50 knight e column 4 tough walker)
-elite (veteran swarm 12 mite screaming ghost veteran swarm 12 mite e line 2 tough skirmisher e champion tough50 runner)
+round pays 204
+elite (2 tough unstoppable juggernaut warding armored50 knight e 2 champion poor tough golem e armored50 knight e column 4 tough walker)
+elite (veteran swarm 12 mite screaming ghost veteran swarm 12 mite e line 2 tough skirmisher e champion poor tough50 runner)
 
 # 15 - gate and boss: the Iron Colossus stops where the rush lane cuts it, bares its core and calls rush
 #     enemies that come out plated; breaking its shell early leaves longer to kill the Molten Core. A
 #     Champion Runner on the rush lane
 round
-elite (boss430 ironColossus 2 e 2 tough50 unstoppable juggernaut warding armored50 knight mender e champion armored50 knight e 2 champion stubborn50 golem e column 6 tough50 walker)
+elite (boss500 ironColossus 2 e 2 tough50 unstoppable juggernaut warding armored50 knight mender e champion armored50 knight e 2 champion stubborn50 golem e column 6 tough50 walker)
 elite (champion runner e swarm 12 mite e 2 tough50 skirmisher e ghost e 2 tough50 runner)
