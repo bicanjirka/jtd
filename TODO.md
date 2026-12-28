@@ -414,7 +414,7 @@ no sheet the judge saw, and is still cut from the older shared shapes:
   wreck, and towers going dark and their wake. Immaculate: lotus, petals. Keeper: scorch, wind dial. Minotaur: thread,
   horn, charge, impact. Monolith: stones, seams. Warden: comb, thread, drop, flight.
 - With them: what breaks off a boss (`BossDebrisArt`) and the marks a boss's level lays in its ground (crack, star,
-  soot plate, husks, sand, stand; `GroundSignPainter`).
+  soot plate, sand, stand; `GroundSignPainter`).
 
 - **Where:** each boss's `*Art` in `td.ui.enemy` (`KeeperArt`, `BlackoutArt`, ...), `FrostArt`, `TowerDarkArt` and
   `TowerCutArt` in `td.ui.tower`, `BossDebrisArt`, `GroundSignPainter`.

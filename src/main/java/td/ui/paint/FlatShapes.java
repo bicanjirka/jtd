@@ -17,6 +17,23 @@ public final class FlatShapes {
         return path;
     }
 
+    /** A smooth closed outline through {@code points}. */
+    public static Path2D.Double smooth(double[][] points) {
+        int n = points.length;
+        Path2D.Double p = new Path2D.Double();
+        p.moveTo(points[0][0], points[0][1]);
+        for (int i = 0; i < n; i++) {
+            double[] before = points[(i + n - 1) % n];
+            double[] a = points[i];
+            double[] b = points[(i + 1) % n];
+            double[] after = points[(i + 2) % n];
+            p.curveTo(a[0] + (b[0] - before[0]) / 6, a[1] + (b[1] - before[1]) / 6, b[0] - (after[0] - a[0]) / 6,
+                    b[1] - (after[1] - a[1]) / 6, b[0], b[1]);
+        }
+        p.closePath();
+        return p;
+    }
+
     /** Goes on to {@code (x, y)} in a straight line, or begins {@code path} there if it has not begun. */
     public static void to(Path2D path, double x, double y) {
         if (path.getCurrentPoint() == null) {

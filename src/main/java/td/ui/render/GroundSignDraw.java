@@ -20,10 +20,6 @@ public sealed interface GroundSignDraw {
     record Soot(float x, float y, float reach, float facing, int seed) implements GroundSignDraw {
     }
 
-    /** A few husks of old eggs round ({@code x}, {@code y}), each {@code reach} across. */
-    record Husks(float x, float y, float reach, int seed) implements GroundSignDraw {
-    }
-
     /**
      * A thread of sand falling onto ({@code x}, {@code y}) and the heap under it, {@code heap} of its full size, 0 to 1,
      * {@code reach} wide at its fullest.

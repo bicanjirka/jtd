@@ -36,7 +36,7 @@ class GroundPainterTest {
 
     private static final int FLOOR = 0x102030;
     private static final BoardGround PALE = BoardGround.floor(0xC0C0C0);
-    private static final BoardGround COMB = BoardGround.of(FLOOR, GroundMotif.COMB, 0xA0B0C0);
+    private static final BoardGround PAVED = BoardGround.of(FLOOR, GroundMotif.FLAGSTONES, 0xA0B0C0);
 
     private static final GroundMoods.Spread AT_ONCE = new GroundMoods.Spread(1, 0);
 
@@ -85,7 +85,7 @@ class GroundPainterTest {
         g2.scale(1.5, 1.5);
         var before = g2.getTransform();
 
-        this.painter.paint(g2, GroundPainter.Layout.of(COMB, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none(), AT_ONCE);
+        this.painter.paint(g2, GroundPainter.Layout.of(PAVED, 32, 64, 64), cover(List.of()), BoardDark.none(), SceneLight.none(), AT_ONCE);
 
         assertThat(g2.getTransform()).isEqualTo(before);
         g2.dispose();
@@ -95,7 +95,7 @@ class GroundPainterTest {
     void aMotifDrawsMarksOverTheFloor() {
         BufferedImage canvas = canvas(64, 64);
 
-        this.paintOn(canvas, COMB, 1, 0);
+        this.paintOn(canvas, PAVED, 1, 0);
 
         boolean anyMark = false;
         for (int x = 0; x < 64 && !anyMark; x++) {

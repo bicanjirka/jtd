@@ -3,7 +3,7 @@ package td.board;
 /** The closed set of patterns a board's floor can carry; the renderer owns how each one is drawn. */
 public enum GroundMotif {
     NONE,
-    /** A honeycomb of hexagons. */
+    /** A hive's comb beside a village. */
     COMB,
     /** Wet rock under a storm. */
     RAIN,

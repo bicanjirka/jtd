@@ -454,6 +454,9 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
 - **Alive between waves**, on the ground only, under every tower and signal: one loud event at a time, seconds apart. All of
   it is a function of the wall clock (`*Times`), which its sounds are told by too (`PlaceStirs`), so what is seen and what is heard
   are one event. Nothing shows before its own beginning.
+- **A road tells whether anybody comes by it**, on a level whose roads open round by round: open, it lies in a broad trodden
+  strip under its marks; closed, in a fainter one with grass on it and no mark, or under what bars it (wax, a thicket), so its
+  cells look neither free nor in play. A side road shows open from the moment the round before its first is over.
 - **It grows with the rounds past**, never by a stored state, so a load or a jump shows it right. The next stage spreads
   from the middle of the board once the wave is over; a mark of the level's sign, as its round is sent. A game begun or loaded
   shows its own ground at once.
@@ -469,7 +472,7 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
   and aimed at. A boss is never hidden: it is painted before the piece it passes under. On a bridge and under it are
   told by the road walked, never by the cell.
 - **Where two lanes run on the same ground the same way, the ground bears the marks of the first alone**; where they
-  only cross, both keep theirs. The end band and the alarm stay each lane's own.
+  only cross, both keep theirs. A road's own stretch has its marks laid for itself, one chevron at the least, however short it is. The end band and the alarm stay each lane's own.
 
 **The flat style.** Everything on the board moves, piece by piece, to one style: clean, clear and flat, few large
 masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/blasts.png`, rows Normal to Cryo): whatever is

@@ -54,6 +54,19 @@ Each one that is loud enough to be noticed is a candidate; most should stay sile
 |---|---|---|---|---|
 | | | | | |
 
+## What the ground changes
+
+Each comes with the place's next stage, as the ground spreads from the middle over 1.6 seconds once the round before is over
+(`GroundMoods`). Nothing tells the sound of it yet; a `SoundRequest` as the stage begins would.
+
+| What | Before round | Sound |
+|---|---|---|
+| The mountain road and the farm road are trodden free of grass | 4, 6 | none needed, or the one for all side roads above |
+| The wax over the lower opening breaks away | 12 | wants one: dry wax cracking |
+| The village hive's road is trodden free | 14 | none needed; the hive's own stirring says it |
+| The thicket on the forest track is gone, the comb is lit and the village goes ashen | 11 | part of the turn, above |
+| More cells of the comb are full, the amber's light reaches further | 12 to 16 | none |
+
 ## How the code tells it
 
 - What goes on all the time is a row of `td.sound.listen.GroundAmbience`, chosen today by the ground's motif alone. This level needs the half too.

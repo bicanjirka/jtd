@@ -15,7 +15,7 @@ import java.util.List;
  * @param lanes     every lane of every act as authored, which the relief keeps clear of, however a fight turns them and
  *                  whichever of them are open
  * @param marks     where the level's sign marks the ground, in board pixels: what lightning strikes, what sand falls on
- * @param past      how many of the level's {@code rounds} are over, as far as its ground tells them apart
+ * @param past      how many of the level's {@code rounds} are over, as far as its ground tells them apart: rounds that change nothing of it count as none
  * @param opened    whether the boss of the level's sign is past, whose fall opens the ground of a level that has one before its end
  * @param act       which of the level's acts is in play in the round that comes, the first being 0
  * @param began     how many rounds were past when that act began: the stage whose {@code past} is as many is the act's

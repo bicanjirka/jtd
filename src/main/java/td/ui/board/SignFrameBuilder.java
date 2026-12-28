@@ -25,17 +25,12 @@ import java.util.OptionalInt;
  */
 final class SignFrameBuilder {
 
-    /** In cells: how long a star's longest ray is, how far soot fans out, how wide a husk is and a full heap of sand. */
+    /** In cells: how long a star's longest ray is, how far soot fans out and how wide a full heap of sand is. */
     private static final float STAR_CELLS = 0.5f;
     private static final float SOOT_CELLS = 1.25f;
-    private static final float HUSK_CELLS = 0.42f;
     private static final float HEAP_CELLS = 1.1f;
     private static final float STAND_MARK_CELLS = 0.62f;
-    /** Where along the lane, as shares of its length, husks lie beside it, and how far to its side. */
-    private static final double[] HUSKS_ALONG = {0.36, 0.71};
-    private static final double HUSKS_ASIDE_CELLS = 1.05;
-    /** In cells: how near a lane a husk may lie, and two crossings be and count as one. */
-    private static final double CLEAR_OF_LANE_CELLS = 0.85;
+    /** In cells: how near two crossings may be and count as one. */
     private static final double SAME_PLACE_CELLS = 0.5;
 
     private final LoadedLevel level;
@@ -70,7 +65,6 @@ final class SignFrameBuilder {
             case NONE -> signs.always(List.of());
             case SEAM -> signs.seam();
             case STARS -> signs.always(signs.stars());
-            case HUSKS -> signs.always(signs.husks());
             case SOOT -> signs.fromBossRound(signs.soot());
             case SAND -> signs.sand();
         };
@@ -221,40 +215,6 @@ final class SignFrameBuilder {
             }
         }
         return nearest;
-    }
-
-    /** Husks beside the boss's lane, on whichever side of it no lane runs. */
-    private List<GroundSignDraw> husks() {
-        ArcLengthPath lane = this.bossCourse();
-        List<GroundSignDraw> husks = new ArrayList<>();
-        for (int i = 0; i < HUSKS_ALONG.length; i++) {
-            PathPose pose = lane.poseAt(lane.totalLength() * HUSKS_ALONG[i]);
-            for (int side : new int[] {1, -1}) {
-                double aside = side * HUSKS_ASIDE_CELLS * this.cell;
-                Vec2 at = new Vec2(pose.position().x() - Math.sin(pose.facingRadians()) * aside,
-                        pose.position().y() + Math.cos(pose.facingRadians()) * aside);
-                if (this.isClearOfLanes(at)) {
-                    husks.add(new GroundSignDraw.Husks((float) at.x(), (float) at.y(), HUSK_CELLS * this.cell, i));
-                    break;
-                }
-            }
-        }
-        return List.copyOf(husks);
-    }
-
-    private boolean isClearOfLanes(Vec2 at) {
-        if (at.x() < 0 || at.y() < 0 || at.x() > this.level.board().maxX() || at.y() > this.level.board().maxY()) {
-            return false;
-        }
-        double step = this.cell / 4.0;
-        for (ArcLengthPath course : this.courses) {
-            for (double along = 0; along <= course.totalLength(); along += step) {
-                if (distance(course.poseAt(along).position(), at) < CLEAR_OF_LANE_CELLS * this.cell) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     /**

@@ -179,7 +179,8 @@ waits, the round that is out while one runs, the last round once the level is wo
 - `TowerSite`'s rest heading is taken from `roads()`. A tower beside a road that is closed now may rest facing it; that is the
   price of a heading that never moves.
 - `LandmarkKind` names what the level's place can draw: `CITY`, `CHAMBER`, `POND`, `VILLAGE_HIVE`, `HOUSE`, `PEAK`, `TREE`,
-  `BRIDGE`, `BARRICADE`, `CART`, `RUBBLE`, `WAX`. The last five sit on road cells and close nothing new. ⭐ The list is the art
+  `BRIDGE`, `BARRICADE`, `HURDLE`, `CART`, `RUBBLE`, `WAX`. The last six sit on road cells and close nothing new. The last five bar the
+  road they lie on: they are there while it is closed, so a landmark needs to name no act (`HiveRoads.isClosedAt`). ⭐ The list is the art
   packages' to change; a kind no place draws is a build error in the place, not a silent gap.
 - A landmark with a cell in row -1 stands beyond the top edge: skyline. It closes nothing and no tower, enemy or bar is ever
   behind it.
@@ -198,20 +199,21 @@ than the main road's beside them before the track leaves, which is true: they ha
 
 `LaneSketch` builds the dashes and chevrons lane by lane. A later lane's marks are left out where a point of it lies within
 0.42 cell of an earlier lane in play **and** the two run the same way there (`SharedGround`, within an eighth of a turn). The distance is the concept drawer's measured
-figure; the heading keeps both marks at a crossing, which other levels have. The end band and the alarm stay each lane's own.
+figure; the heading keeps both marks at a crossing, which other levels have. The marks are laid on each stretch of a
+lane's own ground for itself, at least one chevron a stretch, so a short side road still shows its way. The end band and the alarm stay each lane's own.
 
 ### 3.6 Scenery
 
 | Piece | Lies or stands | Sorts at | Covers a road | States |
 |---|---|---|---|---|
-| Comb, moss, worn strips, village lanes, pond, meadow, cast shadows | lies: relief | (ground picture) | | by half and by round |
+| Comb, moss, worn strips, village lanes, pond, meadow, the wax over the lower opening, the thicket on the forest track | lies: relief | (ground picture) | | by half and by round |
 | Peaks, trees, houses | stands | foot | | houses: lit, dark |
 | City and its wall | stands, tallest; rises into the strip | foot | | windows lit in the Swarming only |
 | City gate | stands, part of the city | foot | the main road's end, about a cell | open and lit, shut |
 | Bridge | stands | its far edge | the mountain road under it | whole, rubble under the arch |
 | Queen's chamber (amber) | stands | foot | the main road's other end, about a cell | sealed and dull, open, glowing more from round 14, dark and empty in 16 |
 | Village hive | stands | foot | the first of its road | still with a few bees, stirring from 13, open from 14 |
-| Barricade, cart, rubble, wax caps | stands, low | foot | | there while its road is closed |
+| Barricade, hurdle, cart, rubble | stands, low | foot | | there while its road is closed |
 | Skyline: more peaks, the city's far roofs | stands beyond the edge | before everything | | as its half |
 
 - A piece is one `SceneryDraw` at `DrawHeight.STANDING`. A piece that covers a road has two: its **back** (the dark inside of
@@ -481,7 +483,7 @@ lookup per walker that is more than a comparison of a few numbers; the layer map
 `RoundBench`'s rounds (`coil/4,5,6,7,12,14,15`) and `HarnessLoadout`'s crowded boards name it; `mostBuildable` goes, and a boss's board is placed for the lanes of its round. Docs and
 skills that say `hive/...` for a bench say `coil/...` (`docs/BALANCE.md`, `docs/TUNING.md`, `jtd-balance-tools`, `jtd-run`).
 (2) `AmberHiveLevel` on the new map: the two acts and seven roads of section 4, the landmarks of the request's table plus
-bridge, barricade, cart, rubble and wax where the stills have them (the hurdle before the village hive at 17,11 has no kind yet), five new lane colours, the Siege's cast from the enemies the
+bridge, barricade, cart, rubble and wax where the stills have them, five new lane colours, the Siege's cast from the enemies the
 game has. `amber-hive.waves` with sixteen rounds that send what the request's table says on the lines of section 4; counts and
 ranks are a first draft, and package H tunes them. The Swarming's ranks follow the brood's doubled health: Soldier in rounds 11 and 12, Veteran with few
 Elites in 13 and 14, Elites round the Champion in 15, Veteran and Elite files round the Warden in 16. The sound script that plays the
@@ -509,7 +511,14 @@ count of free cells is not 137.
 **Scope.** `HivePlace` as a fourth `Place`: the relief of both halves and of every round's stage, the worn strip under every
 road, closed and open side roads, the village's lanes, pond and meadow, the comb dead and alive. The stage changes by the
 ordinary spread; the turn's scene is package F's. The flat comb in `GroundMotifs`, the husks sign and their draw go.
-`docs/UI.md` §8 counts four finished places; `docs/art/board.png` is rendered anew.
+`docs/UI.md` §8 says how a closed road looks. `docs/art` shows no ground of this level, so no sheet changes.
+
+**As built.** `HivePlace` lays, in this order, `HiveLand` (rises, meadow), `HiveWood`, `HiveComb`, `HiveVillage` (trodden earth, yards,
+lanes, pond, the city's court), `HiveStrips` and the wax, then `HiveLights` (the gate's light on the road, the amber's on the comb).
+`HiveMap` tells where each part lies from landmarks and roads alone; `HiveRoads` cuts the seven lanes into stretches of ground, each open
+or closed. Departures: the husks sign is gone with nothing in its place; the wax and the thicket are ground, not scenery; the comb
+fills with honey round by round; the queen's cell is one large hollow; rounds of the Siege that open no road share one stage, so no
+ground is laid again to look the same; a level won shows the village alive and the comb dull.
 
 **Start from.** The skill `jtd-visual-polish`; `td/ui/place/RiftPlace.java` and `StormPlace.java` as the two nearest;
 `Place.java`, `PlacePainter.java`, `LaneGaps.java`, `td/ui/board/GroundPainter.java`, `GroundMotifs.java`, `ComingGround.java`;
@@ -532,6 +541,21 @@ needs a sixth tone; a stage's kept picture is rebuilt in a wave.
 **Scope.** `HiveScenery`: every standing piece of 3.6 in its states, as kept pictures; back and front for the gate, the bridge,
 the amber and the village hive; the skyline over the top edge, the city first; the level's landmarks gain their skyline cells.
 If the amber shares its shape with the Warden's, the shared geometry moves to `td.ui.paint`.
+
+**What the ground expects.**
+- A bar stands while its road is closed: ask `new HiveRoads(stage, scale).isClosedAt(landmark)` in `PlaceStages.standingIn`, for
+  `BARRICADE`, `HURDLE`, `CART`, `RUBBLE`. `WAX` is already drawn by the ground and stands nothing. The thicket on the forest track is ground
+  too: the barricade needs only its beams, at both ends of cells 7,7 to 7,9.
+- Which side lives: `HiveMap.swarms()`, false again once the level is won. Take it from there, so that windows, amber and ground turn together.
+- The city covers its court, a flat grey block over 17..20, 0..3, and the road's round end at 17.5,1.5. The gate's light starts there and
+  falls 2.6 cells along the road; in the Swarming there is none.
+- The amber stands in the queen's cell, a hollow round 3,6.1 that reaches 1.2 cells to its sides, and covers the road's round end
+  at 3.5,6.5. Its light on the ground is a glow round 3,6 that grows over the last rounds and is out in round 16. What the
+  Warden's fall leaves (`RemainsFrameBuilder`) may lie beside it: look at both together.
+- A house stands with its foot at the bottom middle of its cell, on a yard that reaches 0.7 cell to both sides; village lanes end
+  there. The village hive hides the end of its road at 18.5,11.5 and the lane from the house at 19,8.
+- Trees and peaks cast their own shadow; nothing lies under them yet.
+- No light of a window lies on the ground: it belongs to the house's picture or to package F's life.
 
 **Start from.** `jtd-visual-polish`; `td/ui/render/SceneryDraw.java`, `SceneryPiece.java`, `Scenery.java`, `Underpasses.java`,
 `td/ui/place/PlaceStages.java` (`standingIn`, where a place's pieces are entered), `Place.paintStanding` and `PlacePainter.Seen`

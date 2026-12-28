@@ -1,6 +1,9 @@
 package td.board;
 
-/** What may stand or lie on a level's board beside its roads: what the level's place knows how to draw. */
+/**
+ * What may stand or lie on a level's board beside its roads: what the level's place knows how to draw. The last five
+ * bar the road whose cells they take: they are there for as long as that road is closed, and gone once it opens.
+ */
 public enum LandmarkKind {
     CITY,
     CHAMBER,
@@ -11,6 +14,7 @@ public enum LandmarkKind {
     TREE,
     BRIDGE,
     BARRICADE,
+    HURDLE,
     CART,
     RUBBLE,
     WAX

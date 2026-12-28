@@ -174,13 +174,14 @@ board, the hardest: a long steel lane winds Golems, Juggernauts, Magma and their
 while a short rush lane of Couriers, Skirmishers, Ghosts and Mite swarms knifes straight through it
 three times, 15 waves per lane, 3 lives, the Magma's boss in the twelfth, whose crust only cold opens, and the Iron Colossus at the end: break its shell with magic, then catch the
 Molten Core inside with physical damage before it runs). Each level's ground bears a sign of its boss, most from the
-first round (`GroundSign`): a hairline crack down the Rift's silent lane until the Monolith walks it; pale stars where the Storm Ridge's lanes cross; old husks in the Hive's comb beside
-its main road; a scorched iron plate wherever Iron Crossing's rush lane cuts the steel one, laid as the Colossus's round is sent; and at
+first round (`GroundSign`): a hairline crack down the Rift's silent lane until the Monolith walks it; pale stars where the Storm Ridge's lanes cross; a scorched iron plate wherever Iron Crossing's rush lane cuts the steel one, laid as the Colossus's round is sent; and at
 The Last Hour's waist a thread of sand over a heap that grows with every round sent, with an inlay at each place the Keeper
-may stand laid as its round is sent. Three of the grounds are their level's place seen from above, still while a wave is out and alive between
+may stand laid as its round is sent. Four of the grounds are their level's place seen from above, still while a wave is out. Three are alive between
 the rounds: wet rock under a storm that gathers with every round, whose lightning strikes the stars at the crossings; dunes with a worm in the trough
 between two of them, until the hour turns and sand, wind and worm run backward; and a crust over the rift's energy, lit from beneath plate by plate, which goes a haunted green with the tear
-standing open once the Monolith's round is won. A level can define more than one enemy path, each with its own color
+standing open once the Monolith's round is won. The fourth is The Amber Hive's: a comb, a forest and a village
+with its pond and meadow, where the hive lies dull while the village is lit and fills with honey while the village lies ashen, and each road
+shows a trodden strip while it is open and grass, wax or a thicket while it is closed. A level can define more than one enemy path, each with its own color
 and pace; every built-in level but The Labyrinth does. A lane may start or end inside the board, run faster or
 slower than the others (`PathDefinition.withSpeed`) and send nothing in a round (a wave of just `e`). A level's
 waves are written round by round (`RoundDefinition`), one script per path open in the round, in the order of its paths - starting a

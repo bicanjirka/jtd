@@ -54,8 +54,10 @@ final class PathMarkerFrameBuilder {
     static List<PathMarkerDraw> build(LaneSketch lanes, int scale, double animationSeconds, double ranBack) {
         List<PathMarkerDraw> draws = new ArrayList<>();
         for (LaneSketch.Course course : lanes.courses()) {
-            addLayer(draws, course, scale, STATIC, 0.0, 0.0);
-            addLayer(draws, course, scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale, ranBack);
+            for (int i = 0; i < course.marked().size(); i++) {
+                addLayer(draws, course, course.marked().get(i), scale, STATIC, 0.0, 0.0);
+                addLayer(draws, course, course.marked().get(i), scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale, ranBack);
+            }
         }
         return draws;
     }
@@ -81,20 +83,17 @@ final class PathMarkerFrameBuilder {
         return back;
     }
 
-    private static void addLayer(List<PathMarkerDraw> draws, LaneSketch.Course course, int scale, MarkerStyle style, double offset,
-            double ranBack) {
-        ArcLengthPath polyline = course.line();
+    /** The marks of {@code style} along {@code stretch}: at least one, so that a road with little ground of its own still shows its way. */
+    private static void addLayer(List<PathMarkerDraw> draws, LaneSketch.Course course, ArcLengthPath.Span stretch, int scale, MarkerStyle style,
+            double offset, double ranBack) {
+        double length = stretch.to() - stretch.from();
         float targetSpacing = style.spacingCells() * scale;
-        int count = Math.max(1, (int) Math.round(polyline.totalLength() / targetSpacing));
-        // Total length over count keeps spacing uniform with no seam at the wrap.
-        double spacing = polyline.totalLength() / (double) count;
+        int count = Math.max(1, (int) Math.round(length / targetSpacing));
+        // Its length over count keeps spacing uniform with no seam at the wrap.
+        double spacing = length / count;
         float size = style.sizeCells() * scale;
         for (int i = 0; i < count; i++) {
-            double along = mod((i - ranBack) * spacing + offset, polyline.totalLength());
-            if (course.isUnmarked(along)) {
-                continue;
-            }
-            PathPose pose = polyline.poseAt(along);
+            PathPose pose = course.line().poseAt(stretch.from() + mod((i - ranBack) * spacing + offset, length));
             draws.add(new PathMarkerDraw(style.shape(), style.brightness(), course.color(), (float) pose.position().x(),
                     (float) pose.position().y(), pose.facingRadians(), size, 1f));
         }

@@ -38,9 +38,6 @@ final class GroundSignPainter {
     /** How wide the fan of soot opens, in degrees. */
     private static final double SOOT_OPENS = 74;
     private static final double PLATE_CELLS = 0.86;
-    private static final int HUSKS = 3;
-    /** How many walls of an emptied cell still stand. */
-    private static final int WALLS_LEFT = 4;
     private static final int HOUR_MARKS = 4;
 
     private GroundSignPainter() {
@@ -59,7 +56,6 @@ final class GroundSignPainter {
                 case GroundSignDraw.Seam seam -> paintSeam(g2, seam, tones);
                 case GroundSignDraw.Star star -> paintStar(g2, star, tones, scale);
                 case GroundSignDraw.Soot soot -> paintSoot(g2, soot, tones, scale);
-                case GroundSignDraw.Husks husks -> paintHusks(g2, husks, tones, scale);
                 case GroundSignDraw.Sand sand -> paintSand(g2, sand, tones, scale);
                 case GroundSignDraw.StandMark mark -> paintStandMark(g2, mark, tones, scale);
             }
@@ -147,34 +143,6 @@ final class GroundSignPainter {
         g2.setPaint(ColorAlpha.faded(tones.deep(), 0.6));
         g2.fill(new Ellipse2D.Double(-scorch, -scorch * 0.8, 2 * scorch, 1.6 * scorch));
         g2.setTransform(board);
-    }
-
-    /** Emptied cells of the comb the ground is laid in, dark inside, their walls broken. */
-    private static void paintHusks(Graphics2D g2, GroundSignDraw.Husks husks, SignTones tones, int scale) {
-        double r = scale * 0.5;
-        double stepX = r * 1.5;
-        double stepY = Math.sqrt(3) * r;
-        int column = (int) Math.round(husks.x() / stepX);
-        g2.setStroke(new BasicStroke((float) (scale * 0.05), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        int[][] cluster = {{0, 0}, {1, 0}, {0, 1}, {-1, 0}};
-        for (int i = 0; i < HUSKS; i++) {
-            int c = column + cluster[(i + husks.seed()) % cluster.length][0];
-            double offset = Math.floorMod(c, 2) == 0 ? 0 : stepY / 2;
-            int row = (int) Math.round((husks.y() - offset) / stepY) + cluster[(i + husks.seed()) % cluster.length][1];
-            double cx = c * stepX;
-            double cy = row * stepY + offset;
-            g2.setColor(ColorAlpha.faded(tones.deep(), 0.34));
-            double[][] corners = FlatShapes.hexagon(cx, cy, husks.reach(), 0, 1);
-            g2.fill(FlatShapes.polygon(corners));
-            g2.setColor(ColorAlpha.faded(tones.pale(), 0.5));
-            int from = (int) Math.floor(Noise.of(husks.seed() * 5 + i) * corners.length);
-            Path2D.Double standing = new Path2D.Double();
-            for (int k = 0; k <= WALLS_LEFT; k++) {
-                double[] corner = corners[(from + k) % corners.length];
-                FlatShapes.to(standing, corner[0], corner[1]);
-            }
-            g2.draw(standing);
-        }
     }
 
     /** A low heap just past the waist and the fine thread of sand that falls onto it. */

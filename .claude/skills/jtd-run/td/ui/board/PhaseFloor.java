@@ -24,17 +24,18 @@ import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 /**
  * A level's floor as what stands on it meets it, for {@code LookChecks}: laid by the game's own painters, which are
- * package-private. The floor and its air, and the relief of the place a finished level lies in, before its first round and
- * after its last; a motif the fight tears open is a light of its own, not what a thing stands on.
+ * package-private. The floor and its air, and the relief of the place a finished level lies in, in every stage it goes
+ * through; a motif the fight tears open is a light of its own, not what a thing stands on.
  */
 public final class PhaseFloor {
 
@@ -54,28 +55,31 @@ public final class PhaseFloor {
         engine.loadLevel(level);
         LoadedLevel loaded = engine.getGameWorld().level();
         LaneSketch sketch = LaneSketch.of(loaded);
-        Area lanes = underLanes(loaded);
-        List<Lightest> tones = Stream.of(0, loaded.waveCount())
-                .map(sent -> PlaceFrameBuilder.build(sketch.stages(), engine.getGameWorld().waves().clock(), sent, OptionalDouble.empty(), 0, 1, 0).map(PlaceDraw::stage))
+        int[] board = IntStream.range(0, loaded.board().maxX() * loaded.board().maxY()).toArray();
+        int[] lanes = underLanes(loaded);
+        List<Lightest> tones = IntStream.rangeClosed(0, loaded.waveCount())
+                .mapToObj(sent -> PlaceFrameBuilder.build(sketch.stages(), engine.getGameWorld().waves().clock(), sent, OptionalDouble.empty(), 0, 1, 0).map(PlaceDraw::stage))
+                .distinct()
                 .map(stage -> floor(loaded, stage, darkness))
-                .map(floor -> new Lightest(lightest(floor, (_, _) -> true, lightness), lightest(floor, lanes::contains, lightness))).toList();
+                .map(floor -> new Lightest(lightest(floor, board, lightness), lightest(floor, lanes, lightness))).toList();
         Comparator<Color> lighter = Comparator.comparingDouble(lightness);
         return new Lightest(tones.stream().map(Lightest::anywhere).max(lighter).orElseThrow(),
                 tones.stream().map(Lightest::underLanes).max(lighter).orElseThrow());
     }
 
-    /** What the marks that run along a lane pass over. */
-    private static Area underLanes(LoadedLevel level) {
+    /** The pixels the marks that run along a lane pass over, row by row. */
+    private static int[] underLanes(LoadedLevel level) {
         Stroke marks = new BasicStroke(level.board().scale() * 0.4f);
         Area under = new Area();
-        for (PathRuntime lane : level.paths()) {
+        for (PathRuntime lane : level.roads()) {
             Path2D.Double line = new Path2D.Double();
             for (Vec2 at : lane.lane().authored().points()) {
                 FlatShapes.to(line, at.x(), at.y());
             }
             under.add(new Area(marks.createStrokedShape(line)));
         }
-        return under;
+        int width = level.board().maxX();
+        return IntStream.range(0, width * level.board().maxY()).filter(i -> under.contains(i % width, i / width)).toArray();
     }
 
     private static BufferedImage floor(LoadedLevel level, Optional<PlaceStage> stage, Darkness darkness) {
@@ -92,12 +96,20 @@ public final class PhaseFloor {
         return image;
     }
 
-    /** The lightest tone of {@code floor} that is ground, of the pixels that lie {@code within}. */
-    private static Color lightest(BufferedImage floor, BiPredicate<Double, Double> within, ToDoubleFunction<Color> lightness) {
-        List<Color> tones = IntStream.range(0, floor.getWidth() * floor.getHeight())
-                .filter(i -> within.test((double) (i % floor.getWidth()), (double) (i / floor.getWidth())))
-                .mapToObj(i -> new Color(floor.getRGB(i % floor.getWidth(), i / floor.getWidth())))
+    /** The lightest tone of {@code floor} that is ground, of its {@code pixels}, counted row by row. */
+    private static Color lightest(BufferedImage floor, int[] pixels, ToDoubleFunction<Color> lightness) {
+        int[] tones = floor.getRGB(0, 0, floor.getWidth(), floor.getHeight(), null, 0, floor.getWidth());
+        Map<Integer, Long> shares = IntStream.of(pixels).mapToObj(i -> tones[i])
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+        List<Color> lightestFirst = shares.keySet().stream().map(Color::new)
                 .sorted(Comparator.comparingDouble(lightness).reversed()).toList();
-        return tones.get((int) (tones.size() * GROUND_SHARE));
+        long lighter = 0;
+        for (Color tone : lightestFirst) {
+            lighter += shares.get(tone.getRGB());
+            if (lighter > (long) (pixels.length * GROUND_SHARE)) {
+                return tone;
+            }
+        }
+        throw new IllegalArgumentException("no pixels to measure");
     }
 }

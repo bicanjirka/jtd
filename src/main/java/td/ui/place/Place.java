@@ -15,7 +15,7 @@ import java.util.Optional;
  * The place a level lies in, seen from above and measured in cells: a still relief for the ground's kept picture, calm on
  * the lanes and cut into few flat tones beside them, and what stirs over it between waves.
  */
-sealed interface Place permits StormPlace, HourPlace, RiftPlace {
+sealed interface Place permits StormPlace, HourPlace, RiftPlace, HivePlace {
 
     /** Draws the relief; {@code g} draws in cells. */
     void paintRelief(Graphics2D g);
@@ -41,7 +41,8 @@ sealed interface Place permits StormPlace, HourPlace, RiftPlace {
                 case RAIN -> new StormPlace(this);
                 case DUNES -> new HourPlace(this);
                 case FISSURES -> new RiftPlace(this);
-                case NONE, COMB, PLATES, FLAGSTONES -> throw new IllegalArgumentException("No place lies on " + this.stage.motif());
+                case COMB -> new HivePlace(this);
+                case NONE, PLATES, FLAGSTONES -> throw new IllegalArgumentException("No place lies on " + this.stage.motif());
             };
         }
 

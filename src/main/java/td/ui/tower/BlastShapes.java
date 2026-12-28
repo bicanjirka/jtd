@@ -55,23 +55,6 @@ final class BlastShapes {
         return outer;
     }
 
-    /** A smooth closed outline through {@code points}. */
-    static Path2D.Double smooth(double[][] points) {
-        int n = points.length;
-        Path2D.Double p = new Path2D.Double();
-        p.moveTo(points[0][0], points[0][1]);
-        for (int i = 0; i < n; i++) {
-            double[] before = points[(i + n - 1) % n];
-            double[] a = points[i];
-            double[] b = points[(i + 1) % n];
-            double[] after = points[(i + 2) % n];
-            p.curveTo(a[0] + (b[0] - before[0]) / 6, a[1] + (b[1] - before[1]) / 6, b[0] - (after[0] - a[0]) / 6,
-                    b[1] - (after[1] - a[1]) / 6, b[0], b[1]);
-        }
-        p.closePath();
-        return p;
-    }
-
     /**
      * A drop round {@code x, y}, {@code r} wide, drawn out to a point at {@code tipX, tipY}: a tongue of flame, or a gob in
      * flight and its tail.

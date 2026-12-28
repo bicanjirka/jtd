@@ -3,7 +3,6 @@ package td.level;
 import td.board.BoardGround;
 import td.board.BoardLight;
 import td.board.GroundMotif;
-import td.board.GroundSign;
 import td.board.Landmark;
 import td.board.LandmarkKind;
 import td.path.PathColor;
@@ -80,6 +79,7 @@ final class AmberHiveLevel {
             Landmark.at(LandmarkKind.TREE, 7, 11), Landmark.at(LandmarkKind.TREE, 8, 11), Landmark.at(LandmarkKind.TREE, 8, 12),
             Landmark.at(LandmarkKind.BRIDGE, 13, 1).over(1, 2),
             Landmark.at(LandmarkKind.BARRICADE, 7, 7).over(1, 3),
+            Landmark.at(LandmarkKind.HURDLE, 17, 11),
             Landmark.at(LandmarkKind.CART, 19, 7),
             Landmark.at(LandmarkKind.RUBBLE, 13, 2),
             Landmark.at(LandmarkKind.WAX, 0, 12).over(6, 1));
@@ -95,7 +95,6 @@ final class AmberHiveLevel {
                 .withStartingLives(STARTING_LIVES)
                 .withGround(BoardGround.of(0x27190E, GroundMotif.COMB, 0x302011)
                         .withLight(BoardLight.of(0xFFE0A0, 0x1E1430, 0x8A7450)).withHaze(0.2f)
-                        .withSign(GroundSign.HUSKS, "warden")
                         .withLandmarks(LANDMARKS))
                 .withCustomRankedEnemies(HiveBrood.enemies(BROOD_TOUGHNESS));
     }

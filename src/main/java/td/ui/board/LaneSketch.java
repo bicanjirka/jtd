@@ -41,18 +41,25 @@ final class LaneSketch {
     /**
      * A lane's course as it runs now, and its colour.
      *
-     * @param unmarked the stretches of it that bear no dash and no chevron of its own: those of a lane before it mark that ground
+     * @param marked the stretches of it that bear dashes and chevrons of its own: all but where it runs on the ground of a
+     *               lane before it, whose marks are enough there
      */
-    record Course(ArcLengthPath line, PathColor color, List<ArcLengthPath.Span> unmarked) {
+    record Course(ArcLengthPath line, PathColor color, List<ArcLengthPath.Span> marked) {
 
-        /** Whether a mark {@code along} it is left out. */
-        boolean isUnmarked(double along) {
-            for (int i = 0; i < this.unmarked.size(); i++) {
-                if (along >= this.unmarked.get(i).from() && along <= this.unmarked.get(i).to()) {
-                    return true;
+        /** The course {@code line} that runs on another lane's ground along {@code shared}, those stretches in their order. */
+        static Course of(ArcLengthPath line, PathColor color, List<ArcLengthPath.Span> shared) {
+            List<ArcLengthPath.Span> marked = new ArrayList<>();
+            double from = 0;
+            for (ArcLengthPath.Span other : shared) {
+                if (other.from() > from) {
+                    marked.add(new ArcLengthPath.Span(from, other.from()));
                 }
+                from = other.to();
             }
-            return false;
+            if (from < line.totalLength()) {
+                marked.add(new ArcLengthPath.Span(from, line.totalLength()));
+            }
+            return new Course(line, color, List.copyOf(marked));
         }
     }
 
@@ -88,7 +95,7 @@ final class LaneSketch {
             turned |= lane.lane().runsBackwards();
             Optional<ArcLengthPath> line = ArcLengthPath.of(lane.path());
             if (line.isPresent()) {
-                courses.add(new Course(line.get(), lane.color(), shared.get(at)));
+                courses.add(Course.of(line.get(), lane.color(), shared.get(at)));
                 lines.add(line.get());
                 double length = line.get().totalLength();
                 ends.add(List.copyOf(new ArcLengthPath.Stretch(line.get(),

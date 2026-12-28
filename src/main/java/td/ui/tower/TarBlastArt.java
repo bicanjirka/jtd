@@ -2,6 +2,7 @@ package td.ui.tower;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.render.EffectLook;
 
 import java.awt.Color;
@@ -99,7 +100,7 @@ final class TarBlastArt {
             double lobes = Math.sin(angle * 3 + turn) + 0.8 * Math.sin(angle * 5 - turn * 2 + this.b.f() * 3);
             edge[i] = BlastShapes.at(angle, r * (1 - 0.014 * (1.8 - lobes)));
         }
-        return BlastShapes.smooth(edge);
+        return FlatShapes.smooth(edge);
     }
 
     /** The light on the pool, sliding to where it lies on the ground the pool leaves. */

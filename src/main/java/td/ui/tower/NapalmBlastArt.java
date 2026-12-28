@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.ui.paint.Easing;
+import td.ui.paint.FlatShapes;
 import td.ui.render.EffectLook;
 
 import java.awt.geom.Ellipse2D;
@@ -112,7 +113,7 @@ final class NapalmBlastArt {
             points[i * 6 + 4] = BlastShapes.beside(angle, neck, wide * 0.6 * forth + near * 0.2 * back * body);
             points[i * 6 + 5] = BlastShapes.at(angle + near / 2, valley);
         }
-        return BlastShapes.smooth(points);
+        return FlatShapes.smooth(points);
     }
 
     private double angle(int i) {
@@ -153,7 +154,7 @@ final class NapalmBlastArt {
             double[] at = BlastShapes.at(i * Math.PI * 2 / BLOB_POINTS, far);
             points[i] = new double[] {x + at[0], y + at[1]};
         }
-        return BlastShapes.smooth(points);
+        return FlatShapes.smooth(points);
     }
 
     /** Gobs of burning oil thrown in arcs out of the pool to the arms' ends, none over the pool: two drops on a disc are eyes. */

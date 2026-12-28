@@ -55,8 +55,7 @@ final class GroundMotifs {
         }
         Shape lines = switch (ground.motif()) {
             // The ground of a place is its relief (td.ui.place), not a motif of marks.
-            case NONE, RAIN, DUNES, FISSURES -> new GeneralPath();
-            case COMB -> comb(scale, width, height);
+            case NONE, COMB, RAIN, DUNES, FISSURES -> new GeneralPath();
             case PLATES -> plates(scale, width, height);
             case FLAGSTONES -> flagstones(scale, width, height);
         };
@@ -83,35 +82,6 @@ final class GroundMotifs {
     /** What a fight that turns the lanes over makes of {@code ground}: only dunes have a way to lie. */
     static Opening turnedOver(BoardGround ground) {
         return ground.motif() == GroundMotif.DUNES ? new Opening.TurnedOver() : new Opening.Kept();
-    }
-
-    /** Flat-topped hexagons, each half a cell across. */
-    private static GeneralPath comb(int scale, int width, int height) {
-        GeneralPath p = new GeneralPath();
-        float r = scale * 0.5f;
-        float stepX = r * 1.5f;
-        float stepY = (float) (Math.sqrt(3) * r);
-        int column = 0;
-        for (float cx = 0; cx < width + r; cx += stepX, column++) {
-            float offset = (column % 2 == 0) ? 0f : stepY / 2f;
-            for (float cy = -stepY; cy < height + stepY; cy += stepY) {
-                hexagon(p, cx, cy + offset, r);
-            }
-        }
-        return p;
-    }
-
-    private static void hexagon(GeneralPath p, float cx, float cy, float r) {
-        for (int i = 0; i <= 6; i++) {
-            double angle = Math.PI / 3 * i;
-            float x = cx + (float) (Math.cos(angle) * r);
-            float y = cy + (float) (Math.sin(angle) * r);
-            if (i == 0) {
-                p.moveTo(x, y);
-            } else {
-                p.lineTo(x, y);
-            }
-        }
     }
 
     /**

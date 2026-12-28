@@ -49,7 +49,7 @@ public final class PlaceStages {
             switch (sign) {
                 case GroundSignDraw.Star star -> marks.add(new Vec2(star.x(), star.y()));
                 case GroundSignDraw.Sand sand -> marks.add(new Vec2(sand.x(), sand.y()));
-                case GroundSignDraw.Seam _, GroundSignDraw.Soot _, GroundSignDraw.Husks _, GroundSignDraw.StandMark _ -> {
+                case GroundSignDraw.Seam _, GroundSignDraw.Soot _, GroundSignDraw.StandMark _ -> {
                 }
             }
         }
@@ -59,17 +59,23 @@ public final class PlaceStages {
         List<Scenery> standing = new ArrayList<>();
         List<SceneryPiece> last = List.of();
         int began = 0;
-        int actBefore = 0;
+        int changed = 0;
+        PlaceStage before = first;
         for (int past = 0; past <= rounds; past++) {
             boolean opened = motif == GroundMotif.FISSURES && bossRound.isPresent() && past > bossRound.getAsInt();
             LoadedLevel then = level.inRound(past);
             int act = then.acts().now();
-            if (past > 0 && act != actBefore) {
+            if (past > 0 && act != before.act()) {
                 began = past;
             }
-            actBefore = act;
-            PlaceStage stage = first.after(told(motif, past, rounds, opened), opened)
+            if (past > 0 && (act != before.act() || then.pathCount() != before.open())) {
+                changed = past;
+            }
+            // Its first act keeps one ground until a road opens; from the turn on each round tells.
+            int counted = motif == GroundMotif.COMB && act == 0 ? changed : past;
+            PlaceStage stage = first.after(told(motif, counted, rounds, opened), opened)
                     .inAct(act, began, lanesBefore(then, act), then.pathCount());
+            before = stage;
             List<SceneryPiece> pieces = standingIn(stage);
             if (pieces.isEmpty()) {
                 standing.add(Scenery.none());
@@ -108,8 +114,8 @@ public final class PlaceStages {
 
     private static boolean hasPlace(GroundMotif motif) {
         return switch (motif) {
-            case RAIN, DUNES, FISSURES -> true;
-            case NONE, COMB, PLATES, FLAGSTONES -> false;
+            case COMB, RAIN, DUNES, FISSURES -> true;
+            case NONE, PLATES, FLAGSTONES -> false;
         };
     }
 

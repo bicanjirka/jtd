@@ -12,8 +12,6 @@ public enum GroundSign {
     SEAM,
     /** A pale star wherever two lanes cross. */
     STARS,
-    /** Dark husks of old eggs beside the lane. */
-    HUSKS,
     /** A scorched iron plate wherever another lane cuts the boss's, soot fanned along that lane, once the boss's round is sent. */
     SOOT,
     /**
