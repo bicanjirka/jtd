@@ -28,6 +28,8 @@ final class LaneSketch {
 
     private final LoadedLevel level;
     private final List<Course> courses;
+    /** Those of the act before the one in play, as its last round left them; none in the first act. */
+    private final List<Course> left;
     private final List<ArcLengthPath> lines;
     /** The corners of each lane's end, lane by lane; none for a lane too short to have a course. */
     private final List<List<Vec2>> ends;
@@ -63,11 +65,12 @@ final class LaneSketch {
         }
     }
 
-    private LaneSketch(LoadedLevel level, List<Course> courses, List<ArcLengthPath> lines, List<List<Vec2>> ends, boolean turned,
+    private LaneSketch(LoadedLevel level, List<Course> courses, List<Course> left, List<ArcLengthPath> lines, List<List<Vec2>> ends, boolean turned,
             WallPlan walls, List<Shortcut> standing, List<List<GroundSignDraw>> signs, PlaceStages stages,
             List<RemainsFrameBuilder.LeftWhereItFell> remains) {
         this.level = level;
         this.courses = courses;
+        this.left = left;
         this.lines = lines;
         this.ends = ends;
         this.turned = turned;
@@ -80,22 +83,15 @@ final class LaneSketch {
 
     /** The sketch of {@code level}. */
     static LaneSketch of(LoadedLevel level) {
-        List<Course> courses = new ArrayList<>();
+        List<Course> courses = coursesOf(level, level.paths());
         List<ArcLengthPath> lines = new ArrayList<>();
         List<List<Vec2>> ends = new ArrayList<>();
         List<Shortcut> standing = new ArrayList<>();
         boolean turned = false;
-        List<Path> running = new ArrayList<>();
         for (PathRuntime lane : level.paths()) {
-            running.add(lane.path());
-        }
-        List<List<ArcLengthPath.Span>> shared = SharedGround.of(running, level.board().scale());
-        for (int at = 0; at < level.paths().size(); at++) {
-            PathRuntime lane = level.paths().get(at);
             turned |= lane.lane().runsBackwards();
             Optional<ArcLengthPath> line = ArcLengthPath.of(lane.path());
             if (line.isPresent()) {
-                courses.add(Course.of(line.get(), lane.color(), shared.get(at)));
                 lines.add(line.get());
                 double length = line.get().totalLength();
                 ends.add(List.copyOf(new ArcLengthPath.Stretch(line.get(),
@@ -107,8 +103,29 @@ final class LaneSketch {
         }
         List<List<GroundSignDraw>> signs = SignFrameBuilder.byRoundsSent(level);
         PlaceStages stages = PlaceStages.of(level, signs.getLast(), SignFrameBuilder.bossRound(level));
-        return new LaneSketch(level, List.copyOf(courses), List.copyOf(lines), List.copyOf(ends), turned,
+        return new LaneSketch(level, courses, coursesOf(level, lanesLeft(level)), List.copyOf(lines), List.copyOf(ends), turned,
                 WallFrameBuilder.plan(level), List.copyOf(standing), signs, stages, RemainsFrameBuilder.of(level));
+    }
+
+    private static List<Course> coursesOf(LoadedLevel level, List<PathRuntime> lanes) {
+        List<Path> running = new ArrayList<>();
+        for (PathRuntime lane : lanes) {
+            running.add(lane.path());
+        }
+        List<List<ArcLengthPath.Span>> shared = SharedGround.of(running, level.board().scale());
+        List<Course> courses = new ArrayList<>();
+        for (int at = 0; at < running.size(); at++) {
+            Optional<ArcLengthPath> line = ArcLengthPath.of(running.get(at));
+            if (line.isPresent()) {
+                courses.add(Course.of(line.get(), lanes.get(at).color(), shared.get(at)));
+            }
+        }
+        return List.copyOf(courses);
+    }
+
+    private static List<PathRuntime> lanesLeft(LoadedLevel level) {
+        int act = level.acts().now();
+        return act == 0 ? List.of() : level.lanesAt(level.acts().act().opensAfter().getFirst() - 1);
     }
 
     /** Whether it was made of {@code now}. */
@@ -123,6 +140,11 @@ final class LaneSketch {
     /** Each lane's course as it runs now, of those long enough to have one. */
     List<Course> courses() {
         return this.courses;
+    }
+
+    /** Each lane's course of the act before the one in play, as it ran to that act's end; none in the first act. */
+    List<Course> left() {
+        return this.left;
     }
 
     /** The {@link #courses} without their colours. */

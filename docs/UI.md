@@ -459,7 +459,8 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
   chevron keeps 2.5:1 on what lies under the lanes.
 - **Still while a wave is out.** Its life thins out within about a second of the send and comes back after the clear;
   nothing stops in the air, and what began in a wave is not shown late.
-- **Alive between waves**, on the ground only, under every tower and signal: one loud event at a time, seconds apart. All of
+- **Alive between waves**, under every tower and signal: one loud event at a time, seconds apart. It is on the ground, and on
+  a piece that stands there only as light or a speck, painted with that piece and hidden by what hides it. All of
   it is a function of the wall clock (`*Times`), which its sounds are told by too (`PlaceStirs`), so what is seen and what is heard
   are one event. Nothing shows before its own beginning.
 - **A road tells whether anybody comes by it**, on a level whose roads open round by round: open, it lies in a broad trodden
@@ -468,13 +469,17 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
 - **It grows with the rounds past**, never by a stored state, so a load or a jump shows it right. The next stage spreads
   from the middle of the board once the wave is over; a mark of the level's sign, as its round is sent. A game begun or loaded
   shows its own ground at once.
+- **A round's end may turn the place over**, in a scene of a few seconds of the game's clock (`PlaceScene`, `TurnTimes`), only
+  where that round was played to its end; loaded or jumped past, the new ground is there at once. It holds nothing up: a round
+  sent into it runs the rest out in a moment. Then the ground spreads from where the place says, and what stands may turn by
+  a motion of its own.
 - **It is the level's lore** and prepares its boss, and it is never like something that acts: no face, no bar, no ring,
   no enemy's colours. Rain falls between waves only, since in a fight falling drops mean a Raincloud's ground.
 - **Nothing slower in a wave**; between waves a typical frame of a calm board stays under half the paint limit.
 - **What stands on it stands in the scene** (ADR 0062): a house, a bridge, a wall, a peak is a piece with a foot, so a
   tower behind it is hidden by it and one before it hides it, as two towers would. What lies (a pond, a field, a worn
   strip) stays relief. A piece changes with the place's stage, never on the wall clock while a wave is out, and shows
-  its state of the stage before until the spreading ground has passed it.
+  its state of the stage before until the spreading ground passes it, which turns it from the one look into the other.
 - **A road may run under a piece or into it.** The piece then has a dark back and a front with the opening cut out, and
   a walker is seen in the opening and nowhere else under it: its bars stay over the piece, so it can still be counted
   and aimed at. A boss is never hidden: it is painted before the piece it passes under. On a bridge and under it are

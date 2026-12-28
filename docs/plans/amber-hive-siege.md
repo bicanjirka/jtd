@@ -80,14 +80,17 @@ Checked in the code by the planner unless a line says who reported it.
 | `Lane.measure()`, `measureOf(length)` | `td.path` | new | The length this lane's progress is counted on: its own, or the longest of the lanes that share its exit (`rankedOn(length)`), and never less than the course walked |
 | `Landmark(kind, x, y, wide, tall)`, `LandmarkKind` | `td.board` | new | What stands or lies on a level's board, as data: `Landmark.at(kind, x, y).over(wide, tall)`, `takes(cellX, cellY)`; `BoardGround.withLandmarks(...)`. A rectangle, since `td.board` is a leaf of the layer map and may not hold a `td.path.Point`, and every landmark of the request is one once road cells count |
 | `PlaceStage` | `td.ui.render` | changed | `of(motif, lanes, rounds)` and copies: `lanes` is every road of the level; gains `act`, `began`, `first` and `open` (the act in play in the round that comes, how many rounds were past when it began, where its lanes begin among all, how many are open: `openLanes()`) and `landmarks` |
-| `PlaceDraw` | `td.ui.render` | changed | Gains `calm`: the seconds of the game's clock since a wave was over, which a scene begun by a round's end is timed by |
+| `PlaceDraw` | `td.ui.render` | changed | Gains `scene`: the `PlaceScene` this stage came in, if it came in one |
+| `PlaceScene(before, seconds)` | `td.ui.render` | new | The stage the place turns from, and how far the scene has run on the game's clock |
+| `WaveClock.cleared` | `td.wave` | changed | How many rounds were past once the last wave was played to its end; 0 where the board was only cleared of it |
 | `SceneryDraw(piece, part)` | `td.ui.render` | new | One standing piece of a place, or its back, as a draw of the scene |
 | `SceneryPiece(landmark, row, cover)` | `td.ui.render` | new | A landmark as the scene holds it: the row it sorts at (`of`, `sortedAt`, `SKYLINE`), and the ground it covers of a road, if any (`over(Cover)`; `Cover.Way` says which roads over that ground are under it) |
 | `Underpasses` | `td.ui.render` | new | For each road as authored, the covered grounds it passes under, and the row that puts a walker standing there between the piece's back and front (`inside`) or a boss before it (`before`); `none()` on every other level |
 | `Scenery(draws, underpasses)` | `td.ui.render` | new | What stands in one stage as a frame takes it, built once: `PlaceStages.standing(past)` |
 | `SharedGround` | `td.ui.board` | new | The stretches of each lane in play that run on the ground of a lane before it, the same way |
 | `Place.paintStanding`, `PlacePainter.Seen`, `Coming` | `td.ui.place` | new | A place paints one piece as it is seen: the frame's `PlaceDraw`, the dark, the light, and the stage before while the ground still spreads |
-| `HivePlace`, `HiveTimes` | `td.ui.place` | new | The hive's relief and its life between waves |
+| `HivePlace`, `HiveTimes`, `HiveLife` | `td.ui.place` | new | The hive's relief and its life between waves: `VillageLife` while the village lives, `BroodLife` while the hive does, `KeptBees` for both |
+| `TurnTimes`, `HiveTurn` | `td.ui.place` | new | When each thing happens in the scene that turns the place over, and how what stands turns in it |
 | `HiveScenery` (and its pieces' art) | `td.ui.place` | new | Which pieces stand in a stage and how each is painted |
 | `RoundActs(acts)` | `td.ui.hud` | new | The acts as the panels name them: `nameAt(round)` (empty on a level of one act), `titled(panel, round)`, `turnsAt(round)`, `turnsBetween(from, to)`, `spans(rounds)` |
 | `CoilLevel` | `td.level` | new | Today's hive board and rounds, frozen as the bench |
@@ -234,10 +237,10 @@ lane's own ground for itself, at least one chevron a stretch, so a short side ro
   is a kept picture per state (`KeptPictures`), about thirty blits a frame.
 - What is at `LOW_AIR` or higher on an enemy (a freeze's ice, a shield's egg) is painted over what stands: an opening is drawn
   as tall as what its walkers wear.
-- **A standing piece changes with the stage only**, never on the wall clock: life between waves stays on the ground, as
-  `docs/UI.md` asks, and is the light a window or a door throws, a ripple, a speck. So a piece is a still picture per state.
-- At the turn a piece shows its state of the stage before until the spreading ground has passed it, by the same figure the
-  ground spreads on. A piece's state is a function of the stage, so the stage before is the round before's.
+- **A standing piece changes with the stage only**, never on the wall clock: it is a still picture per state. Life on it, a
+  lit door or a bee, is painted before or after that picture, between waves only.
+- As a new stage spreads, a piece goes from its state of the stage before into its new one while the ground passes its foot. In
+  the turn the gate, the barricade and the amber move by `HiveTurn` instead. A piece's state is a function of the stage, so the stage before is the round before's.
 
 ### 3.7 The place and its stages
 
@@ -248,8 +251,8 @@ lane's own ground for itself, at least one chevron a stretch, so a short side ro
   the stage, not a second list: the kept place is looked up by the stage in every paint.
 - A stage shows **the round that comes**: a side road reads as open from the moment the round before it is over.
 - The turn is the stage of ten rounds past after the stage of nine: the one stage of the second act whose `past` is its
-  `began`. Its scene is timed from the tick the round ended on (`PlaceDraw.calm`), and what stands turns as the spreading
-  ground passes it (`PlacePainter.Seen.coming`). A game
+  `began`. Its scene is timed from the tick the round ended on (`PlaceDraw.scene`), and what stands turns by the scene's own
+  clock, since under the Grandmaster's dark the ground beneath may be all turned already. A game
   begun or loaded past it has `begun`, keeps no ground before, and shows the second half at once; so does a dev jump over it:
   the scene plays only when the act's last round is over in play.
 - A level won is `past == rounds`: after a loss the wave never ends, so the last stage is not reached.
@@ -604,18 +607,29 @@ the windows light again once the level is won. ✅ This package is part of the f
 is not done without it, and the closing step does not begin before its film review has passed.
 
 **What the scenery leaves to it.**
-- The turn needs no list of what changes: every piece shows its stage before until the spreading ground is at its foot
-  (`PlacePainter.Standing`), so gate, amber, barricade and windows turn one after another from the middle outward, over the
-  Grandmaster's squares too. How fast is `GroundMoods`' spread alone.
-- Something that moves on a piece is painted after its kept picture, in `HivePlace.paintStanding`, which has the frame's `PlaceDraw`
+- Something that moves on a piece is painted before or after its kept picture, in `HivePlace.paintStanding`, which has the frame's `PlaceDraw`
   in `Seen`. It must not go into `HiveScenery`'s pictures: each is kept by the piece's state, and a state that runs would be a picture a frame.
-- The stirring hive (`KeptHive.State.STIRRING`) is a light in its mouth and no more, and no bee is drawn anywhere.
+- The stirring hive (`KeptHive.State.STIRRING`) is a light in its mouth and no more.
 - The amber's glow on the ground is still `HiveLights`, by the same count of rounds left as the amber itself: change both together.
 
 **Start from.** `jtd-visual-polish` (films); `td/ui/place/StormTimes.java`, `HourTimes.java`, `RiftTimes.java` and how each
 place's `paintLife` reads them; `PlaceFrameBuilder.java` (`life`, `spread`, `begun`); `td/ui/board/GroundMoods.java` and
 `GroundPainter.java` (a coming stage waits while the dark sweeps); `PlaceStirs.java`; `docs/UI.md` §8, "Alive between waves" and
 "Still while a wave is out".
+
+**As built, where it departs from the above.**
+- The turn's ground spreads from the city's gate, not from the board's middle, over 4.5 seconds: life leaves by the gate and
+  crosses to the hive, so the houses go dark one by one and the hive wakes last. The level won spreads the same way. A
+  road that opens still changes the ground from the middle in 1.6 seconds.
+- The scene is 6.6 seconds of the game's clock: the arrows of the old roads fade, the gate shuts by 1.1, the village is dark by 3, the comb
+  fills from 3.2, the barricade bursts at 3.7, the amber glows and opens from 4.4 to 5, then the new arrows run out of it.
+  After the Grandmaster's fall as the last kill his squares lie over the first four seconds of it.
+- A round sent into it runs the rest out twenty times as fast, so nothing jumps and it is over in a third of a second.
+- While a boss's last dark still holds the board the old ground stays under it, so her light comes back on the hive as it was
+  and the level won spreads after that (`GroundMoods.Spread.isAwaited`).
+- The city's windows are lit whenever its gate is shut, so once the level is won too.
+- Whether it plays is `WaveClock.cleared`, so a load, a jump and a skipped round show the second half at once.
+- The Siege's hive side is wholly still, and the Swarming's village has only wind.
 
 **Owns.** `HiveTimes`, the life in `HivePlace` and `HiveScenery`, and in `td.ui.board` only what the turn's light needs.
 

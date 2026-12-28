@@ -6,11 +6,15 @@ import td.enemy.EnemyMobVisitor;
 import td.enemy.MobCasting;
 import td.path.ArcLengthPath;
 import td.path.PathPose;
+import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.place.TurnTimes;
 import td.ui.render.PathMarkerBrightness;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PathMarkerShape;
+import td.ui.render.PlaceDraw;
+import td.ui.render.PlaceScene;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,12 +58,62 @@ final class PathMarkerFrameBuilder {
     static List<PathMarkerDraw> build(LaneSketch lanes, int scale, double animationSeconds, double ranBack) {
         List<PathMarkerDraw> draws = new ArrayList<>();
         for (LaneSketch.Course course : lanes.courses()) {
-            for (int i = 0; i < course.marked().size(); i++) {
-                addLayer(draws, course, course.marked().get(i), scale, STATIC, 0.0, 0.0);
-                addLayer(draws, course, course.marked().get(i), scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale, ranBack);
+            for (ArcLengthPath.Span stretch : course.marked()) {
+                addDashes(draws, course, stretch, scale);
+                addChevrons(draws, course, stretch, scale, animationSeconds, ranBack);
             }
         }
         return draws;
+    }
+
+    /**
+     * The markers of every lane {@code lanes} has while {@code place} turns its roads: those of the act before go out as they
+     * were, and the new ones run out from where the first of their lanes begins. The first lane of either act walks the main
+     * road, one way or the other, so its dashes stay.
+     */
+    static List<PathMarkerDraw> turning(LaneSketch lanes, int scale, double animationSeconds, PlaceDraw place) {
+        PlaceScene scene = place.scene().orElseThrow();
+        List<PathMarkerDraw> draws = new ArrayList<>();
+        for (ArcLengthPath.Span stretch : lanes.courses().getFirst().marked()) {
+            addDashes(draws, lanes.courses().getFirst(), stretch, scale);
+        }
+        float left = (float) TurnTimes.marksLeft(scene);
+        if (left > 0) {
+            for (PathMarkerDraw marker : turned(lanes.left(), scale, animationSeconds)) {
+                draws.add(marker.withStrength(left));
+            }
+        }
+        Vec2 from = lanes.lines().getFirst().poseAt(0).position();
+        for (PathMarkerDraw marker : turned(lanes.courses(), scale, animationSeconds)) {
+            float come = (float) TurnTimes.marksCome(scene, Math.hypot(marker.x() - from.x(), marker.y() - from.y()) / scale);
+            if (come > 0) {
+                draws.add(marker.withStrength(come));
+            }
+        }
+        return draws;
+    }
+
+    /** The markers of {@code courses} that a turn of the roads changes: all but the dashes of the first. */
+    private static List<PathMarkerDraw> turned(List<LaneSketch.Course> courses, int scale, double animationSeconds) {
+        List<PathMarkerDraw> draws = new ArrayList<>();
+        for (int i = 0; i < courses.size(); i++) {
+            for (ArcLengthPath.Span stretch : courses.get(i).marked()) {
+                if (i > 0) {
+                    addDashes(draws, courses.get(i), stretch, scale);
+                }
+                addChevrons(draws, courses.get(i), stretch, scale, animationSeconds, 0);
+            }
+        }
+        return draws;
+    }
+
+    private static void addDashes(List<PathMarkerDraw> draws, LaneSketch.Course course, ArcLengthPath.Span stretch, int scale) {
+        addLayer(draws, course, stretch, scale, STATIC, 0.0, 0.0);
+    }
+
+    private static void addChevrons(List<PathMarkerDraw> draws, LaneSketch.Course course, ArcLengthPath.Span stretch, int scale,
+            double animationSeconds, double ranBack) {
+        addLayer(draws, course, stretch, scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale, ranBack);
     }
 
     /**

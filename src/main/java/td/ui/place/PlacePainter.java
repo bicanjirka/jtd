@@ -1,6 +1,8 @@
 package td.ui.place;
 
 import td.board.Landmark;
+import td.path.Vec2;
+import td.ui.paint.Easing;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.paint.SweepReach;
@@ -24,6 +26,8 @@ import java.util.Optional;
  */
 public final class PlacePainter {
 
+    /** In cells: over how much of its way the front of a ground that spreads turns what stands there. */
+    private static final double TURNS_WITHIN = 1.8;
     private static final KeptPictures.Part<KeptPlaces> KEPT = KeptPictures.Part.of(_ -> new KeptPlaces());
 
     private PlacePainter() {
@@ -54,7 +58,7 @@ public final class PlacePainter {
 
     /**
      * A ground that is still coming: the place's stage {@code before} the one the frame asks for shows wherever the new
-     * ground has not spread yet, which it has {@code far} of the way out from the middle of the board (as
+     * ground has not spread yet, which it has {@code far} of the way out from where it begins to (as
      * {@code SweepReach} measures it), 0 while it is still laid.
      */
     public record Coming(PlaceStage before, double far) {
@@ -75,33 +79,48 @@ public final class PlacePainter {
         private final Optional<Place> before;
         private final Board board;
         private final Seen seen;
+        /** Where that ground sets out from, and how far from there its front is, in cells. */
+        private final Vec2 from;
+        private final double front;
 
-        private Standing(Place place, Optional<Place> before, Board board, Seen seen) {
+        private Standing(Place place, Optional<Place> before, Board board, Seen seen, double far) {
             this.place = place;
             this.before = before;
             this.board = board;
             this.seen = seen;
+            Place.Site site = new Place.Site(seen.place().stage(), board);
+            this.from = place.spreadsFrom(site);
+            this.front = SweepReach.front(far, Math.hypot(Math.max(this.from.x(), site.wide() - this.from.x()),
+                    Math.max(this.from.y(), site.tall() - this.from.y())));
         }
 
         /** Paints {@code piece} where it stands. */
         public void paint(Graphics2D g2, SceneryDraw piece) {
-            Place shown = this.before.filter(_ -> !this.isReached(piece.piece().landmark())).orElse(this.place);
-            inCells(g2, this.board, () -> shown.paintStanding(g2, piece, this.seen));
+            inCells(g2, this.board, () -> this.before.ifPresentOrElse(
+                    last -> this.place.paintTurning(g2, piece, last, this.turned(piece.piece().landmark()), this.seen),
+                    () -> this.place.paintStanding(g2, piece, this.seen)));
         }
 
-        /** Whether the ground that is still coming has come to the foot of {@code at}. */
-        private boolean isReached(Landmark at) {
-            double middleX = (double) this.board.width() / this.board.scale() / 2;
-            double middleY = (double) this.board.height() / this.board.scale() / 2;
-            double away = Math.hypot(at.x() + at.wide() / 2.0 - middleX, at.y() + at.tall() - middleY);
-            double far = this.seen.coming().map(Coming::far).orElse(1.0);
-            return away < SweepReach.front(far, Math.hypot(middleX, middleY));
+        /** How far the front of the ground that is still coming has passed the foot of {@code at}. */
+        private double turned(Landmark at) {
+            double away = Math.hypot(at.x() + at.wide() / 2.0 - this.from.x(), at.y() + at.tall() - this.from.y());
+            return Easing.inOut((this.front - away) / TURNS_WITHIN + 0.5);
         }
     }
 
     /** What stands on the place of {@code seen} on {@code board}, to paint through the paint of the board that is open. */
     public static Standing standing(Seen seen, Board board) {
-        return new Standing(kept(seen.place().stage(), board), seen.coming().map(coming -> kept(coming.before(), board)), board, seen);
+        Place now = kept(seen.place().stage(), board);
+        // A scene turns what stands by its own time: under a boss's last dark the ground beneath may be all turned already.
+        Optional<Coming> scene = seen.place().scene().filter(told -> !TurnTimes.isOver(told.seconds()))
+                .map(told -> new Coming(told.before(), seen.place().spread()));
+        Optional<Coming> coming = seen.place().scene().isPresent() ? scene : seen.coming();
+        return new Standing(now, coming.map(last -> kept(last.before(), board)), board, seen, coming.map(Coming::far).orElse(1.0));
+    }
+
+    /** Where on {@code board}, in cells, the ground of {@code stage} begins to spread over the one before it. */
+    public static Vec2 spreadsFrom(PlaceStage stage, Board board) {
+        return kept(stage, board).spreadsFrom(new Place.Site(stage, board));
     }
 
     /** The relief of {@code stage} over the whole of {@code board}. */

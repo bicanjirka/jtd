@@ -32,6 +32,19 @@ sealed interface Place permits StormPlace, HourPlace, RiftPlace, HivePlace {
         throw new IllegalStateException("Nothing stands on " + this.getClass().getSimpleName());
     }
 
+    /**
+     * Draws {@code piece} as it turns from what it was on {@code before}, this place in an earlier stage: {@code turned} is how
+     * far the ground that spreads has passed it, from 0 to 1. Asked where {@link #paintStanding} is.
+     */
+    default void paintTurning(Graphics2D g, SceneryDraw piece, Place before, double turned, PlacePainter.Seen seen) {
+        throw new IllegalStateException("Nothing stands on " + this.getClass().getSimpleName());
+    }
+
+    /** Where on {@code site}, in cells, its ground begins to spread over the stage before it: the middle. */
+    default Vec2 spreadsFrom(Site site) {
+        return new Vec2(site.wide() / 2, site.tall() / 2);
+    }
+
     /** What a place is cut from: its {@code stage} and the {@code board} it lies on. */
     record Site(PlaceStage stage, PlacePainter.Board board) {
 

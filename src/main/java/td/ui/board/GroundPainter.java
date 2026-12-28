@@ -75,7 +75,7 @@ public final class GroundPainter {
 
         /** Whether it is {@code before} with its place in a later stage or other marks of the level's sign. */
         boolean isLaterStageOf(Layout before) {
-            return this.stage.isPresent() && before.stage.isPresent() && this.stage.get().past() >= before.stage.get().past() && !this.equals(before)
+            return this.stage.isPresent() && before.stage.isPresent() && this.stage.get().follows(before.stage.get()) && !this.equals(before)
                     && this.withStage(before.stage).withSigns(before.signs).equals(before);
         }
 
@@ -103,7 +103,8 @@ public final class GroundPainter {
         GraphicsConfiguration configuration = g2.getDeviceConfiguration();
         g2.setTransform(AffineTransform.getTranslateInstance(Math.round(view.getTranslateX()),
                 Math.round(view.getTranslateY())));
-        this.moods.paint(g2, new GroundMoods.Scene(this.bare(layout, configuration, !dark.isSettled() || this.moods.isSpreading()), cover, light, configuration), dark, spread);
+        boolean waits = !dark.isSettled() || this.moods.isSpreading() || spread.isAwaited();
+        this.moods.paint(g2, new GroundMoods.Scene(this.bare(layout, configuration, waits), cover, light, configuration), dark, spread);
         g2.setTransform(view);
         for (ZonePatchDraw field : cover.fields()) {
             this.zones.keepPatch(field, layout.scale(), layout.zoomX());
@@ -134,12 +135,12 @@ public final class GroundPainter {
 
     /**
      * The bare ground of {@code layout}: the one it already has, unless the layout changed. A place's next stage is laid over
-     * some paints, and the ground before it is given until then; while the ground {@code sweeps} from one mood or stage to another it waits.
+     * some paints, and the ground before it is given until then, and for as long as it {@code waits}: while the ground sweeps from one mood or stage to another.
      */
-    private Painted bare(Layout layout, GraphicsConfiguration configuration, boolean sweeps) {
+    private Painted bare(Layout layout, GraphicsConfiguration configuration, boolean waits) {
         Optional<Painted> before = this.painted.filter(kept -> layout.isLaterStageOf(kept.layout()));
         if (before.isPresent() && KeptPictures.current().allowance().isOpen()) {
-            if (!sweeps && this.layOn(layout, configuration)) {
+            if (!waits && this.layOn(layout, configuration)) {
                 this.painted = this.coming.map(ComingGround::whole);
                 this.coming = Optional.empty();
             }

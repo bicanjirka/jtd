@@ -1,11 +1,14 @@
 package td.ui.place;
 
 import td.ui.paint.ColorAlpha;
+import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
+import td.ui.paint.Noise;
 import td.ui.paint.QueenAmber;
 import td.ui.paint.Tones;
 
 import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
@@ -41,7 +44,81 @@ final class HiveAmber {
     /** The hole, as corners across and up from the middle of the lump's foot, in cells. */
     private static final double[] MOUTH = {0.27, 0.95, 0.2, 0.5, 0.3, 0.12, 0.52, -0.1, 0.8, -0.14, 1.2, -0.2, 1.2, 0.95};
 
+    private static final Area CUT = cut();
+    /** Where in the hole its plug bursts from, in cells from the middle of the foot. */
+    private static final double BURST_X = 0.62;
+    private static final double BURST_Y = MIDDLE + 0.36;
+    /** In seconds: how long the splinters of the plug fly and lie. */
+    private static final double FLY = 0.55;
+    private static final double LIE = 0.9;
+    private static final int SPLINTERS = 5;
+
     private HiveAmber() {
+    }
+
+    /** What the hole takes of the lump. */
+    private static Area cut() {
+        Area cut = new Area(LaidPieces.outline(MOUTH));
+        cut.transform(AffineTransform.getTranslateInstance(0, MIDDLE));
+        cut.intersect(whole());
+        return cut;
+    }
+
+    /** What of the hole lies in the dark behind its lip, how thick the amber is there. */
+    private static Area lip(Area cut) {
+        Area lip = new Area(cut);
+        lip.subtract(cut.createTransformedArea(AffineTransform.getTranslateInstance(0.09, 0.07)));
+        return lip;
+    }
+
+    /**
+     * Paints the hole {@code open} of the way over the plug of dull wax still in it, and the splinters of that which burst
+     * out {@code since} seconds ago; {@code g} draws from the middle of the lump's foot.
+     */
+    static void burst(Graphics2D g, double open, double since) {
+        if (since < 0) {
+            return;
+        }
+        double[][] corners = new double[12][];
+        for (int i = 0; i < corners.length; i++) {
+            double angle = 2 * Math.PI * i / corners.length;
+            double out = 1.1 * open * (i % 2 == 0 ? 1 : 0.6 + 0.4 * open);
+            corners[i] = new double[] {BURST_X + Math.cos(angle) * out, BURST_Y + Math.sin(angle) * out};
+        }
+        Area hole = new Area(FlatShapes.polygon(corners));
+        hole.intersect(CUT);
+        g.setColor(HOLE);
+        g.fill(hole);
+        Area lip = lip(CUT);
+        lip.intersect(hole);
+        g.setColor(WOKEN.planes().light());
+        g.fill(lip);
+        for (int i = 0; i < SPLINTERS; i++) {
+            splinter(g, i, since);
+        }
+    }
+
+    /** One flat splinter, thrown out before the hole, that turns as it flies, lies a moment and sinks into the ground. */
+    private static void splinter(Graphics2D g, int i, double since) {
+        double way = Math.min(1, since / FLY);
+        double size = (0.1 + 0.07 * Noise.of(i, 811)) * (1 - Easing.inOut((since - LIE) / 0.7));
+        if (size <= 0.005) {
+            return;
+        }
+        double angle = -0.5 + 1.9 * (i + 0.6 * Noise.of(i, 812)) / SPLINTERS;
+        double out = (0.45 + 0.7 * Noise.of(i, 813)) * Easing.out(way);
+        double x = BURST_X + Math.cos(angle) * out;
+        double y = BURST_Y + 0.2 + Math.sin(angle) * out * 0.8 - (0.3 + 0.35 * Noise.of(i, 814)) * 4 * way * (1 - way) * 0.8;
+        double turn = 5 * Noise.of(i, 815) + 4 * Easing.out(way);
+        double[][] corners = new double[4][];
+        for (int k = 0; k < corners.length; k++) {
+            double round = turn + k * Math.PI / 2;
+            corners[k] = new double[] {x + Math.cos(round) * size * (k % 2 == 0 ? 1.3 : 0.7), y + Math.sin(round) * size * 0.8};
+        }
+        g.setColor(i % 3 == 0 ? SEALED.planes().light() : WOKEN.planes().body());
+        g.fill(FlatShapes.polygon(corners));
+        g.setColor(WOKEN.planes().top());
+        g.fill(FlatShapes.polygon(corners[0], corners[1], new double[] {x, y}));
     }
 
     /** The tones of the lump: of its flat top, its lit planes, its others and those in shade. */
@@ -77,13 +154,8 @@ final class HiveAmber {
         }
         Area hole = new Area(LaidPieces.outline(MOUTH));
         hole.transform(AffineTransform.getTranslateInstance(0, MIDDLE));
-        Area cut = new Area(hole);
-        cut.intersect(whole());
-        amber.back().lay(cut, HOLE);
-        // How thick the amber is, seen in the far side of the hole.
-        Area lip = new Area(cut);
-        lip.subtract(cut.createTransformedArea(AffineTransform.getTranslateInstance(0.09, 0.07)));
-        amber.back().lay(lip, look.planes().light());
+        amber.back().lay(CUT, HOLE);
+        amber.back().lay(lip(CUT), look.planes().light());
         lump.layInto(amber.front(), hole);
         return amber;
     }

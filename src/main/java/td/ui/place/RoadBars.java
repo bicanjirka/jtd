@@ -1,10 +1,16 @@
 package td.ui.place;
 
 import td.board.LandmarkKind;
+import td.path.Vec2;
+import td.ui.paint.Easing;
 import td.ui.paint.Noise;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
+import java.util.List;
 
 /** What bars a road that nobody comes by: the Order's barricade on the forest track, a hurdle, a cart left across the way, and fallen stones. */
 final class RoadBars {
@@ -16,6 +22,22 @@ final class RoadBars {
     private static final Color STONE_LIT = new Color(0x46403A);
     private static final Color STONE = new Color(0x2B2622);
 
+    /** How far the foot of the barricade's near stakes lies from the near edge of its cells, and of the far ones from the far edge. */
+    private static final double NEAR = -0.28;
+    private static final double FAR = 0.42;
+    /** In seconds: how long a beam of the barricade flies once it has burst, when it begins to sink where it lies, and how long it does. */
+    private static final double FLIES = 0.6;
+    private static final double LIES = 1;
+    private static final double SINKS = 0.9;
+    private static final List<Beam> BEAMS = List.of(
+            new Beam(WOOD_DARK, 0.085, new Vec2(-0.13, 0.02), new Vec2(-0.43, -0.46)), new Beam(WOOD_LIT, 0.085, new Vec2(-0.45, 0.02), new Vec2(-0.15, -0.46)),
+            new Beam(WOOD_DARK, 0.085, new Vec2(0.43, 0.02), new Vec2(0.13, -0.46)), new Beam(WOOD_LIT, 0.085, new Vec2(0.11, 0.02), new Vec2(0.41, -0.46)),
+            new Beam(WOOD, 0.12, new Vec2(-0.49, -0.2), new Vec2(0.49, -0.26)), new Beam(WOOD_LIT, 0.04, new Vec2(-0.49, -0.24), new Vec2(0.49, -0.3)));
+
+    /** One beam of half a barricade, across and down from the middle of its foot. */
+    private record Beam(Color tone, double wide, Vec2 from, Vec2 to) {
+    }
+
     private RoadBars() {
     }
 
@@ -23,8 +45,8 @@ final class RoadBars {
         StandingPieces bar = new StandingPieces();
         switch (kind) {
             case BARRICADE -> {
-                barricade(bar, 0.42 - tall);
-                barricade(bar, -0.28);
+                barricade(bar, FAR - tall);
+                barricade(bar, NEAR);
             }
             case HURDLE -> hurdle(bar);
             case CART -> cart(bar);
@@ -38,13 +60,38 @@ final class RoadBars {
     /** Two crossed pairs of stakes and a beam over them. */
     private static void barricade(StandingPieces bar, double foot) {
         bar.castRound(0.06, foot, 0.5, 0.1);
-        LaidPieces front = bar.front();
-        for (double x : new double[] {-0.29, 0.27}) {
-            StandingPieces.beam(front, WOOD_DARK, 0.085, x + 0.16, foot + 0.02, x - 0.14, foot - 0.46);
-            StandingPieces.beam(front, WOOD_LIT, 0.085, x - 0.16, foot + 0.02, x + 0.14, foot - 0.46);
+        BEAMS.forEach(beam -> StandingPieces.beam(bar.front(), beam.tone(), beam.wide(), beam.from().x(), foot + beam.from().y(), beam.to().x(), foot + beam.to().y()));
+    }
+
+    /**
+     * Paints the barricade of a track {@code tall} cells long, burst {@code since} seconds ago from the hive's side: its beams
+     * fly on, turn over, fall and sink into the ground. {@code g} draws from the middle of its foot.
+     */
+    static void breaking(Graphics2D g, double tall, double since) {
+        for (int end = 0; end < 2; end++) {
+            double foot = end == 0 ? NEAR : FAR - tall;
+            for (int i = 0; i < BEAMS.size(); i++) {
+                fly(g, BEAMS.get(i), foot, i + end * BEAMS.size(), since - end * 0.12);
+            }
         }
-        StandingPieces.beam(front, WOOD, 0.12, -0.49, foot - 0.2, 0.49, foot - 0.26);
-        StandingPieces.beam(front, WOOD_LIT, 0.04, -0.49, foot - 0.24, 0.49, foot - 0.3);
+    }
+
+    private static void fly(Graphics2D g, Beam beam, double foot, int seed, double since) {
+        double way = Easing.clamp01(since / FLIES);
+        double left = 1 - Easing.inOut((since - LIES) / SINKS);
+        if (left <= 0) {
+            return;
+        }
+        double x = (beam.from().x() + beam.to().x()) / 2 + Easing.out(way) * (0.15 + 0.5 * Noise.of(seed, 821)) * (seed % 2 == 0 ? 1 : -1);
+        double lift = (0.35 + 0.5 * Noise.of(seed, 822)) * 4 * way * (1 - way);
+        double y = foot + (beam.from().y() + beam.to().y()) / 2 * (1 - way) - lift - Easing.out(way) * (0.15 + 0.6 * Noise.of(seed, 824));
+        double angle = Math.atan2(beam.to().y() - beam.from().y(), beam.to().x() - beam.from().x()) + Easing.out(way) * 4 * (Noise.of(seed, 825) - 0.5);
+        double half = Math.hypot(beam.to().x() - beam.from().x(), beam.to().y() - beam.from().y()) / 2 * (0.6 + 0.4 * left);
+        double dx = Math.cos(angle) * half;
+        double dy = Math.sin(angle) * half;
+        g.setStroke(new BasicStroke((float) (beam.wide() * left), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+        g.setColor(beam.tone());
+        g.draw(new Line2D.Double(x - dx, y - dy, x + dx, y + dy));
     }
 
     /** Woven rails between posts, aslant over the road. */

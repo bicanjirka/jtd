@@ -400,7 +400,7 @@ public class GameEngine {
         if (roundCleared) {
             this.gameWorld.zones().endWave();
             this.gameWorld.towers().endWave();
-            this.gameWorld.waves().ended(this.tickTime);
+            this.gameWorld.waves().cleared(this.tickTime, after.wave());
             this.gameWorld.spells().roundWon();
             if (bonus > 0) {
                 this.gameWorld.economy().apply(EconomyDelta.clearBonus(bonus));

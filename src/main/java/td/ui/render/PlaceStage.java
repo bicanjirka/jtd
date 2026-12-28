@@ -71,6 +71,14 @@ public record PlaceStage(GroundMotif motif, List<Path> lanes, List<Vec2> marks, 
                 this.landmarks);
     }
 
+    /**
+     * Whether a game comes to it from {@code before} round by round: it is as far or farther, and where another act began
+     * between the two, it is that act's first.
+     */
+    public boolean follows(PlaceStage before) {
+        return this.past >= before.past && (this.act == before.act || this.past == this.began);
+    }
+
     /** How far the level has got, from 0 before its first round to 1 after its last. */
     public double grown() {
         return this.rounds == 0 ? 0 : (double) this.past / this.rounds;

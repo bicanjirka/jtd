@@ -8,10 +8,12 @@ package td.wave;
  * @param out       whether a wave is out: from its start until its clear, or until the board is cleared of it
  * @param startTick the tick the last wave started on
  * @param endTick   the tick the last wave out ended on; {@code 0} before any ended
+ * @param cleared   how many rounds were past once that wave was played to its end; {@code 0} where the board was only
+ *                  cleared of it, so that whoever tells of a round's end tells it of a round that was played
  */
-public record WaveClock(long started, boolean out, int startTick, int endTick) {
+public record WaveClock(long started, boolean out, int startTick, int endTick, int cleared) {
 
-    private static final WaveClock FIRST = new WaveClock(0, false, 0, 0);
+    private static final WaveClock FIRST = new WaveClock(0, false, 0, 0, 0);
 
     /** Before any wave. */
     static WaveClock first() {
@@ -25,16 +27,21 @@ public record WaveClock(long started, boolean out, int startTick, int endTick) {
 
     /** A wave starts on tick {@code gameTime}. */
     WaveClock start(int gameTime) {
-        return new WaveClock(this.started + 1, true, gameTime, this.endTick);
+        return new WaveClock(this.started + 1, true, gameTime, this.endTick, this.cleared);
     }
 
-    /** The wave out is over on tick {@code gameTime}; with none out, nothing changes. */
+    /** The wave out was played to its end on tick {@code gameTime}, which leaves {@code roundsPast} rounds past. */
+    WaveClock clear(int gameTime, int roundsPast) {
+        return new WaveClock(this.started, false, this.startTick, gameTime, roundsPast);
+    }
+
+    /** The board was cleared of the wave out on tick {@code gameTime}; with none out, nothing changes. */
     WaveClock end(int gameTime) {
-        return this.out ? new WaveClock(this.started, false, this.startTick, gameTime) : this;
+        return this.out ? new WaveClock(this.started, false, this.startTick, gameTime, 0) : this;
     }
 
     /** A level starts over: no wave out and the clock from zero; the count goes on, so no old stamp matches. */
     WaveClock startOver() {
-        return new WaveClock(this.started, false, 0, 0);
+        return new WaveClock(this.started, false, 0, 0, 0);
     }
 }

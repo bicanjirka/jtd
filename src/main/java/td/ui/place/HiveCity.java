@@ -1,6 +1,8 @@
 package td.ui.place;
 
 import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
 
 /**
@@ -26,12 +28,21 @@ final class HiveCity {
     private static final Color IRON = new Color(0x17120F);
     private static final Color WINDOW = new Color(0xBC8F4D);
     private static final int CORNERS = 8;
+    /** How far down the middle of the gate lies, where its leaves meet, and how tall each of them is. */
+    private static final double GATE_MIDDLE = 1.53;
+    private static final double GATE_HALF = 0.52;
+    private static final LaidPieces DOORS = laidDoors();
 
     private HiveCity() {
     }
 
-    /** How it is seen: its gate {@code open} or shut, its windows {@code lit} once the village has fled into it. */
-    record State(boolean open, boolean lit) {
+    /** How it is seen: its gate {@code open}, or shut once the village has fled into it. */
+    record State(boolean open) {
+
+        /** Whether its windows are: somebody is at home. */
+        boolean lit() {
+            return !this.open;
+        }
     }
 
     static StandingPieces of(State state) {
@@ -109,6 +120,29 @@ final class HiveCity {
             onto.cut(LIT, 0.36, at, 0.5, at, 0.5, at + 0.16, 0.36, at + 0.16);
             onto.cut(FACE, 0.36, at + 0.16, 0.5, at + 0.16, 0.5, at + 0.21, 0.36, at + 0.21);
         }
+    }
+
+    /**
+     * Paints the leaves of the gate {@code shut} of the way from its jambs together, over the open one; {@code g} draws
+     * from the middle of the city's foot.
+     */
+    static void shut(Graphics2D g, double shut) {
+        Shape clip = g.getClip();
+        for (int leaf = -1; leaf <= 1; leaf += 2) {
+            double still = leaf * GATE_HALF * (1 - shut);
+            g.setClip(clip);
+            g.clip(new Rectangle2D.Double(-WIDE / 2 + 0.06, GATE_MIDDLE - TALL + (leaf < 0 ? -GATE_HALF : still), 0.44, GATE_HALF * shut));
+            g.translate(-WIDE / 2, -TALL + still);
+            DOORS.paint(g);
+            g.translate(WIDE / 2, TALL - still);
+        }
+        g.setClip(clip);
+    }
+
+    private static LaidPieces laidDoors() {
+        LaidPieces doors = new LaidPieces();
+        doors(doors);
+        return doors;
     }
 
     /** Both leaves of the gate, barred. */

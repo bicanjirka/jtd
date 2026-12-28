@@ -58,23 +58,26 @@ final class HiveScenery {
         });
     }
 
-    /** Paints {@code piece} on a board whose ground the dark covers as far as {@code dark}. */
-    void paint(Graphics2D g, SceneryDraw piece, float dark) {
+    /** Paints {@code piece} on a board whose ground the dark covers as far as {@code dark}, {@code shown} of the way to its full strength. */
+    void paint(Graphics2D g, SceneryDraw piece, float dark, double shown) {
         Standing one = this.standing.get(piece.piece().landmark());
         boolean isBack = piece.part() == SceneryDraw.Part.BACK;
-        paint(g, one, new Picture(one.look(), piece.part()), isBack ? one.pieces().back() : one.pieces().front());
+        paint(g, one, new Picture(one.look(), piece.part()), isBack ? one.pieces().back() : one.pieces().front(), shown);
         if (dark > 0 && !isBack && !one.pieces().dark().isEmpty()) {
-            Composite before = g.getComposite();
-            g.setComposite(AlphaComposite.SrcOver.derive(dark));
-            paint(g, one, new Dark(one.look()), one.pieces().dark());
-            g.setComposite(before);
+            paint(g, one, new Dark(one.look()), one.pieces().dark(), dark * shown);
         }
     }
 
-    private static void paint(Graphics2D g, Standing one, Object picture, LaidPieces pieces) {
-        if (!pieces.isEmpty()) {
-            Stamps.paint(g, picture, (float) one.foot().x(), (float) one.foot().y(), pieces::bounds, pieces::paint);
+    private static void paint(Graphics2D g, Standing one, Object picture, LaidPieces pieces, double shown) {
+        if (pieces.isEmpty() || shown <= 0) {
+            return;
         }
+        Composite before = g.getComposite();
+        if (shown < 1) {
+            g.setComposite(AlphaComposite.SrcOver.derive((float) shown));
+        }
+        Stamps.paint(g, picture, (float) one.foot().x(), (float) one.foot().y(), pieces::bounds, pieces::paint);
+        g.setComposite(before);
     }
 
     private Standing standing(Landmark at) {
@@ -86,7 +89,7 @@ final class HiveScenery {
         boolean isFar = at.y() + at.tall() <= 0;
         return switch (at.kind()) {
             case HOUSE -> of(at, swarms, HiveHouses.ofVillage(seed, !swarms));
-            case CITY -> of(at, new HiveCity.State(besieged, swarms), HiveCity::of);
+            case CITY -> of(at, new HiveCity.State(besieged), HiveCity::of);
             case CHAMBER -> of(at, new HiveAmber.State(besieged, Math.clamp((NEARING + 1f - left) / (NEARING - 1), 0f, 1f), left <= 1), HiveAmber::of);
             case VILLAGE_HIVE -> of(at, this.brood(at, swarms && left <= NEARING + 1), KeptHive::of);
             case PEAK -> of(at, isFar, isFar ? HiveWilds.farPeaks(at.wide(), at.x()) : HiveWilds.peak(at.x() % 5 == 0));

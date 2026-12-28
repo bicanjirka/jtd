@@ -38,7 +38,7 @@ class GroundPainterTest {
     private static final BoardGround PALE = BoardGround.floor(0xC0C0C0);
     private static final BoardGround PAVED = BoardGround.of(FLOOR, GroundMotif.FLAGSTONES, 0xA0B0C0);
 
-    private static final GroundMoods.Spread AT_ONCE = new GroundMoods.Spread(1, 0);
+    private static final GroundMoods.Spread AT_ONCE = GroundMoods.Spread.of(Optional.empty());
 
     private final GroundPainter painter = newPainter();
 

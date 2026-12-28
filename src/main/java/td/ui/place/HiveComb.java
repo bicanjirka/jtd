@@ -5,6 +5,7 @@ import td.board.LandmarkKind;
 import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.FlatShapes;
+import td.ui.paint.Hud;
 import td.ui.paint.Noise;
 import td.ui.paint.Tones;
 import td.ui.render.PlaceStage;
@@ -34,6 +35,11 @@ final class HiveComb {
     private static final double RIM = 0.05;
     /** A cell that would open less than this stays wall. */
     private static final double LEAST_OPEN = 0.3;
+    /** The haze the level lays over its ground, strongest at the far edge: what is painted over the ground matches it by itself. */
+    private static final Color AIR = new Color(0x8A7450);
+    private static final double HAZE = 0.2;
+    /** One that opens at least this much shows its full tones. */
+    private static final double WIDE_OPEN = 0.85;
     /** In cells: how far a capped cell reaches, and the queen's, which no other comes near. */
     private static final double CAP = 0.31;
     private static final double ROYAL = 1.45;
@@ -60,6 +66,24 @@ final class HiveComb {
     private record Cell(Vec2 middle, double reach, double open, double kind) {
     }
 
+    /** An open cell as what lives in the comb finds it: its {@code hole}, whether that stands full of honey, and its tones. */
+    record Hollow(Vec2 middle, Shape hole, boolean isFull, Bottoms bottoms) {
+
+        /** A cell's bottom under honey, and without any. */
+        record Bottoms(Color full, Color empty) {
+        }
+
+        /** The honey in it when it is {@code share} full: a pool that widens from the lower wall. */
+        Shape pool(double share) {
+            double x = this.middle.x();
+            double y = this.hole.getBounds2D().getMaxY();
+            AffineTransform grown = AffineTransform.getTranslateInstance(x, y);
+            grown.scale(Math.sqrt(share), share);
+            grown.translate(-x, -y);
+            return grown.createTransformedShape(this.hole);
+        }
+    }
+
     HiveComb(HiveMap map, boolean swarms) {
         this.map = map;
         PlaceStage stage = map.stage();
@@ -74,10 +98,29 @@ final class HiveComb {
         }
         relief.lay(moved(walls, 0.12, 0.16), CAST);
         relief.lay(walls, this.look.wall());
+        this.opened(cells).forEach(cell -> this.open(relief, cell));
+        this.map.all(LandmarkKind.CHAMBER).forEach(chamber -> this.royal(relief, chamber));
+    }
+
+    private List<Cell> opened(List<Cell> cells) {
         List<Landmark> chambers = this.map.all(LandmarkKind.CHAMBER);
-        cells.stream().filter(cell -> cell.open() > LEAST_OPEN && chambers.stream().allMatch(chamber -> isClearOf(chamber, cell)))
-                .forEach(cell -> this.open(relief, cell));
-        chambers.forEach(chamber -> this.royal(relief, chamber));
+        return cells.stream().filter(cell -> cell.open() > LEAST_OPEN && chambers.stream().allMatch(chamber -> isClearOf(chamber, cell))).toList();
+    }
+
+    /** {@code tone} at the bottom of {@code cell} as the board shows it, on whose ground the haze lies too. */
+    private Color hazed(Color tone, Cell cell) {
+        return Hud.mix(tone, AIR, (float) (HAZE * Math.clamp(1 - cell.middle().y() / this.map.tall(), 0, 1)));
+    }
+
+    /** Its open cells, but for those a road closes in on. */
+    List<Hollow> hollows() {
+        return this.opened(this.cells()).stream().filter(cell -> cell.open() > WIDE_OPEN).map(cell -> {
+            Shape hole = FlatShapes.polygon(FlatShapes.hexagon(cell.middle().x(), cell.middle().y(), cell.reach() * HOLE, 0, 1));
+            Area bottom = new Area(moved(hole, 0.05 * cell.open(), 0.13 * cell.open()));
+            bottom.intersect(new Area(hole));
+            return new Hollow(cell.middle(), bottom, cell.kind() < this.look.filled(),
+                    new Hollow.Bottoms(this.hazed(this.look.full(), cell), this.hazed(this.look.empty(), cell)));
+        }).toList();
     }
 
     /** Lays wax over the openings of roads that are closed. */

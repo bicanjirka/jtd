@@ -37,7 +37,12 @@ public final class WaveAnnouncer {
         return now.out() ? OptionalInt.empty() : OptionalInt.of(Math.max(0, gameTime - now.endTick()));
     }
 
-    /** The wave out is over on tick {@code gameTime}, or the board was cleared of it. */
+    /** The wave out was played to its end on tick {@code gameTime}, which leaves {@code roundsPast} rounds past. */
+    public void cleared(int gameTime, int roundsPast) {
+        this.clock = this.clock.clear(gameTime, roundsPast);
+    }
+
+    /** The board was cleared of the wave out, if there was one, on tick {@code gameTime}. */
     public void ended(int gameTime) {
         this.clock = this.clock.end(gameTime);
     }

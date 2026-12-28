@@ -6,8 +6,10 @@ import td.ui.enemy.RemainsFrameBuilder;
 import td.ui.enemy.TakenBoss;
 import td.ui.place.PlaceFrameBuilder;
 import td.ui.place.PlaceStages;
+import td.ui.place.TurnTimes;
 import td.ui.render.GroundPlanDraw;
 import td.ui.render.PathMarkerDraw;
+import td.ui.render.PlaceDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.Scenery;
 import td.util.ThreadConfined;
@@ -16,6 +18,7 @@ import td.world.LoadedLevel;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.IntPredicate;
 
 /**
@@ -43,13 +46,16 @@ final class LaneFrameBuilder {
         LaneSketch sketch = this.sketchOf(level);
         int scale = level.board().scale();
         SignalLaneFrameBuilder signals = new SignalLaneFrameBuilder(sketch, enemies, gameTime, interpolationAlpha);
-        return new Lanes(signals.lit(PathMarkerFrameBuilder.build(sketch, scale, animationSeconds,
-                        PathMarkerFrameBuilder.ranBack(enemies, gameTime, interpolationAlpha))),
+        Optional<PlaceDraw> place = PlaceFrameBuilder.build(sketch.stages(), waves, sent, TakenBoss.seconds(enemies), gameTime, interpolationAlpha,
+                animationSeconds);
+        List<PathMarkerDraw> markers = place.isPresent() && TurnTimes.turnsRoads(place.get())
+                ? PathMarkerFrameBuilder.turning(sketch, scale, animationSeconds, place.get())
+                : PathMarkerFrameBuilder.build(sketch, scale, animationSeconds, PathMarkerFrameBuilder.ranBack(enemies, gameTime, interpolationAlpha));
+        return new Lanes(signals.lit(markers),
                 placed(signals.signals(), RemainsFrameBuilder.build(sketch.remains(), enemies),
                         LaneEndFrameBuilder.build(sketch, alarmed, scale, animationSeconds)),
                 new GroundPlanDraw(sketch.walls(), sketch.signs(sent),
-                        WallFrameBuilder.build(sketch, enemies, gameTime, interpolationAlpha, animationSeconds),
-                        PlaceFrameBuilder.build(sketch.stages(), waves, sent, TakenBoss.seconds(enemies), gameTime, interpolationAlpha, animationSeconds)),
+                        WallFrameBuilder.build(sketch, enemies, gameTime, interpolationAlpha, animationSeconds), place),
                 sketch.turned());
     }
 

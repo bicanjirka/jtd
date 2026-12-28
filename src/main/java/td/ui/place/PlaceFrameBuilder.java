@@ -3,6 +3,7 @@ package td.ui.place;
 import td.ui.paint.Easing;
 import td.ui.paint.RiftFall;
 import td.ui.render.PlaceDraw;
+import td.ui.render.PlaceScene;
 import td.ui.render.PlaceStage;
 import td.util.TickRate;
 import td.wave.WaveClock;
@@ -21,6 +22,8 @@ public final class PlaceFrameBuilder {
     private static final int THINS = 24;
     private static final int RESTS = 16;
     private static final int WAKES = 40;
+    /** How many times as fast a scene runs out once the next round is sent into it: it is over before anybody walks far. */
+    private static final int RUSHED = 20;
 
     private PlaceFrameBuilder() {
     }
@@ -31,7 +34,8 @@ public final class PlaceFrameBuilder {
      */
     public static Optional<PlaceDraw> build(PlaceStages stages, WaveClock waves, int sent, OptionalDouble taken, int gameTime, double alpha,
             double animationSeconds) {
-        Optional<PlaceStage> stage = stages.at(past(waves, sent, taken));
+        int past = past(waves, sent, taken);
+        Optional<PlaceStage> stage = stages.at(past);
         if (stage.isEmpty()) {
             return Optional.empty();
         }
@@ -41,11 +45,28 @@ public final class PlaceFrameBuilder {
         boolean firstCalm = waves.endTick() == 0;
         double wakes = firstCalm ? 1 : Easing.inOut((sinceOver - RESTS) / WAKES);
         double life = waves.out() ? wakes * (1 - Easing.inOut(sinceSent / THINS)) : wakes;
+        Optional<PlaceScene> scene = scene(stages, waves, past, sinceOver, sinceSent);
         double open = taken.isPresent() ? RiftFall.torn(taken.getAsDouble()) : 1;
         double spread = taken.isPresent() ? RiftFall.spread(taken.getAsDouble()) : 1;
-        PlaceDraw place = new PlaceDraw(stage.get(), animationSeconds, firstCalm && !waves.out(), life, stage.get().opened() ? open : 0,
-                spread, List.of(), firstCalm || waves.out() ? -1 : Math.max(0, sinceOver) / TickRate.TICKS_PER_SECOND);
+        if (scene.isPresent()) {
+            life = Math.min(life, TurnTimes.life(scene.get().seconds()));
+            spread = TurnTimes.spread(scene.get().seconds());
+        }
+        boolean begun = firstCalm && !waves.out() || scene.isEmpty() && TurnTimes.isTurned(stage.get());
+        PlaceDraw place = new PlaceDraw(stage.get(), animationSeconds, begun, life, stage.get().opened() ? open : 0, spread, List.of(), scene);
         return Optional.of(place.withStirs(PlaceStirs.of(place, stages.width(), taken, !waves.out())));
+    }
+
+    /**
+     * The scene the stage of {@code past} rounds came in, {@code sinceOver} ticks after the round before it and, with the next
+     * round out, {@code sinceSent} after that; none where that round was not played to its end.
+     */
+    private static Optional<PlaceScene> scene(PlaceStages stages, WaveClock waves, int past, double sinceOver, double sinceSent) {
+        if (past == 0 || waves.cleared() != past || !TurnTimes.isTurned(stages.at(past).get())) {
+            return Optional.empty();
+        }
+        double ran = waves.out() ? sinceOver + RUSHED * Math.max(0, sinceSent) : sinceOver;
+        return Optional.of(new PlaceScene(stages.at(past - 1).get(), Math.max(0, ran) / TickRate.TICKS_PER_SECOND));
     }
 
     /**

@@ -36,6 +36,6 @@ class WaveClockTest {
     void startingOverKeepsTheCountSoAPurchaseStampedBeforeNeverMatchesAgain() {
         WaveClock clock = WaveClock.first().start(40).end(60).start(90);
 
-        assertThat(clock.startOver()).isEqualTo(new WaveClock(2, false, 0, 0));
+        assertThat(clock.startOver()).isEqualTo(new WaveClock(2, false, 0, 0, 0));
     }
 }

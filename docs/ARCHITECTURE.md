@@ -241,7 +241,7 @@ A builder and the painter of what it describes sit in one package and meet only 
   one of its `zones`, and the ground is laid anew only where one came, went or changed, or whole when the ground changes; a tower landing or rising casts its shadow live,
   with its ground draw. The moods a fight puts the ground in lately are a picture each (`GroundMoods`); one that comes is
   laid over a few paints, outside the allowance, while the ground shows the one before. A finished level's place (`PlaceStage`, one a count of rounds past) lies in the same picture; its next stage is
-  laid the same way (`ComingGround`) and spreads over the one before, and its life is painted over the ground live, between waves only. A maze's walls and the marks of the level's sign lie in the same picture: the frame's `plan`
+  laid the same way (`ComingGround`) and spreads over the one before, and its life is painted live over the ground and on what stands, between waves only. A maze's walls and the marks of the level's sign lie in the same picture: the frame's `plan`
   holds the walls' plan, worked out from the lanes, what the sign (`GroundSign`, the level's ground declares it) lays
   after the rounds sent, and the cracks in the walls that may still fall, whose light is painted live. A picture is keyed by what it
   shows, never by how strongly it shows: a fade is the composite's. What a painter keeps is its own: `Java2DFrameRenderer` owns one `KeptPictures`,

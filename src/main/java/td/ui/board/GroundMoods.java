@@ -1,5 +1,6 @@
 package td.ui.board;
 
+import td.path.Vec2;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.place.PlacePainter;
@@ -22,7 +23,7 @@ import java.util.stream.Stream;
  * The ground in the moods a boss's fight has lately put it in, each its own kept picture. A mood that comes is laid a
  * little in each paint, and the ground stays in the mood it was in until the new one is whole: laid in one paint, it
  * would hold the fight's loudest moment up. The sweep then starts from nothing and still ends when the fight's does. The next
- * stage of a level's place comes the same way, spreading from the middle of the board over the one before it, no farther
+ * stage of a level's place comes the same way, spreading over the one before it from where its place says, no farther
  * than whatever brings it lets it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
@@ -73,11 +74,21 @@ final class GroundMoods {
         }
     }
 
-    /** How far a place's stage may have spread by now, 1 for all the way, and what the wall clock says. */
-    record Spread(double most, double seconds) {
+    /**
+     * How far a place's stage may have spread by now, 1 for all the way, in how many seconds it does at the least, and what
+     * the wall clock says.
+     */
+    record Spread(double most, double least, double seconds) {
 
         static Spread of(Optional<PlaceDraw> place) {
-            return place.map(now -> new Spread(now.spread(), now.seconds())).orElseGet(() -> new Spread(1, 0));
+            // A scene says at each moment how far: the ground only follows it.
+            return place.map(now -> new Spread(now.spread(), now.scene().isPresent() ? 0 : SPREADS, now.seconds()))
+                    .orElseGet(() -> new Spread(1, SPREADS, 0));
+        }
+
+        /** Whether a scene has begun that has not turned any of the ground yet: a boss's last dark lifts from the old one. */
+        boolean isAwaited() {
+            return this.least == 0 && this.most <= 0;
         }
     }
 
@@ -117,7 +128,7 @@ final class GroundMoods {
         if (last.seconds().isEmpty()) {
             return Optional.of(this.layOn(scene, mood) ? new Change(last.before(), 0, OptionalDouble.of(spread.seconds())) : last);
         }
-        double further = last.far() + (spread.seconds() - last.seconds().getAsDouble()) / SPREADS;
+        double further = spread.least() > 0 ? last.far() + (spread.seconds() - last.seconds().getAsDouble()) / spread.least() : 1;
         return Optional.of(new Change(last.before(), Math.max(last.far(), Math.min(spread.most(), further)), OptionalDouble.of(spread.seconds())))
                 .filter(going -> going.far() < 1);
     }
@@ -127,7 +138,9 @@ final class GroundMoods {
         this.shown = Optional.of(new Shown(scene.bare(), mood));
         g2.drawImage(this.picture(scene.on(change.before()), mood), 0, 0, null);
         if (change.far() > 0) {
-            GroundSweep.paint(g2, this.picture(scene, mood), layout.width() / 2f, layout.height() / 2f, (float) change.far(), layout);
+            Vec2 from = PlacePainter.spreadsFrom(layout.stage().orElseThrow(),
+                    new PlacePainter.Board(layout.scale(), layout.width(), layout.height(), mood.turned()));
+            GroundSweep.paint(g2, this.picture(scene, mood), (float) from.x() * layout.scale(), (float) from.y() * layout.scale(), (float) change.far(), layout);
         }
     }
 

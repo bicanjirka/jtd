@@ -44,7 +44,7 @@ final class HiveLights {
     }
 
     /** Light out of the gate {@code road} begins in: it lies along the road, on its strip alone, and is gone before it bends. */
-    private static void spill(Graphics2D g, HiveRoads.Road road) {
+    static void spill(Graphics2D g, HiveRoads.Road road) {
         Vec2 gate = road.line().getFirst();
         Vec2 on = road.line().get(1);
         AffineTransform along = AffineTransform.getTranslateInstance(gate.x(), gate.y());
