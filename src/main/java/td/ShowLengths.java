@@ -11,8 +11,8 @@ import java.util.function.ToDoubleFunction;
  *
  * @param standstillSeconds how long the game stands still for a boss's turn, on the wall clock
  * @param endingTicks       how many ticks from this one the last death of a won level takes to read
- * @param lightAtRest       whether a frame shows the board's light at rest
+ * @param atRest            whether a frame shows a won board at rest, with nothing left to tell of the win
  */
 record ShowLengths<F>(ToDoubleFunction<PhaseTurn.Occasion> standstillSeconds, IntUnaryOperator endingTicks,
-        Predicate<F> lightAtRest) {
+        Predicate<F> atRest) {
 }

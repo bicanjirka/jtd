@@ -23,7 +23,8 @@ the result, and that must hold for mechanics not written yet. `td.economy` may i
   only such a reading uses is not stopped itself.
 - **The end is told in two steps.** `LoopDriver` tells the EDT at once that the level is decided, and holds the loop until
   the EDT, the one writer of the speed, has set what the rest runs at. That the results are due it tells later: once no
-  boss holds the game still (0045), and in a won level once the last death has read and the light is at rest.
+  boss holds the game still (0045), and in a won level once the last death has read and the board is at rest: its light
+  settled, and the scene in which its place turns over (`PlaceScene`), if the win brings one, told.
 - **What is told of an end is for that game only.** The loop is stopped for a rebuild (0022), and what is still on its way
   to the EDT by then does nothing.
 

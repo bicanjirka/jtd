@@ -45,7 +45,7 @@ world's `PhaseTurn`, `Standstill` carries the turn on the wall clock at each fra
 The end of a level holds them once more. `LoopDriver` tells the EDT that the level is decided and runs no tick until the
 EDT has set the speed of what follows: a lost game pauses, a won one runs at normal speed. Then ticks run on. The EDT is
 told that the results are due as soon as no boss holds the game still, and in a won level once the last death has read
-(`EndingLengths`) and the light is at rest, or the player asks for them. What is told of an end does nothing once another
+(`EndingLengths`) and the board is at rest (`RenderFrame.isAtRest`: its light settled, and the scene in which its place turns over told), or the player asks for them. What is told of an end does nothing once another
 game is in play.
 
 `GameEngine.doTick` runs in a fixed order: **enemies, projectiles, zones, playtest hooks, towers.** The towers' part
@@ -258,7 +258,8 @@ A builder and the painter of what it describes sit in one package and meet only 
 - **What stands on a place** is scenery in the scene (ADR 0062): a `SceneryDraw` for each `SceneryPiece` of the stage,
   sorted by its row with the towers and enemies, and painted by the level's `Place`, piece by piece. A piece that covers a
   road is a back and a front, and `Underpasses` gives an enemy on that road the row between the two while it stands on
-  the covered ground; a boss, and a body in the air, the row before the front. A stage's `Scenery` is built once, with the
+  the covered ground; a boss, and a body in the air, the row before the front. That row is a `BodyRow`, through which all that
+  is laid on a body or wraps it is placed, by the enemies' builders and the towers'. A stage's `Scenery` is built once, with the
   lane sketch (`PlaceStages.standing`), and every frame of the stage takes the same draws: a level on which nothing stands
   takes the one empty `Scenery`. A piece beyond the top edge is skyline, behind everything, and pieces of the top rows
   rise into the strip.

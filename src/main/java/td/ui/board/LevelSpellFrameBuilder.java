@@ -9,10 +9,12 @@ import td.tower.Tower;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
+import td.ui.render.BodyRow;
 import td.ui.render.BreachDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.MoraleDraw;
 import td.ui.render.PlacedDraw;
+import td.ui.render.Underpasses;
 import td.util.TickRate;
 
 import java.util.ArrayList;
@@ -52,8 +54,11 @@ final class LevelSpellFrameBuilder {
     private LevelSpellFrameBuilder() {
     }
 
-    /** The draws of {@code marks} on {@code board}, on tick {@code gameTime}; none while nobody's morale is moved. */
-    static List<PlacedDraw> morale(List<MoraleMark> marks, BoardGeometry board, int gameTime, double interpolationAlpha) {
+    /**
+     * The draws of {@code marks} on {@code board}, on tick {@code gameTime}, those on an enemy hidden with it where it is in
+     * {@code underpasses}; none while nobody's morale is moved.
+     */
+    static List<PlacedDraw> morale(List<MoraleMark> marks, BoardGeometry board, Underpasses underpasses, int gameTime, double interpolationAlpha) {
         if (marks.isEmpty()) {
             return List.of();
         }
@@ -64,11 +69,11 @@ final class LevelSpellFrameBuilder {
             if (mark.enemy().isPresent()) {
                 EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(mark.enemy().get(), interpolationAlpha);
                 float size = Math.max(mark.enemy().get().getBodyScale(), LEAST_BODY);
-                addMorale(placed, body.x(), body.y(), body.row(), ENEMY_REACH * size, ENEMY_HEIGHT * size, false,
+                addMorale(placed, body.x(), body.y(), EnemyFrameBuilder.rowOf(mark.enemy().get(), body, underpasses), ENEMY_REACH * size, ENEMY_HEIGHT * size, false,
                         seconds, length, board.scale());
             } else if (mark.tower().isPresent()) {
                 Tower tower = mark.tower().get();
-                addMorale(placed, tower.getX(), tower.getY(), tower.getY(), TOWER_REACH * board.scale(),
+                addMorale(placed, tower.getX(), tower.getY(), BodyRow.open(tower.getY()), TOWER_REACH * board.scale(),
                         TOWER_HEIGHT * board.scale(), true, seconds, length, board.scale());
             }
         }
@@ -76,12 +81,10 @@ final class LevelSpellFrameBuilder {
     }
 
     /** Both halves of one: the far one just behind what stands at {@code row}, the near one just before it. */
-    private static void addMorale(List<PlacedDraw> placed, float x, float y, float row, float radius, float height,
+    private static void addMorale(List<PlacedDraw> placed, float x, float y, BodyRow row, float radius, float height,
                                   boolean lifts, float seconds, float length, float cell) {
-        placed.add(PlacedDraw.of(new MoraleDraw(x, y, radius, height, lifts, false, seconds, length, cell),
-                row - ROW_ASIDE));
-        placed.add(PlacedDraw.of(new MoraleDraw(x, y, radius, height, lifts, true, seconds, length, cell),
-                row + ROW_ASIDE));
+        placed.add(row.place(new MoraleDraw(x, y, radius, height, lifts, false, seconds, length, cell), -ROW_ASIDE));
+        placed.add(row.place(new MoraleDraw(x, y, radius, height, lifts, true, seconds, length, cell), ROW_ASIDE));
     }
 
     /** The draws of {@code breaches} on {@code board}, whose ground is {@code opened} or not, on tick {@code gameTime}; none while none is open. */

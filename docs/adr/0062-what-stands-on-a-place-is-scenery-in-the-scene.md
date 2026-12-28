@@ -33,9 +33,12 @@ a figure the frame has for every body.
   just before the piece's front. Bars, badges and pips are `SIGNAL` and stay over all that stands.
 - **The stage owns what stands.** `PlaceStages` holds one `Scenery` for each count of rounds past: the piece draws and
   the underpasses, built with the lane sketch and handed to every frame of that stage as they are. Which pieces stand is
-  an AWT-free function of the `PlaceStage`; how each looks in that stage is its `Place`'s (`Place.paintStanding`), which
+  an AWT-free function of the `PlaceStage`; how each looks in that stage is its `Place`'s (`SceneryPlace.paintStanding`), which
   the painter asks once per piece, with the frame's `PlaceDraw` and how far the ground of the stage has spread
-  (`PlacePainter.Seen`).
+  (`PlacePainter.Seen`). One thing a stage cannot tell is that the boss of the last round has left the piece it waited in,
+  since the stage stays the same from before that round until it is over: the frame says how far it is out
+  (`PlaceDraw.left`, from the boss's own walk), in that stage and with that round out only, and the piece is emptied by it.
+  Nothing of this is stored, and no other piece may change within a stage but by how it moves between waves (0063).
 - **Skyline is a piece beyond the edge.** A landmark with no cell on the board sorts before everything
   (`SceneryPiece.SKYLINE`) and covers nothing. The scene is not clipped to the board once it leaves the ground, so a
   piece of the top rows is simply as tall as it is drawn.
@@ -43,12 +46,14 @@ a figure the frame has for every body.
   `Underpasses.isNone()` once per body, and the strip stays bare.
 
 ## Consequences
-- The paint order has a third key for some bodies: an enemy's row may be given by what stands over its road. Every other
-  draw of the enemy takes the same row, so a body and what belongs to it stay together.
+- The paint order has a third key for some bodies: an enemy's row may be given by what stands over its road. That row
+  is a `BodyRow`, and whatever is laid on a body, wraps it or strikes it is placed through it, by the enemy's builders and the
+  towers' alike: under a piece it is sunk between the back and the front with the body, whatever its height in the open.
+  `EnemyFrameBuilder.rowOf` is the only way to such a row, so a new effect on a body cannot miss what it is under.
 - A road that runs both under a piece and over it on the same ground cannot be told apart there; a level needs another
   cover for it.
-- What is at `LOW_AIR` and above (a freeze's ice, a shield's egg, shells, birds) is painted over what stands, also over
-  the piece an enemy is under: a level's art keeps a cover's opening as tall as what its walkers wear.
+- What flies free of a body (shells, bolts, birds, a blast) keeps its height and is painted over what stands, also over the
+  piece the enemy it is meant for is under.
 - An enemy's ground marks (a ring, a boss's cracks) lie under what stands, as all ground does.
 - The sort handles as many more draws as pieces stand, on that level only.
 

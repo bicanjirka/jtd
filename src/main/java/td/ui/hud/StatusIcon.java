@@ -51,7 +51,7 @@ final class StatusIcon extends JComponent {
     private static final int MARK_HEIGHT = 2;
     /** Between the last round of an act and the first of the next, besides the gap of any two. */
     private static final int TURN_ROOM = 12;
-    private static final int TURN_HEIGHT = 20;
+    private static final int TURN_HEIGHT = 28;
     private static final float AHEAD_DARKEN = 0.3f;
     private static final long PULSE_PERIOD_MS = 1400;
     private static final float PULSE_LIGHTEN = 0.4f;

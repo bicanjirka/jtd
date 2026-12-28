@@ -1,6 +1,7 @@
 package td.ui.enemy;
 
 import td.ui.being.BodyExtent;
+import td.ui.render.BodyRow;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyHiddenDraw;
 import td.ui.render.PlacedDraw;
@@ -47,13 +48,13 @@ final class EnemyHiddenFrameBuilder {
             if (EnemyBodyLooks.bosses().contains(body.look())) {
                 BossCovers.Ellipse fills = BossCovers.of(body.look(), body.headingRadians());
                 return new Cover(body.x() + fills.x() * body.scale(), body.y() + fills.y() * body.scale(),
-                        fills.halfWidth() * body.scale(), fills.halfHeight() * body.scale(), enemy.row(), true, solid);
+                        fills.halfWidth() * body.scale(), fills.halfHeight() * body.scale(), enemy.row().foot(), true, solid);
             }
             BodyExtent extent = EnemyExtents.of(body.look(), body.rank());
             float above = Math.min(extent.above(), MOST_REACH);
             float beneath = Math.min(extent.beneath(), MOST_REACH);
             return new Cover(body.x(), body.y() - body.scale() * (above - beneath) / 2f, body.scale(),
-                    body.scale() * (above + beneath) / 2f, enemy.row(), false, solid);
+                    body.scale() * (above + beneath) / 2f, enemy.row().foot(), false, solid);
         }
 
         static Cover of(TowerSpriteDraw tower, int scale) {
@@ -75,7 +76,7 @@ final class EnemyHiddenFrameBuilder {
     }
 
     /** A living enemy's body and the row it is painted at, which a body in flight does not stand on. */
-    record Living(EnemyBodyDraw body, float row) {
+    record Living(EnemyBodyDraw body, BodyRow row) {
     }
 
     /** What {@code enemies}, in their order, and then {@code towers} fill on screen. */
@@ -97,7 +98,7 @@ final class EnemyHiddenFrameBuilder {
             gatherBefore(covers, i, before);
             EnemyHiddenDraw outline = before.isEmpty() ? null : outline(enemies.get(i).body(), covers.get(i), before);
             if (outline != null) {
-                into.add(PlacedDraw.of(outline, enemies.get(i).row()));
+                into.add(enemies.get(i).row().place(outline));
             }
         }
     }

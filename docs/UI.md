@@ -461,7 +461,7 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
   nothing stops in the air, and what began in a wave is not shown late.
 - **Alive between waves**, under every tower and signal: one loud event at a time, seconds apart. It is on the ground, and on
   a piece that stands there only as light or a speck, painted with that piece and hidden by what hides it. All of
-  it is a function of the wall clock (`*Times`), which its sounds are told by too (`PlaceStirs`), so what is seen and what is heard
+  it but a mill's sails, which rest where a send finds them (ADR 0063), is a function of the wall clock (`*Times`), which its sounds are told by too (`PlaceStirs`), so what is seen and what is heard
   are one event. Nothing shows before its own beginning.
 - **A road tells whether anybody comes by it**, on a level whose roads open round by round: open, it lies in a broad trodden
   strip under its marks; closed, in a fainter one with grass on it and no mark, or under what bars it (wax, a thicket), so its
@@ -472,17 +472,22 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
 - **A round's end may turn the place over**, in a scene of a few seconds of the game's clock (`PlaceScene`, `TurnTimes`), only
   where that round was played to its end; loaded or jumped past, the new ground is there at once. It holds nothing up: a round
   sent into it runs the rest out in a moment. Then the ground spreads from where the place says, and what stands may turn by
-  a motion of its own.
+  a motion of its own. A level won may turn it over too: its roads' chevrons fade for good, since nobody comes by them any more,
+  and the results come only once the ground has turned.
 - **It is the level's lore** and prepares its boss, and it is never like something that acts: no face, no bar, no ring,
   no enemy's colours. Rain falls between waves only, since in a fight falling drops mean a Raincloud's ground.
 - **Nothing slower in a wave**; between waves a typical frame of a calm board stays under half the paint limit.
 - **What stands on it stands in the scene** (ADR 0062): a house, a bridge, a wall, a peak is a piece with a foot, so a
   tower behind it is hidden by it and one before it hides it, as two towers would. What lies (a pond, a field, a worn
   strip) stays relief. A piece changes with the place's stage, never on the wall clock while a wave is out, and shows
-  its state of the stage before until the spreading ground passes it, which turns it from the one look into the other.
+  its state of the stage before until the spreading ground passes it, which turns it from the one look into the other. The one
+  exception is what the level's boss waits in: it empties, and its light on the ground goes, as the boss steps out, in play,
+  since the player sees both at once.
+- **What of a piece is ground darkens with the ground beside it**, a bridge's deck as the road it carries: by the dark as the ground
+  was painted in it (`GroundPainter.dark`), never by the frame's, which the ground follows later and from one side.
 - **A road may run under a piece or into it.** The piece then has a dark back and a front with the opening cut out, and
-  a walker is seen in the opening and nowhere else under it: its bars stay over the piece, so it can still be counted
-  and aimed at. A boss is never hidden: it is painted before the piece it passes under. On a bridge and under it are
+  a walker is seen in the opening and nowhere else under it: what it wears (a shield, ice, a hex) is seen and hidden with it, and its bars
+  and signs stay over the piece, so it can still be counted and aimed at. A boss is never hidden: it is painted before the piece it passes under. On a bridge and under it are
   told by the road walked, never by the cell.
 - **Where two lanes run on the same ground the same way, the ground bears the marks of the first alone**; where they
   only cross, both keep theirs. A road's own stretch has its marks laid for itself, one chevron at the least, however short it is. The end band and the alarm stay each lane's own.

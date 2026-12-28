@@ -76,32 +76,32 @@ public final class Underpasses {
 
     /**
      * The row a walker of {@code road} that stands at {@code x, y} is painted at: {@code own}, its own, unless it is under
-     * a piece there, which puts it between that piece's back and its front.
+     * a piece there, which puts it between that piece's back and its front, with all it wears.
      */
-    public float inside(Path road, float x, float y, float own) {
+    public BodyRow inside(Path road, float x, float y, float own) {
         List<Under> unders = this.under(road);
         for (int i = 0; i < unders.size(); i++) {
             Under under = unders.get(i);
             if (under.holds(x, y)) {
-                return under.front() - INSIDE + INSIDE_SPAN * Math.clamp((own - under.front()) / under.deep(), -1f, 1f);
+                return BodyRow.under(under.front() - INSIDE + INSIDE_SPAN * Math.clamp((own - under.front()) / under.deep(), -1f, 1f));
             }
         }
-        return own;
+        return BodyRow.open(own);
     }
 
     /**
      * The row of a body of {@code road} that is never hidden, a boss or one in the air: {@code own} unless it is over a
      * piece's covered ground at {@code x, y}, which puts it just before that piece's front, so it is seen whole.
      */
-    public float before(Path road, float x, float y, float own) {
+    public BodyRow before(Path road, float x, float y, float own) {
         List<Under> unders = this.under(road);
         for (int i = 0; i < unders.size(); i++) {
             Under under = unders.get(i);
             if (under.holds(x, y)) {
-                return Math.max(own, under.front() + BEFORE);
+                return BodyRow.open(Math.max(own, under.front() + BEFORE));
             }
         }
-        return own;
+        return BodyRow.open(own);
     }
 
     private List<Under> under(Path road) {

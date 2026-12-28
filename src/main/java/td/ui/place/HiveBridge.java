@@ -54,7 +54,9 @@ final class HiveBridge {
         bridge.back().lay(back, 0, -TALL);
         bridge.front().lay(front, 0, -TALL);
         LaidPieces dark = new LaidPieces();
-        dark.cut(DARK_ROAD, -0.8, 0.2, 0.8, 0.2, 0.8, 0.8, -0.8, 0.8);
+        // All of the deck that is seen between the parapets and their posts.
+        dark.cut(DARK_ROAD, -0.82, 0.18, -0.66, 0.18, -0.66, 0.1, 0.66, 0.1, 0.66, 0.18, 0.82, 0.18, 0.82, 0.81, 0.66, 0.81, 0.66, 0.86, -0.66, 0.86, -0.66, 0.81,
+                -0.82, 0.81);
         marks(dark, DARK_MARK);
         bridge.dark().lay(dark, 0, -TALL);
         return bridge;

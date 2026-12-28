@@ -11,12 +11,12 @@ final class HiveWilds {
     private static final Color NEEDLES = new Color(0x1E2B17);
     private static final Color NEEDLES_DARK = new Color(0x111D0D);
     private static final Color TRUNK = new Color(0x1D140D);
-    private static final Color STONE_CAP = new Color(0x4D4A43);
-    private static final Color STONE_LIT = new Color(0x3F3A32);
-    private static final Color STONE = new Color(0x2B2520);
-    private static final Color STONE_DARK = new Color(0x1B1511);
-    private static final Color FAR_LIT = new Color(0x28221E);
-    private static final Color FAR = new Color(0x1D1815);
+    private static final Color STONE_CAP = new Color(0x585855);
+    private static final Color STONE_LIT = new Color(0x474745);
+    private static final Color STONE = new Color(0x333331);
+    private static final Color STONE_DARK = new Color(0x20201F);
+    private static final Color FAR_LIT = new Color(0x302F2E);
+    private static final Color FAR = new Color(0x262524);
     private static final Color FAR_WOOD = new Color(0x141A10);
     /** How high a tree is over free ground, which it must not hide, and over any other. */
     private static final double LOW = 0.86;

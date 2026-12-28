@@ -212,21 +212,21 @@ class LoopDriverTest {
     }
 
     @Test
-    void aWonLevelsResultsWaitUntilItsLastDeathHasReadAndThenForTheLight() {
+    void aWonLevelsResultsWaitUntilItsLastDeathHasReadAndThenForTheBoardToRest() {
         GameEngine engine = engineInItsLastWave();
-        AtomicBoolean lightAtRest = new AtomicBoolean(true);
+        AtomicBoolean atRest = new AtomicBoolean(true);
         List<String> told = new ArrayList<>();
         LoopDriver<Integer> driver = endingTo(engine, Runnable::run, told,
-                new ShowLengths<>(_ -> 1, _ -> 2, _ -> lightAtRest.get()));
+                new ShowLengths<>(_ -> 1, _ -> 2, _ -> atRest.get()));
         engine.getGameWorld().enemies().clear();
         driver.loop().advance(HALF_A_SECOND);
 
         driver.loop().advance(HALF_A_SECOND);
         List<String> beforeItHasRead = List.copyOf(told);
-        lightAtRest.set(false);
+        atRest.set(false);
         driver.loop().advance(HALF_A_SECOND);
         List<String> beforeTheLightRests = List.copyOf(told);
-        lightAtRest.set(true);
+        atRest.set(true);
         driver.loop().advance(HALF_A_SECOND);
 
         assertThat(beforeItHasRead).containsExactly("WON");

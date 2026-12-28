@@ -40,9 +40,9 @@ XP and score go by the full price whatever a round is set to pay. A tower's boun
 pay on top.
 
 The kill or leak that ends a level settles its result; what moves on after it changes nothing, and nothing more is built,
-upgraded or sold. A won level plays its last death out at normal speed before the results come; `Space` brings them at
-once. A lost level pauses itself under the results, and may be played on at any speed: the enemies act on, the towers
-are silent.
+upgraded or sold. A won level plays its last death out at normal speed before the results come, and where the win turns the
+level's place over, that too; `Space` brings them at once. A lost level pauses itself under the results, and may be played on
+at any speed: the enemies act on, the towers are silent.
 
 The results sheet shows the level as it stood when it was decided: score, lives, credits, waves held and rounds with no
 leak; what the towers of each type did, sold ones included, and the standing tower that dealt the most, with a small map

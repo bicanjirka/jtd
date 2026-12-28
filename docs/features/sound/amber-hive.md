@@ -56,11 +56,12 @@ Each one that is loud enough to be noticed is a candidate; most should stay sile
 | A fish comes up in the pond | Siege, won | The third stretch; 2 to 3 s | the same | wants a little: one soft plop |
 | Windows and the gate's lamp waver | Siege; the windows once won too | all the time | none needed | none |
 | Bees at the village hive, calm | Siege | all the time | none needed | none, or a part of `amb.siege` |
-| Cells of the comb run full and dry | Swarming | about 5 s each, a few at a time | `HiveTimes.changed` | none; the hum carries it |
+| Cells of the comb run full and dry | Swarming | about 5 s each, a few at a time, one near the queen every 10 s | `HiveTimes.changed` | none; the hum carries it |
 | Workers crawl from cell to cell | Swarming | all the time | none needed | none |
-| The queen's amber breathes, deeper and faster in the last rounds | Swarming, not before the last round | every 3 to 6 s | `HiveTimes.breath` | could swell the hum with it |
+| The queen's amber breathes, deeper and faster in the last rounds | Swarming | every 4 to 6 s | `HiveTimes.breath` | could swell the hum with it |
 | A gust over the empty village: leaves, wrinkles on the pond | Swarming | Every other stretch of 5.5 s; 4 s | `HiveTimes.isGust` | wants one: dry wind, low |
 | Bees leave the village hive, restless | Swarming, before the last rounds | all the time | none needed | the hum behind straw, below |
+| The windmill's sails turn | Siege, and the level won | all the time between waves, slowly; still while a wave is out | `HiveMill.heading` (a turn takes some 16 s); a `GroundStir` of its own would tell a creak once a turn | wants one: old wood creaking, low and seldom |
 
 ## What the ground changes
 
@@ -69,7 +70,7 @@ Each comes with the place's next stage, as the ground spreads from the middle ov
 
 The turn is a scene of its own (`TurnTimes`, in seconds of the game's clock from the end of round 10), told only where that round was
 played to its end (`WaveClock.cleared`). The gate's leaves close from 0.55 and meet at 1.1; the houses go dark one by one until about
-3; the barricade bursts at 3.7 and its beams lie by 4.3; the plug of the amber bursts at 4.4 and its hole is open at 5. A round sent
+3; the barricade bursts at 4 and its beams lie by 4.6; the plug of the amber bursts at 4.4 and its hole is open at 5. A round sent
 into it runs the rest out in a third of a second, so a sound of it must be able to be cut or left out. The level won lights the
 village's windows one after another in the same way, under `sig.victory`: none needed.
 
@@ -85,7 +86,7 @@ village's windows one after another in the same way, under `sig.victory`: none n
 | The rubble under the bridge and the cart on the farm road are cleared | 4, 6; both are back before 11 | the one for all side roads, above; none as they come back |
 | The village hive stirs: light in its mouth | 13 | wants a little: a hum behind straw |
 | The village hive is torn open and the hurdle before it is gone | 14 | wants one: straw tearing, then the hum let out |
-| The amber glows more, then stands empty and dark | 14, 15; 16 | none; the Warden's own arrival says it |
+| The amber glows more, then stands empty and dark | 14 to 16; as the Warden steps out in 16 | none; the Warden's own arrival says it |
 | More cells of the comb are full, the amber's light reaches further | 12 to 16 | none |
 
 ## How the code tells it

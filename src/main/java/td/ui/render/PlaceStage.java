@@ -79,6 +79,11 @@ public record PlaceStage(GroundMotif motif, List<Path> lanes, List<Vec2> marks, 
         return this.past >= before.past && (this.act == before.act || this.past == this.began);
     }
 
+    /** Whether the round that comes is the level's last. */
+    public boolean isBeforeLast() {
+        return this.past == this.rounds - 1;
+    }
+
     /** How far the level has got, from 0 before its first round to 1 after its last. */
     public double grown() {
         return this.rounds == 0 ? 0 : (double) this.past / this.rounds;

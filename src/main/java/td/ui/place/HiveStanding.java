@@ -13,8 +13,11 @@ import java.util.Optional;
  */
 final class HiveStanding {
 
-    /** In cells: how far before the bridge's far edge whoever comes under it is under it, and how far before its near one it is out. */
-    private static final double COMES = 0.1;
+    /**
+     * In cells: how far before the bridge's far edge whoever comes under it is under it, so that what it wears below its
+     * feet is not painted on the deck, and how far before its near one it is out.
+     */
+    private static final double COMES = 0.5;
     private static final double GOES = 0.3;
 
     private HiveStanding() {
@@ -28,7 +31,7 @@ final class HiveStanding {
         SceneryPiece piece = SceneryPiece.of(at);
         return switch (at.kind()) {
             case POND, WAX -> Optional.empty();
-            case HOUSE, PEAK, TREE, BARRICADE, HURDLE, CART, RUBBLE -> Optional.of(piece);
+            case HOUSE, MILL, PEAK, TREE, BARRICADE, HURDLE, CART, RUBBLE -> Optional.of(piece);
             // Whoever has come out through one of these stands before it, however large: so each sorts where its mouth begins.
             case CITY -> Optional.of(mouth(piece, SceneryPiece.Cover.of(at.x(), at.y() + 1, 1, 1)));
             case CHAMBER -> Optional.of(mouth(piece, SceneryPiece.Cover.of(at.x() + 1, at.y() + 1, 1, 1)));

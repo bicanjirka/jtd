@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
+import td.ui.render.BodyRow;
 import td.ui.render.EnemyBeltDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RuneMark;
@@ -84,13 +85,13 @@ final class EnemySignFrameBuilder {
     }
 
     /** An enemy's belt, the row its body is painted at and how high on screen that body begins, its badge included. */
-    record Placed(EnemyBeltDraw belt, float row, float top) {
+    record Placed(EnemyBeltDraw belt, BodyRow row, float top) {
     }
 
     /** Adds {@code belts} to {@code into}, each at its enemy's row and knowing the room it has. */
     static void place(List<Placed> belts, List<PlacedDraw> into) {
         for (int i = 0; i < belts.size(); i++) {
-            into.add(PlacedDraw.of(cleared(belts, i), belts.get(i).row()));
+            into.add(belts.get(i).row().place(cleared(belts, i)));
         }
     }
 

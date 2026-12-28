@@ -120,10 +120,12 @@ public final class BoardRenderer {
             refused = CellFrameBuilder.refusal(highlighted, level.board().scale());
         }
 
+        EnemyMob[] enemies = this.world.enemies().getEnemies();
+        Scenery standing = this.lanes.standing(level, enemies, this.world.waves().clock(), this.roundsSent.getAsInt());
         TowerSpriteFrameBuilder spriteFrameBuilder = new TowerSpriteFrameBuilder(this.world, selection, gameTime,
                 interpolationAlpha, animationSeconds);
         TowerEffectFrameBuilder effectFrameBuilder = new TowerEffectFrameBuilder(this.world, gameTime,
-                interpolationAlpha, animationSeconds);
+                interpolationAlpha, animationSeconds, standing.underpasses());
         for (Tower tower : towers) {
             tower.accept(spriteFrameBuilder);
             effectFrameBuilder.add(tower);
@@ -136,8 +138,6 @@ public final class BoardRenderer {
         // What burns is known only once every tower is: the enemies are visited after them.
         List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world, gameTime, interpolationAlpha, animationSeconds);
         Optional<EnemyMob> selected = inspection.isPresent() ? this.world.enemySelection().selectedAlive() : Optional.empty();
-        EnemyMob[] enemies = this.world.enemies().getEnemies();
-        Scenery standing = this.lanes.standing(level, enemies, this.world.waves().clock(), this.roundsSent.getAsInt());
         EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected,
                 selection.focusAmong(towers), animationSeconds, effectFrameBuilder.heat(),
                 EnemyFrameBuilder.AuraBreaths.of(enemies, selected, gameTime, interpolationAlpha, animationSeconds),
@@ -168,7 +168,7 @@ public final class BoardRenderer {
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
         List<PlacedDraw> aim = this.aim.build(highlight, level, lanes.plan().isOpened(), interpolationAlpha, animationSeconds);
-        aim = withLevelSpells(aim, LevelSpellFrameBuilder.morale(this.world.spells().moraleMarks(), board, gameTime,
+        aim = withLevelSpells(aim, LevelSpellFrameBuilder.morale(this.world.spells().moraleMarks(), board, standing.underpasses(), gameTime,
                 interpolationAlpha));
         aim = withLevelSpells(aim, LevelSpellFrameBuilder.breaches(this.world.spells().breaches(), board, lanes.plan().isOpened(), gameTime,
                 interpolationAlpha));

@@ -60,7 +60,7 @@ final class HiveVillage {
         new Rises(west, 0, this.map.wide() + 1 - west, this.map.tall())
                 .lay(relief, (x, y) -> 0.35 + 0.9 * uneven.applyAsDouble(x, y),
                         (x, y) -> Math.min(this.map.gap(x, y) - 0.15, 1.35 - this.map.fromDwellings(x, y)), earth, List.of(earth));
-        this.map.all(LandmarkKind.HOUSE).forEach(house -> this.yard(relief, house));
+        this.map.all(LandmarkKind.HOUSE, LandmarkKind.MILL).forEach(house -> this.yard(relief, house));
         this.map.all(LandmarkKind.CITY).forEach(city -> court(relief, city));
         relief.lay(new VillageLanes(this.map).trodden(), this.swarms ? LANE_DESERTED : LANE);
         this.map.all(LandmarkKind.POND).forEach(pond -> this.pond(relief, pond));

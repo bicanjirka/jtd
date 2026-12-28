@@ -93,6 +93,24 @@ final class PathMarkerFrameBuilder {
         return draws;
     }
 
+    /** The markers of every lane {@code lanes} has once nobody walks them any more: the dashes, and the chevrons as strongly as is {@code left}. */
+    static List<PathMarkerDraw> ending(LaneSketch lanes, int scale, double animationSeconds, double left) {
+        List<PathMarkerDraw> draws = new ArrayList<>();
+        for (LaneSketch.Course course : lanes.courses()) {
+            for (ArcLengthPath.Span stretch : course.marked()) {
+                addDashes(draws, course, stretch, scale);
+                if (left > 0) {
+                    List<PathMarkerDraw> chevrons = new ArrayList<>();
+                    addChevrons(chevrons, course, stretch, scale, animationSeconds, 0);
+                    for (PathMarkerDraw chevron : chevrons) {
+                        draws.add(chevron.withStrength((float) left));
+                    }
+                }
+            }
+        }
+        return draws;
+    }
+
     /** The markers of {@code courses} that a turn of the roads changes: all but the dashes of the first. */
     private static List<PathMarkerDraw> turned(List<LaneSketch.Course> courses, int scale, double animationSeconds) {
         List<PathMarkerDraw> draws = new ArrayList<>();

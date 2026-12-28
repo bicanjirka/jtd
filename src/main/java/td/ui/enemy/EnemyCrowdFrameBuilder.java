@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.ui.render.BodyRow;
 import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyBodyDraw;
@@ -31,31 +32,31 @@ final class EnemyCrowdFrameBuilder {
     private final List<Badge> badges = new ArrayList<>();
 
     /** An enemy's bars, with the row its body is painted at. */
-    private record Bars(EnemyBarsDraw draw, float row) {
+    private record Bars(EnemyBarsDraw draw, BodyRow row) {
     }
 
     /** An enemy's badge of rank, with the row its body is painted at. */
-    private record Badge(RankBadgeDraw draw, float row) {
+    private record Badge(RankBadgeDraw draw, BodyRow row) {
     }
 
-    void addBody(EnemyBodyDraw body, float row) {
+    void addBody(EnemyBodyDraw body, BodyRow row) {
         this.living.add(new EnemyHiddenFrameBuilder.Living(body, row));
     }
 
     /** Adds {@code belt}, unless there is none, of an enemy whose body and badge begin at {@code top} on screen. */
-    void addBelt(EnemyBeltDraw belt, float row, float top) {
+    void addBelt(EnemyBeltDraw belt, BodyRow row, float top) {
         if (belt != null) {
             this.belts.add(new EnemySignFrameBuilder.Placed(belt, row, top));
         }
     }
 
-    void addBars(EnemyBarsDraw draw, float row) {
+    void addBars(EnemyBarsDraw draw, BodyRow row) {
         if (draw != null) {
             this.bars.add(new Bars(draw, row));
         }
     }
 
-    void addBadge(RankBadgeDraw draw, float row) {
+    void addBadge(RankBadgeDraw draw, BodyRow row) {
         if (draw != null) {
             this.badges.add(new Badge(draw, row));
         }
@@ -76,14 +77,14 @@ final class EnemyCrowdFrameBuilder {
         List<EnemyHiddenFrameBuilder.Cover> covers = EnemyHiddenFrameBuilder.covers(this.living, towers, scale);
         for (Badge badge : this.badges) {
             RankBadgeDraw draw = badge.draw();
-            into.add(PlacedDraw.of(isChevron(draw) ? draw.faded(clearOfBodies(draw, covers)) : draw, badge.row()));
+            into.add(badge.row().place(isChevron(draw) ? draw.faded(clearOfBodies(draw, covers)) : draw));
         }
         EnemySignFrameBuilder.place(this.belts, into);
         List<EnemyBarsDraw> before = new ArrayList<>(this.bars.size());
         for (Bars placed : this.bars) {
             EnemyBarsDraw stepped = steppedDown(placed.draw(), before);
             before.add(stepped);
-            into.add(PlacedDraw.of(stepped, placed.row()));
+            into.add(placed.row().place(stepped));
         }
         EnemyHiddenFrameBuilder.add(this.living, covers, into);
     }

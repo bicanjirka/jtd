@@ -219,7 +219,7 @@ final class LoopDriver<F> {
         });
     }
 
-    /** Has the EDT show the results, once they are due. The frame just built is the one whose light counts. */
+    /** Has the EDT show the results, once they are due. The frame just built is the one that counts. */
     private void reportResults() {
         if (this.resultsOwed && !this.standstill.isOn() && this.isEndRead()) {
             this.resultsOwed = false;
@@ -229,7 +229,7 @@ final class LoopDriver<F> {
 
     private boolean isEndRead() {
         return this.resultsAsked || this.engine.outcome() == LevelOutcome.LOST
-                || this.gameTime >= this.readAt && this.lengths.lightAtRest().test(this.latestFrame);
+                || this.gameTime >= this.readAt && this.lengths.atRest().test(this.latestFrame);
     }
 
     /** Runs {@code reaction} on the EDT, unless another game is in play by then. */

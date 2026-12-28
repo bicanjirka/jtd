@@ -27,9 +27,4 @@ public record EnemyBodyDraw(EnemyLook look, float x, float y, double headingRadi
         return new EnemyBodyDraw(this.look, toX, toY, heading, this.scale, this.cloakProgress, this.rank, this.walked, this.cast,
                 this.body, this.affix);
     }
-
-    /** The row it is painted at, where all that is laid on it goes too. */
-    public float row() {
-        return PlacedDraw.rowOf(this.y, this.scale);
-    }
 }

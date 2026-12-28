@@ -36,6 +36,12 @@ public record RenderFrame(int scale, int maxX, int maxY,
         return new BoardShow(this.dark.mood().asked(), place.isPresent() ? place.get().stirs() : List.of());
     }
 
+    /** Whether neither a boss's dark still sweeps over the ground nor the place still turns over. */
+    public boolean isAtRest() {
+        Optional<PlaceDraw> place = this.plan.place();
+        return this.dark.isSettled() && (place.isEmpty() || place.get().isTold());
+    }
+
     /** The towers in the scene, back to front. */
     public List<TowerSpriteDraw> towerSprites() {
         return this.scene.stream().filter(TowerSpriteDraw.class::isInstance).map(TowerSpriteDraw.class::cast).toList();

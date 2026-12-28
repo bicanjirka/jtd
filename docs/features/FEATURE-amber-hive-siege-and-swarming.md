@@ -314,6 +314,7 @@ fall by more than a few). ⭐ The concept still of 2026-12-28 moved no road; it 
 | Queen's chamber | 2,5 · 3,5 · 2,6 |
 | Pond | 12,6 to 14,8 |
 | Village hive | 18,10 · 19,10 · 19,11 (its road starts in 18,11) |
-| Houses | 12,5 · 15,5 · 11,8 · 15,8 · 13,10 · 18,4 · 19,8 |
+| Houses | 12,5 · 15,5 · 11,8 · 15,8 · 13,10 · 19,8 |
+| Windmill | 18,4 |
 | Peaks | 9,0 · 10,0 · 15,0 · 16,0 |
 | Trees | 6,0 · 6,8 · 8,9 · 7,11 · 8,11 · 8,12 |

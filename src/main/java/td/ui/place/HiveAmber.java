@@ -33,18 +33,20 @@ final class HiveAmber {
     /** How much of her the amber before her hides. */
     private static final double CLOUDED = 0.42;
     private static final Look SEALED = new Look(new Planes(new Color(0x544934), new Color(0x483B24), new Color(0x372817), new Color(0x23160C)),
-            new Color(0x260C08), new Color(0x877043));
+            new Color(0x260C08), new Color(0x877043), new Hole(new Color(0x483B24), new Color(0x0D0703)));
     private static final Look WOKEN = new Look(new Planes(new Color(0x8A6A2C), new Color(0x7A5419), new Color(0x633B06), new Color(0x3E1F03)),
-            new Color(0x4A1408), new Color(0xB08A40));
+            new Color(0x4A1408), new Color(0xB08A40), new Hole(new Color(0x7A5419), new Color(0x271304)));
     private static final Look BURNING = new Look(new Planes(new Color(0xB48F42), new Color(0x9E6F20), new Color(0x804E08), new Color(0x522A04)),
-            new Color(0x5E170B), new Color(0xD9B25C));
+            new Color(0x5E170B), new Color(0xD9B25C), new Hole(new Color(0x9E6F20), new Color(0x341A05)));
     private static final Look SPENT = new Look(new Planes(new Color(0x4A3A22), new Color(0x3B2A14), new Color(0x2C1C0C), new Color(0x1B0F06)),
-            new Color(0x1B0F06), new Color(0x1B0F06));
-    private static final Color HOLE = new Color(0x0D0703);
+            new Color(0x1B0F06), new Color(0x1B0F06), new Hole(new Color(0x8A6426), new Color(0x221308)));
     /** The hole, as corners across and up from the middle of the lump's foot, in cells. */
     private static final double[] MOUTH = {0.27, 0.95, 0.2, 0.5, 0.3, 0.12, 0.52, -0.1, 0.8, -0.14, 1.2, -0.2, 1.2, 0.95};
+    /** The same of the shell she has broken out of. */
+    private static final double[] BROKEN = {0.27, 0.95, 0.14, 0.5, -0.12, 0.34, -0.3, 0.02, -0.12, -0.24, -0.2, -0.52, 0.14, -0.66, 0.36, -0.46, 1.2, -0.4, 1.2, 0.95};
 
-    private static final Area CUT = cut();
+    /** The hole of the woken amber, whole. */
+    private static final LaidPieces OPENED = hollow(cut(hole(MOUTH)), WOKEN);
     /** Where in the hole its plug bursts from, in cells from the middle of the foot. */
     private static final double BURST_X = 0.62;
     private static final double BURST_Y = MIDDLE + 0.36;
@@ -56,19 +58,26 @@ final class HiveAmber {
     private HiveAmber() {
     }
 
-    /** What the hole takes of the lump. */
-    private static Area cut() {
-        Area cut = new Area(LaidPieces.outline(MOUTH));
-        cut.transform(AffineTransform.getTranslateInstance(0, MIDDLE));
+    private static Area hole(double[] corners) {
+        Area hole = new Area(LaidPieces.outline(corners));
+        hole.transform(AffineTransform.getTranslateInstance(0, MIDDLE));
+        return hole;
+    }
+
+    /** What {@code hole} takes of the lump. */
+    private static Area cut(Area hole) {
+        Area cut = new Area(hole);
         cut.intersect(whole());
         return cut;
     }
 
-    /** What of the hole lies in the dark behind its lip, how thick the amber is there. */
-    private static Area lip(Area cut) {
-        Area lip = new Area(cut);
-        lip.subtract(cut.createTransformedArea(AffineTransform.getTranslateInstance(0.09, 0.07)));
-        return lip;
+    /** What is seen in {@code cut}: how thick the amber is, in the far side of the hole, and the dark behind. */
+    private static LaidPieces hollow(Area cut, Look look) {
+        LaidPieces hollow = new LaidPieces();
+        hollow.lay(cut, look.hole().edge());
+        hollow.layWithin(cut, cut.createTransformedArea(AffineTransform.getTranslateInstance(0.09, 0.07)), look.planes().shade());
+        hollow.layWithin(cut, cut.createTransformedArea(AffineTransform.getTranslateInstance(0.19, 0.16)), look.hole().dark());
+        return hollow;
     }
 
     /**
@@ -85,14 +94,9 @@ final class HiveAmber {
             double out = 1.1 * open * (i % 2 == 0 ? 1 : 0.6 + 0.4 * open);
             corners[i] = new double[] {BURST_X + Math.cos(angle) * out, BURST_Y + Math.sin(angle) * out};
         }
-        Area hole = new Area(FlatShapes.polygon(corners));
-        hole.intersect(CUT);
-        g.setColor(HOLE);
-        g.fill(hole);
-        Area lip = lip(CUT);
-        lip.intersect(hole);
-        g.setColor(WOKEN.planes().light());
-        g.fill(lip);
+        LaidPieces hole = new LaidPieces();
+        hole.layWithin(FlatShapes.polygon(corners), OPENED);
+        hole.paint(g);
         for (int i = 0; i < SPLINTERS; i++) {
             splinter(g, i, since);
         }
@@ -130,17 +134,33 @@ final class HiveAmber {
         }
     }
 
-    /** The lump, and in it her body and her crown. */
-    private record Look(Planes planes, Color queen, Color crown) {
+    /** The hole in it: the edge, which shows how thick the amber is, and the dark behind. */
+    private record Hole(Color edge, Color dark) {
+
+        Hole toward(Hole other, float share) {
+            return new Hole(Tones.toward(this.edge, other.edge, share), Tones.toward(this.dark, other.dark, share));
+        }
+    }
+
+    /** The lump, in it her body and her crown, and its hole. */
+    private record Look(Planes planes, Color queen, Color crown, Hole hole) {
 
         Look toward(Look other, float share) {
             return new Look(this.planes.toward(other.planes, share), Tones.toward(this.queen, other.queen, share),
-                    Tones.toward(this.crown, other.crown, share));
+                    Tones.toward(this.crown, other.crown, share), this.hole.toward(other.hole, share));
         }
     }
 
     /** What has become of it: {@code sealed} or open, how far it {@code glows} of the most it does, and whether she is {@code gone}. */
     record State(boolean sealed, float glows, boolean gone) {
+
+        static final State SEALED = new State(true, 0, false);
+        static final State SPENT = new State(false, 0, true);
+
+        /** Open with her in it, glowing as far as {@code glows} says. */
+        static State glowing(float glows) {
+            return new State(false, glows, false);
+        }
     }
 
     static StandingPieces of(State state) {
@@ -152,10 +172,8 @@ final class HiveAmber {
             amber.back().lay(lump, 0, 0);
             return amber;
         }
-        Area hole = new Area(LaidPieces.outline(MOUTH));
-        hole.transform(AffineTransform.getTranslateInstance(0, MIDDLE));
-        amber.back().lay(CUT, HOLE);
-        amber.back().lay(lip(CUT), look.planes().light());
+        Area hole = hole(state.gone() ? BROKEN : MOUTH);
+        amber.back().lay(hollow(cut(hole), look), 0, 0);
         lump.layInto(amber.front(), hole);
         return amber;
     }

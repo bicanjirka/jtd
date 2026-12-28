@@ -123,6 +123,10 @@ public final class Java2DFrameRenderer {
         }
         this.groundPainter.paint(g2, layout, GroundCover.of(frame), frame.dark(), this.light,
                 GroundMoods.Spread.of(frame.plan().place()));
+        this.standing = Optional.empty();
+        if (frame.plan().place().filter(place -> !place.stage().landmarks().isEmpty()).isPresent()) {
+            this.standingOn(frame).paintLight(g2);
+        }
         frame.plan().place().ifPresent(place -> PlacePainter.paintLife(g2, place, new PlacePainter.Board(frame.scale(), frame.maxX(), frame.maxY(),
                 frame.dark().mood().turned()), frame.dark()));
         frame.plan().cracks().forEach(crack -> CrackPainter.paint(g2, crack, frame.scale()));
@@ -151,7 +155,6 @@ public final class Java2DFrameRenderer {
             this.clock.leave();
         }
 
-        this.standing = Optional.empty();
         boolean onGround = true;
         for (BoardDraw draw : frame.scene()) {
             if (onGround && !draw.liesOnGround()) {
@@ -202,11 +205,11 @@ public final class Java2DFrameRenderer {
         }
     }
 
-    /** What stands on {@code frame}'s place: looked up once in a paint, however many pieces stand. */
+    /** What stands on {@code frame}'s place: looked up once in a paint, however many pieces stand, and once its ground is painted. */
     private PlacePainter.Standing standingOn(RenderFrame frame) {
         if (this.standing.isEmpty()) {
             this.standing = frame.plan().place().map(place -> PlacePainter.standing(
-                    new PlacePainter.Seen(place, frame.dark(), this.light, this.groundPainter.coming(place.stage())),
+                    new PlacePainter.Seen(place, this.groundPainter.dark(), this.groundPainter.coming(place.stage())),
                     new PlacePainter.Board(frame.scale(), frame.maxX(), frame.maxY(), frame.dark().mood().turned())));
         }
         return this.standing.orElseThrow(() -> new IllegalStateException("A piece stands in a frame that has no place"));

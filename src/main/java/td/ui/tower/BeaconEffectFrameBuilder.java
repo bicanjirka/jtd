@@ -124,7 +124,7 @@ final class BeaconEffectFrameBuilder {
         Optional<EnemyMob> enemy = this.world.enemySelection().pointedOut();
         if (enemy.isPresent() && !enemy.get().isDead()) {
             EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy.get(), this.interpolationAlpha);
-            this.frame.addAt(new PointedOutDraw(body.x(), body.y(), body.scale()), body.row());
+            this.frame.addOn(enemy.get(), body, new PointedOutDraw(body.x(), body.y(), body.scale()));
         }
     }
 
@@ -187,8 +187,8 @@ final class BeaconEffectFrameBuilder {
             if (light > 0f && !enemy.isDead() && !enemy.isHidden() && this.litDrawn.add(enemy)) {
                 EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
                 boolean mine = held.isPresent() && held.get() == enemy;
-                this.frame.addAt(new LitEnemyDraw(body.x(), body.y(), body.scale(), light * light * (3f - 2f * light),
-                        (float) Math.atan2(-dy, -dx), mine), body.row());
+                this.frame.addOn(enemy, body, new LitEnemyDraw(body.x(), body.y(), body.scale(), light * light * (3f - 2f * light),
+                        (float) Math.atan2(-dy, -dx), mine));
             }
         }
     }

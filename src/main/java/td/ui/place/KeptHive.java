@@ -5,6 +5,7 @@ import td.ui.paint.FlatShapes;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Shape;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
@@ -21,6 +22,10 @@ final class KeptHive {
     private static final Color HOLE = new Color(0x0D0703);
     private static final Color GLOW = new Color(0x8A5A1C);
     private static final Color GLOW_DEEP = new Color(0x4F2F0C);
+    private static final Color TORN = new Color(0x704A1C);
+    /** The floor inside the torn hive: darker than the straw round it, or it reads as a board set into it. */
+    private static final Color FLOOR = new Color(0x3A220C);
+    private static final Color INSIDE = new Color(0x331D0A);
     private static final double HALF = 0.87;
     private static final double TALL = 2.08;
     private static final double FOOT = -0.06;
@@ -48,8 +53,13 @@ final class KeptHive {
         if (state == State.OPEN) {
             Area hole = new Area(LaidPieces.outline(-1.2, -0.86, -0.86, -0.9, -0.72, -1.02, -0.55, -0.92, -0.38, -0.98, -0.2, -0.8, -0.12, -0.52, -0.2, -0.3,
                     -0.16, -0.16, -1.2, -0.16));
-            hive.back().layWithin(body, hole, HOLE);
-            hive.back().layWithin(body, LaidPieces.outline(-0.9, -0.16, -0.72, -0.5, -0.36, -0.54, -0.2, -0.16), GLOW_DEEP);
+            // The light of the inside lies on the torn straw all round it, and dies away upward.
+            hive.back().layWithin(body, hole, TORN);
+            Area within = new Area(hole);
+            within.intersect(hole.createTransformedArea(AffineTransform.getTranslateInstance(-0.06, 0.07)));
+            within.intersect(new Area(body));
+            hive.back().lay(within, INSIDE);
+            hive.back().layWithin(within, LaidPieces.outline(-1.2, -0.42, -0.62, -0.46, -0.42, -0.58, 0, -0.62, 0, 0, -1.2, 0), FLOOR);
             straw.layInto(hive.front(), hole);
             return hive;
         }

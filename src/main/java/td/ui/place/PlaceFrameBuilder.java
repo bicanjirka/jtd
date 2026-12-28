@@ -53,7 +53,7 @@ public final class PlaceFrameBuilder {
             spread = TurnTimes.spread(scene.get().seconds());
         }
         boolean begun = firstCalm && !waves.out() || scene.isEmpty() && TurnTimes.isTurned(stage.get());
-        PlaceDraw place = new PlaceDraw(stage.get(), animationSeconds, begun, life, stage.get().opened() ? open : 0, spread, List.of(), scene);
+        PlaceDraw place = new PlaceDraw(stage.get(), animationSeconds, begun, life, stage.get().opened() ? open : 0, spread, List.of(), scene, 0, 0);
         return Optional.of(place.withStirs(PlaceStirs.of(place, stages.width(), taken, !waves.out())));
     }
 

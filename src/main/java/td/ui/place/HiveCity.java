@@ -21,8 +21,8 @@ final class HiveCity {
     private static final Color DARK = new Color(0x120D0A);
     private static final Color SPIRE_LIT = new Color(0x453A33);
     private static final Color SPIRE = new Color(0x2A201D);
-    private static final Color GLOW = new Color(0x7B5520);
-    private static final Color GLOW_FAR = new Color(0x523618);
+    /** The way through the open gate, from its dark mouth to the light at its far end. */
+    private static final Color[] PASSAGE = {new Color(0x2B1B0E), new Color(0x523618), new Color(0x7B5520), new Color(0xA87A35)};
     private static final Color WOOD = new Color(0x4A3826);
     private static final Color WOOD_DARK = new Color(0x33241A);
     private static final Color IRON = new Color(0x17120F);
@@ -86,13 +86,18 @@ final class HiveCity {
     private static void roofs(LaidPieces onto, boolean lit) {
         HiveHouses.Roofs roofs = HiveHouses.OF_THE_CITY;
         HiveHouses.ridged(onto, roofs, new HiveHouses.Build(0.34, 0.24, 0.28, 0.5), 1.12, 1.78);
+        window(onto, 0.99, 1.6, lit);
         HiveHouses.gabled(onto, roofs, new HiveHouses.Build(0.36, 0.26, 0.3, 0.5), 2.56, 1.72);
+        window(onto, 2.42, 1.52, lit);
         HiveHouses.gabled(onto, roofs, new HiveHouses.Build(0.34, 0.24, 0.28, 0.5), 1.5, 2.36);
+        window(onto, 1.4, 2.16, lit);
         HiveHouses.ridged(onto, roofs, new HiveHouses.Build(0.38, 0.24, 0.28, 0.5), 2.38, 2.38);
+    }
+
+    /** A window of the house laid last, so that a house before it hides it too. */
+    private static void window(LaidPieces onto, double x, double y, boolean lit) {
         if (lit) {
-            onto.lay(new Rectangle2D.Double(1.2, 1.6, 0.11, 0.1), WINDOW);
-            onto.lay(new Rectangle2D.Double(2.42, 1.52, 0.11, 0.11), WINDOW);
-            onto.lay(new Rectangle2D.Double(1.4, 2.16, 0.1, 0.11), WINDOW);
+            onto.lay(new Rectangle2D.Double(x, y, 0.11, 0.11), WINDOW);
         }
     }
 
@@ -101,25 +106,27 @@ final class HiveCity {
         onto.cut(FACE, 0.1, 0.1, 0.3, -0.16, 0.3, 2.5, 0.1, 2.72);
         onto.cut(TOP, 0.3, -0.16, 0.56, -0.16, 0.56, 2.42, 0.3, 2.42);
         onto.cut(LIT, 0.3, -0.16, 0.36, -0.16, 0.36, 2.42, 0.3, 2.42);
-        gateway(onto, 0.07, open ? GLOW_FAR : DARK);
+        gateway(onto, 0, DARK);
         if (open) {
-            gateway(onto, 0, GLOW);
+            for (int i = 0; i < PASSAGE.length; i++) {
+                gateway(onto, 0.05 + i * 0.065, PASSAGE[i]);
+            }
         }
     }
 
-    /** The way through, seen aslant: {@code far} further in. */
+    /** The way through, seen aslant, as it is {@code far} further in: narrower, and its crown lower. */
     private static void gateway(LaidPieces onto, double far, Color tone) {
-        onto.cut(tone, 0.09 + far, 1.98, 0.09 + far, 1.3 - far, 0.17 + far, 1.14 - far, 0.3 + far, 1.08 - far, 0.5 + far, 1.08 - far, 0.5 + far, 1.98);
+        double crown = 1.02 + far * 0.9;
+        onto.cut(tone, 0.06 + far, 2.02, 0.06 + far, crown + 0.26, 0.15 + far, crown + 0.08, 0.28 + far, crown, 0.6, crown, 0.6, 2.02);
     }
 
-    /** What spans the gate from one turret to the other. */
+    /** The gatehouse over the gate, from one turret to the other: a roof whose ridge runs along the wall. */
     private static void lintel(LaidPieces onto) {
-        onto.cut(SIDE, 0.34, 0.78, 0.44, 0.78, 0.44, 1.98, 0.34, 1.98);
-        onto.cut(TOP, 0.4, 0.7, 0.88, 0.7, 0.88, 2.0, 0.4, 2.0);
-        for (double at = 0.8; at < 1.9; at += 0.3) {
-            onto.cut(LIT, 0.36, at, 0.5, at, 0.5, at + 0.16, 0.36, at + 0.16);
-            onto.cut(FACE, 0.36, at + 0.16, 0.5, at + 0.16, 0.5, at + 0.21, 0.36, at + 0.21);
-        }
+        HiveHouses.Roofs roofs = HiveHouses.OF_THE_CITY;
+        onto.cut(SIDE, 0.37, 0.86, 0.46, 0.8, 0.46, 2.02, 0.37, 2.02);
+        onto.cut(FACE, 0.42, 2.02, 0.42, 1.88, 0.64, 1.6, 0.86, 1.88, 0.86, 2.02);
+        onto.cut(roofs.lit(), 0.36, 0.8, 0.64, 0.42, 0.64, 1.62, 0.36, 2.0);
+        onto.cut(roofs.body(), 0.64, 0.42, 0.9, 0.8, 0.9, 2.0, 0.64, 1.62);
     }
 
     /**

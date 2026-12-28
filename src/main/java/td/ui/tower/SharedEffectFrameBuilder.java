@@ -1,16 +1,20 @@
 package td.ui.tower;
 
 import td.effect.IceKind;
+import td.enemy.EnemyMob;
 import td.tower.ShatterMark;
 import td.tower.Tower;
+import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.paint.Wind;
 import td.ui.render.BoardDraw;
 import td.ui.render.EffectLook;
+import td.ui.render.EnemyBodyDraw;
 import td.ui.render.LoadedMissile;
 import td.ui.render.PlacedDraw;
 import td.ui.render.ShatterDraw;
 import td.ui.render.TowerEffectDraw;
+import td.ui.render.Underpasses;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
@@ -33,14 +37,17 @@ final class SharedEffectFrameBuilder {
     private final int gameTime;
     private final double interpolationAlpha;
     private final double animationSeconds;
+    /** Where the enemies are under what stands on the level's place. */
+    private final Underpasses underpasses;
     /** The foot of the tower being visited, where what it does at itself stands. */
     private float towerFoot;
 
-    SharedEffectFrameBuilder(int scale, int gameTime, double interpolationAlpha, double animationSeconds) {
+    SharedEffectFrameBuilder(int scale, int gameTime, double interpolationAlpha, double animationSeconds, Underpasses underpasses) {
         this.scale = scale;
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.animationSeconds = animationSeconds;
+        this.underpasses = underpasses;
     }
 
     int scale() {
@@ -72,6 +79,16 @@ final class SharedEffectFrameBuilder {
     /** Something that stands, flies or lands at its own place: {@code foot} is the screen row of its ground. */
     void addAt(BoardDraw draw, float foot) {
         this.draws.add(PlacedDraw.of(draw, foot));
+    }
+
+    /** Something on {@code enemy}, whose {@code body} it is: painted with that body, and hidden with it. */
+    void addOn(EnemyMob enemy, EnemyBodyDraw body, BoardDraw draw) {
+        this.addOn(enemy, body, draw, 0f);
+    }
+
+    /** The same, so many rows {@code nearer} the eye than what else is on it. */
+    void addOn(EnemyMob enemy, EnemyBodyDraw body, BoardDraw draw, float nearer) {
+        this.draws.add(EnemyFrameBuilder.rowOf(enemy, body, this.underpasses).place(draw, nearer));
     }
 
     /** What was added, in the order it was. */

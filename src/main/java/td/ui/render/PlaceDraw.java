@@ -16,13 +16,31 @@ import java.util.Optional;
  * @param spread  how far this stage may have spread over the one before it, 1 for as far as it goes
  * @param stirs   what of it is heard too
  * @param scene   the scene this stage came in, if it came in one
+ * @param left    how far the boss of the last round, which waits in the place until then, has stepped out of it: 1 once it is
+ *                gone. Told while that round is out and 0 before it; the stage after it tells by itself
+ * @param blown   for how many seconds the wind has turned what it turns there, a weak wind counting for less
  */
 public record PlaceDraw(PlaceStage stage, double seconds, boolean begun, double life, double torn, double spread, List<GroundStir> stirs,
-                        Optional<PlaceScene> scene) {
+                        Optional<PlaceScene> scene, double left, double blown) {
 
     /** The same with {@code stirs} on it. */
     public PlaceDraw withStirs(List<GroundStir> stirs) {
-        return new PlaceDraw(this.stage, this.seconds, this.begun, this.life, this.torn, this.spread, stirs, this.scene);
+        return new PlaceDraw(this.stage, this.seconds, this.begun, this.life, this.torn, this.spread, stirs, this.scene, this.left, this.blown);
+    }
+
+    /** The same with the boss that waited in the place as far out of it as {@code left} says. */
+    public PlaceDraw withLeft(double left) {
+        return new PlaceDraw(this.stage, this.seconds, this.begun, this.life, this.torn, this.spread, this.stirs, this.scene, left, this.blown);
+    }
+
+    /** The same after {@code blown} seconds of wind. */
+    public PlaceDraw withBlown(double blown) {
+        return new PlaceDraw(this.stage, this.seconds, this.begun, this.life, this.torn, this.spread, this.stirs, this.scene, this.left, blown);
+    }
+
+    /** Whether no scene is still turning the ground over. */
+    public boolean isTold() {
+        return this.scene.isEmpty() || this.spread >= 1;
     }
 
     /** How much of what is loud stirs: it goes well before the rest does as a wave is sent, and comes back after it. */

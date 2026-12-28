@@ -36,11 +36,11 @@ class TowerEffectFrameBuilderTest {
     void aTowerNoWaveHasUsedWearsTheRefundMarkUntilOneHas() {
         GameWorld context = WorldFixtures.newWorld();
         Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 0, 0);
-        TowerEffectFrameBuilder unused = new TowerEffectFrameBuilder(context, 0, 0.0, 0.0);
+        TowerEffectFrameBuilder unused = new TowerEffectFrameBuilder(context, 0, 0.0, 0.0, Underpasses.none());
         unused.addStatus(tower);
 
         WorldFixtures.passAWave(context);
-        TowerEffectFrameBuilder used = new TowerEffectFrameBuilder(context, 0, 0.0, 0.0);
+        TowerEffectFrameBuilder used = new TowerEffectFrameBuilder(context, 0, 0.0, 0.0, Underpasses.none());
         used.addStatus(tower);
 
         assertThat(unused.build()).extracting(PlacedDraw::draw).singleElement().isInstanceOf(RefundMarkDraw.class);

@@ -40,6 +40,7 @@ final class GroundMoods {
     private Optional<Change> change = Optional.empty();
     /** How far the sweep had got when the ground it brings was last not whole yet. */
     private float waited;
+    private BoardDark dark = BoardDark.none();
 
     /** Its fields are painted by {@code zones}. */
     GroundMoods(ZonePainter zones) {
@@ -113,6 +114,14 @@ final class GroundMoods {
         this.change = Optional.empty();
     }
 
+    /**
+     * The dark as the ground was last painted in it: it comes later than the frame's where its picture was not whole yet.
+     * What of a standing thing is ground darkens by this, and so with the ground beside it.
+     */
+    BoardDark dark() {
+        return this.dark;
+    }
+
     /** Whether a place's next stage waits to spread or is spreading. */
     boolean isSpreading() {
         return this.change.isPresent();
@@ -136,6 +145,7 @@ final class GroundMoods {
     private void paintChange(Graphics2D g2, Change change, Scene scene, GroundMood mood) {
         GroundPainter.Layout layout = scene.layout();
         this.shown = Optional.of(new Shown(scene.bare(), mood));
+        this.dark = BoardDark.settled(mood);
         g2.drawImage(this.picture(scene.on(change.before()), mood), 0, 0, null);
         if (change.far() > 0) {
             Vec2 from = PlacePainter.spreadsFrom(layout.stage().orElseThrow(),
@@ -157,12 +167,14 @@ final class GroundMoods {
             under = dark.mood();
         }
         this.shown = Optional.of(new Shown(scene.bare(), under));
+        this.dark = BoardDark.settled(under);
         g2.drawImage(this.picture(scene, under), 0, 0, null);
         if (dark.isSettled() || under.equals(dark.mood())) {
             return;
         }
         if (ready) {
             float swept = (dark.swept() - this.waited) / (1 - this.waited);
+            this.dark = new BoardDark(under, dark.mood(), swept, dark.x(), dark.y());
             GroundSweep.paint(g2, this.picture(scene, dark.mood()), dark.x(), dark.y(), swept, scene.layout());
         } else {
             this.waited = dark.swept();

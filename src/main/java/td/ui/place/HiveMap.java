@@ -3,6 +3,7 @@ package td.ui.place;
 import td.board.Landmark;
 import td.board.LandmarkKind;
 import td.path.Vec2;
+import td.ui.render.PlaceDraw;
 import td.ui.render.PlaceStage;
 
 import java.util.Arrays;
@@ -25,7 +26,7 @@ final class HiveMap {
         this.site = site;
         this.roads = new HiveRoads(site.stage(), site.board().scale());
         this.gaps = new RoadGaps(this.roads.all(), site.wide(), site.tall());
-        this.dwellings = this.all(LandmarkKind.HOUSE, LandmarkKind.POND);
+        this.dwellings = this.all(LandmarkKind.HOUSE, LandmarkKind.MILL, LandmarkKind.POND);
         List<Landmark> wood = this.all(LandmarkKind.TREE, LandmarkKind.BARRICADE);
         this.woodWest = wood.stream().mapToInt(Landmark::x).min().orElse(0);
         this.woodEast = wood.stream().mapToInt(at -> at.x() + at.wide()).max().orElse(0);
@@ -64,7 +65,16 @@ final class HiveMap {
 
     /** Whether the hive lives and the village lies dark: in every act after the first, until the level is won. */
     boolean swarms() {
-        return this.stage().act() > 0 && this.stage().past() < this.stage().rounds();
+        return swarms(this.stage());
+    }
+
+    static boolean swarms(PlaceStage stage) {
+        return stage.act() > 0 && stage.past() < stage.rounds();
+    }
+
+    /** How far the boss that waits in this stage is out in {@code place}, also where the stage after it is already told and spreads over it. */
+    double left(PlaceDraw place) {
+        return place.stage().past() > this.stage().past() ? 1 : place.left();
     }
 
     /** The landmarks of {@code kinds}, as the level lists them. */
@@ -73,7 +83,7 @@ final class HiveMap {
         return this.stage().landmarks().stream().filter(landmark -> asked.contains(landmark.kind())).toList();
     }
 
-    /** In cells, how far {@code x, y} is from where people live: a house, or the pond. */
+    /** In cells, how far {@code x, y} is from where people live: a house, the mill, or the pond. */
     double fromDwellings(double x, double y) {
         return this.dwellings.stream().mapToDouble(at -> Math.hypot(Math.max(0, Math.max(at.x() - x, x - at.x() - at.wide())),
                 Math.max(0, Math.max(at.y() - y, y - at.y() - at.tall())))).min().orElse(Double.MAX_VALUE);

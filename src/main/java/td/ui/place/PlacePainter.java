@@ -4,7 +4,6 @@ import td.board.Landmark;
 import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.KeptPictures;
-import td.ui.paint.SceneLight;
 import td.ui.paint.SweepReach;
 import td.ui.render.BoardDark;
 import td.ui.render.PlaceDraw;
@@ -65,46 +64,73 @@ public final class PlacePainter {
     }
 
     /**
-     * How what stands on a place is seen in one paint of the board: at the moment {@code place} describes, on a ground in
-     * {@code dark}, under {@code light}, and with the ground of its stage still {@code coming}, if it is.
+     * How what stands on a place is seen in one paint of the board: at the moment {@code place} describes, on a ground
+     * painted in {@code dark}, and with the ground of its stage still {@code coming}, if it is.
      */
-    public record Seen(PlaceDraw place, BoardDark dark, SceneLight light, Optional<Coming> coming) {
+    public record Seen(PlaceDraw place, BoardDark dark, Optional<Coming> coming) {
     }
 
     /** What stands on one place, for one paint of the board: found once, then painted piece by piece. */
     public static final class Standing {
 
-        private final Place place;
+        private final SceneryPlace place;
         /** The place in the stage before, which a piece shows until the spreading ground has come to its foot. */
-        private final Optional<Place> before;
+        private final Optional<SceneryPlace> before;
         private final Board board;
         private final Seen seen;
         /** Where that ground sets out from, and how far from there its front is, in cells. */
         private final Vec2 from;
         private final double front;
+        private final Vec2 darkFrom;
+        /** In cells: how far from there the board's farthest corner is. */
+        private final double darkFarthest;
 
         private Standing(Place place, Optional<Place> before, Board board, Seen seen, double far) {
-            this.place = place;
-            this.before = before;
+            this.place = sceneryOf(place);
+            this.before = before.map(Standing::sceneryOf);
             this.board = board;
             this.seen = seen;
             Place.Site site = new Place.Site(seen.place().stage(), board);
             this.from = place.spreadsFrom(site);
-            this.front = SweepReach.front(far, Math.hypot(Math.max(this.from.x(), site.wide() - this.from.x()),
-                    Math.max(this.from.y(), site.tall() - this.from.y())));
+            this.front = SweepReach.front(far, farthest(site, this.from));
+            this.darkFrom = site.inCells(new Vec2(seen.dark().x(), seen.dark().y()));
+            this.darkFarthest = farthest(site, this.darkFrom);
+        }
+
+        private static SceneryPlace sceneryOf(Place place) {
+            return place.scenery().orElseThrow(() -> new IllegalStateException("Nothing stands on " + place.getClass().getSimpleName()));
         }
 
         /** Paints {@code piece} where it stands. */
         public void paint(Graphics2D g2, SceneryDraw piece) {
+            Landmark at = piece.piece().landmark();
+            SceneryPlace.Moment moment = new SceneryPlace.Moment(this.seen.place(), this::cover);
             inCells(g2, this.board, () -> this.before.ifPresentOrElse(
-                    last -> this.place.paintTurning(g2, piece, last, this.turned(piece.piece().landmark()), this.seen),
-                    () -> this.place.paintStanding(g2, piece, this.seen)));
+                    last -> this.place.paintTurning(g2, piece, last, this.turned(at), moment),
+                    () -> this.place.paintStanding(g2, piece, moment)));
+        }
+
+        /** Paints the light that changes in play of what stands, on the ground before anything else lies there. */
+        public void paintLight(Graphics2D g2) {
+            inCells(g2, this.board, () -> this.place.paintLight(g2, this.seen.place(),
+                    at -> (this.before.isPresent() ? this.turned(at) : 1) * (1 - this.cover(HiveMap.middle(at)))));
         }
 
         /** How far the front of the ground that is still coming has passed the foot of {@code at}. */
         private double turned(Landmark at) {
             double away = Math.hypot(at.x() + at.wide() / 2.0 - this.from.x(), at.y() + at.tall() - this.from.y());
             return Easing.inOut((this.front - away) / TURNS_WITHIN + 0.5);
+        }
+
+        /** How much the dark covers of the ground at {@code at}, in cells. */
+        private double cover(Vec2 at) {
+            BoardDark dark = this.seen.dark();
+            double away = Math.hypot(at.x() - this.darkFrom.x(), at.y() - this.darkFrom.y());
+            return dark.coverUnder(dark.isSettled() ? 1 : SweepReach.share(dark.swept(), this.darkFarthest, away));
+        }
+
+        private static double farthest(Place.Site site, Vec2 from) {
+            return Math.hypot(Math.max(from.x(), site.wide() - from.x()), Math.max(from.y(), site.tall() - from.y()));
         }
     }
 

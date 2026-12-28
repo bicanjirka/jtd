@@ -18,6 +18,7 @@ import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.RuneMark;
 import td.ui.render.TowerGaugeDraw;
+import td.ui.render.Underpasses;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -50,11 +51,12 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final EnemyFrameBuilder.HeatSources heat = new EnemyFrameBuilder.HeatSources();
     private final EnemyFrameBuilder.HexMarks hexMarks = new EnemyFrameBuilder.HexMarks();
 
+    /** What it draws on an enemy that is under what stands on the level's place, by {@code underpasses}, is hidden with it. */
     public TowerEffectFrameBuilder(GameWorld world, int gameTime, double interpolationAlpha,
-            double animationSeconds) {
+            double animationSeconds, Underpasses underpasses) {
         this.world = world;
         this.frame = new SharedEffectFrameBuilder(world.level().board().scale(), gameTime, interpolationAlpha,
-                animationSeconds);
+                animationSeconds, underpasses);
         this.gauges = new TowerGaugeFrameBuilder(gameTime);
         this.obelisk = new ObeliskEffectFrameBuilder(this.frame, new TowerCalm(world, gameTime, interpolationAlpha));
         this.beacon = new BeaconEffectFrameBuilder(this.frame, world);

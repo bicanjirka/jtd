@@ -125,7 +125,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                         new LoopDriver.EndReactions(this::showDecided, this::showResults), this::repaintPublishedFrame),
                 new ShowLengths<>(TurnLengths::seconds,
                         time -> EndingLengths.readTicks(List.of(this.gameWorld.enemies().getEnemies()), time),
-                        frame -> frame.dark().isSettled()));
+                        RenderFrame::isAtRest));
         this.lifecycle = new LevelLifecycle(this.driver.loop(), SwingUtilities::invokeLater);
         this.session = new WaveSession(this.engine, this.devControls, LevelWaveFiles.builtIn(),
                 new RoundNotebook(Path.of(PlayerSettings.SAVE_FOLDER, "rounds")),

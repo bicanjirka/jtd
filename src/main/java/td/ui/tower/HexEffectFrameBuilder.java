@@ -77,7 +77,7 @@ final class HexEffectFrameBuilder {
             EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(aura.getKey(), this.interpolationAlpha);
             List<HexAuraDraw.Glow> glows = aura.getValue();
             glows.sort(BY_GLYPH);
-            this.frame.addAt(new HexAuraDraw(body, List.copyOf(glows)), body.row() - UNDER_ICE);
+            this.frame.addOn(aura.getKey(), body, new HexAuraDraw(body, List.copyOf(glows)), -UNDER_ICE);
         }
     }
 
@@ -115,8 +115,8 @@ final class HexEffectFrameBuilder {
         EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(hold.enemy(), this.interpolationAlpha);
         float fade = Math.min(1f, ticksLeft / EFFIGY_FADE_TICKS);
         this.frame.add(new RingDraw(MarkerLook.EFFIGY, body.x(), body.y(), hold.radius(), EFFIGY_RING_ALPHA * fade));
-        this.frame.addAt(new EffigyDollDraw(body.x() + body.scale() * DOLL_ACROSS, body.y() - body.scale() * DOLL_UP, fade,
-                this.scale), body.row());
+        this.frame.addOn(hold.enemy(), body, new EffigyDollDraw(body.x() + body.scale() * DOLL_ACROSS, body.y() - body.scale() * DOLL_UP, fade,
+                this.scale));
     }
 
     /** The glow of each hex laid with no Hexer behind it, and a Doom's head as it rises. */
@@ -182,7 +182,7 @@ final class HexEffectFrameBuilder {
     private void head(EnemyMob enemy, float strength, double progress, boolean quick) {
         EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
         float p = (float) Math.clamp(progress, 0, 1);
-        this.frame.addAt(new DoomHeadDraw(body, strength, p, quick), body.row() + OVER_SHOCK * 2);
+        this.frame.addOn(enemy, body, new DoomHeadDraw(body, strength, p, quick), OVER_SHOCK * 2);
         this.marks.cover(enemy, eggCovered(p, quick));
     }
 

@@ -30,14 +30,14 @@ class UnderpassesTest {
         float back = rowOf(scenery, SceneryDraw.Part.BACK);
         float front = rowOf(scenery, SceneryDraw.Part.FRONT);
 
-        float inFarHalf = scenery.underpasses().inside(DOWN, 55, 51, 51);
-        float inNearHalf = scenery.underpasses().inside(DOWN, 55, 59, 59);
+        float inFarHalf = scenery.underpasses().inside(DOWN, 55, 51, 51).foot();
+        float inNearHalf = scenery.underpasses().inside(DOWN, 55, 59, 59).foot();
 
         assertThat(back).isLessThan(front);
         assertThat(inFarHalf).isStrictlyBetween(back, front);
         assertThat(inNearHalf).isStrictlyBetween(inFarHalf, front);
-        assertThat(scenery.underpasses().inside(DOWN, 55, 49, 49)).isEqualTo(49);
-        assertThat(scenery.underpasses().inside(DOWN, 55, 61, 61)).isEqualTo(61);
+        assertThat(scenery.underpasses().inside(DOWN, 55, 49, 49).foot()).isEqualTo(49);
+        assertThat(scenery.underpasses().inside(DOWN, 55, 61, 61).foot()).isEqualTo(61);
     }
 
     @Test
@@ -45,17 +45,17 @@ class UnderpassesTest {
         Scenery scenery = Scenery.of(List.of(PIECE.over(CELL)), List.of(DOWN), SCALE);
         float front = rowOf(scenery, SceneryDraw.Part.FRONT);
 
-        assertThat(scenery.underpasses().before(DOWN, 55, 51, 51)).isGreaterThan(front);
-        assertThat(scenery.underpasses().before(DOWN, 55, 59, 59)).isGreaterThan(front).isGreaterThanOrEqualTo(59);
-        assertThat(scenery.underpasses().before(DOWN, 55, 49, 49)).isEqualTo(49);
+        assertThat(scenery.underpasses().before(DOWN, 55, 51, 51).foot()).isGreaterThan(front);
+        assertThat(scenery.underpasses().before(DOWN, 55, 59, 59).foot()).isGreaterThan(front).isGreaterThanOrEqualTo(59);
+        assertThat(scenery.underpasses().before(DOWN, 55, 49, 49).foot()).isEqualTo(49);
     }
 
     @Test
     void ofTwoRoadsThroughTheSameCellsOnlyTheOneThatRunsTheCoversWayIsUnderThePiece() {
         Underpasses underpasses = Underpasses.of(List.of(ACROSS, DOWN), List.of(PIECE.over(CELL.of(SceneryPiece.Cover.Way.DOWN))), SCALE);
 
-        assertThat(underpasses.inside(DOWN, 55, 55, 55)).isLessThan(PIECE.frontRow(SCALE));
-        assertThat(underpasses.inside(ACROSS, 55, 55, 55)).isEqualTo(55);
+        assertThat(underpasses.inside(DOWN, 55, 55, 55).foot()).isLessThan(PIECE.frontRow(SCALE));
+        assertThat(underpasses.inside(ACROSS, 55, 55, 55).foot()).isEqualTo(55);
     }
 
     @Test
@@ -64,9 +64,9 @@ class UnderpassesTest {
 
         Underpasses underpasses = Underpasses.of(List.of(ACROSS, DOWN, beside), List.of(PIECE.over(CELL)), SCALE);
 
-        assertThat(underpasses.inside(DOWN, 55, 55, 55)).isLessThan(PIECE.frontRow(SCALE));
-        assertThat(underpasses.inside(ACROSS, 55, 55, 55)).isLessThan(PIECE.frontRow(SCALE));
-        assertThat(underpasses.inside(beside, 55, 55, 55)).isEqualTo(55);
+        assertThat(underpasses.inside(DOWN, 55, 55, 55).foot()).isLessThan(PIECE.frontRow(SCALE));
+        assertThat(underpasses.inside(ACROSS, 55, 55, 55).foot()).isLessThan(PIECE.frontRow(SCALE));
+        assertThat(underpasses.inside(beside, 55, 55, 55).foot()).isEqualTo(55);
     }
 
     @Test

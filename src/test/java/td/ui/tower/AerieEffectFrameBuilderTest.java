@@ -10,6 +10,7 @@ import td.tower.ComposedTower;
 import td.tower.aerie.AerieTower;
 import td.ui.render.FlockDraw;
 import td.ui.render.PlacedDraw;
+import td.ui.render.Underpasses;
 import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,7 +25,7 @@ class AerieEffectFrameBuilderTest {
     /** The birds the board draws over {@code tower} this tick. */
     private FlockDraw flockOf(ComposedTower<AerieTower> tower) {
         TowerEffectFrameBuilder frame = new TowerEffectFrameBuilder(this.world, this.tick, 0.0,
-                0.0);
+                0.0, Underpasses.none());
         frame.add(tower);
         return frame.build().stream().map(PlacedDraw::draw).filter(FlockDraw.class::isInstance)
                 .map(FlockDraw.class::cast).findFirst().orElseThrow();

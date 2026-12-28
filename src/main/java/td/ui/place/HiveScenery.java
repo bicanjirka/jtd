@@ -1,6 +1,7 @@
 package td.ui.place;
 
 import td.board.Landmark;
+import td.board.LandmarkKind;
 import td.path.Vec2;
 import td.ui.paint.Stamps;
 import td.ui.render.PlaceStage;
@@ -10,9 +11,12 @@ import td.ui.render.SceneryPiece;
 import java.awt.AlphaComposite;
 import java.awt.Composite;
 import java.awt.Graphics2D;
+import java.awt.Shape;
+import java.awt.geom.Rectangle2D;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 /**
  * What stands on the hive's place in one of its stages, each piece a kept picture for each look it has: painting a frame
@@ -22,9 +26,13 @@ final class HiveScenery {
 
     /** Over so many rounds before the last one the amber glows more each round, and one sooner the hive the village keeps begins to stir. */
     private static final int NEARING = 3;
+    /** In cells: how wide a column is that darkens alike while the dark sweeps over what stands. */
+    private static final double COLUMN = 0.1;
 
     private final HiveMap map;
     private final Map<Landmark, Standing> standing = new HashMap<>();
+    /** In the stage of the last round, what a boss leaves standing as it steps out of what it waited in. */
+    private final Map<Landmark, Standing> left = new HashMap<>();
 
     /** One landmark as it stands: what names its look, where its foot is and what it is cut from. */
     private record Standing(Look look, Vec2 foot, StandingPieces pieces) {
@@ -37,6 +45,10 @@ final class HiveScenery {
     private record Picture(Look look, SceneryDraw.Part part) {
     }
 
+    /** The picture of the mill's sails, {@code turning} with the wind while people live there. */
+    private record Sails(boolean turning) {
+    }
+
     /** The picture of what darkens on one. */
     private record Dark(Look look) {
     }
@@ -45,6 +57,9 @@ final class HiveScenery {
         this.map = map;
         for (SceneryPiece piece : HiveStanding.of(map.stage().landmarks())) {
             this.standing.put(piece.landmark(), this.standing(piece.landmark()));
+        }
+        if (map.stage().isBeforeLast()) {
+            map.all(LandmarkKind.CHAMBER).forEach(at -> this.left.put(at, of(at, HiveAmber.State.SPENT, HiveAmber::of)));
         }
     }
 
@@ -58,25 +73,77 @@ final class HiveScenery {
         });
     }
 
-    /** Paints {@code piece} on a board whose ground the dark covers as far as {@code dark}, {@code shown} of the way to its full strength. */
-    void paint(Graphics2D g, SceneryDraw piece, float dark, double shown) {
-        Standing one = this.standing.get(piece.piece().landmark());
-        boolean isBack = piece.part() == SceneryDraw.Part.BACK;
-        paint(g, one, new Picture(one.look(), piece.part()), isBack ? one.pieces().back() : one.pieces().front(), shown);
-        if (dark > 0 && !isBack && !one.pieces().dark().isEmpty()) {
-            paint(g, one, new Dark(one.look()), one.pieces().dark(), dark * shown);
+    /**
+     * Paints {@code piece} at this {@code moment}, {@code shown} of the way to its full strength: on ground as dark as that is,
+     * and emptied as far as a boss has left it.
+     */
+    void paint(Graphics2D g, SceneryDraw piece, SceneryPlace.Moment moment, double shown) {
+        Landmark at = piece.piece().landmark();
+        double gone = this.left.containsKey(at) ? this.map.left(moment.place()) : 0;
+        if (gone > 0) {
+            // Whole, and under what goes: laid over that instead, it would show nothing in its opening until it is whole.
+            paint(g, this.left.get(at), piece, moment.cover(), shown);
+        }
+        paint(g, this.standing.get(at), piece, moment.cover(), shown * (1 - gone));
+        if (at.kind() == LandmarkKind.MILL) {
+            this.paintSails(g, HiveMap.foot(at), HiveMill.heading(moment.place()), shown);
         }
     }
 
+    /** Paints the sails before the mill whose foot is {@code foot}: one picture, whatever their heading. */
+    private void paintSails(Graphics2D g, Vec2 foot, double heading, double shown) {
+        boolean lives = !this.map.swarms();
+        LaidPieces sails = HiveMill.sails(lives);
+        Rectangle2D box = sails.bounds();
+        faded(g, shown, () -> Stamps.paintTurned(g, new Sails(lives), (float) (foot.x() + HiveMill.HUB.x()), (float) (foot.y() + HiveMill.HUB.y()),
+                heading, box.getMinX(), box.getMinY(), box.getMaxX(), box.getMaxY(), sails::paint));
+    }
+
+    private static void paint(Graphics2D g, Standing one, SceneryDraw piece, ToDoubleFunction<Vec2> cover, double shown) {
+        boolean isBack = piece.part() == SceneryDraw.Part.BACK;
+        paint(g, one, new Picture(one.look(), piece.part()), isBack ? one.pieces().back() : one.pieces().front(), shown);
+        if (!isBack && !one.pieces().dark().isEmpty()) {
+            darken(g, one, cover, shown);
+        }
+    }
+
+    /** Lays the dark on what of {@code one} is ground, as far as it lies beside it: in columns, while it sweeps over them. */
+    private static void darken(Graphics2D g, Standing one, ToDoubleFunction<Vec2> cover, double shown) {
+        LaidPieces pieces = one.pieces().dark();
+        Rectangle2D box = pieces.bounds();
+        double left = one.foot().x() + box.getMinX();
+        double middle = one.foot().y() + box.getCenterY();
+        boolean isEven = cover.applyAsDouble(new Vec2(left, middle)) == cover.applyAsDouble(new Vec2(left + box.getWidth(), middle));
+        int columns = isEven ? 1 : (int) Math.ceil(box.getWidth() / COLUMN);
+        double wide = box.getWidth() / columns;
+        Shape all = g.getClip();
+        for (int i = 0; i < columns; i++) {
+            double dark = cover.applyAsDouble(new Vec2(left + (i + 0.5) * wide, middle));
+            if (!isEven) {
+                g.setClip(all);
+                g.clip(new Rectangle2D.Double(left + i * wide, one.foot().y() + box.getMinY(), wide, box.getHeight()));
+            }
+            paint(g, one, new Dark(one.look()), pieces, dark * shown);
+        }
+        g.setClip(all);
+    }
+
     private static void paint(Graphics2D g, Standing one, Object picture, LaidPieces pieces, double shown) {
-        if (pieces.isEmpty() || shown <= 0) {
+        if (!pieces.isEmpty()) {
+            faded(g, shown, () -> Stamps.paint(g, picture, (float) one.foot().x(), (float) one.foot().y(), pieces::bounds, pieces::paint));
+        }
+    }
+
+    /** Runs {@code painting} at {@code shown} of its strength. */
+    private static void faded(Graphics2D g, double shown, Runnable painting) {
+        if (shown <= 0) {
             return;
         }
         Composite before = g.getComposite();
         if (shown < 1) {
             g.setComposite(AlphaComposite.SrcOver.derive((float) shown));
         }
-        Stamps.paint(g, picture, (float) one.foot().x(), (float) one.foot().y(), pieces::bounds, pieces::paint);
+        painting.run();
         g.setComposite(before);
     }
 
@@ -89,8 +156,9 @@ final class HiveScenery {
         boolean isFar = at.y() + at.tall() <= 0;
         return switch (at.kind()) {
             case HOUSE -> of(at, swarms, HiveHouses.ofVillage(seed, !swarms));
+            case MILL -> of(at, !swarms, HiveMill::of);
             case CITY -> of(at, new HiveCity.State(besieged), HiveCity::of);
-            case CHAMBER -> of(at, new HiveAmber.State(besieged, Math.clamp((NEARING + 1f - left) / (NEARING - 1), 0f, 1f), left <= 1), HiveAmber::of);
+            case CHAMBER -> of(at, besieged ? HiveAmber.State.SEALED : amber(left), HiveAmber::of);
             case VILLAGE_HIVE -> of(at, this.brood(at, swarms && left <= NEARING + 1), KeptHive::of);
             case PEAK -> of(at, isFar, isFar ? HiveWilds.farPeaks(at.wide(), at.x()) : HiveWilds.peak(at.x() % 5 == 0));
             case TREE -> of(at, isFar, isFar ? HiveWilds.farTrees(at.wide()) : HiveWilds.tree(seed, this.isBeforeFreeGround(at)));
@@ -99,6 +167,11 @@ final class HiveScenery {
                     isClosed -> isClosed ? RoadBars.of(at.kind(), at.tall()) : new StandingPieces());
             case POND, WAX -> throw new IllegalArgumentException(at.kind() + " lies on the ground");
         };
+    }
+
+    /** The open amber with {@code left} rounds to come. */
+    private static HiveAmber.State amber(int left) {
+        return left == 0 ? HiveAmber.State.SPENT : HiveAmber.State.glowing(Math.max(0f, NEARING + 1f - left) / NEARING);
     }
 
     private KeptHive.State brood(Landmark hive, boolean isNear) {

@@ -5,7 +5,6 @@ import td.path.Vec2;
 import td.ui.render.BoardDark;
 import td.ui.render.PlaceDraw;
 import td.ui.render.PlaceStage;
-import td.ui.render.SceneryDraw;
 
 import java.awt.Graphics2D;
 import java.util.List;
@@ -23,21 +22,9 @@ sealed interface Place permits StormPlace, HourPlace, RiftPlace, HivePlace {
     /** Draws what stirs at the moment {@code place} describes, on a ground in {@code dark}; {@code g} draws in cells. */
     void paintLife(Graphics2D g, PlaceDraw place, BoardDark dark);
 
-    /**
-     * Draws {@code piece}, one of what stands on it, as it is {@code seen}; {@code g} draws in cells and is not clipped to
-     * the board, so a piece may rise over its top edge. Only a place whose stages stand pieces is asked
-     * ({@code PlaceStages}), and it draws every one of them.
-     */
-    default void paintStanding(Graphics2D g, SceneryDraw piece, PlacePainter.Seen seen) {
-        throw new IllegalStateException("Nothing stands on " + this.getClass().getSimpleName());
-    }
-
-    /**
-     * Draws {@code piece} as it turns from what it was on {@code before}, this place in an earlier stage: {@code turned} is how
-     * far the ground that spreads has passed it, from 0 to 1. Asked where {@link #paintStanding} is.
-     */
-    default void paintTurning(Graphics2D g, SceneryDraw piece, Place before, double turned, PlacePainter.Seen seen) {
-        throw new IllegalStateException("Nothing stands on " + this.getClass().getSimpleName());
+    /** The same place as what stands on it; empty where nothing does. */
+    default Optional<SceneryPlace> scenery() {
+        return Optional.empty();
     }
 
     /** Where on {@code site}, in cells, its ground begins to spread over the stage before it: the middle. */

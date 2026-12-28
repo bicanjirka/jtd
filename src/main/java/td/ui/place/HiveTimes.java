@@ -28,6 +28,8 @@ final class HiveTimes {
     private static final double CELL_MORE = 50;
     private static final double CELL_FILLS = 5;
     private static final double CELL_STAYS = 9;
+    /** In seconds: how long after one of the cells that take turns the next one changes. */
+    private static final double CELL_TURN = 10;
 
     private HiveTimes() {
     }
@@ -71,7 +73,16 @@ final class HiveTimes {
     /** How far the cell {@code seed} of the comb is from what it was: run full where it was empty, or dry where it was full. */
     static double changed(int seed, double seconds) {
         double round = CELL_LEAST + CELL_MORE * Noise.of(seed, 835);
-        double at = wrapped(seconds / round + Noise.of(seed, 836)) * round;
+        return changedFor(wrapped(seconds / round + Noise.of(seed, 836)) * round);
+    }
+
+    /** The same of cell {@code turn} of {@code many} that take turns, so that at any time one of them has changed only just now. */
+    static double changedInTurn(int turn, int many, double seconds) {
+        double round = Math.max(CELL_TURN * many, 2 * CELL_FILLS + CELL_STAYS);
+        return changedFor(wrapped(seconds / round - (double) turn / many) * round);
+    }
+
+    private static double changedFor(double at) {
         return Math.min(Easing.inOut(at / CELL_FILLS), Easing.inOut((2 * CELL_FILLS + CELL_STAYS - at) / CELL_FILLS));
     }
 

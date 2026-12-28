@@ -19,10 +19,13 @@ public final class TurnTimes {
     /** How long the ground takes to turn from the gate to the board's farthest corner. */
     private static final double RUNS = 4.5;
     private static final double CITY_IS_LIT = 3;
-    static final double BARS_BREAK = 3.7;
+    static final double BARS_BREAK = 4;
     private static final double AMBER_WAKES = 3.5;
     private static final double AMBER_OPENS = 4.4;
     private static final double AMBER_IS_OPEN = 5;
+    /** How long the light round the amber takes to swell as it opens, and then to be what it stays. */
+    private static final double SWELLS = 0.2;
+    private static final double SETTLES = 0.8;
     /** The marks of the roads left go as the scene begins; the new ones run out of the amber, so many cells a second. */
     private static final double MARKS_GO = 0.9;
     private static final double MARKS_COME = 4.9;
@@ -37,7 +40,11 @@ public final class TurnTimes {
 
     /** Whether {@code stage} is one that turns the place over: the first of an act after the first, and the one of a level won. */
     static boolean isTurned(PlaceStage stage) {
-        return stage.motif() == GroundMotif.COMB && (stage.act() > 0 && stage.past() == stage.began() || stage.past() == stage.rounds());
+        return stage.motif() == GroundMotif.COMB && (stage.act() > 0 && stage.past() == stage.began() || isWon(stage));
+    }
+
+    private static boolean isWon(PlaceStage stage) {
+        return stage.past() == stage.rounds();
     }
 
     /** Whether nothing of a scene {@code seconds} old still moves. */
@@ -76,6 +83,12 @@ public final class TurnTimes {
         return Easing.out((seconds - AMBER_OPENS) / (AMBER_IS_OPEN - AMBER_OPENS));
     }
 
+    /** How far the light round it has swelled over what it stays at. */
+    static double amberSwell(double seconds) {
+        double since = sinceAmberOpened(seconds);
+        return Math.min(Easing.inOut(since / SWELLS), 1 - Easing.inOut((since - SWELLS) / SETTLES));
+    }
+
     /** How much of the new stage's life stirs yet. */
     static double life(double seconds) {
         return Easing.inOut(LIFE_COMES, LIFE_IS_WHOLE, seconds);
@@ -84,6 +97,16 @@ public final class TurnTimes {
     /** Whether the marks of the roads in {@code place} still change. */
     public static boolean turnsRoads(PlaceDraw place) {
         return place.scene().isPresent() && !isOver(place.scene().get().seconds()) && place.scene().get().turnsRoads(place.stage());
+    }
+
+    /** Whether {@code place} is one whose level is won for good, so that nobody walks its roads any more. */
+    public static boolean endsRoads(PlaceDraw place) {
+        return isTurned(place.stage()) && isWon(place.stage());
+    }
+
+    /** How strongly the arrows of the roads of a level won still show in {@code place}. */
+    public static double arrowsLeft(PlaceDraw place) {
+        return place.scene().isPresent() ? marksLeft(place.scene().get()) : 0;
     }
 
     /** How strongly the marks of the roads the turn leaves still show. */

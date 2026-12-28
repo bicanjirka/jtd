@@ -36,6 +36,7 @@ import td.ui.render.LoadedShell;
 import td.ui.render.PlacedDraw;
 import td.ui.render.SpellLook;
 import td.ui.render.TowerGaugeDraw;
+import td.ui.render.Underpasses;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
@@ -178,7 +179,7 @@ class TowerGaugeFrameBuilderTest {
         SpellCooldown cooldown = new SpellCooldown(new Cooldown(new FakeTerm("fake.spell", "Spell", TermText.of("a spell")),
                 10, TermText.of("nothing shortens it")));
         ComposedTower<BeaconTower> beacon = TowerFixtures.beaconBringing(world, 0, 0, () -> new SpellMechanic(cooldown));
-        TowerEffectFrameBuilder effects = new TowerEffectFrameBuilder(world, 0, 0.0, 0.0);
+        TowerEffectFrameBuilder effects = new TowerEffectFrameBuilder(world, 0, 0.0, 0.0, Underpasses.none());
         cooldown.end(1);
 
         effects.addGauge(beacon);
@@ -210,7 +211,7 @@ class TowerGaugeFrameBuilderTest {
         ComposedTower<MortarTower> plain = TowerFixtures.mortar(world, 4, 0);
         MortarTower.loadMagazine(special, MagazineFixtures.frontedBy(ShellKind.NORMAL, ShellKind.HEAVY));
         MortarTower.loadMagazine(plain, MagazineFixtures.frontedBy(ShellKind.NORMAL));
-        TowerEffectFrameBuilder effects = new TowerEffectFrameBuilder(world, 0, 0.0, 0.0);
+        TowerEffectFrameBuilder effects = new TowerEffectFrameBuilder(world, 0, 0.0, 0.0, Underpasses.none());
 
         effects.addGauge(special);
         effects.addGauge(plain);

@@ -1,5 +1,6 @@
 package td.ui.place;
 
+import td.board.Landmark;
 import td.path.Vec2;
 import td.ui.render.BoardDark;
 import td.ui.render.PlaceDraw;
@@ -8,13 +9,14 @@ import td.ui.render.SceneryDraw;
 
 import java.awt.Graphics2D;
 import java.util.Optional;
+import java.util.function.ToDoubleFunction;
 
 /**
  * A hive and a village with a forest between them, and the roads that lead from the one to the other. One of the two
  * sides lives at a time: the village while the hive is besieged, the hive once it swarms, and the village again when all
  * is over.
  */
-final class HivePlace implements Place {
+final class HivePlace implements Place, SceneryPlace {
 
     private final LaidPieces relief = new LaidPieces();
     private final HiveLights lights;
@@ -53,32 +55,40 @@ final class HivePlace implements Place {
     }
 
     @Override
-    public void paintStanding(Graphics2D g, SceneryDraw piece, PlacePainter.Seen seen) {
-        this.lively(g, piece, seen, () -> this.scenery.paint(g, piece, seen.dark().cover(), 1));
+    public Optional<SceneryPlace> scenery() {
+        return Optional.of(this);
+    }
+
+    @Override
+    public void paintLight(Graphics2D g, PlaceDraw place, ToDoubleFunction<Landmark> shown) {
+        this.lights.paintChanging(g, place, shown);
+    }
+
+    @Override
+    public void paintStanding(Graphics2D g, SceneryDraw piece, Moment moment) {
+        this.lively(g, piece, moment, () -> this.scenery.paint(g, piece, moment, 1));
     }
 
     /** Paints {@code standing}, what {@code piece} looks like, with what lives behind it and on it. */
-    private void lively(Graphics2D g, SceneryDraw piece, PlacePainter.Seen seen, Runnable standing) {
-        boolean lives = seen.place().life() > 0 && piece.part() == SceneryDraw.Part.FRONT;
+    private void lively(Graphics2D g, SceneryDraw piece, Moment moment, Runnable standing) {
+        boolean lives = moment.place().life() > 0 && piece.part() == SceneryDraw.Part.FRONT;
         if (lives) {
-            this.life.paintBehind(g, piece.piece().landmark(), seen.place());
+            this.life.paintBehind(g, piece.piece().landmark(), moment.place());
         }
         standing.run();
         if (lives) {
-            this.life.paintOn(g, piece.piece().landmark(), seen.place());
+            this.life.paintOn(g, piece.piece().landmark(), moment.place());
         }
     }
 
     @Override
-    public void paintTurning(Graphics2D g, SceneryDraw piece, Place before, double turned, PlacePainter.Seen seen) {
+    public void paintTurning(Graphics2D g, SceneryDraw piece, SceneryPlace before, double turned, Moment moment) {
         HiveScenery last = switch (before) {
             case HivePlace hive -> hive.scenery;
-            case StormPlace _, HourPlace _, RiftPlace _ -> throw new IllegalArgumentException("Nothing of another level turns into the hive's");
         };
-        float dark = seen.dark().cover();
-        HiveTurn.Looks looks = new HiveTurn.Looks(shown -> last.paint(g, piece, dark, shown), shown -> this.scenery.paint(g, piece, dark, shown));
-        Optional<PlaceScene> scene = seen.place().scene().filter(told -> told.turnsRoads(seen.place().stage()));
-        this.lively(g, piece, seen, () -> scene.ifPresentOrElse(told -> HiveTurn.paint(g, piece, told.seconds(), turned, looks),
+        HiveTurn.Looks looks = new HiveTurn.Looks(shown -> last.paint(g, piece, moment, shown), shown -> this.scenery.paint(g, piece, moment, shown));
+        Optional<PlaceScene> scene = moment.place().scene().filter(told -> told.turnsRoads(moment.place().stage()));
+        this.lively(g, piece, moment, () -> scene.ifPresentOrElse(told -> HiveTurn.paint(g, piece, told.seconds(), turned, looks),
                 () -> HiveTurn.blend(turned, looks)));
     }
 

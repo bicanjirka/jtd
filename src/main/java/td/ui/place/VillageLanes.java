@@ -40,7 +40,7 @@ final class VillageLanes {
 
     VillageLanes(HiveMap map) {
         this.map = map;
-        map.all(LandmarkKind.HOUSE, LandmarkKind.CITY).forEach(at -> this.ends.add(HiveMap.foot(at)));
+        map.all(LandmarkKind.HOUSE, LandmarkKind.MILL, LandmarkKind.CITY).forEach(at -> this.ends.add(HiveMap.foot(at)));
         map.all(LandmarkKind.VILLAGE_HIVE).forEach(hive -> this.ends.add(HiveMap.middle(hive)));
         map.all(LandmarkKind.POND).forEach(pond -> this.ends.add(HiveMap.foot(pond)));
         this.links = this.joined();

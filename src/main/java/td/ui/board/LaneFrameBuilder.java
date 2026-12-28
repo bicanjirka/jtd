@@ -4,9 +4,11 @@ import td.enemy.EnemyMob;
 import td.path.ArcLengthPath;
 import td.ui.enemy.RemainsFrameBuilder;
 import td.ui.enemy.TakenBoss;
+import td.ui.enemy.WaitingBoss;
 import td.ui.place.PlaceFrameBuilder;
 import td.ui.place.PlaceStages;
 import td.ui.place.TurnTimes;
+import td.ui.place.WindClock;
 import td.ui.render.GroundPlanDraw;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PlaceDraw;
@@ -31,6 +33,7 @@ final class LaneFrameBuilder {
     /** No lane's end is lit while no Alarm sounds. */
     static final IntPredicate NO_LANE = _ -> false;
 
+    private final WindClock wind = new WindClock();
     private LaneSketch sketch = LaneSketch.of(LoadedLevel.none());
 
     /** What a frame shows of the lanes, and whether they run {@code turned} over. */
@@ -46,17 +49,34 @@ final class LaneFrameBuilder {
         LaneSketch sketch = this.sketchOf(level);
         int scale = level.board().scale();
         SignalLaneFrameBuilder signals = new SignalLaneFrameBuilder(sketch, enemies, gameTime, interpolationAlpha);
-        Optional<PlaceDraw> place = PlaceFrameBuilder.build(sketch.stages(), waves, sent, TakenBoss.seconds(enemies), gameTime, interpolationAlpha,
-                animationSeconds);
-        List<PathMarkerDraw> markers = place.isPresent() && TurnTimes.turnsRoads(place.get())
-                ? PathMarkerFrameBuilder.turning(sketch, scale, animationSeconds, place.get())
-                : PathMarkerFrameBuilder.build(sketch, scale, animationSeconds, PathMarkerFrameBuilder.ranBack(enemies, gameTime, interpolationAlpha));
+        Optional<PlaceDraw> place = this.blownOn(withBossLeft(PlaceFrameBuilder.build(sketch.stages(), waves, sent, TakenBoss.seconds(enemies), gameTime,
+                interpolationAlpha, animationSeconds), enemies, waves, interpolationAlpha));
+        List<PathMarkerDraw> markers;
+        if (place.isPresent() && TurnTimes.turnsRoads(place.get())) {
+            markers = PathMarkerFrameBuilder.turning(sketch, scale, animationSeconds, place.get());
+        } else if (place.isPresent() && TurnTimes.endsRoads(place.get())) {
+            markers = PathMarkerFrameBuilder.ending(sketch, scale, animationSeconds, TurnTimes.arrowsLeft(place.get()));
+        } else {
+            markers = PathMarkerFrameBuilder.build(sketch, scale, animationSeconds, PathMarkerFrameBuilder.ranBack(enemies, gameTime, interpolationAlpha));
+        }
         return new Lanes(signals.lit(markers),
                 placed(signals.signals(), RemainsFrameBuilder.build(sketch.remains(), enemies),
                         LaneEndFrameBuilder.build(sketch, alarmed, scale, animationSeconds)),
                 new GroundPlanDraw(sketch.walls(), sketch.signs(sent),
                         WallFrameBuilder.build(sketch, enemies, gameTime, interpolationAlpha, animationSeconds), place),
                 sketch.turned());
+    }
+
+    private Optional<PlaceDraw> blownOn(Optional<PlaceDraw> place) {
+        return place.isPresent() ? Optional.of(this.wind.blowOn(place.get())) : place;
+    }
+
+    /** {@code place} with how far its boss has left it, which only the last round, once it is out, has to tell. */
+    private static Optional<PlaceDraw> withBossLeft(Optional<PlaceDraw> place, EnemyMob[] enemies, WaveClock waves, double interpolationAlpha) {
+        if (!waves.out() || place.isEmpty() || !place.get().stage().isBeforeLast()) {
+            return place;
+        }
+        return Optional.of(place.get().withLeft(WaitingBoss.steppedOut(enemies, interpolationAlpha)));
     }
 
     /**

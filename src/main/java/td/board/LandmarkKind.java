@@ -10,6 +10,7 @@ public enum LandmarkKind {
     POND,
     VILLAGE_HIVE,
     HOUSE,
+    MILL,
     PEAK,
     TREE,
     BRIDGE,

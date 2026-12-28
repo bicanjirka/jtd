@@ -14,6 +14,11 @@ public final class SweepReach {
         return (farthest + EDGE) * Easing.out(swept);
     }
 
+    /** How much of it lies over the ground {@code away} from where it began then: 0 before its edge, 1 behind it. */
+    public static double share(double swept, double farthest, double away) {
+        return Easing.inOut((of(swept, farthest) - away) / EDGE);
+    }
+
     /** The middle of its edge then. */
     public static double front(double swept, double farthest) {
         return of(swept, farthest) - EDGE / 2;

@@ -15,6 +15,7 @@ import td.stat.DisruptionAura;
 import td.ui.being.BodyExtent;
 import td.ui.render.BoardDraw;
 import td.ui.render.BoardReadouts;
+import td.ui.render.BodyRow;
 import td.ui.render.BossDraw;
 import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyBodyDraw;
@@ -96,7 +97,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final List<ArcLengthPath> lanes;
     private final Underpasses underpasses;
     /** The row the enemy being visited is painted at, with all that belongs to it. */
-    private float row;
+    private BodyRow row;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
         this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none(),
@@ -320,7 +321,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private void addBoss(List<BossDraw> draws) {
         for (BossDraw draw : draws) {
             this.overlayDraws.add(draw);
-            this.placed.add(PlacedDraw.of(draw, draw.floatsBefore() ? this.row + BEFORE_BODY : this.row));
+            this.placed.add(this.row.place(draw, draw.floatsBefore() ? BEFORE_BODY : 0f));
         }
     }
 
@@ -332,7 +333,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     /** Places {@code draw} with the enemy being visited. */
     private void place(BoardDraw draw) {
-        this.placed.add(PlacedDraw.of(draw, this.row));
+        this.placed.add(this.row.place(draw));
     }
 
     public List<EnemyDraw> build() {
@@ -358,7 +359,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     private Void body(EnemyLook look, DefinedEnemyMob mob, float scale, Optional<SupportAura> supportAura) {
-        this.row = this.rowOf(mob, (float) mob.getX(), (float) mob.getY(), scale);
+        this.row = rowOf(mob, (float) mob.getX(), (float) mob.getY(), scale, this.underpasses);
         // Its caller's death fells one that still waits too: the player never saw it, so it leaves no corpse.
         if (!mob.hasEntered()) {
             return null;
@@ -396,14 +397,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
      * The row {@code mob} is painted at where it stands at {@code x, y}: under what stands over its road there, unless it
      * is a boss, or in the air as it flies or is carried, which nothing that stands hides.
      */
-    private float rowOf(DefinedEnemyMob mob, float x, float y, float scale) {
+    private static BodyRow rowOf(DefinedEnemyMob mob, float x, float y, float scale, Underpasses underpasses) {
         float own = PlacedDraw.rowOf(y, scale);
-        if (this.underpasses.isNone()) {
-            return own;
-        }
         Path road = mob.appearance().lane().authored();
         boolean shown = mob.getRank() == Rank.BOSS || mob.isCarried() || mob.appearance().tookOffAt().isPresent();
-        return shown ? this.underpasses.before(road, x, y, own) : this.underpasses.inside(road, x, y, own);
+        return shown ? underpasses.before(road, x, y, own) : underpasses.inside(road, x, y, own);
     }
 
     private BossFrameBuilder bossOf(DefinedEnemyMob mob, EnemyLook look) {
@@ -426,7 +424,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         float x = lerp(mob.appearance().prevX(), mob.getX(), this.interpolationAlpha)
                 + BossFrameBuilder.shake(mob, scale, this.animationSeconds);
         float y = lerp(mob.appearance().prevY(), mob.getY(), this.interpolationAlpha);
-        this.row = this.rowOf(mob, x, y, scale);
+        this.row = rowOf(mob, x, y, scale, this.underpasses);
         Optional<Vec2> flight = BossFrameBuilder.flight(mob, x, y, this.gameTime, (float) this.interpolationAlpha);
         if (flight.isPresent()) {
             x += (float) flight.get().x();
@@ -597,6 +595,14 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                     mob.appearance().headingRadians(), mob.getBodyScale(), mob.isHidden() ? 1f : 0f,
                     dead ? 1.0 : interpolationAlpha);
         });
+    }
+
+    /**
+     * The row {@code enemy}'s {@code body}, as {@link #bodyOf} gives it, is painted at among what stands on the place,
+     * whose {@code underpasses} it may be in: where whatever is drawn on it from elsewhere goes too.
+     */
+    public static BodyRow rowOf(EnemyMob enemy, EnemyBodyDraw body, Underpasses underpasses) {
+        return rowOf(enemy.accept(EnemyMobVisitor.AS_DEFINED), body.x(), body.y(), body.scale(), underpasses);
     }
 
     public Void visitDefined(DefinedEnemyMob mob) {

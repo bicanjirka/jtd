@@ -2,14 +2,17 @@ package td.ui.place;
 
 import td.board.LandmarkKind;
 import td.path.Vec2;
+import td.ui.paint.ColorAlpha;
 import td.ui.paint.Easing;
 import td.ui.paint.Noise;
+import td.ui.paint.Tones;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
 import java.util.List;
 
 /** What bars a road that nobody comes by: the Order's barricade on the forest track, a hurdle, a cart left across the way, and fallen stones. */
@@ -19,8 +22,8 @@ final class RoadBars {
     private static final Color WOOD_LIT = new Color(0x4D3C2B);
     private static final Color WOOD_DARK = new Color(0x28190F);
     private static final Color WHEEL = new Color(0x150E0A);
-    private static final Color STONE_LIT = new Color(0x46403A);
-    private static final Color STONE = new Color(0x2B2622);
+    private static final Color STONE_LIT = new Color(0x484846);
+    private static final Color STONE = new Color(0x2E2E2C);
 
     /** How far the foot of the barricade's near stakes lies from the near edge of its cells, and of the far ones from the far edge. */
     private static final double NEAR = -0.28;
@@ -28,6 +31,11 @@ final class RoadBars {
     /** In seconds: how long a beam of the barricade flies once it has burst, when it begins to sink where it lies, and how long it does. */
     private static final double FLIES = 0.6;
     private static final double LIES = 1;
+    /** A beam in the air is a tone lighter, and the dust it leaves is as flat as the ground: how long that takes to settle. */
+    private static final Color ALOFT = new Color(0x8E775C);
+    private static final double LIGHTER = 0.38;
+    private static final Color DUST = new Color(0x6A583F);
+    private static final double DUST_SETTLES = 0.75;
     private static final double SINKS = 0.9;
     private static final List<Beam> BEAMS = List.of(
             new Beam(WOOD_DARK, 0.085, new Vec2(-0.13, 0.02), new Vec2(-0.43, -0.46)), new Beam(WOOD_LIT, 0.085, new Vec2(-0.45, 0.02), new Vec2(-0.15, -0.46)),
@@ -51,7 +59,7 @@ final class RoadBars {
             case HURDLE -> hurdle(bar);
             case CART -> cart(bar);
             case RUBBLE -> rubble(bar);
-            case CITY, CHAMBER, POND, VILLAGE_HIVE, HOUSE, PEAK, TREE, BRIDGE, WAX ->
+            case CITY, CHAMBER, POND, VILLAGE_HIVE, HOUSE, MILL, PEAK, TREE, BRIDGE, WAX ->
                 throw new IllegalArgumentException(kind + " bars no road by standing on it");
         }
         return bar;
@@ -70,10 +78,29 @@ final class RoadBars {
     static void breaking(Graphics2D g, double tall, double since) {
         for (int end = 0; end < 2; end++) {
             double foot = end == 0 ? NEAR : FAR - tall;
+            puff(g, foot, end, since - end * 0.12);
             for (int i = 0; i < BEAMS.size(); i++) {
                 fly(g, BEAMS.get(i), foot, i + end * BEAMS.size(), since - end * 0.12);
             }
         }
+    }
+
+    /** The dust round {@code foot} {@code since} seconds after the burst: it spreads low and thins out. */
+    private static void puff(Graphics2D g, double foot, int seed, double since) {
+        double way = since / DUST_SETTLES;
+        if (way <= 0 || way >= 1) {
+            return;
+        }
+        double out = Easing.out(way);
+        Path2D.Double cloud = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        for (int i = 0; i < 5; i++) {
+            double x = (i - 2) * (0.1 + 0.12 * out);
+            double half = (0.14 + 0.12 * Noise.of(i + seed * 5, 826)) * (0.6 + 0.7 * out);
+            double y = foot - 0.1 - 0.12 * out + 0.1 * (Noise.of(i + seed * 5, 827) - 0.5);
+            cloud.append(new Ellipse2D.Double(x - half, y - half * 0.6, 2 * half, 1.2 * half), false);
+        }
+        g.setColor(ColorAlpha.faded(DUST, 0.6 * (1 - Easing.inOut(way))));
+        g.fill(cloud);
     }
 
     private static void fly(Graphics2D g, Beam beam, double foot, int seed, double since) {
@@ -90,7 +117,8 @@ final class RoadBars {
         double dx = Math.cos(angle) * half;
         double dy = Math.sin(angle) * half;
         g.setStroke(new BasicStroke((float) (beam.wide() * left), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
-        g.setColor(beam.tone());
+        double aloft = Math.min(1, 8 * way) * (1 - Easing.inOut((since - FLIES) / 0.4));
+        g.setColor(Tones.toward(beam.tone(), ALOFT, (float) (LIGHTER * aloft)));
         g.draw(new Line2D.Double(x - dx, y - dy, x + dx, y + dy));
     }
 

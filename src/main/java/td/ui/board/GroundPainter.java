@@ -124,6 +124,11 @@ public final class GroundPainter {
         return this.moods.coming();
     }
 
+    /** The dark it last painted the ground in ({@link GroundMoods#dark}). */
+    BoardDark dark() {
+        return this.moods.dark();
+    }
+
     /** Forgets the ground of the game before one that has only begun, unless it was {@code board} unzoomed: no stage of it leads to this one. */
     void leaveOtherThan(Layout board) {
         if (this.painted.filter(kept -> kept.layout().withZoom(1, 1).equals(board)).isEmpty()) {

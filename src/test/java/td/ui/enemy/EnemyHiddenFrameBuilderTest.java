@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import org.junit.jupiter.api.Test;
 import td.ui.render.AffixLook;
+import td.ui.render.BodyRow;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.PlacedDraw;
@@ -16,7 +17,7 @@ class EnemyHiddenFrameBuilderTest {
 
     private static EnemyHiddenFrameBuilder.Living cloaked(float cloakProgress) {
         EnemyBodyDraw body = new EnemyBodyDraw(EnemyLook.CIRCLE, 50, 50, 0, 10, cloakProgress, RankLook.GRUNT, 0, 0, 0, AffixLook.NONE);
-        return new EnemyHiddenFrameBuilder.Living(body, body.row());
+        return new EnemyHiddenFrameBuilder.Living(body, BodyRow.open(PlacedDraw.rowOf(body.y(), body.scale())));
     }
 
     private static List<PlacedDraw> outlines(EnemyHiddenFrameBuilder.Living behind, EnemyHiddenFrameBuilder.Living before) {

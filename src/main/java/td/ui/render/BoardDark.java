@@ -29,9 +29,9 @@ public record BoardDark(GroundMood from, GroundMood mood, float swept, float x, 
         return before + (this.mood.share() - before) * this.swept;
     }
 
-    /** How much of its own tone the dark covers on the board as a whole. */
-    public float cover() {
-        float before = this.from.cover();
-        return before + (this.mood.cover() - before) * this.swept;
+    /** How much of its own tone the dark covers where {@code share} of the sweep has come over the ground. */
+    public double coverUnder(double share) {
+        double before = this.from.cover();
+        return before + (this.mood.cover() - before) * share;
     }
 }

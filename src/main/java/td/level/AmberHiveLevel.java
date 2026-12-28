@@ -74,7 +74,7 @@ final class AmberHiveLevel {
             Landmark.at(LandmarkKind.VILLAGE_HIVE, 18, 10).over(2, 2),
             Landmark.at(LandmarkKind.HOUSE, 12, 5), Landmark.at(LandmarkKind.HOUSE, 15, 5),
             Landmark.at(LandmarkKind.HOUSE, 11, 8), Landmark.at(LandmarkKind.HOUSE, 15, 8),
-            Landmark.at(LandmarkKind.HOUSE, 13, 10), Landmark.at(LandmarkKind.HOUSE, 18, 4),
+            Landmark.at(LandmarkKind.HOUSE, 13, 10), Landmark.at(LandmarkKind.MILL, 18, 4),
             Landmark.at(LandmarkKind.HOUSE, 19, 8),
             Landmark.at(LandmarkKind.PEAK, 9, 0).over(2, 1), Landmark.at(LandmarkKind.PEAK, 15, 0).over(2, 1),
             Landmark.at(LandmarkKind.TREE, 6, 0), Landmark.at(LandmarkKind.TREE, 6, 8), Landmark.at(LandmarkKind.TREE, 8, 9),
