@@ -32,6 +32,7 @@ final class MobLife {
     // Only meaningful while LIVE: a mob walking in from or out to off-screen is untargetable, and so is one the roster
     // lists no more.
     private boolean onBoard = true;
+    private boolean listed = true;
     private int delay;
     private long entryOrdinal;
     private int ticksLived;
@@ -296,6 +297,12 @@ final class MobLife {
     /** The roster lists it no more: what is still on its way to it reaches nobody. */
     void takenOff() {
         this.onBoard = false;
+        this.listed = false;
+    }
+
+    /** Whether it walks no more, nor will: dead, or listed no more. */
+    boolean isGone() {
+        return this.stage == Stage.DEAD || !this.listed;
     }
 
     private void end(Fate how, EnemyWalk walk) {

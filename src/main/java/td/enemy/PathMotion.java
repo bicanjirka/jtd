@@ -213,6 +213,22 @@ final class PathMotion {
         return this.distanceAlong;
     }
 
+    /**
+     * Whether a distance along its course and one along {@code other}'s, of the same lane, mean the same place: both run
+     * the same way, at the same length. One flying a cut lands back on the course it left.
+     */
+    boolean sharesCourse(PathMotion other) {
+        return this.lane.runsBackwards() == other.lane.runsBackwards()
+                && (this.isFlying() || this.courseLength() == other.courseLength());
+    }
+
+    private double courseLength() {
+        return switch (this.course) {
+            case Course.Along(ArcLengthPath path) -> path.totalLength();
+            case Course.Standing _ -> 0.0;
+        };
+    }
+
     /** Its lane as it walks it. */
     Lane lane() {
         return this.lane;

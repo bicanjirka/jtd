@@ -40,6 +40,8 @@ final class AffixPictograms {
             Map.entry("affix.blinding", "=ability.blinding_burst"),
             // United: tougher in a pack
             Map.entry("affix.united", "=trait.hivemind"),
+            // Following: keeps its place behind another
+            Map.entry("affix.following", "=trait.in_step"),
             // Adapting: settles on whatever hits it most
             Map.entry("affix.adapting", "=trait.adaptation"),
             // Iron: an ingot

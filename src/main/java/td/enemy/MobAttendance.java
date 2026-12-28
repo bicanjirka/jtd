@@ -1,6 +1,5 @@
 package td.enemy;
 
-import td.path.ArcLengthPath;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -129,13 +128,7 @@ public final class MobAttendance implements MobMechanic {
         return Optional.of(this.rule.places().told(this.living));
     }
 
-    /** One flying to its place keeps it: it lands back on the course it left. */
     private static boolean sharesCourse(DefinedEnemyMob mob, DefinedEnemyMob body) {
-        return body.pathIndex() == mob.pathIndex() && body.motion().lane().runsBackwards() == mob.motion().lane().runsBackwards()
-                && (body.motion().isFlying() || length(body) == length(mob));
-    }
-
-    private static double length(DefinedEnemyMob mob) {
-        return mob.motion().course().map(ArcLengthPath::totalLength).orElse(0.0);
+        return body.pathIndex() == mob.pathIndex() && body.motion().sharesCourse(mob.motion());
     }
 }

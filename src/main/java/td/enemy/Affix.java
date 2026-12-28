@@ -90,6 +90,11 @@ public sealed interface Affix extends Term permits AuraAffix, TrickAffix, StatAf
         return false;
     }
 
+    /** Whether an enemy carrying it keeps its place behind the one its wave sends before it. */
+    default boolean follows() {
+        return false;
+    }
+
     /**
      * Whether no swarm may carry it: it works on the allies near it, so each member would cast it, and what allies get
      * from several casters adds up.

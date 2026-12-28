@@ -116,7 +116,8 @@ A script's first word can be `w<number>` (`w30 8 walker`, or `w30 soldier (8 wal
 one slot of spacing is worth to an enemy of speed 1. The number is positive, and the word stands nowhere but first,
 since it times the whole wave. Each enemy enters once
 the one before it has walked one slot, so a wave enters in script order and its neighbours start the same distance
-apart whatever their speeds; an `e` is one more slot the enemy before it walks. The default is 22.4; a bigger number
+apart whatever their speeds; an `e` is one more slot the enemy before it walks. A `following` enemy counts as no
+faster than the one before it. The default is 22.4; a bigger number
 spreads the wave out, a smaller one packs it tighter.
 
 ## Affixes
@@ -228,6 +229,7 @@ The player never sees the percent. The name stays the plain word; the board's pi
 | Enraged | `enraged` | Faster as it is hurt, up to x1.5 its speed near death, the same at every rank | burst, executes, slows |
 | Blinding | `blinding` | As it dies, blinds the towers within 2 cells for 6 s: 75% miss chance | kill it away from the defence; a Beacon's light |
 | United | `united` | Armor and magic resist for every ally beside it, up to ten: +5 each at Grunt, up to +20 at Champion, climbing with rank | area damage, kill order |
+| Following | `following` | Keeps its place behind the enemy sent before it: one slot, and one more for each `e` between them. There it walks at that one's pace; left behind, it comes up at its own speed; ahead of its place, it stops and waits. A slot's members all follow the enemy before the slot. Once that one is gone it keeps the same place behind the one that one followed, and with none left walks at its own pace. The first enemy of a wave follows nobody | killing the one it follows |
 | Poor | `poor` | Pays half its bounty, rounded once over the whole slot | |
 | Rich | `rich` | Pays double its bounty | |
 

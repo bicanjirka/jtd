@@ -230,6 +230,19 @@ public enum TrickAffix implements Affix {
                     + TermNumbers.signed(Math.round(this.perAllyAtChampion)) + " armor and magic resist each at Champion");
         }
     },
+    FOLLOWING("Following") {
+        @Override
+        public boolean follows() {
+            return true;
+        }
+
+        @Override
+        public TermText describe() {
+            return TermText.of("keeps its distance behind the enemy sent before it: walks at that one's pace, comes up at its"
+                    + " own speed if left behind and waits if ahead; once that one is gone, it keeps to the one that one"
+                    + " followed, or walks at its own pace");
+        }
+    },
     POOR("Poor") {
         private final float bounty = 0.5f;
 

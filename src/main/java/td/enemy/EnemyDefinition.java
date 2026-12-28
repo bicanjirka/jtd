@@ -91,6 +91,11 @@ public record EnemyDefinition(
         return false;
     }
 
+    /** Whether one of its affixes keeps it at its place behind the enemy its wave sends before it. */
+    public boolean follows() {
+        return this.affixes.stream().anyMatch(carried -> carried.affix().follows());
+    }
+
     /** What its affixes scale its body by. */
     public float sizeMultiplier() {
         return this.affixes.stream().map(carried -> carried.affix().sizeMultiplier()).reduce(1f, (a, b) -> a * b);

@@ -39,6 +39,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final MobMechanics mechanics;
     private final MobEffects effects;
     private final PathMotion motion;
+    private final MobLead lead;
     private final MobMoments moments;
     private final MobLife life;
     private final MobTrace trace;
@@ -74,6 +75,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
         this.motion = new PathMotion(definition.fight().way(), gameWorld.level(), this.pathIndex, spawnParameters.localOffset(),
                 gameWorld::getBoard);
+        this.lead = new MobLead(spawnParameters.line());
         this.trace = new MobTrace(this.id, definition, rank, this.life.health(), this.stats, this.stats.live(), this.life);
         this.appearance = new MobAppearance(this.motion, this.life, this.effects, this.recovery, this.moments,
                 this.abilities, this.mechanics);
@@ -278,6 +280,11 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** Where it is on its course. */
     PathMotion motion() {
         return this.motion;
+    }
+
+    /** Whom it keeps its place behind. */
+    MobLead lead() {
+        return this.lead;
     }
 
     /** Whether a rewind another enemy casts turns its health back: as its rank says, unless a rule of its fight lets it. */

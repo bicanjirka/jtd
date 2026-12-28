@@ -55,6 +55,7 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
 
     private void runLive(int gameTime) {
         this.mob.life().fight().fightsOn(gameTime);
+        this.mob.lead().pace(this.mob);
         // Read before its effects tick: one in its last tick must still slow this tick's movement. A stone's cap
         // comes first too, so what goes by the ground walked goes by the step it may take.
         LaneBlocks blocks = this.world.enemies().laneBlocks();

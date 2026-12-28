@@ -4,6 +4,7 @@ import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
 import td.enemy.KillPay;
+import td.enemy.LinePlace;
 import td.enemy.Rank;
 import td.enemy.SpawnParameters;
 import td.path.PathCoverage;
@@ -82,20 +83,26 @@ public class Wave {
     /**
      * Each slot enters once the enemy before it has walked one slot of spacing, so the script's order is the order
      * they enter in, and any two neighbours enter the same distance apart whatever their speeds. A spacer is one
-     * more slot that enemy walks.
+     * more slot that enemy walks. One that follows the enemy before it walks no faster than that one does.
      */
     private List<EnemyMob> spawnEnemies() {
         List<EnemyMob> enemies = new ArrayList<>();
         float delayTicksPerSlot = this.content.delayTicksPerSlot();
         double startTicks = 0;
         float previousSpeed = 1f;
+        List<DefinedEnemyMob> previous = List.of();
         int slotIndex = 0;
         Optional<PayShares> from = this.shares;
         for (WaveSlot slot : this.content.spawnSequence()) {
             previousSpeed = switch (slot) {
                 case EnemySlot enemySlot -> {
-                    float speed = walkingSpeed(enemySlot, this.speedMultiplier);
-                    List<EnemyMob> members = this.spawnShaped(enemySlot, slotIndex, startTicks, delayTicksPerSlot / speed, from);
+                    List<DefinedEnemyMob> follows = enemySlot.definition().follows() ? previous : List.of();
+                    float own = walkingSpeed(enemySlot, this.speedMultiplier);
+                    float speed = follows.isEmpty() ? own : Math.min(own, previousSpeed);
+                    LinePlace place = LinePlace.at(slotIndex * (double) delayTicksPerSlot).following(follows);
+                    List<DefinedEnemyMob> members = this.spawnShaped(enemySlot, slotIndex, startTicks, delayTicksPerSlot / speed,
+                            place, from);
+                    previous = members;
                     enemies.addAll(members);
                     int worth = members.stream().mapToInt(EnemyMob::getBounty).sum();
                     from = from.map(shares -> shares.after(worth));
@@ -123,10 +130,11 @@ public class Wave {
      * Formation offsets draw from a random source seeded by the wave and slot, not the world's,
      * which tower targeting also uses - otherwise a formation would depend on firing order.
      *
+     * @param place the first member's place in the wave's line
      * @param from the shares of its round's pay its members take, the first of them next; empty where a kill pays its price
      */
-    private List<EnemyMob> spawnShaped(EnemySlot enemySlot, int slotIndex, double startTicks, double ticksPerSlot,
-                                       Optional<PayShares> from) {
+    private List<DefinedEnemyMob> spawnShaped(EnemySlot enemySlot, int slotIndex, double startTicks, double ticksPerSlot,
+                                              LinePlace place, Optional<PayShares> from) {
         EnemyDefinition definition = enemySlot.definition();
         Rank rank = enemySlot.rank();
         SpawnShape shape = enemySlot.shape();
@@ -134,16 +142,18 @@ public class Wave {
         int[] prices = shape.bountyShares(definition.bounty());
         double maxRadius = this.gameWorld.getBoard().scale() * PathCoverage.PATH_WIDTH_CELLS / 2.0 * PATH_WIDTH_MARGIN_FRACTION;
         RandomSource scatter = RandomSource.seeded(this.scatterSeed * 31 + slotIndex);
-        List<EnemyMob> members = new ArrayList<>(shape.members());
+        List<DefinedEnemyMob> members = new ArrayList<>(shape.members());
         Optional<PayShares> next = from;
         for (int i = 0; i < shape.members(); i++) {
             int price = prices[i];
             double delayTicks = startTicks + i * shape.delaySpacingSlots() * ticksPerSlot;
+            double behind = place.behind() + i * shape.delaySpacingSlots() * this.content.delayTicksPerSlot();
             Vec2 localOffset = shape.spread().offsetFor(i, shape.members(), maxRadius, scatter);
             SpawnParameters spawnParameters = SpawnParameters.afterTicks(delayTicks, health, price,
                     shape.sizeMultiplier() * definition.sizeMultiplier(), shape.speedMultiplier() * this.speedMultiplier,
                     localOffset, this.pathIndex)
-                    .withPay(next.map(shares -> KillPay.of(shares.share(price))).orElseGet(KillPay::price));
+                    .withPay(next.map(shares -> KillPay.of(shares.share(price))).orElseGet(KillPay::price))
+                    .withLine(LinePlace.at(behind).following(place.follows()));
             members.add(new DefinedEnemyMob(definition, this.gameWorld, spawnParameters, rank));
             next = next.map(shares -> shares.after(price));
         }

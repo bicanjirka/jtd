@@ -70,6 +70,11 @@
         <property name="id" value="fanOut"/>
         <property name="files" value="[\\/]td[\\/]TowerDefense\.java$"/>
     </module>
+    <!-- Wide by its shape: the one actor of the enemies puts a mob together from its parts and hands each caller the part it asks. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="fanOut"/>
+        <property name="files" value="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
+    </module>
     <!-- Only a command-line tool prints; a balance tool prints through its page writer. Tests are held by the
          testOnly rule below. -->
     <module name="SuppressionSingleFilter">
