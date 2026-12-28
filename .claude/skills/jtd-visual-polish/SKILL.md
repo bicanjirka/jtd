@@ -48,8 +48,9 @@ hold up.
    loading, a shot and a change of state are always among them, since a swap or a jump shows nowhere else.
    Its findings go to a fresh fixer, never back to a cold builder; whoever runs the work looks only at the final sheet
    and GIF.
-   **At most three rounds of fixes follow a review.** After each, the same judge looks only at what was fixed and what lies
-   beside it, and opens no new matter of taste. What the third round leaves short of the bar ships, with its weak spots in
+   **At most three rounds of fixes follow a review.** After each, a fresh judge gets the brief, the owner's decisions, the
+   findings that were to be fixed and the frames that show each, old beside new. It says of every finding fixed, not fixed or
+   made worse, looks at what lies beside it, and opens no new matter of taste. What the third round leaves short of the bar ships, with its weak spots in
    `TODO.md` (**Where**, **Approach**). What hides something the player acts on is no weak spot: it is fixed, or put to the owner.
 6. **Speed last** (below), then `mvn verify`, art sheets, one live pass.
 7. **Clear up after the owner's yes.** Ask the owner at the end whether the films can go; on yes run
@@ -61,6 +62,9 @@ hold up.
 
 - Opus draws and fixes at effort `medium`, a foundation others build on at `high`; the picture judge is step 5's. Sonnet gathers facts and
   renders. Effort is passed on every Agent call. A build, a test run, a render or a speed run is a command, never an agent.
+- **A finished agent is not woken for the next step.** An agent's context is kept for five minutes; woken later, it pays for all of it
+  again before its first word, and carries it through every step after. So a fixer and a judge of fixes are new agents, and a
+  report is written for one who saw nothing. Only a short question within those minutes goes back to the same agent.
 - What a long session has read is paid for again at every step: end each stage with a journal a session that saw nothing can
   go on from.
 
