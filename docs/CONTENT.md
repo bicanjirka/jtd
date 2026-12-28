@@ -167,7 +167,7 @@ and once the Monolith's round is won the Breach, where the rift's floor opens an
 out again where their lanes begin) and **Iron Crossing** (an 18×13
 board, the hardest: a long steel lane winds Golems, Juggernauts, Magma and their support back and forth
 while a short rush lane of Couriers, Skirmishers, Ghosts and Mite swarms knifes straight through it
-three times, 15 waves per lane, 3 lives, and the Iron Colossus at the end: break its shell with magic, then catch the
+three times, 15 waves per lane, 3 lives, the Magma's boss in the twelfth, whose crust only cold opens, and the Iron Colossus at the end: break its shell with magic, then catch the
 Molten Core inside with physical damage before it runs). Each level's ground bears a sign of its boss, most from the
 first round (`GroundSign`): a hairline crack down the Rift's silent lane until the Monolith walks it, and its stones wedged in
 the tear once its round is past; pale stars where the Storm Ridge's lanes cross; old husks in the Hive's comb beside

@@ -57,19 +57,21 @@ round
 elite (2 tough unstoppable juggernaut e relay e armored50 knight e templar mender e 2 tough50 stubborn50 golem)
 elite (tough runner e veteran swarm 12 mite e 2 ghost e 2 tough50 skirmisher)
 
-# 12
+# 12 - boss: the Caldera, the furnace on legs, down the steel lane; only cold opens its crust. Its power is
+#     what a defence holds that has to buy its cold by now, far under the finale's
 round
-elite (2 tough yeti e warding armored50 knight armored knight e 2 champion golem e column 3 tough walker)
+elite (boss50 magma e 2 armored50 knight e mender e 2 champion golem)
 elite (2 tough skirmisher e ghost e champion runner)
 
-# 13 - gate: a Champion Magma under a commander, with Champion Templars: magic resist
+# 13 - gate: Champion Templars under a commander: magic resist; the Yetis with them shrug off the cold
+#     bought for the Caldera
 round
-elite (champion magma e commanding knight 2 armored50 knight e mender e 2 champion templar e 2 champion tough golem)
+elite (2 tough50 yeti e commanding knight 2 armored50 knight e mender e 2 champion templar e 2 champion tough golem)
 elite (veteran drip 2 courier e line 3 tough skirmisher)
 
 # 14
 round
-elite (2 tough unstoppable juggernaut warding armored50 knight e 2 champion tough golem e armored50 knight e column 4 tough walker)
+elite (2 tough unstoppable juggernaut warding armored50 knight e champion tough golem e armored50 knight e column 4 tough walker)
 elite (veteran swarm 12 mite screaming ghost veteran swarm 12 mite e line 2 tough skirmisher e champion tough50 runner)
 
 # 15 - gate and boss: the Iron Colossus stops where the rush lane cuts it, bares its core and calls rush
