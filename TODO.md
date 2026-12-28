@@ -868,22 +868,22 @@ ability named after the effect it gives.
 
 A credit spent in the team of every tower holds 11 times at Tier IV what it holds bare (`towers.html`, Teams), while a
 round's strength per credit it pays grows two to three times. So the last third of most levels is won with credits to
-spare: the best play never needs 72% of what The Amber Hive pays before its last round, 53% on The Storm Ridge, 42% on
-The Last Hour and 24% on Iron Crossing (`docs/TUNING.md`, "The levels played on these numbers"). The Rift is the
-exception: the players in code lose it, the owner has won it by hand. The towers' numbers and prices are settled by the final
+spare: the best play never needs 72% of what The Amber Hive pays before its last round, 53% on The Storm Ridge and 42% on
+The Last Hour (`docs/TUNING.md`, "The levels played on these numbers"). Two are not: Iron Crossing, whose late rounds were
+retuned, and The Rift, which the players in code lose and the owner has won by hand. The towers' numbers and prices are settled by the final
 pass, the team's climb with them: synergy is wanted and has no cap. What is left is in the levels.
 
 - **Where:** the entries of this section; `docs/BALANCE.md` for the method.
-- **Approach:** (1) Iron Crossing's rounds 8 to 15; (2) the other levels, by hand in the wave panel or by the room line,
-  with their bosses and gates; (3) each level's lives. The towers stay as they are.
+- **Approach:** (1) the other levels, by hand in the wave panel or as Iron Crossing was done (`docs/TUNING.md`, "Iron
+  Crossing's late rounds"), with their bosses and gates; (2) each level's lives. The towers stay as they are.
 
 ### No level follows the room line to its end
 
-On the stored sheet of 2026-12-19 Iron Crossing's rooms start under the line (0.8 to 1.1 through round 7) and climb to
-3.4 at round 14. The others open at 1.2 to 1.3, near the line, and climb away from it: The Amber Hive to 6.7, The Storm
+Iron Crossing's rooms start under the line (0.8 to 1.0 through round 8), stand at 1.1 to 1.5 from round 10 to 14 and end at
+0.75; its best play spends all it is paid, so it waits for nothing. On the stored sheet of 2026-12-19 the others open at 1.2 to 1.3, near the line, and climb away from it: The Amber Hive to 6.7, The Storm
 Ridge to 3.9, The Last Hour to 2.5, The Rift to 2.1. The final pass's towers add about 3% to every room but the last ones: The
 Amber Hive 16 and The Rift 11 and 12 ask for more than the credits hold (`docs/TUNING.md`, "Waves"). Most bosses fall far
-too easily: the best play still holds the Iron Colossus at 766 power, Thunder at 673, the Warden at 367 and the Keeper at
+too easily: the best play still holds Thunder at 673 power, the Warden at 367 and the Keeper at
 295, each written at 100.
 
 - **Where:** the wave files (`src/main/resources/td/level/*.waves`); `docs/BALANCE.md`, "The targets"; a boss's power is
@@ -892,19 +892,6 @@ too easily: the best play still holds the Iron Colossus at 766 power, Thunder at
   starting credits to about 1.4 times the first round's need, raise ranks in place of counts until room follows 1.4 down to
   1.0, drop the set pay the line no longer needs. Then the boss's power by `BossCheck`, and `PlayCheck --level <it>`. The
   Labyrinth pays while it runs and the players in code buy only between rounds: it is tuned by hand.
-
-### Iron Crossing's rounds 8 to 15 pay several times what they ask
-
-Its rooms climb from 1.3 at round 8 to 3.4 at round 14 (sheet of 2026-12-19), and the best play has 470 credits it never needs,
-24% of what the level paid before its last round (2026-12-26): once Tier II opens a credit holds several times what it
-held, and the rounds grow by count, which pays for itself.
-
-- **Where:** `src/main/resources/td/level/iron-crossing.waves`, rounds 8 to 15; the room line in `docs/BALANCE.md` ("The
-  targets"); `PlayJudge.slackVerdict` is the judge.
-- **Approach:** harder for the same pay: rank (Veteran to Elite) and affixes (`stubborn50`, `unstoppable`, `armored50`,
-  `warding`) in place of counts. Loop `WavePowerReport --levels iron`, then `PlayCheck --players best`, until room follows
-  the line, the best effort still clears with no leak and its `idle` column stays under about 0.1 from round 8 on and under
-  0.05 at the last round. Then the full `PlayCheck`: bare towers and every single tower must still lose.
 
 ### One tower type alone wins two levels
 

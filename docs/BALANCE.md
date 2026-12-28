@@ -244,7 +244,7 @@ where they cross. Whether a level at these rooms is won and by whom is the play 
 - A level's **last round pays nothing** (the level build's rule): no round is left to spend it on.
 
 No level meets these to its end yet: most open near the line and climb to two to seven times it (`TODO.md`, "No level follows
-the room line to its end").
+the room line to its end"). Iron Crossing was tuned to the play check instead: rooms of 1.1 to 1.5 in its late rounds take the best play's last credits.
 
 ### The gates
 
@@ -252,7 +252,7 @@ Each level's wave file notes its gates and boss rounds above them; a change to t
 
 | Level | Gates (round: what it checks) |
 | --- | --- |
-| Iron Crossing | 5: the first Veteran on the long lane · 10: armor and plating · 13: an Elite Magma under a commander, with Templars: magic resist · 15: the Colossus |
+| Iron Crossing | 5: the first Veteran on the long lane · 10: armor and plating · 13: a Champion Magma under a commander, with Champion Templars: magic resist · 15: the Colossus |
 | The Storm Ridge | 6: the first jamming Raincloud · 8: a healing cloud over a column · 10: an Elite cloud and Gale-pushed Knights · 12: the twins |
 | The Amber Hive | 5: a Veteran larva rush · 9: swarms round an Elite Brood Nurse · 12: Elite Hive Guards and Elite drones · 16: the Warden |
 | The Rift | 5: the third lane opens · 6: an Elite Ghost behind an Eclipse, so something must see the hidden · 7: a dark, shielded Elite Juggernaut: damage that outpaces its sustain · 8: the Monolith · 9: jamming Ghosts behind a Juggernaut · 12: a Boss Ghost behind two Elite lanes |
@@ -601,8 +601,8 @@ left standing. A purchase is judged by what it does on this board against this r
 level needs no change to the tool, and a tower taken off `TowerSheet.SUPPORT` gets its own player.
 
 Where the levels stand is in [`TUNING.md`](TUNING.md), "The levels played on these numbers": on Iron Crossing the best effort
-clears with no leak and never needs 470 credits, 24% of what the level paid before its last round, so the slack verdict
-warns: the late rounds wait to be made stronger for the same pay (`TODO.md`).
+clears with no leak and needs all but 0 to 11% of what the level paid before its last round, by the seed; on the other levels
+it clears, the late rounds wait to be made stronger for the same pay (`TODO.md`).
 
 The best effort is a floor on what the level allows, not a person: it rehearses every round before it buys. A
 level it clears with nothing to spare is one a person loses.

@@ -234,7 +234,7 @@ level asks for them. `BossCheck` on the same plays, four seeds: the most power t
 
 | Level | Best play | Never needed | One tower type alone | Boss, most power held | The same, no spell cast |
 |---|---|---|---|---|---|
-| Iron Crossing | clear | 470 (24%) | none survives | Iron Colossus 766 | leaks in 12 to 15 |
+| Iron Crossing, before its late rounds were retuned (below) | clear | 470 (24%) | none survives | Iron Colossus 766 | leaks in 12 to 15 |
 | The Storm Ridge | clear | 854 (53%) | the Burst clears with no leak | Thunder 673, Lightning 183 | leaks in 11 and 12 |
 | The Last Hour | clear | 636 (42%) | the Mortar survives, 1 leak of 4 lives | Keeper of Hours 295 | leaks in 10 to 12 |
 | The Amber Hive | clear | 1,757 (72%) | none survives | Warden 367 | leaks from 11 on |
@@ -242,6 +242,29 @@ level asks for them. `BossCheck` on the same plays, four seeds: the most power t
 
 A boss's figure belongs to its play: on the best play of the day before, the Lightning held at 100 and no more. The Rift's player goes into round 11 with 82 credits left and lost there on
 the numbers of 2026-12-24 too. The Labyrinth is not in the table: it pays while a round runs, and the players in code buy only between rounds.
+
+## Iron Crossing's late rounds
+
+Rounds 8 to 15 ask for more at the same pay (2026-12-28): 1,960 credits before the last round, 1,936 before. The lanes keep their kinds of enemy; rank
+and affixes took the place of counts. Strength in Walkers, by `WavePowerReport`:
+
+| Round | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|
+| Before | 109 | 146 | 197 | 210 | 269 | 370 | 425 | 1,738 |
+| Now | 169 | 329 | 387 | 714 | 924 | 1,237 | 1,742 | 4,108 |
+
+The best effort clears with no leak on three seeds and never needs 3, 141 and 220 credits (0, 7 and 11%). Bare towers lose in round 8, each tower type
+alone by round 5. `BossCheck` puts the Colossus's limit at 418 on the seed-1 play, about where it is written.
+
+| Number | For | Refused |
+|---|---|---|
+| The Colossus at 430 | the last credits go into the last round | 500: one seed of three found no clean play in 25 minutes; 600: every try leaked 3 or more; 200 and 400 with the old escort: 46% and 13% never needed |
+| Round 11 at 714 | a step up from the gate before it | a Champion Knight in place of the Elite one: 1,760, for the Squires it calls, and 7 to 20 leaks; a Champion Runner and Champion Golem: 991, and 2 leaks however it was bought |
+| Round 14 at 1,742 | one step before the boss | a Champion Knight: 3,185 |
+| Round 8 at 169 | the first Elites | one more Elite Walker: 176. The lower number is a guess: round 8 still leaks on a first try on most seeds, one enemy, and is then held |
+
+**One play's slack is noisy.** A stronger level once read 46% unspent where a weaker one had read 28%: the player had come upon upgrades that multiply
+each other early. Judge a level on three seeds.
 
 ## Traps
 

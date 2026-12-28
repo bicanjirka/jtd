@@ -37,44 +37,44 @@ round
 soldier (veteran fireproof juggernaut e line 3 knight e 2 yeti e column 4 walker)
 veteran (drip 3 courier e 3 runner e 2 soldier ghost)
 
-# 8 - the last round on the room line; the rounds after it pay several times what they ask (TODO.md)
+# 8 - the column turns heavy: the first Elites. From here on the best play spends nearly all the level pays
 round
-veteran (2 golem e mender 2 knight e relay e yeti e column 6 walker)
-veteran (line 3 skirmisher e flank runner e 2 runner)
+veteran (2 stubborn50 golem e mender 2 armored50 knight e relay e yeti e elite golem e column 3 walker)
+veteran (line 3 skirmisher e flank runner e elite runner)
 
 # 9
 round
-veteran (magma e warding armored25 knight column 3 knight e 2 frostproof salamander e 2 golem e elite knight)
-veteran (swarm 12 mite e 2 ghost e 4 runner)
+veteran (elite magma e warding armored50 knight 2 elite armored50 knight e 2 frostproof salamander e 2 elite stubborn50 golem)
+veteran (swarm 12 mite e 2 ghost e 2 elite tough50 runner)
 
-# 10 - gate: armor and plating
+# 10 - gate: armor and plating, Elite on both lanes
 round
-veteran (2 plated25 golem e 2 juggernaut e 2 armored25 knight e 2 elite walker e column 6 walker e elite knight e 2 knight)
-veteran (drip 5 courier e line 4 skirmisher e 2 runner e 2 elite runner)
+elite (3 plated50 golem e 2 stubborn50 juggernaut e 2 armored50 knight e column 4 tough walker)
+elite (veteran drip 4 courier e line 3 skirmisher)
 
 # 11
 round
-veteran (2 elite juggernaut e relay e line 3 knight e templar mender e 2 juggernaut)
-veteran (elite runner e swarm 12 mite e 3 ghost e line 3 skirmisher)
+elite (2 tough unstoppable juggernaut e relay e armored50 knight e templar mender e 2 tough50 stubborn50 golem)
+elite (tough runner e veteran swarm 12 mite e 2 ghost e 2 tough50 skirmisher)
 
 # 12
 round
-veteran (2 elite yeti e warding armored25 knight armored25 knight e 2 elite golem e column 6 walker)
-veteran (line 3 skirmisher e elite ghost e swarm 12 mite e 3 runner e 2 elite runner)
+elite (2 tough yeti e warding armored50 knight armored knight e 2 champion golem e column 3 tough walker)
+elite (2 tough skirmisher e ghost e champion runner)
 
-# 13 - gate: an Elite Magma under a commander, with Templars: magic resist
+# 13 - gate: a Champion Magma under a commander, with Champion Templars: magic resist
 round
-veteran (elite magma e commanding knight column 3 knight e mender e 4 templar e elite templar e 3 elite knight e 2 elite golem)
-veteran (drip 6 courier e 2 elite rotting runner e line 3 skirmisher e 2 elite skirmisher)
+elite (champion magma e commanding knight 2 armored50 knight e mender e 2 champion templar e 2 champion tough golem)
+elite (veteran drip 2 courier e line 3 tough skirmisher)
 
 # 14
 round
-veteran (2 elite unstoppable juggernaut warding armored25 knight e 3 elite golem e 2 elite armored25 knight e column 10 walker)
-veteran (swarm 12 mite elite screaming ghost swarm 12 mite e line 4 skirmisher e 3 elite runner)
+elite (2 tough unstoppable juggernaut warding armored50 knight e 2 champion tough golem e armored50 knight e column 4 tough walker)
+elite (veteran swarm 12 mite screaming ghost veteran swarm 12 mite e line 2 tough skirmisher e champion tough50 runner)
 
 # 15 - gate and boss: the Iron Colossus stops where the rush lane cuts it, bares its core and calls rush
 #     enemies that come out plated; breaking its shell early leaves longer to kill the Molten Core. A
 #     Champion Runner on the rush lane
 round
-veteran (ironColossus 2 e 2 elite juggernaut warding armored25 knight mender e elite knight e 2 elite golem e column 6 walker)
-veteran (champion runner e elite swarm 12 mite e elite skirmisher e elite ghost e 2 elite runner)
+elite (boss430 ironColossus 2 e 2 tough50 unstoppable juggernaut warding armored50 knight mender e champion armored50 knight e 2 champion stubborn50 golem e column 6 tough50 walker)
+elite (champion runner e swarm 12 mite e 2 tough50 skirmisher e ghost e 2 tough50 runner)
