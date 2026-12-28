@@ -28,8 +28,8 @@ final class HeldAim {
         this.aiming = aiming;
     }
 
-    /** Its draws over {@code level}, {@code highlight} on the board; none while no spell is in hand. */
-    List<PlacedDraw> build(CellHighlight highlight, LoadedLevel level, double interpolationAlpha, double animationSeconds) {
+    /** Its draws over {@code level}, whose ground is {@code opened} or not, {@code highlight} on the board; none while no spell is in hand. */
+    List<PlacedDraw> build(CellHighlight highlight, LoadedLevel level, boolean opened, double interpolationAlpha, double animationSeconds) {
         Optional<CastRequest> request = this.aiming.get();
         AimSight sight = request.isPresent() ? this.spells.sight(request.get(), highlight) : AimSight.none();
         float open = this.lock.next(AimFrameBuilder.chosen(sight), animationSeconds);
@@ -40,6 +40,6 @@ final class HeldAim {
         for (PathRuntime path : level.paths()) {
             lanes.add(path.lane());
         }
-        return AimFrameBuilder.build(sight, lanes, level.board(), interpolationAlpha, animationSeconds, open);
+        return AimFrameBuilder.build(sight, lanes, level.board(), interpolationAlpha, animationSeconds, open, opened);
     }
 }

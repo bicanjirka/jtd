@@ -87,7 +87,8 @@ The limit is 8 ms. `td.PerformanceHarness` cannot tell the difference: its board
 
 - The level's `BoardLight` does not change with the opened Rift: every kept picture of a tower and an enemy is keyed by it.
 - A new stage spreads from the middle as the wave is over (`ComingGround`); a game begun or loaded shows its own ground at once.
-- The Breach is cut from the same crust; it must stay the louder of the two.
+- The Breach is cut from the same crust and burns in the light of the ground it opens, violet or green; it must stay
+  the louder of the two.
 - The Keeper's turn shows on the dunes: their other side comes into the light.
 
 ## Out of scope

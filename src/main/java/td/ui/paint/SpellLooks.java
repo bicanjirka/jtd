@@ -115,7 +115,8 @@ public final class SpellLooks {
         // An arrow up beside an arrow down.
         rows.put(SpellLook.MORALE, row(new Color(0xA05AE6), MORALE));
         // A pit in the floor, a slab of it falling in.
-        rows.put(SpellLook.BREACH, row(new Color(0xA05AE6), BREACH));
+        rows.put(SpellLook.BREACH, row(RiftLights.breach(false), BREACH));
+        rows.put(SpellLook.BREACH_IN_OPENED_GROUND, row(RiftLights.breach(true), BREACH));
         // Missiles let go all at once, fanning out from one point.
         rows.put(SpellLook.RELEASE, row(new Color(0xdff6ff),
                 "M12 2.8L14.2 8.6L12 14L9.8 8.6Z M4.2 6.2L9 9.6L10.6 15.2L5.6 12Z M19.8 6.2L18.4 12L13.4 15.2L15 9.6Z "

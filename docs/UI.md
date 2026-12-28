@@ -567,14 +567,16 @@ lies black a moment. A few small flames stand on the hottest of it, never at a t
 flame. A loose dragon's way has straight sides, a breath's ends in whole plates.
 The Breach is an opening, never a blast: the floor shatters at once over all of the true radius, like a shell under a
 weight, whoever stands on it: cracks from the middle out, broken across at uneven depths, full of the rift's light, with
-tongues of it rising out of them. The shards drop from the middle out into a pit whose far wall is lit from below, and the
-outermost stay as its jagged rim. The taken are dragged down the middle, swung round it, turning over, shrinking and
-darkening. Before they are gone new crust grows back from the rim inward, ahead of whoever walks up next, so nobody is
-seen to walk on air: each shard shoots out as a white-hot needle, fills, and cools to a faceted crust that sinks back into
-the floor once the taken are back. Where each comes back, at the start of its own lane as the engine named it at the cast,
-the floor tears a moment before it climbs out of a flat, ragged hole at its feet, one hole round a crowd; a lane that
-starts off the board shows no hole, its returned walk in as any arrival. What it does not take (a Boss, a flyer, a tower)
-stands over the pit.
+tongues of it rising out of them. The shards drop from the middle out into a pit whose far wall is lit from below, and
+the outermost stay as its jagged rim. Its light is that of the ground it opens, louder: violet, and green once the Rift
+is opened (`RiftLights.breach`); its aim wears the same light, and only its tile stays violet, as the level's other
+spell's does. The taken are dragged down the middle, swung round it, turning over, shrinking and darkening. Before they
+are gone new crust grows back from the rim inward, ahead of whoever walks up next, so nobody is seen to walk on air:
+each shard shoots out as a white-hot needle, fills, and cools to a faceted crust that sinks back into the floor once the
+taken are back. Where each comes back, at the start of its own lane as the engine named it at the cast, the floor tears
+a moment before it climbs out of a flat, ragged hole at its feet, one hole round a crowd; a lane that starts off the
+board shows no hole, its returned walk in as any arrival. What it does not take (a Boss, a flyer, a tower) stands over
+the pit.
 
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'
 report: rule 6 for towers, enemies (each by its being's base coat) and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and

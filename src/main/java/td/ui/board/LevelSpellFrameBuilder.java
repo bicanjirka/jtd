@@ -84,8 +84,8 @@ final class LevelSpellFrameBuilder {
                 row + ROW_ASIDE));
     }
 
-    /** The draws of {@code breaches} on {@code board}, on tick {@code gameTime}; none while none is open. */
-    static List<PlacedDraw> breaches(List<BreachMark> breaches, BoardGeometry board, int gameTime, double interpolationAlpha) {
+    /** The draws of {@code breaches} on {@code board}, whose ground is {@code opened} or not, on tick {@code gameTime}; none while none is open. */
+    static List<PlacedDraw> breaches(List<BreachMark> breaches, BoardGeometry board, boolean opened, int gameTime, double interpolationAlpha) {
         if (breaches.isEmpty()) {
             return List.of();
         }
@@ -121,7 +121,7 @@ final class LevelSpellFrameBuilder {
             }
             int seed = breach.from() * 31 + (int) breach.at().x() * 7 + (int) breach.at().y();
             placed.add(PlacedDraw.of(new BreachDraw((float) breach.at().x(), (float) breach.at().y(), breach.radius(),
-                    seed, crack, fall, grow, fade, mouth, rise, falling, rising, board.scale()), (float) breach.at().y()));
+                    seed, crack, fall, grow, fade, mouth, rise, opened, falling, rising, board.scale()), (float) breach.at().y()));
         }
         return placed;
     }

@@ -41,10 +41,10 @@ final class AimFrameBuilder {
 
     /**
      * The aim's draws, placed, a stretch on its lane of {@code paths}, the lock on the unit aimed at {@code lockOpen}
-     * open; none for a sight that shows nothing.
+     * open, over a ground that is {@code opened} or not; none for a sight that shows nothing.
      */
     static List<PlacedDraw> build(AimSight sight, List<Lane> paths, BoardGeometry board, double interpolationAlpha,
-                                  double animationSeconds, float lockOpen) {
+                                  double animationSeconds, float lockOpen, boolean opened) {
         if (sight.spell().isEmpty()) {
             return List.of();
         }
@@ -70,7 +70,7 @@ final class AimFrameBuilder {
                 case AimMark.Lit lit -> signs.addLit(lit);
             }
         }
-        SpellLook look = SpellTermLooks.of(sight.spell().get());
+        SpellLook look = lookOver(opened, SpellTermLooks.of(sight.spell().get()));
         List<PlacedDraw> placed = new ArrayList<>(2);
         if (!ground.marks().isEmpty()) {
             placed.add(PlacedDraw.of(new AimGroundDraw(look, sight.valid(), animationSeconds * FLOW_CELLS_PER_SECOND,
@@ -80,5 +80,10 @@ final class AimFrameBuilder {
             placed.add(PlacedDraw.of(new AimSignDraw(look, signs.signs()), board.maxY()));
         }
         return placed;
+    }
+
+    /** How {@code spell} looks aimed over a ground that is {@code opened} or not. */
+    private static SpellLook lookOver(boolean opened, SpellLook spell) {
+        return opened && spell == SpellLook.BREACH ? SpellLook.BREACH_IN_OPENED_GROUND : spell;
     }
 }

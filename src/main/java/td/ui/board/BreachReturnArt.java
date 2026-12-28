@@ -4,12 +4,11 @@ import td.ui.enemy.EnemyExtents;
 import td.ui.enemy.EnemySprites;
 import td.ui.paint.Easing;
 import td.ui.paint.Noise;
+import td.ui.paint.RiftLights;
 import td.ui.paint.SceneLight;
-import td.ui.paint.SpellLooks;
 import td.ui.paint.Tones;
 import td.ui.render.BreachDraw;
 import td.ui.render.EnemyBodyDraw;
-import td.ui.render.SpellLook;
 import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
@@ -34,11 +33,8 @@ import java.util.function.Function;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class BreachReturnArt {
 
-    private static final Color RIFT = SpellLooks.color(SpellLook.BREACH);
-    private static final Color DEEP = Tones.toward(RIFT, Color.BLACK, 0.9f);
-    private static final Color WALL = Tones.toward(RIFT, Color.BLACK, 0.7f);
-    private static final Color WALL_LIT = Tones.toward(RIFT, Color.BLACK, 0.45f);
-    private static final Color LIP = Tones.toward(RIFT, Color.WHITE, 0.5f);
+    private static final Tint WHOLE_GROUND = Tint.of(RiftLights.breach(false));
+    private static final Tint OPENED_GROUND = Tint.of(RiftLights.breach(true));
     /** The share of a hole's far wall the light reaches. */
     private static final double WALL_LIGHT = 0.45;
     /** In cells: the lip's line. */
@@ -77,11 +73,12 @@ final class BreachReturnArt {
             return;
         }
         Stroke stroke = g2.getStroke();
-        holes(g2, new HolesKey(b.seed(), b.mouth(), b.cell()), b.rising(), b.mouth(), b.cell());
+        Tint tint = b.opened() ? OPENED_GROUND : WHOLE_GROUND;
+        holes(g2, tint, new HolesKey(b.seed(), b.mouth(), b.cell()), b.rising(), b.mouth(), b.cell());
         if (b.rise() < 1) {
             double down = 1 - Easing.out(b.rise());
             for (EnemyBodyDraw body : b.rising()) {
-                through(g2, body, b.mouth(), down, light);
+                through(g2, body, b.mouth(), down, light, tint.deep());
             }
         }
         g2.setStroke(stroke);
@@ -99,16 +96,16 @@ final class BreachReturnArt {
     }
 
     /** {@code hole} opened in the floor, its far wall {@code deep} high: lit deep down, dark up at the lip. */
-    private static void hollow(Graphics2D g2, Shape hole, double deep) {
+    private static void hollow(Graphics2D g2, Tint tint, Shape hole, double deep) {
         Shape clip = g2.getClip();
         g2.clip(hole);
-        g2.setColor(WALL);
+        g2.setColor(tint.wall());
         g2.fill(hole);
         g2.translate(0, deep * (1 - WALL_LIGHT));
-        g2.setColor(WALL_LIT);
+        g2.setColor(tint.wallLit());
         g2.fill(hole);
         g2.translate(0, deep * WALL_LIGHT);
-        g2.setColor(DEEP);
+        g2.setColor(tint.deep());
         g2.fill(hole);
         g2.translate(0, -deep);
         g2.setClip(clip);
@@ -118,16 +115,16 @@ final class BreachReturnArt {
      * A hole at the feet of each of {@code bodies}, {@code opened} of its width: those that meet tear as one. Only the far
      * lip catches the light; the near one is an edge over the dark.
      */
-    private static void holes(Graphics2D g2, HolesKey key, List<EnemyBodyDraw> bodies, double opened, double c) {
+    private static void holes(Graphics2D g2, Tint tint, HolesKey key, List<EnemyBodyDraw> bodies, double opened, double c) {
         if (bodies.isEmpty()) {
             return;
         }
         Holes holes = kept(key, k -> Holes.of(k.seed(), bodies, opened));
-        hollow(g2, holes.outline(), HOLE_WALL * holes.tall());
+        hollow(g2, tint, holes.outline(), HOLE_WALL * holes.tall());
         Shape clip = g2.getClip();
         g2.clip(holes.far());
         g2.setStroke(round(LIP_LINE * c));
-        g2.setColor(LIP);
+        g2.setColor(tint.lip());
         g2.draw(holes.outline());
         g2.setClip(clip);
     }
@@ -154,9 +151,9 @@ final class BreachReturnArt {
 
     /**
      * {@code body} {@code down} of the way gone down through the hole at its feet, {@code opened} of that hole's width:
-     * cut at the hole's near lip and darkening as it goes.
+     * cut at the hole's near lip and darkening into {@code deep} as it goes.
      */
-    private static void through(Graphics2D g2, EnemyBodyDraw body, double opened, double down, SceneLight light) {
+    private static void through(Graphics2D g2, EnemyBodyDraw body, double opened, double down, SceneLight light, Color deep) {
         if (opened <= 0) {
             return;
         }
@@ -177,7 +174,7 @@ final class BreachReturnArt {
         g2.translate(0, depth);
         EnemySprites.paint(g2, body, light);
         if (down > 0) {
-            EnemySprites.paintFlat(g2, body, DEEP, (float) (DARKEN * Math.sqrt(down)));
+            EnemySprites.paintFlat(g2, body, deep, (float) (DARKEN * Math.sqrt(down)));
         }
         g2.translate(0, -depth);
         g2.setClip(clip);
@@ -249,6 +246,15 @@ final class BreachReturnArt {
                     }
                 }
             }
+        }
+    }
+
+    /** The tones of a hole over one light: its deep, its far wall in the dark and lit, its lip. */
+    private record Tint(Color deep, Color wall, Color wallLit, Color lip) {
+
+        static Tint of(Color light) {
+            return new Tint(Tones.toward(light, Color.BLACK, 0.9f), Tones.toward(light, Color.BLACK, 0.7f),
+                    Tones.toward(light, Color.BLACK, 0.45f), Tones.toward(light, Color.WHITE, 0.5f));
         }
     }
 

@@ -15,4 +15,8 @@ public record GroundPlanDraw(WallPlan walls, List<GroundSignDraw> signs, List<Cr
         return this.place.map(PlaceDraw::stage);
     }
 
+    /** Whether the ground is one its level has opened. */
+    public boolean isOpened() {
+        return this.stage().map(PlaceStage::opened).orElse(false);
+    }
 }

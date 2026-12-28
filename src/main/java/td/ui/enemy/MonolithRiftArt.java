@@ -7,13 +7,11 @@ import td.ui.paint.Noise;
 import td.ui.paint.RiftFall;
 import td.ui.paint.RiftLights;
 import td.ui.paint.ShatteredFloor;
-import td.ui.paint.SpellLooks;
 import td.ui.paint.Tones;
 import td.ui.render.MonolithDraw;
 import td.ui.render.MonolithDraw.Piece;
 import td.ui.render.MonolithRiftDraw;
 import td.ui.render.MonolithRiftDraw.Stone;
-import td.ui.render.SpellLook;
 import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;
@@ -30,7 +28,6 @@ import java.awt.geom.Path2D;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class MonolithRiftArt {
 
-    private static final Color BREACH = SpellLooks.color(SpellLook.BREACH);
     private static final int SEED = 23;
     /** The new crust stops short of the rent that stays. */
     private static final double GROWS_TO = 0.6;
@@ -54,7 +51,7 @@ final class MonolithRiftArt {
 
     static void paint(Graphics2D g2, MonolithRiftDraw rift, int scale) {
         double seconds = rift.seconds();
-        Color light = RiftLights.turned(BREACH, RiftFall.lightTurned(seconds));
+        Color light = RiftLights.turned(RiftLights.breach(false), RiftFall.lightTurned(seconds));
         ShatteredFloor floor = new ShatteredFloor(light);
         double dropped = RiftFall.dropped(seconds);
         ShatteredFloor.Break broken = ShatteredFloor.Break.at(rift.x(), rift.y(), rift.radius(), SEED)
@@ -74,7 +71,7 @@ final class MonolithRiftArt {
                     rift.seconds(), true, (float) mouth), scale);
         }
         for (Stone stone : rift.stones()) {
-            MonolithArt.paintLoose(g2, stone, Tones.toward(floor.deep(), BREACH, 0.12f), scale);
+            MonolithArt.paintLoose(g2, stone, Tones.toward(floor.deep(), RiftLights.breach(false), 0.12f), scale);
         }
         if (broken.crack() > 0) {
             floor.paintAbove(g2, broken);

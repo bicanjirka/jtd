@@ -36,5 +36,7 @@ public enum SpellLook {
     /** A level's spell: the floor opens and takes the enemies over it. */
     BREACH,
     /** Not a spell: an Aerie's Release, its pip filling with the freezes toward it. */
-    RELEASE
+    RELEASE,
+    /** The Breach over a ground its level has opened: the same spell in that ground's light. */
+    BREACH_IN_OPENED_GROUND
 }
