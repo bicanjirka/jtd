@@ -671,8 +671,8 @@ tells a discharge or a brand's burst from a stone that landed.
 Most of what calls a tower or an enemy needs several of its jobs at once, so it holds the whole: `Tower` and
 `EnemyMob` are as wide as the actor, and exempt from the five-method limit by name. `ComposedTower` and
 `DefinedEnemyMob` mostly forward to the parts they are made of, a method for each query, so every new question to
-a tower or a mob is a line in its interface, a forward in its class and a method in its fake. Both classes stand at
-the limit of known types.
+a tower or a mob is a line in its interface, a forward in its class and a method in its fake. `ComposedTower` stands at
+the limit of known types, and `DefinedEnemyMob` is past it (`checkstyle-debts.xml`): its next change is to pay that.
 
 - **Where:** `Tower`, `EnemyMob`; `ComposedTower`, `DefinedEnemyMob`, `FakeEnemyMob`.
 - **Approach:** a design job of its own, judged by what the next question to a tower or a mob touches

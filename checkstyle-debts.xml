@@ -10,4 +10,5 @@
   A unit that is wide by its shape is no debt: it is exempted by name beside its rule in checkstyle.xml, with its reason.
 -->
 <suppressions>
+    <suppress id="fanOut" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
 </suppressions>

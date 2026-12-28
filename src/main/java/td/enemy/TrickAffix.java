@@ -239,7 +239,7 @@ public enum TrickAffix implements Affix {
         @Override
         public TermText describe() {
             return TermText.of("keeps its distance behind the enemy sent before it: walks at that one's pace, comes up at its"
-                    + " own speed if left behind and waits if ahead; once that one is gone, it keeps to the one that one"
+                    + " own speed if left behind and waits if ahead; once that one is gone or carried off, it keeps to the one that one"
                     + " followed, or walks at its own pace");
         }
     },

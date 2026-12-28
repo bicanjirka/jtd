@@ -229,7 +229,7 @@ The player never sees the percent. The name stays the plain word; the board's pi
 | Enraged | `enraged` | Faster as it is hurt, up to x1.5 its speed near death, the same at every rank | burst, executes, slows |
 | Blinding | `blinding` | As it dies, blinds the towers within 2 cells for 6 s: 75% miss chance | kill it away from the defence; a Beacon's light |
 | United | `united` | Armor and magic resist for every ally beside it, up to ten: +5 each at Grunt, up to +20 at Champion, climbing with rank | area damage, kill order |
-| Following | `following` | Keeps its place behind the enemy sent before it: one slot, and one more for each `e` between them. There it walks at that one's pace; left behind, it comes up at its own speed; ahead of its place, it stops and waits. A slot's members all follow the enemy before the slot. Once that one is gone it keeps the same place behind the one that one followed, and with none left walks at its own pace. The first enemy of a wave follows nobody | killing the one it follows |
+| Following | `following` | Keeps its place behind the enemy sent before it: one slot, and one more for each `e` between them. There it walks at that one's pace; left behind, it comes up at its own speed; ahead of its place, it stops and waits. A slot's members all follow the enemy before the slot. Once that one is dead, or taken off its walk (Breach, Eagles), it is lost for good: the follower keeps the same place behind the one that one followed, and with none left walks at its own pace. The first enemy of a wave follows nobody | taking out the one it follows |
 | Poor | `poor` | Pays half its bounty, rounded once over the whole slot | |
 | Rich | `rich` | Pays double its bounty | |
 

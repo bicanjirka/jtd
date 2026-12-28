@@ -5,6 +5,7 @@ import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.FloorErrands;
 import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
@@ -102,6 +103,28 @@ class FollowingEnemyTest {
         this.clock.tick(10);
 
         assertThat(at - sent.get(2).distanceToExit()).isCloseTo(10 * FAST, within(1e-3));
+    }
+
+    @Test
+    void aLeadTheFloorTookIsLostForGoodAlsoOnceItIsBack() {
+        List<DefinedEnemyMob> sent = this.sent("plodder following quick");
+        FloorErrands.take(sent.get(0), 5);
+        double at = sent.get(1).distanceToExit();
+
+        this.clock.tick(LATER);
+
+        assertThat(at - sent.get(1).distanceToExit()).isCloseTo(LATER * FAST, within(1e-3));
+    }
+
+    @Test
+    void aLeadCarriedOffIsLostForGoodAlsoOnceItIsSetDown() {
+        List<DefinedEnemyMob> sent = this.sent("plodder following quick");
+        sent.get(0).carryBack(0, SLOT, SLOT / 2);
+        double at = sent.get(1).distanceToExit();
+
+        this.clock.tick(LATER);
+
+        assertThat(at - sent.get(1).distanceToExit()).isCloseTo(LATER * FAST, within(1e-3));
     }
 
     @Test
