@@ -875,7 +875,7 @@ ability named after the effect it gives.
 A credit spent in the team of every tower holds 11 times at Tier IV what it holds bare (`towers.html`, Teams), while a
 round's strength per credit it pays grows two to three times. So the last third of most levels is won with credits to
 spare: the best play never needs 53% of what The Storm Ridge pays before its last round and 42% on
-The Last Hour (`docs/TUNING.md`, "The levels played on these numbers"). The Amber Hive has new rounds, not yet played (below). Two are not: Iron Crossing, whose late rounds were
+The Last Hour (`docs/TUNING.md`, "The levels played on these numbers"). The Amber Hive's new rounds wait for the long play (below). Two are not: Iron Crossing, whose late rounds were
 retuned, and The Rift, which the players in code lose and the owner has won by hand. The towers' numbers and prices are settled by the final
 pass, the team's climb with them: synergy is wanted and has no cap. What is left is in the levels.
 
@@ -883,17 +883,16 @@ pass, the team's climb with them: synergy is wanted and has no cap. What is left
 - **Approach:** (1) the other levels, by hand in the wave panel or as Iron Crossing was done (`docs/TUNING.md`, "Iron
   Crossing's late rounds"), with their bosses and gates; (2) each level's lives. The towers stay as they are.
 
-### The Amber Hive's rounds are a first draft
+### The Amber Hive's rounds wait for the long play
 
-Its sixteen rounds, their pay, the starting credits and the Grandmaster's power were written with the new map (2026-12-28) from the strengths of the
-rounds before them and one `WavePowerReport`. No player, in code or by hand, has played them, but a few in a thousand defences
-drawn by lot for each gate's purse hold rounds 8 and 10 with no life lost, and one in three round 16. That report weighs round 8's Champion Golem
-at 529 Walkers, six times the whole round before it, and gives rounds 11 to 14 a room of 2.1 to 4.2.
+They are tuned (`docs/TUNING.md`, "The Amber Hive's rounds") on defences drawn by lot and single rounds searched from saves. No player has played the
+level through, in code or by hand, so three things are open: whether the best play clears it with no life lost, how much of its purse stays
+unspent (rounds 11, 12 and 14 are held by what already stands), and how far the Grandmaster's 12 power is from what such a play holds. Players that
+buy at random mostly lose at him: 4 of 200 won the level, against 24 on The Storm Ridge.
 
-- **Where:** `src/main/resources/td/level/amber-hive.waves`; the table of rounds in `docs/features/FEATURE-amber-hive-siege-and-swarming.md`.
-- **Approach:** package H of `docs/plans/amber-hive-siege.md`. No single tower without upgrades holds what a side road opens with, all
-  Grunts but the forest track's Hornets (each attacking type tried on every free cell, that road alone, one seed), so what
-  "a tower without upgrades can hold" asks is settled there too.
+- **Where:** `src/main/resources/td/level/amber-hive.waves`.
+- **Approach:** `PlayCheck --level hive --players best`, then `BossCheck --level hive` for `knight` and `warden`. A leak in round 8: `tough50`. The
+  Grandmaster's limit under 15: 10 power; far over: more. Much left before round 16: Elites in rounds 12 and 14, never more bodies.
 
 ### No level follows the room line to its end
 

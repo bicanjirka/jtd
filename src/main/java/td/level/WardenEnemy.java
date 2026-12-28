@@ -47,7 +47,7 @@ final class WardenEnemy {
     // Called drones come one after another, never on one pixel.
     private static final double DRONE_SPACING = 0.5;
     private static final SealRule SEAL = new SealRule(new SealTemplate(200), List.of(1, 3), new SealRule.Shell(0.06f, 0.25f, 0.06f),
-            new SealRule.Feeding(new SealRule.Kin("wardenNurse", "Brood Nurse", 10f), 3.0f, 4, 0.04f));
+            new SealRule.Feeding(new SealRule.Kin("wardenNurse", "Royal Nurse", 10f), 3.0f, 4, 0.04f));
 
     private WardenEnemy() {
     }

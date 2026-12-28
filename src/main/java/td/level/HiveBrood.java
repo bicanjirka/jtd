@@ -129,20 +129,29 @@ final class HiveBrood {
     }
 
     /**
-     * Every enemy of it, for a level to register: the brood with {@code toughness} times its authored health, pay and
-     * wards, and the Warden with those she calls as authored.
+     * Every enemy of it, for a level to register: the brood with {@code toughness} times its authored health and wards
+     * and {@code pay} times its authored pay, and the Warden with those she calls as authored.
      */
-    static List<RankedEnemy> enemies(float toughness) {
+    static List<RankedEnemy> enemies(float toughness, float pay) {
         return Stream.concat(
-                Stream.of(DRONE, HIVE_GUARD, nurse(toughness), HORNET, COCOON, LARVA).map(enemy -> toughened(enemy, toughness)),
+                Stream.of(DRONE, HIVE_GUARD, nurse(toughness), HORNET, COCOON, LARVA)
+                        .map(enemy -> toughened(enemy, toughness, pay)),
                 Stream.concat(called(), Stream.of(WardenEnemy.warden()))).toList();
     }
 
-    /** The Drones the Warden calls to her side, and the Nurses to walk behind her, at twice their pace, so they catch her up. */
+    /**
+     * The Drones the Warden calls to her side, and the Nurses to walk behind her, at twice their pace, so they catch her up.
+     * Both have names of their own, since one with another health under the same name could not be told apart.
+     */
     private static Stream<RankedEnemy> called() {
-        return Stream.of(DRONE.cloneAs("wardenDrone", (_, drone) -> drone),
-                nurse(1f).cloneAs("wardenNurse", (_, nurse) -> nurse.withBaseSpeed(2 * nurse.baseSpeed())))
-                .map(enemy -> toughened(enemy, 1f));
+        return Stream.of(DRONE.cloneAs("wardenDrone", (_, drone) -> drone
+                        .withDisplayName("Royal Drone")
+                        .withDescription("A worker of the queen's own court, called to her side.")),
+                nurse(1f).cloneAs("wardenNurse", (_, nurse) -> nurse
+                        .withDisplayName("Royal Nurse")
+                        .withDescription("Walks behind the queen, heals and wards her brood, and feeds her in her amber.")
+                        .withBaseSpeed(2 * nurse.baseSpeed())))
+                .map(enemy -> toughened(enemy, 1f, 1f));
     }
 
     /**
@@ -165,11 +174,14 @@ final class HiveBrood {
         });
     }
 
-    /** {@code enemy} with its health and pay times {@code toughness}, told beside the Walker, by which a player judges a rank. */
-    private static RankedEnemy toughened(RankedEnemy enemy, float toughness) {
+    /**
+     * {@code enemy} with {@code toughness} times its health and {@code pay} times its pay, told beside the Walker, by which
+     * a player judges a rank.
+     */
+    private static RankedEnemy toughened(RankedEnemy enemy, float toughness, float pay) {
         String besideAWalker = besideAWalker(enemy.definitionFor(COMPARED).baseHealth() * toughness);
         return enemy.cloneAs(enemy.id(), authored -> authored
-                .withHealthAndPrice(Math.round(authored.baseHealth() * toughness), Math.round(authored.price() * toughness))
+                .withHealthAndPrice(Math.round(authored.baseHealth() * toughness), Math.round(authored.price() * pay))
                 .withDescription(authored.description() + " " + besideAWalker));
     }
 

@@ -1,59 +1,59 @@
 # The Amber Hive: its starting credits and its rounds. docs/WAVE-SCRIPTS.md, "Wave files".
 # A round's lines are the roads open in it. The Siege: city, mountain (from 4), farm (from 6). The Swarming, from 11:
 # hive, forest track, lower opening (from 12), village hive (from 14).
-# Every count, rank and pay is a first draft, not yet tuned (TODO.md).
+# The Order marches in formation (following); the brood swarms and never does. Why the numbers are what they are: docs/TUNING.md.
 credits 80
 
 # 1 - opening
 round
-column 8 walker 2 e column 6 walker
+column 8 walker 3 e column 7 walker
 
 # 2 - the first Knights: plates blunt small hits
 round
-column 6 walker e line 2 knight 2 e column 6 walker e line 2 knight e line 2 knight
+column 7 walker 2 e line 2 knight 2 e column 8 walker 2 e line 2 knight e line 2 knight
 
-# 3 - a wall and its healer
+# 3 - a wall and the healer that keeps its place behind it
 round
-line 3 knight mender 2 e column 8 walker 2 e soldier (line 3 knight mender)
+line 3 knight following mender 4 e column 8 walker 3 e knight following mender 2 e column 6 walker
 
 # 4 - the mountain road opens, late and at Grunt
 round
-soldier (line 2 knight e column 10 walker 2 e line 2 knight e line 2 knight)
-10 e knight 4 e 2 golem
+soldier (line 2 knight 3 e column 8 walker 3 e knight following mender)
+12 e knight 2 e 2 golem
 
-# 5 - the officer first
+# 5 - the officer first: his column marches at his heels
 round
-soldier (commanding knight column 10 walker e relay 2 e column 8 walker)
+soldier (commanding knight column 8 following walker 2 e relay 2 e column 8 walker)
 soldier (8 e 2 golem)
 
 # 6 - the farm road opens at Grunt: the short road is the fast one
-round
-soldier (line 3 knight mender 2 e column 10 walker 2 e veteran knight)
+round pays 125
+soldier (line 3 knight 2 following mender 3 e column 10 walker 2 e veteran knight following mender)
 e
-6 e line 2 runner 2 e line 2 runner 2 e courier
+8 e line 2 runner 2 e line 2 runner 2 e courier
 
-# 7 - all three roads, both kinds of damage
-round
-veteran (warding knight line 3 iron knight 2 e 2 soldier templar 2 e 2 soldier juggernaut)
-soldier (6 e 3 golem)
+# 7 - all three roads, both kinds of damage: a sergeant, his Iron line and his Menders in one block
+round pays 180
+veteran (warding knight line 3 following iron knight 2 soldier following mender 3 e 2 soldier templar 2 e 2 soldier juggernaut)
+soldier (6 e 3 golem following mender)
 soldier (4 e line 2 runner 2 e 2 skirmisher e line 2 runner e 2 courier)
 
-# 8 - gate: a Champion Golem, last and alone: lasting damage through armour and shields
-round
-veteran (commanding knight line 3 knight 2 e juggernaut)
-24 e champion golem
+# 8 - gate: a hardened Elite Golem, last and alone on the mountain road: lasting damage through armour and shields
+round pays 140
+veteran (commanding knight column 4 following knight 3 e juggernaut)
+24 e elite tough golem
 soldier (4 e line 2 runner 2 e line 2 runner 2 e line 2 runner)
 
 # 9 - a breather that fills the purse
 round
 veteran (column 6 walker 3 e 2 templar)
 e
-soldier (4 e veteran rich courier e line 2 runner e veteran rich courier e line 2 runner e 2 veteran rich courier)
+soldier (4 e drip 3 rich courier e line 2 runner e drip 3 rich courier e line 2 runner e drip 5 rich courier e line 2 runner e drip 3 rich courier)
 
-# 10 - gate and boss: the Grandmaster and his Order, alone. His power is what one or two defences in a hundred drawn
-#      by lot hold for this purse; the round pays ahead for the first towers of the Swarming
-round pays 150
-boss15 knight
+# 10 - gate and boss: the Grandmaster with a shield-giver and two healers at his heels. They march on when he steps
+#      off the board. The round pays ahead for the first towers of the Swarming
+round pays 180
+boss12 knight veteran following warding juggernaut 2 soldier following mender
 e
 e
 
@@ -62,29 +62,29 @@ round
 w12 soldier (drone 8 e column 8 drone e 3 larva e column 8 drone e 3 larva e veteran column 4 drone)
 40 e soldier line 3 hornet
 
-# 12 - the lower opening opens at Grunt; on the main road the Veteran Nurse first
+# 12 - the lower opening opens at Soldier; on the main road the wall and the Nurses behind it
 round
-w12 soldier (column 8 drone veteran broodNurse e column 8 drone broodNurse e 4 larva e veteran column 5 drone)
+w12 veteran (soldier column 8 drone e 2 hiveGuard broodNurse soldier column 6 drone e 4 larva e 2 hiveGuard 2 broodNurse column 6 drone)
 e
-8 e 2 hiveGuard 4 e 2 drone
+8 e 2 soldier hiveGuard 4 e soldier column 4 drone
 
 # 13 - gate: larvae and mites under lines of Hornets: damage that needs no aim, and holds
 round
 w12 veteran (soldier swarm 8 mite e 5 larva e swarm 10 mite e 4 larva e swarm 10 mite)
-veteran (4 e line 3 hornet 2 e line 3 hornet 3 e elite line 3 hornet)
+veteran (4 e line 4 hornet 2 e elite line 4 hornet 3 e elite line 4 hornet)
 e
 
-# 14 - the village hive opens at Grunt: the east needs cover
+# 14 - the village hive opens: the east needs cover, while Elite Nurses mend an Elite wall in the west
 round
-w12 veteran (2 hiveGuard elite broodNurse 2 e column 8 drone e elite hiveGuard e column 8 drone)
+w12 veteran (2 elite hiveGuard elite broodNurse 2 e column 8 drone e 3 elite hiveGuard 2 elite broodNurse e elite column 8 drone)
 e
-soldier (8 e column 6 drone)
-10 e column 4 drone 2 e swarm 6 mite
+veteran (8 e column 6 drone)
+10 e column 5 drone 2 e swarm 6 mite
 
 # 15 - gate: a Champion Hive Guard, commanding, that every bee on any road hardens: clear them first
 round
-w12 elite (column 6 drone e 2 broodNurse champion commanding hiveGuard e column 6 drone)
-20 e veteran line 3 hornet
+w12 elite (column 7 drone e 2 broodNurse champion commanding tough25 hiveGuard e column 7 drone)
+20 e veteran line 4 hornet
 veteran (4 e column 7 drone 2 e column 7 drone)
 veteran (8 e column 6 drone e swarm 10 mite e column 6 drone)
 

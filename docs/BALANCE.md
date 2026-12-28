@@ -254,7 +254,7 @@ Each level's wave file notes its gates and boss rounds above them; a change to t
 | --- | --- |
 | Iron Crossing | 5: the first Veteran on the long lane · 10: armor and plating · 12: the Caldera: cold · 13: Champion Templars under a commander: magic resist · 15: the Colossus |
 | The Storm Ridge | 6: the first jamming Raincloud · 8: a healing cloud over a column · 10: an Elite cloud and Gale-pushed Knights · 12: the twins |
-| The Amber Hive | 8: a Champion Golem, last and alone: lasting damage through armor and shields · 10: the Grandmaster · 13: larvae and mites under lines of Hornets: damage that needs no aim · 15: a commanding Champion Hive Guard that every bee on the board hardens · 16: the Warden |
+| The Amber Hive | 8: a Tough Elite Golem, last and alone: lasting damage through armor and shields · 10: the Grandmaster, a shield-giver and two Menders at his heels · 13: Larvae and Mites under lines of Hornets: damage that needs no aim · 15: a commanding Champion Hive Guard that every bee on the board hardens · 16: the Warden |
 | The Rift | 5: the third lane opens · 6: an Elite Ghost behind an Eclipse, so something must see the hidden · 7: a dark, shielded Elite Juggernaut: damage that outpaces its sustain · 8: the Monolith · 9: jamming Ghosts behind a Juggernaut · 12: a Boss Ghost behind two Elite lanes |
 | The Last Hour | 4: Soldiers on three lanes · 8: Timekeepers on every lane · 11: an Elite on every lane · 12: the Keeper |
 

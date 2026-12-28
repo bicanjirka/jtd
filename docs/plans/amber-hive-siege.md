@@ -95,7 +95,7 @@ Checked in the code by the planner unless a line says who reported it.
 | `RoundActs(acts)` | `td.ui.hud` | new | The acts as the panels name them: `nameAt(round)` (empty on a level of one act), `titled(panel, round)`, `turnsAt(round)`, `turnsBetween(from, to)`, `spans(rounds)` |
 | `CoilLevel` | `td.level` | new | Today's hive board and rounds, frozen as the bench |
 | `BuiltInLevelCatalog.bench()` | `td.level` | new method | The one level tools measure on and the player never sees |
-| `HiveBrood` | `td.level` | new | The hive's own enemies, for `AmberHiveLevel` at twice their health, pay and wards (`BROOD_TOUGHNESS`, which package H tunes) and for `CoilLevel` as they were. The Warden's Drones and Nurses are clones of their own (`wardenDrone`, `wardenNurse`), as tough as before on both |
+| `HiveBrood` | `td.level` | new | The hive's own enemies, for `AmberHiveLevel` at twice their health and wards (`BROOD_TOUGHNESS`) and the same pay (`BROOD_PAY`) and for `CoilLevel` as they were. The Warden's Drones and Nurses are clones of their own (`wardenDrone`, `wardenNurse`), as tough as before on both |
 | `BuiltInLevels.asked(words)` | `td.balance` | new method | The levels a tool's `--levels` names, the bench among them only when named; `WavePowerReport` asks it |
 | `LevelDefinition.scatterSeed`, `withScatterOf(levelName)` | `td.level` | new | What a level's swarms are scattered by, its name's hash unless told: The Coil under a new name scattered them anew, and its round 9 read 255.31 Walkers for 256.49 |
 
@@ -697,7 +697,7 @@ on a road an eighth shorter. `docs/CONTENT.md`, `docs/WAVE-SCRIPTS.md`, `docs/TU
 | `PlayCheck --level hive --replay` | after each later edit | seconds | the level did not get harder |
 | `PlayCheck --level hive --players best` | **once, at the end**, in the background, its error stream to a file | twenty minutes or more by the doc, to its end | the level can be cleared without a leak by a player that only tries; it stores the level's first best play |
 
-**Checks.** The request's rules: a side road's first round is held by a tower without upgrades; each side road carries its
+**Checks.** The request's rules: a side road's first round is light: a defence that already stands at the join holds it, with no tower built for it alone; each side road carries its
 round's main threat once; each hive enemy is met once at a low rank; fire does not carry the Swarming alone; no leak for the
 best-effort player.
 

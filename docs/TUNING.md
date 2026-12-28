@@ -66,15 +66,53 @@ round 10 before. That one paid 252, or 261 when an enemy lived on after its firs
 Refused: the worth plus the bonus before. What a fight brings pays nothing in a round that is set what to pay, so nine of the twelve would have
 paid less than before: The Storm Ridge's round 7 124 for 160, The Rift's round 11 519 for 531, the others 2 to 9 less.
 
-The Amber Hive's round 10 is worth 31, its Grandmaster's bounty, and set to pay 150 (2026-12-28, a guess): it pays ahead for the first towers of the
-level's second act. That is a bonus of 119, more than the 0.6 of a round's bounty `BALANCE.md` allows, since the round sends one boss and nothing else. The Grandmaster stands at
-15 power: of a thousand defences drawn by lot for the round's 762 credits, with the XP earned by then and no spell cast, 15 hold him at 15, 82 at 10 and none at 20,
-25 or 30 (a scratch run). A player who chooses holds more, so the figure is a floor to be raised by `BossCheck`.
+The Amber Hive's rounds 6 and 7, and its gate of round 8, are set to pay 125, 180 and 140, bonuses of 0.45 to 0.57 of their bounty: kills alone
+leave the purse short of the gates of rounds 8 and 10. Round 10 is set to pay 180 for a bounty of 52 (2026-12-28), more than the 0.6
+`BALANCE.md` allows: it is one boss and his three followers, and it pays ahead for the first towers of the level's second act.
 
-The Amber Hive's brood (Drone, Hive Guard, Brood Nurse, Hornet, Cocoon, Larva) has twice the health, pay and wards it had (2026-12-28, the owner's decision; the
-factor is `BROOD_TOUGHNESS`, a start to be tuned). The bees are clones of common enemies met only in the second act, so their ranks rise as the act goes on and no
-round needs an Elite or a Champion to be strong enough. What the Warden calls stays as it was, since her fight was tuned with it, and so does the brood of The Coil. The
-Nurse's heal stays the Mender's, so it is worth half as much beside the health it mends.
+## The Amber Hive's rounds (2026-12-28)
+
+Measured with scratch tools on the finished file. "By lot" is a defence drawn at random, of any towers and nodes, for the round's whole purse and the
+XP earned by then, with every spell cast by the house or with none; "clean" loses no life. A player who chooses holds more, so these are floors.
+`PlayCheck` and `BossCheck` have not played the level yet.
+
+| Gate | Purse | Clean by lot, spells cast / none | The first draft's round, at its own purse |
+| --- | --- | --- | --- |
+| 8, the Golem | 631 | 238 / 47 of 1,000 | 3 / 0 of 1,000 at 521 |
+| 10, the Grandmaster | 1,009 | 155 / 26 of 1,000 | 15 / 0 of 1,000 at 762 |
+| 13, Hornets | 1,509 | 85 / 31 of 300 | 131 / 65 of 300 at 1,400 |
+| 15, the Hive Guard | 1,926 | 139 / 57 of 300 | 149 / 71 of 300 at 1,812 |
+| 16, the Warden | 2,268 | 91 / 29 of 300 | 92 / 31 of 300 at 2,221 |
+
+| Number | For | Refused |
+| --- | --- | --- |
+| Round 8: an Elite Golem, `tough` (twice its health) | the first gate; who misses it loses one life, not the level | a Champion: a player in code that searches lost the life to it from three saves out of three, also with 300 credits more; `tough200` held from one save of three. `huge` is about as strong, but would not pass under the bridge |
+| The Grandmaster at 12 power, with a Warding Juggernaut (Veteran) and two Menders (Soldier) | the second gate; the followers count for about as much as three points of power: by lot 53 of 300 hold him at 10 with a Juggernaut and three Menders, 87 alone | 15: one save of two held it; 20: none of two. Three Veteran Menders at 12, and two at 10: none of four saves. With round 9's bigger purse and two Soldier Menders seven of nine held 12 |
+| Round 15's Hive Guard `tough25` | the gate has to bite after the breather | on the same saves plain held in 76% of the trials, `tough25` 43%, `tough50` 16% |
+| Round 14's strength comes from Elites, not more bodies | pay goes with bodies, so a round that grows by count pays for its own answer | more Drones: round 15 held in 94% of the trials, from 64% |
+
+**The brood: twice the health and wards, the same pay.** The brood (Drone, Hive Guard, Brood Nurse, Hornet, Cocoon, Larva) are clones of common enemies met
+only in the second act, so they are tough by themselves (`BROOD_TOUGHNESS` 2, the owner's decision) and need no high rank to be strong enough. Their pay has a
+factor of its own (`BROOD_PAY`): 1, since a swarm is many bodies. Both were played on the same rounds, from the same saves after round 10. A trial buys
+at random from a save of the round before, 252 a round; two seeds, and the shares move much with which saves come through:
+
+| | Pay x1 | Pay x2 (refused) |
+| --- | --- | --- |
+| Credits before rounds 13, 15 and 16 if nothing leaks | 1,497 · 1,958 · 2,300 | 1,805 · 2,709 · 3,387 |
+| Room there (bank over need) | 2.15 · 1.84 · 0.71 | 2.59 · 2.54 · 1.05 |
+| Trials that hold 13 clean | 59%, 53% | 65%, 62% |
+| Trials that hold 15 clean | 73%, 76% | 90%, 77% |
+| Trials that hold 16 clean | 55%, 38% | 76%, 67% |
+| Most left unspent by one that held 14 · 15 · 16 | 647 · 740 · 662 | 1,215 · 1,406 · 1,569 |
+| The same with round 12 a rank higher: 15 · 16 | 43%, 40% · 5%, 3% | 88%, 88% · 54%, 72% |
+
+At twice the pay a defence could hold rounds 14 to 16 with most of its purse unspent, and rounds that would use it up need ranks above those the act is meant to have. No value between was tried,
+since x1 did not fail. What the Warden calls (Royal Drones, Royal Nurses) stays as it was, since her fight was tuned with it, and so does the brood of The Coil. The Nurse's heal
+stays the Mender's, so it is worth half as much beside the health it mends.
+
+No tower carries the Swarming: by lot, defences with a Scorcher hold rounds 13, 15 and 16 1.5 to 1.7 times as often as those without one, those with a Burst 2 to 4 times and
+with an Obelisk 1.5 to 3.2 times. So round 15's Champion is not Fireproof.
+`RoundBench` on rounds 8, 13 and 15 (Tier IV teams, no spells) agrees: no whole build of the nine tried, the two of fire among them, beats the standard team by more than its error.
 
 ## What the final pass changed
 

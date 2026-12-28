@@ -250,7 +250,7 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 | `relay`   | Relay (calls Walkers when hurt)                          |
 | `e`       | spacer: takes a spawn slot, spawns nothing               |
 | `warden`  | the Warden, its boss (The Amber Hive and the bench level only)               |
-| `drone`, `hiveGuard`, `broodNurse`, `wardenDrone`, `wardenNurse`, `larva`, `cocoon`, `hornet` | The Amber Hive's own enemies (The Amber Hive and the bench level only); `wardenDrone` and `wardenNurse` are those the Warden calls, with half the health of the level's own, the Nurse at twice the pace |
+| `drone`, `hiveGuard`, `broodNurse`, `wardenDrone`, `wardenNurse`, `larva`, `cocoon`, `hornet` | The Amber Hive's own enemies (The Amber Hive and the bench level only); `wardenDrone` and `wardenNurse` are the Royal Drones and Royal Nurses the Warden calls, with half the health of the level's own, the Nurse at twice the pace |
 | `raincloud`, `raindrop`, `gale`, `thunder`, `lightning`, `thunderReborn`, `lightningReborn` | The Storm Ridge's own enemies (The Storm Ridge only); a twin `Reborn` is the one the survivor calls back |
 | `sandling`, `timekeeper`, `glassSentinel`, `sandReaver`, `keeperOfHours` | The Last Hour's own enemies (The Last Hour only) |
 | `ironColossus`, `moltenCore`, `ember` | the Iron Colossus boss, the Molten Core inside it and the Core's Embers (Iron Crossing only) |

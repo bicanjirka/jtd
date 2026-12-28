@@ -25,6 +25,7 @@ final class CoilLevel {
     private static final int STARTING_LIVES = 5;
     /** As authored, whatever a level the player sees makes of it. */
     private static final float BROOD_TOUGHNESS = 1f;
+    private static final float BROOD_PAY = 1f;
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.22, 8);
 
@@ -48,7 +49,7 @@ final class CoilLevel {
                 .withStartingCredits(written.startingCredits())
                 .withStartingLives(STARTING_LIVES)
                 .withGround(BoardGround.floor(0x27190E).withLight(BoardLight.of(0xFFE0A0, 0x1E1430, 0x8A7450)).withHaze(0.2f))
-                .withCustomRankedEnemies(HiveBrood.enemies(BROOD_TOUGHNESS))
+                .withCustomRankedEnemies(HiveBrood.enemies(BROOD_TOUGHNESS, BROOD_PAY))
                 .withScatterOf(MEASURED_AS);
     }
 }

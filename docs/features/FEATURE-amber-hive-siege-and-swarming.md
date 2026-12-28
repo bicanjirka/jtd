@@ -200,19 +200,19 @@ affixes too. The numbers come from the balance tools and the requester's play.
 |---|---|---|---|---|
 | 1 | Grunt | Two files of Walkers | | The road, and what lies at its end |
 | 2 | Grunt | Walkers, the first Knights in pairs | | Plates blunt small hits |
-| 3 | Grunt, few Soldiers | Three Knights abreast, a Mender behind, Walkers | | A wall and its healer |
-| 4 | Soldier | Knights and Walkers first | **Mountain opens:** a Knight leads two Golems, late | One tower past the join |
-| 5 | Soldier | A Commanding officer, a column of Walkers, a Relay | Mountain: two Golems | The officer first |
-| 6 | Soldier, first Veteran | A wall and a Mender, one Veteran Knight | **Farm opens:** Runners in pairs, one Courier | The short road is the fast one |
-| 7 | Veteran | A Warding sergeant, a line of Iron Knights, Templars, Juggernauts | Mountain: Golems. Farm: Runners, Skirmishers, Couriers | All three roads, both kinds of damage |
-| 8 | Veteran, a Champion | Knights under an officer, a Juggernaut | Farm: Runners. Mountain, last and alone: **a Champion Golem** | **Gate:** lasting damage through armour and shields. No affixes this early; strong for what the player can have earned |
+| 3 | Grunt | Three Knights abreast with a Mender at their heels, Walkers, a Knight and his Mender | | A wall and its healer |
+| 4 | Soldier | Knights and Walkers, a Knight and his Mender last | **Mountain opens:** a Knight leads two Golems, late | The second road, past the join |
+| 5 | Soldier | A Commanding officer with a column of Walkers at his heels, a Relay, Walkers | Mountain: two Golems | The officer first |
+| 6 | Soldier, first Veteran | A wall with two Menders at its heels, Walkers, one Veteran Knight and his Mender | **Farm opens:** Runners in pairs, one Courier | The short road is the fast one |
+| 7 | Veteran | A Warding sergeant, a line of Iron Knights and two Menders in one block, Templars, Juggernauts | Mountain: Golems with a Mender. Farm: Runners, Skirmishers, Couriers | All three roads, both kinds of damage |
+| 8 | Veteran, an Elite | An officer with four Knights back to back, a Juggernaut | Farm: Runners. Mountain, last and alone: **an Elite Golem, Tough** (twice its health) | **Gate:** lasting damage through armour and shields. A Champion was refused: no defence this purse buys held it (`docs/TUNING.md`) |
 | 9 | Veteran | A thin column of Walkers, two Templars | Farm: Rich Couriers with Runners | A breather that fills the purse |
-| 10 | Boss | **The Grandmaster** and his Order, alone | | **Gate and boss.** Pays ahead for the first towers of the Swarming |
+| 10 | Boss | **The Grandmaster** and his Order; at his heels a Warding Juggernaut and two Menders | | **Gate and boss.** Pays ahead for the first towers of the Swarming |
 | 11 | Soldier | One Drone alone, a pause, then files of Drones with Larvae between | Forest track, at the very end: three Hornets | Packs; the amber is their door |
-| 12 | Soldier, few Veterans | Files of Drones with a Brood Nurse, Larvae | **Lower opening opens:** Hive Guards, Drones behind | The wall; the Nurse first |
-| 13 | Veteran, few Elites | Larvae, a swarm of Mites | Forest track: lines of Hornets, an Elite line last | **Gate:** damage that needs no aim, and holds |
-| 14 | Veteran, few Elites | Hive Guards, an Elite Nurse, Drones | **Village hive opens:** Drones and Mites. Lower opening: one file | The east needs cover |
-| 15 | Elite, a Champion | Elite files, **a Champion Hive Guard, Commanding**, two Elite Nurses | Lower opening: Drones. Village hive: Drones and Mites. Forest track: one late line of Hornets | **Gate:** every bee on any road hardens the Champion, so clear them first |
+| 12 | Soldier, Veterans | Files of Drones, Hive Guards with Brood Nurses behind them, Larvae | **Lower opening opens:** Hive Guards, Drones behind, all Soldiers | The wall; the Nurse first |
+| 13 | Veteran, Elites | Larvae, a swarm of Mites | Forest track: a line of Hornets, then two Elite lines | **Gate:** damage that needs no aim, and holds |
+| 14 | Veteran, Elites | Elite Hive Guards, Elite Nurses, Drones, an Elite file last | **Village hive opens:** Drones and Mites. Lower opening: one file | A breather, but the east needs cover |
+| 15 | Elite, a Champion | Elite files, **a Champion Hive Guard, Commanding and a little Tough**, two Elite Nurses | Lower opening: Drones. Village hive: Drones and Mites. Forest track: one late line of Hornets | **Gate:** every bee on any road hardens the Champion, so clear them first |
 | 16 | Veteran, Elite, Boss | A vanguard of files, then **the Warden**, more files | Lower opening and village hive: files of Drones | **Gate and boss** |
 
 - ✅ **The Order marches in formation by the Following affix** (`following`, `docs/WAVE-SCRIPTS.md`): whoever has it keeps its place behind the
@@ -222,8 +222,9 @@ affixes too. The numbers come from the balance tools and the requester's play.
   The bosses' and gates' power is measured with their followers.
 - ✅ **The brood has twice the health of its like.** The bees are clones of common enemies and are met only in the second half, so their base is
   raised instead of their rank: rounds need no Elite or Champion to be strong enough, and ranks rise because the hive grows stronger. ⭐ One factor
-  for the whole brood, 2 to begin with and tuned with the rounds; the price rises alike. The Warden's fight keeps the Drones and Nurses it has
-  today, and so does the bench level.
+  for the whole brood, 2. A swarm is many bodies, so the pay stays that of its like: both were
+  measured, and twice the pay left the purse idle (`docs/TUNING.md`). The Warden's fight keeps the Drones and Nurses it has
+  today, named Royal Drone and Royal Nurse, and the bench level its brood.
 - **The Order needs no enemy of its own and no new look:** formation makes it one army. Walkers are its pilgrims, Relays its signallers, Golems its
   hired stone.
 - **Out of the cast:** Yeti, Magma, Salamander, Ghost, other levels' own enemies, every other boss, and the hive's Champions but the Guard.
@@ -231,8 +232,8 @@ affixes too. The numbers come from the balance tools and the requester's play.
 - The hive's enemies are each met once at a low rank before they are dangerous.
 - No cell serves both halves better than each half's best cell serves its own.
 - Fire must not carry the Swarming alone: nothing in the hive resists it. If play shows that it does, the Champion of round 15 is Fireproof.
-- **The Grandmaster's power** stands well under 100, which was set against a purse of 1,600 credits: today's level has paid about 860 before
-  round 10 (570 before round 8, 2,470 before round 16; stored sheet of 2026-12-28). The balance work names it.
+- **The Grandmaster's power** stands at 12, well under 100, which was set against a purse of 1,600 credits: the level has paid about
+  1,010 before round 10 (630 before round 8, 2,270 before round 16; `WavePowerReport`, 2026-12-28).
 - **What a leak is:** in the Siege a soldier has reached the queen, in the Swarming a bee is over the wall.
 
 ## Interconnections

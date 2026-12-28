@@ -28,6 +28,8 @@ final class AmberHiveLevel {
     private static final int STARTING_LIVES = 5;
     /** The brood is met late, so it is tough by itself and its ranks rise as the act goes on, not because balance forces them. */
     private static final float BROOD_TOUGHNESS = 2f;
+    /** A swarm is many bodies, so each pays what it did before it was made tougher. */
+    private static final float BROOD_PAY = 1f;
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.22, 8);
 
@@ -98,7 +100,7 @@ final class AmberHiveLevel {
                 .withGround(BoardGround.of(0x27190E, GroundMotif.COMB, 0x302011)
                         .withLight(BoardLight.of(0xFFE0A0, 0x1E1430, 0x8A7450)).withHaze(0.2f)
                         .withLandmarks(LANDMARKS))
-                .withCustomRankedEnemies(HiveBrood.enemies(BROOD_TOUGHNESS));
+                .withCustomRankedEnemies(HiveBrood.enemies(BROOD_TOUGHNESS, BROOD_PAY));
     }
 
     private static PathDefinition road(PathColor color, List<Point> corners) {
