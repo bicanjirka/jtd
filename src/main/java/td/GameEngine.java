@@ -182,10 +182,6 @@ public class GameEngine {
         this.gameWorld.installLevel(built);
 
         this.gameWorld.economy().startEconomy(level.startingCredits(), level.startingLives());
-        LOG.info("Level loaded: {} ({}x{} board, {} paths, {} waves per path, {} starting credits, {} starting lives)",
-                level.name(), level.width(), level.height(), built.pathCount(),
-                built.waveCount(),
-                level.startingCredits(), level.startingLives());
     }
 
     /**
@@ -280,17 +276,13 @@ public class GameEngine {
             this.gameWorld.reseed(waveSeed(this.gameSeed, state.wave()));
             List<Wave> starting = installed.wavesAt(state.wave());
             List<EnemyMob> spawned = new ArrayList<>();
-            int totalEnemies = 0;
             for (Wave w : starting) {
                 spawned.addAll(List.of(w.spawn()));
-                totalEnemies += w.enemyCount();
             }
             this.stand(state.begun(this.gameWorld.enemies().leaks()));
             this.gameWorld.spells().roundSent(state.wave());
             this.gameWorld.enemies().setEnemies(spawned.toArray(new EnemyMob[0]));
             this.gameWorld.startWave(starting, firstTick);
-            LOG.info("Round {}/{} started, {} paths, {} enemies", state.wave() + 1, installed.waveCount(),
-                    starting.size(), totalEnemies);
             return true;
         }
         return false;

@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import td.level.LevelOutcome;
 import td.sound.scene.SoundScene;
+import td.wave.Wave;
+import td.wave.WaveProgress;
 
 import java.util.Optional;
 import java.util.concurrent.Executor;
@@ -193,6 +195,7 @@ final class LoopDriver<F> {
     private void reportRoundChange(RoundState before) {
         RoundState after = this.engine.round();
         if (after.wave() != before.wave()) {
+            this.logSent(after);
             this.eventDispatch.execute(this.reactions.waveChanged());
         } else if (!after.equals(before)) {
             this.eventDispatch.execute(this.reactions.roundChanged());
@@ -200,6 +203,15 @@ final class LoopDriver<F> {
         LevelOutcome outcome = after.outcome();
         if (outcome.isOver() && !before.outcome().isOver()) {
             this.reportDecided(outcome);
+        }
+    }
+
+    /** Tells the log of a round that went out; the engine does not, since one also runs where no game is played. */
+    private void logSent(RoundState now) {
+        if (now.phase() == RoundState.Phase.RUNNING) {
+            WaveProgress sent = this.engine.waveProgress();
+            LOG.info("Round {}/{} started, {} lanes, {} enemies", now.wave(), this.engine.getWaveCount(), sent.current().size(),
+                    sent.current().stream().mapToInt(Wave::enemyCount).sum());
         }
     }
 

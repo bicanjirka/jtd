@@ -80,7 +80,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final LoopDriver<RenderFrame> driver;
     private final GameSound sound;
     private final LevelLifecycle lifecycle;
-    private final LevelRehearsal<LevelDefinition> rehearsal;
+    private final LevelRehearsal rehearsal;
     private final WaveSession session;
     private final GameScreen screen;
     private final BoardPointer pointer;
@@ -111,7 +111,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.gameBoard.onPaint(this::paintBoard);
         this.gameBoard.onAskReady(this::isBoardReady);
         List<LevelDefinition> levels = new BuiltInLevelCatalog().levels();
-        this.rehearsal = new LevelRehearsal<>(levels, GameEngine::loadLevel, world -> new HiddenBoard(world)::paint);
+        this.rehearsal = new LevelRehearsal(levels.stream().map(level ->
+                new LevelRehearsal.Piece(level.name(), engine -> engine.loadLevel(level))).toList(), world -> new HiddenBoard(world)::paint);
         this.screen = new GameScreen(this, this.gameBoard, levels, this::startSelectedLevel,
                 this::onBoardClicked, this::onBoardMouseMoved);
         this.pointer = new BoardPointer(this.engine, this.screen.column().dev(), this.screen.console()::selectTower,
@@ -279,6 +280,9 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.header().reset();
         this.screen.showLevel(level);
         this.session.load();
+        // Told here, not by the engine: one that only rehearses or measures a level plays no game the log is read for.
+        LOG.info("Level loaded: {} ({}x{} board, {} lanes, {} rounds, {} starting credits, {} starting lives)", level.name(), level.width(),
+                level.height(), level.roads().size(), level.rounds().size(), level.startingCredits(), level.startingLives());
         this.screen.showGameCard();
         this.gameBoard.recalculateBoard(level.width(), level.height());
         if (this.screen.column().isDevOpen()) {
