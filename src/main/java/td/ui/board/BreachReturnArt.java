@@ -3,6 +3,7 @@ package td.ui.board;
 import td.ui.enemy.EnemyExtents;
 import td.ui.enemy.EnemySprites;
 import td.ui.paint.Easing;
+import td.ui.paint.KeptPictures;
 import td.ui.paint.Noise;
 import td.ui.paint.RiftLights;
 import td.ui.paint.SceneLight;
@@ -58,12 +59,12 @@ final class BreachReturnArt {
     private static final double CUT_ROOM = 4;
     /** Shapes kept for frames that draw the same again: a breach held through a boss's turn repaints unchanged. */
     private static final int KEPT_SHAPES = 48;
-    private static final Map<Object, Object> KEPT = new LinkedHashMap<>(KEPT_SHAPES, 0.75f, true) {
+    private static final KeptPictures.Part<Map<Object, Object>> KEPT = KeptPictures.Part.of(_ -> new LinkedHashMap<>(KEPT_SHAPES, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<Object, Object> eldest) {
             return this.size() > KEPT_SHAPES;
         }
-    };
+    });
 
     private BreachReturnArt() {
     }
@@ -87,10 +88,11 @@ final class BreachReturnArt {
     /** What {@code key} names, made by {@code make} the first time; {@code make} may keep shapes of its own. */
     @SuppressWarnings("unchecked")
     private static <K, V> V kept(K key, Function<K, V> make) {
-        V shape = (V) KEPT.get(key);
+        Map<Object, Object> shapes = KeptPictures.current().part(KEPT);
+        V shape = (V) shapes.get(key);
         if (shape == null) {
             shape = make.apply(key);
-            KEPT.put(key, shape);
+            shapes.put(key, shape);
         }
         return shape;
     }

@@ -49,6 +49,22 @@ public final class PlacePainter {
         Place of(Place.Site site) {
             return this.kept.computeIfAbsent(site, Place.Site::place);
         }
+
+        void take(CutPlace cut) {
+            this.kept.put(cut.site, cut.place);
+        }
+    }
+
+    /** A place worked out by one painter for another to keep, which owns it from then on. */
+    public static final class CutPlace {
+
+        private final Place.Site site;
+        private final Place place;
+
+        private CutPlace(Place.Site site, Place place) {
+            this.site = site;
+            this.place = place;
+        }
     }
 
     /** A board in pixels: {@code width} by {@code height}, {@code scale} a cell, its ground's marks {@code turned} over or not. */
@@ -159,6 +175,16 @@ public final class PlacePainter {
         if (place.life() > 0 || place.torn() > 0 || place.spread() < 1) {
             inCells(g2, board, () -> kept(place.stage(), board).paintLife(g2, place, dark));
         }
+    }
+
+    /** The place of {@code stage} on {@code board}, to hand to another painter. The one that worked it out paints it no more. */
+    public static CutPlace cutPlace(PlaceStage stage, Board board) {
+        return new CutPlace(new Place.Site(stage, board), kept(stage, board));
+    }
+
+    /** Has the painter whose paint is open keep {@code cut}. */
+    public static void take(CutPlace cut) {
+        KeptPictures.current().part(KEPT).take(cut);
     }
 
     private static Place kept(PlaceStage stage, Board board) {

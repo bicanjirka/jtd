@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.LongConsumer;
+import java.util.function.Supplier;
 
 /**
  * Everything one painter keeps from one paint to the next: each {@link Part} a look keeps (its stamps, its glows, its
@@ -77,6 +78,12 @@ public final class KeptPictures {
     public void paint(Runnable painting) {
         this.assertPainter();
         ScopedValue.where(PAINTING, this).run(painting);
+    }
+
+    /** As {@link #paint}, for a painting that makes something. */
+    public <T> T painted(Supplier<T> painting) {
+        this.assertPainter();
+        return ScopedValue.where(PAINTING, this).call(painting::get);
     }
 
     /**

@@ -1,6 +1,7 @@
 package td.ui.board;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
 import td.board.BoardGround;
 import td.board.BoardLight;
@@ -25,11 +26,13 @@ import td.ui.tower.ZonePainter;
 import td.world.GameWorld;
 
 import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 @ExtendWith(KeptPicturesExtension.class)
 class GroundPainterTest {
@@ -204,6 +207,40 @@ class GroundPainterTest {
         int[] whole = pixelsOf(painted(newPainter(), layout, changed, 2.5));
 
         assertThat(inPart).isEqualTo(whole);
+    }
+
+    @Test
+    @Timeout(10)
+    void theGroundAskedForLastIsHandedOverWholeWhateverWasAskedForBefore() {
+        GroundPainter.Layout given = GroundPainter.Layout.of(PALE, 32, 640, 480);
+        GroundPainter.Layout asked = GroundPainter.Layout.of(PAVED, 32, 640, 480);
+        this.isLaid(given);
+
+        boolean atOnce = this.isLaid(asked);
+        this.awaitLaid(asked);
+
+        assertThat(atOnce).isFalse();
+        assertThat(pixelsOf(painted(this.painter, asked, List.of(), 1))).isEqualTo(pixelsOf(painted(newPainter(), asked, List.of(), 1)));
+        assertThat(this.isLaid(asked)).isTrue();
+        assertThat(this.isLaid(given)).isFalse();
+    }
+
+    @Test
+    @Timeout(10)
+    void aGroundThatCannotBeCutAheadIsLeftToThePaintAndNotWaitedForForEver() {
+        GroundPainter.Layout tooLarge = GroundPainter.Layout.of(PALE, 32, 100_000, 100_000);
+
+        assertThatCode(() -> this.awaitLaid(tooLarge)).doesNotThrowAnyException();
+    }
+
+    private void awaitLaid(GroundPainter.Layout layout) {
+        while (!this.isLaid(layout)) {
+            Thread.onSpinWait();
+        }
+    }
+
+    private boolean isLaid(GroundPainter.Layout layout) {
+        return this.painter.isLaid(layout, new AffineTransform(), canvas(1, 1).createGraphics().getDeviceConfiguration());
     }
 
     /** {@code layout} with {@code shadows} on it, as {@code painter} paints it at {@code zoom}. */

@@ -42,6 +42,7 @@ public final class GameScreen {
     private final WindowSize size;
     private final Container content;
     private final CardLayout cards = new CardLayout();
+    private final JPanel game = new JPanel();
     private final BoardRoom boardRoom;
     private final PanelToolbar toolbar = new PanelToolbar();
     private final PanelLevelSelect levelSelect;
@@ -67,21 +68,20 @@ public final class GameScreen {
         GridBagConstraints gridBagConstraints;
 
         this.boardRoom = new BoardRoom(board, boardClicked, pointerMoved);
-        JPanel gamePanel = new JPanel();
         this.levelSelect = new PanelLevelSelect(levels, startLevel);
         this.column = new SideColumn(window);
         this.size = new WindowSize(window, this.column);
 
         this.content.setLayout(this.cards);
-        gamePanel.setLayout(new GridBagLayout());
-        gamePanel.setBackground(Hud.BACKGROUND);
+        this.game.setLayout(new GridBagLayout());
+        this.game.setBackground(Hud.BACKGROUND);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gamePanel.add(this.header, gridBagConstraints);
+        this.game.add(this.header, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
@@ -89,7 +89,7 @@ public final class GameScreen {
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 0.1;
         gridBagConstraints.weighty = 0.1;
-        gamePanel.add(this.boardRoom, gridBagConstraints);
+        this.game.add(this.boardRoom, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 2;
@@ -98,14 +98,14 @@ public final class GameScreen {
         gridBagConstraints.fill = GridBagConstraints.VERTICAL;
         gridBagConstraints.anchor = GridBagConstraints.PAGE_END;
         gridBagConstraints.weighty = 1.0;
-        gamePanel.add(this.console, gridBagConstraints);
+        this.game.add(this.console, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = GridBagConstraints.PAGE_END;
-        gamePanel.add(this.toolbar, gridBagConstraints);
+        this.game.add(this.toolbar, gridBagConstraints);
 
         // Added last, so the jtd-run Driver's component indices for everything else are the same with and without it.
         gridBagConstraints = new GridBagConstraints();
@@ -113,10 +113,10 @@ public final class GameScreen {
         gridBagConstraints.gridy = 0;
         gridBagConstraints.gridheight = 3;
         gridBagConstraints.fill = GridBagConstraints.VERTICAL;
-        gamePanel.add(this.column, gridBagConstraints);
+        this.game.add(this.column, gridBagConstraints);
 
         this.content.add(this.levelSelect, CARD_MENU);
-        this.content.add(gamePanel, CARD_GAME);
+        this.content.add(this.game, CARD_GAME);
         this.cards.show(this.content, CARD_MENU);
 
         this.tooltips = new TooltipLayer(window.getLayeredPane(), TooltipDelays.standard());
@@ -158,11 +158,6 @@ public final class GameScreen {
     /** What the window getting the focus does, the first time and each time it comes back. */
     public void onWindowEntered(Runnable entered) {
         this.windowEntered = entered;
-    }
-
-    /** Puts the board on the board panel, all of it. */
-    public void placeBoard(GameBoard board) {
-        this.boardRoom.place(board);
     }
 
     public PanelHeader header() {
@@ -264,7 +259,7 @@ public final class GameScreen {
 
     public void repaintBoard() {
         if (this.entrance.isVisible()) {
-            this.entrance.levelIsReady(this.content::paint, g -> this.boardRoom.paintBoard(g, this.content));
+            this.entrance.layLevel(this.game, this.boardRoom);
         } else {
             this.boardRoom.repaintWhatChanges();
         }

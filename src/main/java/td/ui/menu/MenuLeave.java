@@ -31,6 +31,8 @@ public final class MenuLeave {
     private static final double TITLE_RISE = 46;
     /** How much nearer the place is at the end. */
     private static final double NEARER = 1.1;
+    /** The level's panels take some events to come to rest: painted sooner, one would jump as the menu is gone. */
+    private static final double LEVEL_LAID_FROM = 0.4;
     private static final double LEVEL_SHOWS_FROM = 0.8;
     /** How soft the hole is through which the level shows, as a share of the menu's diagonal. */
     private static final double SOFT = 0.75;
@@ -43,7 +45,11 @@ public final class MenuLeave {
     private final BufferedImage shown;
     /** The level as far as it was painted yet. */
     private final BufferedImage level;
+    /** How far it is on its way, in seconds; it waits where the level is to show until {@link #levelIsLaid}. */
     private double gone;
+    /** The seconds since it began: the place goes on moving and coming nearer while the level is waited for. */
+    private double lived;
+    private boolean laid;
 
     /** The chosen level's place as the menu shows it: moved for {@code seconds}, {@code cover} of the way over the menu. */
     record Place(MenuScene scene, SceneView view, double seconds, double cover) {
@@ -73,8 +79,19 @@ public final class MenuLeave {
         g.dispose();
     }
 
+    /** Whether it is time to paint the level, so that it is there when it is to show. */
+    public boolean awaitsLevel() {
+        return !this.laid && this.gone >= LEVEL_LAID_FROM;
+    }
+
+    /** All of the level is painted: from now on it may show. */
+    public void levelIsLaid() {
+        this.laid = true;
+    }
+
     public void advance(double seconds) {
-        this.gone += seconds;
+        this.lived += seconds;
+        this.gone = this.laid ? this.gone + seconds : Math.min(LEVEL_SHOWS_FROM, this.gone + seconds);
         this.compose();
     }
 
@@ -115,13 +132,13 @@ public final class MenuLeave {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         this.comeNearer(g);
-        this.place.scene.paint(g, this.place.view, this.place.seconds + this.gone);
+        this.place.scene.paint(g, this.place.view, this.place.seconds + this.lived);
         g.dispose();
     }
 
     /** Draws round the place's middle as near as it has come. */
     private void comeNearer(Graphics2D g) {
-        double near = 1 + NEARER * Math.pow(Math.min(1, this.gone / SECONDS), 2);
+        double near = 1 + NEARER * Math.pow(Math.min(1, this.lived / SECONDS), 2);
         double x = this.place.view.focusX();
         double y = this.place.view.focusY();
         g.translate(x - x * near, y - y * near);

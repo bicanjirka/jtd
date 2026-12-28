@@ -10,6 +10,7 @@ import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.level.LevelWaveFiles;
 import td.ui.board.BoardRenderer;
+import td.ui.board.HiddenBoard;
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
 import td.ui.enemy.EndingLengths;
@@ -43,6 +44,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -78,6 +80,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final LoopDriver<RenderFrame> driver;
     private final GameSound sound;
     private final LevelLifecycle lifecycle;
+    private final LevelRehearsal<LevelDefinition> rehearsal;
     private final WaveSession session;
     private final GameScreen screen;
     private final BoardPointer pointer;
@@ -106,7 +109,10 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.gameWorld.playtestHooks().add(this.devControls::doTick);
         this.gameBoard = new GameBoard(this.gameWorld);
         this.gameBoard.onPaint(this::paintBoard);
-        this.screen = new GameScreen(this, this.gameBoard, new BuiltInLevelCatalog().levels(), this::startSelectedLevel,
+        this.gameBoard.onAskReady(this::isBoardReady);
+        List<LevelDefinition> levels = new BuiltInLevelCatalog().levels();
+        this.rehearsal = new LevelRehearsal<>(levels, GameEngine::loadLevel, world -> new HiddenBoard(world)::paint);
+        this.screen = new GameScreen(this, this.gameBoard, levels, this::startSelectedLevel,
                 this::onBoardClicked, this::onBoardMouseMoved);
         this.pointer = new BoardPointer(this.engine, this.screen.column().dev(), this.screen.console()::selectTower,
                 this.screen.toolbar().shop()::stopPlacing, this.screen.toolbar().shop()::showPlacingSheet,
@@ -151,6 +157,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 new KeyCommandRunner.EndKeys(this.screen.results()::haveCome, this.driver::skipToResults,
                         this.screen.results()::toggle), this.pointer.spells());
         this.screen.console().setGameWorld(this.gameWorld);
+        // The empty selection's sheet is written here, not on the way into the first level.
+        this.screen.console().unselectTower();
         new ControlsWiring(this.screen, this.transport, this.boardRenderer, this.sound, settings,
                 ways, this::requestFocusInWindow);
         this.screen.results().onPlayAgain(this::requestRestartWave);
@@ -208,9 +216,9 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
             }
         });
         this.screen.levelSelect().onPlacesMoved(this.sound::hearMenu);
-        this.screen.placeBoard(this.gameBoard);
         this.screen.sizeForMenu();
         this.setVisible(true);
+        this.rehearsal.begin();
     }
 
     /** Game-loop thread, once a frame. */
@@ -244,20 +252,22 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
      * run any number of times and from a dirty state, including a fast double-click.
      */
     private void startSelectedLevel(LevelDefinition card) {
+        this.rehearsal.end();
         Optional<String> problem = this.session.open(card.name());
         this.screen.levelSelect().showProblem(problem.orElse(""));
         if (problem.isEmpty()) {
             this.screen.leaveMenuFor(card);
             this.sound.leaveMenuFor(card.ground().motif());
             this.lifecycle.stopLoopThen(() -> {
-                this.installLevel();
+                // The preview is an event of its own, so that the menu's way out has a frame between.
+                this.installLevel(SwingUtilities::invokeLater);
                 this.screen.sizeForGame();
             });
         }
     }
 
-    /** Puts the level the session opened in play from its first wave. */
-    private void installLevel() {
+    /** Puts the level the session opened in play from its first wave, which {@code preview} has shown before the first frame. */
+    private void installLevel(Executor preview) {
         LevelDefinition level = this.session.level();
         this.screen.tooltips().closeAll();
         this.screen.setLevelEnded(false);
@@ -275,7 +285,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
             // A closed one is refreshed as it opens; doing it here would hold up the way into the level.
             this.screen.column().dev().refresh();
         }
-        this.setWavePreview();
+        preview.execute(this::setWavePreview);
         this.transport.setSpeed(TickSpeed.NORMAL);
         this.lifecycle.start();
         this.sound.hearLevel(this.driver::scene);
@@ -394,7 +404,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private void restartLevel() {
         if (this.session.isOpen()) {
             this.session.open(this.session.level().name()).ifPresentOrElse(this::setInfoText,
-                    () -> this.lifecycle.stopLoopThen(this::installLevel));
+                    () -> this.lifecycle.stopLoopThen(() -> this.installLevel(Runnable::run)));
         }
     }
 
@@ -492,6 +502,11 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 this.painting = false;
             }
         });
+    }
+
+    /** Whether a frame is published and its ground laid. */
+    private boolean isBoardReady(Graphics2D g2) {
+        return this.driver.frame().filter(frame -> this.frameRenderer.isGroundLaid(g2, frame)).isPresent();
     }
 
     /** Ends the placing of a tower, if one is being placed: a spell taken in hand, or the level's end, takes over. */

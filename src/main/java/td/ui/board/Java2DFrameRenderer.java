@@ -93,6 +93,14 @@ public final class Java2DFrameRenderer {
         this.pictures.paintBoard(() -> BoardThump.paint(g2, frame, () -> this.paintFrame(g2, frame)));
     }
 
+    /**
+     * Whether {@code frame}, the first of a game, may be painted on {@code g2} without holding it up for its ground. Where
+     * not, the ground is under way on a thread of its own: ask again a little later.
+     */
+    public boolean isGroundLaid(Graphics2D g2, RenderFrame frame) {
+        return this.pictures.painted(() -> this.groundPainter.isLaid(layoutOf(frame), g2.getTransform(), g2.getDeviceConfiguration()));
+    }
+
     /** What the last {@link #paintBoard} spent on pictures it had not kept yet. */
     public long firstSightNanos() {
         return this.pictures.allowance().spentNanos();
@@ -116,8 +124,7 @@ public final class Java2DFrameRenderer {
         // paint() skips super.paint(), so the ground's fill is what clears the previous frame.
         this.clock.enter(BoardStage.GROUND);
         this.light = this.lightOf(frame.ground().light());
-        GroundPainter.Layout layout = GroundPainter.Layout.of(frame.ground(), frame.scale(), frame.maxX(), frame.maxY())
-                .withWalls(frame.plan().walls()).withSigns(frame.plan().signs()).withStage(frame.plan().stage());
+        GroundPainter.Layout layout = layoutOf(frame);
         if (frame.plan().place().filter(PlaceDraw::begun).isPresent()) {
             this.groundPainter.leaveOtherThan(layout);
         }
@@ -172,6 +179,11 @@ public final class Java2DFrameRenderer {
             this.clock.leave();
         }
         this.zones.endFrame();
+    }
+
+    private static GroundPainter.Layout layoutOf(RenderFrame frame) {
+        return GroundPainter.Layout.of(frame.ground(), frame.scale(), frame.maxX(), frame.maxY())
+                .withWalls(frame.plan().walls()).withSigns(frame.plan().signs()).withStage(frame.plan().stage());
     }
 
     /** What {@code edge} shows, whole on the board, and as far as it is shown over its top edge. */

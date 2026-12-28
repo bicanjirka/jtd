@@ -149,6 +149,13 @@ flowchart LR
 - The watch has a thread of its own, since a driver that hangs may hold it for good. It reads what the sound thread asks of the
   driver (to open, to play, to close) as one object together with since when, tells in the log of a call that hangs, and then
   closes the line if one plays (§10).
+- Two threads live for a moment only, and nothing in play waits for either. `ground-cut` (`GroundCut`) cuts the first ground of
+  a level while the menu is on its way out: it is given the immutable `GroundPainter.Layout` of the first published frame, paints
+  with kept pictures of its own, and hands over the finished picture and the place it was cut from, once; `GroundPainter`
+  polls for them on the EDT, runs one cut at a time and takes only the one of the layout asked for last. A ground needed at once,
+  as when the entrance is ended by a click, is cut in the paint as in play. `level-rehearsal` (`LevelRehearsal`) plays the first
+  moments of each level with engines and boards of its own (`HiddenBoard`) while the player looks at the menu, so that the first
+  level of a run finds its classes loaded and its code run in; it hands over nothing and ends with the first pick.
 - Records: [0007](adr/0007-owner-publishes-snapshots.md).
 
 ## 4. The world

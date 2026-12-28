@@ -321,8 +321,10 @@ marks only the ends enemies come in by. A scene is dimmed under the card's words
 Why a level could not start, or what of an edit was lost, stands in Problem below the cards on a strip of the plain dark
 ground, so that it reads over any scene: the level, the round, the lane and the word at fault, never all that could stand there.
 A level started from a card opens out of it (`MenuLeave`): the chosen card's words and border go first, the other cards drift
-away from it and fade, its place comes nearer, and the level shows through from the place's middle outward. The menu stands
-still until the level is loaded, so the load never shows as a jerk; what is under the menu is never painted twice.
+away from it and fade, its place comes nearer, and the level shows through from the place's middle outward. It sets out at the
+click, while the level is still made ready behind it, a part a frame. Should the level not be whole when it is to show, the way
+waits there with the place still moving: a level is never seen half painted. A press of the mouse ends it, and so does a window
+that changes its size.
 In play the tint is the level's voice, in these places and no others: the panel titles, the selected
 speed button, the XP bar of a selected tower, the open panel's icon in the side bar, in the wave panel the open line, the arrow
 and the switch, and in the settings the switches that are on, the chosen modes and the sliders. Every panel stays in the

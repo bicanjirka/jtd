@@ -37,6 +37,8 @@ public final class GroundPainter {
     private Optional<Painted> painted = Optional.empty();
     /** The next stage of its place, while it is laid. */
     private Optional<ComingGround> coming = Optional.empty();
+    /** A ground asked for ahead of its first paint, until it is taken or that paint comes. */
+    private Optional<GroundCut> cut = Optional.empty();
 
     /** The fields on the ground are painted by {@code zones}. */
     GroundPainter(ZonePainter zones) {
@@ -129,6 +131,46 @@ public final class GroundPainter {
         return this.moods.dark();
     }
 
+    /**
+     * Whether {@code board}'s ground, seen through {@code view}, may be painted without being cut in that paint: until then it
+     * is cut on a thread of its own, one at a time, so that the one asked for last is the one that is taken. A cut that
+     * failed is left to the paint.
+     */
+    boolean isLaid(Layout board, AffineTransform view, GraphicsConfiguration configuration) {
+        Layout layout = board.withZoom(view.getScaleX(), view.getScaleY());
+        if (this.isPainted(layout)) {
+            return true;
+        }
+        if (this.cut.filter(begun -> !begun.isOver()).isPresent()) {
+            return false;
+        }
+        if (this.endCut(layout)) {
+            return true;
+        }
+        this.cut = Optional.of(GroundCut.begin(layout, configuration));
+        return false;
+    }
+
+    /** Lets go of the ground asked for ahead, and takes it if it is {@code layout}'s; whether that one's cut is over. */
+    private boolean endCut(Layout layout) {
+        Optional<GroundCut> over = this.cut.filter(begun -> begun.isOver() && begun.isOf(layout));
+        this.cut = Optional.empty();
+        over.flatMap(GroundCut::made).ifPresent(this::take);
+        return over.isPresent();
+    }
+
+    /** {@code made} is the ground from now on, that of a game that has only begun: nothing leads to it from the one before. */
+    private void take(GroundCut.Made made) {
+        this.painted = Optional.of(made.ground());
+        this.coming = Optional.empty();
+        this.moods.forget();
+        made.place().ifPresent(PlacePainter::take);
+    }
+
+    private boolean isPainted(Layout layout) {
+        return this.painted.filter(kept -> kept.layout().equals(layout)).isPresent();
+    }
+
     /** Forgets the ground of the game before one that has only begun, unless it was {@code board} unzoomed: no stage of it leads to this one. */
     void leaveOtherThan(Layout board) {
         if (this.painted.filter(kept -> kept.layout().withZoom(1, 1).equals(board)).isEmpty()) {
@@ -143,14 +185,17 @@ public final class GroundPainter {
      * some paints, and the ground before it is given until then, and for as long as it {@code waits}: while the ground sweeps from one mood or stage to another.
      */
     private Painted bare(Layout layout, GraphicsConfiguration configuration, boolean waits) {
+        if (this.cut.isPresent()) {
+            this.endCut(layout);
+        }
         Optional<Painted> before = this.painted.filter(kept -> layout.isLaterStageOf(kept.layout()));
         if (before.isPresent() && KeptPictures.current().allowance().isOpen()) {
             if (!waits && this.layOn(layout, configuration)) {
                 this.painted = this.coming.map(ComingGround::whole);
                 this.coming = Optional.empty();
             }
-        } else if (this.painted.filter(kept -> kept.layout().equals(layout)).isEmpty()) {
-            this.painted = Optional.of(new Painted(layout, render(layout, configuration)));
+        } else if (!this.isPainted(layout)) {
+            this.painted = Optional.of(painted(layout, configuration));
             this.coming = Optional.empty();
         }
         return this.painted.orElseThrow();
@@ -163,7 +208,8 @@ public final class GroundPainter {
         return next.layOn();
     }
 
-    private static BufferedImage render(Layout layout, GraphicsConfiguration configuration) {
+    /** The bare ground of {@code layout}, cut and painted here and now. */
+    static Painted painted(Layout layout, GraphicsConfiguration configuration) {
         BufferedImage image = configuration.createCompatibleImage(layout.imageWidth(), layout.imageHeight());
         Graphics2D g2 = image.createGraphics();
         try {
@@ -171,7 +217,7 @@ public final class GroundPainter {
         } finally {
             g2.dispose();
         }
-        return image;
+        return new Painted(layout, image);
     }
 
     /** The bare ground of {@code layout}; {@code g2} draws in the pixels of its picture. */

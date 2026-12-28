@@ -8,6 +8,8 @@ package td.util;
 public final class Threads {
 
     public static final String GAME_LOOP = "game-loop";
+    public static final String GROUND_CUT = "ground-cut";
+    public static final String LEVEL_REHEARSAL = "level-rehearsal";
     public static final String SOUND = "sound";
     public static final String SOUND_LOADER = "sound-loader";
     public static final String SOUND_WATCH = "sound-watch";

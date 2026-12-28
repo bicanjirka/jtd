@@ -22,6 +22,7 @@ final class BoardRoom extends JPanel {
     @Serial
     private static final long serialVersionUID = 1L;
 
+    private final GameBoard board;
     private final ResultsOverlay results = new ResultsOverlay();
     private final JPanel boardPanel = new JPanel(new GridBagLayout());
     private final transient BoardPanelPointer pointer;
@@ -31,10 +32,18 @@ final class BoardRoom extends JPanel {
      * @param moved   the pointer moved over the board, to its board pixel
      */
     BoardRoom(GameBoard board, Consumer<Point> clicked, Consumer<Point> moved) {
+        this.board = board;
         this.setLayout(new BoardFitLayout(this.boardPanel));
         this.setBackground(Hud.BACKGROUND);
         this.boardPanel.setBackground(Hud.BACKGROUND);
         this.boardPanel.setForeground(Hud.FOREGROUND);
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = 0;
+        constraints.gridy = 0;
+        constraints.fill = GridBagConstraints.BOTH;
+        constraints.weightx = 0.1;
+        constraints.weighty = 0.1;
+        this.boardPanel.add(board, constraints);
         this.pointer = new BoardPanelPointer(this.boardPanel, board, clicked, moved);
         // Over the room, not the board: the card is wider than the narrowest levels.
         this.add(this.results);
@@ -49,17 +58,6 @@ final class BoardRoom extends JPanel {
         return this.pointer;
     }
 
-    /** Puts the board in its place, all of it. */
-    void place(GameBoard board) {
-        GridBagConstraints constraints = new GridBagConstraints();
-        constraints.gridx = 0;
-        constraints.gridy = 0;
-        constraints.fill = GridBagConstraints.BOTH;
-        constraints.weightx = 0.1;
-        constraints.weighty = 0.1;
-        this.boardPanel.add(board, constraints);
-    }
-
     /**
      * The board's part of the room, not the board: repainting the board alone paints over the results without
      * repainting them.
@@ -68,6 +66,11 @@ final class BoardRoom extends JPanel {
         Rectangle changing = this.boardPanel.getBounds();
         this.results.nextFadeStep().ifPresent(changing::add);
         this.repaint(changing);
+    }
+
+    /** Whether the board has all it needs to be painted on {@code g} without holding it up; what it lacks is on its way then. */
+    boolean isReady(Graphics2D g) {
+        return this.board.isReady(g);
     }
 
     /** Paints the board alone where it stands in {@code content}, from that one's corner. */
