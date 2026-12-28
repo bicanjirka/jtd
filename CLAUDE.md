@@ -103,7 +103,8 @@ frame build reads them.
   only this crosses: the scene (`LoopDriver.scene()`, or the menu's by `GameSound.hearMenu`), the player's `SoundLevels`, and a `SoundRequest` in its queue (ADR 0055).
 - `ground-cut` cuts a level's first ground during the menu's way out and hands it over finished (`GroundCut`); the
   `level-rehearsal` thread plays levels of its own and hands over nothing. Both paint beside the EDT with kept pictures of
-  their own, which holds only while no painter keeps anything in a static (ADR 0038).
+  their own, which holds only while nothing is kept in a static (ADR 0038): Checkstyle's `staticState` rejects what syntax shows
+  of one, not a container a method hands back or a type of your own that changes.
 - `doPay` is the atomic check-and-charge; never `if (canPay(n)) doPay(n)`.
 - Listener and live-entity lists are `CopyOnWriteArrayList`, or one immutable list behind one `volatile`, replaced whole,
   where readers take the whole list every tick (`TowerRoster.all`).

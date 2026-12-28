@@ -15,7 +15,7 @@ final class Voice {
     private static final double WIDEST = 0.5;
     /** What a change of place takes, so that it makes no step. */
     private static final int PAN_FRAMES = Sample.framesIn(0.01);
-    private static final Sample SILENCE = new Sample(new short[1], 1);
+    private static final Sample SILENCE = new Sample(new short[]{0}, 1);
 
     /** What a voice does. */
     enum State {

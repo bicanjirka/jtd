@@ -14,17 +14,13 @@ import java.util.Set;
 final class EffectInteractions {
 
     /** A pool to the lasting marks it earns while it lasts. */
-    private static final Map<EffectKind, List<EffectKind>> EARNS = new EnumMap<>(EffectKind.class);
+    private static final Map<EffectKind, List<EffectKind>> EARNS = new EnumMap<>(Map.of(
+            EffectKind.BURN, List.of(EffectKind.SCORCHED),
+            EffectKind.POISON, List.of(EffectKind.SICKENED),
+            EffectKind.SOULFIRE, List.of(EffectKind.SCORCHED, EffectKind.SICKENED)));
 
     /** A kind to the kinds that keep it out: they strip nothing already there. */
-    private static final Map<EffectKind, Set<EffectKind>> KEPT_OUT_BY = new EnumMap<>(EffectKind.class);
-
-    static {
-        EARNS.put(EffectKind.BURN, List.of(EffectKind.SCORCHED));
-        EARNS.put(EffectKind.POISON, List.of(EffectKind.SICKENED));
-        EARNS.put(EffectKind.SOULFIRE, List.of(EffectKind.SCORCHED, EffectKind.SICKENED));
-        KEPT_OUT_BY.put(EffectKind.INVISIBLE, EnumSet.of(EffectKind.REVEALED));
-    }
+    private static final Map<EffectKind, Set<EffectKind>> KEPT_OUT_BY = new EnumMap<>(Map.of(EffectKind.INVISIBLE, EnumSet.of(EffectKind.REVEALED)));
 
     private EffectInteractions() {
     }

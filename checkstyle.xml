@@ -94,6 +94,11 @@
         <property name="files"
                   value="[\\/]src[\\/]test[\\/]|[\\/](Obelisk|Sniper)Poses\.java$|^(?!.*[\\/]td[\\/](RenderPulse|sound[\\/]listen[\\/]\w+|ui[\\/](\w+[\\/])*(\w*FrameBuilder|\w*Poses|PoseNumber|Boss(Body|Fight|Wake|Remains)|SplitBodies|ThrownTails|UntouchableSeconds|RegrowthCord|Caldera(Crust|Swing)|Immaculate(Stains|Lotus)|BlackoutBeams|LaneSketch|PlaceStirs|(Turn|Ending)Lengths|EnemyBodyLooks|TowerFrost))\.java$)"/>
     </module>
+    <!-- What a test keeps in a static is a constant of its own, though the rule would not see it: an array of zeros. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="staticState"/>
+        <property name="files" value="[\\/]src[\\/]test[\\/]"/>
+    </module>
     <!-- Every file that owes a rule below, one line each. Paying a debt deletes its line. -->
     <module name="SuppressionFilter">
         <property name="file" value="${basedir}/checkstyle-debts.xml"/>
@@ -156,6 +161,38 @@
                              [not(./MODIFIERS/FINAL or ./MODIFIERS/LITERAL_STATIC or ./MODIFIERS/LITERAL_VOLATILE)]"/>
             <message key="matchxpath.match"
                      value="Mutable field: annotate the class with @ThreadConfined, or make it final/volatile."/>
+        </module>
+
+        <!--
+          Threads paint, build frames and run games beside one another, each with collaborators of its own, which holds
+          only while nothing is kept in a static (ADR 0007, 0038). Two shapes of it: a static that is not final, and one
+          that holds a container made to be filled: a collection, a map, an atomic, a picture or a store of them, or an
+          array made by its size. A constant table is neither: an array with its values, a Map.of, a new EnumMap<>(Map.of(...)).
+          What is made in a lambda is made for whoever asks (KeptPictures.Part.of(_ -> new HashMap<>())). What no syntax
+          shows is left to the reader: a container that a method hands back, a type of one's own that changes.
+
+          Allowed by name, each safe on every thread; another needs as good a reason:
+          BossCovers.ELLIPSES, TowerWorks.KEPT and SearchingPlayer.TREES (concurrent memos of a pure function: two threads
+          that race make the same value), MachineSpeedProbe.sink (written so that the JIT keeps the loop timed, never read).
+        -->
+        <module name="MatchXpath">
+            <property name="id" value="staticState"/>
+            <property name="query"
+                      value="//VARIABLE_DEF[./MODIFIERS/LITERAL_STATIC or parent::OBJBLOCK/parent::INTERFACE_DEF]
+                             [./MODIFIERS/LITERAL_STATIC and not(./MODIFIERS/FINAL)
+                              or ./ASSIGN//LITERAL_NEW[not(ancestor::LAMBDA) and not(ancestor::OBJBLOCK[parent::LITERAL_NEW])]
+                                 [./ARRAY_DECLARATOR[not(./EXPR/NUM_INT[@text='0'])] and not(./ARRAY_INIT)
+                                  or (./IDENT, ./DOT/IDENT)[matches(@text, '^((Linked|Concurrent|Weak|Identity)?HashMap|(Tree|Enum|ConcurrentSkipList)Map|(Linked)?HashSet|(Tree|ConcurrentSkipList|CopyOnWriteArray)Set|(CopyOnWrite)?ArrayList|LinkedList)$')]
+                                     and not(./ELIST/EXPR/METHOD_CALL)
+                                  or (./IDENT, ./DOT/IDENT)[matches(@text, '^(\w*(Deque|Queue|Adder|Accumulator)|Stack|Vector|Hashtable|Properties|BitSet|String(Builder|Buffer)|Atomic\w+|(Weak|Soft)Reference|ThreadLocal|BufferedImage|Kept(Pictures|Patches))$')]]
+                              or ./ASSIGN//METHOD_CALL[not(ancestor::LAMBDA) and not(ancestor::OBJBLOCK[parent::LITERAL_NEW])]
+                                 /DOT/IDENT[@text='newKeySet' or @text='withInitial' or @text='noneOf']]
+                             [not(./IDENT[@text='ELLIPSES'] and ancestor::CLASS_DEF[1]/IDENT[@text='BossCovers']
+                                  or ./IDENT[@text='KEPT'] and ancestor::CLASS_DEF[1]/IDENT[@text='TowerWorks']
+                                  or ./IDENT[@text='TREES'] and ancestor::CLASS_DEF[1]/IDENT[@text='SearchingPlayer']
+                                  or ./IDENT[@text='sink'] and ancestor::CLASS_DEF[1]/IDENT[@text='MachineSpeedProbe'])]"/>
+            <message key="matchxpath.match"
+                     value="A static that changes is shared by every thread: keep it in a field of its owner, or in a KeptPictures.Part where a painter keeps it (ADR 0038). A constant table is made whole, by Map.of, List.of or an array with its values."/>
         </module>
 
         <module name="MatchXpath">
