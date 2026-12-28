@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import td.GameEngine;
+import td.board.BoardGround;
+import td.board.GroundMotif;
 import td.cell.CellHighlight;
 import td.damage.AttackOrigin;
 import td.damage.Damage;
@@ -12,8 +14,10 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
+import td.fixtures.FakeGameHost;
 import td.fixtures.LevelFixtures;
 import td.fixtures.MagazineFixtures;
 import td.fixtures.TowerFixtures;
@@ -42,6 +46,7 @@ import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyHeatDraw;
+import td.ui.render.PathMarkerDraw;
 import td.ui.render.RenderFrame;
 import td.ui.render.SheetLine;
 import td.ui.render.TowerGaugeDraw;
@@ -125,6 +130,27 @@ class BoardRendererTest {
 
         assertThat(walkedOn.getX()).isGreaterThan(standing.getX() + BoardFixtures.SCALE);
         assertThat(burning).singleElement().satisfies(heat -> assertThat(heat.body().x()).isEqualTo((float) standing.getX()));
+    }
+
+    @Test
+    void aRoadThatOpensWaitsForItsGroundBetweenRoundsButIsMarkedAtOnceWithARoundOut() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.twoActLevelSending("e").withGround(BoardGround.of(0, GroundMotif.COMB, 0)));
+        BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), CellHighlight::none, Optional::empty, List::of,
+                engine::getCurrentWaveIndex);
+        engine.nextWave();
+        for (EnemyMob enemy : engine.getGameWorld().enemies().getEnemies()) {
+            enemy.doDamage(Damage.physical(DamageUnits.ofPoints(1_000_000)));
+        }
+        engine.doTick(1);
+
+        List<PathMarkerDraw> between = renderer.buildFrame(1, 0.0, 0.0).pathMarkers();
+        engine.nextWave();
+        engine.doTick(2);
+        List<PathMarkerDraw> out = renderer.buildFrame(2, 0.0, 0.0).pathMarkers();
+
+        assertThat(between).anyMatch(PathMarkerDraw::comesWithGround).anyMatch(marker -> !marker.comesWithGround());
+        assertThat(out).hasSameSizeAs(between).noneMatch(PathMarkerDraw::comesWithGround);
     }
 
     @Test

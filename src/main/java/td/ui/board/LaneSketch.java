@@ -43,13 +43,14 @@ final class LaneSketch {
     /**
      * A lane's course as it runs now, and its colour.
      *
+     * @param lane   which of the lanes in play it is, the first being 0
      * @param marked the stretches of it that bear dashes and chevrons of its own: all but where it runs on the ground of a
      *               lane before it, whose marks are enough there
      */
-    record Course(ArcLengthPath line, PathColor color, List<ArcLengthPath.Span> marked) {
+    record Course(int lane, ArcLengthPath line, PathColor color, List<ArcLengthPath.Span> marked) {
 
-        /** The course {@code line} that runs on another lane's ground along {@code shared}, those stretches in their order. */
-        static Course of(ArcLengthPath line, PathColor color, List<ArcLengthPath.Span> shared) {
+        /** The course {@code line} of the lane of that number that runs on another lane's ground along {@code shared}, those stretches in their order. */
+        static Course of(int lane, ArcLengthPath line, PathColor color, List<ArcLengthPath.Span> shared) {
             List<ArcLengthPath.Span> marked = new ArrayList<>();
             double from = 0;
             for (ArcLengthPath.Span other : shared) {
@@ -61,7 +62,7 @@ final class LaneSketch {
             if (from < line.totalLength()) {
                 marked.add(new ArcLengthPath.Span(from, line.totalLength()));
             }
-            return new Course(line, color, List.copyOf(marked));
+            return new Course(lane, line, color, List.copyOf(marked));
         }
     }
 
@@ -117,7 +118,7 @@ final class LaneSketch {
         for (int at = 0; at < running.size(); at++) {
             Optional<ArcLengthPath> line = ArcLengthPath.of(running.get(at));
             if (line.isPresent()) {
-                courses.add(Course.of(line.get(), lanes.get(at).color(), shared.get(at)));
+                courses.add(Course.of(at, line.get(), lanes.get(at).color(), shared.get(at)));
             }
         }
         return List.copyOf(courses);

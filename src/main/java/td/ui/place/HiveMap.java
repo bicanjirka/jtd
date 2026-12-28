@@ -75,6 +75,11 @@ final class HiveMap {
         return place.stage().past() > this.stage().past() ? 1 : place.left();
     }
 
+    /** How far that boss's shape has faded from where it waits, told as {@link #left} is. */
+    double faded(PlaceDraw place) {
+        return place.stage().past() > this.stage().past() ? 1 : place.faded();
+    }
+
     /** The landmarks of {@code kinds}, as the level lists them. */
     List<Landmark> all(LandmarkKind... kinds) {
         List<LandmarkKind> asked = Arrays.asList(kinds);

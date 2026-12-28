@@ -53,14 +53,15 @@ final class PathMarkerFrameBuilder {
 
     /**
      * The markers of every lane {@code lanes} has, in their order, the chevrons run back by {@code ranBack} of the gap
-     * between two.
+     * between two. All but the first {@code laid} of the lanes come with the ground that is spreading.
      */
-    static List<PathMarkerDraw> build(LaneSketch lanes, int scale, double animationSeconds, double ranBack) {
+    static List<PathMarkerDraw> build(LaneSketch lanes, int scale, double animationSeconds, double ranBack, int laid) {
         List<PathMarkerDraw> draws = new ArrayList<>();
         for (LaneSketch.Course course : lanes.courses()) {
+            boolean comes = course.lane() >= laid;
             for (ArcLengthPath.Span stretch : course.marked()) {
-                addDashes(draws, course, stretch, scale);
-                addChevrons(draws, course, stretch, scale, animationSeconds, ranBack);
+                addDashes(draws, course, stretch, scale, comes);
+                addChevrons(draws, course, stretch, scale, animationSeconds, ranBack, comes);
             }
         }
         return draws;
@@ -75,7 +76,7 @@ final class PathMarkerFrameBuilder {
         PlaceScene scene = place.scene().orElseThrow();
         List<PathMarkerDraw> draws = new ArrayList<>();
         for (ArcLengthPath.Span stretch : lanes.courses().getFirst().marked()) {
-            addDashes(draws, lanes.courses().getFirst(), stretch, scale);
+            addDashes(draws, lanes.courses().getFirst(), stretch, scale, false);
         }
         float left = (float) TurnTimes.marksLeft(scene);
         if (left > 0) {
@@ -98,10 +99,10 @@ final class PathMarkerFrameBuilder {
         List<PathMarkerDraw> draws = new ArrayList<>();
         for (LaneSketch.Course course : lanes.courses()) {
             for (ArcLengthPath.Span stretch : course.marked()) {
-                addDashes(draws, course, stretch, scale);
+                addDashes(draws, course, stretch, scale, false);
                 if (left > 0) {
                     List<PathMarkerDraw> chevrons = new ArrayList<>();
-                    addChevrons(chevrons, course, stretch, scale, animationSeconds, 0);
+                    addChevrons(chevrons, course, stretch, scale, animationSeconds, 0, false);
                     for (PathMarkerDraw chevron : chevrons) {
                         draws.add(chevron.withStrength((float) left));
                     }
@@ -117,21 +118,21 @@ final class PathMarkerFrameBuilder {
         for (int i = 0; i < courses.size(); i++) {
             for (ArcLengthPath.Span stretch : courses.get(i).marked()) {
                 if (i > 0) {
-                    addDashes(draws, courses.get(i), stretch, scale);
+                    addDashes(draws, courses.get(i), stretch, scale, false);
                 }
-                addChevrons(draws, courses.get(i), stretch, scale, animationSeconds, 0);
+                addChevrons(draws, courses.get(i), stretch, scale, animationSeconds, 0, false);
             }
         }
         return draws;
     }
 
-    private static void addDashes(List<PathMarkerDraw> draws, LaneSketch.Course course, ArcLengthPath.Span stretch, int scale) {
-        addLayer(draws, course, stretch, scale, STATIC, 0.0, 0.0);
+    private static void addDashes(List<PathMarkerDraw> draws, LaneSketch.Course course, ArcLengthPath.Span stretch, int scale, boolean comes) {
+        addLayer(draws, course, stretch, scale, STATIC, 0.0, 0.0, comes);
     }
 
     private static void addChevrons(List<PathMarkerDraw> draws, LaneSketch.Course course, ArcLengthPath.Span stretch, int scale,
-            double animationSeconds, double ranBack) {
-        addLayer(draws, course, stretch, scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale, ranBack);
+            double animationSeconds, double ranBack, boolean comes) {
+        addLayer(draws, course, stretch, scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale, ranBack, comes);
     }
 
     /**
@@ -157,7 +158,7 @@ final class PathMarkerFrameBuilder {
 
     /** The marks of {@code style} along {@code stretch}: at least one, so that a road with little ground of its own still shows its way. */
     private static void addLayer(List<PathMarkerDraw> draws, LaneSketch.Course course, ArcLengthPath.Span stretch, int scale, MarkerStyle style,
-            double offset, double ranBack) {
+            double offset, double ranBack, boolean comes) {
         double length = stretch.to() - stretch.from();
         float targetSpacing = style.spacingCells() * scale;
         int count = Math.max(1, (int) Math.round(length / targetSpacing));
@@ -167,7 +168,7 @@ final class PathMarkerFrameBuilder {
         for (int i = 0; i < count; i++) {
             PathPose pose = course.line().poseAt(stretch.from() + mod((i - ranBack) * spacing + offset, length));
             draws.add(new PathMarkerDraw(style.shape(), style.brightness(), course.color(), (float) pose.position().x(),
-                    (float) pose.position().y(), pose.facingRadians(), size, 1f));
+                    (float) pose.position().y(), pose.facingRadians(), size, 1f, comes));
         }
     }
 

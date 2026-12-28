@@ -135,6 +135,19 @@ public final class PlaceStages {
         return this.stages.get(Math.clamp(past, 0, this.stages.size() - 1));
     }
 
+    /**
+     * How many of the lanes in play the ground bore before it came to its stage with {@code past} rounds over: all those open
+     * then, where that stage opened none or began an act; none on a level with no place.
+     */
+    public int laidBefore(int past) {
+        Optional<PlaceStage> now = this.at(past);
+        if (now.isEmpty()) {
+            return 0;
+        }
+        PlaceStage before = this.at(past - 1).orElseThrow();
+        return before.act() == now.get().act() ? before.open() : now.get().open();
+    }
+
     /** Whether nothing stands on the place in any stage, as on a level with no place. */
     public boolean standsNothing() {
         return this.bare;

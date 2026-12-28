@@ -21,7 +21,7 @@ final class LaneChevron {
     /** Centred on ({@code x}, {@code y}). */
     void paint(Graphics2D g2, PathColor color, float x, float y, float size) {
         PathMarkerDraw chevron = new PathMarkerDraw(PathMarkerShape.CHEVRON, PathMarkerBrightness.MOVING, color, x, y, 0.0,
-                size, 1f);
+                size, 1f, false);
         this.pictures.paint(() -> this.marks.paintPathMarkers(g2, List.of(chevron)));
     }
 }

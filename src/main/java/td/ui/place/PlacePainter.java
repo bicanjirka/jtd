@@ -79,6 +79,28 @@ public final class PlacePainter {
     public record Coming(PlaceStage before, double far) {
     }
 
+    /** A ground that has swept {@code swept} of the way {@code from} a place in cells over a board whose farthest corner is {@code farthest} cells from there. */
+    public record Reach(Vec2 from, double farthest, double swept) {
+
+        private static Reach over(Place.Site site, Vec2 from, double swept) {
+            return new Reach(from, Math.hypot(Math.max(from.x(), site.wide() - from.x()), Math.max(from.y(), site.tall() - from.y())), swept);
+        }
+
+        /** How far past {@code x, y}, in cells, the middle of its edge is. */
+        private double past(double x, double y) {
+            return SweepReach.front(this.swept, this.farthest) - this.away(x, y);
+        }
+
+        /** How much of it lies over the ground at {@code x, y}, in cells. */
+        public double share(double x, double y) {
+            return SweepReach.share(this.swept, this.farthest, this.away(x, y));
+        }
+
+        private double away(double x, double y) {
+            return Math.hypot(x - this.from.x(), y - this.from.y());
+        }
+    }
+
     /**
      * How what stands on a place is seen in one paint of the board: at the moment {@code place} describes, on a ground
      * painted in {@code dark}, and with the ground of its stage still {@code coming}, if it is.
@@ -94,12 +116,8 @@ public final class PlacePainter {
         private final Optional<SceneryPlace> before;
         private final Board board;
         private final Seen seen;
-        /** Where that ground sets out from, and how far from there its front is, in cells. */
-        private final Vec2 from;
-        private final double front;
-        private final Vec2 darkFrom;
-        /** In cells: how far from there the board's farthest corner is. */
-        private final double darkFarthest;
+        private final Reach ground;
+        private final Reach dark;
 
         private Standing(Place place, Optional<Place> before, Board board, Seen seen, double far) {
             this.place = sceneryOf(place);
@@ -107,10 +125,8 @@ public final class PlacePainter {
             this.board = board;
             this.seen = seen;
             Place.Site site = new Place.Site(seen.place().stage(), board);
-            this.from = place.spreadsFrom(site);
-            this.front = SweepReach.front(far, farthest(site, this.from));
-            this.darkFrom = site.inCells(new Vec2(seen.dark().x(), seen.dark().y()));
-            this.darkFarthest = farthest(site, this.darkFrom);
+            this.ground = Reach.over(site, place.spreadsFrom(site), far);
+            this.dark = Reach.over(site, site.inCells(new Vec2(seen.dark().x(), seen.dark().y())), seen.dark().swept());
         }
 
         private static SceneryPlace sceneryOf(Place place) {
@@ -134,19 +150,13 @@ public final class PlacePainter {
 
         /** How far the front of the ground that is still coming has passed the foot of {@code at}. */
         private double turned(Landmark at) {
-            double away = Math.hypot(at.x() + at.wide() / 2.0 - this.from.x(), at.y() + at.tall() - this.from.y());
-            return Easing.inOut((this.front - away) / TURNS_WITHIN + 0.5);
+            return Easing.inOut(this.ground.past(at.x() + at.wide() / 2.0, at.y() + at.tall()) / TURNS_WITHIN + 0.5);
         }
 
         /** How much the dark covers of the ground at {@code at}, in cells. */
         private double cover(Vec2 at) {
             BoardDark dark = this.seen.dark();
-            double away = Math.hypot(at.x() - this.darkFrom.x(), at.y() - this.darkFrom.y());
-            return dark.coverUnder(dark.isSettled() ? 1 : SweepReach.share(dark.swept(), this.darkFarthest, away));
-        }
-
-        private static double farthest(Place.Site site, Vec2 from) {
-            return Math.hypot(Math.max(from.x(), site.wide() - from.x()), Math.max(from.y(), site.tall() - from.y()));
+            return dark.coverUnder(dark.isSettled() ? 1 : this.dark.share(at.x(), at.y()));
         }
     }
 
@@ -163,6 +173,11 @@ public final class PlacePainter {
     /** Where on {@code board}, in cells, the ground of {@code stage} begins to spread over the one before it. */
     public static Vec2 spreadsFrom(PlaceStage stage, Board board) {
         return kept(stage, board).spreadsFrom(new Place.Site(stage, board));
+    }
+
+    /** How far the ground of {@code stage} has come on {@code board} over the one before it, {@code coming} as it is. */
+    public static Reach reach(PlaceStage stage, Coming coming, Board board) {
+        return Reach.over(new Place.Site(stage, board), spreadsFrom(stage, board), coming.far());
     }
 
     /** The relief of {@code stage} over the whole of {@code board}. */

@@ -25,8 +25,9 @@ final class RiverCrossings {
     private static final Color STONE_LIT = new Color(0x3E3A31);
     private static final Color STONE_SIDE = new Color(0x15140F);
     private static final Color RAMP = new Color(0x1C140C);
-    /** The steps down the cliff from the comb to the water: wax trodden over the first of them, wet rock the last. */
+    /** The steps down the cliff from the comb to the water: wax trodden over the first of them, wet rock the last; the wax as dull as the comb's. */
     private static final List<Color> TREADS = List.of(new Color(0x3A270F), new Color(0x382817), new Color(0x33291C), new Color(0x2D271D));
+    private static final List<Color> DULL_TREADS = List.of(new Color(0x2E2519), new Color(0x2F271B), new Color(0x2E271C), new Color(0x2D271D));
     private static final Color SUNK = new Color(0x1A2829);
     private static final Color MOSS = new Color(0x202C1C);
     /** In cells: from where to where past the middle of the river the bridge goes, half its breadth and how broad a plank is. */
@@ -51,7 +52,7 @@ final class RiverCrossings {
         for (HiveRoads.Road road : roads.all().reversed()) {
             if (road.runsOver(this.river)) {
                 AffineTransform at = this.over(road.line());
-                LaidPieces crossing = road == roads.main() ? bridge() : ford(road.open());
+                LaidPieces crossing = road == roads.main() ? bridge() : ford(road.open(), this.map.swarms() ? TREADS : DULL_TREADS);
                 relief.lay(crossing, at);
             }
         }
@@ -103,10 +104,10 @@ final class RiverCrossings {
         return bridge;
     }
 
-    private static LaidPieces ford(boolean open) {
+    private static LaidPieces ford(boolean open, List<Color> treads) {
         LaidPieces ford = new LaidPieces();
         if (open) {
-            ramp(ford);
+            ramp(ford, treads);
             ford.lay(SoftShapes.mass(0.02, 0, 0.6, 0.42, 0.1, 771), SHALLOW);
             ford.lay(SoftShapes.mass(-0.1, 0.05, 0.4, 0.22, 0.2, 772), SHALLOW_LIT);
         }
@@ -131,8 +132,8 @@ final class RiverCrossings {
         return ford;
     }
 
-    /** Steps worn into the cliff by those who go to the ford. */
-    private static void ramp(LaidPieces ford) {
+    /** Steps in {@code tones} worn into the cliff by those who go to the ford. */
+    private static void ramp(LaidPieces ford, List<Color> tones) {
         double[][] treads = {{-1.2, -1.0, 0.25}, {-1.02, -0.79, 0.3}, {-0.81, -0.6, 0.33}, {-0.62, -0.42, 0.36}};
         for (int i = 0; i < treads.length; i++) {
             double from = treads[i][0];
@@ -140,7 +141,7 @@ final class RiverCrossings {
             double far = -treads[i][2] - 0.07 * Noise.of(i, 765);
             double near = treads[i][2] + 0.07 * Noise.of(i, 766);
             ford.cut(RAMP, from, far, to + 0.05, far - 0.01, to + 0.09, far * 0.3, to + 0.05, near * 0.4, to + 0.07, near + 0.02, from, near);
-            ford.cut(TREADS.get(i), from, far + 0.02, to, far + 0.05, to + 0.03, far * 0.3, to - 0.01, near * 0.4, to + 0.01, near - 0.03, from, near - 0.02);
+            ford.cut(tones.get(i), from, far + 0.02, to, far + 0.05, to + 0.03, far * 0.3, to - 0.01, near * 0.4, to + 0.01, near - 0.03, from, near - 0.02);
         }
     }
 

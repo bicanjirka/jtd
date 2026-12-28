@@ -21,6 +21,7 @@ import td.world.LoadedLevel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.function.IntPredicate;
 
 /**
@@ -49,15 +50,18 @@ final class LaneFrameBuilder {
         LaneSketch sketch = this.sketchOf(level);
         int scale = level.board().scale();
         SignalLaneFrameBuilder signals = new SignalLaneFrameBuilder(sketch, enemies, gameTime, interpolationAlpha);
-        Optional<PlaceDraw> place = this.blownOn(withBossLeft(PlaceFrameBuilder.build(sketch.stages(), waves, sent, TakenBoss.seconds(enemies), gameTime,
-                interpolationAlpha, animationSeconds), enemies, waves, interpolationAlpha));
+        OptionalDouble taken = TakenBoss.seconds(enemies);
+        Optional<PlaceDraw> place = this.blownOn(withBossLeft(PlaceFrameBuilder.build(sketch.stages(), waves, sent, taken, gameTime,
+                interpolationAlpha, animationSeconds), enemies, waves, gameTime, interpolationAlpha));
         List<PathMarkerDraw> markers;
         if (place.isPresent() && TurnTimes.turnsRoads(place.get())) {
             markers = PathMarkerFrameBuilder.turning(sketch, scale, animationSeconds, place.get());
         } else if (place.isPresent() && TurnTimes.endsRoads(place.get())) {
             markers = PathMarkerFrameBuilder.ending(sketch, scale, animationSeconds, TurnTimes.arrowsLeft(place.get()));
         } else {
-            markers = PathMarkerFrameBuilder.build(sketch, scale, animationSeconds, PathMarkerFrameBuilder.ranBack(enemies, gameTime, interpolationAlpha));
+            // With a round out every lane may be walked, however far its ground has spread.
+            int laid = waves.out() || place.isEmpty() ? sketch.laneCount() : sketch.stages().laidBefore(PlaceFrameBuilder.past(waves, sent, taken));
+            markers = PathMarkerFrameBuilder.build(sketch, scale, animationSeconds, PathMarkerFrameBuilder.ranBack(enemies, gameTime, interpolationAlpha), laid);
         }
         return new Lanes(signals.lit(markers),
                 placed(signals.signals(), RemainsFrameBuilder.build(sketch.remains(), enemies),
@@ -72,11 +76,13 @@ final class LaneFrameBuilder {
     }
 
     /** {@code place} with how far its boss has left it, which only the last round, once it is out, has to tell. */
-    private static Optional<PlaceDraw> withBossLeft(Optional<PlaceDraw> place, EnemyMob[] enemies, WaveClock waves, double interpolationAlpha) {
+    private static Optional<PlaceDraw> withBossLeft(Optional<PlaceDraw> place, EnemyMob[] enemies, WaveClock waves, int gameTime,
+            double interpolationAlpha) {
         if (!waves.out() || place.isEmpty() || !place.get().stage().isBeforeLast()) {
             return place;
         }
-        return Optional.of(place.get().withLeft(WaitingBoss.steppedOut(enemies, interpolationAlpha)));
+        return Optional.of(place.get().withLeft(WaitingBoss.steppedOut(enemies, interpolationAlpha),
+                WaitingBoss.faded(enemies, gameTime, interpolationAlpha)));
     }
 
     /**

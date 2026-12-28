@@ -173,7 +173,8 @@ final class LevelCard extends JPanel {
 
     /**
      * A decorative sketch of a level's real paths. Where a level turns, its acts walk the first path both ways and the
-     * others join it: the first lies over them, and an end that one act leaves from and another walks to bears an arrow alone.
+     * others join it: the first lies over them, and an end that one act leaves from and another walks to bears an arrow
+     * alone, which the same path walked the other way would hide if the ends did not lie over every line.
      */
     private static final class PathPreview extends JComponent {
 
@@ -255,41 +256,57 @@ final class LevelCard extends JPanel {
             double[] bounds = sharedBounds(this.everyPathsPoints);
 
             boolean turns = this.level.acts().size() > 1;
+            List<Sketched> sketched = new ArrayList<>();
             for (int at = 0; at < paths.size(); at++) {
                 int i = turns ? paths.size() - 1 - at : at;
                 List<Point2D.Float> mapped = mapToBounds(this.everyPathsPoints.get(i), bounds, width, height, 8);
-                if (mapped.size() < 2) {
-                    continue;
+                if (mapped.size() >= 2) {
+                    Vec2 from = this.everyPathsPoints.get(i).getFirst();
+                    boolean isStart = !turns || this.everyPathsPoints.stream().noneMatch(path -> path.getLast().equals(from));
+                    sketched.add(new Sketched(mapped, Hud.colorOf(paths.get(i).color()), isStart));
                 }
-                Color strokeColor = Hud.colorOf(paths.get(i).color());
-
-                GeneralPath outline = new GeneralPath();
-                outline.moveTo(mapped.getFirst().x, mapped.getFirst().y);
-                for (int p = 1; p < mapped.size(); p++) {
-                    outline.lineTo(mapped.get(p).x, mapped.get(p).y);
+            }
+            for (Sketched path : sketched) {
+                paintLine(g2, path);
+                if (!turns) {
+                    paintEnds(g2, path);
                 }
-                g2.setColor(new Color(13, 14, 16, 150));
-                g2.setStroke(new BasicStroke(7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                g2.draw(outline);
-                g2.setColor(new Color(strokeColor.getRed(), strokeColor.getGreen(), strokeColor.getBlue(), 230));
-                g2.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                g2.draw(outline);
-
-                Vec2 from = this.everyPathsPoints.get(i).getFirst();
-                if (!turns || this.everyPathsPoints.stream().noneMatch(path -> path.getLast().equals(from))) {
-                    Point2D.Float start = mapped.getFirst();
-                    g2.setColor(Hud.FOREGROUND);
-                    g2.fillRect(Math.round(start.x - 4), Math.round(start.y - 4), 8, 8);
-                }
-
-                Point2D.Float end = mapped.getLast();
-                Point2D.Float beforeEnd = mapped.get(Math.max(0, mapped.size() - 2));
-                double angle = Math.atan2(end.y - beforeEnd.y, end.x - beforeEnd.x);
-                g2.setColor(strokeColor);
-                g2.fill(arrowShape(end.x, end.y, angle));
+            }
+            if (turns) {
+                sketched.forEach(path -> paintEnds(g2, path));
             }
 
             g2.dispose();
+        }
+
+        /** A path as it lies in the sketch, and whether nothing but a start is where it begins. */
+        private record Sketched(List<Point2D.Float> points, Color color, boolean isStart) {
+        }
+
+        private static void paintLine(Graphics2D g2, Sketched path) {
+            GeneralPath outline = new GeneralPath();
+            outline.moveTo(path.points().getFirst().x, path.points().getFirst().y);
+            for (Point2D.Float point : path.points().subList(1, path.points().size())) {
+                outline.lineTo(point.x, point.y);
+            }
+            g2.setColor(new Color(13, 14, 16, 150));
+            g2.setStroke(new BasicStroke(7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.draw(outline);
+            g2.setColor(new Color(path.color().getRed(), path.color().getGreen(), path.color().getBlue(), 230));
+            g2.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.draw(outline);
+        }
+
+        private static void paintEnds(Graphics2D g2, Sketched path) {
+            if (path.isStart()) {
+                Point2D.Float start = path.points().getFirst();
+                g2.setColor(Hud.FOREGROUND);
+                g2.fillRect(Math.round(start.x - 4), Math.round(start.y - 4), 8, 8);
+            }
+            Point2D.Float end = path.points().getLast();
+            Point2D.Float beforeEnd = path.points().get(path.points().size() - 2);
+            g2.setColor(path.color());
+            g2.fill(arrowShape(end.x, end.y, Math.atan2(end.y - beforeEnd.y, end.x - beforeEnd.x)));
         }
     }
 }

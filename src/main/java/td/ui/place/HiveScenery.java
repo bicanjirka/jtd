@@ -32,10 +32,14 @@ final class HiveScenery {
     private final HiveMap map;
     private final Map<Landmark, Standing> standing = new HashMap<>();
     /** In the stage of the last round, what a boss leaves standing as it steps out of what it waited in. */
-    private final Map<Landmark, Standing> left = new HashMap<>();
+    private final Map<Landmark, Left> left = new HashMap<>();
 
     /** One landmark as it stands: what names its look, where its foot is and what it is cut from. */
     private record Standing(Look look, Vec2 foot, StandingPieces pieces) {
+    }
+
+    /** What a boss steps out of, {@code bare} of its shape but else as it was, and {@code empty}. */
+    private record Left(Standing bare, Standing empty) {
     }
 
     /** What names a picture: the thing it is of and all that its looks differ by. */
@@ -59,7 +63,7 @@ final class HiveScenery {
             this.standing.put(piece.landmark(), this.standing(piece.landmark()));
         }
         if (map.stage().isBeforeLast()) {
-            map.all(LandmarkKind.CHAMBER).forEach(at -> this.left.put(at, of(at, HiveAmber.State.SPENT, HiveAmber::of)));
+            map.all(LandmarkKind.CHAMBER).forEach(at -> this.left.put(at, new Left(of(at, amber(1).withoutHer(), HiveAmber::of), of(at, HiveAmber.State.SPENT, HiveAmber::of))));
         }
     }
 
@@ -79,12 +83,17 @@ final class HiveScenery {
      */
     void paint(Graphics2D g, SceneryDraw piece, SceneryPlace.Moment moment, double shown) {
         Landmark at = piece.piece().landmark();
-        double gone = this.left.containsKey(at) ? this.map.left(moment.place()) : 0;
-        if (gone > 0) {
-            // Whole, and under what goes: laid over that instead, it would show nothing in its opening until it is whole.
-            paint(g, this.left.get(at), piece, moment.cover(), shown);
+        double stays = 1;
+        if (this.left.containsKey(at)) {
+            double full = 1 - this.map.left(moment.place());
+            stays = full * (1 - this.map.faded(moment.place()));
+            if (stays < 1) {
+                // Whole, and under what goes: laid over that instead, it would show nothing in its opening until it is whole.
+                paint(g, this.left.get(at).empty(), piece, moment.cover(), shown);
+                paint(g, this.left.get(at).bare(), piece, moment.cover(), shown * (full - stays) / (1 - stays));
+            }
         }
-        paint(g, this.standing.get(at), piece, moment.cover(), shown * (1 - gone));
+        paint(g, this.standing.get(at), piece, moment.cover(), shown * stays);
         if (at.kind() == LandmarkKind.MILL) {
             this.paintSails(g, HiveMap.foot(at), HiveMill.heading(moment.place()), shown);
         }

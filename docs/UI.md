@@ -469,7 +469,8 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
 - **A road tells whether anybody comes by it**, on a level whose roads open round by round: open, it lies under its marks as a
   trodden bed, lighter down its middle; closed, only patches of the bed are left, with grass on them and no mark, or it lies under
   what bars it (wax, a thicket, fallen rock), so its cells look neither free nor in play. A side road shows open from the
-  moment the round before its first is over.
+  moment the round before its first is over: its marks come with the bed, as the spreading ground reaches them, and are all there
+  at once when the round is sent, whatever the ground still shows.
 - **A road is of the ground it comes over** (paving, earth, stones, worn wax): its edge is uneven, what grows beside it comes in
   over it but never reaches its middle, and where the ground changes one bed runs out while the next begins.
 - **It grows with the rounds past**, never by a stored state, so a load or a jump shows it right. The next stage spreads
@@ -488,7 +489,7 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
   a road) stays relief. A piece changes with the place's stage, never on the wall clock while a wave is out, and shows
   its state of the stage before until the spreading ground passes it, which turns it from the one look into the other. The one
   exception is what the level's boss waits in: it empties, and its light on the ground goes, as the boss steps out, in play,
-  since the player sees both at once.
+  since the player sees both at once. The boss's shape in it is gone well before that, by the clock, so that it never counts as two.
 - **What of a piece is ground darkens with the ground beside it**, a bridge's deck as the road it carries: by the dark as the ground
   was painted in it (`GroundPainter.dark`), never by the frame's, which the ground follows later and from one side.
 - **A road may run under a piece or into it.** The piece then has a dark back and a front with the opening cut out, and

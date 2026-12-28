@@ -18,6 +18,7 @@ import td.ui.render.EdgeDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.OnZoneDraw;
+import td.ui.render.PathMarkerDraw;
 import td.ui.render.PlaceDraw;
 import td.ui.render.PlayerSpellDraw;
 import td.ui.render.ProjectileDraw;
@@ -40,6 +41,7 @@ import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -134,14 +136,13 @@ public final class Java2DFrameRenderer {
         if (frame.plan().place().filter(place -> !place.stage().landmarks().isEmpty()).isPresent()) {
             this.standingOn(frame).paintLight(g2);
         }
-        frame.plan().place().ifPresent(place -> PlacePainter.paintLife(g2, place, new PlacePainter.Board(frame.scale(), frame.maxX(), frame.maxY(),
-                frame.dark().mood().turned()), frame.dark()));
+        frame.plan().place().ifPresent(place -> PlacePainter.paintLife(g2, place, boardOf(frame), frame.dark()));
         frame.plan().cracks().forEach(crack -> CrackPainter.paint(g2, crack, frame.scale()));
         frame.cellGrid().ifPresent(grid -> this.groundMarks.paintCellGrid(g2, grid, frame));
         this.clock.leave();
 
         this.clock.enter(BoardStage.PATH_MARKS);
-        this.groundMarks.paintPathMarkers(g2, frame.pathMarkers(), frame.dark().share());
+        this.groundMarks.paintPathMarkers(g2, this.markersOn(frame), frame.dark().share());
         for (CellDraw cell : frame.cells()) {
             this.groundMarks.paintCell(g2, cell, frame);
         }
@@ -186,6 +187,22 @@ public final class Java2DFrameRenderer {
                 .withWalls(frame.plan().walls()).withSigns(frame.plan().signs()).withStage(frame.plan().stage());
     }
 
+    /** The markers of {@code frame} on the ground it was just painted on: those that come with a ground still spreading, as far as that lies under them. */
+    private List<PathMarkerDraw> markersOn(RenderFrame frame) {
+        Optional<PlacePainter.Reach> spreading = frame.plan().place().map(PlaceDraw::stage).flatMap(stage -> this.groundPainter.coming(stage)
+                .map(coming -> PlacePainter.reach(stage, coming, boardOf(frame))));
+        return spreading.map(ground -> frame.pathMarkers().stream().map(marker -> on(ground, marker, frame.scale())).toList()).orElseGet(frame::pathMarkers);
+    }
+
+    private static PathMarkerDraw on(PlacePainter.Reach ground, PathMarkerDraw marker, int scale) {
+        return marker.comesWithGround()
+                ? marker.withStrength(marker.strength() * (float) ground.share(marker.x() / scale, marker.y() / scale)) : marker;
+    }
+
+    private static PlacePainter.Board boardOf(RenderFrame frame) {
+        return new PlacePainter.Board(frame.scale(), frame.maxX(), frame.maxY(), frame.dark().mood().turned());
+    }
+
     /** What {@code edge} shows, whole on the board, and as far as it is shown over its top edge. */
     private void paintOverEdge(Graphics2D g2, EdgeDraw edge, RenderFrame frame) {
         Shape all = g2.getClip();
@@ -222,7 +239,7 @@ public final class Java2DFrameRenderer {
         if (this.standing.isEmpty()) {
             this.standing = frame.plan().place().map(place -> PlacePainter.standing(
                     new PlacePainter.Seen(place, this.groundPainter.dark(), this.groundPainter.coming(place.stage())),
-                    new PlacePainter.Board(frame.scale(), frame.maxX(), frame.maxY(), frame.dark().mood().turned())));
+                    boardOf(frame)));
         }
         return this.standing.orElseThrow(() -> new IllegalStateException("A piece stands in a frame that has no place"));
     }

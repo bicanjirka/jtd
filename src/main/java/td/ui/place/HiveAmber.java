@@ -151,39 +151,60 @@ final class HiveAmber {
         }
     }
 
-    /** What has become of it: {@code sealed} or open, how far it {@code glows} of the most it does, and whether she is {@code gone}. */
-    record State(boolean sealed, float glows, boolean gone) {
+    /** What has become of it: whether {@code she} is in it, and how far it {@code glows} of the most it does. */
+    record State(Shell shell, boolean she, float glows) {
 
-        static final State SEALED = new State(true, 0, false);
-        static final State SPENT = new State(false, 0, true);
+        static final State SEALED = new State(Shell.SEALED, true, 0);
+        static final State SPENT = new State(Shell.BROKEN, false, 0);
 
         /** Open with her in it, glowing as far as {@code glows} says. */
         static State glowing(float glows) {
-            return new State(false, glows, false);
+            return new State(Shell.OPEN, true, glows);
         }
+
+        /** The same as she has just stepped out of it. */
+        State withoutHer() {
+            return new State(this.shell, false, this.glows);
+        }
+
+        private Look look() {
+            return switch (this.shell) {
+                case SEALED -> HiveAmber.SEALED;
+                case OPEN -> WOKEN.toward(BURNING, this.glows);
+                case BROKEN -> HiveAmber.SPENT;
+            };
+        }
+    }
+
+    /** The lump whole, with the hole in its near side, or dull and broken open. */
+    private enum Shell {
+        SEALED,
+        OPEN,
+        BROKEN
     }
 
     static StandingPieces of(State state) {
         StandingPieces amber = new StandingPieces();
         amber.castRound(0.12, MIDDLE + 0.34, 1.04, 0.62);
-        Look look = state.sealed() ? SEALED : state.gone() ? SPENT : WOKEN.toward(BURNING, state.glows());
-        LaidPieces lump = lump(look, state.gone());
-        if (state.sealed()) {
+        Look look = state.look();
+        LaidPieces lump = lump(look, state);
+        if (state.shell() == Shell.SEALED) {
             amber.back().lay(lump, 0, 0);
             return amber;
         }
-        Area hole = hole(state.gone() ? BROKEN : MOUTH);
+        Area hole = hole(state.shell() == Shell.BROKEN ? BROKEN : MOUTH);
         amber.back().lay(hollow(cut(hole), look), 0, 0);
         lump.layInto(amber.front(), hole);
         return amber;
     }
 
-    private static LaidPieces lump(Look look, boolean gone) {
+    private static LaidPieces lump(Look look, State state) {
         LaidPieces lump = new LaidPieces();
         Area whole = whole();
         lump.lay(whole, look.planes().body());
-        double clouded = gone ? 1 : CLOUDED;
-        if (!gone) {
+        boolean dull = state.shell() == Shell.BROKEN;
+        double clouded = dull ? 1 : CLOUDED;
+        if (state.she()) {
             queen(lump, look);
         }
         for (int band = 0; band < QueenAmber.BANDS; band++) {
@@ -195,7 +216,7 @@ final class HiveAmber {
         lump.layWithin(whole, plane(1, 3), ColorAlpha.faded(look.planes().light(), clouded));
         lump.layWithin(whole, plane(2, 3), ColorAlpha.faded(look.planes().top(), clouded));
         lump.layWithin(whole, plane(2, 5), ColorAlpha.faded(look.planes().shade(), clouded));
-        lump.lay(top(), ColorAlpha.faded(look.planes().top(), gone ? 1 : 0.5));
+        lump.lay(top(), ColorAlpha.faded(look.planes().top(), dull ? 1 : 0.5));
         return lump;
     }
 
