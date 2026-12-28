@@ -42,8 +42,8 @@ a figure the frame has for every body.
 - **Skyline is a piece beyond the edge.** A landmark with no cell on the board sorts before everything
   (`SceneryPiece.SKYLINE`) and covers nothing. The scene is not clipped to the board once it leaves the ground, so a
   piece of the top rows is simply as tall as it is drawn.
-- **A level without scenery pays nothing:** its stages hold the one empty `Scenery`, the enemies' builder asks
-  `Underpasses.isNone()` once per body, and the strip stays bare.
+- **A level without scenery pays nothing:** its stages hold the one empty `Scenery`, whose `Underpasses` hold no
+  road and so answer each body with its own row, and the strip stays bare.
 
 ## Consequences
 - The paint order has a third key for some bodies: an enemy's row may be given by what stands over its road. That row

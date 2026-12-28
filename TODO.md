@@ -859,6 +859,23 @@ measures every lane again, though each `Lane` keeps its measured course.
 - **Approach:** a `PreviewBoard` command that renders one still at a given moment of a boss's turn, then one cell for
   each moment.
 
+### The hive's place is written into what every place shares
+
+One place turns over in a scene, lights its village and has a mill, and the code all places and the board share holds its
+rules. That costs nothing while no other place does any of it; a second one would have to edit each of these files.
+
+**Where**: `PlaceStages`, which asks for the `COMB` motif to count the first act's rounds (so `PlaceStage.past` is there not how
+many rounds are over) and to list what stands; `TurnTimes`, a public name for the times of the hive's one scene, read by
+`PlacePainter.standing`, `PlaceFrameBuilder`, `LaneFrameBuilder` and `PathMarkerFrameBuilder.turning`, which runs the new marks out
+from where the hive's first lane begins; `WindClock`, which asks `HiveMap.swarms`; `PlaceDraw`, some of whose components are
+one place's (`left`, `faded`, `blown`, `scene`); `LandmarkKind`, one vocabulary for all places, so a second place that draws
+landmarks would accept the hive's (`GroundMotif.drawsLandmarks` tells only whether, not which).
+**Approach**: when a second place needs a turn, a wind or landmarks, and not before: the place answers for them itself, as it
+answers `scenery()` now: which stages turn it and what of its rounds its ground tells, the times of its scene, whether the wind
+blows, where the marks of its new roads run from, and which kinds of landmark it draws. What the frame build needs of that goes into
+an AWT-free table by motif, since a frame builder names no `Place`; `TurnTimes` becomes the hive's row of it. What only one place
+tells moves out of `PlaceDraw` into a part of its own, and `PlaceStage` names the count it holds for what it is.
+
 ### One name for two things
 
 Six names mean one thing on a tower or as an effect and another on an enemy: Whiteout, Shatter, Frenzy, Bleed, Martyr and

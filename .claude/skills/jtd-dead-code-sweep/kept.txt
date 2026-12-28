@@ -20,7 +20,6 @@ td/ui/tower/TowerSprites.paintStill
 td/enemy/EnemyCatalog.spawn
 td/ui/being/Being.shed
 td/ui/render/TowerPose.fired
-td/ui/board/Java2DFrameRenderer.paint
 td/GameEngine.requestSkipWave
 td/spell/SpellSource.ofWord
 
@@ -85,6 +84,5 @@ td/enemy/TraitContext.<init>
 td/enemy/HitResolution.resolve
 td/projectile/CannonballProjectile.<init>
 td/wave/WaveContent.<init>
-td/board/BoardGround.floor
 td/ui/tower/TowerSelection.none
 td/ui/hud/Choices.ofTerms

@@ -115,11 +115,6 @@ final class HiveRoads {
         return this.roads.getFirst();
     }
 
-    /** The one that runs over a cell of {@code landmark}, if any does. */
-    Optional<Road> over(Landmark landmark) {
-        return this.roads.stream().filter(road -> road.runsOver(landmark)).findFirst();
-    }
-
     /** Whether {@code road}, or another stretch of the same way beyond a road it crosses, runs over a cell of {@code landmark}. */
     boolean runsOver(Road road, Landmark landmark) {
         return this.roads.stream().anyMatch(stretch -> stretch.lane() == road.lane() && stretch.runsOver(landmark));

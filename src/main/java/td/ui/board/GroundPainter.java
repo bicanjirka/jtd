@@ -186,6 +186,8 @@ public final class GroundPainter {
      */
     private Painted bare(Layout layout, GraphicsConfiguration configuration, boolean waits) {
         if (this.cut.isPresent()) {
+            // One still running is not waited for: only an entrance ended early, by a click or a resize, leaves one, and
+            // with the code run in, cutting again holds up a few frames at most.
             this.endCut(layout);
         }
         Optional<Painted> before = this.painted.filter(kept -> layout.isLaterStageOf(kept.layout()));

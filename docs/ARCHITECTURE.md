@@ -153,7 +153,7 @@ flowchart LR
   a level while the menu is on its way out: it is given the immutable `GroundPainter.Layout` of the first published frame, paints
   with kept pictures of its own, and hands over the finished picture and the place it was cut from, once; `GroundPainter`
   polls for them on the EDT, runs one cut at a time and takes only the one of the layout asked for last. A ground needed at once,
-  as when the entrance is ended by a click, is cut in the paint as in play. `level-rehearsal` (`LevelRehearsal`) plays the first
+  as when the entrance is ended by a click, is cut in the paint as in play, and so is one whose cut failed, which the thread logs. `level-rehearsal` (`LevelRehearsal`) plays the first
   moments of each level with engines and boards of its own (`HiddenBoard`) while the player looks at the menu, so that the first
   level of a run finds its classes loaded and its code run in; it hands over nothing and ends with the first pick.
 - Records: [0007](adr/0007-owner-publishes-snapshots.md).

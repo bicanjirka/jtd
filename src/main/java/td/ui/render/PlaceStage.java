@@ -88,9 +88,4 @@ public record PlaceStage(GroundMotif motif, List<Path> lanes, List<Vec2> marks, 
     public double grown() {
         return this.rounds == 0 ? 0 : (double) this.past / this.rounds;
     }
-
-    /** The lanes open in the round that comes, in the order its waves take them; every other of {@link #lanes} is closed. */
-    public List<Path> openLanes() {
-        return this.lanes.subList(this.first, this.first + this.open);
-    }
 }

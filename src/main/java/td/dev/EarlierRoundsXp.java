@@ -79,14 +79,7 @@ public final class EarlierRoundsXp {
         }
     }
 
-    /**
-     * What the scripted enemies of {@code level}'s first {@code roundsBefore} rounds are worth on the lanes that come within
-     * {@code tower}'s range.
-     */
-    public static int floorOf(LoadedLevel level, int roundsBefore, Tower tower) {
-        return floorOf(worthOfLanes(level, roundsBefore), tower);
-    }
-
+    /** What the lanes that come within {@code tower}'s range are worth together, each as {@code worths} says. */
     private static int floorOf(Map<PathRuntime, Integer> worths, Tower tower) {
         return worths.entrySet().stream().filter(lane -> touches(tower, lane.getKey().lane().course()))
                 .mapToInt(Map.Entry::getValue).sum();

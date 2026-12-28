@@ -73,7 +73,7 @@ class UnderpassesTest {
     void whatStandsWithoutCoveringARoadHidesNoWalker() {
         Scenery scenery = Scenery.of(List.of(PIECE), List.of(DOWN), SCALE);
 
-        assertThat(scenery.underpasses().isNone()).isTrue();
+        assertThat(scenery.underpasses().inside(DOWN, 55, 55, 55).foot()).isEqualTo(55);
         assertThat(scenery.draws()).singleElement().satisfies(placed -> assertThat(((SceneryDraw) placed.draw()).part()).isEqualTo(SceneryDraw.Part.FRONT));
     }
 }

@@ -69,11 +69,6 @@ public final class Underpasses {
         return under.isEmpty() ? NONE : new Underpasses(List.copyOf(under), List.copyOf(unders));
     }
 
-    /** Whether no road passes under anything. */
-    public boolean isNone() {
-        return this.roads.isEmpty();
-    }
-
     /**
      * The row a walker of {@code road} that stands at {@code x, y} is painted at: {@code own}, its own, unless it is under
      * a piece there, which puts it between that piece's back and its front, with all it wears.

@@ -1,5 +1,7 @@
 package td.ui.board;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import td.ui.paint.KeptPictures;
 import td.ui.place.PlacePainter;
 import td.util.Threads;
@@ -13,6 +15,8 @@ import java.util.concurrent.FutureTask;
  * by nothing else: what it made is handed over finished, once, and is the taker's from then on.
  */
 final class GroundCut {
+
+    private static final Logger LOG = LoggerFactory.getLogger(GroundCut.class);
 
     private final GroundPainter.Layout layout;
     private final FutureTask<Made> work;
@@ -28,8 +32,15 @@ final class GroundCut {
 
     static GroundCut begin(GroundPainter.Layout layout, GraphicsConfiguration configuration) {
         FutureTask<Made> work = new FutureTask<>(() -> cut(layout, configuration));
-        Thread.ofPlatform().daemon().name(Threads.GROUND_CUT).start(work);
+        Thread.ofPlatform().daemon().name(Threads.GROUND_CUT).start(() -> run(work));
         return new GroundCut(layout, work);
+    }
+
+    private static void run(FutureTask<Made> work) {
+        work.run();
+        if (work.state() == FutureTask.State.FAILED) {
+            LOG.warn("The ground could not be cut ahead, so the paint cuts it", work.exceptionNow());
+        }
     }
 
     private static Made cut(GroundPainter.Layout layout, GraphicsConfiguration configuration) {
