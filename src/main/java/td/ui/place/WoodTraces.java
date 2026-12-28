@@ -47,10 +47,16 @@ final class WoodTraces {
         }
     }
 
-    /** What lies away from the track, each in the next roomiest spot on the side of the open land: on the other side runs the river. */
+    /**
+     * What lies away from the track, each in the next roomiest spot on the side of the open land: on the other side runs the river.
+     * Nothing where there is no forest, or one too narrow for it.
+     */
     private void deepWood(LaidPieces relief) {
         double middle = (this.map.woodWest() + this.map.woodEast()) / 2;
         List<Vec2> east = this.roomiest(middle + 0.4, this.map.woodEast() - 0.3, 3);
+        if (east.isEmpty()) {
+            return;
+        }
         // The two roomiest lie in one glade: a tree has fallen across it from the near one toward the other.
         fallenTree(relief, east.get(0).y() > east.get(1).y() ? east.get(0) : east.get(1));
         relief.lay(WoodThings.boulder(0.17, true, 4), east.get(2).x(), east.get(2).y());

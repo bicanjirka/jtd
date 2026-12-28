@@ -41,8 +41,10 @@ final class Fields {
         double west = this.map.woodEast() + 1.15;
         double north = this.map.tall() / 2;
         List<Vec2> room = Clearings.of(this.map, west, north, this.map.wide() - west - 2, this.map.tall() - north - 0.5, 2);
-        this.furrowAndCrop(relief, room.get(0));
-        this.mown(relief, room.get(1));
+        if (!room.isEmpty()) {
+            this.furrowAndCrop(relief, room.get(0));
+            this.mown(relief, room.get(1));
+        }
         this.map.all(LandmarkKind.HOUSE).stream().min(Comparator.comparingInt(Landmark::x)).ifPresent(house -> this.strips(relief, HiveMap.foot(house)));
         this.map.all(LandmarkKind.CART).forEach(cart -> this.ripe(relief, cart));
     }

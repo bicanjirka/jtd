@@ -14,5 +14,13 @@ public enum GroundMotif {
     /** A broken crust over a rift. */
     FISSURES,
     /** Rows of uneven paving stones. */
-    FLAGSTONES
+    FLAGSTONES;
+
+    /** Whether the place on a ground of this motif draws what stands or lies there: no other ground bears a {@link Landmark}. */
+    public boolean drawsLandmarks() {
+        return switch (this) {
+            case COMB -> true;
+            case NONE, RAIN, DUNES, PLATES, FISSURES, FLAGSTONES -> false;
+        };
+    }
 }

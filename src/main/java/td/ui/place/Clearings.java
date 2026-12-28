@@ -17,8 +17,11 @@ final class Clearings {
     private Clearings() {
     }
 
-    /** The {@code many} roomiest spots of the block {@code wide} by {@code tall} from {@code x, y} on, the roomiest first. */
+    /** The {@code many} roomiest spots of the block {@code wide} by {@code tall} from {@code x, y} on, the roomiest first; none of a block with no ground. */
     static List<Vec2> of(HiveMap map, double x, double y, double wide, double tall, int many) {
+        if (wide <= 0 || tall <= 0) {
+            return List.of();
+        }
         List<Landmark> standing = map.stage().landmarks();
         double[][] room = new double[(int) (wide / FINE) + 1][(int) (tall / FINE) + 1];
         for (int i = 0; i < room.length; i++) {

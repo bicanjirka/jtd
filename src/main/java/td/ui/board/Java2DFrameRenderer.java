@@ -133,9 +133,7 @@ public final class Java2DFrameRenderer {
         this.groundPainter.paint(g2, layout, GroundCover.of(frame), frame.dark(), this.light,
                 GroundMoods.Spread.of(frame.plan().place()));
         this.standing = Optional.empty();
-        if (frame.plan().place().filter(place -> !place.stage().landmarks().isEmpty()).isPresent()) {
-            this.standingOn(frame).paintLight(g2);
-        }
+        this.standingOn(frame).ifPresent(standing -> standing.paintLight(g2));
         frame.plan().place().ifPresent(place -> PlacePainter.paintLife(g2, place, boardOf(frame), frame.dark()));
         frame.plan().cracks().forEach(crack -> CrackPainter.paint(g2, crack, frame.scale()));
         frame.cellGrid().ifPresent(grid -> this.groundMarks.paintCellGrid(g2, grid, frame));
@@ -230,18 +228,22 @@ public final class Java2DFrameRenderer {
             case DamageNumberDraw number -> DamageNumberPainter.paint(g2, number, scale);
             case EdgeDraw edged -> this.paintOverEdge(g2, edged, frame);
             case PlayerSpellDraw spell -> PlayerSpellPainter.paint(g2, spell, scale, this.light);
-            case SceneryDraw piece -> this.standingOn(frame).paint(g2, piece);
+            case SceneryDraw piece -> this.standingOn(frame)
+                    .orElseThrow(() -> new IllegalStateException("A piece stands in a frame whose place draws none")).paint(g2, piece);
         }
     }
 
-    /** What stands on {@code frame}'s place: looked up once in a paint, however many pieces stand, and once its ground is painted. */
-    private PlacePainter.Standing standingOn(RenderFrame frame) {
+    /**
+     * What stands on {@code frame}'s place, if it draws what stands: looked up once in a paint, however many pieces stand, and once
+     * its ground is painted.
+     */
+    private Optional<PlacePainter.Standing> standingOn(RenderFrame frame) {
         if (this.standing.isEmpty()) {
-            this.standing = frame.plan().place().map(place -> PlacePainter.standing(
+            this.standing = frame.plan().place().flatMap(place -> PlacePainter.standing(
                     new PlacePainter.Seen(place, this.groundPainter.dark(), this.groundPainter.coming(place.stage())),
                     boardOf(frame)));
         }
-        return this.standing.orElseThrow(() -> new IllegalStateException("A piece stands in a frame that has no place"));
+        return this.standing;
     }
 
     /** The frame's light, the same object while the level's light stays, so kept pictures find their key fast. */

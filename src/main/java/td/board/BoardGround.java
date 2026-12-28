@@ -8,13 +8,16 @@ import java.util.Optional;
  * plain {@code 0xRRGGBB}, so a frame can carry them without AWT), the level's {@link BoardLight}, and how far the floor
  * leans toward the light's haze at its far (north) edge, from 0 (not at all) to 1 (all haze), and the {@link GroundSign}
  * it bears for its boss, named by its id in {@code boss}, so the sign finds the boss's round and lane in the script, and
- * the {@link Landmark}s that stand or lie on it. {@link #plain()} is the black floor with no motif under the house light.
+ * the {@link Landmark}s that stand or lie on it, which only a motif that draws them may have. {@link #plain()} is the black floor with no motif under the house light.
  */
 public record BoardGround(int floorRgb, GroundMotif motif, int motifRgb, BoardLight light, float haze, GroundSign sign,
                           Optional<String> boss, List<Landmark> landmarks) {
 
     public BoardGround {
         landmarks = List.copyOf(landmarks);
+        if (!landmarks.isEmpty() && !motif.drawsLandmarks()) {
+            throw new IllegalArgumentException("No place on a ground of " + motif + " draws a landmark, so none may close cells there: " + landmarks.getFirst());
+        }
     }
 
     private static final BoardGround PLAIN = of(0x000000, GroundMotif.NONE, 0x000000);
@@ -46,10 +49,10 @@ public record BoardGround(int floorRgb, GroundMotif motif, int motifRgb, BoardLi
         return new BoardGround(this.floorRgb, this.motif, this.motifRgb, this.light, this.haze, sign, Optional.of(boss), this.landmarks);
     }
 
-    /** The same ground with no motif on its floor. */
+    /** The same ground with no motif on its floor, and so with no landmark. */
     public BoardGround withoutMotif() {
         return new BoardGround(this.floorRgb, GroundMotif.NONE, this.motifRgb, this.light, this.haze, this.sign, this.boss,
-                this.landmarks);
+                List.of());
     }
 
     /** The same ground with {@code landmarks} on it, in place of any it had. */

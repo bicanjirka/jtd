@@ -121,7 +121,7 @@ public final class PlaceStages {
 
     /**
      * What stands on the place in {@code stage}, back to front where two sort alike: none on a place that is all ground. A
-     * place that stands anything is entered here, and paints each piece in {@link Place#paintStanding}.
+     * place that stands anything is entered here and in {@link GroundMotif#drawsLandmarks}, and is a {@link SceneryPlace}.
      */
     private static List<SceneryPiece> standingIn(PlaceStage stage) {
         return switch (stage.motif()) {

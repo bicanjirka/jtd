@@ -130,7 +130,7 @@ public final class PlacePainter {
         }
 
         private static SceneryPlace sceneryOf(Place place) {
-            return place.scenery().orElseThrow(() -> new IllegalStateException("Nothing stands on " + place.getClass().getSimpleName()));
+            return place.scenery().orElseThrow(() -> new IllegalStateException("The motif says its place draws landmarks, but it does not: " + place.getClass().getSimpleName()));
         }
 
         /** Paints {@code piece} where it stands. */
@@ -160,14 +160,17 @@ public final class PlacePainter {
         }
     }
 
-    /** What stands on the place of {@code seen} on {@code board}, to paint through the paint of the board that is open. */
-    public static Standing standing(Seen seen, Board board) {
+    /** What stands on the place of {@code seen} on {@code board}, to paint through the paint of the board that is open; empty for a place that draws nothing that stands. */
+    public static Optional<Standing> standing(Seen seen, Board board) {
+        if (!seen.place().stage().motif().drawsLandmarks()) {
+            return Optional.empty();
+        }
         Place now = kept(seen.place().stage(), board);
         // A scene turns what stands by its own time: under a boss's last dark the ground beneath may be all turned already.
         Optional<Coming> scene = seen.place().scene().filter(told -> !TurnTimes.isOver(told.seconds()))
                 .map(told -> new Coming(told.before(), seen.place().spread()));
         Optional<Coming> coming = seen.place().scene().isPresent() ? scene : seen.coming();
-        return new Standing(now, coming.map(last -> kept(last.before(), board)), board, seen, coming.map(Coming::far).orElse(1.0));
+        return Optional.of(new Standing(now, coming.map(last -> kept(last.before(), board)), board, seen, coming.map(Coming::far).orElse(1.0)));
     }
 
     /** Where on {@code board}, in cells, the ground of {@code stage} begins to spread over the one before it. */

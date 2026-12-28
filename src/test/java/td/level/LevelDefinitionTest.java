@@ -4,6 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import td.board.BoardGround;
+import td.board.GroundMotif;
+import td.board.Landmark;
+import td.board.LandmarkKind;
 import td.enemy.BodyArchetype;
 import td.enemy.EnemyDefinition;
 import td.enemy.RankedEnemy;
@@ -17,6 +20,7 @@ import td.wave.RoundDefinition;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -53,6 +57,16 @@ class LevelDefinitionTest {
     void aLevelNeedsAtLeastOnePath() {
         assertThatThrownBy(() -> new LevelDefinition("Test", "", 5, 5, List.of(), List.of(), List.of(), List.of(), 100, 5, BoardGround.plain(), PathColor.DEFAULT, LevelSpellSet.none(), 0))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void aLandmarkIsRefusedOnEveryGroundThatDrawsNone() {
+        LevelDefinition level = level(List.of(lane()));
+        List<Landmark> landmarks = List.of(Landmark.at(LandmarkKind.HOUSE, 2, 2));
+
+        assertThat(Stream.of(GroundMotif.values()).filter(motif -> !motif.drawsLandmarks())).contains(GroundMotif.NONE)
+                .allSatisfy(motif -> assertThatThrownBy(() -> level.withGround(BoardGround.of(0, motif, 0).withLandmarks(landmarks)))
+                        .isInstanceOf(IllegalArgumentException.class));
     }
 
     @Test

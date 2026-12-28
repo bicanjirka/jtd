@@ -7,6 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import td.board.BoardGround;
 import td.board.BoardMood;
+import td.board.GroundMotif;
 import td.board.Landmark;
 import td.board.LandmarkKind;
 import td.cell.CellHighlight;
@@ -1885,7 +1886,7 @@ class GameEngineTest {
         Landmark beyondTheEdge = Landmark.at(LandmarkKind.PEAK, 5, -1);
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.twoActLevelSending("e")
-                .withGround(BoardGround.plain().withLandmarks(List.of(onTheBoard, beyondTheEdge))));
+                .withGround(BoardGround.of(0, GroundMotif.COMB, 0).withLandmarks(List.of(onTheBoard, beyondTheEdge))));
         List<Set<Point>> closed = new ArrayList<>();
 
         for (int round = 1; round <= LevelFixtures.ROADS_OF_ACT_ROUNDS.size(); round++) {
