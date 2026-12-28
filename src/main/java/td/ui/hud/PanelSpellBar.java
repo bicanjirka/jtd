@@ -195,7 +195,7 @@ public final class PanelSpellBar extends JPanel {
         ControlFace face = ControlFace.tile(this.flashing[i] ? Hud.SHORT : mark.accent())
                 .withChip(String.valueOf(slot.source().key())).withDimmed(slot.state() != SpellBar.State.READY);
         tile.setFace(switch (slot.state()) {
-            case READY -> face.withTag(TileTag.ofCount(slot.ready()));
+            case READY -> face.withTag(slot.endless() ? TileTag.endless() : TileTag.ofCount(slot.ready()));
             case WAITING -> slot.untilReady().map(wait -> face.withCountdown(countdownOf(wait)))
                     .orElseGet(() -> face.withTag(TileTag.ofCount(0)));
             case LOCKED, EMPTY -> face;

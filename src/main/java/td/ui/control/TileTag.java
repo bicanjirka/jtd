@@ -9,11 +9,18 @@ import td.term.TermNumbers;
  */
 public record TileTag(String text, boolean money) {
 
+    private static final TileTag ENDLESS = new TileTag("∞", false);
+
     public static TileTag ofPrice(int credits) {
         return new TileTag(TermNumbers.cash(credits), true);
     }
 
     public static TileTag ofCount(int count) {
         return new TileTag(String.valueOf(count), false);
+    }
+
+    /** A count that never runs out. */
+    public static TileTag endless() {
+        return ENDLESS;
     }
 }

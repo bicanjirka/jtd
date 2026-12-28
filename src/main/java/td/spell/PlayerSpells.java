@@ -36,6 +36,7 @@ public final class PlayerSpells {
     private final BreachSpell breach;
     private final CastResolver resolver;
     private final BooleanSupplier castThemselves;
+    private final BooleanSupplier endless;
     private final Queue<CastRequest> requests = new ConcurrentLinkedQueue<>();
     // Made once: the house caster runs on every tick.
     private final Consumer<LevelSpell> castAtOwnAim = spell -> AutoCaster.castAtOwnAim(this.casterOf(spell));
@@ -54,17 +55,18 @@ public final class PlayerSpells {
     /**
      * The spells of {@code towers} and the ones {@code levelSpells} gives, cast on {@code enemies} on {@code board},
      * with {@code enemySelection} what a tap casts on; while {@code castThemselves} says so, every ready caster casts
-     * at its own aim.
+     * at its own aim; while {@code endless} says so, the level's spells are always ready and spend nothing.
      */
     public PlayerSpells(TowerRoster towers, EnemyRegistry enemies, EnemySelection enemySelection,
                         Supplier<BoardGeometry> board, Supplier<LevelSpellSet> levelSpells,
-                        BooleanSupplier castThemselves) {
+                        BooleanSupplier castThemselves, BooleanSupplier endless) {
         this.towers = towers;
         this.levelSpells = levelSpells;
-        this.morale = new MoraleSpell(enemies, towers, board, () -> this.now);
-        this.breach = new BreachSpell(enemies, board, () -> this.now);
+        this.morale = new MoraleSpell(enemies, towers, board, () -> this.now, endless);
+        this.breach = new BreachSpell(enemies, board, () -> this.now, endless);
         this.resolver = new CastResolver(towers, enemies, enemySelection, board, this::casterOf);
         this.castThemselves = castThemselves;
+        this.endless = endless;
     }
 
     /** What casts the level's spell {@code spell}. */
@@ -173,12 +175,16 @@ public final class PlayerSpells {
             case SpellSource.OfLevel level -> this.locked(level.spell());
             case SpellSource.OfTower _ -> false;
         };
+        boolean castsEndlessly = switch (source) {
+            case SpellSource.OfLevel _ -> this.endless.getAsBoolean();
+            case SpellSource.OfTower _ -> false;
+        };
         boolean waits = switch (source) {
             case SpellSource.OfLevel _ -> false;
             case SpellSource.OfTower _ -> ready.isEmpty();
         };
         SpellBar.Slot offered = SpellBar.Slot.offering(source, offer.spell(), offer.shape()).withReady(count)
-                .withCastsOnSelection(onSelection);
+                .withCastsOnSelection(onSelection).withEndless(castsEndlessly);
         SpellBar.Slot slot = waits ? offered.withWait(SpellBar.Wait.of(offer.left())) : offered;
         return locked ? slot.withOpensWith(this.levelSpells.get().advancedAfterWave() + 1) : slot;
     }

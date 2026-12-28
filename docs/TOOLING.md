@@ -13,7 +13,8 @@ or clears the board, sets the health of new enemies in percent, grants XP to, fi
 tower, puts a buff or debuff on it or an effect on the selected enemy, heals, kills or removes that enemy, writes to the log all
 that happens to an enemy it observes (Observe), lets upgrades ignore their gates, has
 every tower cast its player's spell itself at its own aim or leaves the spells to the player ("Spells cast themselves"),
-has the towers' player spells ready again at once ("No cooldown"),
+has the player's spells ready again at once ("No cooldown"): the towers' without their cooldowns, and a level's own
+without end, before the round that opens it too, its tile showing ∞ while the stock underneath stays as it was,
 and draws the cell grid with the path's cells shaded and the pointed-at cell's coordinates. Its Sound section, hidden until
 "Sound…" at the foot or one of its own keys shows it, plays any
 sound by its name, under the rules the game's own sounds obey; lists the last sounds, the newest first, each with whether it

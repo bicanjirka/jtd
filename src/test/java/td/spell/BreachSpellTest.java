@@ -23,6 +23,7 @@ import td.tower.spell.SpellAim;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -40,7 +41,9 @@ class BreachSpellTest {
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
     private int tick;
-    private final BreachSpell breach = new BreachSpell(this.world.enemies(), this.world::getBoard, () -> this.tick);
+    private final AtomicBoolean endless = new AtomicBoolean();
+    private final BreachSpell breach = new BreachSpell(this.world.enemies(), this.world::getBoard, () -> this.tick,
+            this.endless::get);
 
     private DefinedEnemyMob walked(DefinedEnemyMob mob) {
         this.walk(60);
@@ -188,6 +191,24 @@ class BreachSpellTest {
         assertThat(first).isTrue();
         assertThat(second).isFalse();
         assertThat(nextRound).isTrue();
+    }
+
+    @Test
+    void whileItIsEndlessItCastsAgainAndAgainBeforeItOpensAndTheRoundsOwnCastIsKept() {
+        DefinedEnemyMob enemy = this.walked(this.mob("walker", Rank.GRUNT));
+        this.endless.set(true);
+        boolean first = this.breach.cast(under(enemy));
+        this.walk(BreachSpell.AWAY_TICKS + 1);
+        boolean second = this.breach.cast(under(enemy));
+
+        this.endless.set(false);
+        boolean lockedAgain = this.breach.locked();
+        this.breach.roundsDone(OPEN_AFTER, OPEN_AFTER);
+
+        assertThat(first).isTrue();
+        assertThat(second).isTrue();
+        assertThat(lockedAgain).isTrue();
+        assertThat(this.breach.ready()).isTrue();
     }
 
     @Test

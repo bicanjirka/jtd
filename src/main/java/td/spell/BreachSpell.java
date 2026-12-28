@@ -20,6 +20,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
@@ -39,6 +40,7 @@ public final class BreachSpell implements SpellCaster {
     private final EnemyRegistry enemies;
     private final Supplier<BoardGeometry> board;
     private final IntSupplier now;
+    private final BooleanSupplier endless;
     // Read by the render pulse's bar too: each is an independent scalar.
     private volatile boolean open;
     private volatile boolean castThisRound;
@@ -46,11 +48,15 @@ public final class BreachSpell implements SpellCaster {
     // What the frame reads: the breaches as the last tick left them, replaced whole.
     private volatile List<BreachMark> marks = List.of();
 
-    /** The Breach over {@code enemies} on {@code board}, on the tick {@code now} tells. */
-    BreachSpell(EnemyRegistry enemies, Supplier<BoardGeometry> board, IntSupplier now) {
+    /**
+     * The Breach over {@code enemies} on {@code board}, on the tick {@code now} tells. While {@code endless} says so, it
+     * is open and ready whatever the round, and its casts don't spend the round's.
+     */
+    BreachSpell(EnemyRegistry enemies, Supplier<BoardGeometry> board, IntSupplier now, BooleanSupplier endless) {
         this.enemies = enemies;
         this.board = board;
         this.now = now;
+        this.endless = endless;
     }
 
     @Override
@@ -60,7 +66,7 @@ public final class BreachSpell implements SpellCaster {
 
     @Override
     public boolean ready() {
-        return this.open && !this.castThisRound;
+        return this.open && !this.castThisRound || this.endless.getAsBoolean();
     }
 
     @Override
@@ -86,7 +92,7 @@ public final class BreachSpell implements SpellCaster {
                 taken.add(new BreachMark.Taken(enemy, stood, FloorErrands.comesBackAt(enemy)));
             }
         }
-        this.castThisRound = true;
+        this.castThisRound |= !this.endless.getAsBoolean();
         this.opened.add(new BreachMark(aim.at(), this.radius(), taken, gameTime));
         this.marks = List.copyOf(this.opened);
         return true;
@@ -138,7 +144,7 @@ public final class BreachSpell implements SpellCaster {
 
     /** Any thread: whether the level has not opened it yet. */
     boolean locked() {
-        return !this.open;
+        return !this.open && !this.endless.getAsBoolean();
     }
 
     /** A level unloaded or put back: locked until it learns how many rounds are over, nothing open. */

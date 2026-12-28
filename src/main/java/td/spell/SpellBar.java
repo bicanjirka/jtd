@@ -57,44 +57,50 @@ public record SpellBar(List<Slot> slots) {
      * @param untilReady       how long until a tower of it is ready, while none is; empty for a level's spell
      * @param castsOnSelection whether a tap casts at once, on what is selected now
      * @param opensWith        the round, counted from one, it opens with, while it is locked
+     * @param endless          whether it casts without end, whatever count is ready
      */
     public record Slot(SpellSource source, Optional<Offering> offering, int ready, Optional<Wait> untilReady,
-                       boolean castsOnSelection, int refusals, OptionalInt opensWith) {
+                       boolean castsOnSelection, int refusals, OptionalInt opensWith, boolean endless) {
 
         /** The slot of {@code source} while no tower casts it. */
         public static Slot empty(SpellSource source) {
-            return new Slot(source, Optional.empty(), 0, Optional.empty(), false, 0, OptionalInt.empty());
+            return new Slot(source, Optional.empty(), 0, Optional.empty(), false, 0, OptionalInt.empty(), false);
         }
 
         /** The slot of {@code source} offering {@code spell}, aimed as {@code shape}, with none ready. */
         public static Slot offering(SpellSource source, Term spell, AimShape shape) {
             return new Slot(source, Optional.of(new Offering(spell, shape)), 0, Optional.empty(), false, 0,
-                    OptionalInt.empty());
+                    OptionalInt.empty(), false);
         }
 
         public Slot withReady(int count) {
             return new Slot(this.source, this.offering, count, this.untilReady, this.castsOnSelection, this.refusals,
-                    this.opensWith);
+                    this.opensWith, this.endless);
         }
 
         public Slot withWait(Wait until) {
             return new Slot(this.source, this.offering, this.ready, Optional.of(until), this.castsOnSelection,
-                    this.refusals, this.opensWith);
+                    this.refusals, this.opensWith, this.endless);
         }
 
         public Slot withCastsOnSelection(boolean casts) {
-            return new Slot(this.source, this.offering, this.ready, this.untilReady, casts, this.refusals, this.opensWith);
+            return new Slot(this.source, this.offering, this.ready, this.untilReady, casts, this.refusals, this.opensWith, this.endless);
         }
 
         public Slot withRefusals(int count) {
             return new Slot(this.source, this.offering, this.ready, this.untilReady, this.castsOnSelection, count,
-                    this.opensWith);
+                    this.opensWith, this.endless);
         }
 
         /** This slot locked until round {@code round}, counted from one. */
         public Slot withOpensWith(int round) {
             return new Slot(this.source, this.offering, this.ready, this.untilReady, this.castsOnSelection, this.refusals,
-                    OptionalInt.of(round));
+                    OptionalInt.of(round), this.endless);
+        }
+
+        public Slot withEndless(boolean without) {
+            return new Slot(this.source, this.offering, this.ready, this.untilReady, this.castsOnSelection, this.refusals,
+                    this.opensWith, without);
         }
 
         /** Whether it may be cast now, by what it offers and holds. */
@@ -105,7 +111,7 @@ public record SpellBar(List<Slot> slots) {
             if (this.opensWith.isPresent()) {
                 return State.LOCKED;
             }
-            return this.ready > 0 ? State.READY : State.WAITING;
+            return this.endless || this.ready > 0 ? State.READY : State.WAITING;
         }
     }
 

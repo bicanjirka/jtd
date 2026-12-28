@@ -27,6 +27,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
@@ -48,18 +49,24 @@ public final class MoraleSpell implements SpellCaster {
     private final TowerRoster towers;
     private final Supplier<BoardGeometry> board;
     private final IntSupplier now;
+    private final BooleanSupplier endless;
     // A save between rounds reads it off the game loop.
     private volatile int stock = STOCK_AT_START;
     private final List<MoraleMark> held = new ArrayList<>();
     // What the frame reads: the holds as the last tick left them, replaced whole.
     private volatile List<MoraleMark> marks = List.of();
 
-    /** Morale over {@code enemies} and {@code towers} on {@code board}, on the tick {@code now} tells. */
-    MoraleSpell(EnemyRegistry enemies, TowerRoster towers, Supplier<BoardGeometry> board, IntSupplier now) {
+    /**
+     * Morale over {@code enemies} and {@code towers} on {@code board}, on the tick {@code now} tells. While
+     * {@code endless} says so, it is always ready and its casts leave the stock as it is.
+     */
+    MoraleSpell(EnemyRegistry enemies, TowerRoster towers, Supplier<BoardGeometry> board, IntSupplier now,
+                BooleanSupplier endless) {
         this.enemies = enemies;
         this.towers = towers;
         this.board = board;
         this.now = now;
+        this.endless = endless;
     }
 
     @Override
@@ -69,7 +76,7 @@ public final class MoraleSpell implements SpellCaster {
 
     @Override
     public boolean ready() {
-        return this.stock > 0;
+        return this.stock > 0 || this.endless.getAsBoolean();
     }
 
     @Override
@@ -103,7 +110,10 @@ public final class MoraleSpell implements SpellCaster {
             tower.receiveStatus(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(HASTE_ATTACK_SPEED), HASTE_TICKS));
             this.hold(MoraleMark.onTower(tower, gameTime, tower.timedStatusEnd(TowerTerm.HASTE).orElseThrow()));
         }
-        this.stock--;
+        if (!this.endless.getAsBoolean()) {
+            // The rule may be switched off from another thread between the check and here.
+            this.stock = Math.max(0, this.stock - 1);
+        }
         this.marks = List.copyOf(this.held);
         return true;
     }
@@ -120,7 +130,7 @@ public final class MoraleSpell implements SpellCaster {
      */
     @Override
     public Optional<SpellAim> ownAim() {
-        if (this.stock < MOST_STOCK) {
+        if (this.stock < MOST_STOCK && !this.endless.getAsBoolean()) {
             return Optional.empty();
         }
         return Arrays.stream(this.enemies.getEnemies())

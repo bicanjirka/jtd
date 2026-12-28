@@ -21,6 +21,7 @@ import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -29,8 +30,9 @@ class MoraleSpellTest {
     private static final int CAST_TICK = 10;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
+    private final AtomicBoolean endless = new AtomicBoolean();
     private final MoraleSpell morale = new MoraleSpell(this.world.enemies(), this.world.towers(), this.world::getBoard,
-            () -> CAST_TICK);
+            () -> CAST_TICK, this.endless::get);
 
     private DefinedEnemyMob nimble() {
         return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("nimble").withAgility(50f));
@@ -136,6 +138,24 @@ class MoraleSpellTest {
         assertThat(afterRefused).isEqualTo(MoraleSpell.MOST_STOCK);
         assertThat(pastTheStock).isFalse();
         assertThat(this.morale.stock()).isZero();
+    }
+
+    @Test
+    void whileItIsEndlessItCastsWithNoStockAndSpendsNoneItHolds() {
+        DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 0);
+        this.endless.set(true);
+        boolean held = this.morale.cast(SpellAim.on(enemy));
+        int afterACast = this.morale.stock();
+        this.morale.restore(0);
+
+        boolean withNone = this.morale.cast(SpellAim.on(enemy));
+        this.endless.set(false);
+
+        assertThat(held).isTrue();
+        assertThat(afterACast).isEqualTo(MoraleSpell.STOCK_AT_START);
+        assertThat(withNone).isTrue();
+        assertThat(this.morale.stock()).isZero();
+        assertThat(this.morale.ready()).isFalse();
     }
 
     @Test

@@ -50,7 +50,10 @@ public final class PlaytestRules {
         this.spellsCastThemselves = themselves;
     }
 
-    /** Whether every tower's player spell is ready again at once, whatever its cooldown, with or without enemies out. */
+    /**
+     * Whether every player spell is ready again at once, with or without enemies out: a tower's whatever its cooldown, a
+     * level's whatever its stock or the round, and with none of that spent.
+     */
     public boolean spellsWithoutCooldown() {
         return this.spellsWithoutCooldown;
     }

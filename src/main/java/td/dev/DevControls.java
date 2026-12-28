@@ -112,7 +112,10 @@ public final class DevControls {
         return this.world.playtestRules().spellsCastThemselves();
     }
 
-    /** Has every tower's player spell ready again at once; turned off, one that is ready stays so until it is cast. */
+    /**
+     * Has every player spell ready again at once. Turned off, a tower's that is ready stays so until it is cast, and a
+     * level's is back to the stock and the round's cast it had.
+     */
     public void setSpellsWithoutCooldown(boolean on) {
         this.world.playtestRules().setSpellsWithoutCooldown(on);
     }
