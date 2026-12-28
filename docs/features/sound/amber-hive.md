@@ -1,6 +1,6 @@
 # Sound notes: The Amber Hive's siege and swarming
 
-Notes for a later sound round. The feature (`../FEATURE-amber-hive-siege-and-swarming.md`) builds no sound and no music. Whoever builds
+Notes for a later sound round. The feature (`../shipped/FEATURE-amber-hive-siege-and-swarming.md`) builds no sound and no music. Whoever builds
 something that moves, opens, breaks or stirs on this level adds a line here: its moment, its length, and where the code would tell the
 sound of it. Ids that are not in `Cue` are proposals. How a sound is made and judged: the `jtd-sound` skill and `first-set.md`.
 

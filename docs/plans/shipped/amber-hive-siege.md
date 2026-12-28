@@ -1,10 +1,14 @@
 # Plan: The Amber Hive, siege and swarming
 
-Implements [`docs/features/FEATURE-amber-hive-siege-and-swarming.md`](../features/FEATURE-amber-hive-siege-and-swarming.md).
+> **Status: built, 2026-12-29**, but for the long play and the boss checks of the rounds, which wait for the two levels of spells (`TODO.md`,
+> "The Amber Hive's rounds wait for the long play"). The river, the kinds of road and the menu's way out came after it was written.
+> The branch it names is gone.
+
+Implements [`docs/features/shipped/FEATURE-amber-hive-siege-and-swarming.md`](../../features/shipped/FEATURE-amber-hive-siege-and-swarming.md).
 Written on 2026-12-28 against `b078594f2` (branch `amber-hive-siege`, base `71c571367`). The approved look of both halves:
-[`concept-siege.png`](../features/amber-hive-siege-art/concept-siege.png),
-[`concept-swarming.png`](../features/amber-hive-siege-art/concept-swarming.png); where things lie:
-[`map-draft.png`](../features/amber-hive-siege-art/map-draft.png).
+[`concept-siege.png`](../../features/shipped/amber-hive-siege-art/concept-siege.png),
+[`concept-swarming.png`](../../features/shipped/amber-hive-siege-art/concept-swarming.png); where things lie:
+[`map-draft.png`](../../features/shipped/amber-hive-siege-art/map-draft.png).
 
 Marks as in the request: ✅ the owner's decision, ⭐ the plan's pick, open to its builder with a reason. A round is counted as the
 player counts it, from 1; "rounds past" counts from 0.

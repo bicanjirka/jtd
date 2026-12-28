@@ -1,6 +1,6 @@
 # Feature Request: The Amber Hive, siege and swarming
 
-> **Status: requested 2026-12-28; its facts and technical rules reviewed against the code and as a game design the same day.** ✅ settled by the
+> **Status: built, 2026-12-29**, by [`docs/plans/shipped/amber-hive-siege.md`](../../plans/shipped/amber-hive-siege.md). Requested 2026-12-28; its facts and technical rules reviewed against the code and as a game design the same day. ✅ settled by the
 > requester · ⭐ picked by the author where the requester left it open · 🔧 a technical rule the review against the code added.
 
 A mark on a heading is about its subject; figures, measured facts and what follows from them are the author's.
