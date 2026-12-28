@@ -92,7 +92,9 @@ Each point was read in the code on 2026-12-28 (base `2eb3e6f53`).
 ### The map ✅
 
 - The **hive** fills the left side. Its road curls into the queen's chamber. Towers can be built inside and round the curl.
-- **Forest** parts the hive from the **village**, which the main road circles. In its middle is a pond,
+- A **river** runs from the top edge to the bottom one along the hive, under the low cliff its comb ends in. The main road crosses it by a
+  wooden footbridge, the lower opening's road by a ford of stones; the forest track runs down its bank.
+- **Forest** parts the river from the **village**, which the main road circles. In its middle is a pond,
   round it houses, and small lanes of the village's own lead elsewhere than the main road. They are scenery: nobody walks them,
   they close no cell, and they never read as a road, open or closed.
 - The **city** stands in the top right corner behind its wall, far from the hive; **mountains** line the top edge.
@@ -124,8 +126,10 @@ of the main road (measured: 59, 72, 80, 54 and 63 to 64).
   it shows as closed. The forest track opens with the turn. An opened road stays open to the end of its half, also in a round that sends nothing down it.
 - ⭐ A side road's first round is light: a defence that already stands at the join holds it, with no tower built for it alone; each side road carries its round's main threat at least once.
 - **No cell changes its use in play**: what either half's roads need is closed to building from the start, and the player sees why.
-  ⭐ Every road, open or closed, has a faint worn strip under it, so that a closed road's cells do not look free. The overgrown
-  forest track of the Siege is the exception: its undergrowth says it.
+  ⭐ A closed road leaves patches of its bed, grown over, so that its cells do not look free. The overgrown forest track of the
+  Siege is the exception: its undergrowth says it.
+- **A road is of the ground it comes over:** paved from the city's gate to the bridge, then a track, a footpath by the village, and over
+  the comb a trail worn by the brood; stony out of the mountains, rutted from the farm. One ground grows into the next.
 - The player learns before the first purchase that the level will turn, and between rounds always sees which way the next one comes. ⭐ The level's
   card says it in a line, and the strip of rounds shows two groups with the turn marked between them.
 - An enemy that joins from a side road counts as near its exit as one of the main road beside it: for every tower, for the alarm
@@ -148,12 +152,12 @@ or jumped to after it shows the second half at once.
 
 ### Closed cells ✅
 
-A level can name cells that take no tower because something stands or lies there: the city, the chamber, the pond, houses, the village hive,
+A level can name cells that take no tower because something stands or lies there: the city, the chamber, the pond, the river, houses, a windmill, the village hive,
 some trees and mountains. What is closed looks closed; what looks free is free. The buy cursor treats them as it does a road.
-137 cells stay free, 50 of them in the hive; "The agreed roads" names the 40 that landmarks close (counted on the engine's
+128 cells stay free, 50 of them in the hive; "The agreed roads" names the 49 that landmarks close (counted on the engine's
 cells, 2026-12-28).
 
-✅ Nothing closes the cells at the forest crossroads (6,2 to 6,6): they stay free.
+✅ The river closes the cells at the forest crossroads (6,2 to 6,6), which were to stay free before it came.
 
 ### Scenery that enemies come out of ✅
 
@@ -274,7 +278,7 @@ affixes too. The numbers come from the balance tools and the requester's play.
 - ✅ Several roads send enemies in one round, as the table of rounds says: up to three open in the Siege, up to four in the Swarming. Roads of the two
   halves are never in play together: nobody walks against anybody, and the roads change only on an empty board between rounds 10 and 11.
 - ✅ No new music. ⭐ No new sounds either: what the game already plays goes on.
-- ✅ The look of the two concept stills. The forest crossroads stay free of any obstacle. The pond has no fountain.
+- ✅ The look of the two concept stills. The river came later, and runs through the forest crossroads. The pond has no fountain.
 - ✅ Life between waves in both halves is in scope and is not cut. The city, and what else stands in the top row, rises over the
   board's top edge.
 - ⭐ Out of scope: a spell of the beekeeper's own, lights that go out with each leak, honey that spreads along the road, playing again from the turn after a loss.
@@ -285,7 +289,7 @@ affixes too. The numbers come from the balance tools and the requester's play.
 
 None.
 
-Settled after the reviews: no obstacle at the forest crossroads, whose cells reach every route but cover less road than the best cells
+Settled after the reviews, before the river: no obstacle at the forest crossroads, whose cells reach every route but cover less road than the best cells
 of either half (measured); each side road opens with its first round (above); a boss, or a Knight of the Order, that gets through loses the
 level, so no round 11 follows one; lives are one count; the level is tuned in play, since the wave report reads too high where roads share
 ground.
@@ -317,4 +321,5 @@ fall by more than a few). ⭐ The concept still of 2026-12-28 moved no road; it 
 | Houses | 12,5 · 15,5 · 11,8 · 15,8 · 13,10 · 19,8 |
 | Windmill | 18,4 |
 | Peaks | 9,0 · 10,0 · 15,0 · 16,0 |
-| Trees | 6,0 · 6,8 · 8,9 · 7,11 · 8,11 · 8,12 |
+| River | 6,0 to 6,12, but for 6,10 and 6,11, where roads cross it |
+| Trees | 8,9 · 7,11 · 8,11 · 8,12 |

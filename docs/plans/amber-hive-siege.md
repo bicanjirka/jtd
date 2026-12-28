@@ -26,7 +26,7 @@ player counts it, from 1; "rounds past" counts from 0.
    joined from a side road is as far along as the one beside it, for every selector, the alarm at a road's end and the panels.
 6. **Shared ground is marked once.** Where a later lane runs on an earlier one's ground in the same direction, only the earlier
    one's dashes and chevrons are drawn.
-7. **What lies is the place's relief; what stands is scenery in the scene.** Comb, moss, worn strips, village lanes, pond and
+7. **What lies is the place's relief; what stands is scenery in the scene.** Comb, moss, roads, river, village lanes, pond and
    meadow lie in the ground's kept picture. Peaks, trees, houses, the city, the bridge, the amber and the village hive are draws
    of the scene, sorted by their foot like a tower, so each is before or behind a tower or an enemy as it stands, and reaches over
    the board's top edge. Scenery decides nothing in the engine.
@@ -57,7 +57,7 @@ Checked in the code by the planner unless a line says who reported it.
 | A level's lane count is one number for all its rounds | `LevelDefinition` constructor, `WaveFileText`, `LevelSource.lanes()`, `GameEngine.changeRounds` | Counts become per round |
 | Mortar and Menhir read the lanes live; a tower's rest heading is read once, at placement | `td/tower/TowerFactory`, `TowerSite` (Sonnet's report) | Live readers follow the turn by themselves; the rest heading must not depend on the act |
 | No two lanes of a built-in level end on one corner today | technical review, F16 | The shared measure changes nothing on the other five levels |
-| 83 road cells, 40 landmark cells, none on a road, 137 free, 50 of them in columns 0 to 5 | scratch count on the engine's `PathBuilder` and `PathCoverage` | The request's figures hold |
+| 83 road cells, 49 landmark cells, none on a road, 128 free, 50 of them in columns 0 to 5 | scratch count on the engine's `PathBuilder` and `PathCoverage` | The request's figures hold |
 | Two waves panels and the round strip size themselves from the lane count; four lanes fit the least window height on paper, the tower info shrinks | `td/ui/hud/RoundGrid`, `RoundRows`, `LiveRoundView`, `RoundStrip` (Sonnet's report, computed from constants, nothing rendered) | Checked live at the end |
 | No best play, no boss sheet row for this level is stored; the worktree has no `target/balance` | `C:/Users/juras/dev/jtd/target/balance` (Sonnet's report) | The rounds package copies the tower sheets in and plays the level's first best play |
 
@@ -183,7 +183,7 @@ waits, the round that is out while one runs, the last round once the level is wo
 - `LevelBuilder.markUnbuildableCells` closes the cells of `roads()` and of every landmark whose cell lies on the board.
 - `TowerSite`'s rest heading is taken from `roads()`. A tower beside a road that is closed now may rest facing it; that is the
   price of a heading that never moves.
-- `LandmarkKind` names what the level's place can draw: `CITY`, `CHAMBER`, `POND`, `VILLAGE_HIVE`, `HOUSE`, `MILL`, `PEAK`, `TREE`,
+- `LandmarkKind` names what the level's place can draw: `CITY`, `CHAMBER`, `POND`, `RIVER`, `VILLAGE_HIVE`, `HOUSE`, `MILL`, `PEAK`, `TREE`,
   `BRIDGE`, `BARRICADE`, `HURDLE`, `CART`, `RUBBLE`, `WAX`. The last six sit on road cells and close nothing new. The last five bar the
   road they lie on: they are there while it is closed, so a landmark needs to name no act (`HiveRoads.isClosedAt`). ⭐ The list is the art
   packages' to change; a kind no place draws is a build error in the place, not a silent gap.
@@ -211,7 +211,7 @@ lane's own ground for itself, at least one chevron a stretch, so a short side ro
 
 | Piece | Lies or stands | Sorts at | Covers a road | States |
 |---|---|---|---|---|
-| Comb, moss, worn strips, village lanes, pond, meadow, the wax over the lower opening, the thicket on the forest track | lies: relief | (ground picture) | | by half and by round |
+| Comb, moss, roads, the river with its footbridge and ford, village lanes, pond, meadow, the wax over the lower opening, the thicket on the forest track | lies: relief | (ground picture) | | by half and by round |
 | Peaks, trees, houses | stands | foot | | houses: lit, dark |
 | Windmill, in a house's place at 18,4 | stands | foot | | lit; dark with a torn sail |
 | City and its wall | stands, tallest; rises into the strip | foot | | windows dark in the Siege, lit once its gate is shut |
@@ -385,7 +385,7 @@ measures a chevron's 2.5:1 on the dull comb and on the lit honey with `LookCheck
 | 12, 13 | hive, forest, lower | the lower opening opens |
 | 14, 15, 16 | hive, forest, lower, village hive | the village hive opens |
 
-What each round sends is the request's table of rounds. Landmark cells are the request's table: 40 cells, 137 free.
+What each round sends is the request's table of rounds. Landmark cells are the request's table: 49 cells, 128 free.
 
 ## 5. Packages
 
@@ -506,12 +506,12 @@ that begin inside the board), `td/enemy/KnightEnemy.java`, `GolemEnemy.java`, `d
 script's Java, `docs/BALANCE.md`, `docs/TUNING.md`, `docs/CONTENT.md`, `docs/GAMEPLAY.md`, `TODO.md`, the skills' text.
 
 **Checks.** `WavePowerReport --levels coil` gives, row for row, what `--levels hive` gave before the change (scratch). One
-`RoundBench` row on `coil/14` equals the same row on `hive/14` before. A scratch count through `LevelBuilder`: 137 free cells, 50
+`RoundBench` row on `coil/14` equals the same row on `hive/14` before. A scratch count through `LevelBuilder`: 128 free cells, 50
 in columns 0 to 5. `PreviewBoard` of the hive at `jump 1`, `jump 7`, `jump 11`, `jump 14`: the roads of section 4 and no other,
 marks once where roads share ground once B is in. The index-dependent spots of the skills still mean the level they meant.
 
 **Stop and report when** a bench figure differs; an enemy the table of rounds names does not exist at the rank it needs; the
-count of free cells is not 137.
+count of free cells is not 128.
 
 ### D. The ground: what lies
 
@@ -520,8 +520,8 @@ road, closed and open side roads, the village's lanes, pond and meadow, the comb
 ordinary spread; the turn's scene is package F's. The flat comb in `GroundMotifs`, the husks sign and their draw go.
 `docs/UI.md` §8 says how a closed road looks. `docs/art` shows no ground of this level, so no sheet changes.
 
-**As built.** `HivePlace` lays, in this order, `HiveLand` (rises, meadow), `HiveWood`, `HiveComb`, `HiveVillage` (trodden earth, yards,
-lanes, pond, the city's court), `HiveStrips` and the wax, then `HiveLights` (the gate's light on the road, the amber's on the comb).
+**As built.** `HivePlace` lays, in this order, `HiveLand` (grass, the mountains' stone, meadow), `HiveWood`, `HiveRiver`, `HiveComb`, `HiveVillage` (yards,
+lanes, pond, the city's court), the traces of each region, `HiveStrips` (the roads), `RiverCrossings` and the wax, then `HiveLights` (the gate's light on the road, the amber's on the comb).
 `HiveMap` tells where each part lies from landmarks and roads alone; `HiveRoads` cuts the seven lanes into stretches of ground, each open
 or closed. Departures: the husks sign is gone with nothing in its place; the wax and the thicket are ground, not scenery; the comb
 fills with honey round by round; the queen's cell is one large hollow; rounds of the Siege that open no road share one stage, so no
@@ -550,6 +550,16 @@ and meadow, in both halves. Kept in the stage's relief, so a frame pays nothing 
 
 **Owns.** The ground's classes of package D and new ones beside them. Runs beside F, which owns what moves.
 
+**As built.** The open land is grass, green in the Siege and once won, ashen in the Swarming; earth is bare only where people tread or dig, and
+rock runs out into the grass round the peaks. A region's traces say what lies where (`CombTraces`, `WoodTraces`, `VillageTraces`, `LandTraces`), told from the
+landmark each thing belongs to; the things themselves are drawn round their own foot in `YardThings`, `Gardens`, `WoodThings` and `FieldThings`, each as
+it is kept or as it was left. `Fields` lays the village's fields, each under another crop, one of them ripe and yellow by the farm road;
+`Clearings` finds the roomiest spots of the forest and the open land, so that nothing there stands at a typed place. All is laid
+before the roads. `MainRoad` and `SideRoad` lay each road of the ground it comes over: `Pavement`, a `Soil`, or the `CombTrail` the brood has worn; a
+`Ribbon` is the line they follow, and `RoadLayers` keeps the roads' shoulders under all their beds, so that they join without a seam. A cell of the comb with room to spare has one of seven
+states, none that a neighbour has, two of them quiet; new wax goes a little further into the forest each round of the Swarming, ivy over the comb's edge in the
+Siege.
+
 ### E. The scenery: what stands, and the skyline
 
 **Scope.** `HiveScenery`: every standing piece of 3.6 in its states, as kept pictures; back and front for the gate, the bridge,
@@ -568,7 +578,7 @@ If the amber shares its shape with the Warden's, the shared geometry moves to `t
 - The gate, the amber and the village hive sort at the row their mouth begins in, not at their foot: a boss just out of the gate
   was cut by the city's near turret and wall, which reach a row further down.
 - The amber's shape and the queen's outline in it are `td.ui.paint.QueenAmber`, which `AmberLump` and `WardenBeing` read too.
-- The deck of the bridge is road: it bears the main road's dashes, and darkens with the ground (`GroundPainter.dark`, as it sweeps over the board) while the
+- The deck of the bridge is road: it is paved, bears the main road's dashes, and darkens with the ground (`GroundPainter.dark`, as it sweeps over the board) while the
   stone keeps its light. The lane's chevrons pass under it.
 - The skyline is one landmark of trees over 6..8 and two of peaks over 10..12 and 14..16; 13 is bare, where the mountain road comes in.
 - The queen is in the amber until the Warden steps out: `WaitingBoss` tells how far the boss is out, `PlaceDraw.left` carries it, asked
@@ -643,6 +653,7 @@ place's `paintLife` reads them; `PlaceFrameBuilder.java` (`life`, `spread`, `beg
 - The city's windows are lit whenever its gate is shut, so once the level is won too.
 - Whether it plays is `WaveClock.cleared`, so a load, a jump and a skipped round show the second half at once.
 - The Siege's hive side is wholly still, and the Swarming's village has only wind.
+- A cell of the comb that holds brood or pollen keeps it: only the others fill with honey and drain (`CombTraces.isTaken`).
 
 **Owns.** `HiveTimes`, the life in `HivePlace` and `HiveScenery`, and in `td.ui.board` only what the turn's light needs.
 
@@ -722,7 +733,7 @@ would have to change his fight, which this feature does not touch.
 | After | By | Against |
 |---|---|---|
 | A | the coordinator | 3.1 to 3.4, D1 to D4, T1 to T8, the two comparisons of the other levels; the invariant of 3.2 read in the code, not in the tests |
-| B and C | the coordinator | B: 3.5 to 3.7, D5 to D7, no allocation per frame, the layer map. C: section 4's tables, the three bench checks, 137 cells |
+| B and C | the coordinator | B: 3.5 to 3.7, D5 to D7, no allocation per frame, the layer map. C: section 4's tables, the three bench checks, 128 cells |
 | D | an Opus at high effort on the stills (`jtd-visual-polish`, step 5), given the request, V1 to V5 and the two concept stills, not the builder's reasons; the coordinator on the code | the briefs' "judged by" lines; rule 6 and the chevron's rule as measured |
 | E | the same way, a fresh Opus | V6 to V11; the top row, the four covered places, a boss at each |
 | F | a fresh Opus at high effort, on the films | V12 to V15, `docs/UI.md` "Alive between waves" and "Still while a wave is out" |
@@ -809,31 +820,36 @@ speed check of `jtd-visual-polish` in packages D to F and confirmed by the two b
 ✅ The art direction is settled by the two concept stills; their known weak spots are the builders' to fix. Each brief says the
 aim; shapes are the builder's.
 
-**The palette.** Six matters lie on one board in the level's brown at nearly one lightness, told apart by shape and a small
-lean of hue. The stills are a draft: the built ground is richer in detail
+**The palette.** The matters lie on one board at nearly one lightness, told apart by shape and hue: the hive brown or honey, the forest a
+cool dark green, the open land a warm and lighter one, the mountains' foot grey. The stills are a draft: the built ground is richer in detail
 than they are, by V18, and as calm.
 
 | Matter | Tones |
 |---|---|
-| Floor, worn strip | `#26190D`; strip `#302315` at about half strength, the same in both halves |
+| Floor | `#26190D` |
+| Roads | bed and lighter middle: track `#2B1E11`, `#392918`; forest `#261B0F`, `#362716`; stony `#2A241C`, `#393127`; paving `#32291F` to `#3B3126`; over the comb `#2D2418`, `#35291C`, alive `#3B250B`, `#452E11` |
+| River | `#0B1314`, `#121F21`, run `#182A2D`, glint `#22383B`; cliff `#1B1713` to `#302A21`; footbridge `#32251A` to `#3B2C1C`; ford stones `#36322A` |
+| Grass | hollow `#1C200A`, flat `#20240C`, swells `#24290E` and `#292D10`; deserted `#1F1C15`, `#231F17`, `#27231A`, `#2B271D` |
+| Fields | ploughed `#2C1E11`, green `#2C3512`, stubble `#322B12`, one ripe `#40340C` and `#4A3C10`; deserted all ashen |
+| Stone at the mountains' foot | `#282725`, lit `#2C2B29`: hardly warmer than the peaks and off their lower tones |
 | Hive, dead | `#271E14`, sunk `#20180F`, rim `#372F21`; no glow |
 | Hive, alive | `#342007`, honey `#452800`, empty `#2E1A03`, rim `#523B12`; a soft glow round the amber only |
-| Forest | `#16190D`, moss `#1C1F10`, trees `#28371C` and `#101D0D` |
+| Forest | `#12170E`, moss `#161D11` and `#1A2415`, trees `#28371C` and `#101D0D` |
 | Village | roofs `#492E23` and `#392018`, one lit window `#C49548`; deserted `#342721` and `#261B17`, windows black |
 | Pond | `#111B1C`, shine `#162425` |
 | City | its own warm stone, `#26201C` to `#413B33`; windows lit once its gate is shut |
 | Peaks, rubble | plain grey stone, `#20201F` to `#474745`, the summit `#585855`; those beyond the edge `#262524` and `#302F2E`, quieter |
-| Meadow, village hive | `#1D1D08`, hive `#382A14` |
+| Meadow, village hive | `#2A270A`, under flowers `#342F0E`; deserted `#242013`, `#2C2716`; hive `#382A14` |
 
 Rules that came with it: honey is a flat colour and never shines; no honey under a road; an open door is lit and a shut one is
 not; one side of the board is alive at a time; one window and a door to the side on a house, or it makes a face; an uneven
 shore, or the pond reads as a ring; the city is the heaviest thing on the board, five or six roofs at most; the lower opening is
-sealed with a row of small capped cells; the trees at 8,9 and 6,8 are drawn low, since they reach over free cells.
+sealed with a row of small capped cells; the tree at 8,9 is drawn low, since it reaches over a free cell.
 
 | | Visual | It must say | Judged by | States |
 |---|---|---|---|---|
 | V1 | The relief of both halves | One place seen from above: a hive, a forest, a village, a city, a meadow, and which of the two sides lives | Beside the three finished levels on one sheet; squinted, ground and what stands are two bands; five flat tones a half; calm along every road | Siege, Swarming |
-| V2 | The worn strip and a closed road | "A road runs here, and nobody comes by it now": a closed road's cells never look free, and never look open | A player asked where towers can stand points at no road cell; asked where enemies come from, at no closed road | open; closed by wax, by barricade and undergrowth, by cart, by rubble; the overgrown forest track, which has no strip |
+| V2 | The roads, open and closed | Each road is of its place, the city's the main one; closed: "a road runs here, and nobody comes by it now": a closed road's cells never look free, and never look open | A player asked where towers can stand points at no road cell; asked where enemies come from, at no closed road | open; closed by wax, by barricade and undergrowth, by cart, by rubble; the overgrown forest track, whose bed does not show |
 | V3 | A side road about to open | Which way the next round comes, one building phase ahead | A still of rounds 3 and 4 side by side: the difference is found at a glance, without a ring or an arrow | closed, open, for each of the five side roads |
 | V4 | The comb | Dead: dull and still, "as if dead". Alive: lit, full, the brood's home | Rule 6 on the lit honey's lightest tone and the chevron's 2.5:1 on it, measured; a tower and an enemy read on both | dead, alive |
 | V5 | Village lanes, pond, meadow | People live here; none of it is a road or an area that acts | The lanes are never mistaken for a lane of the game; the pond is not a ring | Siege, Swarming |

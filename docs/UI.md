@@ -453,7 +453,8 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
 **A finished level's ground.** A level that has its music lies in its place, the one its menu card shows, seen from above
 (`td.ui.place`; a new one is a `Place` of its own, keyed by the ground's motif). What a place keeps to:
 
-- **Relief** in at most five flat tones of the level's own hue: few large masses, no texture. It lies in the ground's kept
+- **Relief** in at most five flat tones of the level's own hue, or a few of each matter's own where a place is made of several (comb,
+  forest, grass, stone): few large masses, no texture. It lies in the ground's kept
   picture, so it costs no frame anything. Rule 6 holds on its lightest tone.
 - **The lanes lie calm in it**: relief dies out toward a lane, and no unbroken line is as loud as a lane's dashes. A lane's
   chevron keeps 2.5:1 on what lies under the lanes.
@@ -463,9 +464,12 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
   a piece that stands there only as light or a speck, painted with that piece and hidden by what hides it. All of
   it but a mill's sails, which rest where a send finds them (ADR 0063), is a function of the wall clock (`*Times`), which its sounds are told by too (`PlaceStirs`), so what is seen and what is heard
   are one event. Nothing shows before its own beginning.
-- **A road tells whether anybody comes by it**, on a level whose roads open round by round: open, it lies in a broad trodden
-  strip under its marks; closed, in a fainter one with grass on it and no mark, or under what bars it (wax, a thicket), so its
-  cells look neither free nor in play. A side road shows open from the moment the round before its first is over.
+- **A road tells whether anybody comes by it**, on a level whose roads open round by round: open, it lies under its marks as a
+  trodden bed, lighter down its middle; closed, only patches of the bed are left, with grass on them and no mark, or it lies under
+  what bars it (wax, a thicket, fallen rock), so its cells look neither free nor in play. A side road shows open from the
+  moment the round before its first is over.
+- **A road is of the ground it comes over** (paving, earth, stones, worn wax): its edge is uneven, what grows beside it comes in
+  over it but never reaches its middle, and where the ground changes one bed runs out while the next begins.
 - **It grows with the rounds past**, never by a stored state, so a load or a jump shows it right. The next stage spreads
   from the middle of the board once the wave is over; a mark of the level's sign, as its round is sent. A game begun or loaded
   shows its own ground at once.
@@ -478,8 +482,8 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
   no enemy's colours. Rain falls between waves only, since in a fight falling drops mean a Raincloud's ground.
 - **Nothing slower in a wave**; between waves a typical frame of a calm board stays under half the paint limit.
 - **What stands on it stands in the scene** (ADR 0062): a house, a bridge, a wall, a peak is a piece with a foot, so a
-  tower behind it is hidden by it and one before it hides it, as two towers would. What lies (a pond, a field, a worn
-  strip) stays relief. A piece changes with the place's stage, never on the wall clock while a wave is out, and shows
+  tower behind it is hidden by it and one before it hides it, as two towers would. What lies (a pond, a river, a field,
+  a road) stays relief. A piece changes with the place's stage, never on the wall clock while a wave is out, and shows
   its state of the stage before until the spreading ground passes it, which turns it from the one look into the other. The one
   exception is what the level's boss waits in: it empties, and its light on the ground goes, as the boss steps out, in play,
   since the player sees both at once.

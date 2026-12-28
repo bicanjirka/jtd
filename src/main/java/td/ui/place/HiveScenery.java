@@ -165,7 +165,7 @@ final class HiveScenery {
             case BRIDGE -> of(at, at.kind(), HiveBridge.bridge());
             case BARRICADE, HURDLE, CART, RUBBLE -> of(at, this.map.roads().isClosedAt(at),
                     isClosed -> isClosed ? RoadBars.of(at.kind(), at.tall()) : new StandingPieces());
-            case POND, WAX -> throw new IllegalArgumentException(at.kind() + " lies on the ground");
+            case POND, RIVER, WAX -> throw new IllegalArgumentException(at.kind() + " lies on the ground");
         };
     }
 

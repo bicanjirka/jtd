@@ -144,8 +144,8 @@ Runner's boss are the exceptions: their wash, Absolution and caught shadow are g
 ## Levels
 
 Six levels ship with the game, each on a ground of its own: **The Amber Hive** (a 20×13 board
-in two acts, 16 waves, 5 lives. The hive fills its left side, a forest parts it from a village round a pond, and the city stands in the top right
-corner. In the Siege, rounds 1 to 10, the queen lies sealed in amber and the player, the village's beekeeper, guards her: the city's Order - Knights,
+in two acts, 16 waves, 5 lives. The hive fills its left side, a river and a forest part it from a village on grass, round a pond and among its
+small fields, one of them ripe and yellow, and the city stands in the top right corner, under grey mountains. In the Siege, rounds 1 to 10, the queen lies sealed in amber and the player, the village's beekeeper, guards her: the city's Order - Knights,
 their pilgrims, signallers and hired Golems - marches from the city's gate through the village to her chamber, from round 4
 also down the mountain road under the bridge and from round 6 by the farm road, with the Grandmaster at the end. In
 the Swarming, rounds 11 to 16, the woken brood pours out along the same main road the other way, against the village and the city: by the forest
@@ -179,9 +179,9 @@ The Last Hour's waist a thread of sand over a heap that grows with every round s
 may stand laid as its round is sent. Four of the grounds are their level's place seen from above, still while a wave is out. Three are alive between
 the rounds: wet rock under a storm that gathers with every round, whose lightning strikes the stars at the crossings; dunes with a worm in the trough
 between two of them, until the hour turns and sand, wind and worm run backward; and a crust over the rift's energy, lit from beneath plate by plate, which goes a haunted green with the tear
-standing open once the Monolith's round is won. The fourth is The Amber Hive's: a comb, a forest and a village
+standing open once the Monolith's round is won. The fourth is The Amber Hive's: a comb over a river, a forest and a village
 with its pond and meadow, where the hive lies dull while the village is lit and fills with honey while the village lies ashen, and each road
-shows a trodden strip while it is open and grass, wax or a thicket while it is closed. A level can define more than one enemy path, each with its own color
+lies trodden while it is open, each on ground of its own, and under grass, wax, rock or a thicket while it is closed. A level can define more than one enemy path, each with its own color
 and pace; every built-in level but The Labyrinth does. A lane may start or end inside the board, run faster or
 slower than the others (`PathDefinition.withSpeed`) and send nothing in a round (a wave of just `e`). A level's
 waves are written round by round (`RoundDefinition`), one script per path open in the round, in the order of its paths - starting a

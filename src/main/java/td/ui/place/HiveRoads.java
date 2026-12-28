@@ -27,10 +27,10 @@ final class HiveRoads {
     private final List<Road> roads = new ArrayList<>();
 
     /**
-     * A stretch of ground some lane runs on, from its first point to its last, and its {@code bed}: the same carried on, the
+     * A stretch of ground the lane of number {@code lane} runs on before any other does, from its first point to its last, and its {@code bed}: the same carried on, the
      * way its lane goes, into the roads it meets, so that strips laid along both lie as one road.
      */
-    record Road(List<Vec2> line, List<Vec2> bed, boolean open) {
+    record Road(int lane, List<Vec2> line, List<Vec2> bed, boolean open) {
 
         Road {
             line = List.copyOf(line);
@@ -40,6 +40,15 @@ final class HiveRoads {
         /** Whether it runs over a cell of {@code landmark}. */
         boolean runsOver(Landmark landmark) {
             return this.line.stream().anyMatch(at -> landmark.takes((int) Math.floor(at.x()), (int) Math.floor(at.y())));
+        }
+
+        /** In cells, how far {@code from} is from it. */
+        double away(Vec2 from) {
+            return nearest(this.line, from);
+        }
+
+        private static double nearest(List<Vec2> line, Vec2 to) {
+            return line.stream().mapToDouble(at -> Math.hypot(at.x() - to.x(), at.y() - to.y())).min().orElse(Double.MAX_VALUE);
         }
 
         /** Whether {@code of} lies nearer than {@code reach} to it, in cells. */
@@ -57,12 +66,12 @@ final class HiveRoads {
     HiveRoads(PlaceStage stage, int scale) {
         for (int i = 0; i < stage.lanes().size(); i++) {
             boolean open = i >= stage.first() && i < stage.first() + stage.open();
-            this.lay(walked(stage.lanes().get(i), scale), open);
+            this.lay(i, walked(stage.lanes().get(i), scale), open);
         }
     }
 
-    /** Lays what of {@code lane} runs on ground no lane before it took; the first lane's ground is every act's main road. */
-    private void lay(List<Vec2> lane, boolean open) {
+    /** Lays what of {@code lane}, the one of that {@code number}, runs on ground no lane before it took; the first lane's ground is every act's main road. */
+    private void lay(int number, List<Vec2> lane, boolean open) {
         List<Road> before = List.copyOf(this.roads);
         int from = 0;
         for (int i = 0; i <= lane.size(); i++) {
@@ -73,7 +82,7 @@ final class HiveRoads {
             int past = Math.min(lane.size(), i + 1);
             if ((i - first) * STEP >= SHORTEST) {
                 List<Vec2> bed = lane.subList(Math.max(0, first - CARRIED_ON), Math.min(lane.size(), past + CARRIED_ON));
-                this.roads.add(new Road(lane.subList(first, past), bed, open || before.isEmpty()));
+                this.roads.add(new Road(number, lane.subList(first, past), bed, open || before.isEmpty()));
             }
             from = i + 1;
         }
@@ -104,6 +113,21 @@ final class HiveRoads {
     /** The one every act's first lane walks, the first way it was walked. */
     Road main() {
         return this.roads.getFirst();
+    }
+
+    /** The one that runs over a cell of {@code landmark}, if any does. */
+    Optional<Road> over(Landmark landmark) {
+        return this.roads.stream().filter(road -> road.runsOver(landmark)).findFirst();
+    }
+
+    /** Whether {@code road}, or another stretch of the same way beyond a road it crosses, runs over a cell of {@code landmark}. */
+    boolean runsOver(Road road, Landmark landmark) {
+        return this.roads.stream().anyMatch(stretch -> stretch.lane() == road.lane() && stretch.runsOver(landmark));
+    }
+
+    /** In cells, how far {@code from} is from the nearest road somebody comes by that is not {@code but}. */
+    double toNextOpen(Road but, Vec2 from) {
+        return this.that(true).stream().filter(road -> road != but).mapToDouble(road -> road.away(from)).min().orElse(Double.MAX_VALUE);
     }
 
     /** All of them. */

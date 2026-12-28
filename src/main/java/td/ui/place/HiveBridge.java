@@ -1,5 +1,7 @@
 package td.ui.place;
 
+import td.path.Vec2;
+
 import java.awt.Color;
 import java.awt.Shape;
 import java.awt.geom.Area;
@@ -7,6 +9,7 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * The bridge that carries one road over another: a deck from bank to bank, and an arch toward the viewer that whoever
@@ -20,10 +23,11 @@ final class HiveBridge {
     private static final Color FACE = new Color(0x2E2823);
     private static final Color STONE = new Color(0x39322B);
     private static final Color SIDE = new Color(0x1E1815);
-    private static final Color DECK = new Color(0x483421);
+    /** The way over it. */
+    private static final List<Vec2> DECK = IntStream.rangeClosed(0, 8).mapToObj(step -> new Vec2(-0.8 + step * HiveRoads.STEP, 0.5)).toList();
     private static final Color DECK_EDGE = new Color(0x35271A);
     private static final Color DARK = new Color(0x0E0A08);
-    private static final Color FLOOR = new Color(0x2A1D12);
+    private static final Color FLOOR = new Color(0x2A231B);
     private static final Color WALL = new Color(0x1C1612);
     /** The road's own marks run on over the deck, which hides those on the ground under it. */
     private static final Color MARK = new Color(0xF4, 0xC3, 0x5E, 61);
@@ -91,7 +95,8 @@ final class HiveBridge {
     /** The deck and its two parapets, the near one over the face. */
     private static void deck(LaidPieces front) {
         front.cut(DECK_EDGE, -0.8, 0.04, 0.8, 0.04, 0.8, 0.92, -0.8, 0.92);
-        front.cut(DECK, -0.8, 0.15, 0.8, 0.15, 0.8, 0.85, -0.8, 0.85);
+        front.cut(Pavement.BUILT.mortar(), -0.8, 0.12, 0.8, 0.12, 0.8, 0.88, -0.8, 0.88);
+        Pavement.BUILT.lay(front, new Ribbon(DECK), 0, 1.6, _ -> 1);
         marks(front, MARK);
         for (double y : List.of(-0.06, 0.86)) {
             front.cut(TOP, -0.78, y, 0.78, y, 0.78, y + 0.1, -0.78, y + 0.1);

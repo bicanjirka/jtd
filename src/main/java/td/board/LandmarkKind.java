@@ -8,6 +8,7 @@ public enum LandmarkKind {
     CITY,
     CHAMBER,
     POND,
+    RIVER,
     VILLAGE_HIVE,
     HOUSE,
     MILL,

@@ -11,14 +11,10 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
-import java.util.List;
-import java.util.function.DoubleBinaryOperator;
 
 /** What feet and water have made of the open land where people live: yards before the doors, narrow lanes from door to door, and the pond. */
 final class HiveVillage {
 
-    private static final Color EARTH = new Color(0x302010);
-    private static final Color EARTH_DESERTED = new Color(0x281C14);
     private static final Color YARD = new Color(0x382616);
     private static final Color YARD_DESERTED = new Color(0x2C2018);
     private static final Color LANE = new Color(0x382A1D);
@@ -54,12 +50,6 @@ final class HiveVillage {
     }
 
     void lay(LaidPieces relief) {
-        double west = this.map.woodEast() - 1;
-        Color earth = this.swarms ? EARTH_DESERTED : EARTH;
-        DoubleBinaryOperator uneven = Rises.uneven(1.6, 1.2, 681);
-        new Rises(west, 0, this.map.wide() + 1 - west, this.map.tall())
-                .lay(relief, (x, y) -> 0.35 + 0.9 * uneven.applyAsDouble(x, y),
-                        (x, y) -> Math.min(this.map.gap(x, y) - 0.15, 1.35 - this.map.fromDwellings(x, y)), earth, List.of(earth));
         this.map.all(LandmarkKind.HOUSE, LandmarkKind.MILL).forEach(house -> this.yard(relief, house));
         this.map.all(LandmarkKind.CITY).forEach(city -> court(relief, city));
         relief.lay(new VillageLanes(this.map).trodden(), this.swarms ? LANE_DESERTED : LANE);

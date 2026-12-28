@@ -888,7 +888,8 @@ pass, the team's climb with them: synergy is wanted and has no cap. What is left
 They are tuned (`docs/TUNING.md`, "The Amber Hive's rounds") on defences drawn by lot and single rounds searched from saves. No player has played the
 level through, in code or by hand, so three things are open: whether the best play clears it with no life lost, how much of its purse stays
 unspent (rounds 11, 12 and 14 are held by what already stands), and how far the Grandmaster's 12 power is from what such a play holds. Players that
-buy at random mostly lose at him: 4 of 200 won the level, against 24 on The Storm Ridge.
+buy at random mostly lose at him: 4 of 200 won the level, against 24 on The Storm Ridge. All of it was measured before the river closed nine more
+cells between hive and forest (128 of 137 stay free), five of them at the forest crossroads, whose cells reach every route.
 
 - **Where:** `src/main/resources/td/level/amber-hive.waves`.
 - **Approach:** `PlayCheck --level hive --players best`, then `BossCheck --level hive` for `knight` and `warden`. A leak in round 8: `tough50`. The

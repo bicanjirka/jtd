@@ -26,6 +26,10 @@ final class LaidPieces {
 
     /** Lays what of {@code shape} lies within {@code bounds}: cut, not clipped, so that its edge stays smooth. */
     void layWithin(Shape bounds, Shape shape, Color tone) {
+        if (bounds.contains(shape.getBounds2D())) {
+            this.lay(shape, tone);
+            return;
+        }
         Area cut = new Area(shape);
         cut.intersect(new Area(bounds));
         this.lay(cut, tone);

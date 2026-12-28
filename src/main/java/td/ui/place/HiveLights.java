@@ -81,7 +81,7 @@ final class HiveLights {
         Area lit = new Area(along.createTransformedShape(new Ellipse2D.Double(-1, -1, 2, 2)));
         lit.intersect(new Area(HiveStrips.worn(road)));
         g.setPaint(new RadialGradientPaint(new Point2D.Double(), 1, new Point2D.Double(), new float[] {0, 0.25f, 0.5f, 0.75f, 1},
-                new Color[] {faded(GATE, 0.2), faded(GATE, 0.165), faded(GATE, 0.095), faded(GATE, 0.03), faded(GATE, 0)},
+                new Color[] {faded(GATE, 0.16), faded(GATE, 0.135), faded(GATE, 0.08), faded(GATE, 0.03), faded(GATE, 0)},
                 MultipleGradientPaint.CycleMethod.NO_CYCLE, MultipleGradientPaint.ColorSpaceType.SRGB, along));
         g.fill(lit);
     }

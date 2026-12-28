@@ -59,7 +59,7 @@ final class RoadBars {
             case HURDLE -> hurdle(bar);
             case CART -> cart(bar);
             case RUBBLE -> rubble(bar);
-            case CITY, CHAMBER, POND, VILLAGE_HIVE, HOUSE, MILL, PEAK, TREE, BRIDGE, WAX ->
+            case CITY, CHAMBER, POND, RIVER, VILLAGE_HIVE, HOUSE, MILL, PEAK, TREE, BRIDGE, WAX ->
                 throw new IllegalArgumentException(kind + " bars no road by standing on it");
         }
         return bar;
@@ -153,7 +153,7 @@ final class RoadBars {
     }
 
     /** The corners of a broken stone that reaches {@code reach} round {@code x, y}, no two alike. */
-    private static double[] stone(double x, double y, double reach, int seed) {
+    static double[] stone(double x, double y, double reach, int seed) {
         double[] corners = new double[14];
         for (int i = 0; i < corners.length; i += 2) {
             double angle = 2 * Math.PI * (i + 1.3 * Noise.of(seed, i)) / corners.length;

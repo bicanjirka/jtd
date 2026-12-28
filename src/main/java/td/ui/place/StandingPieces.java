@@ -11,7 +11,8 @@ import java.awt.geom.Line2D;
  */
 final class StandingPieces {
 
-    private static final Color CAST = new Color(8, 5, 8, 105);
+    /** The shadow anything casts on the ground, whatever tone that has. */
+    static final Color CAST = new Color(8, 5, 8, 105);
 
     private final LaidPieces cast = new LaidPieces();
     private final LaidPieces back = new LaidPieces();

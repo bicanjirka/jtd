@@ -30,7 +30,7 @@ final class HiveStanding {
     private static Optional<SceneryPiece> standing(Landmark at) {
         SceneryPiece piece = SceneryPiece.of(at);
         return switch (at.kind()) {
-            case POND, WAX -> Optional.empty();
+            case POND, RIVER, WAX -> Optional.empty();
             case HOUSE, MILL, PEAK, TREE, BARRICADE, HURDLE, CART, RUBBLE -> Optional.of(piece);
             // Whoever has come out through one of these stands before it, however large: so each sorts where its mouth begins.
             case CITY -> Optional.of(mouth(piece, SceneryPiece.Cover.of(at.x(), at.y() + 1, 1, 1)));

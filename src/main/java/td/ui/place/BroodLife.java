@@ -45,6 +45,7 @@ final class BroodLife implements HiveLife {
     private static final int LEAVES = 3;
 
     private final HiveMap map;
+    /** The cells of the comb whose honey runs. */
     private final List<HiveComb.Hollow> hollows;
     /** Those of them that lie nearest the queen on her side toward the forest. */
     private final List<HiveComb.Hollow> near;
@@ -55,15 +56,17 @@ final class BroodLife implements HiveLife {
 
     BroodLife(HiveMap map, List<HiveComb.Hollow> hollows) {
         this.map = map;
-        this.near = nearest(map, hollows);
-        this.hollows = hollows.stream().filter(hollow -> !this.near.contains(hollow)).toList();
+        List<HiveComb.Hollow> running = hollows.stream().filter(hollow -> hollow.honey().runs()).toList();
+        this.near = nearest(map, running);
+        this.hollows = running.stream().filter(hollow -> !this.near.contains(hollow)).toList();
         int left = map.stage().rounds() - map.stage().past();
         this.nearing = Math.max(0, NEARING + 1 - left);
         this.bees = left <= NEARING + 1 ? KeptBees.restless() : KeptBees.none();
         List<Vec2> cells = hollows.stream().map(HiveComb.Hollow::middle).filter(at -> at.x() > 0 && at.y() > 0 && at.y() < map.tall()).toList();
-        List<Vec2> besides = cells.stream().filter(at -> this.near.stream().noneMatch(hollow -> hollow.middle().equals(at))).toList();
+        List<Vec2> besideHer = nearest(map, hollows).stream().map(HiveComb.Hollow::middle).toList();
+        List<Vec2> besides = cells.stream().filter(at -> !besideHer.contains(at)).toList();
         for (int i = 0; i < WORKERS && !besides.isEmpty(); i++) {
-            Vec2 home = i < this.near.size() ? this.near.get(i).middle() : besides.get((int) (Noise.of(i, 862) * besides.size()));
+            Vec2 home = i < besideHer.size() ? besideHer.get(i) : besides.get((int) (Noise.of(i, 862) * besides.size()));
             this.ways.add(this.way(i, home, cells));
         }
     }
@@ -75,7 +78,7 @@ final class BroodLife implements HiveLife {
             return List.of();
         }
         Vec2 queen = HiveMap.middle(chambers.getFirst());
-        return hollows.stream().filter(hollow -> hollow.middle().x() > queen.x() && hollow.middle().y() > 0)
+        return hollows.stream().filter(hollow -> hollow.middle().x() > queen.x() && hollow.middle().y() > 0 && hollow.middle().y() < map.tall())
                 .sorted(Comparator.comparingDouble(hollow -> Math.hypot(hollow.middle().x() - queen.x(), hollow.middle().y() - queen.y())))
                 .limit(NEAR).toList();
     }
@@ -131,10 +134,10 @@ final class BroodLife implements HiveLife {
             return;
         }
         double shown = life * Math.min(1, changed * 8);
-        g.setColor(ColorAlpha.faded(hollow.bottoms().empty(), shown));
+        g.setColor(ColorAlpha.faded(hollow.honey().empty(), shown));
         g.fill(hollow.hole());
-        g.setColor(ColorAlpha.faded(hollow.bottoms().full(), shown));
-        g.fill(hollow.pool(hollow.isFull() ? 1 - changed : changed));
+        g.setColor(ColorAlpha.faded(hollow.honey().full(), shown));
+        g.fill(hollow.pool(hollow.honey().isFull() ? 1 - changed : changed));
     }
 
     /**

@@ -18,7 +18,6 @@ final class HiveMap {
     private final Place.Site site;
     private final HiveRoads roads;
     private final RoadGaps gaps;
-    private final List<Landmark> dwellings;
     private final double woodWest;
     private final double woodEast;
 
@@ -26,7 +25,6 @@ final class HiveMap {
         this.site = site;
         this.roads = new HiveRoads(site.stage(), site.board().scale());
         this.gaps = new RoadGaps(this.roads.all(), site.wide(), site.tall());
-        this.dwellings = this.all(LandmarkKind.HOUSE, LandmarkKind.MILL, LandmarkKind.POND);
         List<Landmark> wood = this.all(LandmarkKind.TREE, LandmarkKind.BARRICADE);
         this.woodWest = wood.stream().mapToInt(Landmark::x).min().orElse(0);
         this.woodEast = wood.stream().mapToInt(at -> at.x() + at.wide()).max().orElse(0);
@@ -83,10 +81,14 @@ final class HiveMap {
         return this.stage().landmarks().stream().filter(landmark -> asked.contains(landmark.kind())).toList();
     }
 
-    /** In cells, how far {@code x, y} is from where people live: a house, the mill, or the pond. */
-    double fromDwellings(double x, double y) {
-        return this.dwellings.stream().mapToDouble(at -> Math.hypot(Math.max(0, Math.max(at.x() - x, x - at.x() - at.wide())),
-                Math.max(0, Math.max(at.y() - y, y - at.y() - at.tall())))).min().orElse(Double.MAX_VALUE);
+    /** In cells, how far {@code x, y} is from the cells of the nearest of {@code landmarks}. */
+    static double toNearest(List<Landmark> landmarks, double x, double y) {
+        double nearest = Double.MAX_VALUE;
+        for (Landmark at : landmarks) {
+            nearest = Math.min(nearest, Math.hypot(Math.max(0, Math.max(at.x() - x, x - at.x() - at.wide())),
+                    Math.max(0, Math.max(at.y() - y, y - at.y() - at.tall()))));
+        }
+        return nearest;
     }
 
     /** The middle of {@code landmark}'s cells. */
