@@ -213,7 +213,7 @@ lane's own ground for itself, at least one chevron a stretch, so a short side ro
 | City gate | stands, part of the city | foot | the main road's end, about a cell | open and lit, shut |
 | Bridge | stands | its far edge | the mountain road under it | whole, rubble under the arch |
 | Queen's chamber (amber) | stands | foot | the main road's other end, about a cell | sealed and dull, open, glowing more from round 14, dark and empty in 16 |
-| Village hive | stands | foot | the first of its road | still with a few bees, stirring from 13, open from 14 |
+| Village hive | stands | foot | the first of its road | still, stirring in 13, open from 14 |
 | Barricade, hurdle, cart, rubble | stands, low | foot | | there while its road is closed |
 | Skyline: more peaks, the city's far roofs | stands beyond the edge | before everything | | as its half |
 
@@ -537,15 +537,38 @@ lit honey, which the concept did not measure). The other levels' renders byte fo
 **Stop and report when** the lit honey cannot hold rule 6 and the chevron's rule together with the approved palette; the relief
 needs a sixth tone; a stage's kept picture is rebuilt in a wave.
 
+### D2. The ground's details
+
+**Scope.** V18, on the ground package D laid and round what package E stands: comb, forest, village, roads, the mountains' foot, field
+and meadow, in both halves. Kept in the stage's relief, so a frame pays nothing for it. A draft goes to the owner before the finish.
+
+**Owns.** The ground's classes of package D and new ones beside them. Runs beside F, which owns what moves.
+
 ### E. The scenery: what stands, and the skyline
 
 **Scope.** `HiveScenery`: every standing piece of 3.6 in its states, as kept pictures; back and front for the gate, the bridge,
 the amber and the village hive; the skyline over the top edge, the city first; the level's landmarks gain their skyline cells.
 If the amber shares its shape with the Warden's, the shared geometry moves to `td.ui.paint`.
 
+**As built.**
+- `HiveStanding` (no AWT) names the pieces, the row each sorts at and what it covers; `HiveScenery` holds each piece's state in a stage
+  and its pictures. The art: `HiveCity`, `HiveBridge`, `HiveAmber`, `KeptHive`, `HiveHouses`, `HiveWilds`, `RoadBars`, each cut as
+  `StandingPieces`: a shadow, a back, a front, and what of the front is ground and goes dark with it.
+- The same pieces are listed all level long. A bar whose road is open is a piece that shows nothing, so it goes when the
+  spreading ground reaches it, not a second before; the barricade goes with its beams at both ends of its cells.
+- What stands casts its shadow into the ground's relief: a shadow is under every body, and costs no frame anything.
+- **A shut door is all in the back.** The sealed amber and the shut gate have no front, so whoever ends there is seen whole before
+  it until the leak: a soldier has reached the amber, a bee goes over the wall. An open one has a front it comes out from under.
+- The gate, the amber and the village hive sort at the row their mouth begins in, not at their foot: a boss just out of the gate
+  was cut by the city's near turret and wall, which reach a row further down.
+- The amber's shape and the queen's outline in it are `td.ui.paint.QueenAmber`, which `AmberLump` and `WardenBeing` read too.
+- The deck of the bridge is road: it bears the main road's dashes, and darkens with the ground (`BoardDark.cover`) while the
+  stone keeps its light. The lane's chevrons pass under it.
+- The skyline is one landmark of trees over 6..8 and two of peaks over 10..12 and 14..16; 13 is bare, where the mountain road comes in.
+- Once the level is won the gate stays shut and the amber empty; the houses light, the city's windows go out.
+
 **What the ground expects.**
-- A bar stands while its road is closed: ask `new HiveRoads(stage, scale).isClosedAt(landmark)` in `PlaceStages.standingIn`, for
-  `BARRICADE`, `HURDLE`, `CART`, `RUBBLE`. `WAX` is already drawn by the ground and stands nothing. The thicket on the forest track is ground
+- A bar stands while its road is closed: `HiveRoads.isClosedAt(landmark)`, for `BARRICADE`, `HURDLE`, `CART`, `RUBBLE`. `WAX` is already drawn by the ground and stands nothing. The thicket on the forest track is ground
   too: the barricade needs only its beams, at both ends of cells 7,7 to 7,9.
 - Which side lives: `HiveMap.swarms()`, false again once the level is won. Take it from there, so that windows, amber and ground turn together.
 - The city covers its court, a flat grey block over 17..20, 0..3, and the road's round end at 17.5,1.5. The gate's light starts there and
@@ -555,7 +578,6 @@ If the amber shares its shape with the Warden's, the shared geometry moves to `t
   Warden's fall leaves (`RemainsFrameBuilder`) may lie beside it: look at both together.
 - A house stands with its foot at the bottom middle of its cell, on a yard that reaches 0.7 cell to both sides; village lanes end
   there. The village hive hides the end of its road at 18.5,11.5 and the lane from the house at 19,8.
-- Trees and peaks cast their own shadow; nothing lies under them yet.
 - No light of a window lies on the ground: it belongs to the house's picture or to package F's life.
 
 **Start from.** `jtd-visual-polish`; `td/ui/render/SceneryDraw.java`, `SceneryPiece.java`, `Scenery.java`, `Underpasses.java`,
@@ -580,6 +602,15 @@ top-row tower does not read before the skyline at 1x.
 a send: what lives is named in V12 and V13. The amber's glow on the ground, growing from round 14. The turn's scene. The moment
 the windows light again once the level is won. ✅ This package is part of the feature and is not what is left out: the feature
 is not done without it, and the closing step does not begin before its film review has passed.
+
+**What the scenery leaves to it.**
+- The turn needs no list of what changes: every piece shows its stage before until the spreading ground is at its foot
+  (`PlacePainter.Standing`), so gate, amber, barricade and windows turn one after another from the middle outward, over the
+  Grandmaster's squares too. How fast is `GroundMoods`' spread alone.
+- Something that moves on a piece is painted after its kept picture, in `HivePlace.paintStanding`, which has the frame's `PlaceDraw`
+  in `Seen`. It must not go into `HiveScenery`'s pictures: each is kept by the piece's state, and a state that runs would be a picture a frame.
+- The stirring hive (`KeptHive.State.STIRRING`) is a light in its mouth and no more, and no bee is drawn anywhere.
+- The amber's glow on the ground is still `HiveLights`, by the same count of rounds left as the amber itself: change both together.
 
 **Start from.** `jtd-visual-polish` (films); `td/ui/place/StormTimes.java`, `HourTimes.java`, `RiftTimes.java` and how each
 place's `paintLife` reads them; `PlaceFrameBuilder.java` (`life`, `spread`, `begun`); `td/ui/board/GroundMoods.java` and
@@ -752,7 +783,8 @@ speed check of `jtd-visual-polish` in packages D to F and confirmed by the two b
 aim; shapes are the builder's.
 
 **The palette.** Six matters lie on one board in the level's brown at nearly one lightness, told apart by shape and a small
-lean of hue. The map is full: nothing more is added to the board's cells.
+lean of hue. The stills are a draft: the built ground is richer in detail
+than they are, by V18, and as calm.
 
 | Matter | Tones |
 |---|---|
@@ -786,9 +818,10 @@ sealed with a row of small capped cells; the trees at 8,9 and 6,8 are drawn low,
 | V12 | Life in the Siege | The village lives and the hive lies dead. What lives: the light a window and an open door throw on the ground, coming and going; a ripple on the pond; a few bees as specks round the village hive; the gate's light on the road | A film of half a minute: one loud event at a time, seconds apart; nothing reads as an enemy or as something that acts; gone a second after the send, back after the clear | between waves; a wave out; from 13 the village hive stirs |
 | V13 | Life in the Swarming | The hive lives and the village lies dark. What lives: cells of the comb filling and emptying, specks crossing the comb, the amber's glow on the ground breathing; in the village only grass and water move | The same film; the honey never shines; the bees of the place are never taken for the brood | between waves; a wave out; the amber's growth from 14; its dark in 16 |
 | V14 | The turn | "The Order is broken and the hive wakes": the barricade breaks, the gate shuts, the amber opens, life crosses from the village to the hive | One short scene, read at normal speed without a pause, that never holds an input. ⭐ After the Grandmaster's fall as the last kill, the light that returns is already the other half's; otherwise the ground spreads from the middle as every stage does | after his fall; after a remnant's; after a round cleared by hand; none on a load or a jump |
-| V15 | The level won | The village is safe: its windows light again | A still and the film's last seconds | won |
+| V15 | The level won | The village is safe: its windows light again, the city's too | A still and the film's last seconds | won |
 | V16 | The strip of rounds and the waves panels | The level has two parts and where the turn is; which roads the next round uses | The turn is found on the strip without the hover; four lanes read at the least height | rounds 1, 10, 11, 16 |
 | V17 | The card and the menu's scene | "This level turns", before the first purchase, and the same place as the board | Beside the five other cards; the line fits and is read first | |
+| V18 | ✅ Details on the ground | Who lives here and what became of them: small flat things, each with a story and a silhouette of its own, in few tones; never texture or speckle | The first look is as calm as before, the second finds something new; densest inside a region and round what stands, sparse along a road; nothing reads as an enemy, a tower, a pickup, a zone or a cell that is taken; the comb is no lighter | Siege; Swarming: the same things tended or left behind |
 
 ## 10. Risks
 

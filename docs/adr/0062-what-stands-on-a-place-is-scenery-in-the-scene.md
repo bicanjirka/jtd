@@ -22,7 +22,7 @@ a figure the frame has for every body.
 - **What stands on a place is a draw of the scene.** A `SceneryDraw` is one `SceneryPiece` of the place, at
   `DrawHeight.STANDING`, sorted by its row with the towers and enemies. A piece is a landmark of the level's ground as
   the scene holds it: its cells, the row it sorts at (its foot, as a tower on its nearest row of cells; a piece others
-  walk on, its far edge) and the ground of a road it covers, if any. What lies stays relief in the ground's picture.
+  walk on, its far edge; one they come out of, the row its mouth begins in, so that a boss just out of it stands before all of it) and the ground of a road it covers, if any. What lies stays relief in the ground's picture.
 - **A piece that covers a road is two draws:** its back, the dark inside of an arch or a mouth, half a pixel of row
   behind its front, the piece itself. Whoever is under the piece is painted between the two.
 - **Who is under comes from the road walked, and where from the body.** `Underpasses` holds, for each road as authored,

@@ -1,7 +1,9 @@
 package td.ui.place;
 
+import td.board.Landmark;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
+import td.ui.paint.SweepReach;
 import td.ui.render.BoardDark;
 import td.ui.render.PlaceDraw;
 import td.ui.render.PlaceStage;
@@ -69,24 +71,37 @@ public final class PlacePainter {
     public static final class Standing {
 
         private final Place place;
+        /** The place in the stage before, which a piece shows until the spreading ground has come to its foot. */
+        private final Optional<Place> before;
         private final Board board;
         private final Seen seen;
 
-        private Standing(Place place, Board board, Seen seen) {
+        private Standing(Place place, Optional<Place> before, Board board, Seen seen) {
             this.place = place;
+            this.before = before;
             this.board = board;
             this.seen = seen;
         }
 
         /** Paints {@code piece} where it stands. */
         public void paint(Graphics2D g2, SceneryDraw piece) {
-            inCells(g2, this.board, () -> this.place.paintStanding(g2, piece, this.seen));
+            Place shown = this.before.filter(_ -> !this.isReached(piece.piece().landmark())).orElse(this.place);
+            inCells(g2, this.board, () -> shown.paintStanding(g2, piece, this.seen));
+        }
+
+        /** Whether the ground that is still coming has come to the foot of {@code at}. */
+        private boolean isReached(Landmark at) {
+            double middleX = (double) this.board.width() / this.board.scale() / 2;
+            double middleY = (double) this.board.height() / this.board.scale() / 2;
+            double away = Math.hypot(at.x() + at.wide() / 2.0 - middleX, at.y() + at.tall() - middleY);
+            double far = this.seen.coming().map(Coming::far).orElse(1.0);
+            return away < SweepReach.front(far, Math.hypot(middleX, middleY));
         }
     }
 
     /** What stands on the place of {@code seen} on {@code board}, to paint through the paint of the board that is open. */
     public static Standing standing(Seen seen, Board board) {
-        return new Standing(kept(seen.place().stage(), board), board, seen);
+        return new Standing(kept(seen.place().stage(), board), seen.coming().map(coming -> kept(coming.before(), board)), board, seen);
     }
 
     /** The relief of {@code stage} over the whole of {@code board}. */

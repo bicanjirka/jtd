@@ -5,6 +5,7 @@ import td.path.Vec2;
 import td.ui.paint.Noise;
 
 import java.awt.Color;
+import java.awt.Shape;
 import java.awt.geom.Area;
 import java.util.List;
 
@@ -25,16 +26,20 @@ final class HiveStrips {
         this.map = map;
     }
 
+    /** The strip along the open {@code road}, in cells. */
+    static Shape worn(HiveRoads.Road road) {
+        return SoftShapes.strip(List.of(road.bed()), WORN_WIDE);
+    }
+
     void lay(LaidPieces relief) {
         HiveRoads roads = this.map.roads();
-        Area worn = new Area(SoftShapes.strip(lines(roads.that(true)), WORN_WIDE));
+        Area worn = new Area(SoftShapes.strip(beds(roads.that(true)), WORN_WIDE));
         relief.lay(worn, WORN);
-        roads.that(false).stream().filter(road -> !this.isTakenBack(road)).forEach(road -> {
-            Area strip = new Area(SoftShapes.strip(List.of(road.line()), CLOSED_WIDE));
-            strip.subtract(worn);
-            relief.lay(strip, CLOSED);
-            growOver(relief, road);
-        });
+        List<HiveRoads.Road> closed = roads.that(false).stream().filter(road -> !this.isTakenBack(road)).toList();
+        Area faint = new Area(SoftShapes.strip(beds(closed), CLOSED_WIDE));
+        faint.subtract(worn);
+        relief.lay(faint, CLOSED);
+        closed.forEach(road -> growOver(relief, road));
         this.map.all(LandmarkKind.BARRICADE).stream().filter(roads::isClosedAt).forEach(track -> HiveWood.overgrow(relief, track));
     }
 
@@ -56,7 +61,7 @@ final class HiveStrips {
         }
     }
 
-    private static List<List<Vec2>> lines(List<HiveRoads.Road> roads) {
-        return roads.stream().map(HiveRoads.Road::line).toList();
+    private static List<List<Vec2>> beds(List<HiveRoads.Road> roads) {
+        return roads.stream().map(HiveRoads.Road::bed).toList();
     }
 }

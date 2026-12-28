@@ -431,7 +431,7 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
     one crisp flat mark, without a halo, in a fixed place on the body of its own; its strength is the mark's size,
     never a number of marks. Each enemy keeps its own bars, on one dark plate narrower than its body, so a file can be
     counted by them.
-12. **The dark is a boss's phase and nothing else.** Only the ground darkens; what stands on it keeps the level's light,
+12. **The dark is a boss's phase and nothing else.** Only the ground darkens, a road over a bridge with it; what stands on it keeps the level's light,
    the lanes glow, and a ground's motif opens where the boss belongs to the level. In its fight a boss shows its own
    light, cut from its own matter and lore (`BossAura`): what lies round it, wider and stronger the darker its phase,
    more of it each phase and changed in its last; what it draws in as it turns and bursts out with over the board; a

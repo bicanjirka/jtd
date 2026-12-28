@@ -19,7 +19,6 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class GroundDark {
 
-    private static final float BLACKEST = 0.95f;
     /** What is left of the floor's colour in the black. */
     private static final float HUE_LEFT = 0.14f;
     /** How much of a motif turned over stays seen in the black: what turned with the lanes must not sink with the floor. */
@@ -73,7 +72,7 @@ final class GroundDark {
         int floor = layout.ground().floorRgb();
         Color black = new Color(Math.round((floor >> 16 & 0xFF) * HUE_LEFT), Math.round((floor >> 8 & 0xFF) * HUE_LEFT),
                 Math.round((floor & 0xFF) * HUE_LEFT));
-        g2.setColor(ColorAlpha.withAlpha(black, Math.round(255 * BLACKEST * share * (1.5f - 0.5f * share))));
+        g2.setColor(ColorAlpha.withAlpha(black, Math.round(255 * dark.mood().cover())));
         g2.fillRect(0, 0, layout.width() + 1, layout.height() + 1);
         dark.tears().ifPresent(tears -> tears.paint(g2));
         switch (dark.opening()) {

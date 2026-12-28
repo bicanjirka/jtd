@@ -5,7 +5,10 @@ import td.ui.paint.FlatShapes;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Shape;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
+import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,6 +39,47 @@ final class LaidPieces {
     /** Lays the polygon through {@code corners}. */
     void lay(Color tone, double[]... corners) {
         this.lay(FlatShapes.polygon(corners), tone);
+    }
+
+    /** Lays the polygon through the corners whose x and y stand in {@code corners} in turn. */
+    void cut(Color tone, double... corners) {
+        this.lay(outline(corners), tone);
+    }
+
+    static Path2D.Double outline(double... corners) {
+        Path2D.Double outline = new Path2D.Double();
+        for (int i = 0; i < corners.length; i += 2) {
+            FlatShapes.to(outline, corners[i], corners[i + 1]);
+        }
+        outline.closePath();
+        return outline;
+    }
+
+    /** Lays {@code others} as they lie, {@code x, y} further. */
+    void lay(LaidPieces others, double x, double y) {
+        this.lay(others, AffineTransform.getTranslateInstance(x, y));
+    }
+
+    void lay(LaidPieces others, AffineTransform moved) {
+        others.pieces.forEach(piece -> this.lay(moved.createTransformedShape(piece.shape()), piece.tone()));
+    }
+
+    /** Lays on {@code onto} all of this but what lies within {@code hole}. */
+    void layInto(LaidPieces onto, Area hole) {
+        for (Piece piece : this.pieces) {
+            Area left = new Area(piece.shape());
+            left.subtract(hole);
+            onto.lay(left, piece.tone());
+        }
+    }
+
+    boolean isEmpty() {
+        return this.pieces.isEmpty();
+    }
+
+    /** What all of it lies within: nothing where nothing is laid. */
+    Rectangle2D bounds() {
+        return this.pieces.stream().map(piece -> piece.shape().getBounds2D()).reduce(Rectangle2D::createUnion).orElseGet(Rectangle2D.Double::new);
     }
 
     void paint(Graphics2D g) {

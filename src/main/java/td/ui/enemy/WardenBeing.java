@@ -6,6 +6,7 @@ import td.ui.being.BeingSketch;
 import td.ui.being.Face;
 import td.ui.paint.BossLook;
 import td.ui.paint.BossLooks;
+import td.ui.paint.QueenAmber;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
@@ -53,11 +54,6 @@ final class WardenBeing {
     private static final double HELD_SIZE = 0.75;
     static final double HELD_Z = 0.75;
     private static final double HELD_LINE = 0.04;
-    /** One side of her shape in it from above, head to sting, and a wing and half a crown beside it: along her and out from her middle. */
-    private static final double[][] HELD_BODY = {{0.44, 0.1}, {0.36, 0.18}, {0.2, 0.18}, {0.12, 0.12}, {0.04, 0.2}, {-0.1, 0.18}, {-0.16, 0.13},
-        {-0.32, 0.27}, {-0.52, 0.26}, {-0.7, 0.14}, {-0.84, 0.03}};
-    private static final double[][] HELD_FOLDED = {{0.0, 0.24}, {-0.06, 0.4}, {-0.36, 0.66}, {-0.64, 0.7}, {-0.7, 0.54}, {-0.5, 0.36}, {-0.22, 0.3}};
-    private static final double[][] HELD_POINTS = {{0.45, 0.21}, {0.78, 0.33}, {0.63, 0.12}, {0.86, 0}};
     /** How far below a crack its lit lower lip shows. */
     private static final double CRACK_EDGE = 0.09;
     /** How much further up it the first two run, at her flanks, where only its top is not seen edge-on whichever way she lies. */
@@ -297,13 +293,13 @@ final class WardenBeing {
         List<double[]> crown = new ArrayList<>();
         for (int side = -1; side <= 1; side += 2) {
             List<double[]> wing = new ArrayList<>();
-            for (double[] p : HELD_FOLDED) {
+            for (double[] p : QueenAmber.wing()) {
                 wing.add(new double[] {p[0], side * p[1], HELD_Z});
             }
             b.facet(folded, true, 0, 0, -1, wing);
         }
-        round(body, HELD_BODY);
-        round(crown, HELD_POINTS);
+        round(body, QueenAmber.body());
+        round(crown, QueenAmber.crown());
         b.facet(red, true, 0, 0, -1, body);
         b.facet(HELD_CROWN, true, 0, 0, -1, crown);
         for (double[] band : new double[][] {{-0.34, 0.25}, {-0.54, 0.23}}) {
@@ -318,13 +314,13 @@ final class WardenBeing {
     }
 
     /** Adds the outline whose one side is {@code half}, from its front back and forward again on the other side. */
-    private static void round(List<double[]> outline, double[][] half) {
+    private static void round(List<double[]> outline, List<double[]> half) {
         for (double[] p : half) {
             outline.add(new double[] {p[0], p[1], HELD_Z});
         }
-        for (int i = half.length - 1; i >= 0; i--) {
-            if (half[i][1] > 0) {
-                outline.add(new double[] {half[i][0], -half[i][1], HELD_Z});
+        for (double[] p : half.reversed()) {
+            if (p[1] > 0) {
+                outline.add(new double[] {p[0], -p[1], HELD_Z});
             }
         }
     }

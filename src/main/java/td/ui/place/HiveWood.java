@@ -15,8 +15,11 @@ final class HiveWood {
     private static final Color FLOOR = new Color(0x16190D);
     private static final Color SUNK = new Color(0x101309);
     private static final List<Color> MOSS = List.of(new Color(0x1B1F10), new Color(0x212614));
-    private static final Color LEAF_DARK = new Color(0x1A2612);
-    private static final Color LEAF = new Color(0x2A381B);
+    private static final Color BRUSH = new Color(0x182010);
+    private static final Color BRUSH_LIT = new Color(0x202A15);
+    /** Where the light catches the undergrowth, from its middle, and how far to the sides; down the track in shares of its length. */
+    private static final double[][] SPRAYS = {{-0.24, -0.74, 0.2, 0.13}, {0.16, -0.52, 0.3, 0.11}, {-0.2, -0.14, 0.2, 0.19}, {0.2, 0.14, 0.24, 0.1},
+        {-0.05, 0.44, 0.34, 0.12}, {0.26, 0.78, 0.17, 0.12}};
     /** In cells: how far apart the turns of its edge are, and how far under the comb it runs. */
     private static final double TURN = 1.5;
     private static final double UNDER = 1.5;
@@ -48,22 +51,22 @@ final class HiveWood {
         double west = this.map.woodWest() - UNDER;
         Rises rises = new Rises(west, -1, this.map.woodEast() + 1 - west, this.map.tall() + 2);
         LaidPieces moss = new LaidPieces();
-        rises.lay(moss, Rises.uneven(1.7, 2.3, 641), (x, y) -> this.map.gap(x, y) - 0.3, SUNK, MOSS);
+        rises.lay(moss, Rises.uneven(2.2, 2.9, 643), (x, y) -> Math.min(this.map.gap(x, y) - 0.3, this.map.woodEast() - 0.3 - x), SUNK, MOSS);
         relief.layWithin(floor, moss);
     }
 
-    /** Undergrowth over the cells of {@code track}: bushes of all sizes on moss, for nobody has come by for long. */
+    /** Undergrowth over the cells of {@code track}, one low tangle as wide as the track was: nobody has come by for long. */
     static void overgrow(LaidPieces relief, Landmark track) {
         double x = track.x() + track.wide() / 2.0;
-        relief.lay(SoftShapes.mass(x, track.y() + track.tall() / 2.0, 0.52, track.tall() / 2.0 + 0.1, 0.1, 650), MOSS.getLast());
-        for (int i = 0; i < track.tall() * 2; i++) {
-            boolean isLarge = i % 2 == 0;
-            double at = x + (i / 2 % 2 == 0 == isLarge ? -0.17 : 0.2) + 0.1 * (Noise.of(i, 651) - 0.5);
-            double foot = track.y() + 0.3 + i / 2.0 + 0.16 * (Noise.of(i, 653) - 0.5);
-            double reach = (isLarge ? 0.36 : 0.23) + 0.05 * Noise.of(i, 652);
-            relief.lay(SoftShapes.mass(at + 0.06, foot + 0.12, reach, reach * 0.8, 0.16, 660 + i), SUNK);
-            relief.lay(SoftShapes.mass(at, foot, reach, reach * 0.8, 0.16, 660 + i), LEAF_DARK);
-            relief.lay(SoftShapes.mass(at - 0.06, foot - 0.08, reach * 0.68, reach * 0.48, 0.16, 680 + i), LEAF);
+        double y = track.y() + track.tall() / 2.0;
+        double tall = track.tall() / 2.0;
+        relief.lay(SoftShapes.mass(x, y, 0.58, tall + 0.12, 0.08, 650), MOSS.getFirst());
+        relief.lay(SoftShapes.thicket(x + 0.05, y + 0.07, 0.42, tall - 0.04, 651), SUNK);
+        Shape tangle = SoftShapes.thicket(x, y, 0.42, tall - 0.04, 651);
+        relief.lay(tangle, BRUSH);
+        for (int i = 0; i < SPRAYS.length; i++) {
+            double[] at = SPRAYS[i];
+            relief.layWithin(tangle, SoftShapes.thicket(x + at[0], y + at[1] * tall, at[2], at[3] * tall, 660 + i), BRUSH_LIT);
         }
     }
 }

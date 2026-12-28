@@ -106,24 +106,30 @@ final class HiveComb {
         Color bottom = cell.kind() < this.look.filled() ? this.look.full() : this.look.empty();
         relief.lay(hole, Tones.toward(this.look.wall(), this.look.shade(), open));
         relief.layWithin(hole, moved(hole, 0.05 * open, 0.13 * open), Tones.toward(this.look.wall(), bottom, open));
-        Path2D.Double rim = new Path2D.Double();
-        for (int i = 0; i <= 2; i++) {
-            FlatShapes.to(rim, corners[i][0], corners[i][1]);
-        }
-        relief.lay(new BasicStroke((float) (RIM * open + 0.004), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND).createStrokedShape(rim),
-                Tones.toward(this.look.wall(), this.look.rim(), open));
+        relief.lay(edge(corners, 0, RIM * open + 0.004), Tones.toward(this.look.wall(), this.look.rim(), open));
     }
 
-    /** Small cells closed with wax over those of {@code wax}, side by side as in any comb. */
+    /** The two sides of a hexagon that follow its corner {@code from}, as a line {@code wide}. */
+    private static Shape edge(double[][] corners, int from, double wide) {
+        Path2D.Double line = new Path2D.Double();
+        for (int i = from; i <= from + 2; i++) {
+            FlatShapes.to(line, corners[i][0], corners[i][1]);
+        }
+        return new BasicStroke((float) wide, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND).createStrokedShape(line);
+    }
+
+    /** Small cells under lids of wax over those of {@code wax}, side by side as in any comb: they stand up where an open cell sinks. */
     private void cap(LaidPieces relief, Landmark wax) {
         double down = CAP * TALL;
         for (int i = 0; i * CAP * 1.5 < wax.wide(); i++) {
             for (int j = 0; j < 2; j++) {
                 double x = wax.x() + 0.1 + i * CAP * 1.5;
                 double y = wax.y() + 0.5 + (j - 0.5) * down + (i % 2 == 0 ? 0 : down / 2) - down / 4;
-                float lit = 0.25f + 0.45f * (float) Noise.of(i * 7 + j, 71);
-                relief.lay(FlatShapes.polygon(FlatShapes.hexagon(x + 0.03, y + 0.07, CAP, 0, 1)), this.look.shade());
-                relief.lay(FlatShapes.polygon(FlatShapes.hexagon(x, y, CAP * 0.92, 0, 1)), Tones.toward(this.look.wall(), this.look.rim(), lit));
+                float lit = 0.1f * (float) Noise.of(i * 7 + j, 71);
+                relief.lay(FlatShapes.polygon(FlatShapes.hexagon(x + 0.02, y + 0.06, CAP, 0, 1)), this.look.shade());
+                relief.lay(FlatShapes.polygon(FlatShapes.hexagon(x, y, CAP * 0.95, 0, 1)), Tones.toward(this.look.wall(), this.look.rim(), 0.2f + lit));
+                relief.lay(FlatShapes.polygon(FlatShapes.hexagon(x - 0.01, y - 0.04, CAP * 0.66, 0, 0.9)), Tones.toward(this.look.wall(), this.look.rim(), 0.6f + lit));
+                relief.lay(edge(FlatShapes.hexagon(x, y, CAP * 0.92, 0, 1), 3, 0.025), this.look.rim());
             }
         }
     }

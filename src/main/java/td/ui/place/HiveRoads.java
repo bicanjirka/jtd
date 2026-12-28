@@ -21,14 +21,20 @@ final class HiveRoads {
     static final double STEP = 0.2;
     /** A stretch shorter than this, in cells, is where two roads only meet. */
     private static final double SHORTEST = 0.8;
+    /** How many steps a road's bed runs on over the ground of the road it meets: past the bend where the two part. */
+    private static final int CARRIED_ON = 6;
 
     private final List<Road> roads = new ArrayList<>();
 
-    /** A stretch of ground some lane runs on, from its first point to its last. */
-    record Road(List<Vec2> line, boolean open) {
+    /**
+     * A stretch of ground some lane runs on, from its first point to its last, and its {@code bed}: the same carried on, the
+     * way its lane goes, into the roads it meets, so that strips laid along both lie as one road.
+     */
+    record Road(List<Vec2> line, List<Vec2> bed, boolean open) {
 
         Road {
             line = List.copyOf(line);
+            bed = List.copyOf(bed);
         }
 
         /** Whether it runs over a cell of {@code landmark}. */
@@ -58,23 +64,18 @@ final class HiveRoads {
     /** Lays what of {@code lane} runs on ground no lane before it took; the first lane's ground is every act's main road. */
     private void lay(List<Vec2> lane, boolean open) {
         List<Road> before = List.copyOf(this.roads);
-        List<Vec2> own = new ArrayList<>();
+        int from = 0;
         for (int i = 0; i <= lane.size(); i++) {
-            boolean ends = i == lane.size() || isTaken(before, lane.get(i));
-            if (!ends) {
-                if (own.isEmpty() && i > 0) {
-                    own.add(lane.get(i - 1));
-                }
-                own.add(lane.get(i));
+            if (i < lane.size() && !isTaken(before, lane.get(i))) {
                 continue;
             }
-            if (own.size() * STEP >= SHORTEST) {
-                if (i < lane.size()) {
-                    own.add(lane.get(i));
-                }
-                this.roads.add(new Road(own, open || before.isEmpty()));
+            int first = Math.max(0, from - 1);
+            int past = Math.min(lane.size(), i + 1);
+            if ((i - first) * STEP >= SHORTEST) {
+                List<Vec2> bed = lane.subList(Math.max(0, first - CARRIED_ON), Math.min(lane.size(), past + CARRIED_ON));
+                this.roads.add(new Road(lane.subList(first, past), bed, open || before.isEmpty()));
             }
-            own.clear();
+            from = i + 1;
         }
     }
 

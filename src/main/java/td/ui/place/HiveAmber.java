@@ -1,0 +1,188 @@
+package td.ui.place;
+
+import td.ui.paint.ColorAlpha;
+import td.ui.paint.FlatShapes;
+import td.ui.paint.QueenAmber;
+import td.ui.paint.Tones;
+
+import java.awt.Color;
+import java.awt.Shape;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
+import java.awt.geom.Path2D;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The queen's chamber: the Warden's own amber, as large as her cell, with her in it until the last round. Sealed, it is a
+ * wall somebody comes up to and stands before; open, the brood comes out of the hole in its near side.
+ */
+final class HiveAmber {
+
+    /** In cells: how far it reaches, how far up the screen its height shows, and where the middle of its foot lies over its near edge. */
+    private static final double REACH = 0.97;
+    private static final double LIFT = 0.56;
+    private static final double MIDDLE = -1.02;
+    private static final double QUEEN = 0.94;
+    private static final double ASLANT = 0.5;
+    /** Her legs on one side, down along her from where each begins: how far out and down its knee lies, and its foot. */
+    private static final double[][] LEGS = {{-0.05, 0.42, -0.22, 0.56, -0.44}, {0.02, 0.5, 0.0, 0.72, -0.1}};
+    /** How much of her the amber before her hides. */
+    private static final double CLOUDED = 0.42;
+    private static final Look SEALED = new Look(new Planes(new Color(0x544934), new Color(0x483B24), new Color(0x372817), new Color(0x23160C)),
+            new Color(0x260C08), new Color(0x877043));
+    private static final Look WOKEN = new Look(new Planes(new Color(0x8A6A2C), new Color(0x7A5419), new Color(0x633B06), new Color(0x3E1F03)),
+            new Color(0x4A1408), new Color(0xB08A40));
+    private static final Look BURNING = new Look(new Planes(new Color(0xB48F42), new Color(0x9E6F20), new Color(0x804E08), new Color(0x522A04)),
+            new Color(0x5E170B), new Color(0xD9B25C));
+    private static final Look SPENT = new Look(new Planes(new Color(0x4A3A22), new Color(0x3B2A14), new Color(0x2C1C0C), new Color(0x1B0F06)),
+            new Color(0x1B0F06), new Color(0x1B0F06));
+    private static final Color HOLE = new Color(0x0D0703);
+    /** The hole, as corners across and up from the middle of the lump's foot, in cells. */
+    private static final double[] MOUTH = {0.27, 0.95, 0.2, 0.5, 0.3, 0.12, 0.52, -0.1, 0.8, -0.14, 1.2, -0.2, 1.2, 0.95};
+
+    private HiveAmber() {
+    }
+
+    /** The tones of the lump: of its flat top, its lit planes, its others and those in shade. */
+    private record Planes(Color top, Color light, Color body, Color shade) {
+
+        Planes toward(Planes other, float share) {
+            return new Planes(Tones.toward(this.top, other.top, share), Tones.toward(this.light, other.light, share),
+                    Tones.toward(this.body, other.body, share), Tones.toward(this.shade, other.shade, share));
+        }
+    }
+
+    /** The lump, and in it her body and her crown. */
+    private record Look(Planes planes, Color queen, Color crown) {
+
+        Look toward(Look other, float share) {
+            return new Look(this.planes.toward(other.planes, share), Tones.toward(this.queen, other.queen, share),
+                    Tones.toward(this.crown, other.crown, share));
+        }
+    }
+
+    /** What has become of it: {@code sealed} or open, how far it {@code glows} of the most it does, and whether she is {@code gone}. */
+    record State(boolean sealed, float glows, boolean gone) {
+    }
+
+    static StandingPieces of(State state) {
+        StandingPieces amber = new StandingPieces();
+        amber.castRound(0.12, MIDDLE + 0.34, 1.04, 0.62);
+        Look look = state.sealed() ? SEALED : state.gone() ? SPENT : WOKEN.toward(BURNING, state.glows());
+        LaidPieces lump = lump(look, state.gone());
+        if (state.sealed()) {
+            amber.back().lay(lump, 0, 0);
+            return amber;
+        }
+        Area hole = new Area(LaidPieces.outline(MOUTH));
+        hole.transform(AffineTransform.getTranslateInstance(0, MIDDLE));
+        Area cut = new Area(hole);
+        cut.intersect(whole());
+        amber.back().lay(cut, HOLE);
+        // How thick the amber is, seen in the far side of the hole.
+        Area lip = new Area(cut);
+        lip.subtract(cut.createTransformedArea(AffineTransform.getTranslateInstance(0.09, 0.07)));
+        amber.back().lay(lip, look.planes().light());
+        lump.layInto(amber.front(), hole);
+        return amber;
+    }
+
+    private static LaidPieces lump(Look look, boolean gone) {
+        LaidPieces lump = new LaidPieces();
+        Area whole = whole();
+        lump.lay(whole, look.planes().body());
+        double clouded = gone ? 1 : CLOUDED;
+        if (!gone) {
+            queen(lump, look);
+        }
+        for (int band = 0; band < QueenAmber.BANDS; band++) {
+            // The three sides toward the viewer, the left of them in the light.
+            for (int side = 0; side < QueenAmber.SIDES / 2; side++) {
+                lump.lay(plane(band, side), ColorAlpha.faded(tone(look.planes(), band, side), clouded));
+            }
+        }
+        lump.layWithin(whole, plane(1, 3), ColorAlpha.faded(look.planes().light(), clouded));
+        lump.layWithin(whole, plane(2, 3), ColorAlpha.faded(look.planes().top(), clouded));
+        lump.layWithin(whole, plane(2, 5), ColorAlpha.faded(look.planes().shade(), clouded));
+        lump.lay(top(), ColorAlpha.faded(look.planes().top(), gone ? 1 : 0.5));
+        return lump;
+    }
+
+    /** All the lump hides. */
+    private static Area whole() {
+        Area whole = new Area(top());
+        for (int band = 0; band < QueenAmber.BANDS; band++) {
+            for (int side = 0; side < QueenAmber.SIDES; side++) {
+                whole.add(new Area(plane(band, side)));
+            }
+        }
+        return whole;
+    }
+
+    /** The planes are lighter the higher they lie and the further to the left. */
+    private static Color tone(Planes planes, int band, int side) {
+        return switch (side + band) {
+            case 0, 1 -> planes.shade();
+            case 2 -> planes.body();
+            case 3 -> planes.light();
+            default -> planes.top();
+        };
+    }
+
+    private static Shape plane(int band, int side) {
+        double[][] corners = {at(band, side), at(band, side + 1), at(band + 1, side + 1), at(band + 1, side)};
+        return LaidPieces.outline(corners[0][0], corners[0][1], corners[1][0], corners[1][1], corners[2][0], corners[2][1], corners[3][0], corners[3][1]);
+    }
+
+    private static Shape top() {
+        double[] corners = new double[2 * QueenAmber.SIDES];
+        for (int side = 0; side < QueenAmber.SIDES; side++) {
+            System.arraycopy(at(QueenAmber.BANDS, side), 0, corners, 2 * side, 2);
+        }
+        return LaidPieces.outline(corners);
+    }
+
+    private static double[] at(int level, int side) {
+        double[] corner = QueenAmber.corner(level, side);
+        return new double[] {corner[0] * REACH, MIDDLE + (corner[1] - LIFT * corner[2]) * REACH};
+    }
+
+    /** She as she lies in it, aslant, her head away from the viewer: all in one tone but her crown, so she is told by her shape. */
+    private static void queen(LaidPieces onto, Look look) {
+        LaidPieces her = new LaidPieces();
+        Color wing = Tones.toward(look.queen(), look.planes().body(), 0.45f);
+        Color band = Tones.toward(look.queen(), look.planes().shade(), 0.6f);
+        for (int side = -1; side <= 1; side += 2) {
+            for (double[] leg : LEGS) {
+                StandingPieces.beam(her, look.queen(), 0.045, 0, leg[0], side * leg[1], leg[2]);
+                StandingPieces.beam(her, look.queen(), 0.035, side * leg[1], leg[2], side * leg[3], leg[4]);
+            }
+            her.lay(half(QueenAmber.wing(), side * 0.95, false), wing);
+        }
+        Shape body = half(QueenAmber.body(), 1, true);
+        her.lay(body, look.queen());
+        for (double at : new double[] {0.34, 0.54}) {
+            her.layWithin(body, LaidPieces.outline(-1, at, 1, at, 1, at + 0.06, -1, at + 0.06), band);
+        }
+        her.lay(half(QueenAmber.crown(), 1, true), look.crown());
+        AffineTransform lying = AffineTransform.getTranslateInstance(-0.1, MIDDLE - 0.36);
+        lying.rotate(ASLANT);
+        lying.scale(QUEEN, QUEEN);
+        onto.lay(her, lying);
+    }
+
+    /** The shape whose one side is {@code outline}, {@code out} times as far out from the middle of her, on both sides if it is {@code whole}. */
+    private static Shape half(List<double[]> outline, double out, boolean whole) {
+        List<double[]> round = new ArrayList<>(outline);
+        if (whole) {
+            outline.reversed().forEach(p -> round.add(new double[] {p[0], -p[1]}));
+        }
+        Path2D.Double shape = new Path2D.Double();
+        for (double[] p : round) {
+            FlatShapes.to(shape, out * p[1], -p[0]);
+        }
+        shape.closePath();
+        return shape;
+    }
+}

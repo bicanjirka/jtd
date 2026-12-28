@@ -64,7 +64,7 @@ final class AmberHiveLevel {
             ActDefinition.of("The Swarming", LaneOpening.in(11, HIVE_ROAD), LaneOpening.in(11, FOREST_TRACK),
                     LaneOpening.in(12, LOWER_OPENING), LaneOpening.in(14, VILLAGE_HIVE_ROAD)));
 
-    /** Those from the bridge on lie on roads, whose cells are closed without them. */
+    /** Those from the bridge on lie on roads, whose cells are closed without them; those before it lie beyond the far edge and close none. */
     private static final List<Landmark> LANDMARKS = List.of(
             Landmark.at(LandmarkKind.CITY, 17, 0).over(3, 3),
             Landmark.at(LandmarkKind.CHAMBER, 2, 5).over(2, 2),
@@ -77,6 +77,8 @@ final class AmberHiveLevel {
             Landmark.at(LandmarkKind.PEAK, 9, 0).over(2, 1), Landmark.at(LandmarkKind.PEAK, 15, 0).over(2, 1),
             Landmark.at(LandmarkKind.TREE, 6, 0), Landmark.at(LandmarkKind.TREE, 6, 8), Landmark.at(LandmarkKind.TREE, 8, 9),
             Landmark.at(LandmarkKind.TREE, 7, 11), Landmark.at(LandmarkKind.TREE, 8, 11), Landmark.at(LandmarkKind.TREE, 8, 12),
+            Landmark.at(LandmarkKind.TREE, 6, -1).over(3, 1),
+            Landmark.at(LandmarkKind.PEAK, 10, -1).over(3, 1), Landmark.at(LandmarkKind.PEAK, 14, -1).over(3, 1),
             Landmark.at(LandmarkKind.BRIDGE, 13, 1).over(1, 2),
             Landmark.at(LandmarkKind.BARRICADE, 7, 7).over(1, 3),
             Landmark.at(LandmarkKind.HURDLE, 17, 11),

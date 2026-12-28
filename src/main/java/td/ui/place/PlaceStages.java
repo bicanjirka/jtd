@@ -125,7 +125,8 @@ public final class PlaceStages {
      */
     private static List<SceneryPiece> standingIn(PlaceStage stage) {
         return switch (stage.motif()) {
-            case RAIN, DUNES, FISSURES, NONE, COMB, PLATES, FLAGSTONES -> List.of();
+            case COMB -> HiveStanding.of(stage.landmarks());
+            case RAIN, DUNES, FISSURES, NONE, PLATES, FLAGSTONES -> List.of();
         };
     }
 

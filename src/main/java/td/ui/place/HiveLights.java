@@ -3,15 +3,15 @@ package td.ui.place;
 import td.board.Landmark;
 import td.board.LandmarkKind;
 import td.path.Vec2;
-import td.ui.paint.FlatShapes;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.LinearGradientPaint;
+import java.awt.MultipleGradientPaint;
 import java.awt.RadialGradientPaint;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Point2D;
-import java.util.List;
 
 /** The light that lies still on the ground: before the city's open gate, or round the queen's amber once it is open. */
 final class HiveLights {
@@ -19,8 +19,9 @@ final class HiveLights {
     /** Over so many rounds before the last one the amber lights more ground each round, and none once she has gone out. */
     private static final int NEARING = 3;
     private static final Color GATE = new Color(0xC58A3A);
-    /** In cells: how far the gate's light falls. */
-    private static final double FAN = 2.6;
+    /** In cells: how far the gate's light falls along the road, and how far to its sides. */
+    private static final double SPILL_LONG = 3.4;
+    private static final double SPILL_WIDE = 0.46;
 
     private final HiveMap map;
 
@@ -38,23 +39,23 @@ final class HiveLights {
             }
         }
         if (this.map.stage().act() == 0) {
-            fan(g, this.map.roads().main().line());
+            spill(g, this.map.roads().main());
         }
     }
 
-    /** Light that falls out of the gate {@code road} begins in and widens along it. */
-    private static void fan(Graphics2D g, List<Vec2> road) {
-        Vec2 gate = road.getFirst();
-        Vec2 on = road.get(1);
-        double length = Math.hypot(on.x() - gate.x(), on.y() - gate.y());
-        double wayX = (on.x() - gate.x()) / length;
-        double wayY = (on.y() - gate.y()) / length;
-        g.setPaint(new LinearGradientPaint(new Point2D.Double(gate.x(), gate.y()),
-                new Point2D.Double(gate.x() + wayX * FAN, gate.y() + wayY * FAN), new float[] {0, 1},
-                new Color[] {faded(GATE, 0.2), faded(GATE, 0)}));
-        g.fill(FlatShapes.polygon(new double[] {gate.x() - wayY * 0.3, gate.y() + wayX * 0.3}, new double[] {gate.x() + wayY * 0.3, gate.y() - wayX * 0.3},
-                new double[] {gate.x() + wayX * FAN + wayY * 0.8, gate.y() + wayY * FAN - wayX * 0.8},
-                new double[] {gate.x() + wayX * FAN - wayY * 0.8, gate.y() + wayY * FAN + wayX * 0.8}));
+    /** Light out of the gate {@code road} begins in: it lies along the road, on its strip alone, and is gone before it bends. */
+    private static void spill(Graphics2D g, HiveRoads.Road road) {
+        Vec2 gate = road.line().getFirst();
+        Vec2 on = road.line().get(1);
+        AffineTransform along = AffineTransform.getTranslateInstance(gate.x(), gate.y());
+        along.rotate(on.x() - gate.x(), on.y() - gate.y());
+        along.scale(SPILL_LONG, SPILL_WIDE);
+        Area lit = new Area(along.createTransformedShape(new Ellipse2D.Double(-1, -1, 2, 2)));
+        lit.intersect(new Area(HiveStrips.worn(road)));
+        g.setPaint(new RadialGradientPaint(new Point2D.Double(), 1, new Point2D.Double(), new float[] {0, 0.25f, 0.5f, 0.75f, 1},
+                new Color[] {faded(GATE, 0.2), faded(GATE, 0.165), faded(GATE, 0.095), faded(GATE, 0.03), faded(GATE, 0)},
+                MultipleGradientPaint.CycleMethod.NO_CYCLE, MultipleGradientPaint.ColorSpaceType.SRGB, along));
+        g.fill(lit);
     }
 
     private static void glow(Graphics2D g, double x, double y, double reach, Color color, double strength) {

@@ -4,6 +4,7 @@ import td.ui.being.BeingPainter;
 import td.ui.paint.BossLook;
 import td.ui.paint.BossLooks;
 import td.ui.paint.ColorAlpha;
+import td.ui.paint.QueenAmber;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
@@ -11,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The lump of amber the Warden is held in, sealed or for good: six unlike sides broken in three planes up to a flat top, in
- * body radii round the middle of its foot. Her being is seen through it, and it closes over her as she is killed.
+ * The lump of amber the Warden is held in, sealed or for good, in body radii round the middle of its foot. Her being is seen
+ * through it, and it closes over her as she is killed.
  */
 final class AmberLump {
 
@@ -22,17 +23,11 @@ final class AmberLump {
     static final Color BODY = BeingPainter.mix(LOOK.material().lit(), LOOK.material().dark(), 0.12);
     static final Color SHADE = BeingPainter.mix(LOOK.material().lit(), LOOK.material().dark(), 0.8);
     static final Color DARK = BeingPainter.mix(LOOK.material().dark(), LOOK.dark(), 0.55);
-    static final int SIDES = 6;
-    /** The corners round it, foot, belly, shoulder and top: how far out each lies and how high. */
-    private static final double[][] OUT = {{0.8, 0.86, 0.78, 0.84, 0.82, 0.78}, {1.0, 1.08, 0.94, 1.04, 1.0, 0.96},
-        {0.8, 0.92, 0.76, 0.86, 0.84, 0.74}, {0.44, 0.6, 0.4, 0.5, 0.52, 0.38}};
-    private static final double[][] HIGH = {{0, 0, 0, 0, 0, 0}, {0.5, 0.62, 0.46, 0.58, 0.5, 0.6}, {1.12, 1.24, 1.04, 1.16, 1.2, 1.08},
-        {1.52, 1.6, 1.46, 1.5, 1.58, 1.52}};
-    private static final double[] TURN = {0.1, -0.08, 0.06, -0.1, 0.08, -0.04};
+    static final int SIDES = QueenAmber.SIDES;
+    static final int BANDS = QueenAmber.BANDS;
     /** How much lower a larger one stands, which keeps all of its far side behind the smaller one's. */
     private static final double LOWER = 1.4;
     private static final double LAP = 0.22;
-    static final int BANDS = OUT.length - 1;
     /** How much of what lies in it its near side hides, and how far that side's tones stand apart so its planes show all the same. */
     private static final double SEEN_THROUGH = 0.22;
     private static final double APART = 1.45;
@@ -42,10 +37,8 @@ final class AmberLump {
 
     /** The {@code side}th corner round it at {@code level}, 0 its foot, {@link #BANDS} its top, {@code grown} times as far out and as much lower. */
     static double[] corner(int level, int side, double grown) {
-        int i = Math.floorMod(side, SIDES);
-        double angle = 2 * Math.PI * i / SIDES + TURN[i];
-        double out = OUT[level][i] * grown;
-        return new double[] {out * Math.cos(angle), out * Math.sin(angle), HIGH[level][i] - LOWER * (grown - 1)};
+        double[] corner = QueenAmber.corner(level, side);
+        return new double[] {corner[0] * grown, corner[1] * grown, corner[2] - LOWER * (grown - 1)};
     }
 
     /** The plane on {@code side} between {@code band}'s level and the next. */

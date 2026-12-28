@@ -65,6 +65,13 @@ Each comes with the place's next stage, as the ground spreads from the middle ov
 | The wax over the lower opening breaks away | 12 | wants one: dry wax cracking |
 | The village hive's road is trodden free | 14 | none needed; the hive's own stirring says it |
 | The thicket on the forest track is gone, the comb is lit and the village goes ashen | 11 | part of the turn, above |
+| The barricade's beams are gone with the thicket | 11 | `amb.barricade.breaks`, above |
+| The city's gate is shut and its windows are lit; the village's windows go out | 11 | `amb.gate.shuts`, above; the windows none |
+| The queen's amber has a hole in its side and glows | 11 | `amb.amber.opens`, above |
+| The rubble under the bridge and the cart on the farm road are cleared | 4, 6; both are back before 11 | the one for all side roads, above; none as they come back |
+| The village hive stirs: light in its mouth | 13 | wants a little: a hum behind straw |
+| The village hive is torn open and the hurdle before it is gone | 14 | wants one: straw tearing, then the hum let out |
+| The amber glows more, then stands empty and dark | 14, 15; 16 | none; the Warden's own arrival says it |
 | More cells of the comb are full, the amber's light reaches further | 12 to 16 | none |
 
 ## How the code tells it
