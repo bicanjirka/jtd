@@ -8,6 +8,7 @@ import td.wave.WaveScript;
 import td.wave.WaveScript.Fault;
 import td.world.GameWorld;
 import td.world.LoadedLevel;
+import td.world.PathRuntime;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +37,7 @@ public record RoundCheck(List<Lane> lanes, Optional<RoundSplit> split) {
     /** {@code typed} as round {@code round}, counted from 1, of the level in play. */
     static RoundCheck of(GameWorld world, int round, RoundDefinition typed) {
         LoadedLevel level = world.level();
+        List<PathRuntime> played = level.lanesAt(round - 1);
         List<Lane> lanes = new ArrayList<>();
         int worth = 0;
         for (int lane = 0; lane < typed.lanes().size(); lane++) {
@@ -43,7 +45,7 @@ public record RoundCheck(List<Lane> lanes, Optional<RoundSplit> split) {
             worth += read.content().map(WaveContent::bounty).orElse(0);
             int path = lane;
             lanes.add(new Lane(read.content().map(content -> new Wave(world, content, path)
-                    .withPath(path, level.paths().get(path).pace())), read.fault()));
+                    .withPath(path, played.get(path).pace())), read.fault()));
         }
         boolean faulty = lanes.stream().anyMatch(lane -> lane.fault().isPresent());
         RoundSplit split = round == level.waveCount() ? RoundSplit.ofLast(worth) : RoundSplit.of(typed.pays(), worth);

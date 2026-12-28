@@ -84,18 +84,23 @@ final class PowerBench {
                 .filter(mechanic -> mechanic.fits(walking)).toList());
     }
 
-    /** {@code level} with only its round {@code round}, on every lane it has. */
+    /** {@code level} with only its round {@code round}, on every lane open in it. */
     static LevelDefinition oneRound(LevelDefinition level, int round) {
-        return rebuilt(level, paidLike(level, round, level.rounds().get(round).lanes()));
+        return rebuilt(level, round, level.rounds().get(round).lanes());
     }
 
-    /** {@code level} with only what its round {@code round} sends down lane {@code lane}. */
+    /** {@code level} with only what its round {@code round} sends down lane {@code lane} of those open in it. */
     static LevelDefinition oneLane(LevelDefinition level, int round, int lane) {
         List<String> lanes = new ArrayList<>();
-        for (int i = 0; i < level.paths().size(); i++) {
+        for (int i = 0; i < level.rounds().get(round).lanes().size(); i++) {
             lanes.add(i == lane ? level.rounds().get(round).lane(i) : NOTHING);
         }
-        return rebuilt(level, paidLike(level, round, lanes));
+        return rebuilt(level, round, lanes);
+    }
+
+    /** A round that sends nothing down any lane {@code level} has open in its round {@code round}, counted from 1. */
+    static RoundDefinition quiet(LevelDefinition level, int round) {
+        return RoundDefinition.of(Collections.nCopies(level.lanesIn(round).size(), NOTHING).toArray(String[]::new));
     }
 
     /**
@@ -105,7 +110,7 @@ final class PowerBench {
     private static List<RoundDefinition> paidLike(LevelDefinition level, int round, List<String> lanes) {
         RoundDefinition alone = RoundDefinition.of(lanes.toArray(String[]::new));
         boolean last = round + 1 >= level.rounds().size();
-        return last ? List.of(alone) : List.of(alone, RoundDefinition.of(Collections.nCopies(lanes.size(), NOTHING).toArray(String[]::new)));
+        return last ? List.of(alone) : List.of(alone, quiet(level, round + 2));
     }
 
     /** What each round of {@code level} says it pays before it is played, in the order of the rounds. */
@@ -115,8 +120,10 @@ final class PowerBench {
         return engine.waveProgress().rounds().stream().map(RoundSummary::pay).toList();
     }
 
-    private static LevelDefinition rebuilt(LevelDefinition level, List<RoundDefinition> rounds) {
-        return level.withRounds(rounds).withStartingCredits(0).withStartingLives(UNLIMITED_LIVES);
+    /** {@code level} from its round {@code round} on, so on that round's lanes, sending {@code lanes} in its place and nothing after. */
+    private static LevelDefinition rebuilt(LevelDefinition level, int round, List<String> lanes) {
+        return level.fromRound(round + 1).withRounds(paidLike(level, round, lanes)).withStartingCredits(0)
+                .withStartingLives(UNLIMITED_LIVES);
     }
 
     /** Lets {@code level}'s first round walk through with nothing in its way. */

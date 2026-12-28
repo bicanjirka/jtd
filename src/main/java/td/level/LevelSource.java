@@ -1,6 +1,7 @@
 package td.level;
 
 import java.util.function.Function;
+import java.util.function.IntUnaryOperator;
 
 /**
  * A level as it is authored in two places: all but its waves in code, and those in a file.
@@ -19,8 +20,10 @@ record LevelSource(String id, Function<LevelWaves, LevelDefinition> level) {
         return this.unread().name();
     }
 
-    int lanes() {
-        return this.unread().paths().size();
+    /** How many lanes are open in each round, counted from 1: as many lines as its file holds for that round. */
+    IntUnaryOperator lanes() {
+        LevelDefinition unread = this.unread();
+        return round -> unread.lanesIn(round).size();
     }
 
     private LevelDefinition unread() {

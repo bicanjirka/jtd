@@ -27,11 +27,11 @@ public final class PlaceStages {
     /** Those of {@code level}, whose sign lays {@code signs} and whose sign's boss comes in the round {@code bossRound}, if it does. */
     public static PlaceStages of(LoadedLevel level, List<GroundSignDraw> signs, OptionalInt bossRound) {
         GroundMotif motif = level.ground().motif();
-        if (!hasPlace(motif) || level.paths().isEmpty()) {
+        if (!hasPlace(motif) || level.roads().isEmpty()) {
             return new PlaceStages(List.of(Optional.empty()), level.board().maxX());
         }
         List<Path> lanes = new ArrayList<>();
-        for (PathRuntime lane : level.paths()) {
+        for (PathRuntime lane : level.roads()) {
             lanes.add(lane.lane().authored());
         }
         List<Vec2> marks = new ArrayList<>();

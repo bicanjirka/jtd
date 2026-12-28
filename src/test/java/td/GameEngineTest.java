@@ -5,7 +5,10 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import td.board.BoardGround;
 import td.board.BoardMood;
+import td.board.Landmark;
+import td.board.LandmarkKind;
 import td.cell.CellHighlight;
 import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
@@ -30,11 +33,14 @@ import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
+import td.enemy.EnemyMobVisitor;
 import td.enemy.EnemyObservation;
 import td.enemy.FellCalledAction;
 import td.enemy.IdentifiedTrait;
 import td.enemy.LaneBreaks;
 import td.enemy.LeakCost;
+import td.enemy.MechanicAction;
+import td.enemy.NearestWallBreakRule;
 import td.enemy.OnDeathTrigger;
 import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
@@ -55,6 +61,8 @@ import td.fixtures.LevelFixtures;
 import td.fixtures.MagazineFixtures;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.level.ActDefinition;
+import td.level.LaneOpening;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.path.Breach;
@@ -125,10 +133,12 @@ import td.zone.ZonePulse;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -1270,7 +1280,7 @@ class GameEngineTest {
         LevelDefinition level = LevelFixtures.levelWith(rounds, 100).withCustomEnemies(List.of(WEAKLING));
         LevelDefinition elsewhere = LevelFixtures.biggerLevelWith(rounds, 100).withCustomEnemies(List.of(WEAKLING));
         LevelDefinition oneMoreLane = LevelDefinition.of(level.name(), 5, 7,
-                LevelFixtures.twoPathLevelWith(List.of()).paths(), List.of(RoundDefinition.of("e", "e"), RoundDefinition.of("e", "e")));
+                LevelFixtures.twoPathLevelWith(List.of()).roads(), List.of(RoundDefinition.of("e", "e"), RoundDefinition.of("e", "e")));
         GameEngine engine = FakeGameHost.newBoundEngine();
         Optional<String> beforeAnyLevel = engine.changeRounds(level);
         engine.loadLevel(level);
@@ -1285,7 +1295,7 @@ class GameEngineTest {
 
     /** A cell the level's smoothed curve covers and its raw corners do not. */
     private static Point aCellOnlyTheSmoothedCurveCovers(LevelDefinition level) {
-        PathDefinition path = level.paths().getFirst();
+        PathDefinition path = level.roads().getFirst();
         List<Vec2> rawPolyline = path.corners().stream()
                 .map(cell -> new Vec2(BoardFixtures.cellCenter(cell.x()), BoardFixtures.cellCenter(cell.y())))
                 .toList();
@@ -1744,6 +1754,287 @@ class GameEngineTest {
 
         assertThat(IntStream.range(0, 5)).noneMatch(y -> engine.cells().at(2, y).buildable());
         assertThat(engine.cells().at(1, 2).buildable()).isTrue();
+    }
+
+    /** Which of the level's roads the lanes in play are, by their number among all. */
+    private static List<Integer> roadsInPlay(GameEngine engine) {
+        LoadedLevel level = engine.getGameWorld().level();
+        List<Path> roads = level.roads().stream().map(road -> road.lane().authored()).toList();
+        return level.paths().stream().map(lane -> roads.indexOf(lane.lane().authored())).toList();
+    }
+
+    /** On a level in two acts whose every open lane sends one enemy that only walks. */
+    private static GameEngine engineInTwoActs(int lives) {
+        GameEngine engine = FakeGameHost.newBoundEngine(RandomSource.seeded(7));
+        engine.loadLevel(LevelFixtures.twoActLevelSending("weakling").withCustomEnemies(List.of(WEAKLING)).withStartingLives(lives));
+        return engine;
+    }
+
+    @Test
+    void theLanesInPlayAreThoseOfTheRoundThatComesAndOfTheRoundThatIsOutUntilTheLevelIsWon() {
+        GameEngine engine = engineInTwoActs(1_000);
+        List<List<Integer>> waiting = new ArrayList<>();
+        List<List<Integer>> out = new ArrayList<>();
+
+        for (int round = 0; round < LevelFixtures.ROADS_OF_ACT_ROUNDS.size(); round++) {
+            int sent = 1_000 * round + 1;
+            waiting.add(roadsInPlay(engine));
+            engine.requestNextWave();
+            engine.doTick(sent);
+            out.add(roadsInPlay(engine));
+            for (int t = sent + 1; t < sent + 900 && engine.getGameWorld().enemies().aliveCount() > 0; t++) {
+                engine.doTick(t);
+            }
+        }
+
+        assertThat(waiting).isEqualTo(LevelFixtures.ROADS_OF_ACT_ROUNDS);
+        assertThat(out).isEqualTo(LevelFixtures.ROADS_OF_ACT_ROUNDS);
+        assertThat(engine.outcome()).isEqualTo(LevelOutcome.WON);
+        assertThat(roadsInPlay(engine)).isEqualTo(LevelFixtures.ROADS_OF_ACT_ROUNDS.getLast());
+    }
+
+    @Test
+    void aRoundJumpedToEitherWayOrSkippedToPutsItsLanesInPlay() {
+        GameEngine engine = engineInTwoActs(1_000);
+
+        engine.requestJumpToWave(5);
+        engine.doTick(1);
+        List<Integer> jumpedOn = roadsInPlay(engine);
+        engine.requestJumpToWave(2);
+        engine.doTick(2);
+        List<Integer> jumpedBack = roadsInPlay(engine);
+        for (int t = 3; t < 6; t++) {
+            engine.requestSkipWave();
+            engine.doTick(t);
+        }
+        List<Integer> skippedOn = roadsInPlay(engine);
+
+        assertThat(jumpedOn).isEqualTo(LevelFixtures.ROADS_OF_ACT_ROUNDS.get(4));
+        assertThat(jumpedBack).isEqualTo(LevelFixtures.ROADS_OF_ACT_ROUNDS.get(1));
+        assertThat(engine.waveProgress().index()).isEqualTo(4);
+        assertThat(skippedOn).isEqualTo(LevelFixtures.ROADS_OF_ACT_ROUNDS.get(3));
+    }
+
+    @Test
+    void aWaveRestartedAndAGameLoadedStandOnTheLanesOfTheirRoundWhateverWasInPlay() {
+        GameEngine engine = engineInTwoActs(1_000);
+        engine.requestJumpToWave(3);
+        engine.doTick(1);
+        playedWave(engine, 2);
+        List<Integer> onceTheActWasOver = roadsInPlay(engine);
+        GameSave sent = engine.checkpoint().orElseThrow();
+        GameEngine loaded = engineInTwoActs(1_000);
+
+        Optional<String> restarted = engine.restartWave();
+        Optional<String> problem = loaded.restore(GameSaveText.read(GameSaveText.write(sent)).save().orElseThrow());
+
+        assertThat(restarted).isEmpty();
+        assertThat(problem).isEmpty();
+        assertThat(onceTheActWasOver).isEqualTo(LevelFixtures.ROADS_OF_ACT_ROUNDS.get(3));
+        assertThat(roadsInPlay(engine)).isEqualTo(LevelFixtures.ROADS_OF_ACT_ROUNDS.get(2));
+        assertThat(roadsInPlay(loaded)).isEqualTo(LevelFixtures.ROADS_OF_ACT_ROUNDS.get(2));
+    }
+
+    @Test
+    void aLevelLostInAnActsLastRoundKeepsThatActsLanes() {
+        GameEngine engine = engineInTwoActs(1);
+        engine.requestJumpToWave(3);
+        engine.doTick(1);
+
+        playedWave(engine, 2);
+
+        assertThat(engine.outcome()).isEqualTo(LevelOutcome.LOST);
+        assertThat(roadsInPlay(engine)).isEqualTo(LevelFixtures.ROADS_OF_ACT_ROUNDS.get(2));
+    }
+
+    /** Rounds 2 and 5 are the first with a lane that opened, round 3 an act's last and round 4 the next act's first. */
+    @ParameterizedTest
+    @ValueSource(ints = {2, 3, 4, 5})
+    void aWaveReplaysTickForTickFromItsSaveOnEitherSideOfAnOpeningAndOfAnActsBeginning(int round) {
+        EnemyDefinition marcher = EnemyDefinition.of("marcher", "Marcher", 400, 7, 1.28f, BodyArchetype.CIRCLE);
+        LevelDefinition level = LevelFixtures.twoActLevelSending("4 marcher").withCustomEnemies(List.of(marcher))
+                .withStartingCredits(100_000).withStartingLives(1_000);
+        GameEngine played = FakeGameHost.newBoundEngine(RandomSource.seeded(7));
+        played.loadLevel(level);
+        placeTower(played, TowerFactory.Type.SNIPER, 1, 2);
+        placeTower(played, TowerFactory.Type.BURST, 3, 2);
+        placeTower(played, TowerFactory.Type.MORTAR, 5, 2);
+        placeTower(played, TowerFactory.Type.BEACON, 3, 4);
+        placeTower(played, TowerFactory.Type.OBELISK, 1, 6);
+        placeTower(played, TowerFactory.Type.AERIE, 3, 6);
+        placeTower(played, TowerFactory.Type.SCORCHER, 5, 6);
+        for (int before = 1; before < round; before++) {
+            playedWave(played, 4_000 * before);
+        }
+
+        List<String> wentOn = playedWave(played, 4_000 * round);
+        GameSave sent = played.checkpoint().orElseThrow();
+        GameEngine loaded = FakeGameHost.newBoundEngine(RandomSource.seeded(99));
+        loaded.loadLevel(level);
+        Optional<String> problem = loaded.restore(GameSaveText.read(GameSaveText.write(sent)).save().orElseThrow());
+        List<String> replayed = playedWave(loaded, 50);
+
+        assertThat(problem).isEmpty();
+        assertThat(wentOn).hasSizeGreaterThan(10);
+        assertThat(replayed).containsExactlyElementsOf(wentOn);
+    }
+
+    @Test
+    void theCellsOfEveryActsRoadsAndOfALandmarkOnTheBoardAreClosedWhicheverRoundIsPlayed() {
+        Landmark onTheBoard = Landmark.at(LandmarkKind.HOUSE, 2, 8).over(2, 1);
+        Landmark beyondTheEdge = Landmark.at(LandmarkKind.PEAK, 5, -1);
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.twoActLevelSending("e")
+                .withGround(BoardGround.plain().withLandmarks(List.of(onTheBoard, beyondTheEdge))));
+        List<Set<Point>> closed = new ArrayList<>();
+
+        for (int round = 1; round <= LevelFixtures.ROADS_OF_ACT_ROUNDS.size(); round++) {
+            engine.requestJumpToWave(round);
+            engine.doTick(round);
+            closed.add(IntStream.range(0, 7 * 9).mapToObj(cell -> new Point(cell % 7, cell / 7))
+                    .filter(cell -> !engine.cells().at(cell.x(), cell.y()).buildable()).collect(Collectors.toSet()));
+        }
+
+        Set<Point> roadsAndLandmark = IntStream.range(0, 7 * 9).mapToObj(cell -> new Point(cell % 7, cell / 7))
+                .filter(cell -> cell.y() % 2 == 1 || cell.y() == 8 && (cell.x() == 2 || cell.x() == 3)).collect(Collectors.toSet());
+        assertThat(closed).containsOnly(roadsAndLandmark);
+    }
+
+    @Test
+    void aTowerRestsFacingTheSameWayWhicheverRoundItIsBuiltIn() {
+        GameEngine first = engineInTwoActs(5);
+        GameEngine later = engineInTwoActs(5);
+        later.requestJumpToWave(5);
+        later.doTick(1);
+
+        double builtFirst = TowerFixtures.sniper(first.getGameWorld(), 3, 8).kind().getTurretAim().currentRadians();
+        double builtLater = TowerFixtures.sniper(later.getGameWorld(), 3, 8).kind().getTurretAim().currentRadians();
+
+        assertThat(roadsInPlay(later)).isNotEqualTo(roadsInPlay(first));
+        assertThat(builtLater).isEqualTo(builtFirst);
+    }
+
+    /** Lanes out along row 0 and back along row 4, the first with a wall that bars a shortcut down column 2: the first act's, then one more that opens, then the next act's. */
+    private static LevelDefinition walledLevelInTwoActs() {
+        List<Point> outAndBack = List.of(new Point(0, 0), new Point(4, 0), new Point(4, 4), new Point(0, 4));
+        PathDefinition walled = PathDefinition.of(outAndBack)
+                .withShortcuts(List.of(new ShortcutDefinition(new Point(2, 0), new Point(2, 4))));
+        PathDefinition opening = PathDefinition.of(List.of(new Point(0, 6), new Point(4, 6)));
+        PathDefinition walledToo = PathDefinition.of(outAndBack)
+                .withShortcuts(List.of(new ShortcutDefinition(new Point(2, 0), new Point(2, 4))));
+        return LevelDefinition.inActs("Walled Acts", 5, 7, List.of(
+                        ActDefinition.of("First", LaneOpening.in(1, walled), LaneOpening.in(2, opening)),
+                        ActDefinition.of("Second", LaneOpening.in(3, walledToo))),
+                List.of(RoundDefinition.of("weakling"), RoundDefinition.of("weakling", "weakling"), RoundDefinition.of("weakling"),
+                        RoundDefinition.of("weakling")))
+                .withCustomEnemies(List.of(WEAKLING));
+    }
+
+    /** Round {@code round} of {@link #walledLevelInTwoActs} played, the first of its act, with the act's wall brought down in it. */
+    private static GameEngine engineWithAWallDownAfterRound(int round) {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(walledLevelInTwoActs());
+        engine.requestJumpToWave(round);
+        engine.doTick(1);
+        engine.nextWave();
+        engine.doTick(2);
+        EnemyMob breaker = engine.getGameWorld().enemies().getEnemies()[0];
+        LaneBreaks.open(engine.getGameWorld(), breaker.accept(mob -> mob), engine.getGameWorld().level().laneAt(0).shortcuts().getFirst());
+        breaker.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+        engine.doTick(3);
+        return engine;
+    }
+
+    @Test
+    void aFallenWallStaysDownWhenALaneOpensInItsActAndNoWallIsDownWhenTheNextActBegins() {
+        GameEngine engine = engineWithAWallDownAfterRound(1);
+        LoadedLevel withTheLaneOpened = engine.getGameWorld().level();
+
+        playedWave(engine, 100);
+        LoadedLevel inTheNextAct = engine.getGameWorld().level();
+
+        assertThat(withTheLaneOpened.pathCount()).isEqualTo(2);
+        assertThat(withTheLaneOpened.laneAt(0).breaches()).hasSize(1);
+        assertThat(inTheNextAct.pathCount()).isEqualTo(1);
+        assertThat(inTheNextAct.laneAt(0).shortcuts()).hasSize(1);
+        assertThat(inTheNextAct.laneAt(0).breaches()).isEmpty();
+    }
+
+    /** Round 1 is the first act's first, round 3 the second act's. */
+    @ParameterizedTest
+    @ValueSource(ints = {1, 3})
+    void aSavedBreachComesBackOnTheLanesOfTheSavesRoundWhicheverLanesWereInPlay(int round) {
+        GameEngine engine = engineWithAWallDownAfterRound(round);
+        GameSave save = engine.save().orElseThrow();
+        LoadedLevel saved = engine.getGameWorld().level();
+        GameEngine loaded = FakeGameHost.newBoundEngine();
+        loaded.loadLevel(walledLevelInTwoActs());
+        loaded.requestJumpToWave(4 - round);
+        loaded.doTick(1);
+
+        Optional<String> problem = loaded.restore(GameSaveText.read(GameSaveText.write(save)).save().orElseThrow());
+
+        assertThat(problem).isEmpty();
+        assertThat(save.breaches()).hasSize(1);
+        assertThat(loaded.save()).contains(save);
+        assertThat(loaded.getGameWorld().level().pathCount()).isEqualTo(saved.pathCount());
+        assertThat(loaded.getGameWorld().level().laneAt(0).path()).isEqualTo(saved.laneAt(0).path());
+    }
+
+    /** The wall it aimed at as it fell comes down on its next tick, and by then the round it ended is over. */
+    @Test
+    void anEnemyThatFellAsItsActEndedBringsNoWallDownOnTheNextActsLanes() {
+        NearestWallBreakRule breaks = new NearestWallBreakRule();
+        EnemyDefinition breaker = EnemyFixtures.simpleDefinition("breaker")
+                .withAbilities(List.of(new Ability(AbilityTerm.TOPPLE, new OnDeathTrigger(), new MechanicAction(breaks))))
+                .withMechanics(List.of(breaks));
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(walledLevelInTwoActs().withCustomEnemies(List.of(WEAKLING, breaker)).withRounds(List.of(
+                RoundDefinition.of("weakling"), RoundDefinition.of("breaker", "e"), RoundDefinition.of("weakling"),
+                RoundDefinition.of("weakling"))));
+        engine.requestJumpToWave(2);
+        engine.doTick(1);
+        engine.requestNextWave();
+        engine.doTick(2);
+        engine.doTick(3);
+        EnemyMob sent = engine.getGameWorld().enemies().getEnemies()[0];
+
+        sent.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+        engine.doTick(4);
+        boolean overOnItsDeath = engine.isWaveReady();
+        engine.doTick(5);
+        engine.doTick(6);
+
+        assertThat(sent.validTarget()).isFalse();
+        assertThat(overOnItsDeath).isTrue();
+        assertThat(engine.getGameWorld().level().pathCount()).isEqualTo(1);
+        assertThat(engine.getGameWorld().level().laneAt(0).breaches()).isEmpty();
+    }
+
+    @Test
+    void enemiesBoundForOneExitAreAsFarAlongAsTheWayTheyHaveLeftAndOneWithAnExitOfItsOwnAsFarAsItWalkedOfItsLane() {
+        LevelDefinition level = LevelDefinition.of("Shared Exit", 7, 8, List.of(
+                        PathDefinition.of(List.of(new Point(0, 1), new Point(6, 1))),
+                        PathDefinition.of(List.of(new Point(6, 4), new Point(6, 1))),
+                        PathDefinition.of(List.of(new Point(0, 6), new Point(3, 6)))),
+                List.of(RoundDefinition.of("weakling", "weakling", "weakling"))).withCustomEnemies(List.of(WEAKLING));
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(level);
+        List<Double> lengths = engine.getGameWorld().level().paths().stream()
+                .map(lane -> lane.lane().course().orElseThrow().totalLength()).toList();
+        engine.nextWave();
+
+        for (int t = 1; t < 40; t++) {
+            engine.doTick(t);
+        }
+
+        List<DefinedEnemyMob> byLane = Arrays.stream(engine.getGameWorld().enemies().getEnemies())
+                .map(enemy -> enemy.accept(EnemyMobVisitor.AS_DEFINED)).sorted(Comparator.comparingInt(DefinedEnemyMob::pathIndex)).toList();
+        assertThat(lengths.get(1)).isLessThan(lengths.get(0));
+        assertThat(1.0 - byLane.get(0).pathShare()).isCloseTo(byLane.get(0).distanceToExit() / lengths.get(0), within(1e-5));
+        assertThat(1.0 - byLane.get(1).pathShare()).isCloseTo(byLane.get(1).distanceToExit() / lengths.get(0), within(1e-5));
+        assertThat(1.0 - byLane.get(2).pathShare()).isCloseTo(byLane.get(2).distanceToExit() / lengths.get(2), within(1e-5));
+        assertThat(byLane).allMatch(mob -> mob.pathShare() > 0);
     }
 
     @Test

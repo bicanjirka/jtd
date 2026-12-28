@@ -65,7 +65,7 @@ final class WavePage {
     /** The console's line before {@code level}'s rows. */
     static String heading(LevelDefinition level) {
         return String.format(Locale.ROOT, "%s: starts with %d credits, %d lives, %d lanes", level.name(),
-                level.startingCredits(), level.startingLives(), level.paths().size());
+                level.startingCredits(), level.startingLives(), level.roads().size());
     }
 
     /** The table of {@code level}'s {@code rows}, without the level's column. */
@@ -75,7 +75,7 @@ final class WavePage {
                 .noted(String.format(Locale.ROOT, "Starts with %d credits: %.1f towers at the average price of %.0f. "
                                 + "%d lives, %d lanes.", level.startingCredits(),
                         level.startingCredits() / yardstick.steps().getFirst().cost(),
-                        yardstick.steps().getFirst().cost(), level.startingLives(), level.paths().size()))
+                        yardstick.steps().getFirst().cost(), level.startingLives(), level.roads().size()))
                 .heating("room", "even");
     }
 

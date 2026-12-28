@@ -94,7 +94,7 @@ record HuntSetup(long seed, int level, int waves, int credits, int lives, boolea
         List<RoundDefinition> rounds = new ArrayList<>();
         for (int round = 0; round < this.waves; round++) {
             List<String> lanes = new ArrayList<>();
-            for (int lane = 0; lane < level.paths().size(); lane++) {
+            for (int lane = 0; lane < level.lanesIn(round + 1).size(); lane++) {
                 lanes.add(script(random, catalog, 1 + random.nextInt(7)));
             }
             int pay = random.nextInt(30);

@@ -1,10 +1,13 @@
 package td.level;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import td.board.BoardGround;
 import td.enemy.BodyArchetype;
 import td.enemy.EnemyDefinition;
 import td.enemy.RankedEnemy;
+import td.fixtures.LevelFixtures;
 import td.path.PathColor;
 import td.path.Point;
 import td.spell.LevelSpellSet;
@@ -13,6 +16,7 @@ import td.wave.RoundDefinition;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -34,14 +38,14 @@ class LevelDefinitionTest {
 
         paths.add(lane());
 
-        assertThat(level.paths()).hasSize(1);
+        assertThat(level.roads()).hasSize(1);
     }
 
     @Test
     void theStoredPathsCannotBeMutatedThroughTheirAccessor() {
         LevelDefinition level = level(List.of(lane()));
 
-        assertThatThrownBy(() -> level.paths().add(lane()))
+        assertThatThrownBy(() -> level.roads().add(lane()))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
@@ -148,5 +152,34 @@ class LevelDefinitionTest {
 
         assertThatThrownBy(() -> level.withCardColor(PathColor.of(40, 50, 60)))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /** The rounds of the level in two acts, each lane's script naming its round and its lane, but for round {@code other}'s, which names {@code scripts} lanes. */
+    private static List<RoundDefinition> roundsNaming(int other, int scripts) {
+        return IntStream.rangeClosed(1, LevelFixtures.ROADS_OF_ACT_ROUNDS.size()).mapToObj(round -> RoundDefinition.of(
+                IntStream.range(0, round == other ? scripts : LevelFixtures.ROADS_OF_ACT_ROUNDS.get(round - 1).size())
+                        .mapToObj(lane -> round + "." + lane).toArray(String[]::new))).toList();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1, 2", "2, 1", "4, 2", "5, 3"})
+    void aRoundThatNamesAnotherCountOfScriptsThanLanesAreOpenInItIsRefusedByItsNumber(int round, int scripts) {
+        LevelDefinition level = LevelFixtures.twoActLevelSending("e");
+
+        assertThatThrownBy(() -> level.withRounds(roundsNaming(round, scripts)))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageStartingWith("Round " + round + " ");
+    }
+
+    @Test
+    void aLevelTakenFromALaterRoundKeepsEveryRoadAndThatRoundsScriptsAndPlaysItOnItsLanesFromTheFirst() {
+        LevelDefinition level = LevelFixtures.twoActLevelSending("e").withRounds(roundsNaming(0, 0));
+
+        LevelDefinition taken = level.fromRound(3);
+
+        assertThat(taken.roads()).isEqualTo(level.roads());
+        assertThat(taken.rounds()).isEqualTo(level.rounds().subList(2, 6));
+        assertThat(taken.lanesIn(1)).isEqualTo(level.lanesIn(3));
+        assertThat(taken.lanesIn(2)).isEqualTo(level.lanesIn(4));
+        assertThat(taken.lanesIn(3)).isEqualTo(level.lanesIn(5));
     }
 }

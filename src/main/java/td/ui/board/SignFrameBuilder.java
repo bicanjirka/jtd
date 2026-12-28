@@ -20,7 +20,8 @@ import java.util.OptionalInt;
 
 /**
  * Describes what a level's {@link GroundSign} lays in its ground after each count of rounds sent. It is a function of
- * the level's lanes and its script alone, so it is worked out once per level and only looked up by the frame.
+ * the level's lanes and its script alone, so it is worked out once per level and only looked up by the frame. The lanes
+ * are those of the round its boss comes in, and of the first round where none does.
  */
 final class SignFrameBuilder {
 
@@ -38,13 +39,15 @@ final class SignFrameBuilder {
     private static final double SAME_PLACE_CELLS = 0.5;
 
     private final LoadedLevel level;
+    private final List<PathRuntime> lanes;
     private final List<ArcLengthPath> courses;
     private final float cell;
 
     private SignFrameBuilder(LoadedLevel level) {
         this.level = level;
+        this.lanes = level.lanesAt(this.bossRound().orElse(0));
         List<ArcLengthPath> found = new ArrayList<>();
-        for (PathRuntime path : level.paths()) {
+        for (PathRuntime path : this.lanes) {
             Optional<ArcLengthPath> course = path.lane().course();
             if (course.isPresent()) {
                 found.add(course.get());
@@ -60,7 +63,7 @@ final class SignFrameBuilder {
      */
     static List<List<GroundSignDraw>> byRoundsSent(LoadedLevel level) {
         SignFrameBuilder signs = new SignFrameBuilder(level);
-        if (signs.courses.size() != level.pathCount()) {
+        if (signs.courses.size() != signs.lanes.size()) {
             return List.of(List.of());
         }
         return switch (level.ground().sign()) {
@@ -123,9 +126,9 @@ final class SignFrameBuilder {
     private ArcLengthPath bossCourse() {
         OptionalInt round = this.bossRound();
         if (round.isPresent()) {
-            for (int lane = 0; lane < this.courses.size(); lane++) {
-                if (this.sendsTheBoss(this.level.paths().get(lane).waves().get(round.getAsInt()))) {
-                    return this.courses.get(lane);
+            for (Wave wave : this.level.wavesAt(round.getAsInt())) {
+                if (this.sendsTheBoss(wave)) {
+                    return this.courses.get(wave.getPathIndex());
                 }
             }
         }

@@ -12,6 +12,9 @@ import java.util.stream.Stream;
  * the walls that are down. A wall brought down where the lane already skips ground at either end of its shortcut lies
  * open, but the lane doesn't take it, unless its shortcut skips all that ground itself. A lane may also be turned over,
  * to run from its end to its start over the same ground, its cuts kept; turned, it has no wall anyone could charge.
+ * <p>
+ * Lanes that leave the board by one exit count progress on the longest of them ({@link #rankedOn}), so whoever joined
+ * from a shorter one is as far along as the one walking beside it.
  */
 public final class Lane {
 
@@ -19,16 +22,19 @@ public final class Lane {
     private final List<Shortcut> shortcuts;
     private final List<Breach> breaches;
     private final boolean backwards;
+    /** The least length progress along it is counted on: that of the longest lane to its exit; nothing for a lane alone. */
+    private final double ranked;
     /** The shortcuts it takes, in the order it comes to them. */
     private final List<Shortcut> taken;
     private final Path path;
     private final Optional<ArcLengthPath> course;
 
-    private Lane(Path authored, List<Shortcut> shortcuts, List<Breach> breaches, boolean backwards) {
+    private Lane(Path authored, List<Shortcut> shortcuts, List<Breach> breaches, boolean backwards, double ranked) {
         this.authored = authored;
         this.shortcuts = List.copyOf(shortcuts);
         this.breaches = List.copyOf(breaches);
         this.backwards = backwards;
+        this.ranked = ranked;
         this.taken = takenOf(breaches.stream().map(breach -> shortcuts.get(breach.wall())).toList());
         Optional<ArcLengthPath> whole = ArcLengthPath.of(authored);
         Path forward = whole.filter(_ -> !this.taken.isEmpty()).map(lane -> cut(lane, this.taken)).orElse(authored);
@@ -38,7 +44,7 @@ public final class Lane {
 
     /** With no walls. */
     public static Lane of(Path path) {
-        return new Lane(path, List.of(), List.of(), false);
+        return new Lane(path, List.of(), List.of(), false, 0);
     }
 
     /** This with one more wall, standing, between two distances along the lane as authored. */
@@ -47,29 +53,47 @@ public final class Lane {
                 .orElseThrow(() -> new IllegalArgumentException("No shortcut along a lane of no length"));
         Shortcut next = Shortcut.along(whole, this.shortcuts.size(), from, to);
         return new Lane(this.authored, Stream.concat(this.shortcuts.stream(), Stream.of(next)).toList(), this.breaches,
-                this.backwards);
+                this.backwards, this.ranked);
     }
 
     /** This with the wall of {@code breach} down as well; itself where that is down already. */
     public Lane opened(Breach breach) {
         return this.isOpen(this.shortcuts.get(breach.wall())) ? this
                 : new Lane(this.authored, this.shortcuts, Stream.concat(this.breaches.stream(), Stream.of(breach)).toList(),
-                        this.backwards);
+                        this.backwards, this.ranked);
     }
 
     /** This with every wall up. */
     public Lane whole() {
-        return this.breaches.isEmpty() ? this : new Lane(this.authored, this.shortcuts, List.of(), this.backwards);
+        return this.breaches.isEmpty() ? this : new Lane(this.authored, this.shortcuts, List.of(), this.backwards, this.ranked);
     }
 
     /** This running from its end to its start; itself where it does already, so a lane turned twice is turned once. */
     public Lane turned() {
-        return this.backwards ? this : new Lane(this.authored, this.shortcuts, this.breaches, true);
+        return this.backwards ? this : new Lane(this.authored, this.shortcuts, this.breaches, true, this.ranked);
     }
 
     /** This running from its start to its end, as authored; itself where it does already. */
     public Lane forward() {
-        return this.backwards ? new Lane(this.authored, this.shortcuts, this.breaches, false) : this;
+        return this.backwards ? new Lane(this.authored, this.shortcuts, this.breaches, false, this.ranked) : this;
+    }
+
+    /**
+     * This with progress along it counted on {@code length} pixels wherever it is shorter itself: the length of the
+     * longest lane that leaves by its exit.
+     */
+    public Lane rankedOn(double length) {
+        return new Lane(this.authored, this.shortcuts, this.breaches, this.backwards, length);
+    }
+
+    /** The length progress along it is counted on: its own as it runs now, or that of the longest lane to its exit. */
+    public double measure() {
+        return this.measureOf(this.course.map(ArcLengthPath::totalLength).orElse(0.0));
+    }
+
+    /** {@link #measure} for a course of {@code length} pixels that began on it: one of several laps counts on its own. */
+    public double measureOf(double length) {
+        return Math.max(length, this.ranked);
     }
 
     /** Whether it runs from its end to its start. */

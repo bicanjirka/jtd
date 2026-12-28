@@ -291,7 +291,13 @@ A builder and the painter of what it describes sit in one package and meet only 
   every lane at once in one publish, each enemy but a boss turned about on a course of its own; a wave sent and a game
   restored run forward again. One enemy may fly a straight cut of its lane (`Lane.cut`), on a course of
   its own, Airborne, and land back on its lane's course where the cut ends (`PathMotion.flyTo`).
-- **Rounds.** Every path has the same wave count, and round *N* spawns every path's wave *N*.
+- **Acts.** A level's lanes belong to acts (`ActDefinition`): the act in play in a round is the last that has begun, and
+  a lane of it may open with a later round. `LoadedLevel.paths()` is the lanes enemies walk now, `roads()` every lane of
+  every act, which all close their cells, and `lanesAt(round)` those of another round. `GameEngine.stand` is the one
+  place the round is set, and it republishes the lanes with it (`GameWorld.changeRound`); within an act they stay as a
+  fight left them. Lanes of an act that end on one corner share the longest one's measure, so their enemies rank by
+  the way left to the exit.
+- **Rounds.** A round has one wave for each lane open in it (`LoadedLevel.wavesAt`), and sending it spawns them all.
 - **The rounds' files.** A level's starting credits and rounds are a text file (`LevelWaveFiles`), and the file is the truth.
   `WaveSession` reads it as a level starts or restarts and hands the level to the engine; a faulty one leaves the menu, or
   the game in play, as it was. With Dev on (the `dev` key of `PlayerSettings`) it is read again each time the loop
@@ -321,7 +327,8 @@ A builder and the painter of what it describes sit in one package and meet only 
   [0006](adr/0006-paths-are-pixel-geometry.md),
   [0044](adr/0044-a-lane-changes-by-handing-out-courses.md),
   [0048](adr/0048-a-lane-turned-over-is-a-fights-and-never-saved.md),
-  [0059](adr/0059-a-levels-waves-are-a-text-file.md).
+  [0059](adr/0059-a-levels-waves-are-a-text-file.md),
+  [0061](adr/0061-a-level-is-played-in-acts-and-its-lanes-follow-the-round.md).
 
 ## 7. Stats, effects and hits
 

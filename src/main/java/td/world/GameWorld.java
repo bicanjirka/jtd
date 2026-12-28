@@ -232,6 +232,15 @@ public class GameWorld {
         this.level = this.level.withEveryLane(change);
     }
 
+    /**
+     * From now on the lanes in play are those {@code roundsPast} rounds past leave ({@link LoadedLevel#inRound}), in one
+     * write. The game loop as a round ends, or whoever puts a game back while the loop is stopped: only the engine calls
+     * it, where it sets its round.
+     */
+    public void changeRound(int roundsPast) {
+        this.level = this.level.inRound(roundsPast);
+    }
+
     /** {@link CellGrid#empty()} when no level is installed. */
     public CellGrid cells() {
         return this.level.cells();

@@ -121,6 +121,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0058](0058-a-tower-kind-is-put-together-by-its-factory.md) | A tower kind is put together by its factory |
 | [0059](0059-a-levels-waves-are-a-text-file.md) | A level's waves are a text file, read from the sources wherever there are any |
 | [0060](0060-the-menu-describes-its-own-sound-scene.md) | The menu describes its own sound scene, on the EDT |
+| [0061](0061-a-level-is-played-in-acts-and-its-lanes-follow-the-round.md) | A level is played in acts, and its lanes follow the round |
 
 Superseded and retired (history; these statuses never change again):
 

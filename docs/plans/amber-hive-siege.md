@@ -1,7 +1,7 @@
 # Plan: The Amber Hive, siege and swarming
 
 Implements [`docs/features/FEATURE-amber-hive-siege-and-swarming.md`](../features/FEATURE-amber-hive-siege-and-swarming.md).
-Written on 2026-12-28 against `b078594f2` (branch `amber-hive-siege`, base `2eb3e6f53`). The approved look of both halves:
+Written on 2026-12-28 against `b078594f2` (branch `amber-hive-siege`, base `71c571367`). The approved look of both halves:
 [`concept-siege.png`](../features/amber-hive-siege-art/concept-siege.png),
 [`concept-swarming.png`](../features/amber-hive-siege-art/concept-swarming.png); where things lie:
 [`map-draft.png`](../features/amber-hive-siege-art/map-draft.png).
@@ -33,7 +33,7 @@ player counts it, from 1; "rounds past" counts from 0.
 8. **Who is under or inside is known from the road walked.** For each lane in play the board works out, once a level, the
    stretches that lie under the bridge or inside a gate, the amber or the village hive's mouth. A walker in such a stretch is
    placed behind that piece's front; a boss never is. Bars and badges stay signals, above all scenery.
-9. **Landmarks are data.** The level lists what stands where (`Landmark`: a kind and its cells); the builder closes their
+9. **Landmarks are data.** The level lists what stands where (`Landmark`: a kind and the rectangle of cells it takes); the builder closes their
    cells and the place decides how each kind is drawn. A landmark beyond the top edge closes nothing: it is skyline.
 10. **The place** is a fourth `Place`, `HivePlace`, under the motif the level already has. Its stage knows the act, the roads
     open in the round that comes and all roads of the level. The turn is a change of stage with a scene between; a game loaded or
@@ -71,13 +71,14 @@ Checked in the code by the planner unless a line says who reported it.
 | `LaneOpening(round, lane)` | `td.level` | new | "This lane opens with this round." `LaneOpening.in(round, lane)` |
 | `LevelDefinition` | `td.level` | changed | Component `paths` becomes `acts`. `paths()` is gone: a reader says `roads()` (every lane of every act, as authored) or `lanesIn(round)`. `of(name, w, h, paths, rounds)` stays and makes one act named after the level. `fromRound(round)`: the level from that round on, acts and openings moved with it. A round's script count is checked against the lanes open in it |
 | `WaveFileText`, `LevelSource` | `td.level` | changed | The lane count is asked per round |
-| `Acts(all, now, open)` | `td.world` | new | The acts of a loaded level and where play stands in them: which act, how many of its lanes are open |
-| `ActRuntime(name, firstRound, lanes, opensIn)` | `td.world` | new | One act built: its `PathRuntime`s whole and forward, and the round each opens with |
-| `LoadedLevel` | `td.world` | changed | Gains `acts`. `paths()` is the lanes in play. `inRound(roundsPast)`, `lanesAt(roundsPast)`, `roads()`, `act()`; `wavesAt(round)` reads the lanes of that round |
-| `GameWorld.changeRound(roundsPast)` | `td.world` | new method | Publishes the level in that round, on the game loop, beside `changeLane` and `changeEveryLane` |
-| `GameEngine` | `td` | changed | One private method assigns the round and publishes its lanes |
-| `Lane.measure()` | `td.path` | new | The length this lane's progress is counted on: its own, or the longest of the lanes that share its exit (`rankedOn(length)`) |
-| `Landmark(kind, cells)`, `LandmarkKind` | `td.board` | new | What stands or lies on a level's board, as data; `BoardGround.withLandmarks(...)` |
+| `Acts(all, now, inPlay)` | `td.world` | new | The acts of a loaded level and where play stands in them: which act, and its open lanes as they run now. It holds the lanes in play itself, so the level has one state for them and not a count beside a list. `after(roundsPast)`, `roads()` |
+| `ActRuntime(name, lanes, opensAfter)` | `td.world` | new | One act built: its `PathRuntime`s whole and forward, and how many rounds are past when each opens |
+| `PathRuntime(lane, color, pace)` | `td.world` | changed | Loses its waves: a lane that opens late has none for the rounds before, and absence would need a value |
+| `LoadedLevel` | `td.world` | changed | Component `paths` becomes `acts`, and it gains `waves`, a list per round with one wave for each lane open in it. `paths()` is `acts.inPlay()`. `inRound(roundsPast)`, `lanesAt(round)`, `roads()`, `plays(index, lane)`; `wavesAt(round)` as before |
+| `GameWorld.changeRound(roundsPast)` | `td.world` | new method | Publishes the level in that round, on the game loop or while it is stopped (a restore and a load run on the EDT then), beside `changeLane` and `changeEveryLane` |
+| `GameEngine` | `td` | changed | One private method, `stand`, assigns the round and publishes its lanes; a loss publishes none |
+| `Lane.measure()`, `measureOf(length)` | `td.path` | new | The length this lane's progress is counted on: its own, or the longest of the lanes that share its exit (`rankedOn(length)`), and never less than the course walked |
+| `Landmark(kind, x, y, wide, tall)`, `LandmarkKind` | `td.board` | new | What stands or lies on a level's board, as data: `Landmark.at(kind, x, y).over(wide, tall)`, `takes(cellX, cellY)`; `BoardGround.withLandmarks(...)`. A rectangle, since `td.board` is a leaf of the layer map and may not hold a `td.path.Point`, and every landmark of the request is one once road cells count |
 | `PlaceStage` | `td.ui.render` | changed | Gains the act, the count of open lanes, every road of the level and the landmarks |
 | `SceneryDraw(piece, part)` | `td.ui.render` | new | One standing piece of a place, or its back, as a draw of the scene |
 | `SceneryPiece(kind, cells, row, cover)` | `td.ui.render` | new | Where a piece stands, the row it sorts at, and the ground it covers of a road, if any |
@@ -147,15 +148,21 @@ stateDiagram-v2
 **The invariant.** `world.level().paths()` are the lanes of `RoundState.roundsBefore()`: the round that comes while the board
 waits, the round that is out while one runs, the last round once the level is won. A level lost keeps the lanes it was lost on.
 
-- `GameEngine` assigns `this.round` in one private method, which calls `world.changeRound(next.roundsBefore())`. Every place
-  that assigns it today (a wave settled, sent, skipped, jumped to, a restore, an unload, a load, a change of the rounds) goes
-  through it.
+- `GameEngine` assigns `this.round` in one private method, `stand`, which calls `world.changeRound(next.roundsBefore())`
+  unless the level is lost: `roundsBefore()` of a level lost while the board waited is one less, and its enemies still walk.
+  Every place that assigns it today (a wave settled, sent, skipped, jumped to, a restore, an unload, a load, a change of
+  the rounds) goes through it.
 - `LoadedLevel.inRound` returns the same instance when act and open count stay, so the frame pipeline's per-level caches
   (`LaneSketch`) are rebuilt only when lanes change. Inside an act it keeps the lanes that are in play as they are, walls and
   all, and adds the opened one as authored. At a new act it takes that act's lanes as authored.
 - `GameRestorer` puts the level in the saved round first, then makes every lane whole and forward, then replays the breaches.
-- The lanes change only when a round is over, so on an empty board. What outlives its round and still names a lane is checked in
-  package A: remains on the ground, the live round's meter, the results sheet.
+- The lanes change only when a round is over, so with no enemy alive. What outlives its round and still names a lane, as
+  package A found it: a body lies on in the roster until the next wave is sent and still ticks, so it does nothing more once
+  its lane is out of play (`DefinedEnemyMob.lanePlayed`: a wall it aimed at as it fell would else come down on the next
+  act's lane of the same number); remains on the ground are the breaches of the lanes in play and go with them at an act's
+  beginning; the live round's meter sizes its lanes when its round is sent, and its view colours them by that round's
+  lanes; the results sheet draws every road.
+- A tool that puts an empty round behind a round it took out sizes it by the lanes of the round after (`PowerBench.quiet`).
 
 ### 3.3 Cells, landmarks and the rest heading
 
@@ -171,8 +178,10 @@ waits, the round that is out while one runs, the last round once the level is wo
 ### 3.4 One measure to an exit
 
 `LevelBuilder` gives every lane of an act that ends on the same authored corner the longest length among them
-(`lane.rankedOn(length)`), counted over the act's whole list, so an opening does not move anybody's progress. `PathMotion` reads
-`lane.measure()` where it reads the path's total length for progress today (four places), and `FinishLine` gets the measure for
+(`lane.rankedOn(length)`), counted over the act's whole list, so an opening does not move anybody's progress. Only a lane
+that shares its last corner with another is ranked, so every lane with an exit of its own counts bit for bit as before.
+`PathMotion` takes `lane.measureOf(length)` where it took the course's length for progress, which is never less than the
+course walked: a course in pieces or of several laps keeps its own. `FinishLine.lanesEndFrom` takes the measure for
 the end band. A side road's enemy is then as far along as its remaining way says. The forest track's enemies are further along
 than the main road's beside them before the track leaves, which is true: they have less road left.
 
@@ -228,11 +237,11 @@ figure; the heading keeps both marks at a crossing, which other levels have. The
 
 | Reader | Takes | Why |
 |---|---|---|
-| Towers, selectors, spells, `WallFrameBuilder`, `HeldAim`, `RemainsFrameBuilder`, `DevSpawnSection`, `LiveRoundView` | `LoadedLevel.paths()`, unchanged | the lanes enemies walk now |
-| `LevelBuilder` cells, `TowerSite`, `PlaceStages` (gaps, strips), `LevelCard`, `ResultsCard`, `EnemyCrowd`, `LookChecks` | `roads()` | everything the board holds |
-| `RoundGrid`, `PathWaveRow`, `SignFrameBuilder`, `EarlierRoundsXp`, `RoundCheck`, `RoundBasis`, `WaveSheetComposer`, `WavePage`, `WavePowerReport`, `RoundJudge`, `BookPage` | `lanesAt(round)` or `lanesIn(round)` | a round other than the present one |
-| `RoundStage`, `PowerBench.oneRound` and `oneLane`, `RoundMeter`, `BossCheck`, `HuntSetup`, `HarnessLoadout.boss` | `fromRound(round)`, then as today | one round taken out of its level |
-| `BoardSurvey`, `SearchingPlayer`, `DefencePricer`, `PairedTowers` | a survey per set of lanes in play | a player in code places for the roads of the round |
+| Towers, selectors, spells, `WallFrameBuilder`, `HeldAim`, `RemainsFrameBuilder`, `DevSpawnSection`, `DevControls`, `EnemyCrowd`, `PairedTowers`, `WaveSheetComposer` (only while its round is out) | `LoadedLevel.paths()`, unchanged | the lanes enemies walk now: a crowd or a dev spawn is sent down a lane in play |
+| `LevelBuilder` cells, `TowerSite`, `PlaceStages` (gaps, strips), `LevelCard`, `ResultsSheetText`, `LookChecks`, the lane count on `WavePage` and `BookPage`, whether `RoundGrid` keeps a column for lanes | `roads()` | everything the board holds |
+| `RoundGrid`, `PathWaveRow` (through `RoundEditor` and `LaneEditor`), `LiveRoundView`, `SignFrameBuilder` (the boss round's lanes), `EarlierRoundsXp`, `RoundCheck`, `WavePowerReport` and `RoundJudge` (XP by road), `RoundMeter`, `HuntSetup`, `BossCheck` (the last round's) | `lanesAt(round)` or `lanesIn(round)` | a round other than the present one |
+| `RoundStage`, `PowerBench.oneRound` and `oneLane` | `fromRound(round)`, then as today | one round taken out of its level. `HarnessLoadout.boss` is package C's |
+| `BoardSurvey.inRound`, read through `Turn.survey()` by every player, and `DefencePricer.Ground.ofRounds` | a survey per set of lanes in play | a player in code places for the roads of the round |
 
 ### 3.9 Decision records
 
@@ -359,7 +368,6 @@ flowchart LR
     E --> F[F life and turn]
     C --> G[G panels and card]
     C --> H[H rounds]
-    B --> H
     F --> Z[Closing]
     G --> Z
     H --> Z
@@ -374,9 +382,10 @@ flowchart LR
 | E | The scenery: what stands, and the skyline | Opus, medium | L | D | G, H |
 | F | Life between waves, and the turn | Opus, medium | M | E | G, H |
 | G | Panels, the strip of rounds and the card | Opus, medium | M | C | D, E, F, H |
-| H | The rounds | Fable, medium | M | C, and B as the Fable before it | D, E, F, G |
+| H | The rounds | Opus, medium ✅ | M | C | B, D, E, F, G |
 
-One Fable builds at a time: A, B, H in that order. D, E and F are one chain in one worktree after another; G has its own.
+One Fable builds at a time: A, then B. D, E and F are one chain, one after another; E begins while D is reviewed, since they own different
+files. C, G and H each have a worktree of their own.
 
 **Every brief** says, beside its section below: "You are the owner and long-term maintainer of jTD; its design is yours.
 Technical debt paid today multiplies in value over time." Start from the files the section names and read on where the change
@@ -601,6 +610,11 @@ would have to change his fight, which this feature does not touch.
 | F | a fresh Opus at high effort, on the films | V12 to V15, `docs/UI.md` "Alive between waves" and "Still while a wave is out" |
 | G and H | the coordinator; G's shots are looked at once by the Opus that reviews F | G: the request's "The player never sees more than four open roads" and its two lines on the card and the strip. H: `docs/BALANCE.md`'s gates and the request's rules for the rounds |
 
+✅ At most three rounds of fixes follow a review, the two final gates' too. Each round's fixes go to a fresh fixer and are checked by a fresh
+reviewer, who gets the brief, the decisions, the findings to be fixed and the old beside the new, and opens no new matter of taste: a
+finished agent is never woken for it. What the third round leaves goes into `TODO.md`; a defect of the rules, or what hides something
+the player acts on, does not: it is fixed.
+
 A finding has file and line, why it costs, the change, how to verify it and its size. Small ones the coordinator fixes; anything
 larger goes back to a fresh builder.
 
@@ -615,7 +629,7 @@ By the coordinator, after every package is in:
 4. ✅ **Gate 1: an Opus at high effort approves all graphics**: stills and films of both halves, every state of section 9,
    beside the three finished levels.
 5. ✅ **Gate 2: a Fable at high effort that saw none of the work approves the whole software solution and object design**,
-   against the request, this plan and its decision records, on the diff from `2eb3e6f53`.
+   against the request, this plan and its decision records, on the diff from `71c571367`.
 
 ## 8. Verification
 
@@ -663,7 +677,7 @@ Each names what no test can assert.
 
 | When | Run | Against |
 |---|---|---|
-| Before package A | `--store`; and `boss=warden --store` | the branch's base, `2eb3e6f53` |
+| Before package A | `--store`; and `boss=warden --store` | the branch's base, `71c571367` |
 | After A, after B | the short run | that base: tick and frame build no slower; a slower one gets a fix |
 | After C | the short run, then `--store` again | the crowded boards now stand on The Coil, which has no motif and no sign: tick and frame build no slower than the first base; its paint becomes the new base |
 | After E, after F | the short run; `boss=knight`; `boss=warden` | the short run against the base (the other boards got no slower); the two fights against the budget, and `boss=warden` against its base as the price of a finished ground, said in the commit |

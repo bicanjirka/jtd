@@ -8,6 +8,7 @@ import td.tower.TowerFactory;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * What the cheapest defence that holds a round costs, bought of the average tower the bench measured on a level's own
@@ -76,13 +77,20 @@ final class DefencePricer {
      */
     record Ground(Yardstick yardstick, List<Point> cells, List<double[]> reach) {
 
-        static Ground of(LevelDefinition level, Yardstick yardstick) {
-            BoardSurvey survey = BoardSurvey.of(level);
+        /** The board of each of {@code level}'s rounds, in their order: a round is defended on the lanes open in it. */
+        static List<Ground> ofRounds(LevelDefinition level, Yardstick yardstick) {
+            BoardSurvey board = BoardSurvey.of(level);
             BoardSurvey bench = BoardSurvey.of(BenchLane.sending(List.of(), "walker"));
             double cells = Arrays.stream(TowerFactory.Type.values())
                     .filter(type -> TowerSheet.isRival(type.name()))
                     .mapToDouble(type -> bench.reach(type) / bench.scale()).average().orElse(1);
             double onBench = bench.pathWithin(BenchLane.SUBJECT, cells * bench.scale(), 0) / bench.scale();
+            return IntStream.range(0, level.rounds().size()).mapToObj(round -> of(board.inRound(round), yardstick, cells, onBench))
+                    .toList();
+        }
+
+        /** {@code survey}'s lanes as a tower sees them that reaches {@code cells} cells, {@code onBench} of them on the bench. */
+        private static Ground of(BoardSurvey survey, Yardstick yardstick, double cells, double onBench) {
             List<double[]> reach = new ArrayList<>();
             for (Point cell : survey.buildable()) {
                 double[] shares = new double[survey.pathCount()];

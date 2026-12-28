@@ -70,7 +70,7 @@ final class LaneSketch {
                 lines.add(line.get());
                 double length = line.get().totalLength();
                 ends.add(List.copyOf(new ArcLengthPath.Stretch(line.get(),
-                        FinishLine.lanesEndFrom(length, level.board().scale()), length).points()));
+                        FinishLine.lanesEndFrom(length, lane.lane().measureOf(length), level.board().scale()), length).points()));
             } else {
                 ends.add(List.of());
             }

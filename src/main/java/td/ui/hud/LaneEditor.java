@@ -10,10 +10,12 @@ import td.util.ThreadConfined;
 import td.wave.WaveScript.Fault;
 import td.wave.WaveScriptSuggestions.Result;
 import td.world.GameWorld;
+import td.world.PathRuntime;
 
 import javax.swing.JPanel;
 
 import java.io.Serial;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -74,12 +76,13 @@ final class LaneEditor extends JPanel {
 
     /**
      * @param of     what the script comes to
+     * @param lanes  the lanes of its round
      * @param isDone whether the player is done with it for now
      */
-    void show(RoundCheck.Lane of, boolean isDone) {
+    void show(RoundCheck.Lane of, List<PathRuntime> lanes, boolean isDone) {
         this.check = of;
         this.done = isDone;
-        of.wave().ifPresent(this.pictures::setWave);
+        of.wave().ifPresent(wave -> this.pictures.setWave(wave, lanes));
         this.showFault();
     }
 

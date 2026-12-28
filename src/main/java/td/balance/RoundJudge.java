@@ -5,6 +5,7 @@ import td.balance.RoundMeter.RoundPower;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.IntFunction;
 
 /**
  * The wave stage's rules, on the rounds it measured: what a level has paid by each round, how its room to spend
@@ -38,8 +39,13 @@ final class RoundJudge {
         }
     }
 
-    /** Each of a level's {@code powers}, in order, against what it paid: it starts with {@code credits} on {@code lanes}. */
-    static List<RoundStanding> standings(int credits, int lanes, List<RoundPower> powers) {
+    /**
+     * Each of a level's {@code powers}, in order, against what it paid: it starts with {@code credits} on {@code lanes}
+     * lanes in all.
+     *
+     * @param lanesOf for a round, counted from 1, which of the level's lanes each of its scripts is sent down, by number
+     */
+    static List<RoundStanding> standings(int credits, int lanes, IntFunction<List<Integer>> lanesOf, List<RoundPower> powers) {
         double[] banks = new double[powers.size()];
         double bank = credits;
         for (RoundPower power : powers) {
@@ -53,8 +59,9 @@ final class RoundJudge {
             double had = banks[power.round() - 1];
             standings.add(new RoundStanding(power, had, had / power.need() / trend.at(power.round()),
                     Arrays.stream(earned).boxed().toList()));
-            for (int lane = 0; lane < earned.length; lane++) {
-                earned[lane] += power.lanes().get(lane).bounty();
+            List<Integer> sentDown = lanesOf.apply(power.round());
+            for (int lane = 0; lane < sentDown.size(); lane++) {
+                earned[sentDown.get(lane)] += power.lanes().get(lane).bounty();
             }
         }
         return standings;

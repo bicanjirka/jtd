@@ -88,6 +88,7 @@ public class PanelWaveInfo extends JPanel {
         Optional<WavesReadout.Round> round = pointed.or(this.readout::shown);
         this.heading.show(round, this.readout.sendable());
         LoadedLevel level = this.gameWorld == null ? LoadedLevel.none() : this.gameWorld.level();
-        this.grid.show(level, round.map(WavesReadout.Round::waves).orElse(List.of()));
+        this.grid.show(level, round.map(shown -> level.lanesAt(shown.index())).orElse(List.of()),
+                round.map(WavesReadout.Round::waves).orElse(List.of()));
     }
 }

@@ -37,7 +37,10 @@ final class PathMotion {
 
     private Lane lane;
     private Course course;
-    /** What its progress is a share of: the length of its lane as that runs now, or of a course in pieces. */
+    /**
+     * What its progress is a share of: the length of its lane as that runs now, or of a course in pieces, and no less than
+     * its lane's measure.
+     */
     private double measure;
     private double distanceAlong = 0;
     /** Where the last advance took it from; where it is, if it has been moved since. */
@@ -69,7 +72,7 @@ final class PathMotion {
         this.board = board;
         this.lane = level.laneAt(pathIndex);
         this.course = Course.of(way.courseOn(level, pathIndex), this.lane.path().points());
-        this.measure = this.course().map(ArcLengthPath::totalLength).orElse(0.0);
+        this.measure = this.course().map(course -> this.lane.measureOf(course.totalLength())).orElse(0.0);
         double spawnFacing = switch (this.course) {
             case Course.Along(ArcLengthPath arcPath) -> arcPath.poseAt(0).facingRadians();
             case Course.Standing _ -> 0.0;
@@ -336,7 +339,7 @@ final class PathMotion {
         if (!this.walksItsLane()) {
             return false;
         }
-        this.measure = now.course().map(ArcLengthPath::totalLength).orElse(0.0);
+        this.measure = now.measure();
         OptionalDouble wall = this.lane.distanceTo(this.lane.shortcuts().get(breach.wall()));
         if (wall.isPresent() && this.advancedFrom <= wall.getAsDouble()) {
             this.lane = this.lane.opened(breach);
@@ -394,7 +397,7 @@ final class PathMotion {
             this.past.clear();
             this.lane = lane;
             this.course = Course.of(lane.course(), lane.path().points());
-            this.measure = this.course().map(ArcLengthPath::totalLength).orElse(0.0);
+            this.measure = lane.measure();
             this.jumpTo(0);
         }
     }

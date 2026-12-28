@@ -18,6 +18,7 @@ import td.wave.WaveContent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -35,8 +36,10 @@ class LoadedLevelTest {
     private static LoadedLevel levelOf(List<Wave> firstPath, List<Wave> secondPath) {
         Path path = new Path(List.of(new Vec2(0, 0)));
         return new LoadedLevel(CellGrid.of(3, 3, 32), BoardGeometry.of(32, 3, 3), List.of(
-                new PathRuntime(path, firstPath, PathColor.DEFAULT),
-                new PathRuntime(path, secondPath, PathColor.DEFAULT)), EnemyCatalog.builtIn());
+                new PathRuntime(path, PathColor.DEFAULT),
+                new PathRuntime(path, PathColor.DEFAULT)), EnemyCatalog.builtIn())
+                .withWaves(IntStream.range(0, firstPath.size())
+                        .mapToObj(round -> List.of(firstPath.get(round), secondPath.get(round))).toList());
     }
 
     @Test
@@ -96,7 +99,7 @@ class LoadedLevelTest {
         LoadedLevel level = new LoadedLevel(CellGrid.of(3, 3, 32), BoardGeometry.of(32, 3, 3),
                 mutable, EnemyCatalog.builtIn());
 
-        mutable.add(new PathRuntime(new Path(List.of(new Vec2(0, 0))), List.of(), PathColor.DEFAULT));
+        mutable.add(new PathRuntime(new Path(List.of(new Vec2(0, 0))), PathColor.DEFAULT));
 
         assertThat(level.pathCount()).isZero();
         assertThatThrownBy(() -> level.paths().add(null))
@@ -106,7 +109,7 @@ class LoadedLevelTest {
     @Test
     void replacingOnePartLeavesEveryOtherPartAlone() {
         List<PathRuntime> paths = List.of(
-                new PathRuntime(new Path(List.of(new Vec2(0, 0))), List.of(), PathColor.DEFAULT));
+                new PathRuntime(new Path(List.of(new Vec2(0, 0))), PathColor.DEFAULT));
         LoadedLevel level = new LoadedLevel(CellGrid.of(4, 4, 32), BoardGeometry.of(32, 4, 4),
                 paths, EnemyCatalog.builtIn());
 

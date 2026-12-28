@@ -13,6 +13,7 @@ import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
 import td.wave.RoundDefinition;
 import td.world.GameWorld;
+import td.world.PathRuntime;
 
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -192,8 +193,9 @@ final class RoundEditor {
     private void showCheck(OpenRound now, RoundDefinition said, boolean done) {
         this.dev.ifPresent(controls -> {
             RoundCheck check = controls.checkRound(now.round(), said);
+            List<PathRuntime> lanes = this.world.map(shown -> shown.level().lanesAt(now.round() - 1)).orElse(List.of());
             for (int lane = 0; lane < check.lanes().size(); lane++) {
-                this.editors.get(lane).show(check.lanes().get(lane), done);
+                this.editors.get(lane).show(check.lanes().get(lane), lanes, done);
             }
             check.split().ifPresent(known -> this.showSplit(now, known, said.pays()));
         });

@@ -32,7 +32,7 @@ class WaveFileTextTest {
             # the end""";
 
     private static LevelWaves read(String text) {
-        WaveFileText.Read read = WaveFileText.read(text, LANES);
+        WaveFileText.Read read = WaveFileText.read(text, _ -> LANES);
         assertThat(read.problem()).isEmpty();
         return read.waves().orElseThrow();
     }
@@ -114,9 +114,30 @@ class WaveFileTextTest {
             credits 5;round;a;b;round pays 7;a;b   | round 2: the last round pays nothing
             """)
     void aFaultyTextNamesWhereItIsAndWhy(String text, String problem) {
-        WaveFileText.Read read = WaveFileText.read(text.replace(';', '\n'), LANES);
+        WaveFileText.Read read = WaveFileText.read(text.replace(';', '\n'), _ -> LANES);
 
         assertThat(read.waves()).isEmpty();
         assertThat(read.problem()).startsWith(problem);
+    }
+
+    /** A level whose second lane opens with round 2. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            credits 5;round;a;b;round;a;b  | round 1: 2 lane lines for 1 lane
+            credits 5;round;a;round;a      | round 2: 1 lane line for 2 lanes
+            """)
+    void aLineForALaneThatIsClosedInItsRoundOrNoneForAnOpenOneIsAFaultThatNamesTheRound(String text, String problem) {
+        WaveFileText.Read read = WaveFileText.read(text.replace(';', '\n'), round -> round < 2 ? 1 : 2);
+
+        assertThat(read.waves()).isEmpty();
+        assertThat(read.problem()).startsWith(problem);
+    }
+
+    @Test
+    void aRoundHoldsOneLineForEachLaneOpenInIt() {
+        WaveFileText.Read read = WaveFileText.read("credits 5\nround\na\nround\na\nb", round -> round < 2 ? 1 : 2);
+
+        assertThat(read.problem()).isEmpty();
+        assertThat(read.waves().orElseThrow().rounds()).containsExactly(RoundDefinition.of("a"), RoundDefinition.of("a", "b"));
     }
 }

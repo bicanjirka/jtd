@@ -25,19 +25,21 @@ public final class TowerSite {
     private final double restHeading;
     private final WaveAnnouncer waves;
 
-    TowerSite(int cellX, int cellY, int cellPixels, List<PathRuntime> paths, WaveAnnouncer waves) {
+    /** @param roads every lane of the level, open or not: where it rests must not depend on the round it is built in */
+    TowerSite(int cellX, int cellY, int cellPixels, List<PathRuntime> roads, WaveAnnouncer waves) {
         this.boardX = cellX * cellPixels;
         this.boardY = cellY * cellPixels;
         this.centerX = this.boardX + cellPixels / 2;
         this.centerY = this.boardY + cellPixels / 2;
         this.cellPixels = cellPixels;
-        this.restHeading = restHeadingOf(paths, this.centerX, this.centerY);
+        this.restHeading = restHeadingOf(roads, this.centerX, this.centerY);
         this.waves = waves;
     }
 
     /**
      * Toward the nearest point of any path, so a turret at rest loses little time turning to its first target. Of the path
-     * as authored: a tower a saved game rebuilds may stand by a lane that has changed since it was built.
+     * as authored: a tower a saved game rebuilds may stand by a lane that has changed since it was built. It may face a
+     * lane that is closed now.
      */
     private static double restHeadingOf(List<PathRuntime> paths, int x, int y) {
         return paths.stream()

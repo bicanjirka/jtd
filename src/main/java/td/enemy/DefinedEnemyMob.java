@@ -266,6 +266,14 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.motion.wasCarried();
     }
 
+    /**
+     * Whether the lane it came by is still in play. A body may lie on past the round it fell in, and the lanes follow the
+     * round: once its own are gone it does nothing more, as its lane's number then means another lane or none.
+     */
+    boolean lanePlayed() {
+        return this.gameWorld.level().plays(this.pathIndex, this.motion.lane());
+    }
+
     /** It walks in again from the start of its lane, as that runs now. */
     void entersAgain() {
         this.motion.enterBy(this.gameWorld.level().laneAt(this.pathIndex));

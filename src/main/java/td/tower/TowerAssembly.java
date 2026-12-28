@@ -26,7 +26,7 @@ final class TowerAssembly<K extends TowerKind> {
         this.experience = new TowerExperience(context.playtestRules());
         long entriesBeforeBuilt = context.enemies().entries();
         int scale = context.getBoard().scale();
-        TowerSite site = new TowerSite(cellX, cellY, scale, context.level().paths(), context.waves());
+        TowerSite site = new TowerSite(cellX, cellY, scale, context.level().roads(), context.waves());
         TurnClock clock = new TurnClock();
         // Read only once the kind below is built: first to hold what its tiers give from the start.
         Supplier<OwnedMechanics<? extends Mechanic>> mechanics = this::mechanicsOfKind;

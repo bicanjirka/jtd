@@ -24,8 +24,9 @@ soldier huge (2 yeti e golem)
 - **Comments** are lines that begin with `#`. They and blank lines may stand anywhere and mean nothing to the game; a `#`
   later in a line begins none.
 - **`credits <n>`** is the first line that is no comment, and stands once: a whole number from 0 to 1,000,000.
-- **A round** is a head line, `round` or `round pays <n>`, then one line per lane in the lanes' order, each a whole wave
-  script. A lane that sends nothing is `e`, never an empty line. A line that opens with the word `round` is always a head.
+- **A round** is a head line, `round` or `round pays <n>`, then one line for each lane open in that round, in the lanes'
+  order, each a whole wave script. A lane that sends nothing is `e`, never an empty line; a lane that is closed in the
+  round, in a level played in acts, has no line. A line that opens with the word `round` is always a head.
 - **`pays <n>`** is what the round pays in all if nothing leaks, from 0 to 1,000,000; without it every kill pays its price
   ([`GAMEPLAY.md`](GAMEPLAY.md)). The last round pays nothing and takes no number.
 - **Rounds** count from 1 in the order they are written; the number in a comment is only a note.

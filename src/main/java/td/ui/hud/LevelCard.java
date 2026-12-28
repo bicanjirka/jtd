@@ -182,7 +182,7 @@ final class LevelCard extends JPanel {
 
         PathPreview(LevelDefinition level) {
             this.level = level;
-            this.everyPathsPoints = level.paths().stream()
+            this.everyPathsPoints = level.roads().stream()
                     .map(path -> PathBuilder.build(path.corners(), path.smoothing(), 1).points()).toList();
             this.setOpaque(false);
             this.setPreferredSize(new Dimension(126, 96));
@@ -248,7 +248,7 @@ final class LevelCard extends JPanel {
             int width = this.getWidth();
             int height = this.getHeight();
 
-            List<PathDefinition> paths = this.level.paths();
+            List<PathDefinition> paths = this.level.roads();
             double[] bounds = sharedBounds(this.everyPathsPoints);
 
             for (int i = 0; i < paths.size(); i++) {

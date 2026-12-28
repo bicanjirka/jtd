@@ -90,7 +90,7 @@ frame build reads them.
   `clear()` + `addAll()` atomic.
 - A boss's turn holds the loop: no tick runs, frames still do, until its time on the wall clock is over (ADR 0045).
 - In play only the game loop changes a lane (`GameWorld.changeLane`, every lane at once `GameWorld.changeEveryLane`;
-  ADR 0044, 0048).
+  ADR 0044, 0048), and only the engine's round changes which lanes are in play (`GameWorld.changeRound`; ADR 0061).
 - An EDT command that changes game state is a request the next tick consumes
   (`requestNextWave`), never a write into engine state. A rebuild of the level (load, restart) or
   of its rounds is the exception: it stops the loop through `LevelLifecycle.rebuildThen` (ADR 0022, 0059).

@@ -147,9 +147,10 @@ final class LiveRoundView extends JComponent {
         }
     }
 
+    /** Of the lanes of the round shown: it stays on the sheet after its end, when other lanes may be in play. */
     private PathColor colorOf(int lane) {
-        return this.world.map(GameWorld::level).filter(level -> lane < level.pathCount()).map(level -> level.paths().get(lane).color())
-                .orElse(PathColor.DEFAULT);
+        return this.world.map(GameWorld::level).map(level -> level.lanesAt(this.round - 1)).filter(lanes -> lane < lanes.size())
+                .map(lanes -> lanes.get(lane).color()).orElse(PathColor.DEFAULT);
     }
 
     private void paintPaid(Graphics2D g2, Live now) {

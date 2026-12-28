@@ -31,8 +31,11 @@ public final class FinishLine {
         return isPassedAt(pathShare) || distanceToExit <= REACH_CELLS * cellPixels;
     }
 
-    /** How far along a lane {@code length} pixels long its end begins, on a board of {@code cellPixels} to a cell. */
-    public static double lanesEndFrom(double length, double cellPixels) {
-        return Math.max(0, Math.min(length * SHARE, length - REACH_CELLS * cellPixels));
+    /**
+     * How far along a lane {@code length} pixels long its end begins, on a board of {@code cellPixels} to a cell, where
+     * an enemy's share of it is counted on {@code measure} pixels: its length, or that of the longest lane to its exit.
+     */
+    public static double lanesEndFrom(double length, double measure, double cellPixels) {
+        return Math.max(0, Math.min(measure * SHARE - (measure - length), length - REACH_CELLS * cellPixels));
     }
 }

@@ -122,7 +122,7 @@ public final class LookChecks {
                 }
             }
             double weakestLane = Double.MAX_VALUE;
-            for (var path : level.paths()) {
+            for (var path : level.roads()) {
                 Color lane = new Color(path.color().r(), path.color().g(), path.color().b());
                 double c = contrast(over(lane, CHEVRON_ALPHA, lightest.underLanes()), lightest.underLanes());
                 weakestLane = Math.min(weakestLane, c);

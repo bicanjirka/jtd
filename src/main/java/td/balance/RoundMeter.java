@@ -116,7 +116,7 @@ final class RoundMeter {
             float hits = 1f + (LAST_HIT_SCALE - 1f) * round / Math.max(1, last);
             DoubleFunction<ProbeRig.Loadout> mixAt = scale -> bench.mix().scaledBy(scale).hitting(hits);
             List<LanePower> lanes = new ArrayList<>();
-            for (int lane = 0; lane < level.paths().size(); lane++) {
+            for (int lane = 0; lane < level.rounds().get(round).lanes().size(); lane++) {
                 LevelDefinition alone = PowerBench.oneLane(level, round, lane);
                 PowerBench.Passage passage = PowerBench.passage(alone);
                 double scale = passage.empty() ? 0 : PowerBench.threshold(alone, mixAt, 1, DamageMix.none());

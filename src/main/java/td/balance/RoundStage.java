@@ -10,12 +10,10 @@ import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.util.RandomSource;
 import td.util.TickRate;
-import td.wave.RoundDefinition;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -58,9 +56,9 @@ final class RoundStage {
 
     /** Round {@code round} of {@code level}, counted from 1, with another behind it: a level's last round ends the level. */
     static RoundStage of(String name, LevelDefinition level, int round) {
-        // A last round may not be set what to pay.
-        RoundDefinition behind = new RoundDefinition(level.rounds().getFirst().lanes(), Optional.empty());
-        LevelDefinition alone = level.withStartingLives(LIVES).withRounds(List.of(level.rounds().get(round - 1), behind));
+        // Taken with its lanes: from that round on, the level's acts and openings come as much sooner.
+        LevelDefinition from = level.fromRound(round);
+        LevelDefinition alone = from.withStartingLives(LIVES).withRounds(List.of(from.rounds().getFirst(), PowerBench.quiet(from, 2)));
         return new RoundStage(name, alone, BoardSurvey.of(alone));
     }
 

@@ -164,7 +164,7 @@ final class DevSpawnSection {
             return;
         }
         DevControls.WaveScriptCheck check = this.dev.get().checkWaveScript(this.script.getText(), this.rankChoice.chosen(), this.pathChoice.chosen());
-        check.wave().ifPresent(this.preview::setWave);
+        check.wave().ifPresent(wave -> this.preview.setWave(wave, this.world == null ? List.of() : this.world.level().paths()));
         this.problem.show(Note.problem(check.problem(), check.whole()));
         this.previewCards.show(this.previewArea, check.wave().isPresent() ? CARD_PREVIEW : CARD_PROBLEM);
     }

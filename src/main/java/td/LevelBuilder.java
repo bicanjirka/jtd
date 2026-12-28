@@ -1,10 +1,12 @@
 package td;
 
 import td.board.BoardGeometry;
+import td.board.Landmark;
 import td.cell.CellGrid;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.StandRule;
+import td.level.ActDefinition;
 import td.level.LevelDefinition;
 import td.path.ArcLengthPath;
 import td.path.Lane;
@@ -19,6 +21,8 @@ import td.wave.ShortcutDefinition;
 import td.wave.Wave;
 import td.wave.WaveContent;
 import td.wave.WaveScript;
+import td.world.ActRuntime;
+import td.world.Acts;
 import td.world.GameWorld;
 import td.world.LoadedLevel;
 import td.world.PathRuntime;
@@ -28,11 +32,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.SequencedSet;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * Builds the live level a definition describes: its enemies, its paths with their waves, and a grid on which every
- * cell a path covers is unbuildable.
+ * Builds the live level a definition describes: its enemies, its acts with their lanes, its rounds' waves, and a grid on
+ * which every cell is unbuildable that a lane of any act covers or a landmark takes. The cells are closed for the whole
+ * level, whichever lanes are open: no cell changes its use in play.
  */
 final class LevelBuilder {
 
@@ -52,17 +58,38 @@ final class LevelBuilder {
         level.customEnemies().forEach(catalog::register);
         level.customRankedEnemies().forEach(catalog::register);
 
-        List<PathRuntime> lanes = new ArrayList<>();
-        for (int lane = 0; lane < level.paths().size(); lane++) {
-            PathDefinition path = level.paths().get(lane);
-            Lane walled = withShortcuts(Lane.of(PathBuilder.build(path.corners(), path.smoothing(), scale)), path.shortcuts(), scale,
-                    "Level '" + level.name() + "', lane " + (lane + 1));
-            lanes.add(new PathRuntime(walled, List.of(), path.color(), path.speedMultiplier()));
-        }
-        markUnbuildableCells(grid, lanes, scale);
-        LoadedLevel unsent = new LoadedLevel(grid, BoardGeometry.of(scale, width, height), lanes, catalog)
+        Acts acts = Acts.of(level.acts().stream().map(act -> built(level, act, scale)).toList());
+        markUnbuildableCells(grid, acts.roads(), level.ground().landmarks(), scale);
+        LoadedLevel unsent = new LoadedLevel(grid, BoardGeometry.of(scale, width, height), acts, catalog)
                 .withGround(level.ground()).withStartingLives(level.startingLives()).withSpells(level.spells());
         return unsent.withWaves(waves(level, world, unsent));
+    }
+
+    /** {@code act} of {@code level} with its lanes built, each with its walls up. */
+    private static ActRuntime built(LevelDefinition level, ActDefinition act, int scale) {
+        String where = "Level '" + level.name() + "'" + (level.acts().size() == 1 ? "" : ", act '" + act.name() + "'") + ", lane ";
+        List<Lane> lanes = new ArrayList<>();
+        for (PathDefinition path : act.lanes()) {
+            lanes.add(withShortcuts(Lane.of(PathBuilder.build(path.corners(), path.smoothing(), scale)), path.shortcuts(), scale,
+                    where + (lanes.size() + 1)));
+        }
+        List<PathRuntime> ranked = new ArrayList<>();
+        for (int lane = 0; lane < lanes.size(); lane++) {
+            PathDefinition path = act.lanes().get(lane);
+            ranked.add(new PathRuntime(sharingItsExit(lanes.get(lane), path, act.lanes(), lanes), path.color(), path.speedMultiplier()));
+        }
+        return new ActRuntime(act.name(), ranked, act.openings().stream().map(opening -> Math.max(0, opening.round() - 1)).toList());
+    }
+
+    /**
+     * {@code lane} counting progress on the longest of {@code built}, its act's lanes, that end on the corner it ends on;
+     * as it is where no other does.
+     */
+    private static Lane sharingItsExit(Lane lane, PathDefinition path, List<PathDefinition> act, List<Lane> built) {
+        List<Lane> toItsExit = IntStream.range(0, act.size())
+                .filter(other -> act.get(other).corners().getLast().equals(path.corners().getLast())).mapToObj(built::get).toList();
+        return toItsExit.size() == 1 ? lane : lane.rankedOn(toItsExit.stream()
+                .mapToDouble(other -> other.course().map(ArcLengthPath::totalLength).orElse(0.0)).max().orElse(0.0));
     }
 
     /**
@@ -80,24 +107,24 @@ final class LevelBuilder {
     }
 
     /**
-     * The waves {@code level}'s rounds send down the lanes of {@code installed}, as many of them as the level has: lane by
-     * lane, each lane's in the order of the rounds. Its enemies are {@code installed}'s; what a fight has done to the lanes
-     * plays no part.
+     * The waves {@code level}'s rounds send down the lanes of {@code installed}: round by round, one for each lane open
+     * in the round, in the lanes' order. Its enemies are {@code installed}'s; what a fight has done to the lanes plays no
+     * part.
      *
      * @throws GameStartupException when a script does not parse or an enemy is to stand where its lane does not run, naming
      *     the level, round and lane
      */
     static List<List<Wave>> waves(LevelDefinition level, GameWorld world, LoadedLevel installed) {
         List<List<WaveContent>> contents = contents(level, installed);
-        List<List<Wave>> byLane = new ArrayList<>();
-        for (int lane = 0; lane < level.paths().size(); lane++) {
+        List<List<Wave>> byRound = new ArrayList<>();
+        for (int round = 0; round < contents.size(); round++) {
             List<Wave> waves = new ArrayList<>();
-            for (int round = 0; round < contents.size(); round++) {
+            for (int lane = 0; lane < contents.get(round).size(); lane++) {
                 waves.add(wave(level, world, contents.get(round), round, lane));
             }
-            byLane.add(waves);
+            byRound.add(waves);
         }
-        return byLane;
+        return byRound;
     }
 
     /** What round {@code round} sends down lane {@code lane}, of all its {@code lanes} hold. */
@@ -112,22 +139,23 @@ final class LevelBuilder {
                 : level.rounds().get(round).shares(worth);
         // The round's bonus rides on its first lane's wave: a round pays what its waves add up to.
         int clearBonus = lane == 0 ? shares.map(PayShares::clearBonus).orElse(0) : 0;
-        Wave wave = new Wave(world, lanes.get(lane), scatterSeed).withPath(lane, level.paths().get(lane).speedMultiplier())
-                .withClearBonus(clearBonus);
+        Wave wave = new Wave(world, lanes.get(lane), scatterSeed)
+                .withPath(lane, level.lanesIn(round + 1).get(lane).speedMultiplier()).withClearBonus(clearBonus);
         return shares.map(all -> wave.sharing(all.after(before))).orElse(wave);
     }
 
     /**
-     * Every round's wave scripts parsed, one per lane in the order of the lanes: what a round's enemies are worth is known
-     * before any of its waves is built.
+     * Every round's wave scripts parsed, one per lane open in the round in the order of the lanes: what a round's enemies
+     * are worth is known before any of its waves is built.
      */
     private static List<List<WaveContent>> contents(LevelDefinition level, LoadedLevel installed) {
         int scale = installed.board().scale();
-        List<Optional<ArcLengthPath>> authored = installed.paths().stream().map(path -> path.lane().whole().forward().course()).toList();
         List<List<WaveContent>> rounds = new ArrayList<>();
         for (int round = 0; round < level.rounds().size(); round++) {
+            List<Optional<ArcLengthPath>> authored = installed.acts().after(round).inPlay().stream()
+                    .map(path -> path.lane().whole().forward().course()).toList();
             List<WaveContent> lanes = new ArrayList<>();
-            for (int lane = 0; lane < level.paths().size(); lane++) {
+            for (int lane = 0; lane < authored.size(); lane++) {
                 try {
                     WaveContent content = content(level.rounds().get(round).lane(lane), installed.catalog());
                     authored.get(lane).ifPresent(course -> checkStands(content, course, scale));
@@ -187,18 +215,27 @@ final class LevelBuilder {
     }
 
     /**
-     * Marks unbuildable every cell any path's real geometry covers, not just its authored corners, whichever walls are
-     * down.
+     * Marks unbuildable every cell the real geometry of any of {@code roads} covers, not just its authored corners,
+     * whichever walls are down, and every cell of the board one of {@code landmarks} takes.
      */
-    private static void markUnbuildableCells(CellGrid grid, List<PathRuntime> pathRuntimes, int scale) {
+    private static void markUnbuildableCells(CellGrid grid, List<PathRuntime> roads, List<Landmark> landmarks, int scale) {
         SequencedSet<Point> unbuildable = new LinkedHashSet<>();
-        for (PathRuntime pathRuntime : pathRuntimes) {
-            Stream.concat(Stream.of(pathRuntime.lane().authored().points()),
-                            pathRuntime.lane().shortcuts().stream().map(shortcut -> List.of(shortcut.near(), shortcut.far())))
+        for (PathRuntime road : roads) {
+            Stream.concat(Stream.of(road.lane().authored().points()),
+                            road.lane().shortcuts().stream().map(shortcut -> List.of(shortcut.near(), shortcut.far())))
                     .forEach(line -> unbuildable.addAll(PathCoverage.unbuildableCells(line, scale, grid.width(), grid.height())));
         }
         for (Point cell : unbuildable) {
             grid.at(cell.x(), cell.y()).setBuildable(false);
+        }
+        for (int x = 0; x < grid.width(); x++) {
+            for (int y = 0; y < grid.height(); y++) {
+                int cellX = x;
+                int cellY = y;
+                if (landmarks.stream().anyMatch(landmark -> landmark.takes(cellX, cellY))) {
+                    grid.at(x, y).setBuildable(false);
+                }
+            }
         }
     }
 }

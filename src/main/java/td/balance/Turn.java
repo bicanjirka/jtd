@@ -113,8 +113,9 @@ public final class Turn {
         return this.engine.getGameWorld().economy().getLives();
     }
 
+    /** The board as the round that comes is played on it, or the round that is out. */
     public BoardSurvey survey() {
-        return this.survey;
+        return this.survey.inRound(this.engine.roundsBefore());
     }
 
     /** The player's own randomness, apart from the game's, so a choice never shifts what the game rolls. */

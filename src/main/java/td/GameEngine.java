@@ -29,6 +29,7 @@ import td.world.LoadedLevel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.stream.IntStream;
@@ -53,7 +54,7 @@ public class GameEngine {
     private final Queue<Runnable> requests = new ConcurrentLinkedQueue<>();
 
     private volatile String levelName = "";
-    // Pair with the wave list only through waveProgress().
+    // Pair with the wave list only through waveProgress(). Written by stand() alone, which publishes the lanes with it.
     private volatile RoundState round = RoundState.before(0);
     private volatile boolean startWave = false;
     // Game loop: the time of the tick running, which a wave started in it starts its clock at.
@@ -200,13 +201,18 @@ public class GameEngine {
         if (!installed.isLoaded() || !written.name().equals(this.levelName)) {
             return Optional.of("The rounds are of " + written.name() + ": load that level first");
         }
-        if (written.paths().size() != installed.pathCount()) {
-            return Optional.of("The level is written with " + written.paths().size() + " lanes now and played with "
-                    + installed.pathCount() + ": restart the level");
+        if (written.roads().size() != installed.roads().size()) {
+            return Optional.of("The level is written with " + written.roads().size() + " lanes now and played with "
+                    + installed.roads().size() + ": restart the level");
         }
         if (written.rounds().size() != installed.waveCount()) {
             return Optional.of("The level is written with " + written.rounds().size() + " rounds now and played with "
                     + installed.waveCount() + ": restart the level");
+        }
+        OptionalInt moved = IntStream.range(0, installed.waveCount())
+                .filter(round -> written.lanesIn(round + 1).size() != installed.lanesAt(round).size()).findFirst();
+        if (moved.isPresent()) {
+            return Optional.of("Round " + (moved.getAsInt() + 1) + " is written for other lanes now than it is played on: restart the level");
         }
         try {
             this.gameWorld.installLevel(installed.withWaves(LevelBuilder.waves(written, this.gameWorld, installed)));
@@ -237,7 +243,7 @@ public class GameEngine {
         this.gameWorld.spells().clear();
         this.startWave = false;
         this.requests.clear();
-        this.round = RoundState.before(0);
+        this.stand(RoundState.before(0));
         this.gameWorld.waves().reset();
         this.checkpoint = Optional.empty();
         this.result = Optional.empty();
@@ -279,7 +285,7 @@ public class GameEngine {
                 spawned.addAll(List.of(w.spawn()));
                 totalEnemies += w.enemyCount();
             }
-            this.round = state.begun(this.gameWorld.enemies().leaks());
+            this.stand(state.begun(this.gameWorld.enemies().leaks()));
             this.gameWorld.spells().roundSent(state.wave());
             this.gameWorld.enemies().setEnemies(spawned.toArray(new EnemyMob[0]));
             this.gameWorld.startWave(starting, firstTick);
@@ -288,6 +294,21 @@ public class GameEngine {
             return true;
         }
         return false;
+    }
+
+    /**
+     * The round stands as {@code next} from now on, and the lanes in play are those of the rounds before it: the one place
+     * the round is set, so a wave won, sent, skipped, jumped to, restarted or loaded cannot leave the two apart. On the
+     * game loop, or while it is stopped. A level lost keeps the lanes it was lost on, where its enemies still walk.
+     */
+    private void stand(RoundState next) {
+        if (next == this.round) {
+            return;
+        }
+        if (next.phase() != RoundState.Phase.LOST) {
+            this.gameWorld.changeRound(next.roundsBefore());
+        }
+        this.round = next;
     }
 
     /** The seed wave {@code round} (0-based) draws its luck from: the game's, and the wave's own number. */
@@ -375,7 +396,7 @@ public class GameEngine {
                 && after.phase() != RoundState.Phase.LOST;
         int bonus = roundCleared ? this.clearBonusEarned(after) : 0;
         // Published with the round's end: whoever the end or the payment wakes reads what the round paid.
-        this.round = bonus > 0 ? after.paidBonus(after.wave() - 1, bonus) : after;
+        this.stand(bonus > 0 ? after.paidBonus(after.wave() - 1, bonus) : after);
         if (roundCleared) {
             this.gameWorld.zones().endWave();
             this.gameWorld.towers().endWave();
@@ -425,7 +446,7 @@ public class GameEngine {
             request.run();
         }
         this.gameWorld.enemySelection().applyRequest(this.gameWorld.enemies());
-        this.round = this.round.joinedBy(this.gameWorld.enemies().aliveCount());
+        this.stand(this.round.joinedBy(this.gameWorld.enemies().aliveCount()));
     }
 
     public void startPlacing(TowerFactory.Type t, float r) {
@@ -560,7 +581,7 @@ public class GameEngine {
             return Optional.of("The level has no wave " + save.nextWave());
         }
         this.unloadCurrentLevel();
-        this.round = RoundState.between(save.nextWave() - 1, save.history().leaked(), save.history().bonusesPaid());
+        this.stand(RoundState.between(save.nextWave() - 1, save.history().leaked(), save.history().bonusesPaid()));
         this.gameSeed = save.seed();
         List<RestoreProblem> missing = this.restorer.restore(save);
         this.clearBoard();
@@ -586,9 +607,9 @@ public class GameEngine {
             RoundState before = this.round;
             this.gameWorld.enemies().clear();
             this.clearBoard();
-            this.round = before.skipped(this.gameWorld.enemies().leaks());
+            this.stand(before.skipped(this.gameWorld.enemies().leaks()));
             if (!this.nextWave()) {
-                this.round = this.round.won();
+                this.stand(this.round.won());
                 this.closeIfOver(before);
             }
         });
@@ -612,7 +633,7 @@ public class GameEngine {
             this.gameWorld.enemies().clear();
             this.clearBoard();
             this.startWave = false;
-            this.round = this.round.jumpedTo(next);
+            this.stand(this.round.jumpedTo(next));
             this.checkpoint = Optional.empty();
         });
         return next;

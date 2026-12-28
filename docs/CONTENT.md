@@ -178,8 +178,8 @@ between two of them, until the hour turns and sand, wind and worm run backward; 
 standing open once the Monolith's round is won. A level can define more than one enemy path, each with its own color
 and pace; every built-in level but The Amber Hive and The Labyrinth does. A lane may start or end inside the board, run faster or
 slower than the others (`PathDefinition.withSpeed`) and send nothing in a round (a wave of just `e`). A level's
-waves are written round by round (`RoundDefinition`), one script per path in the order of its paths - starting a
-round spawns all of them together. A level can also register its own enemy on top of the ones above,
+waves are written round by round (`RoundDefinition`), one script per path open in the round, in the order of its paths - starting a
+round spawns all of them together. A level may be played in acts (`ActDefinition`), each with lanes of its own that may open round by round. A level can also register its own enemy on top of the ones above,
 scoped to that level only; The Last Hour's Sandling, Timekeeper, Glass Sentinel, Sand Reaver and Keeper and The Amber Hive's Drone, Hive Guard, Brood Nurse, Larva, Cocoon, Hornet
 and Warden and The Storm Ridge's Raincloud, Raindrop, Gale and twins and Iron Crossing's Colossus, Molten Core and Embers and The Rift's Mirage, Herald, Eclipse and Monolith and The Labyrinth's Bronze Bull, Talos and Minotaur (see the Enemies table)
 are the built-in ones.

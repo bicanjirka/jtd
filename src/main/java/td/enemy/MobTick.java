@@ -47,7 +47,7 @@ record MobTick(DefinedEnemyMob mob, GameWorld world) {
             }
             this.mob.abilities().evaluateDeath(this.mob, this.world, gameTime);
             this.mob.trace().end(this.mob.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
-        } else {
+        } else if (this.mob.lanePlayed()) {
             this.mob.abilities().releaseHeldBack(this.mob, this.world, gameTime);
             this.mob.mechanics().lies(this.mob, this.world, gameTime);
         }

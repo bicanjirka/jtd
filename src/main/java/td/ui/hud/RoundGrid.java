@@ -2,6 +2,7 @@ package td.ui.hud;
 
 import td.enemy.EnemyDefinition;
 import td.enemy.Rank;
+import td.path.PathColor;
 import td.stat.StatWording;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.enemy.EnemyPainter;
@@ -17,6 +18,7 @@ import td.ui.sheet.TooltipSpot;
 import td.util.ThreadConfined;
 import td.wave.Wave;
 import td.world.LoadedLevel;
+import td.world.PathRuntime;
 
 import javax.swing.JComponent;
 
@@ -78,6 +80,8 @@ final class RoundGrid extends JComponent {
     private final transient LaneChevron chevron = new LaneChevron();
     private final int width;
     private transient LoadedLevel level = LoadedLevel.none();
+    /** Whether the level has lanes to tell apart, in whichever of its rounds. */
+    private boolean laned;
     private int height = CARD_HEIGHT;
     /** Empty until the level's first round is laid out. */
     private transient Optional<List<Wave>> shown = Optional.empty();
@@ -110,7 +114,7 @@ final class RoundGrid extends JComponent {
     }
 
     /** A lane's chevron beside its rows, and the rule over them, if another lane is above. */
-    private record LaneMark(int path, float middle, int top) {
+    private record LaneMark(PathColor color, float middle, int top) {
     }
 
     /** {@code width} pixels wide. */
@@ -118,10 +122,11 @@ final class RoundGrid extends JComponent {
         this.width = width;
     }
 
-    /** Shows {@code waves} of {@code installed}, one per path. */
-    void show(LoadedLevel installed, List<Wave> waves) {
+    /** Shows {@code waves} of {@code installed}, one for each of {@code lanes}, the lanes of their round. */
+    void show(LoadedLevel installed, List<PathRuntime> lanes, List<Wave> waves) {
         if (installed != this.level) {
             this.level = installed;
+            this.laned = installed.roads().size() > 1;
             this.shown = Optional.empty();
             this.height = IntStream.range(0, installed.waveCount()).map(round -> this.heightOf(installed.wavesAt(round)))
                     .max().orElse(CARD_HEIGHT);
@@ -130,7 +135,7 @@ final class RoundGrid extends JComponent {
         if (!this.shown.equals(Optional.of(waves))) {
             this.shown = Optional.of(List.copyOf(waves));
             // A body's outline is read off its kept picture.
-            this.pictures.paint(() -> this.place(waves));
+            this.pictures.paint(() -> this.place(lanes, waves));
         }
         repaint();
     }
@@ -170,7 +175,7 @@ final class RoundGrid extends JComponent {
     }
 
     private int left() {
-        return this.level.pathCount() > 1 ? LANE_WIDTH : 0;
+        return this.laned ? LANE_WIDTH : 0;
     }
 
     private int heightOf(List<Wave> waves) {
@@ -197,7 +202,7 @@ final class RoundGrid extends JComponent {
         return (this.width - this.left()) / (float) (row.style() == RoundRows.Style.NAMED ? Math.max(LEAST_COLUMNS, row.kinds()) : row.kinds());
     }
 
-    private void place(List<Wave> waves) {
+    private void place(List<PathRuntime> lanes, List<Wave> waves) {
         List<Kind> placed = new ArrayList<>();
         List<Line> written = new ArrayList<>();
         List<LaneMark> marks = new ArrayList<>();
@@ -210,7 +215,7 @@ final class RoundGrid extends JComponent {
             if (row.startsLane()) {
                 int laneHeight = rows.rows().stream().filter(other -> other.lane() == row.lane())
                         .mapToInt(other -> this.heightOf(other, sent) + spare).sum();
-                marks.add(new LaneMark(waves.get(row.lane()).getPathIndex(), y + laneHeight / 2f, y));
+                marks.add(new LaneMark(lanes.get(waves.get(row.lane()).getPathIndex()).color(), y + laneHeight / 2f, y));
             }
             List<Sent> held = in(row, sent);
             float across = this.columnOf(row);
@@ -323,8 +328,8 @@ final class RoundGrid extends JComponent {
                 g2.setColor(Hud.FILL_HOVER);
                 g2.fillRect(0, lane.top - 1, this.width, 1);
             }
-            if (this.level.pathCount() > 1) {
-                this.chevron.paint(g2, this.level.paths().get(lane.path).color(), CHEVRON_SIZE / 2f + 2, lane.middle, CHEVRON_SIZE);
+            if (this.laned) {
+                this.chevron.paint(g2, lane.color, CHEVRON_SIZE / 2f + 2, lane.middle, CHEVRON_SIZE);
             }
         }
         EnemyFrameBuilder bodies = new EnemyFrameBuilder(this.gameTime, 1.0);

@@ -7,6 +7,7 @@ import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
 import td.wave.Wave;
 import td.world.GameWorld;
+import td.world.PathRuntime;
 
 import javax.swing.JPanel;
 
@@ -18,6 +19,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.io.Serial;
+import java.util.List;
 
 /**
  * What a wave script typed in the dev panel spawns: a swatch in its path's colour and a {@link PanelEnemy} strip of
@@ -53,13 +55,13 @@ final class PathWaveRow extends JPanel {
     }
 
     /**
-     * Takes the colour from the installed level by the wave's path index, the one source of a
+     * Takes the colour by the wave's path index from {@code lanes}, those of the round it is sent in: the one source of a
      * path's colour. With a single path the swatch distinguishes nothing, so it is hidden.
      */
-    void setWave(Wave wave) {
-        if (this.gameWorld != null && wave.getPathIndex() < this.gameWorld.level().pathCount()) {
-            this.swatch.color = this.gameWorld.level().paths().get(wave.getPathIndex()).color();
-            this.swatch.setVisible(this.gameWorld.level().pathCount() > 1);
+    void setWave(Wave wave, List<PathRuntime> lanes) {
+        if (wave.getPathIndex() < lanes.size()) {
+            this.swatch.color = lanes.get(wave.getPathIndex()).color();
+            this.swatch.setVisible(lanes.size() > 1);
             this.swatch.repaint();
         }
         this.panelEnemy.clearEnemies();

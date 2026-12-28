@@ -33,7 +33,7 @@ class BuiltInLevelCatalogTest {
     @Test
     void everyBuiltInPathsCurveStaysWithinItsOwnCorners() {
         for (LevelDefinition level : new BuiltInLevelCatalog().levels()) {
-            for (PathDefinition path : level.paths()) {
+            for (PathDefinition path : level.roads()) {
                 Path smoothedPath = PathBuilder.build(path.corners(), path.smoothing(), SCALE);
                 int minX = path.corners().stream().mapToInt(Point::x).min().orElseThrow();
                 int maxX = path.corners().stream().mapToInt(Point::x).max().orElseThrow();

@@ -99,7 +99,7 @@ public final class BossCheck {
                 .filter(one -> one.round() == round.orElse(one.round()) && one.lane() == lane.orElse(one.lane()))
                 .reduce((_, later) -> later)
                 .orElseGet(() -> new BossTrial.Place(level, round.orElse(level.rounds().size()),
-                        lane.orElseGet(() -> longestLane(level))));
+                        lane.orElseGet(() -> longestLane(level, round.orElse(level.rounds().size())))));
         if (writing.stream().anyMatch(one -> one.round() == place.round()) && !writing.contains(place)) {
             throw new IllegalArgumentException("Round " + place.round() + " sends " + id
                     + " down another lane already: a second would be measured with it");
@@ -125,8 +125,9 @@ public final class BossCheck {
         return engine;
     }
 
-    private static int longestLane(LevelDefinition level) {
-        List<PathRuntime> lanes = loaded(level).getGameWorld().level().paths();
+    /** The longest of the lanes {@code level}'s round {@code round}, counted from 1, is played on. */
+    private static int longestLane(LevelDefinition level, int round) {
+        List<PathRuntime> lanes = loaded(level).getGameWorld().level().lanesAt(round - 1);
         return IntStream.range(0, lanes.size()).boxed().max(Comparator.comparingDouble(
                 lane -> ArcLengthPath.of(lanes.get(lane).path()).map(ArcLengthPath::totalLength).orElse(0.0))).orElseThrow();
     }

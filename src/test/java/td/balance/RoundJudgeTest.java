@@ -37,7 +37,7 @@ class RoundJudgeTest {
         RoundPower first = paying(1, 12, 3, 5, 7);
         RoundPower second = paying(2, 4, 1, 4, 0);
 
-        List<RoundStanding> standings = RoundJudge.standings(50, 2, List.of(first, second));
+        List<RoundStanding> standings = RoundJudge.standings(50, 2, _ -> List.of(0, 1), List.of(first, second));
 
         assertThat(standings.get(0).bank()).isEqualTo(50);
         assertThat(standings.get(1).bank()).isEqualTo(50 + 12 + 3);

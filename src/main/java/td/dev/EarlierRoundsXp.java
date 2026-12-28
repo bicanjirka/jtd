@@ -6,11 +6,13 @@ import td.util.ThreadConfined;
 import td.wave.Wave;
 import td.world.GameWorld;
 import td.world.LoadedLevel;
+import td.world.PathRuntime;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.IntSupplier;
-import java.util.stream.IntStream;
 
 /**
  * While on, every tower on the board has at least the XP that the earlier rounds' scripted enemies are worth on the lanes
@@ -68,9 +70,9 @@ public final class EarlierRoundsXp {
             return;
         }
         this.settled = Optional.of(new Situation(towers, level, before));
-        int[] worths = worthOfLanes(level, before);
+        Map<PathRuntime, Integer> worths = worthOfLanes(level, before);
         for (Tower tower : towers) {
-            int lacking = floorOf(level, worths, tower) - tower.experience().xp();
+            int lacking = floorOf(worths, tower) - tower.experience().xp();
             if (lacking > 0) {
                 tower.earnXp(lacking);
             }
@@ -82,17 +84,24 @@ public final class EarlierRoundsXp {
      * {@code tower}'s range.
      */
     public static int floorOf(LoadedLevel level, int roundsBefore, Tower tower) {
-        return floorOf(level, worthOfLanes(level, roundsBefore), tower);
+        return floorOf(worthOfLanes(level, roundsBefore), tower);
     }
 
-    private static int floorOf(LoadedLevel level, int[] worths, Tower tower) {
-        return IntStream.range(0, worths.length).filter(lane -> touches(tower, level.laneAt(lane).course()))
-                .map(lane -> worths[lane]).sum();
+    private static int floorOf(Map<PathRuntime, Integer> worths, Tower tower) {
+        return worths.entrySet().stream().filter(lane -> touches(tower, lane.getKey().lane().course()))
+                .mapToInt(Map.Entry::getValue).sum();
     }
 
-    /** What each lane's scripts of the first {@code rounds} rounds are worth. */
-    private static int[] worthOfLanes(LoadedLevel level, int rounds) {
-        return level.paths().stream().mapToInt(path -> path.waves().stream().limit(rounds).mapToInt(Wave::worth).sum()).toArray();
+    /** What the scripts of the first {@code rounds} rounds are worth on each lane they were sent down, as it was in its round. */
+    private static Map<PathRuntime, Integer> worthOfLanes(LoadedLevel level, int rounds) {
+        Map<PathRuntime, Integer> worths = new LinkedHashMap<>();
+        for (int round = 0; round < Math.min(rounds, level.waveCount()); round++) {
+            List<PathRuntime> lanes = level.lanesAt(round);
+            for (Wave wave : level.wavesAt(round)) {
+                worths.merge(lanes.get(wave.getPathIndex()), wave.worth(), Integer::sum);
+            }
+        }
+        return worths;
     }
 
     private static boolean touches(Tower tower, Optional<ArcLengthPath> course) {

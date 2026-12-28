@@ -7,6 +7,7 @@ import td.balance.DefencePricer.Yardstick;
 import td.balance.RoundMeter.RoundPower;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
+import td.wave.PathDefinition;
 import td.wave.RoundPay;
 
 import java.util.ArrayList;
@@ -68,12 +69,14 @@ public final class WavePowerReport {
             if (!options.asks(level)) {
                 continue;
             }
-            Ground ground = Ground.of(level, yardstick);
+            List<Ground> grounds = Ground.ofRounds(level, yardstick);
             int rounds = level.rounds().size();
             List<RoundPay> said = PowerBench.said(level);
             List<RoundPower> powers = IntStream.range(0, rounds).parallel()
-                    .mapToObj(round -> RoundPower.of(level, round, said.get(round), bench, ground)).toList();
-            List<List<String>> rows = RoundJudge.standings(level.startingCredits(), level.paths().size(), powers).stream()
+                    .mapToObj(round -> RoundPower.of(level, round, said.get(round), bench, grounds.get(round))).toList();
+            List<PathDefinition> roads = level.roads();
+            List<List<String>> rows = RoundJudge.standings(level.startingCredits(), roads.size(),
+                            round -> level.lanesIn(round).stream().map(roads::indexOf).toList(), powers).stream()
                     .map(standing -> WavePage.row(level.name(), standing)).toList();
             stored.addAll(rows);
             tables.add(WavePage.level(level, yardstick, rows));

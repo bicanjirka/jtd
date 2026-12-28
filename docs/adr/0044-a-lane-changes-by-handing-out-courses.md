@@ -1,6 +1,6 @@
 # 0044. A lane changes in play by handing out courses
 
-- Status: Accepted; amended by [0048](0048-a-lane-turned-over-is-a-fights-and-never-saved.md)
+- Status: Accepted; amended by [0048](0048-a-lane-turned-over-is-a-fights-and-never-saved.md), [0061](0061-a-level-is-played-in-acts-and-its-lanes-follow-the-round.md)
 - Date: 2026-12-11
 - Amends: 0006
 

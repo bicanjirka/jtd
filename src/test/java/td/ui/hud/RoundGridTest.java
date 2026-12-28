@@ -17,6 +17,7 @@ import td.wave.Wave;
 import td.wave.WaveContent;
 import td.wave.WaveSlot;
 import td.world.GameWorld;
+import td.world.LoadedLevel;
 
 import java.awt.Point;
 import java.util.ArrayList;
@@ -48,7 +49,8 @@ class RoundGridTest {
             List<EnemyDefinition> enemies = IntStream.range(0, kinds)
                     .mapToObj(i -> EnemyFixtures.simpleDefinition("e" + i).withDisplayName("Enemy " + i)).toList();
             RoundGrid grid = new RoundGrid(WIDTH);
-            grid.show(LevelFixtures.lanes(CELL, LevelFixtures.straightPath(CELL, 0, 4)), List.of(this.waveOf(enemies)));
+            LoadedLevel level = LevelFixtures.lanes(CELL, LevelFixtures.straightPath(CELL, 0, 4));
+            grid.show(level, level.paths(), List.of(this.waveOf(enemies)));
 
             Set<Object> opened = new LinkedHashSet<>();
             for (int y = 0; y < 400; y += 5) {

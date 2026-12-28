@@ -5,6 +5,7 @@ import td.wave.RoundDefinition;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
 
 /**
@@ -24,8 +25,9 @@ import java.util.stream.IntStream;
  * e
  * </pre>
  * The credits the level starts with come first, once. A round is a head line, with what the round pays in all where that is
- * set, then one wave script for each lane in the lanes' order. A line that opens with the word {@code round} is always a
- * head, so a round with a line too few is found where it stands; no wave script opens with that word.
+ * set, then one wave script for each lane open in that round, in the lanes' order: a lane that is closed has no line. A
+ * line that opens with the word {@code round} is always a head, so a round with a line too few is found where it stands;
+ * no wave script opens with that word.
  * <p>
  * A change touches the text of its own lines alone: every other character stays, with the blanks round a changed line, its
  * line break and a byte order mark. What a script says is not looked at here: the level build knows the enemies.
@@ -97,8 +99,8 @@ final class WaveFileText {
         }
     }
 
-    /** What {@code text} holds for a level of {@code lanes} lanes. */
-    static Read read(String text, int lanes) {
+    /** What {@code text} holds for a level that has {@code lanes} lanes open in each round, counted from 1. */
+    static Read read(String text, IntUnaryOperator lanes) {
         List<Line> lines = lines(text);
         if (lines.isEmpty()) {
             return Read.faulty("it holds no line but comments; it begins with 'credits " + A_NUMBER + "'");
@@ -117,7 +119,8 @@ final class WaveFileText {
         }
         List<Round> rounds = rounds(lines);
         return IntStream.range(0, rounds.size())
-                .mapToObj(at -> rounds.get(at).problem(lanes, at == rounds.size() - 1).map(why -> "round " + (at + 1) + ": " + why))
+                .mapToObj(at -> rounds.get(at).problem(lanes.applyAsInt(at + 1), at == rounds.size() - 1)
+                        .map(why -> "round " + (at + 1) + ": " + why))
                 .flatMap(Optional::stream).findFirst().map(Read::faulty)
                 .orElseGet(() -> new Read(credits.map(start -> new LevelWaves(start, rounds.stream().map(Round::definition).toList())), ""));
     }

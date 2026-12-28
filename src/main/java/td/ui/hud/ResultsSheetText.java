@@ -137,7 +137,7 @@ record ResultsSheetText(Heading heading, Towers towers, List<BossLine> bosses, L
     private static Place place(BestTower best, LoadedLevel level) {
         double scale = level.board().scale();
         return new Place(level.board().widthCells(), level.board().heightCells(),
-                level.paths().stream().map(lane -> lane.path().points().stream()
+                level.roads().stream().map(lane -> lane.path().points().stream()
                         .map(at -> new Vec2(at.x() / scale, at.y() / scale)).toList()).toList(),
                 new Vec2(best.cellX() + 0.5, best.cellY() + 0.5));
     }
