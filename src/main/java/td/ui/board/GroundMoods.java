@@ -2,6 +2,7 @@ package td.ui.board;
 
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
+import td.ui.place.PlacePainter;
 import td.ui.render.BoardDark;
 import td.ui.render.GroundMood;
 import td.ui.render.PlaceDraw;
@@ -104,6 +105,11 @@ final class GroundMoods {
     /** Whether a place's next stage waits to spread or is spreading. */
     boolean isSpreading() {
         return this.change.isPresent();
+    }
+
+    /** The stage before the one that waits to spread or is spreading, and how far that has spread; empty when none does. */
+    Optional<PlacePainter.Coming> coming() {
+        return this.change.flatMap(last -> last.before().layout().stage().map(before -> new PlacePainter.Coming(before, last.far())));
     }
 
     /** {@code last} a paint later: it waits for {@code scene}'s ground to be whole, then spreads it; empty once that is done. */

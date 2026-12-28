@@ -17,6 +17,7 @@ import td.ui.render.CellDraw;
 import td.ui.render.InfoSheet;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RenderFrame;
+import td.ui.render.Scenery;
 import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerShadowDraw;
 import td.ui.render.TowerSheet;
@@ -136,10 +137,12 @@ public final class BoardRenderer {
         List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world, gameTime, interpolationAlpha, animationSeconds);
         Optional<EnemyMob> selected = inspection.isPresent() ? this.world.enemySelection().selectedAlive() : Optional.empty();
         EnemyMob[] enemies = this.world.enemies().getEnemies();
+        Scenery standing = this.lanes.standing(level, enemies, this.world.waves().clock(), this.roundsSent.getAsInt());
         EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected,
                 selection.focusAmong(towers), animationSeconds, effectFrameBuilder.heat(),
                 EnemyFrameBuilder.AuraBreaths.of(enemies, selected, gameTime, interpolationAlpha, animationSeconds),
-                effectFrameBuilder.hexMarks(), shown, effectFrameBuilder.runeMarks(), this.lanes.lines(level));
+                effectFrameBuilder.hexMarks(), shown, effectFrameBuilder.runeMarks(), this.lanes.lines(level),
+                standing.underpasses());
         for (EnemyMob enemy : enemies) {
             enemy.accept(enemyFrameBuilder);
         }
@@ -174,7 +177,7 @@ public final class BoardRenderer {
         ScorchFrameBuilder.place(this.world.zones(), sprites, board.scale(), interpolationAlpha, animationSeconds, scorched);
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(sprites, board.scale()), zones,
                 effectFrameBuilder.build(), spriteFrameBuilder.worn(), lanes.placed(), spriteFrameBuilder.departures(),
-                projectileFrameBuilder.placed(), numbers, aim, scorched);
+                projectileFrameBuilder.placed(), numbers, aim, scorched, standing.draws());
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones,
                 lanes.markers(), scene,
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
@@ -195,15 +198,20 @@ public final class BoardRenderer {
     }
 
     /**
-     * Everything over the ground in paint order. Within a height and a foot, what is added first is painted first: a
-     * tower's ground before an enemy's ring, an enemy before what a tower does to it, a tower before what moves at it.
+     * Everything over the ground in paint order. Within a height and a foot, what is added first is painted first: what
+     * stands on the place before all that stands on its row, a tower's ground before an enemy's ring, an enemy before what
+     * a tower does to it, a tower before what moves at it.
      */
     private static List<BoardDraw> scene(int scale, List<TowerSpriteDraw> sprites, List<PlacedDraw> enemies,
             List<ZonePatchDraw> zones, List<PlacedDraw> effects, List<PlacedDraw> worn, List<PlacedDraw> signals,
             List<PlacedDraw> departures,
-            List<PlacedDraw> projectiles, List<PlacedDraw> numbers, List<PlacedDraw> aim, List<PlacedDraw> scorched) {
-        List<PlacedDraw> placed = new ArrayList<>(sprites.size() * 3 + enemies.size() + effects.size()
+            List<PlacedDraw> projectiles, List<PlacedDraw> numbers, List<PlacedDraw> aim, List<PlacedDraw> scorched,
+            List<PlacedDraw> standing) {
+        List<PlacedDraw> placed = new ArrayList<>(standing.size() + sprites.size() * 3 + enemies.size() + effects.size()
                 + departures.size() + projectiles.size() + numbers.size());
+        if (!standing.isEmpty()) {
+            placed.addAll(standing);
+        }
         for (TowerSpriteDraw sprite : sprites) {
             if (sprite.selected() || !sprite.settled()) {
                 placed.add(PlacedDraw.of(new TowerGroundDraw(sprite, !sprite.settled()), sprite.centerY()));

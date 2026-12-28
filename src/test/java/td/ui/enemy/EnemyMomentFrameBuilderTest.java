@@ -36,6 +36,7 @@ import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.EnemyRimDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.MarkerLook;
+import td.ui.render.Underpasses;
 import td.world.GameWorld;
 
 import java.util.EnumMap;
@@ -132,7 +133,7 @@ class EnemyMomentFrameBuilderTest {
         EnemyFrameBuilder chosen = new EnemyFrameBuilder(0, 0.0, Optional.of(caster), Set.of(), 0.0,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
                 new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of(), List.of());
+                Map.of(), List.of(), Underpasses.none());
         caster.accept(chosen);
         boolean steady = chosen.buildOverlays().stream()
                 .anyMatch(draw -> draw instanceof EnemyRingDraw ring && ring.look() != MarkerLook.SELECTION);
@@ -232,7 +233,7 @@ class EnemyMomentFrameBuilderTest {
                 for (DefinedEnemyMob drawn : List.of(caster, ally)) {
                     EnemyFrameBuilder frame = new EnemyFrameBuilder(t, 0.0, selected, Set.of(), seconds,
                             new EnemyFrameBuilder.HeatSources(), breaths, new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of(), List.of());
+                Map.of(), List.of(), Underpasses.none());
                     drawn.accept(frame);
                     frame.buildOverlays().forEach(draw -> record(strongest, draw, drawn == ally));
                 }

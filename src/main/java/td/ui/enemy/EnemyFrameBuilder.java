@@ -9,6 +9,7 @@ import td.enemy.MobMoments.Moment;
 import td.enemy.Rank;
 import td.enemy.SupportAura;
 import td.path.ArcLengthPath;
+import td.path.Path;
 import td.path.Vec2;
 import td.stat.DisruptionAura;
 import td.ui.being.BodyExtent;
@@ -31,6 +32,7 @@ import td.ui.render.PlacedDraw;
 import td.ui.render.RankBadgeDraw;
 import td.ui.render.RuneMark;
 import td.ui.render.TowerSpriteDraw;
+import td.ui.render.Underpasses;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
@@ -92,12 +94,13 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final BoardReadouts readouts;
     private final Map<EnemyMob, RuneMark> runes;
     private final List<ArcLengthPath> lanes;
+    private final Underpasses underpasses;
     /** The row the enemy being visited is painted at, with all that belongs to it. */
     private float row;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
         this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none(),
-                new HexMarks(), BoardReadouts.ON, Map.of(), List.of());
+                new HexMarks(), BoardReadouts.ON, Map.of(), List.of(), Underpasses.none());
     }
 
     /**
@@ -106,10 +109,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
      * the shield's egg and shows on each health bar what {@code hexMarks} name; emissions run on
      * {@code animationSeconds}; a belt shows as {@code readouts} has it; a rune's count shows over each enemy
      * {@code runes} names. What a boss leaves on the ground keeps off {@code lanes}, the course of each lane of the level.
+     * An enemy under what stands on the level's place, by {@code underpasses}, is painted under it.
      */
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, Set<EffectKind> focus,
             double animationSeconds, HeatSources heat, AuraBreaths breaths, HexMarks hexMarks, BoardReadouts readouts,
-            Map<EnemyMob, RuneMark> runes, List<ArcLengthPath> lanes) {
+            Map<EnemyMob, RuneMark> runes, List<ArcLengthPath> lanes, Underpasses underpasses) {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.selected = selected;
@@ -121,6 +125,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.readouts = readouts;
         this.runes = runes;
         this.lanes = lanes;
+        this.underpasses = underpasses;
     }
 
     /**
@@ -353,7 +358,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     private Void body(EnemyLook look, DefinedEnemyMob mob, float scale, Optional<SupportAura> supportAura) {
-        this.row = PlacedDraw.rowOf((float) mob.getY(), scale);
+        this.row = this.rowOf(mob, (float) mob.getX(), (float) mob.getY(), scale);
         // Its caller's death fells one that still waits too: the player never saw it, so it leaves no corpse.
         if (!mob.hasEntered()) {
             return null;
@@ -387,6 +392,20 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         return null;
     }
 
+    /**
+     * The row {@code mob} is painted at where it stands at {@code x, y}: under what stands over its road there, unless it
+     * is a boss, or in the air as it flies or is carried, which nothing that stands hides.
+     */
+    private float rowOf(DefinedEnemyMob mob, float x, float y, float scale) {
+        float own = PlacedDraw.rowOf(y, scale);
+        if (this.underpasses.isNone()) {
+            return own;
+        }
+        Path road = mob.appearance().lane().authored();
+        boolean shown = mob.getRank() == Rank.BOSS || mob.isCarried() || mob.appearance().tookOffAt().isPresent();
+        return shown ? this.underpasses.before(road, x, y, own) : this.underpasses.inside(road, x, y, own);
+    }
+
     private BossFrameBuilder bossOf(DefinedEnemyMob mob, EnemyLook look) {
         return new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha, this.lanes);
     }
@@ -407,7 +426,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         float x = lerp(mob.appearance().prevX(), mob.getX(), this.interpolationAlpha)
                 + BossFrameBuilder.shake(mob, scale, this.animationSeconds);
         float y = lerp(mob.appearance().prevY(), mob.getY(), this.interpolationAlpha);
-        this.row = PlacedDraw.rowOf(y, scale);
+        this.row = this.rowOf(mob, x, y, scale);
         Optional<Vec2> flight = BossFrameBuilder.flight(mob, x, y, this.gameTime, (float) this.interpolationAlpha);
         if (flight.isPresent()) {
             x += (float) flight.get().x();

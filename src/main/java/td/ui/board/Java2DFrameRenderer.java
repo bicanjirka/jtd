@@ -22,6 +22,7 @@ import td.ui.render.PlaceDraw;
 import td.ui.render.PlayerSpellDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
+import td.ui.render.SceneryDraw;
 import td.ui.render.TowerEffectDraw;
 import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerSpriteDraw;
@@ -72,6 +73,8 @@ public final class Java2DFrameRenderer {
     private SceneLight light = SceneLight.none();
     /** Empty until the first frame, so that frame's light is made whatever it is. */
     private Optional<BoardLight> lightFor = Optional.empty();
+    /** What stands on the place of the frame being painted, from the first piece the scene comes to. */
+    private Optional<PlacePainter.Standing> standing = Optional.empty();
 
     public Java2DFrameRenderer(PaintClock clock) {
         this.clock = clock;
@@ -148,6 +151,7 @@ public final class Java2DFrameRenderer {
             this.clock.leave();
         }
 
+        this.standing = Optional.empty();
         boolean onGround = true;
         for (BoardDraw draw : frame.scene()) {
             if (onGround && !draw.liesOnGround()) {
@@ -194,7 +198,18 @@ public final class Java2DFrameRenderer {
             case DamageNumberDraw number -> DamageNumberPainter.paint(g2, number, scale);
             case EdgeDraw edged -> this.paintOverEdge(g2, edged, frame);
             case PlayerSpellDraw spell -> PlayerSpellPainter.paint(g2, spell, scale, this.light);
+            case SceneryDraw piece -> this.standingOn(frame).paint(g2, piece);
         }
+    }
+
+    /** What stands on {@code frame}'s place: looked up once in a paint, however many pieces stand. */
+    private PlacePainter.Standing standingOn(RenderFrame frame) {
+        if (this.standing.isEmpty()) {
+            this.standing = frame.plan().place().map(place -> PlacePainter.standing(
+                    new PlacePainter.Seen(place, frame.dark(), this.light, this.groundPainter.coming(place.stage())),
+                    new PlacePainter.Board(frame.scale(), frame.maxX(), frame.maxY(), frame.dark().mood().turned())));
+        }
+        return this.standing.orElseThrow(() -> new IllegalStateException("A piece stands in a frame that has no place"));
     }
 
     /** The frame's light, the same object while the level's light stays, so kept pictures find their key fast. */

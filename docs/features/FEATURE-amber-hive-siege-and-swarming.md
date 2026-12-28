@@ -208,13 +208,22 @@ affixes too. The numbers come from the balance tools and the requester's play.
 | 8 | Veteran, a Champion | Knights under an officer, a Juggernaut | Farm: Runners. Mountain, last and alone: **a Champion Golem** | **Gate:** lasting damage through armour and shields. No affixes this early; strong for what the player can have earned |
 | 9 | Veteran | A thin column of Walkers, two Templars | Farm: Rich Couriers with Runners | A breather that fills the purse |
 | 10 | Boss | **The Grandmaster** and his Order, alone | | **Gate and boss.** Pays ahead for the first towers of the Swarming |
-| 11 | Soldier, Veteran | One Drone alone, a pause, then files of Drones with Larvae between | Forest track, at the very end: three Hornets | Packs; the amber is their door |
-| 12 | Veteran | Files of Drones with a Brood Nurse, Larvae | **Lower opening opens:** Hive Guards, Drones behind | The wall; the Nurse first |
-| 13 | Veteran, an Elite line | Larvae, a swarm of Mites | Forest track: lines of Hornets, an Elite line last | **Gate:** damage that needs no aim, and holds |
-| 14 | Veteran, Elite | Elite Hive Guards, an Elite Nurse, Drones | **Village hive opens:** Drones and Mites. Lower opening: one file | The east needs cover |
+| 11 | Soldier | One Drone alone, a pause, then files of Drones with Larvae between | Forest track, at the very end: three Hornets | Packs; the amber is their door |
+| 12 | Soldier, few Veterans | Files of Drones with a Brood Nurse, Larvae | **Lower opening opens:** Hive Guards, Drones behind | The wall; the Nurse first |
+| 13 | Veteran, few Elites | Larvae, a swarm of Mites | Forest track: lines of Hornets, an Elite line last | **Gate:** damage that needs no aim, and holds |
+| 14 | Veteran, few Elites | Hive Guards, an Elite Nurse, Drones | **Village hive opens:** Drones and Mites. Lower opening: one file | The east needs cover |
 | 15 | Elite, a Champion | Elite files, **a Champion Hive Guard, Commanding**, two Elite Nurses | Lower opening: Drones. Village hive: Drones and Mites. Forest track: one late line of Hornets | **Gate:** every bee on any road hardens the Champion, so clear them first |
-| 16 | Elite, Boss | A vanguard of Elite files, then **the Warden**, more files | Lower opening and village hive: files of Drones | **Gate and boss** |
+| 16 | Veteran, Elite, Boss | A vanguard of files, then **the Warden**, more files | Lower opening and village hive: files of Drones | **Gate and boss** |
 
+- ✅ **The Order marches in formation by the Following affix** (`following`, `docs/WAVE-SCRIPTS.md`): whoever has it keeps its place behind the
+  enemy sent before it, at that one's pace. The requester's uses: an armoured leader with Menders and other support behind it, Knights
+  packed back to back, and the Grandmaster with healers and shield-givers at his heels. ⭐ It is taught small first, one leader and one
+  Mender, before a gate rests on it. It is the Order's alone: the brood swarms and keeps no line, which tells the two halves apart.
+  The bosses' and gates' power is measured with their followers.
+- ✅ **The brood has twice the health of its like.** The bees are clones of common enemies and are met only in the second half, so their base is
+  raised instead of their rank: rounds need no Elite or Champion to be strong enough, and ranks rise because the hive grows stronger. ⭐ One factor
+  for the whole brood, 2 to begin with and tuned with the rounds; the price rises alike. The Warden's fight keeps the Drones and Nurses it has
+  today, and so does the bench level.
 - **The Order needs no enemy of its own and no new look:** formation makes it one army. Walkers are its pilgrims, Relays its signallers, Golems its
   hired stone.
 - **Out of the cast:** Yeti, Magma, Salamander, Ghost, other levels' own enemies, every other boss, and the hive's Champions but the Guard.

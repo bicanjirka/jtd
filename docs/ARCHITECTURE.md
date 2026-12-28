@@ -197,7 +197,7 @@ The UI is one package per subject, each importing only those above it in this ta
 | `td.ui.render` | the frame's records and their order |
 | `td.ui.paint` | what every painter shares: role colours, tones and type, light, kept pictures, pictograms |
 | `td.ui.being` | the beings' painter: a being's masses, how they are painted, and the pictures kept of them |
-| `td.ui.place` | the place a finished level lies in, from above: its stages, its still relief, its life between waves |
+| `td.ui.place` | the place a finished level lies in, from above: its stages, its still relief, its life between waves, what stands on it |
 | `td.ui.enemy` | an enemy's frame builder, looks, sprites and painters |
 | `td.ui.tower` | a tower's builders, works, sprites and art; its projectiles, effects and zones |
 | `td.ui.number` | which hits earn a damage number, the numbers in the air, their painter |
@@ -218,8 +218,8 @@ A builder and the painter of what it describes sit in one package and meet only 
 | `TowerSpriteFrameBuilder` | tower look, tier, pose, head heading, upgrade arrow, life (wake, drained, glint, change); towers sinking away | `TowerVisitor` |
 | `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones, each through its kind's `*EffectFrameBuilder`; the gauge at a tower's foot (`TowerGaugeFrameBuilder`) | `TowerVisitor` |
 | `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
-| `LaneFrameBuilder` | the lanes: their markers, the signals running along them, their walls, the level's sign, what bosses left at them, the ends an Alarm lights | geometry, and the enemies on them |
-| `PathMarkerFrameBuilder` | the path trail and moving chevrons, run back while a boss winds time up | geometry, and each enemy's `MobCasting` |
+| `LaneFrameBuilder` | the lanes: their markers, the signals running along them, their walls, the level's sign, what bosses left at them, the ends an Alarm lights, and what stands on the level's place | geometry, and the enemies on them |
+| `PathMarkerFrameBuilder` | the path trail and moving chevrons, run back while a boss winds time up; none of a lane's own where it runs on the ground of a lane before it, the same way (`SharedGround`) | geometry, and each enemy's `MobCasting` |
 | `HeldAim` | the spell in hand: its marks on the ground, the units it would take, the tower that would cast, how far its lock has closed | one `AimSight`, and the one clock of ADR 0056 |
 | `LevelSpellFrameBuilder` | what the level's own spells show: Morale's marks, the Breach's opening | the marks `PlayerSpells` keeps |
 
@@ -255,6 +255,13 @@ A builder and the painter of what it describes sit in one package and meet only 
 - **Headroom.** Over the board's top edge the view keeps a strip one cell tall (`Headroom`), at negative board pixels, where the
   furthest rows' bodies show their tops; the simulation knows nothing of it. The ground and all that lies on it is clipped to
   the board. What belongs to an enemy still beyond the edge travels as an `EdgeDraw`, which fades in or out over the strip.
+- **What stands on a place** is scenery in the scene (ADR 0062): a `SceneryDraw` for each `SceneryPiece` of the stage,
+  sorted by its row with the towers and enemies, and painted by the level's `Place`, piece by piece. A piece that covers a
+  road is a back and a front, and `Underpasses` gives an enemy on that road the row between the two while it stands on
+  the covered ground; a boss, and a body in the air, the row before the front. A stage's `Scenery` is built once, with the
+  lane sketch (`PlaceStages.standing`), and every frame of the stage takes the same draws: a level on which nothing stands
+  takes the one empty `Scenery`. A piece beyond the top edge is skyline, behind everything, and pieces of the top rows
+  rise into the strip.
 - **Dark.** Another is `BoardDarkClock`, the dark a boss's fight sweeps over the ground, on the wall clock (ADR 0042).
 - **Damage numbers.** A third is `DamageNumbers`: the numbers in the air and the counters of damage over time, on
   the wall clock, fed by the world's `HitFeed` while their mode is not Off. A number is a draw of its own at the top
@@ -273,6 +280,7 @@ A builder and the painter of what it describes sit in one package and meet only 
 - Records: [0003](adr/0003-frames-are-described-then-painted.md),
   [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0027](adr/0027-the-presentation-times-its-moments.md),
   [0029](adr/0029-the-board-paints-by-height-then-depth.md),
+  [0062](adr/0062-what-stands-on-a-place-is-scenery-in-the-scene.md) (what stands on a place, and who is under it),
   [0033](adr/0033-beings-are-painted-by-one-hand.md) (one package paints every being, in one of two hands, from kept pictures),
   [0040](adr/0040-damage-numbers-are-kept-by-the-frame-build.md),
   [0038](adr/0038-kept-pictures-belong-to-their-painter.md) (kept pictures are the painter's).

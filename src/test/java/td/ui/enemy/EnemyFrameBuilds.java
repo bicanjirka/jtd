@@ -6,6 +6,7 @@ import td.path.Path;
 import td.path.Vec2;
 import td.ui.render.BoardReadouts;
 import td.ui.render.EnemyOverlayDraw;
+import td.ui.render.Underpasses;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -33,7 +34,7 @@ final class EnemyFrameBuilds {
         EnemyFrameBuilder builder = new EnemyFrameBuilder(gameTime, 0.0, Optional.empty(), Set.of(), seconds,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
                 new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of(), List.of());
+                Map.of(), List.of(), Underpasses.none());
         enemy.accept(builder);
         return builder;
     }

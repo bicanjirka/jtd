@@ -2,6 +2,8 @@ package td.ui.enemy;
 
 import org.junit.jupiter.api.Test;
 import td.board.BoardMood;
+import td.board.Landmark;
+import td.board.LandmarkKind;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageUnits;
@@ -31,6 +33,9 @@ import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.RankBadgeDraw;
+import td.ui.render.Scenery;
+import td.ui.render.SceneryPiece;
+import td.ui.render.Underpasses;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -205,6 +210,35 @@ class EnemyFrameBuilderTest {
         assertThat(draw.cloakProgress()).isBetween(0f, 1f);
     }
 
+    private static float rowOfBody(GameWorld context, DefinedEnemyMob mob, Underpasses underpasses) {
+        EnemyFrameBuilder builder = new EnemyFrameBuilder(0, 1.0, Optional.empty(), Set.of(), 0.0,
+                new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
+                new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
+                Map.of(), List.of(), underpasses);
+        mob.accept(builder);
+        return builder.placed(List.of(), context.level().board().scale()).stream()
+                .filter(placed -> placed.draw() instanceof EnemyBodyDraw).findFirst().orElseThrow().foot();
+    }
+
+    @Test
+    void anEnemyUnderWhatStandsOverItsRoadIsPaintedBehindItsFrontAndABossBeforeIt() {
+        GameWorld context = contextWithStraightPath();
+        Path road = context.level().laneAt(0).authored();
+        SceneryPiece arch = SceneryPiece.of(Landmark.at(LandmarkKind.BRIDGE, 0, 0).over(20, 20)).over(SceneryPiece.Cover.of(0, 0, 20, 20));
+        Scenery scenery = Scenery.of(List.of(arch), List.of(road), 1);
+        float front = scenery.draws().getLast().foot();
+        float back = scenery.draws().getFirst().foot();
+        DefinedEnemyMob walker = EnemyFixtures.liveMob(context, EnemyFixtures.simpleDefinition("walker"));
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(context, EnemyFixtures.simpleDefinition("boss"), Rank.BOSS);
+
+        float walkerRow = rowOfBody(context, walker, scenery.underpasses());
+        float bossRow = rowOfBody(context, boss, scenery.underpasses());
+
+        assertThat(walkerRow).isStrictlyBetween(back, front);
+        assertThat(bossRow).isGreaterThan(front);
+        assertThat(rowOfBody(context, walker, Underpasses.none())).isLessThan(back);
+    }
+
     @Test
     void aSelectedJammerDrawsADisruptionRingAsWideAsItsReach() {
         GameWorld context = contextWithStraightPath();
@@ -213,7 +247,7 @@ class EnemyFrameBuilderTest {
         EnemyFrameBuilder builder = new EnemyFrameBuilder(0, 0.0, Optional.of(jammer), Set.of(), 0.0,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
                 new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of(), List.of());
+                Map.of(), List.of(), Underpasses.none());
 
         jammer.accept(builder);
 

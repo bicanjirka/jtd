@@ -6,7 +6,7 @@ package td.ui.render;
  * ground, the path marks, the cell highlight, the zone patches) and the board's flash are charged by the painter.
  */
 public enum PaintFamily {
-    /** The ground and what lies flat on it: zone patches, shadows, outlines, wakes, lit ground. */
+    /** The ground, what lies flat on it (zone patches, shadows, outlines, wakes, lit ground) and what stands on its place. */
     GROUND_AND_FIELDS,
     /** What stands on a zone. */
     ON_ZONES,
@@ -31,7 +31,7 @@ public enum PaintFamily {
             case TowerEffectDraw effect -> TowerEffectFamilies.of(effect);
             case UpgradeArrowDraw _, DamageNumberDraw _, AimDraw _, LevelSpellDraw _ -> SIGNALS;
             case ZoneStandingDraw _ -> ON_ZONES;
-            case ScorchDraw _ -> GROUND_AND_FIELDS;
+            case ScorchDraw _, SceneryDraw _ -> GROUND_AND_FIELDS;
             case ProjectileDraw _, CritSparkDraw _, BlastGroundDraw _ -> SHOTS_IMPACTS_FIRE;
             case EdgeDraw edge -> of(edge.draw());
         };

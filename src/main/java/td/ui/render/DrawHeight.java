@@ -7,7 +7,7 @@ package td.ui.render;
 enum DrawHeight {
     /** Flat on the ground, under everything that stands. */
     GROUND,
-    /** Towers, enemies and what is on them or moves at them. */
+    /** Towers, enemies and what is on them or moves at them, and what stands on the level's place. */
     STANDING,
     /** What flies or rises a little: shots, beams, a shell's blast. */
     LOW_AIR,
@@ -64,6 +64,7 @@ enum DrawHeight {
             case BreachDraw _ -> GROUND;
             case ThrownLightDraw _ -> GROUND;
             case PlaneShadowDraw _ -> GROUND;
+            case SceneryDraw _ -> STANDING;
             case EdgeDraw edge -> of(edge.draw());
         };
     }

@@ -388,6 +388,8 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
    bears the calm relief of its place ("A finished level's ground", below).
    Over the far edge lies a strip one cell tall that is no ground: bare, from the window's background to the floor's colour
    darkened, parted from the board by a dark line. Only what stands reaches into it; no lane, field or other ground mark does.
+   On a level whose place stands things the strip holds the tops of what stands in the far rows and the place's skyline,
+   which is behind every body that comes over the edge; on every other level it stays bare.
 4. **Light has colour.** A thing's top face (a painted being's base coat) keeps its exact identity colour, so the
    board, the toolbar and the Info pane agree. Its shaded side leans toward the level's shadow colour and its rim toward the key light (`SceneLight`). Cast
    shadows take the shadow colour. Panels and the art sheets paint unlit.
@@ -458,6 +460,16 @@ where they would lie on a neighbour's. In a crowd a health bar that would touch 
 - **It is the level's lore** and prepares its boss, and it is never like something that acts: no face, no bar, no ring,
   no enemy's colours. Rain falls between waves only, since in a fight falling drops mean a Raincloud's ground.
 - **Nothing slower in a wave**; between waves a typical frame of a calm board stays under half the paint limit.
+- **What stands on it stands in the scene** (ADR 0062): a house, a bridge, a wall, a peak is a piece with a foot, so a
+  tower behind it is hidden by it and one before it hides it, as two towers would. What lies (a pond, a field, a worn
+  strip) stays relief. A piece changes with the place's stage, never on the wall clock while a wave is out, and shows
+  its state of the stage before until the spreading ground has passed it.
+- **A road may run under a piece or into it.** The piece then has a dark back and a front with the opening cut out, and
+  a walker is seen in the opening and nowhere else under it: its bars stay over the piece, so it can still be counted
+  and aimed at. A boss is never hidden: it is painted before the piece it passes under. On a bridge and under it are
+  told by the road walked, never by the cell.
+- **Where two lanes run on the same ground the same way, the ground bears the marks of the first alone**; where they
+  only cross, both keep theirs. The end band and the alarm stay each lane's own.
 
 **The flat style.** Everything on the board moves, piece by piece, to one style: clean, clear and flat, few large
 masses with much care in them. The Mortar's blasts are its benchmark (`docs/art/blasts.png`, rows Normal to Cryo): whatever is

@@ -5,9 +5,11 @@ import td.path.ArcLengthPath;
 import td.ui.enemy.RemainsFrameBuilder;
 import td.ui.enemy.TakenBoss;
 import td.ui.place.PlaceFrameBuilder;
+import td.ui.place.PlaceStages;
 import td.ui.render.GroundPlanDraw;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PlacedDraw;
+import td.ui.render.Scenery;
 import td.util.ThreadConfined;
 import td.wave.WaveClock;
 import td.world.LoadedLevel;
@@ -18,7 +20,7 @@ import java.util.function.IntPredicate;
 
 /**
  * Describes the lanes of a frame: their markers as far as they are lit, the signals that run along them, the ends an
- * Alarm lights and what bosses left by them, and what the ground bears of them: their walls, the level's sign and the place it lies in. It sketches a level's lanes once, the first frame it meets that level, and again only for a new one.
+ * Alarm lights and what bosses left by them, what the ground bears of them (their walls, the level's sign and the place it lies in) and what stands on that place. It sketches a level's lanes once, the first frame it meets that level, and again only for a new one.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class LaneFrameBuilder {
@@ -49,6 +51,16 @@ final class LaneFrameBuilder {
                         WallFrameBuilder.build(sketch, enemies, gameTime, interpolationAlpha, animationSeconds),
                         PlaceFrameBuilder.build(sketch.stages(), waves, sent, TakenBoss.seconds(enemies), gameTime, interpolationAlpha, animationSeconds)),
                 sketch.turned());
+    }
+
+    /**
+     * What stands on the place {@code level} lies in, at the stage a frame shows with {@code enemies} on the board and
+     * {@code sent} rounds sent by {@code waves}. Asked before the enemies are visited: one under what stands takes its row
+     * from it.
+     */
+    Scenery standing(LoadedLevel level, EnemyMob[] enemies, WaveClock waves, int sent) {
+        PlaceStages stages = this.sketchOf(level).stages();
+        return stages.standsNothing() ? Scenery.none() : stages.standing(PlaceFrameBuilder.past(waves, sent, TakenBoss.seconds(enemies)));
     }
 
     /** Where each lane of {@code level} runs, of those long enough to have a course: the same list in every frame of it. */

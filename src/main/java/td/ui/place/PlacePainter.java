@@ -1,9 +1,11 @@
 package td.ui.place;
 
 import td.ui.paint.KeptPictures;
+import td.ui.paint.SceneLight;
 import td.ui.render.BoardDark;
 import td.ui.render.PlaceDraw;
 import td.ui.render.PlaceStage;
+import td.ui.render.SceneryDraw;
 import td.util.ThreadConfined;
 
 import java.awt.Graphics2D;
@@ -12,8 +14,12 @@ import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
-/** Paints the place a finished level lies in: its still relief into the ground's kept picture, and its life over that ground. */
+/**
+ * Paints the place a finished level lies in: its still relief into the ground's kept picture, its life over that ground,
+ * and what stands on it piece by piece, as the scene comes to each.
+ */
 public final class PlacePainter {
 
     private static final KeptPictures.Part<KeptPlaces> KEPT = KeptPictures.Part.of(_ -> new KeptPlaces());
@@ -42,6 +48,45 @@ public final class PlacePainter {
 
     /** A board in pixels: {@code width} by {@code height}, {@code scale} a cell, its ground's marks {@code turned} over or not. */
     public record Board(int scale, int width, int height, boolean turned) {
+    }
+
+    /**
+     * A ground that is still coming: the place's stage {@code before} the one the frame asks for shows wherever the new
+     * ground has not spread yet, which it has {@code far} of the way out from the middle of the board (as
+     * {@code SweepReach} measures it), 0 while it is still laid.
+     */
+    public record Coming(PlaceStage before, double far) {
+    }
+
+    /**
+     * How what stands on a place is seen in one paint of the board: at the moment {@code place} describes, on a ground in
+     * {@code dark}, under {@code light}, and with the ground of its stage still {@code coming}, if it is.
+     */
+    public record Seen(PlaceDraw place, BoardDark dark, SceneLight light, Optional<Coming> coming) {
+    }
+
+    /** What stands on one place, for one paint of the board: found once, then painted piece by piece. */
+    public static final class Standing {
+
+        private final Place place;
+        private final Board board;
+        private final Seen seen;
+
+        private Standing(Place place, Board board, Seen seen) {
+            this.place = place;
+            this.board = board;
+            this.seen = seen;
+        }
+
+        /** Paints {@code piece} where it stands. */
+        public void paint(Graphics2D g2, SceneryDraw piece) {
+            inCells(g2, this.board, () -> this.place.paintStanding(g2, piece, this.seen));
+        }
+    }
+
+    /** What stands on the place of {@code seen} on {@code board}, to paint through the paint of the board that is open. */
+    public static Standing standing(Seen seen, Board board) {
+        return new Standing(kept(seen.place().stage(), board), board, seen);
     }
 
     /** The relief of {@code stage} over the whole of {@code board}. */

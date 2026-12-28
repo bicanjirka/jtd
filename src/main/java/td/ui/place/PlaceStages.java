@@ -5,6 +5,8 @@ import td.path.Path;
 import td.path.Vec2;
 import td.ui.render.GroundSignDraw;
 import td.ui.render.PlaceStage;
+import td.ui.render.Scenery;
+import td.ui.render.SceneryPiece;
 import td.world.LoadedLevel;
 import td.world.PathRuntime;
 
@@ -13,14 +15,22 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/** The stages a level's place goes through, one for each count of its rounds that are over; none for a level that has no place yet. */
+/**
+ * The stages a level's place goes through, one for each count of its rounds that are over, each with what stands on the
+ * place in it; none for a level that has no place yet.
+ */
 public final class PlaceStages {
 
     private final List<Optional<PlaceStage>> stages;
+    /** What stands in each stage: the same object for stages one after another that stand the same pieces. */
+    private final List<Scenery> standing;
+    private final boolean bare;
     private final int width;
 
-    private PlaceStages(List<Optional<PlaceStage>> stages, int width) {
+    private PlaceStages(List<Optional<PlaceStage>> stages, List<Scenery> standing, int width) {
         this.stages = List.copyOf(stages);
+        this.standing = List.copyOf(standing);
+        this.bare = standing.stream().allMatch(scenery -> scenery.draws().isEmpty());
         this.width = width;
     }
 
@@ -28,7 +38,7 @@ public final class PlaceStages {
     public static PlaceStages of(LoadedLevel level, List<GroundSignDraw> signs, OptionalInt bossRound) {
         GroundMotif motif = level.ground().motif();
         if (!hasPlace(motif) || level.roads().isEmpty()) {
-            return new PlaceStages(List.of(Optional.empty()), level.board().maxX());
+            return new PlaceStages(List.of(Optional.empty()), List.of(Scenery.none()), level.board().maxX());
         }
         List<Path> lanes = new ArrayList<>();
         for (PathRuntime lane : level.roads()) {
@@ -44,12 +54,43 @@ public final class PlaceStages {
             }
         }
         int rounds = level.waveCount();
+        PlaceStage first = PlaceStage.of(motif, lanes, rounds).withMarks(marks).withLandmarks(level.ground().landmarks());
         List<Optional<PlaceStage>> stages = new ArrayList<>();
+        List<Scenery> standing = new ArrayList<>();
+        List<SceneryPiece> last = List.of();
+        int began = 0;
+        int actBefore = 0;
         for (int past = 0; past <= rounds; past++) {
             boolean opened = motif == GroundMotif.FISSURES && bossRound.isPresent() && past > bossRound.getAsInt();
-            stages.add(Optional.of(new PlaceStage(motif, lanes, marks, told(motif, past, rounds, opened), rounds, opened)));
+            LoadedLevel then = level.inRound(past);
+            int act = then.acts().now();
+            if (past > 0 && act != actBefore) {
+                began = past;
+            }
+            actBefore = act;
+            PlaceStage stage = first.after(told(motif, past, rounds, opened), opened)
+                    .inAct(act, began, lanesBefore(then, act), then.pathCount());
+            List<SceneryPiece> pieces = standingIn(stage);
+            if (pieces.isEmpty()) {
+                standing.add(Scenery.none());
+            } else if (pieces.equals(last)) {
+                standing.add(standing.getLast());
+            } else {
+                standing.add(Scenery.of(pieces, lanes, level.board().scale()));
+            }
+            stages.add(Optional.of(stage));
+            last = pieces;
         }
-        return new PlaceStages(stages, level.board().maxX());
+        return new PlaceStages(stages, standing, level.board().maxX());
+    }
+
+    /** How many lanes the acts of {@code level} before its act {@code act} have: where that act's begin among all of them. */
+    private static int lanesBefore(LoadedLevel level, int act) {
+        int lanes = 0;
+        for (int before = 0; before < act; before++) {
+            lanes += level.acts().all().get(before).lanes().size();
+        }
+        return lanes;
     }
 
     /** How many pixels wide its board is. */
@@ -72,8 +113,28 @@ public final class PlaceStages {
         };
     }
 
+    /**
+     * What stands on the place in {@code stage}, back to front where two sort alike: none on a place that is all ground. A
+     * place that stands anything is entered here, and paints each piece in {@link Place#paintStanding}.
+     */
+    private static List<SceneryPiece> standingIn(PlaceStage stage) {
+        return switch (stage.motif()) {
+            case RAIN, DUNES, FISSURES, NONE, COMB, PLATES, FLAGSTONES -> List.of();
+        };
+    }
+
     /** The one with {@code past} rounds over: the same object for the same count, so the ground's kept picture holds. */
     Optional<PlaceStage> at(int past) {
         return this.stages.get(Math.clamp(past, 0, this.stages.size() - 1));
+    }
+
+    /** Whether nothing stands on the place in any stage, as on a level with no place. */
+    public boolean standsNothing() {
+        return this.bare;
+    }
+
+    /** What stands on the place with {@code past} rounds over; nothing on a level with no place. */
+    public Scenery standing(int past) {
+        return this.standing.get(Math.clamp(past, 0, this.standing.size() - 1));
     }
 }

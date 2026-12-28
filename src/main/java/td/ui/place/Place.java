@@ -5,6 +5,7 @@ import td.path.Vec2;
 import td.ui.render.BoardDark;
 import td.ui.render.PlaceDraw;
 import td.ui.render.PlaceStage;
+import td.ui.render.SceneryDraw;
 
 import java.awt.Graphics2D;
 import java.util.List;
@@ -21,6 +22,15 @@ sealed interface Place permits StormPlace, HourPlace, RiftPlace {
 
     /** Draws what stirs at the moment {@code place} describes, on a ground in {@code dark}; {@code g} draws in cells. */
     void paintLife(Graphics2D g, PlaceDraw place, BoardDark dark);
+
+    /**
+     * Draws {@code piece}, one of what stands on it, as it is {@code seen}; {@code g} draws in cells and is not clipped to
+     * the board, so a piece may rise over its top edge. Only a place whose stages stand pieces is asked
+     * ({@code PlaceStages}), and it draws every one of them.
+     */
+    default void paintStanding(Graphics2D g, SceneryDraw piece, PlacePainter.Seen seen) {
+        throw new IllegalStateException("Nothing stands on " + this.getClass().getSimpleName());
+    }
 
     /** What a place is cut from: its {@code stage} and the {@code board} it lies on. */
     record Site(PlaceStage stage, PlacePainter.Board board) {

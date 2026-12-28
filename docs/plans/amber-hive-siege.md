@@ -30,9 +30,9 @@ player counts it, from 1; "rounds past" counts from 0.
    meadow lie in the ground's kept picture. Peaks, trees, houses, the city, the bridge, the amber and the village hive are draws
    of the scene, sorted by their foot like a tower, so each is before or behind a tower or an enemy as it stands, and reaches over
    the board's top edge. Scenery decides nothing in the engine.
-8. **Who is under or inside is known from the road walked.** For each lane in play the board works out, once a level, the
-   stretches that lie under the bridge or inside a gate, the amber or the village hive's mouth. A walker in such a stretch is
-   placed behind that piece's front; a boss never is. Bars and badges stay signals, above all scenery.
+8. **Who is under or inside is known from the road walked.** For each road the board works out, once a stage, the covered
+   grounds it runs over: under the bridge, inside a gate, the amber or the village hive's mouth. A walker of that road standing
+   on such a ground is placed behind that piece's front; a boss never is. Bars and badges stay signals, above all scenery.
 9. **Landmarks are data.** The level lists what stands where (`Landmark`: a kind and the rectangle of cells it takes); the builder closes their
    cells and the place decides how each kind is drawn. A landmark beyond the top edge closes nothing: it is skyline.
 10. **The place** is a fourth `Place`, `HivePlace`, under the motif the level already has. Its stage knows the act, the roads
@@ -79,10 +79,14 @@ Checked in the code by the planner unless a line says who reported it.
 | `GameEngine` | `td` | changed | One private method, `stand`, assigns the round and publishes its lanes; a loss publishes none |
 | `Lane.measure()`, `measureOf(length)` | `td.path` | new | The length this lane's progress is counted on: its own, or the longest of the lanes that share its exit (`rankedOn(length)`), and never less than the course walked |
 | `Landmark(kind, x, y, wide, tall)`, `LandmarkKind` | `td.board` | new | What stands or lies on a level's board, as data: `Landmark.at(kind, x, y).over(wide, tall)`, `takes(cellX, cellY)`; `BoardGround.withLandmarks(...)`. A rectangle, since `td.board` is a leaf of the layer map and may not hold a `td.path.Point`, and every landmark of the request is one once road cells count |
-| `PlaceStage` | `td.ui.render` | changed | Gains the act, the count of open lanes, every road of the level and the landmarks |
+| `PlaceStage` | `td.ui.render` | changed | `of(motif, lanes, rounds)` and copies: `lanes` is every road of the level; gains `act`, `began`, `first` and `open` (the act in play in the round that comes, how many rounds were past when it began, where its lanes begin among all, how many are open: `openLanes()`) and `landmarks` |
+| `PlaceDraw` | `td.ui.render` | changed | Gains `calm`: the seconds of the game's clock since a wave was over, which a scene begun by a round's end is timed by |
 | `SceneryDraw(piece, part)` | `td.ui.render` | new | One standing piece of a place, or its back, as a draw of the scene |
-| `SceneryPiece(kind, cells, row, cover)` | `td.ui.render` | new | Where a piece stands, the row it sorts at, and the ground it covers of a road, if any |
-| `Underpasses` | `td.ui.render` | new | For each lane in play, the stretches a walker is under or inside a piece, and the row that puts it there; `none()` on every other level |
+| `SceneryPiece(landmark, row, cover)` | `td.ui.render` | new | A landmark as the scene holds it: the row it sorts at (`of`, `sortedAt`, `SKYLINE`), and the ground it covers of a road, if any (`over(Cover)`; `Cover.Way` says which roads over that ground are under it) |
+| `Underpasses` | `td.ui.render` | new | For each road as authored, the covered grounds it passes under, and the row that puts a walker standing there between the piece's back and front (`inside`) or a boss before it (`before`); `none()` on every other level |
+| `Scenery(draws, underpasses)` | `td.ui.render` | new | What stands in one stage as a frame takes it, built once: `PlaceStages.standing(past)` |
+| `SharedGround` | `td.ui.board` | new | The stretches of each lane in play that run on the ground of a lane before it, the same way |
+| `Place.paintStanding`, `PlacePainter.Seen`, `Coming` | `td.ui.place` | new | A place paints one piece as it is seen: the frame's `PlaceDraw`, the dark, the light, and the stage before while the ground still spreads |
 | `HivePlace`, `HiveTimes` | `td.ui.place` | new | The hive's relief and its life between waves |
 | `HiveScenery` (and its pieces' art) | `td.ui.place` | new | Which pieces stand in a stage and how each is painted |
 | `CoilLevel` | `td.level` | new | Today's hive board and rounds, frozen as the bench |
@@ -106,8 +110,10 @@ flowchart TD
     GW --> LL
     LS[LaneSketch] --> LL
     LS --> PS[PlaceStage]
-    LS --> UP[Underpasses]
-    PFB[PlaceFrameBuilder] --> SD[SceneryDraw]
+    LS --> PST[PlaceStages]
+    PST --> SC[Scenery]
+    SC --> UP[Underpasses]
+    SC --> SD[SceneryDraw]
     EFB[EnemyFrameBuilder] --> UP
     HP[HivePlace] --> PS
     HS[HiveScenery] --> PS
@@ -188,7 +194,7 @@ than the main road's beside them before the track leaves, which is true: they ha
 ### 3.5 Marks on shared ground
 
 `LaneSketch` builds the dashes and chevrons lane by lane. A later lane's marks are left out where a point of it lies within
-0.42 cell of an earlier lane in play **and** the two run the same way there. The distance is the concept drawer's measured
+0.42 cell of an earlier lane in play **and** the two run the same way there (`SharedGround`, within an eighth of a turn). The distance is the concept drawer's measured
 figure; the heading keeps both marks at a crossing, which other levels have. The end band and the alarm stay each lane's own.
 
 ### 3.6 Scenery
@@ -207,15 +213,21 @@ figure; the heading keeps both marks at a crossing, which other levels have. The
 
 - A piece is one `SceneryDraw` at `DrawHeight.STANDING`. A piece that covers a road has two: its **back** (the dark inside of
   an arch or a mouth) and its **front** (the piece itself, with the opening cut out), the back just before the front.
-- **A walker under or inside** is placed between the two. `LaneSketch` asks the place for the pieces of the stage and, for each
-  lane in play, cuts the stretches of the lane that lie in a piece's covered ground: `Underpasses`. `EnemyFrameBuilder` asks it
-  for a walker's row with the lane and the distance walked; outside a stretch the row is the walker's own, as today.
+- **A walker under or inside** is placed between the two. `PlaceStages`, made with the lane sketch, asks for the pieces of each
+  stage and finds, for each road as authored, the covered grounds it runs over the cover's way: `Underpasses`.
+  `EnemyFrameBuilder` asks it for a walker's row with the walker's own road (`MobAppearance.lane().authored()`) and where it
+  stands; off covered ground the row is the walker's own, as today. Not the distance walked along the level's lane: an enemy's
+  course is its own (ADR 0044), with its place in the formation, a flight, a carry, a wall fallen behind it and the act before.
 - The bridge sorts at its far edge: who walks the city road over it has a foot further down and is painted on it; who walks the
-  mountain road under it is in a stretch.
-- **A boss is never placed inside.** In a stretch it gets the row just after the front: it is seen to come out, whole.
+  mountain road under it is on ground the bridge covers for a road that runs down the screen.
+- **A boss is never placed inside,** nor a body that flies a cut of its lane or is carried. On covered ground it gets the row
+  just after the front: it is seen whole.
 - Bars, badges and pips are `DrawHeight.SIGNAL` and stay over all of it. A hidden walker's bar says where it is; it can be hit.
-- The draws of a stage are built once and handed out again each frame; the painter reads the clock and the spread from the
-  frame's `PlaceDraw`. Each piece is a kept picture per state (`KeptPictures`), about thirty blits a frame.
+- The draws of a stage are built once and handed out again each frame (`Scenery`); the painter hands the place each piece with
+  the frame's `PlaceDraw`, the dark, the light and the stage before while the ground spreads (`PlacePainter.Seen`). Each piece
+  is a kept picture per state (`KeptPictures`), about thirty blits a frame.
+- What is at `LOW_AIR` or higher on an enemy (a freeze's ice, a shield's egg) is painted over what stands: an opening is drawn
+  as tall as what its walkers wear.
 - **A standing piece changes with the stage only**, never on the wall clock: life between waves stays on the ground, as
   `docs/UI.md` asks, and is the light a window or a door throws, a ripple, a speck. So a piece is a still picture per state.
 - At the turn a piece shows its state of the stage before until the spreading ground has passed it, by the same figure the
@@ -225,11 +237,16 @@ figure; the heading keeps both marks at a crossing, which other levels have. The
 
 - `GroundMotif.COMB` stays the level's motif: the music set, the menu's sounding and the menu's scene are keyed by it.
   `PlaceStages.hasPlace` and `Place.Site` learn `HivePlace`. `PlaceStirs` gives the comb no stirs: no new sound is built.
-- `PlaceStages.of` builds a round's stage from `level.lanesAt(round)`, `level.roads()`, the act and the landmarks. Stages are
-  equal by value, so a level republished with the same lanes keeps the ground's kept picture.
+- `PlaceStages.of` builds a round's stage from `level.inRound(round)`, `level.roads()`, the act and the landmarks. Stages are
+  equal by value, so a level republished with the same lanes keeps the ground's kept picture. The open lanes are two numbers on
+  the stage, not a second list: the kept place is looked up by the stage in every paint.
 - A stage shows **the round that comes**: a side road reads as open from the moment the round before it is over.
-- The turn is the stage of ten rounds past after the stage of nine. Its scene is timed from the tick the round ended on
-  (`WaveClock`), and a game loaded or jumped past it has `begun` and shows the second half at once.
+- The turn is the stage of ten rounds past after the stage of nine: the one stage of the second act whose `past` is its
+  `began`. Its scene is timed from the tick the round ended on (`PlaceDraw.calm`), and what stands turns as the spreading
+  ground passes it (`PlacePainter.Seen.coming`). A game
+  begun or loaded past it has `begun`, keeps no ground before, and shows the second half at once; a dev jump over it is a
+  change of stage like any other and plays it.
+- A level won is `past == rounds`: after a loss the wave never ends, so the last stage is not reached.
 - The amber's shape is the Warden's. If `HiveScenery` shares geometry with `td.ui.enemy.AmberLump`, the shared part moves down
   to `td.ui.paint`; the layer map is not widened.
 
@@ -287,9 +304,14 @@ Consequences: about thirty more draws to sort on this level, none on the others.
 
 **D6. Under and inside come from the road walked.**
 Context: `PlacedDraw` knows a foot, not what a walker is doing. On the bridge and under it are the same cells.
-Decision: stretches of a lane, cut once a level.
-Rejected: a test of position and heading each frame (wrong where the roads cross under the bridge, and a cost per walker per frame).
-Consequences: a lane changed by a wall would need its stretches cut again; they are cut with the sketch, which is rebuilt then.
+Decision: for each road as authored, the covered grounds it passes under, found once a stage; a walker of that road is under
+the piece while it stands on that ground. The road is the walker's own lane as authored, which it keeps through all a fight
+does.
+Rejected: stretches of the level's lane by distance walked (an enemy's course is its own, ADR 0044: a place in the formation,
+a flight, a carry, a wall fallen behind it, a turned lane and a body of the act before each leave the level's lane); a test of
+position and heading with no road (wrong where the roads cross under the bridge).
+Consequences: a few comparisons per walker per frame on a level with covered ground, none elsewhere. A road that ran both
+under a piece and over it on the same ground could not be told apart there.
 
 **D7. Skyline is a landmark beyond the edge.**
 Context: the city rises over the top edge; the board must get no fuller.
@@ -316,7 +338,7 @@ Consequences: the scene cannot depend on how round 10 ended, which is the reques
 | Record | Package | Status of others |
 |---|---|---|
 | **0061 A level is played in acts, and its lanes follow the round** | A | 0044 becomes `Accepted; amended by 0061` (a lane also changes by the round); 0006 is named (every act's roads close their cells) |
-| **0062 What stands on a place is scenery in the scene** | B | 0029 becomes `Accepted; amended by 0062` (a walker's row may come from its road) |
+| **0062 What stands on a place is scenery in the scene** | B | 0029 becomes `Accepted; amended by 0046, 0062` (a walker's row may come from its road) |
 
 The bench level, the landmarks and the shared measure are held by their class comments and `docs/BALANCE.md`: no record.
 `CLAUDE.md`'s line on who changes a lane gains `GameWorld.changeRound` and ADR 0061 in package A.
@@ -426,8 +448,8 @@ none of the rows of 3.8; a save written before the change no longer loads; the t
 
 **Scope.** Sections 3.5, 3.6 and the stage's new fields of 3.7, as mechanism: `SceneryDraw`, `SceneryPiece`, `Underpasses`, the
 walker's row in `EnemyFrameBuilder`, the boss's rule, the renderer's dispatch to the place, `PlaceStage`'s growth by `withX`
-copies, `PlaceStages.of` per round, `LaneGaps` on all roads, the end band on the shared measure. No place draws scenery yet, so
-no level shows any. ADR 0062, the amendment of 0029, `docs/ARCHITECTURE.md` §5, `docs/UI.md` §8 (what stands on a place; the
+copies, `PlaceStages.of` per round. (`LaneGaps` on all roads and the end band on the shared measure came with package A.) No
+place draws scenery yet, so no level shows any. ADR 0062, the amendment of 0029, `docs/ARCHITECTURE.md` §5, `docs/UI.md` §8 (what stands on a place; the
 strip).
 
 **Start from.** `td/ui/board/LaneSketch.java`, `PathMarkerFrameBuilder.java`, `LaneFrameBuilder.java`,
@@ -507,8 +529,9 @@ needs a sixth tone; a stage's kept picture is rebuilt in a wave.
 the amber and the village hive; the skyline over the top edge, the city first; the level's landmarks gain their skyline cells.
 If the amber shares its shape with the Warden's, the shared geometry moves to `td.ui.paint`.
 
-**Start from.** `jtd-visual-polish`; `td/ui/render/SceneryDraw.java`, `SceneryPiece.java`, `Underpasses.java` and the place's
-scenery type from package B; `td/ui/board/Headroom.java`, `KeptPictures.java`; `td/ui/enemy/AmberLump.java`; `docs/UI.md` §8
+**Start from.** `jtd-visual-polish`; `td/ui/render/SceneryDraw.java`, `SceneryPiece.java`, `Scenery.java`, `Underpasses.java`,
+`td/ui/place/PlaceStages.java` (`standingIn`, where a place's pieces are entered), `Place.paintStanding` and `PlacePainter.Seen`
+from package B; ADR 0062; `td/ui/board/Headroom.java`, `KeptPictures.java`; `td/ui/enemy/AmberLump.java`; `docs/UI.md` §8
 rules 2, 4, 6, 8, 13 to 18; the stills.
 
 **Owns.** `HiveScenery` and its art classes, `td.ui.enemy.AmberLump` if it moves, the landmark list in `AmberHiveLevel`.
@@ -647,8 +670,8 @@ Each on a definition built in the test; none names a built-in level.
 | T6 | Two enemies with the same way left to the same exit have the same progress, whichever lane they came by; with one lane to an exit, progress is what it was | a test of `PathMotion` or `Lane` |
 | T7 | A tower's rest heading on a cell is the same whichever round it is built in | a tower test |
 | T8 | `fromRound` keeps the closed cells and the scripts of the rounds it keeps, and puts that round's lanes in play from its first round | `LevelDefinitionTest` |
-| T9 | A walker inside a covered stretch sorts between the piece's back and its front, and outside it at its own row; a boss in the stretch sorts after the front | plain values, `td.ui.render` |
-| T10 | The stretches of a lane under a piece are those of its road, also where two roads cross the same cells | plain values |
+| T9 | A walker on covered ground sorts between the piece's back and its front, and off it at its own row; a boss there sorts after the front | plain values, `td.ui.render`; the wiring once in `EnemyFrameBuilderTest` |
+| T10 | Of two roads through the same cells only the one that runs the cover's way is under the piece; every road over a mouth's ground is inside it | plain values |
 | T11 | A later lane's marks are left out only where it runs on an earlier lane's ground the same way; at a crossing both stay | plain values, the sketch's math |
 | T12 | A round's rows and its text name the lanes open in that round and no other | plain values, `td.ui.hud` |
 

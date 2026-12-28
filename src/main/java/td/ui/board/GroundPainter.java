@@ -110,6 +110,19 @@ public final class GroundPainter {
         }
     }
 
+    /**
+     * What of the place's stage before {@code asked} still shows in the ground it last painted: all of it while the
+     * ground of {@code asked} is laid, then less as that spreads. Empty once the ground is all of {@code asked}: what
+     * stands on a place changes with its ground, so it reads this.
+     */
+    Optional<PlacePainter.Coming> coming(PlaceStage asked) {
+        Optional<PlaceStage> shown = this.painted.flatMap(kept -> kept.layout().stage());
+        if (shown.filter(before -> !before.equals(asked)).isPresent()) {
+            return shown.map(before -> new PlacePainter.Coming(before, 0));
+        }
+        return this.moods.coming();
+    }
+
     /** Forgets the ground of the game before one that has only begun, unless it was {@code board} unzoomed: no stage of it leads to this one. */
     void leaveOtherThan(Layout board) {
         if (this.painted.filter(kept -> kept.layout().withZoom(1, 1).equals(board)).isEmpty()) {

@@ -2,6 +2,7 @@ package td.ui.board;
 
 import td.path.ArcLengthPath;
 import td.path.FinishLine;
+import td.path.Path;
 import td.path.PathColor;
 import td.path.Shortcut;
 import td.path.Vec2;
@@ -17,7 +18,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * What the frame build draws of a level's lanes that nothing but the lanes change: each lane's course and its end, the
+ * What the frame build draws of a level's lanes that nothing but the lanes change: each lane's course, where it runs on
+ * another's ground, and its end, the
  * plan of its walls, the walls that still stand, what its ground's sign lays after each count of rounds sent, the stages
  * its place goes through and what its bosses leave on it. A change of lane publishes a new {@link LoadedLevel}, so one sketch serves
  * every frame of the level it was made of; it is a pure function of that level, not state kept between frames.
@@ -36,8 +38,22 @@ final class LaneSketch {
     private final PlaceStages stages;
     private final List<RemainsFrameBuilder.LeftWhereItFell> remains;
 
-    /** A lane's course as it runs now, and its colour. */
-    record Course(ArcLengthPath line, PathColor color) {
+    /**
+     * A lane's course as it runs now, and its colour.
+     *
+     * @param unmarked the stretches of it that bear no dash and no chevron of its own: those of a lane before it mark that ground
+     */
+    record Course(ArcLengthPath line, PathColor color, List<ArcLengthPath.Span> unmarked) {
+
+        /** Whether a mark {@code along} it is left out. */
+        boolean isUnmarked(double along) {
+            for (int i = 0; i < this.unmarked.size(); i++) {
+                if (along >= this.unmarked.get(i).from() && along <= this.unmarked.get(i).to()) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     private LaneSketch(LoadedLevel level, List<Course> courses, List<ArcLengthPath> lines, List<List<Vec2>> ends, boolean turned,
@@ -62,11 +78,17 @@ final class LaneSketch {
         List<List<Vec2>> ends = new ArrayList<>();
         List<Shortcut> standing = new ArrayList<>();
         boolean turned = false;
+        List<Path> running = new ArrayList<>();
         for (PathRuntime lane : level.paths()) {
+            running.add(lane.path());
+        }
+        List<List<ArcLengthPath.Span>> shared = SharedGround.of(running, level.board().scale());
+        for (int at = 0; at < level.paths().size(); at++) {
+            PathRuntime lane = level.paths().get(at);
             turned |= lane.lane().runsBackwards();
             Optional<ArcLengthPath> line = ArcLengthPath.of(lane.path());
             if (line.isPresent()) {
-                courses.add(new Course(line.get(), lane.color()));
+                courses.add(new Course(line.get(), lane.color(), shared.get(at)));
                 lines.add(line.get());
                 double length = line.get().totalLength();
                 ends.add(List.copyOf(new ArcLengthPath.Stretch(line.get(),

@@ -18,6 +18,7 @@ import td.ui.render.EnemyHeatDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.TowerSnagDraw;
+import td.ui.render.Underpasses;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
@@ -60,7 +61,7 @@ class TowerEffectFrameBuilderTest {
         EnemyFrameBuilder enemies = new EnemyFrameBuilder(0, 1.0, Optional.empty(), Set.of(), 0.0, heat,
                 EnemyFrameBuilder.AuraBreaths.none(),
                 new EnemyFrameBuilder.HexMarks(), BoardReadouts.ON,
-                Map.of(), List.of());
+                Map.of(), List.of(), Underpasses.none());
         caught.accept(enemies);
         outside.accept(enemies);
 

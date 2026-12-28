@@ -1,6 +1,6 @@
 # 0029. The board paints by height, then depth
 
-- Status: Accepted; amended by 0046
+- Status: Accepted; amended by 0046, 0062
 - Date: 2026-11-27
 
 ## Context
