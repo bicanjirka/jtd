@@ -25,11 +25,11 @@ hold up.
    two things apart by or needs as the cause of something seen is a candidate to remove, not to redraw, and removing
    it is the owner's yes. What this skill has shipped (`docs/features/shipped/FEATURE-board-clarity.md`, "Redrawn one family at
    a time") is not redone: new work is built round it, and a change to its shape, colours or timing is the owner's yes.
-2. **Write the brief**: what each thing must *say* (what it is, how strong, where it reaches), what stays (rules, radii, timing the
+2. **Write the brief**, from the thing's lore line (`docs/CONTENT.md`) where it has one: what each thing must *say* (what it is, how strong, where it reaches), what stays (rules, radii, timing the
    game decides), what it is judged by. Give the aim, not the shapes: whoever draws it invents the look.
 3. **Draft every kind quickly**, in one sheet, before polishing any. A family is judged side by side. Show the owner a
    moving draft before turning a look down or polishing far in a new direction.
-4. **Rounds.** Render into `<job>/new/`, look (budget below), list faults by kind and moment, redraw. Expect three or
+4. **The drawer's own rounds.** Render into `<job>/new/`, look (budget below), list faults by kind and moment, redraw. Expect three or
    more. A fault is fixed at its cause and looked for in its siblings. Each round overwrites `<job>/new/`, `draft.gif`
    and `final.gif`; a variant dropped is kept on a side branch, not as a copy of files.
 5. **A strict reviewer who did not draw it** reads the builder's worktree and `<job>/old/` and `<job>/new/`, never a copy
@@ -48,11 +48,21 @@ hold up.
    loading, a shot and a change of state are always among them, since a swap or a jump shows nowhere else.
    Its findings go to a fresh fixer, never back to a cold builder; whoever runs the work looks only at the final sheet
    and GIF.
+   **At most three rounds of fixes follow a review.** After each, the same judge looks only at what was fixed and what lies
+   beside it, and opens no new matter of taste. What the third round leaves short of the bar ships, with its weak spots in
+   `TODO.md` (**Where**, **Approach**). What hides something the player acts on is no weak spot: it is fixed, or put to the owner.
 6. **Speed last** (below), then `mvn verify`, art sheets, one live pass.
 7. **Clear up after the owner's yes.** Ask the owner at the end whether the films can go; on yes run
    `git worktree remove <job>/before` (and `<job>/work` where there is one), then `films.py clean <job>`, which refuses
    while a worktree is in the job's folder. The journal and measurements stay; a look that
    becomes the new bar gets a sheet in `TowerArtSheets` (`docs/art/README.md`). A later polish builds its own "before" from git.
+
+## Agents and cost
+
+- Opus draws and fixes at effort `medium`, a foundation others build on at `high`; the picture judge is step 5's. Sonnet gathers facts and
+  renders. Effort is passed on every Agent call. A build, a test run, a render or a speed run is a command, never an agent.
+- What a long session has read is paid for again at every step: end each stage with a journal a session that saw nothing can
+  go on from.
 
 ## What to look at
 
@@ -103,6 +113,7 @@ python .claude/skills/jtd-visual-polish/films.py clean <job>                    
 - Does every part move, with no step, pop, swap or sudden end? Does anything show before its cause?
 - Does its reach show at the true radius?
 - Is it seen on the darkest floor? Can the enemies in it be seen again quickly?
+- Is what is alike treated alike? One that shows a thing its sibling does not looks like a mistake.
 - Is the rank right beside its siblings? What comes many a second must be small and calm; only the rare may be large.
 
 ## What to ask of what stands
@@ -120,7 +131,7 @@ A tower, an enemy, anything that lasts is judged from stills in a sheet and one 
 
 ## Speed
 
-Look first, then speed. Run `td.PerformanceHarness --store` before the first change, with `pick=<node id>` for a node the
+Only the session that leads the work measures, with no agent alive and no other session measuring or building. Look first, then speed. Run `td.PerformanceHarness --store` before the first change, with `pick=<node id>` for a node the
 default board lacks; after each round the same run without `--store`, and do what its last lines say; `--full` once at the
 end (`docs/TOOLING.md`, "Which run when"). A crowd loadout (`only=`, `nukes`, `enemies`) tells what a look costs among
 many of its kind; its 24 ms is not a limit, but a figure slower in it than the base counts as any other.

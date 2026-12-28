@@ -51,8 +51,7 @@ and puts the other to the owner as one question with films, and into `TODO.md`:
   `enemies` beside the judged board, base and new in turn): the look is simplified until it holds, and the richer
   version is the question. Smooth motion is a trade the owner holds good, within the budget.
 
-What three review rounds leave short of the bar ships with its weak spots in `TODO.md` ("Weak spots of the polished
-...", **Where**, **Approach**). A boss is only touched; a redraw it would need goes into `TODO.md` with its draft.
+What the generic skill's three rounds of fixes leave goes under "Weak spots of the polished ..." in `TODO.md`. A boss is only touched; a redraw it would need goes into `TODO.md` with its draft.
 
 ## The parts
 
@@ -92,5 +91,4 @@ What three review rounds leave short of the bar ships with its weak spots in `TO
 Sonnet gathers and renders the audit. Opus draws, one builder a family: the foundation at effort `high`, a family at `medium`; the picture
 judge of `jtd-visual-polish` step 5 reviews each from ready films, the turn print and the turn sheet, and names the
 weak spots of the audit and the bosses' triage, whose touch and redraw rows the owner confirms. In wrapup the picture
-judge reviews the whole from the final sheets, and Fable reads the code once. Effort is passed on every Agent call. A build, a render or a speed run is a command, never an agent.
-Only the session that leads the work runs `td.PerformanceHarness`, with no agent alive.
+judge reviews the whole from the final sheets, and Fable reads the code once.

@@ -63,7 +63,7 @@ run the part as one of its families. The style is `docs/UI.md`, "The flat style"
   never by a scratch script; what a second tower would need as well goes into `tower_sheets.py`.
 - **Who does what.** Opus draws, judges and talks to the owner. Sonnet gathers the inventory's facts and renders. The
   picture judge of `jtd-visual-polish` step 5 reviews `body`, and `cues` with `shots`, from ready films. A fresh picture judge reviews the whole tower once, in `wrapup`,
-  before the owner's last look. A build, a test run, a render or a speed run is a command, never an agent.
+  before the owner's last look.
 - **Speed** is measured for the tower, not for each round as the generic skill has it: `--store` before its first drawing, the same run after its last,
   `--full` in `wrapup`. A part measures earlier only when it adds something that moves and is filled live. Run with
   `--draws`, and judge the held frames as well as play. What a tower may add is in the feature doc, "Constraints and open
