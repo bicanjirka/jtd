@@ -25,9 +25,8 @@ final class StatusSheetText {
         if (term == StatusTerm.WAVE) {
             more.add(waveState(readout));
             if (rounds.count() > 0) {
-                more.add(SheetLine.TermBand.of(SheetLine.BandGroup.faces("", SheetLine.BandGroup.PARTS, IntStream.range(0, rounds.count())
-                        .mapToObj(round -> roundIcon(rounds, round))
-                        .toList())));
+                rounds.acts().spans(rounds.count()).forEach(act -> more.add(SheetLine.TermBand.of(SheetLine.BandGroup.faces(act.name(),
+                        SheetLine.BandGroup.PARTS, IntStream.range(act.first(), act.end()).mapToObj(round -> roundIcon(rounds, round)).toList()))));
             }
         }
         if (term == StatusTerm.LIVES && readout.cheats().livesUnlimited()) {
@@ -54,6 +53,7 @@ final class StatusSheetText {
                 new SheetLine.IconTitle(face.withBelow(""), "Round " + (round + 1), face.tone(),
                         RoundSkulls.stateName(rounds.stateAt(round))),
                 Row.plain(Glyph.SKULL, "Strongest", RoundSkulls.strongest(rounds.summaryAt(round)))));
+        rounds.acts().nameAt(round).ifPresent(act -> lines.add(1, Row.plain(Glyph.DOT, "Act", act)));
         lines.addAll(RoundPayText.lines(rounds.summaryAt(round).pay(), rounds.stateAt(round)));
         return new SheetIcon(face, TooltipKey.of("round", Integer.toString(round)), new InfoSheet(lines));
     }

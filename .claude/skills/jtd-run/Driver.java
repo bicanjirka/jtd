@@ -950,8 +950,13 @@ public class Driver {
     // MouseListener, not a button, and a Robot click at its on-screen center did not reliably
     // register in this environment (see GOTCHAS.md; button doClick() is unaffected).
     private static void selectLevel(int index) throws Exception {
-        List<LevelDefinition> levels = new td.level.BuiltInLevelCatalog().levels();
-        LevelDefinition level = levels.get(index);
+        // The menu's own card: a level built anew need not equal it, and the menu then has no card to leave by.
+        Field screenField = TowerDefense.class.getDeclaredField("screen");
+        screenField.setAccessible(true);
+        Field levelsField = td.ui.hud.PanelLevelSelect.class.getDeclaredField("levels");
+        levelsField.setAccessible(true);
+        List<?> levels = (List<?>) levelsField.get(((td.ui.hud.GameScreen) screenField.get(game)).levelSelect());
+        LevelDefinition level = (LevelDefinition) levels.get(index);
 
         Method startSelectedLevel = TowerDefense.class.getDeclaredMethod("startSelectedLevel", LevelDefinition.class);
         startSelectedLevel.setAccessible(true);

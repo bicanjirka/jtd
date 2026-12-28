@@ -168,7 +168,13 @@ large, in words before symbols: an enemy's affixes are written under its name, a
 back to the board's pips, so an affix is never hidden before its round is sent. The strip: where am I in the level, and
 when do the hard rounds come? It holds the round's number, since the panel is covered while a tower is selected. The panel
 is as tall as its level's fullest round needs and never changes height between rounds; a round of fewer kinds draws them
-larger.
+larger. It has a row for each lane open in the round it shows that sends something, in the lane's colour of that round, and
+none for a closed one.
+
+**A level in acts** says its act where a round is named, and nothing more: the Waves panel's and the wave panel's title carry
+the act of the round they show ("Waves · …"), a round's popup has it as a line, and the strip's popup puts each act's skulls
+under its name. The turn itself is one thin line, between the last skull of one act and the first of the next, and between
+their lines in the wave panel's table. A level of one act shows none of it (`RoundActs`).
 
 **Aiming a spell.** While a spell is in hand the board shows what it would do where the pointer is. What it does wears the
 spell's own colour, raised until a pale one reads (`AimInk`); what the hand holds is the foreground's white: the crosshair,
@@ -309,7 +315,9 @@ needs no colour of its own. A sprinter trails straight slivers of wind, a hasten
 Text on the card uses the text tint, which `TextTint` computes: the lane colour lightened only as far as 7:1.
 A card is a window on its level's place, a scene as large as the whole menu (`td.ui.menu`), keyed by its ground's motif. It
 stands still until the pointer is on the card; then it moves and spreads over the menu out of that card, with only the
-border drawn over it. A scene is dimmed under the card's words, and the dimming thins out before the edge, so no seam shows.
+border drawn over it. A level in two acts has a scene that turns the same way, slowly and round again, so the card says before
+the first tower is bought that the sides change; its sketch lays every act's lanes over each other, the main road on top, and
+marks only the ends enemies come in by. A scene is dimmed under the card's words, and the dimming thins out before the edge, so no seam shows.
 Why a level could not start, or what of an edit was lost, stands in Problem below the cards on a strip of the plain dark
 ground, so that it reads over any scene: the level, the round, the lane and the word at fault, never all that could stand there.
 A level started from a card opens out of it (`MenuLeave`): the chosen card's words and border go first, the other cards drift

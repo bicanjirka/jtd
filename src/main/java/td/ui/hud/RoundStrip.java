@@ -12,8 +12,9 @@ import java.util.List;
  *
  * @param rounds every round, in order
  * @param states each round's standing, parallel to {@code rounds}
+ * @param acts   the acts they fall into
  */
-record RoundStrip(List<RoundSummary> rounds, List<RoundStrip.State> states) {
+record RoundStrip(List<RoundSummary> rounds, List<RoundStrip.State> states, RoundActs acts) {
 
     /** Where a round stands. */
     enum State {
@@ -45,10 +46,10 @@ record RoundStrip(List<RoundSummary> rounds, List<RoundStrip.State> states) {
     }
 
     static RoundStrip empty() {
-        return new RoundStrip(List.of(), List.of());
+        return new RoundStrip(List.of(), List.of(), RoundActs.one());
     }
 
-    static RoundStrip of(WaveProgress progress, boolean waveReady, LevelOutcome outcome) {
+    static RoundStrip of(WaveProgress progress, boolean waveReady, LevelOutcome outcome, RoundActs acts) {
         int index = progress.index();
         // Between rounds, or once won, every round started is over; otherwise the last one started is not.
         int over = waveReady || outcome == LevelOutcome.WON ? index : index - 1;
@@ -66,7 +67,7 @@ record RoundStrip(List<RoundSummary> rounds, List<RoundStrip.State> states) {
                 states.add(State.AHEAD);
             }
         }
-        return new RoundStrip(progress.rounds(), states);
+        return new RoundStrip(progress.rounds(), states, acts);
     }
 
     int count() {

@@ -23,8 +23,8 @@ final class AmberHiveLevel {
     /** What its wave file is called. */
     static final String WAVES = "amber-hive";
     private static final String LEVEL_NAME = "The Amber Hive";
-    private static final String LEVEL_DESCRIPTION = "The queen heals, sealed in amber, and the city's Order marches "
-            + "through the village to finish her. Keep her hive - no soldier may reach her chamber.";
+    private static final String LEVEL_DESCRIPTION = "The queen heals, sealed in amber. Guard her hive from the city - "
+            + "then the city from her hive.";
     private static final int STARTING_LIVES = 5;
     /** The brood is met late, so it is tough by itself and its ranks rise as the act goes on, not because balance forces them. */
     private static final float BROOD_TOUGHNESS = 2f;

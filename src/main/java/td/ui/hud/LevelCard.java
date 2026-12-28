@@ -171,7 +171,10 @@ final class LevelCard extends JPanel {
         return area;
     }
 
-    /** A decorative sketch of a level's real paths. */
+    /**
+     * A decorative sketch of a level's real paths. Where a level turns, its acts walk the first path both ways and the
+     * others join it: the first lies over them, and an end that one act leaves from and another walks to bears an arrow alone.
+     */
     private static final class PathPreview extends JComponent {
 
         @Serial
@@ -251,7 +254,9 @@ final class LevelCard extends JPanel {
             List<PathDefinition> paths = this.level.roads();
             double[] bounds = sharedBounds(this.everyPathsPoints);
 
-            for (int i = 0; i < paths.size(); i++) {
+            boolean turns = this.level.acts().size() > 1;
+            for (int at = 0; at < paths.size(); at++) {
+                int i = turns ? paths.size() - 1 - at : at;
                 List<Point2D.Float> mapped = mapToBounds(this.everyPathsPoints.get(i), bounds, width, height, 8);
                 if (mapped.size() < 2) {
                     continue;
@@ -270,9 +275,12 @@ final class LevelCard extends JPanel {
                 g2.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g2.draw(outline);
 
-                Point2D.Float start = mapped.getFirst();
-                g2.setColor(Hud.FOREGROUND);
-                g2.fillRect(Math.round(start.x - 4), Math.round(start.y - 4), 8, 8);
+                Vec2 from = this.everyPathsPoints.get(i).getFirst();
+                if (!turns || this.everyPathsPoints.stream().noneMatch(path -> path.getLast().equals(from))) {
+                    Point2D.Float start = mapped.getFirst();
+                    g2.setColor(Hud.FOREGROUND);
+                    g2.fillRect(Math.round(start.x - 4), Math.round(start.y - 4), 8, 8);
+                }
 
                 Point2D.Float end = mapped.getLast();
                 Point2D.Float beforeEnd = mapped.get(Math.max(0, mapped.size() - 2));

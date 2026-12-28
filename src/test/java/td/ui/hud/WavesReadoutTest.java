@@ -36,7 +36,7 @@ class WavesReadoutTest {
     }
 
     private WavesReadout readout(int index, boolean waveReady, LevelOutcome outcome) {
-        return WavesReadout.of(this.progress(index, Collections.nCopies(ROUNDS, GRUNTS)), waveReady, outcome);
+        return WavesReadout.of(this.progress(index, Collections.nCopies(ROUNDS, GRUNTS)), waveReady, outcome, RoundActs.one());
     }
 
     @Test
@@ -81,7 +81,7 @@ class WavesReadoutTest {
         List<RoundSummary> rounds = new ArrayList<>(Collections.nCopies(ROUNDS, GRUNTS));
         rounds.set(0, GRUNTS.withPay(new RoundPay(86, 7, 0)));
 
-        WavesReadout.Round next = WavesReadout.of(this.progress(0, rounds), true, LevelOutcome.PLAYING).shown().orElseThrow();
+        WavesReadout.Round next = WavesReadout.of(this.progress(0, rounds), true, LevelOutcome.PLAYING, RoundActs.one()).shown().orElseThrow();
 
         assertThat(next.pay()).isEqualTo("86+7");
         assertThat(next.payLines()).hasSize(2);
@@ -100,7 +100,7 @@ class WavesReadoutTest {
 
     @Test
     void withNoLevelThereIsNoRound() {
-        WavesReadout readout = WavesReadout.of(WaveProgress.none(), true, LevelOutcome.PLAYING);
+        WavesReadout readout = WavesReadout.of(WaveProgress.none(), true, LevelOutcome.PLAYING, RoundActs.one());
 
         assertThat(readout.shown()).isEmpty();
         assertThat(readout.sendable()).isFalse();

@@ -50,7 +50,7 @@ class StatusSheetTextTest {
         List<RoundSummary> rounds = new ArrayList<>(Collections.nCopies(4, new RoundSummary(Rank.GRUNT, false)));
         rounds.set(1, second);
         RoundStrip strip = RoundStrip.of(new WaveProgress(index, rounds, List.of(), List.of()), waveReady,
-                LevelOutcome.PLAYING);
+                LevelOutcome.PLAYING, RoundActs.one());
         SheetLine.TermBand band = (SheetLine.TermBand) StatusSheetText.of(StatusTerm.WAVE, PLAYING, strip).lines().getLast();
         return band.icons().get(1).tooltip().lines().stream()
                 .filter(line -> line instanceof Row paying && paying.face().isPresent())

@@ -18,7 +18,7 @@ class RoundCracksTest {
     private static RoundStrip strip(int index, boolean waveReady, int count) {
         WaveProgress progress = new WaveProgress(index, Collections.nCopies(count, new RoundSummary(Rank.GRUNT, false)),
                 List.of(), List.of());
-        return RoundStrip.of(progress, waveReady, LevelOutcome.PLAYING);
+        return RoundStrip.of(progress, waveReady, LevelOutcome.PLAYING, RoundActs.one());
     }
 
     @Test

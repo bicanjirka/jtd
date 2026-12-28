@@ -323,6 +323,14 @@ Left after the soldiers' redraw, none of them hides what the player acts on:
 - **Approach:** a shorter Champion lance mends both Hornet faults; the fork's points should rise less than they reach
   forward, and the case's coils could be wound in the last part of the spinning.
 
+### A flier's shadow falls into the next lane's row
+
+In the Waves panel a flying enemy's shadow lies as far under it as on the board, so on a level of many lanes it is drawn
+over the line and beside the enemy of the row below.
+
+- **Where:** `td/ui/hud/RoundGrid.java`, where a round's bodies are placed.
+- **Approach:** give a flier's row the room of its shadow when the bodies are placed, once a round, not a clip while painting.
+
 ### Weak spots of the sands' look and the Keeper's body
 
 - the Timekeeper's dial turns with its body, so walking sideways its eyes stand one over the other, and from behind it

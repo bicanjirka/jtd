@@ -62,6 +62,7 @@ final class RoundTable extends JComponent {
     private boolean quiet;
     private int pointed;
     private Color voice = Hud.FOREGROUND;
+    private transient RoundActs acts = RoundActs.one();
     private transient IntConsumer onOpen = _ -> {
     };
 
@@ -86,6 +87,11 @@ final class RoundTable extends JComponent {
         this.onOpen = listener;
     }
 
+    void setActs(RoundActs of) {
+        this.acts = of;
+        repaint();
+    }
+
     void setVoice(Color voice) {
         this.voice = voice;
         repaint();
@@ -108,6 +114,16 @@ final class RoundTable extends JComponent {
             revalidate();
         }
         repaint();
+    }
+
+    /** The round opened, from 1; 0 for none. */
+    int open() {
+        return this.open;
+    }
+
+    /** The title of the panel {@code panel} whose open round this shows. */
+    String titled(String panel) {
+        return this.acts.titled(panel, this.open - 1);
     }
 
     private void point(int round) {
@@ -151,6 +167,7 @@ final class RoundTable extends JComponent {
             Row row = this.rows.get(round.getAsInt() - 1);
             name = "Round " + row.round() + ": " + column.title();
             top = HEAD + (row.round() - 1) * this.line();
+            this.acts.nameAt(row.round() - 1).ifPresent(said::add);
             if (column == Column.CLOSEST) {
                 said.addAll(RoundTableText.laneByLane(row.kept()));
             }
@@ -186,6 +203,10 @@ final class RoundTable extends JComponent {
         if (opened || row.round() == this.pointed) {
             g2.setColor(opened ? Hud.mix(Hud.BACKGROUND, this.voice, Hud.SELECTED_TINT) : Hud.FILL_HOVER);
             g2.fillRect(0, top, getWidth(), this.line());
+        }
+        if (this.acts.turnsAt(row.round() - 1)) {
+            g2.setColor(Hud.BORDER_IDLE);
+            g2.fillRect(0, top, getWidth(), 1);
         }
         g2.setFont(opened ? BOLD : Hud.BODY_FONT);
         FontMetrics metrics = g2.getFontMetrics();

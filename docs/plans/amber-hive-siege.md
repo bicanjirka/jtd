@@ -89,6 +89,7 @@ Checked in the code by the planner unless a line says who reported it.
 | `Place.paintStanding`, `PlacePainter.Seen`, `Coming` | `td.ui.place` | new | A place paints one piece as it is seen: the frame's `PlaceDraw`, the dark, the light, and the stage before while the ground still spreads |
 | `HivePlace`, `HiveTimes` | `td.ui.place` | new | The hive's relief and its life between waves |
 | `HiveScenery` (and its pieces' art) | `td.ui.place` | new | Which pieces stand in a stage and how each is painted |
+| `RoundActs(acts)` | `td.ui.hud` | new | The acts as the panels name them: `nameAt(round)` (empty on a level of one act), `titled(panel, round)`, `turnsAt(round)`, `turnsBetween(from, to)`, `spans(rounds)` |
 | `CoilLevel` | `td.level` | new | Today's hive board and rounds, frozen as the bench |
 | `BuiltInLevelCatalog.bench()` | `td.level` | new method | The one level tools measure on and the player never sees |
 | `HiveBrood` | `td.level` | new | The hive's own enemies, for `AmberHiveLevel` at twice their health, pay and wards (`BROOD_TOUGHNESS`, which package H tunes) and for `CoilLevel` as they were. The Warden's Drones and Nurses are clones of their own (`wardenDrone`, `wardenNurse`), as tough as before on both |
@@ -611,8 +612,16 @@ of lines. The menu's scene for this level shows the same place. `docs/GAMEPLAY.m
 
 **Start from.** `td/ui/hud/RoundGrid.java`, `RoundRows.java`, `PathWaveRow.java`, `WaveHeading.java`, `LiveRoundView.java`,
 `RoundStrip.java`, `StatusIcon.java` (`paintRounds`), `StatusSheetText.java`, `LevelCard.java`, `ResultsCard.java`,
-`DevSpawnSection.java`, `td/dev/RoundCheck.java`, `RoundEditor.java`, `td/ui/menu/CombScene.java`, `MenuScenes.java`;
+`DevSpawnSection.java`, `td/dev/RoundCheck.java`, `RoundEditor.java`, `td/ui/menu/HiveScene.java`, `MenuScenes.java`;
 `docs/UI.md` §4.
+
+**As built.** The acts reach the panels as one plain value, `RoundActs` (`td.ui.hud`), made when a level is shown. The layer map
+lets no menu scene read `td.ui.place`, so the place on the card and in the menu is a scene painted for it, as every finished
+level's is: `HiveScene`, with `CombWall`, `CitySide` and `HiveTraffic`, in place of `CombScene`. It is seen from the front and
+turns with the level; nothing in it waits for `HivePlace`. The results card's map needed no change: it draws `roads()`. An open
+lane that sends nothing in a round has no row in the bottom panel, as on every level, and has its field in the wave panel.
+Four lanes fit the bottom panel at the least window height; what gives way there is the Info pane, which scrolls. In the wave
+panel only the lanes scroll, as they did with three.
 
 **Owns.** `td.ui.hud`, `td.ui.menu`, `td.ui.sheet`, the dev panels' Swing.
 
@@ -808,7 +817,7 @@ stores the best play that `BossCheck` and every later `--replay` need.
 - Line numbers and behaviours in the two gathering agents' reports were not opened again by the planner, but for those in
   section 2 without that note.
 - How `GroundMoods` and a boss's dark interplay at the moment of the turn was read in the comments, not traced.
-- `CombScene`, `MenuScenes`, `LevelCard` and `HarnessLoadout` were read at their heads only.
+- The menu's scenes, `LevelCard` and `HarnessLoadout` were read at their heads only.
 - Whether `SearchingPlayer` and `BoardSurvey` can take a survey per set of lanes without a new cost per round.
 - Whether every enemy the table of rounds names exists at the rank it asks for.
 - Which level the harness's `boss=knight` plays today, and so whether its base compares; whether `--store` takes `boss=`.

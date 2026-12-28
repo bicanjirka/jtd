@@ -258,6 +258,12 @@ public final class HudControls {
         return face.tag().filter(TileTag::money).isPresent() ? Hud.SHORT : Hud.TEXT_DISABLED;
     }
 
+    /** Changes the title of a {@link #panelBorder}. */
+    public static void setPanelTitle(JComponent panel, String title) {
+        ((TitledBorder) panel.getBorder()).setTitle(title);
+        panel.repaint();
+    }
+
     /** Recolours the title of a {@link #panelBorder}: panels are built once, and each level has its own voice. */
     public static void setPanelTitleColor(JComponent panel, Color color) {
         ((TitledBorder) panel.getBorder()).setTitleColor(color);

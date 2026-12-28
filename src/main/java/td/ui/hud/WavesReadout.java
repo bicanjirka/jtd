@@ -66,8 +66,8 @@ record WavesReadout(Optional<Round> shown, Optional<Round> playing, boolean send
         }
     }
 
-    static WavesReadout of(WaveProgress progress, boolean waveReady, LevelOutcome outcome) {
-        RoundStrip strip = RoundStrip.of(progress, waveReady, outcome);
+    static WavesReadout of(WaveProgress progress, boolean waveReady, LevelOutcome outcome, RoundActs acts) {
+        RoundStrip strip = RoundStrip.of(progress, waveReady, outcome, acts);
         boolean playing = !outcome.isOver() && !waveReady && progress.index() > 0;
         Optional<Round> sent = progress.index() > 0
                 ? Optional.of(new Round(strip, progress.index() - 1, "Now", progress.current()))

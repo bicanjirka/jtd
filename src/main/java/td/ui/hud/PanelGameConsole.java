@@ -77,6 +77,10 @@ public class PanelGameConsole extends JPanel {
         this.panelWaveInfo.setVisible(true);
     }
 
+    void setActs(RoundActs acts) {
+        this.panelWaveInfo.setActs(acts);
+    }
+
     /** The loaded level's colour on the panel titles and in the Info pane. */
     public void setVoice(Color voice) {
         this.panelTowerInfo.setVoice(voice);

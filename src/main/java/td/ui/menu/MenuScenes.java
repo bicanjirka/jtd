@@ -18,7 +18,7 @@ public final class MenuScenes {
 
     private static MenuScene sceneOf(GroundMotif motif) {
         return switch (motif) {
-            case COMB -> new CombScene();
+            case COMB -> new HiveScene();
             case FLAGSTONES -> new MazeScene();
             case DUNES -> new HourglassScene();
             case RAIN -> new StormScene();

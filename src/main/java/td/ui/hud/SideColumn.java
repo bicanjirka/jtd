@@ -91,6 +91,10 @@ public final class SideColumn extends JPanel {
         this.waves.setTooltips(tooltips);
     }
 
+    void setActs(RoundActs acts) {
+        this.waves.setActs(acts);
+    }
+
     void setVoice(Color voice) {
         this.bar.setVoice(voice);
         HudControls.setPanelTitleColor(this.dev, voice);

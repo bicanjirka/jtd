@@ -270,9 +270,13 @@ public final class GameScreen {
         }
     }
 
-    /** Shows whose game it is: its name in the settings, its voice on the panel titles, the lit controls and the XP bar. */
+    /** Shows whose game it is: its name in the settings, its acts on what tells of its rounds, its voice on the panel titles, the lit controls and the XP bar. */
     public void showLevel(LevelDefinition level) {
         this.settings.showLevel(Optional.of(level.name()));
+        RoundActs acts = RoundActs.of(level);
+        this.header.setActs(acts);
+        this.console.setActs(acts);
+        this.column.setActs(acts);
         Color voice = Hud.voiceOf(level.cardColor());
         this.header.setVoice(voice);
         this.settings.setVoice(voice);

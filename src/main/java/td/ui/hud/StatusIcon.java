@@ -49,6 +49,9 @@ final class StatusIcon extends JComponent {
     private static final int SKULL_GAP = 4;
     private static final int MORE_GAP = 4;
     private static final int MARK_HEIGHT = 2;
+    /** Between the last round of an act and the first of the next, besides the gap of any two. */
+    private static final int TURN_ROOM = 12;
+    private static final int TURN_HEIGHT = 20;
     private static final float AHEAD_DARKEN = 0.3f;
     private static final long PULSE_PERIOD_MS = 1400;
     private static final float PULSE_LIGHTEN = 0.4f;
@@ -120,7 +123,7 @@ final class StatusIcon extends JComponent {
     /** What the count shown now takes. */
     private int countWidth() {
         return switch (this.term) {
-            case WAVE -> this.roundNumberWidth() + skullsWidth(this.rounds.count());
+            case WAVE -> this.roundNumberWidth() + this.stripWidth();
             case LIVES -> Math.max(this.numberWidth("00"), this.readout.hearts().orElse(0) * (HEART_SIZE + HEART_GAP) - HEART_GAP);
             case SCORE -> this.numberWidth("0000");
             case CASH -> this.numberWidth("000");
@@ -137,17 +140,24 @@ final class StatusIcon extends JComponent {
         return this.getFontMetrics(Hud.PRICE_FONT).stringWidth(FREE_TAG) + 2 * FREE_TAG_PADDING;
     }
 
-    private static int skullsWidth(int skulls) {
-        return Math.max(0, skulls * (SKULL_SIZE + SKULL_GAP) - SKULL_GAP);
+    /** What every round takes, one skull each. */
+    private int stripWidth() {
+        return this.rounds.count() == 0 ? 0 : this.skullLeft(0, this.rounds.count() - 1) + SKULL_SIZE;
+    }
+
+    /** How far right of round {@code first}, the first one shown, the skull of {@code round} stands. */
+    private int skullLeft(int first, int round) {
+        return (round - first) * (SKULL_SIZE + SKULL_GAP) + this.rounds.acts().turnsBetween(first, round) * TURN_ROOM;
     }
 
     /** The rounds there is room for: all of them, or some and how many more follow. */
     private RoundStrip.Window shownRounds() {
         int room = this.getWidth() - PADDING * 2 - TermIconPainter.ROW - GAP - this.roundNumberWidth();
-        if (skullsWidth(this.rounds.count()) <= room) {
+        if (this.stripWidth() <= room) {
             return this.rounds.window(this.rounds.count());
         }
-        int skulls = room - MORE_GAP - this.getFontMetrics(MORE_FONT).stringWidth(WIDEST_MORE);
+        int turns = this.rounds.acts().turnsBetween(0, this.rounds.count()) * TURN_ROOM;
+        int skulls = room - turns - MORE_GAP - this.getFontMetrics(MORE_FONT).stringWidth(WIDEST_MORE);
         return this.rounds.window(Math.max(1, (skulls + SKULL_GAP) / (SKULL_SIZE + SKULL_GAP)));
     }
 
@@ -209,14 +219,14 @@ final class StatusIcon extends JComponent {
         if (cracking || this.animating) {
             this.repaint();
         } else if (current >= 0) {
-            this.repaint(this.skullPlace(current - this.shownRounds().start()));
+            this.repaint(this.skullPlace(this.skullLeft(this.shownRounds().start(), current)));
         }
         this.animating = cracking;
     }
 
-    /** All that the skull {@code slot} places from the first one shown may paint on, its glow with it. */
-    private Rectangle skullPlace(int slot) {
-        int left = PADDING + TermIconPainter.ROW + GAP + this.roundNumberWidth() + slot * (SKULL_SIZE + SKULL_GAP);
+    /** All that the skull {@code across} the strip may paint on, its glow with it. */
+    private Rectangle skullPlace(int across) {
+        int left = PADDING + TermIconPainter.ROW + GAP + this.roundNumberWidth() + across;
         return new Rectangle(left - GLOW_ROOM, 0, SKULL_SIZE + 2 * GLOW_ROOM, this.getHeight());
     }
 
@@ -261,9 +271,13 @@ final class StatusIcon extends JComponent {
         RoundStrip.Window window = this.shownRounds();
         int y = (this.getHeight() - SKULL_SIZE - MARK_HEIGHT) / 2 - 1;
         this.paintNumber(g2, x);
-        int left = x + this.roundNumberWidth();
+        int strip = x + this.roundNumberWidth();
         float pulse = (float) (0.5 - 0.5 * Math.cos(2 * Math.PI * (this.nowMillis % PULSE_PERIOD_MS) / PULSE_PERIOD_MS));
         for (int round = window.start(); round < window.end(); round++) {
+            int left = strip + this.skullLeft(window.start(), round);
+            if (round > window.start() && this.rounds.acts().turnsAt(round)) {
+                this.paintTurn(g2, left - (SKULL_GAP + TURN_ROOM) / 2);
+            }
             if (g2.hitClip(left - GLOW_ROOM, 0, SKULL_SIZE + 2 * GLOW_ROOM, this.getHeight())) {
                 this.paintSkull(g2, round, left, y, pulse);
             }
@@ -272,15 +286,20 @@ final class StatusIcon extends JComponent {
                 g2.setColor(new Color(mark.getRed(), mark.getGreen(), mark.getBlue(), Math.round(110 + 145 * pulse)));
                 g2.fillRoundRect(left + 1, y + SKULL_SIZE + 2, SKULL_SIZE - 2, MARK_HEIGHT, MARK_HEIGHT, MARK_HEIGHT);
             }
-            left += SKULL_SIZE + SKULL_GAP;
         }
         if (window.hiddenAfter() > 0) {
             g2.setFont(MORE_FONT);
             FontMetrics metrics = g2.getFontMetrics();
             g2.setColor(RoleColors.colorFor(RoundSkulls.kindTone(this.rounds.strongestFrom(window.end()))));
-            g2.drawString("+" + window.hiddenAfter(), left - SKULL_GAP + MORE_GAP,
+            g2.drawString("+" + window.hiddenAfter(), strip + this.skullLeft(window.start(), window.end() - 1) + SKULL_SIZE + MORE_GAP,
                     (this.getHeight() - metrics.getHeight()) / 2 + metrics.getAscent());
         }
+    }
+
+    /** Where one act ends and the next begins: a line the strip breaks at. */
+    private void paintTurn(Graphics2D g2, int x) {
+        g2.setColor(Hud.BORDER_IDLE);
+        g2.fillRect(x, (this.getHeight() - TURN_HEIGHT) / 2, 1, TURN_HEIGHT);
     }
 
     /** One skull: dimmed to come, brightening and dimming while current, and on cracking a white flash that shakes and settles. */

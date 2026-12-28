@@ -31,16 +31,18 @@ public class PanelWaveInfo extends JPanel {
     private static final int SIDE_GAP = 8;
     private static final int HEADING_GAP = 3;
     private static final int CONSOLE_INSET = 2;
+    private static final String TITLE = "Waves";
 
     private final WaveHeading heading = new WaveHeading();
     private final RoundGrid grid;
     private GameWorld gameWorld;
-    private transient WavesReadout readout = WavesReadout.of(WaveProgress.none(), true, LevelOutcome.PLAYING);
+    private transient RoundActs acts = RoundActs.one();
+    private transient WavesReadout readout = WavesReadout.of(WaveProgress.none(), true, LevelOutcome.PLAYING, RoundActs.one());
 
     public PanelWaveInfo() {
         setLayout(new GridBagLayout());
         setBackground(Hud.BACKGROUND);
-        setBorder(HudControls.panelBorder("Waves"));
+        setBorder(HudControls.panelBorder(TITLE));
         Insets border = getInsets();
         this.grid = new RoundGrid(PanelGameConsole.WIDTH - CONSOLE_INSET - border.left - border.right - 2 * SIDE_GAP);
         GridBagConstraints c = new GridBagConstraints();
@@ -63,12 +65,17 @@ public class PanelWaveInfo extends JPanel {
         this.gameWorld = c;
     }
 
+    /** The acts of the level whose rounds the next {@link #show} shows. */
+    void setActs(RoundActs of) {
+        this.acts = of;
+    }
+
     public void clearWaves() {
         show(WaveProgress.none(), true, LevelOutcome.PLAYING);
     }
 
     public void show(WaveProgress progress, boolean waveReady, LevelOutcome outcome) {
-        this.readout = WavesReadout.of(progress, waveReady, outcome);
+        this.readout = WavesReadout.of(progress, waveReady, outcome, this.acts);
         this.showLeft();
         this.showRound();
     }
@@ -86,6 +93,7 @@ public class PanelWaveInfo extends JPanel {
     private void showRound() {
         Optional<WavesReadout.Round> pointed = this.readout.playing().filter(_ -> this.heading.isLeftPointed());
         Optional<WavesReadout.Round> round = pointed.or(this.readout::shown);
+        HudControls.setPanelTitle(this, round.map(shown -> this.acts.titled(TITLE, shown.index())).orElse(TITLE));
         this.heading.show(round, this.readout.sendable());
         LoadedLevel level = this.gameWorld == null ? LoadedLevel.none() : this.gameWorld.level();
         this.grid.show(level, round.map(shown -> level.lanesAt(shown.index())).orElse(List.of()),

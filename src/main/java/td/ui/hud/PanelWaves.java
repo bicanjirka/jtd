@@ -3,7 +3,6 @@ package td.ui.hud;
 import td.dev.DevControls;
 import td.dev.WaveSheet;
 import td.dev.WaveSheet.Mode;
-import td.dev.WaveSheet.Typing;
 import td.ui.control.HudControls;
 import td.ui.control.HudScroll;
 import td.ui.control.HudSwitch;
@@ -25,7 +24,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
 import java.io.Serial;
@@ -50,12 +48,9 @@ public final class PanelWaves extends JPanel {
 
     private static final int MARGIN = PanelParts.MARGIN;
     private static final int GAP = 6;
+    private static final String TITLE = "Waves dev";
 
-    private final JLabel level = PanelParts.label("");
-    private final JLabel creditsLabel = PanelParts.label("Start credits");
-    private final CreditsField credits;
-    private final JLabel creditsEdited = PanelParts.label("•");
-    private final JLabel locked = PanelParts.label("");
+    private final StartLine start = new StartLine();
     private final RoundTable table = new RoundTable();
     private final RoundPane round;
     private final HudSwitch earlierXp = new HudSwitch("Towers have earlier rounds' XP");
@@ -65,14 +60,12 @@ public final class PanelWaves extends JPanel {
 
     private transient WaveSheet sheet = WaveSheet.none();
     private transient Optional<DevControls> dev = Optional.empty();
-    private boolean creditsTyped;
+    /** The round whose act the title names, from 1; 0 for none. */
+    private int titled;
 
     private transient BiConsumer<Integer, RoundDefinition> onTypedRound = (_, _) -> {
     };
     private transient BiPredicate<Integer, RoundDefinition> onApplyRound = (_, _) -> true;
-    private transient IntConsumer onTypedCredits = _ -> {
-    };
-    private transient IntPredicate onApplyCredits = _ -> true;
     private transient Runnable onDrop = () -> {
     };
     private transient Runnable onReleaseFocus = () -> {
@@ -81,32 +74,20 @@ public final class PanelWaves extends JPanel {
     PanelWaves() {
         super(new BorderLayout());
         this.setBackground(Hud.BACKGROUND);
-        this.setBorder(HudControls.panelBorder("Waves dev"));
+        this.setBorder(HudControls.panelBorder(TITLE));
         Insets frame = this.getInsets();
         int width = SideColumn.PANEL_WIDTH - frame.left - frame.right - 2 * MARGIN;
-        this.credits = new CreditsField("", new TypedField.Acts(this::creditsTyped, this::creditsEntered, this::applyCredits,
-                this::creditsDropped));
         this.round = new RoundPane(width, new RoundEditor.Acts((number, to) -> this.onTypedRound.accept(number, to),
                 (number, to) -> this.onApplyRound.test(number, to), () -> this.onDrop.run(), () -> this.onReleaseFocus.run()));
-        this.level.setFont(Hud.font(Font.BOLD, Hud.BODY));
-        this.locked.setForeground(Hud.TEXT_DIM);
         this.earlierXp.addActionListener(_ -> this.dev.ifPresent(controls ->
                 controls.earlierRoundsXp().setOn(this.earlierXp.isSelected())));
 
-        this.add(column(MARGIN, this.title(), Box.createVerticalStrut(2), this.table), BorderLayout.NORTH);
+        this.add(column(MARGIN, this.start, Box.createVerticalStrut(2), this.table), BorderLayout.NORTH);
         this.round.setBorder(new EmptyBorder(GAP, MARGIN, GAP, MARGIN - HudScroll.BAR_WIDTH));
         this.add(this.round, BorderLayout.CENTER);
         this.add(column(MARGIN, line(this.earlierXp, new JLabel()), Box.createVerticalStrut(GAP), rule(), this.money, this.told,
                 Box.createVerticalStrut(GAP), this.actions, Box.createVerticalStrut(GAP)), BorderLayout.SOUTH);
                 this.refresh();
-    }
-
-    private JComponent title() {
-        JPanel left = PanelParts.line(this.level, this.creditsLabel, this.credits.component(), this.creditsEdited);
-        JPanel line = line(left, this.locked);
-        // As tall with no field in it.
-        line.setPreferredSize(new Dimension(0, line.getPreferredSize().height));
-        return line;
     }
 
     private static JPanel line(JComponent left, JComponent right) {
@@ -150,17 +131,18 @@ public final class PanelWaves extends JPanel {
 
     /** As {@link #onTypedRound}, for the starting credits. */
     public void onTypedCredits(IntConsumer listener) {
-        this.onTypedCredits = listener;
+        this.start.onTyped(listener);
     }
 
     /** As {@link #onApplyRound}, for the starting credits. */
     public void onApplyCredits(IntPredicate listener) {
-        this.onApplyCredits = listener;
+        this.start.onApply(listener);
     }
 
     /** What is typed is given up. */
     public void onDrop(Runnable listener) {
         this.onDrop = listener;
+        this.start.onDrop(listener);
     }
 
     /** Another round is to be opened. */
@@ -196,6 +178,7 @@ public final class PanelWaves extends JPanel {
     /** The keys are to go back to the board. */
     public void onReleaseFocus(Runnable listener) {
         this.onReleaseFocus = listener;
+        this.start.onReleaseFocus(listener);
     }
 
     // What it shows.
@@ -209,15 +192,22 @@ public final class PanelWaves extends JPanel {
         tooltips.watchSpots(this.table, this.table::spotAt);
         tooltips.watchSpots(this.money, _ -> Optional.of(this.money.spot()));
         this.told.setTooltips(tooltips);
-        tooltips.watchSpots(this.creditsLabel, _ -> Optional.of(PanelParts.spot(this.creditsLabel, NamedTooltip.of("Start credits",
-                "What the level starts with, from its next start on. A dot after it: it was changed since the game was started."))));
-        tooltips.watchSpots(this.locked, _ -> Optional.of(this.sheet.level()).filter(now -> !now.editable())
-                .map(_ -> PanelParts.spot(this.locked, NamedTooltip.of("Read only", WavePanelText.WHY_READ_ONLY))));
+        this.start.setTooltips(tooltips);
         tooltips.watchSpots(this.earlierXp, _ -> Optional.of(PanelParts.spot(this.earlierXp, NamedTooltip.of("Earlier rounds' XP",
                 "Every tower has at least the XP it would have earned standing where it stands from the first round on. Each round"
                         + " brings it up again."))));
         this.actions.setTooltips(tooltips);
         this.round.setTooltips(tooltips);
+    }
+
+    /** The acts of the level whose sheet is shown next. */
+    void setActs(RoundActs of) {
+        this.table.setActs(of);
+        this.showAct();
+    }
+
+    private void showAct() {
+        HudControls.setPanelTitle(this, this.table.titled(TITLE));
     }
 
     void setVoice(Color voice) {
@@ -244,16 +234,12 @@ public final class PanelWaves extends JPanel {
         if (isLocked && holdsFocus(this)) {
             this.onReleaseFocus.run();
         }
-        this.level.setText(this.sheet.level().name());
-        this.locked.setText(lock);
-        this.creditsLabel.setVisible(!isLocked);
-        this.credits.component().setVisible(!isLocked);
-        this.creditsEdited.setVisible(!isLocked && this.sheet.level().creditsEdited());
-        if (this.sheet.stage().edits().typing() != Typing.CREDITS) {
-            this.creditsTyped = false;
-            this.credits.fill(Optional.of(this.sheet.level().startingCredits()));
-        }
+        this.start.show(this.sheet, lock);
         this.table.show(this.sheet);
+        if (this.table.open() != this.titled) {
+            this.titled = this.table.open();
+            this.showAct();
+        }
         this.round.show(this.sheet, isLocked);
         this.earlierXp.setSelected(this.sheet.stage().xpOfEarlier());
         this.earlierXp.setEnabled(this.sheet.stage().mode() == Mode.BREAK);
@@ -266,29 +252,5 @@ public final class PanelWaves extends JPanel {
     static boolean holdsFocus(JComponent panel) {
         Component owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
         return owner != null && SwingUtilities.isDescendingFrom(owner, panel);
-    }
-
-    // The starting credits' field.
-
-    private void creditsTyped() {
-        this.creditsTyped = true;
-        this.credits.credits().ifPresent(this.onTypedCredits::accept);
-    }
-
-    private void applyCredits() {
-        if (this.creditsTyped) {
-            this.credits.credits().ifPresentOrElse(this.onApplyCredits::test, this.onDrop);
-        }
-    }
-
-    private void creditsEntered() {
-        this.applyCredits();
-        this.onReleaseFocus.run();
-    }
-
-    private void creditsDropped() {
-        this.creditsTyped = false;
-        this.onDrop.run();
-        this.onReleaseFocus.run();
     }
 }

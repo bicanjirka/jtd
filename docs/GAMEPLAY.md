@@ -104,7 +104,12 @@ The Waves panel shows the next round, the one to prepare for: each kind of enemy
 affixes, a sentence about it where a lane sends one or two kinds, and in a round of too many kinds only the count and the
 signs the board shows. Once the last round is sent, it shows that one. Hovering an enemy in it opens a tooltip of the stats
 that enemy type spawns with. While a round is in play the panel counts its enemies left, those still to enter included;
-pointing at that count shows what the round sent until the pointer leaves it.
+pointing at that count shows what the round sent until the pointer leaves it. It has a row for each lane that sends enemies
+in that round, and none for a road still closed.
+
+A level can turn halfway: its rounds then stand in two acts, with roads of their own. A thin line between two skulls in the
+header marks the turn, the Wave popup lists each act's rounds under its name, and the Waves panel's title names the act of the
+round it shows.
 
 ## Towers and upgrades
 

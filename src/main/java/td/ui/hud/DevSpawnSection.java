@@ -67,6 +67,9 @@ final class DevSpawnSection {
     private final JComponent component;
 
     private GameWorld world;
+    /** The act and the number of its lanes the path picker offers. */
+    private int offeredAct;
+    private int offeredPaths = 1;
     private Consumer<String> onInfoText = _ -> {
     };
 
@@ -149,13 +152,18 @@ final class DevSpawnSection {
 
     /** Reads the installed level again: its paths are the ones the path picker offers. */
     void refresh() {
-        int paths = this.dev.get() == null ? 1 : this.dev.get().pathCount();
-        this.pathChoice.offer(this.pathChoices(paths), Math.min(this.pathChoice.chosen(), paths - 1));
+        this.offeredPaths = this.dev.get() == null ? 1 : this.dev.get().pathCount();
+        this.offeredAct = this.world == null ? 0 : this.world.level().acts().now();
+        this.pathChoice.offer(this.pathChoices(this.offeredPaths), Math.min(this.pathChoice.chosen(), this.offeredPaths - 1));
         this.refreshPreview();
     }
 
-    /** Animates the wave preview on the render pulse. */
+    /** Animates the wave preview on the render pulse, and offers the paths of a round that opened others. */
     void doTick(int gameTime) {
+        if (this.world != null
+                && (this.dev.get().pathCount() != this.offeredPaths || this.world.level().acts().now() != this.offeredAct)) {
+            this.refresh();
+        }
         this.preview.doTick(gameTime);
     }
 
