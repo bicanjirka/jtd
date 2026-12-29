@@ -116,11 +116,16 @@ loop.zone.flare
 loop.zone.tar
 sig.victory
 sp.airstrike
+sp.amber
+sp.amber.taken
+sp.archers
+sp.archers.shot
 sp.dragonflight
 sp.eagles
 sp.menhir
 sp.menhir.end
 sp.shockwave
+sp.splash
 sp.stormcloud
 sp.thunderstrike
 sp.whiteout.roar

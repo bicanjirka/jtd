@@ -75,6 +75,11 @@ public abstract class PlayedTowers implements SceneScripts.Script {
                 .withRounds(Stream.of(spirals).map(spiral -> RoundDefinition.of(spiral, "", "")).toList());
     }
 
+    /** The Amber Hive as it is played, for the spells of both its acts. */
+    protected static LevelDefinition hive() {
+        return PlayScripts.level("The Amber Hive");
+    }
+
     private void beforeTowersAct() {
         Optional<Runnable> due = this.left;
         this.left = Optional.empty();
@@ -151,6 +156,11 @@ public abstract class PlayedTowers implements SceneScripts.Script {
         mob.doDamage(Damage.magic(Integer.MAX_VALUE / 2));
     }
 
+    /** Brings down the living enemy that is furthest along. */
+    protected final void fellFirst(double at) {
+        this.acts.plan(at, "the first falls", () -> this.living().min(Comparator.comparingDouble(EnemyMob::distanceToExit)).ifPresent(PlayedTowers::bringDown));
+    }
+
     /** Hurts every living enemy of the kind {@code body} until less than {@code share} of its health is left. */
     protected final void hurt(double at, BodyArchetype body, double share) {
         this.plan(at, "every " + body + " is hurt below " + share + " of its health",
@@ -186,6 +196,23 @@ public abstract class PlayedTowers implements SceneScripts.Script {
             this.engine.getGameWorld().spells().request(new CastRequest(new SpellSource.OfLevel(spell), 0,
                     new AimInput.AtPoint(new Vec2(tower.getX(), tower.getY()))));
         });
+    }
+
+    /** Has the player cast {@code spell} of the level's on the middle of the cell {@code x}, {@code y}. */
+    protected final void castAt(double at, LevelSpell spell, int x, int y) {
+        this.acts.plan(at, "the player casts " + spell + " on " + x + "," + y, () -> {
+            int scale = this.engine.getGameWorld().getBoard().scale();
+            this.engine.getGameWorld().spells().request(new CastRequest(new SpellSource.OfLevel(spell), 0,
+                    new AimInput.AtPoint(new Vec2((x + 0.5f) * scale, (y + 0.5f) * scale))));
+        });
+    }
+
+    /** Sends a round and ends it again {@code rounds} times, one a second, for a later one to come next. */
+    protected final void passRounds(double at, int rounds) {
+        for (int round = 0; round < rounds; round++) {
+            this.send(at + round);
+            this.endWave(at + round + 0.5);
+        }
     }
 
     private Stream<DefinedEnemyMob> living() {

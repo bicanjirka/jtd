@@ -316,6 +316,12 @@ same archive), written before the code; where the code reads otherwise, this sec
 | `sp.breach` | `spells().breaches()` | game | the mark's `from()` | until half a second after they are back | own act |
 | `sp.breach.return` | the same mark once `until()` has come, if it took anyone; placed where the first walks in | game | `until()` | half a second | crowd, few |
 | `ui.spell.ready.breach` | the Breach's slot on the bar, once it is not `LOCKED` | the slot | - | from then on | announce |
+| `sp.amber` | an Amber's mark that did not slide off the dead, carried or not | game | its `laid()` | a second | own act |
+| `sp.amber.taken` | an Amber's mark with a carrier, unless it was cast right onto it | the carrier | its `from()` | a second | crowd, few |
+| `sp.archers` | the archers' mark | game | its `from()` | a second | own act |
+| `sp.archers.shot` | the same mark once it has shot | game, so that volleys of two posts that fall together are one | its `shot()` | a second | crowd, many |
+| `sp.splash` | the splash's mark | game | its `from()` | a second | own act |
+| `ui.spell.ready.honey` | the Honey Wall's slot, as the Breach's | the slot | - | from then on | announce |
 | `tw.resumed` | `Tower.ticksSinceHeld`, once the tower has been free for 0.2 s | the tower | the last tick it was held | a second | announce |
 | `loop.iceshockwave` | `spellMarks().rings()` | the tower | - | while a ring grows, past the wave's end too | loop |
 | `loop.backlash` | a Burst's `recentBacklashStrikes()` of the last second | the tower | - | while they come | loop |

@@ -1,0 +1,120 @@
+{
+ "read": "2026-12-29, round 34, the Amber Hive's spells, from the store of their own page",
+ "ratings": [
+  {
+   "id": "sp.amber_model_r34",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.amber",
+    "note": "",
+    "round": 34,
+    "saved_at": "2026-12-29T08:09:01.620Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "sp.amber.taken_model_r34",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.amber.taken",
+    "note": "",
+    "round": 34,
+    "saved_at": "2026-12-29T08:09:17.909Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "sp.honey_model_r34",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.honey",
+    "note": "wants it creamier and runnier, a great wave of honey",
+    "round": 34,
+    "saved_at": "2026-12-29T08:10:58.155Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "ui.spell.ready.honey_code_r34",
+   "data": {
+    "gain_db": 0,
+    "id": "ui.spell.ready.honey",
+    "note": "",
+    "round": 34,
+    "saved_at": "2026-12-29T08:11:10.028Z",
+    "verdict": "keep",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sp.archers_model_r34",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.archers",
+    "note": "",
+    "round": 34,
+    "saved_at": "2026-12-29T08:11:23.422Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "sp.archers.shot_model_r34",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.archers.shot",
+    "note": "",
+    "round": 34,
+    "saved_at": "2026-12-29T08:11:40.184Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "sp.splash_model_r34",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.splash",
+    "note": "both versions are fine",
+    "round": 34,
+    "saved_at": "2026-12-29T08:12:00.432Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "id": "sp.splash_model-r34_model--heavier-r34",
+   "data": {
+    "best": "same",
+    "blind_best": "same",
+    "id": "sp.splash",
+    "note": "both versions are fine",
+    "saved_at": "2026-12-29T08:12:00.432Z",
+    "ways": [
+     {
+      "round": 34,
+      "shown_as": "A",
+      "way": "model"
+     },
+     {
+      "round": 34,
+      "shown_as": "B",
+      "way": "model, heavier"
+     }
+    ]
+   }
+  }
+ ],
+ "notes": [
+  {
+   "id": "sp.splash",
+   "where": "decided here after the answer",
+   "note": "no difference was named between the two, so the plain version ships"
+  }
+ ]
+}

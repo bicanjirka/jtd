@@ -20,7 +20,7 @@ import td.wave.WaveClock;
 
 import java.util.List;
 
-/** What the spells a level gives let be heard: Morale as it is cast, and the Breach as the level opens it, as it is cast and as those it took are back. */
+/** What the spells a level gives let be heard: each as it is cast, what comes of it later, and an advanced one as the level opens it. */
 final class LevelSpellSoundings {
 
     private final List<LevelSpellMark> marks;
@@ -41,7 +41,10 @@ final class LevelSpellSoundings {
             switch (mark) {
                 case MoraleMark morale -> this.listMorale(morale);
                 case BreachMark breach -> this.listBreach(breach);
-                case AmberMark _, HoneyMark _, ArcherMark _, SplashMark _ -> {
+                case AmberMark amber -> this.listAmber(amber);
+                case ArcherMark archers -> this.listArchers(archers);
+                case SplashMark splash -> this.heard.addRecent(Cue.SP_SPLASH, SoundSource.game(), splash.from(), splash.at().x());
+                case HoneyMark _ -> {
                 }
             }
         }
@@ -69,10 +72,39 @@ final class LevelSpellSoundings {
         }
     }
 
+    /** One that slid off the dead is not told until it is taken up; one cast right onto an enemy is told as the cast alone. */
+    private void listAmber(AmberMark mark) {
+        if (!mark.isShed()) {
+            this.heard.addRecent(Cue.SP_AMBER, SoundSource.game(), mark.laid(), mark.at().x());
+        }
+        if (mark.carrier().isPresent() && (mark.isShed() || mark.from() > mark.laid())) {
+            EnemyMob carrier = mark.carrier().get();
+            long id = carrier.accept(EnemyMobVisitor.AS_DEFINED).id();
+            this.heard.addRecent(Cue.SP_AMBER_TAKEN, new SoundSource.Enemy(id), mark.from(), carrier.getX());
+        }
+    }
+
+    /** All posts as one source: volleys of two that fall together are one sound. */
+    private void listArchers(ArcherMark mark) {
+        this.heard.addRecent(Cue.SP_ARCHERS, SoundSource.game(), mark.from(), mark.at().x());
+        if (!mark.aims().isEmpty()) {
+            this.heard.addRecent(Cue.SP_ARCHERS_SHOT, SoundSource.game(), mark.shot(), mark.at().x());
+        }
+    }
+
     /** Told once a level, as it is first the player's: that a round sent renews it is no news. Opened as a boss fell, it waits. */
     private void listOpened(SpellBar.Slot slot) {
-        if (!this.holdsOpened && slot.state() != SpellBar.State.LOCKED && slot.offering().isPresent() && slot.offering().get().spell() == LevelSpell.BREACH) {
-            this.heard.add(Sounding.stands(Cue.UI_SPELL_READY_BREACH, new SoundSource.Slot(slot.source().word())));
+        if (this.holdsOpened || slot.state() == SpellBar.State.LOCKED || slot.offering().isEmpty()) {
+            return;
         }
+        if (slot.offering().get().spell() == LevelSpell.BREACH) {
+            this.listOpened(Cue.UI_SPELL_READY_BREACH, slot);
+        } else if (slot.offering().get().spell() == LevelSpell.HONEY) {
+            this.listOpened(Cue.UI_SPELL_READY_HONEY, slot);
+        }
+    }
+
+    private void listOpened(Cue cue, SpellBar.Slot slot) {
+        this.heard.add(Sounding.stands(cue, new SoundSource.Slot(slot.source().word())));
     }
 }
