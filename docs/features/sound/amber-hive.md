@@ -6,28 +6,18 @@ sound of it. Ids that are not in `Cue` are proposals. How a sound is made and ju
 
 ## Where we are
 
-- **2026-12-29: round 36 is made, measured and judged blind; the owner has not heard it yet** ("later"). They judge it on a private page,
-  <https://claude.ai/artifact/CYK1Yg6szfyTgJSZLfct4b>, whose answers are its collection `ratings` (`verdict`, `preferred`, `gain_db`, `note`; ids with `_` for `.`).
-- **Two branches, neither pushed nor merged.** `hive-sound` has the recipes and documents. `hive-sound-wiring` is one commit on top of it: the game
-  code that tells every moment. Its build fails until the files ship (`SoundFiles` refuses a cue without files), so it never lands before them.
-- **`preferred` against the takes:** for `mus.siege` A, B, C are `mus.siege.sketch.1` (hearth), `2` (round), `3` (watch); for `mus.swarm`
-  `mus.swarm.sketch.1` (comb), `2` (amber), `3` (flight); for `amb.door` `plain`, or `tavern` with people behind it.
-- **The working files** are in `audition/hive-r36/` of the checkout with the rounds; its `README.md` says what each script does.
+- **Rounds 36 and 37 are judged, and all that the owner kept is in the game** (`verdicts/2026-12-29-hive.json`): the Siege's music is the
+  sketch hearth, the Swarming's the sketch resin (`mus.swarm.sketch.5`, whose kalimba is lumps of amber); the beds of the village and of the hive
+  play 6 dB lower, the door is the plain one, and the cocoon lost its sharp top. No sound of the level is open.
+- **The review page** is not built anew yet: it stood at 254.7 of its 256 MiB, so room for this level's music has to be made there first. It is due now.
+- The working files are in `audition/hive-r36/` of the checkout with the rounds.
 
-What is left, in this order:
+### What the list below still lacks
 
-1. The takes of round 36 are packed in `audition/takes` but not committed or pushed there.
-2. Read the page's answers into `verdicts/<date>.json`, notes in short. A sound to change goes back through the round as round 37, as this one may be heard by then.
-3. `ship.py`, with rows in its `EXCEPTIONS`: the chosen music as `mus.siege.bed` and `mus.swarm.bed`, the other sketches left out, the chosen door.
-   No row for round 36 is there yet: the round 38 that shipped before it left it out by hand.
-4. On `hive-sound-wiring`: take out the row, the cue and the stir of each refused sound, put gains in `CueRules`, squash it with the shipped files.
-   A refused bed is its row in `GroundAmbience`; a refused piece its row in `MusicSets`.
-5. The documents that say what the game plays: `scene.md`, this file, "Sound for the other three levels" in `TODO.md`, and `questions.json` of the review with its page.
-   That page was at 254.7 of its 256 MiB after round 38, so room for two pieces of music has to be made there first.
-6. `git rebase --onto main c765405dc`: `main` holds that base commit rewritten. Tried
-   against `3701c363a`, only `ledger.md` conflicts: both sides add lines, keep both. Then `mvn verify`, and the harness against a base of the new `main`.
+- The hum that grows fuller as the queen nears: the hum plays at one level.
+- The menu's card still borrows `boss.warden.wings`, all the time, though it shows the city, the village and the march as well.
 
-### What the round decided without the owner
+### What round 36 decided without the owner
 
 - The Siege's music ends as the gate shuts and the Swarming's begins as the amber opens; the turn between them is silent but for its three sounds.
 - At least 12 s lie between two doors that are heard, though more of them open.
@@ -47,16 +37,16 @@ What is left, in this order:
 | Any enemy: its death by rank, a cast, a call, a split, a dodge, a broken shield | `en.death.small`, `en.death.big`, `en.cast`, `en.call`, `en.split`, `en.dodge`, `en.shield.break` |
 | Auras and ground that stays | `loop.enemy.aura`, `loop.jam`, `loop.blind`, `loop.zone.haste`, `loop.zone.heal` |
 | A round begins or is cleared, a life is lost, the end | `sig.wave.start`, `sig.wave.clear`, `sig.life.lost`, `sig.life.last`, `sig.victory`, `sig.defeat` |
-| The level's card in the menu | borrows `boss.warden.wings`; to be looked at again if the card shows more than the comb |
+| The level's card in the menu | borrows `boss.warden.wings`; the card shows more than the comb by now, so it is to be looked at again |
 
-## Had none, and is offered one in round 36
+## Got its sound in round 36
 
-What each must say is a row of `first-set.md`, "Round 36". Nothing of it is in the game before the owner keeps it.
+What each must say is a row of `first-set.md`, "Round 36".
 
 | Id | Its moment |
 |---|---|
 | `mus.siege`, `mus.swarm` | The music of each half between its waves, far back in a wave. The Siege's goes as the gate shuts; the Swarming's begins as the amber opens |
-| `amb.village`, `amb.hive` | A bed under each half, all the time. To be kept only if the music is not enough |
+| `amb.village`, `amb.hive` | A bed under each half, all the time. The owner kept both, 6 dB lower |
 | `amb.gate.shuts`, `amb.barricade.breaks`, `amb.amber.opens` | The turn after round 10, at 0.55, 4 and 4.4 s of its scene |
 | `amb.road.opens` | The mountain road and the farm road are cleared, 1.6 s after rounds 3 and 5 |
 | `amb.wax.breaks` | The wax over the lower opening breaks, after round 11 |
@@ -75,6 +65,7 @@ Each one that is loud enough to be noticed is a candidate; most should stay sile
 |---|---|---|---|---|
 | A house door opens and light falls out | Siege, won | Two of three stretches of 5.5 s; open 3.6 s | `HiveTimes.stretch`, `since`, `isFish` | `amb.door` |
 | A fish comes up in the pond | Siege, won | The third stretch; 2 to 3 s | the same | `amb.fish` |
+| The river runs down the board | both, and the level won | all the time between waves; still while a wave is out | none needed | none of its own: `amb.village` has far water in it |
 | Windows and the gate's lamp waver | Siege; the windows once won too | all the time | none needed | none |
 | Bees at the village hive, calm | Siege | all the time | none needed | none |
 | Cells of the comb run full and dry | Swarming | about 5 s each, a few at a time, one near the queen every 10 s | `HiveTimes.changed` | none; the hum carries it |
@@ -87,7 +78,7 @@ Each one that is loud enough to be noticed is a candidate; most should stay sile
 ## What the ground changes
 
 Each comes with the place's next stage, as the ground spreads from the middle over 1.6 seconds once the round before is over
-(`GroundMoods`). Nothing tells the sound of it yet; a `SoundRequest` as the stage begins would.
+(`GroundMoods`). `HiveStirs` tells its sound 1.6 s after the round, as a stir of the ground.
 
 The turn is a scene of its own (`TurnTimes`, in seconds of the game's clock from the end of round 10), told only where that round was
 played to its end (`WaveClock.cleared`). The gate's leaves close from 0.55 and meet at 1.1; the houses go dark one by one until about
@@ -112,11 +103,12 @@ village's windows one after another in the same way, under `sig.victory`: none n
 
 ## How the code tells it
 
-- What goes on all the time is a row of `td.sound.listen.GroundAmbience`, chosen today by the ground's motif alone. This level needs the half too.
+- What goes on all the time is a row of `td.sound.listen.GroundAmbience`, chosen by the place (`SoundPlace`): the ground's motif and, on this level, the half. The music's sets (`MusicSets`) go by it too.
 - What stirs now and then is a `td.board.GroundStir` named by `td.ui.place.PlaceStirs`, by the same times it is painted by;
-  `PlaceSoundings` gives it its cue. A new kind of stir is a new `GroundStir.Kind`.
+  `PlaceSoundings` gives it its cue. A new kind of stir is a new `GroundStir.Kind`. This level's are in `HiveStirs`; the turn's are told for a
+  second of the game's clock, so that none is skipped at a fast speed.
 - The Rift's tear (`amb.rift.opens`) is the pattern for a change of the ground after a boss.
 
 ## The owner's to decide later
 
-- Whether the place has a bed at all: for The Last Hour and The Rift the owner left it out.
+- Whether the hum swells as the queen nears, and what the level's card in the menu sounds like.

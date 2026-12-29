@@ -1,9 +1,9 @@
 package td.scripts;
 
 import td.SceneScripts;
-import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 
 import java.util.List;
@@ -17,7 +17,7 @@ public final class MenuIntoLevels implements SceneScripts.Script {
     private static final double IN_MENU = 12;
     private static final double VISIT = 32;
     private static final double PULSE = 1.0 / 60;
-    private static final List<GroundMotif> LEVELS = List.of(GroundMotif.DUNES, GroundMotif.RAIN, GroundMotif.FISSURES, GroundMotif.COMB);
+    private static final List<SoundPlace> LEVELS = List.of(SoundPlace.HOUR, SoundPlace.STORM, SoundPlace.RIFT, SoundPlace.SIEGE, SoundPlace.SWARM, SoundPlace.ELSEWHERE);
 
     @Override
     public SoundScene sceneAt(long frame) {

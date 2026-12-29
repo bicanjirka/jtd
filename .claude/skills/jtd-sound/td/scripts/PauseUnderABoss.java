@@ -1,10 +1,10 @@
 package td.scripts;
 
 import td.SceneScripts;
-import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.scene.Cue;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -45,7 +45,7 @@ public final class PauseUnderABoss implements SceneScripts.Script {
             heard.add(Sounding.happened(Cue.UI_SELL, SoundSource.game(), acts));
         }
         boolean paused = seconds >= PAUSED_AT && seconds < GOES_ON_AT;
-        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING)
+        return SoundScene.of(1, Situation.at(SoundPlace.STORM).withWave(WaveStage.RUNNING)
                 .withSpeed((paused ? TickSpeed.PAUSED : TickSpeed.NORMAL).multiplier()), heard);
     }
 

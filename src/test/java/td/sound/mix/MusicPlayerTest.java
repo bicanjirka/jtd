@@ -5,13 +5,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
-import td.board.GroundMotif;
 import td.sound.scene.Ending;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
 import td.sound.scene.FightTheme;
 import td.sound.scene.Rewind;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.WaveStage;
 
 import java.util.Collection;
@@ -28,13 +28,13 @@ class MusicPlayerTest {
     private static final int BLOCK = SoundDesk.BLOCK_FRAMES;
     /** Of the music that has a way out, whose bar is one beat. */
     private static final int BLOCKS_A_BAR = 60 * 100 / 120;
-    private static final Situation LED_OUT_OF = Situation.at(GroundMotif.RAIN);
-    private static final Situation CALM = Situation.at(GroundMotif.COMB);
+    private static final Situation LED_OUT_OF = Situation.at(SoundPlace.STORM);
+    private static final Situation CALM = Situation.at(SoundPlace.SIEGE);
     private static final Situation WAVE = CALM.withWave(WaveStage.RUNNING);
     private static final Situation WON_BY_THE_FIGHT = WAVE.withFight(Optional.of(Fight.of(FightTheme.MONOLITH, FightStage.OVER, 0)))
             .withEnding(Ending.WON);
 
-    private final MusicSets sets = MusicSets.of(List.of(MusicSets.place(GroundMotif.COMB, MusicSet.of("set", 90, 3,
+    private final MusicSets sets = MusicSets.of(List.of(MusicSets.place(SoundPlace.SIEGE, MusicSet.of("set", 90, 3,
             MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)), MusicSet.in(MusicState.BACK, 1, MusicSet.stem("stem", -6))))),
             List.of(MusicSets.fight(FightTheme.MONOLITH, MusicSet.of("fight", 90, 3,
                     MusicSet.in(MusicState.FIGHT_OVER, 1, MusicSet.Stem.onceToItsEnd("end").at(0))))));
@@ -76,7 +76,7 @@ class MusicPlayerTest {
     }
 
     static Stream<Situation> staysWithoutMusic() {
-        return Stream.of(Situation.menu(), Situation.at(GroundMotif.PLATES));
+        return Stream.of(Situation.menu(), Situation.at(SoundPlace.ELSEWHERE));
     }
 
     @ParameterizedTest
@@ -192,9 +192,9 @@ class MusicPlayerTest {
     /** From {@link #LED_OUT_OF} to {@link #CALM} in {@code barsOut}, and what is led out of fades for two of its bars. */
     private void playWithWayOut(int barsOut) {
         MusicSets led = MusicSets.of(List.of(
-                MusicSets.place(GroundMotif.RAIN, MusicSet.of("led", 120, 1, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)))
+                MusicSets.place(SoundPlace.STORM, MusicSet.of("led", 120, 1, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0)))
                         .withWayOut(barsOut, 1, MusicSet.Stem.onceIntoTheNext("out").at(0))),
-                MusicSets.place(GroundMotif.COMB, MusicSet.of("set", 90, 3, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0))))), List.of());
+                MusicSets.place(SoundPlace.SIEGE, MusicSet.of("set", 90, 3, MusicSet.in(MusicState.CALM, 1, MusicSet.stem("stem", 0))))), List.of());
         this.bank = this.bank.with(Map.of("led.stem", List.of(new Sample(new short[BLOCK], 1)),
                 "led.out", List.of(new Sample(new short[Sample.FRAMES_PER_SECOND * 3], 1))));
         this.player = new MusicPlayer(led, this.mixer, new LoadedSamples(this.bank), this.log);

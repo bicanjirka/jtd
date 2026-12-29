@@ -44,12 +44,25 @@ final class CueRules {
     /** What the game plays by. */
     static CueRules inGame() {
         return of(
+                row(Cue.AMB_AMBER_OPENS, announced().on(SoundBus.AMBIENCE)),
+                row(Cue.AMB_BARRICADE_BREAKS, announced().on(SoundBus.AMBIENCE)),
+                row(Cue.AMB_DOOR, few().on(SoundBus.AMBIENCE).withOwnGap(Sample.framesIn(12))),
+                row(Cue.AMB_FISH, few().on(SoundBus.AMBIENCE)),
+                row(Cue.AMB_GATE_SHUTS, announced().on(SoundBus.AMBIENCE)),
+                row(Cue.AMB_GUST, few().on(SoundBus.AMBIENCE)),
+                row(Cue.AMB_HIVE, loop().on(SoundBus.AMBIENCE).withDecibels(-6)),
                 row(Cue.AMB_HOUR_BACK, few().on(SoundBus.AMBIENCE).withSteadyPitch()),
+                row(Cue.AMB_MILL, few().on(SoundBus.AMBIENCE)),
                 row(Cue.AMB_RAIN, loop().on(SoundBus.AMBIENCE)),
                 row(Cue.AMB_RIFT_OPENS, few().on(SoundBus.AMBIENCE)),
+                row(Cue.AMB_ROAD_OPENS, few().on(SoundBus.AMBIENCE)),
                 row(Cue.AMB_SAND_WORM, loop()),
+                row(Cue.AMB_SKEP_STIRS, few().on(SoundBus.AMBIENCE)),
+                row(Cue.AMB_STRAW_TEARS, few().on(SoundBus.AMBIENCE)),
                 row(Cue.AMB_THUNDER_FAR, few().on(SoundBus.AMBIENCE)),
                 row(Cue.AMB_THUNDER_NEAR, few().on(SoundBus.AMBIENCE)),
+                row(Cue.AMB_VILLAGE, loop().on(SoundBus.AMBIENCE).withDecibels(-6)),
+                row(Cue.AMB_WAX_BREAKS, few().on(SoundBus.AMBIENCE)),
                 row(Cue.AMB_WIND, loop().on(SoundBus.AMBIENCE)),
 
                 row(Cue.SIG_BONUS, announced()),
@@ -290,10 +303,12 @@ final class CueRules {
 
                 row(Cue.EN_CALL, few()),
                 row(Cue.EN_CAST, few()),
+                row(Cue.EN_COCOON, few()),
                 row(Cue.EN_DEATH_BIG, few()),
                 row(Cue.EN_DEATH_SMALL, many()),
                 row(Cue.EN_DODGE, few()),
                 row(Cue.EN_GALE_GUST, few()),
+                row(Cue.EN_HATCH, few()),
                 row(Cue.EN_RAINCLOUD_BURST, few()),
                 row(Cue.EN_RAINDROP_DEATH, many()),
                 row(Cue.EN_SHIELD_BREAK, few()),

@@ -4,10 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
-import td.board.GroundMotif;
 import td.sound.scene.Cue;
 import td.sound.scene.CueKind;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -162,7 +162,7 @@ class CueAdmissionTest {
         for (Cue cue : asked) {
             starts.add(Sounding.happened(cue, SoundSource.game(), this.block));
         }
-        Situation situation = Situation.at(GroundMotif.NONE).withSpeed(this.speed);
+        Situation situation = Situation.at(SoundPlace.MENU).withSpeed(this.speed);
         SoundScene scene = SoundScene.of(this.game, situation, List.of());
         this.follower.follow(scene, BLOCK, starts);
         this.admission.admit(starts, scene, BANK, (long) this.block * BLOCK);

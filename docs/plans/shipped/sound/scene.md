@@ -65,7 +65,7 @@ bolt and its crack are one moment. No music gives the picture a beat: the sounds
 
 | Table | Key | A row holds | Rows for the first set | Without a row |
 |---|---|---|---|---|
-| `GroundAmbience` | `GroundMotif` | the loops; the loops that stop while the board's black opens the ground; the scattered cue; the archetypes whose being listed silences that cue | `RAIN`: `amb.wind`; `amb.rain`; `amb.thunder.far`; `THUNDER` and `LIGHTNING` | no ambience |
+| `GroundAmbience` | `SoundPlace`, a ground's motif and, where a level turns over, its half | the loops; the loops that stop while the board's black opens the ground; the scattered cue; the archetypes whose being listed silences that cue | `RAIN`: `amb.wind`; `amb.rain`; `amb.thunder.far`; `THUNDER` and `LIGHTNING` | no ambience |
 | `EnemyVoices` | `BodyArchetype` | how it sounds as it dies: a cue or nothing; the family of `lastAbilityCast()` that sounds, and its cue | `RAINCLOUD`: `en.raincloud.burst`; `RAINDROP`: `en.raindrop.death`; `GALE`: `en.gale.gust` for `SHOVE`, its death by rank; `THUNDER`, `LIGHTNING`: silent here | its death by rank: `ELITE` and above `en.death.big`, below it `en.death.small` |
 | `SpellCues` | a spell's `Term` | its ready cue and its cast cue | the eleven below | ready and cast in silence; `SpellCuesTest` asks every spell a tower offers for its row |
 | `ZoneLoops` | a zone's `ZoneKind` | its loop | none: the ground's loops came in phase 11 | silent ground |
@@ -94,6 +94,12 @@ for the first pilot's rule there are two more throws of the Burst and the hits `
 | `amb.sand.worm` | a `WORM` | game | - | while it crawls | loop, with a start and an end; on the effects' bus, so that it ends with the worm; like every effect's loop it is silent in a pause, though the worm crawls on | as is |
 | `amb.hour.back` | an `HOUR_BACK` | game | the hour's as it begins, then none | while the hour runs back | few; its kind is `HELD` | as is |
 | `amb.rift.opens` | a `TEAR` | game | the round's | while it opens | few | as is |
+| `amb.village`, `amb.hive` | the place is The Amber Hive's Siege, or its Swarming (`SoundPlace`) | game | - | while | loop | as is |
+| `amb.door`, `amb.fish`, `amb.mill`, `amb.gust` | what stirs on that level between two waves (`HiveStirs`) | game | the stir's | as it begins | few; a door has a gap of its own | as is |
+| `amb.road.opens`, `amb.wax.breaks`, `amb.skep.stirs`, `amb.straw.tears` | a change of its ground after a round (`HiveStirs`) | game | the round's | as the ground spreads | few | as is |
+| `amb.gate.shuts`, `amb.barricade.breaks`, `amb.amber.opens` | its turn, by `TurnTimes` | game | the round's | for a second of the game's clock | announcement | as is |
+| `en.cocoon` | a `COCOON`'s last cast, which is the spinning of the larva it came out of | `id()` | the cast's tick | as `en.call` | few | as is |
+| `en.hatch` | a `HORNET`'s last cast, which is the hatching of the cocoon it came out of | `id()` | the cast's tick | as `en.call` | few | as is |
 | `sig.wave.start` | `waves().clock()`: `out()` | game | `started()` | while the wave is out | announcement | as is |
 | `sig.wave.clear` | `clock()`: not `out()`, `endTick() > 0`, `Ending.NONE` | game | `started()` | until the next wave | announcement | as is |
 | `sig.bonus` | `RoundSight.bonusesPaid` above 0 | game | that count | while the game lasts | announcement | as is |

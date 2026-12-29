@@ -1,11 +1,11 @@
 package td.scripts;
 
 import td.SceneScripts;
-import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.scene.Cue;
 import td.sound.scene.Ending;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -49,7 +49,7 @@ public final class TwoEndings implements SceneScripts.Script {
         if (seconds >= VICTORY_AT) {
             heard.add(Sounding.stands(Cue.SIG_VICTORY, SoundSource.game()));
         }
-        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withEnding(seconds >= VICTORY_AT ? Ending.WON : Ending.NONE), heard);
+        return SoundScene.of(1, Situation.at(SoundPlace.STORM).withEnding(seconds >= VICTORY_AT ? Ending.WON : Ending.NONE), heard);
     }
 
     private static SoundScene lost(double seconds) {
@@ -60,7 +60,7 @@ public final class TwoEndings implements SceneScripts.Script {
         } else {
             heard.add(Sounding.stands(Cue.SIG_LIFE_LAST, SoundSource.game()));
         }
-        return SoundScene.of(2, Situation.at(GroundMotif.RAIN).withEnding(seconds >= DEFEAT_AT ? Ending.LOST : Ending.NONE), heard);
+        return SoundScene.of(2, Situation.at(SoundPlace.STORM).withEnding(seconds >= DEFEAT_AT ? Ending.LOST : Ending.NONE), heard);
     }
 
     @Override

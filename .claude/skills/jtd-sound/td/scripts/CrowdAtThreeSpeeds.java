@@ -1,10 +1,10 @@
 package td.scripts;
 
 import td.SceneScripts;
-import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.scene.Cue;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -50,7 +50,7 @@ public final class CrowdAtThreeSpeeds implements SceneScripts.Script {
         for (int i = Math.max(0, begun - LISTED); i < begun; i++) {
             heard.add(Sounding.happened(CROWD.get(i % CROWD.size()), new SoundSource.Enemy(i), i).at((i % 10) / 10.0));
         }
-        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING).withSpeed(SPEEDS.get(part).multiplier()), heard);
+        return SoundScene.of(1, Situation.at(SoundPlace.STORM).withWave(WaveStage.RUNNING).withSpeed(SPEEDS.get(part).multiplier()), heard);
     }
 
     @Override

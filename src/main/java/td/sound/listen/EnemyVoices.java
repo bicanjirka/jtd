@@ -31,10 +31,12 @@ final class EnemyVoices {
         return new EnemyVoices(Map.ofEntries(
                 entry(BodyArchetype.BLACKOUT, Voice.byRank().casting(CastVoice.silent()).breakingElsewhere()),
                 entry(BodyArchetype.CITADEL, Voice.byRank().breakingElsewhere()),
+                entry(BodyArchetype.COCOON, Voice.byRank().casting(CastVoice.common().calling(Cue.EN_COCOON))),
                 entry(BodyArchetype.COLOSSUS, Voice.dyingElsewhere()),
                 entry(BodyArchetype.EMBER, Voice.dyingAs(Cue.EN_DEATH_SMALL)),
                 entry(BodyArchetype.GALE, Voice.byRank().casting(CastVoice.only(Map.of(CastFamily.SHOVE, Cue.EN_GALE_GUST)))),
                 entry(BodyArchetype.GRANDMASTER, Voice.byRank().tellingItsCalled()),
+                entry(BodyArchetype.HORNET, Voice.byRank().casting(CastVoice.common().calling(Cue.EN_HATCH))),
                 entry(BodyArchetype.IMMACULATE, Voice.byRank().casting(CastVoice.silent())),
                 entry(BodyArchetype.KEEPER, Voice.byRank().casting(CastVoice.silent())),
                 entry(BodyArchetype.LANDSLIDE, Voice.dyingElsewhere().breakingElsewhere()),
@@ -160,6 +162,11 @@ final class EnemyVoices {
         /** The same, but of all that is wound up only {@code family} is heard, as any cast is. */
         CastVoice windingUpOnly(CastFamily family) {
             return new CastVoice(this.inLife, this.inDeath, Map.of(family, Cue.EN_CAST));
+        }
+
+        /** The same, for a body that another turned into, which carries that cast on: it is heard as {@code call}. */
+        CastVoice calling(Cue call) {
+            return new CastVoice(Map.of(CastFamily.SUMMON, call), Map.of(CastFamily.SUMMON, call), this.windUp);
         }
 
         /** The same, for a body whose own death tells what it sets off. */

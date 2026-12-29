@@ -6,12 +6,25 @@ package td.sound.scene;
  * run of the program to the next.
  */
 public enum Cue {
+    AMB_AMBER_OPENS("amb.amber.opens", CueKind.ONCE),
+    AMB_BARRICADE_BREAKS("amb.barricade.breaks", CueKind.ONCE),
+    AMB_DOOR("amb.door", CueKind.ONCE),
+    AMB_FISH("amb.fish", CueKind.ONCE),
+    AMB_GATE_SHUTS("amb.gate.shuts", CueKind.ONCE),
+    AMB_GUST("amb.gust", CueKind.ONCE),
+    AMB_HIVE("amb.hive", CueKind.LOOP),
     AMB_HOUR_BACK("amb.hour.back", CueKind.HELD),
+    AMB_MILL("amb.mill", CueKind.ONCE),
     AMB_RAIN("amb.rain", CueKind.LOOP),
     AMB_RIFT_OPENS("amb.rift.opens", CueKind.ONCE),
+    AMB_ROAD_OPENS("amb.road.opens", CueKind.ONCE),
     AMB_SAND_WORM("amb.sand.worm", CueKind.LOOP),
+    AMB_SKEP_STIRS("amb.skep.stirs", CueKind.ONCE),
+    AMB_STRAW_TEARS("amb.straw.tears", CueKind.ONCE),
     AMB_THUNDER_FAR("amb.thunder.far", CueKind.SCATTERED),
     AMB_THUNDER_NEAR("amb.thunder.near", CueKind.ONCE),
+    AMB_VILLAGE("amb.village", CueKind.LOOP),
+    AMB_WAX_BREAKS("amb.wax.breaks", CueKind.ONCE),
     AMB_WIND("amb.wind", CueKind.LOOP),
 
     SIG_BONUS("sig.bonus", CueKind.ONCE),
@@ -250,10 +263,12 @@ public enum Cue {
 
     EN_CALL("en.call", CueKind.ONCE),
     EN_CAST("en.cast", CueKind.ONCE),
+    EN_COCOON("en.cocoon", CueKind.ONCE),
     EN_DEATH_BIG("en.death.big", CueKind.ONCE),
     EN_DEATH_SMALL("en.death.small", CueKind.ONCE),
     EN_DODGE("en.dodge", CueKind.ONCE),
     EN_GALE_GUST("en.gale.gust", CueKind.ONCE),
+    EN_HATCH("en.hatch", CueKind.ONCE),
     EN_RAINCLOUD_BURST("en.raincloud.burst", CueKind.ONCE),
     EN_RAINDROP_DEATH("en.raindrop.death", CueKind.ONCE),
     EN_SHIELD_BREAK("en.shield.break", CueKind.ONCE),

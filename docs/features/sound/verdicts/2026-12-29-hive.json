@@ -1,0 +1,225 @@
+{
+ "read": "2026-12-29, rounds 36 and 37, the Amber Hive's music and its life between waves, from the store of its own page",
+ "ratings": [
+  {
+   "id": "amb.amber.opens_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.amber.opens",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:33:53.608Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.barricade.breaks_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.barricade.breaks",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:33:46.695Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.door_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.door",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:31:27.857Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.fish_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.fish",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:31:45.356Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.gate.shuts_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.gate.shuts",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:33:42.484Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.gust_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.gust",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:35:20.651Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.hive_model_r36",
+   "data": {
+    "gain_db": 6,
+    "id": "amb.hive",
+    "note": "like the village's air: more in the background, quieter",
+    "round": 36,
+    "saved_at": "2026-12-29T18:40:28.044Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.mill_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.mill",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:31:52.770Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.road.opens_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.road.opens",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:31:58.463Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.skep.stirs_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.skep.stirs",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:35:44.067Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.straw.tears_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.straw.tears",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:35:48.575Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.village_model_r36",
+   "data": {
+    "gain_db": -6,
+    "id": "amb.village",
+    "note": "quieter, in the background",
+    "round": 36,
+    "saved_at": "2026-12-29T18:32:35.003Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "amb.wax.breaks_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "amb.wax.breaks",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:35:38.383Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "en.cocoon_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "en.cocoon",
+    "note": "too sharp",
+    "round": 36,
+    "saved_at": "2026-12-29T18:36:00.917Z",
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "en.hatch_model_r36",
+   "data": {
+    "gain_db": 0,
+    "id": "en.hatch",
+    "note": "",
+    "round": 36,
+    "saved_at": "2026-12-29T18:36:10.315Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "en.cocoon_model_r37",
+   "data": {
+    "gain_db": 0,
+    "id": "en.cocoon",
+    "note": "",
+    "round": 37,
+    "saved_at": "2026-12-29T19:06:53.782Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  }
+ ],
+ "comparisons": [],
+ "notes": [
+  {
+   "id": "mus.siege",
+   "where": "the page, kept",
+   "note": "the sketch hearth, mus.siege.sketch.1"
+  },
+  {
+   "id": "mus.swarm",
+   "where": "the page, to change",
+   "note": "the direction of flight, mus.swarm.sketch.3; its clicking different and quieter: organic, ambient, liquid as honey, with something of amber"
+  },
+  {
+   "id": "amb.door",
+   "where": "the page",
+   "note": "the plain door, without people behind it"
+  },
+  {
+   "id": "amb.hive",
+   "where": "decided here after the answer",
+   "note": "the note asks for quieter and the number for louder: the note is followed, 6 dB lower as the village's"
+  },
+  {
+   "id": "mus.swarm",
+   "where": "the page, kept in round 37",
+   "note": "version E, mus.swarm.sketch.5: the kalimba is lumps of amber, drops for the hand drum and the seeds"
+  }
+ ]
+}

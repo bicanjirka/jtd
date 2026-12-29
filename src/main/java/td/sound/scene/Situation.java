@@ -1,6 +1,5 @@
 package td.sound.scene;
 
-import td.board.GroundMotif;
 import td.util.TickSpeed;
 
 import java.util.Optional;
@@ -8,19 +7,19 @@ import java.util.Optional;
 /**
  * Where the game stands, for what follows it and not a happening: the music, and how the rest is mixed.
  *
- * @param place      the motif of the level's ground; {@link GroundMotif#NONE} in the menu
+ * @param place      where the level is, or that it is the menu
  * @param standstill whether a boss's fight holds the game still
  * @param rewind     time that is turned back while it is held still, for as long as that lasts
  * @param speed      how many times faster than normal the game runs; 0 while it is paused
  * @param approach   the next sound the rest of the mix makes way for before it is there
  */
-public record Situation(GroundMotif place, WaveStage wave, Optional<Fight> fight, boolean standstill, Optional<Rewind> rewind, double speed,
+public record Situation(SoundPlace place, WaveStage wave, Optional<Fight> fight, boolean standstill, Optional<Rewind> rewind, double speed,
                         Ending ending, Optional<Approach> approach) {
 
-    private static final Situation MENU = at(GroundMotif.NONE);
+    private static final Situation MENU = at(SoundPlace.MENU);
 
-    /** A level on the ground of {@code place}, before its first wave, at normal speed. */
-    public static Situation at(GroundMotif place) {
+    /** A level at {@code place}, before its first wave, at normal speed. */
+    public static Situation at(SoundPlace place) {
         return new Situation(place, WaveStage.BUILDING, Optional.empty(), false, Optional.empty(), TickSpeed.NORMAL.multiplier(), Ending.NONE,
                 Optional.empty());
     }
@@ -60,7 +59,7 @@ public record Situation(GroundMotif place, WaveStage wave, Optional<Fight> fight
 
     /** Whether no level is played. */
     public boolean isMenu() {
-        return this.place == GroundMotif.NONE;
+        return this.place == SoundPlace.MENU;
     }
 
     /** Whether no tick is due at this speed: in a lost game too, whose ending says more than its pause. */

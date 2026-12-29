@@ -1,10 +1,10 @@
 package td.scripts;
 
 import td.SceneScripts;
-import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.scene.Cue;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -45,7 +45,7 @@ public final class StandstillThenWeather implements SceneScripts.Script {
             heard.add(Sounding.stands(Cue.AMB_THUNDER_FAR, SoundSource.game()));
         }
         boolean stands = isWithin(seconds, LOOPS_STAND_AT, LOOPS_GO_ON_AT) || isWithin(seconds, RAIN_STANDS_AT, RAIN_GOES_ON_AT);
-        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING).withStandstill(stands), heard);
+        return SoundScene.of(1, Situation.at(SoundPlace.STORM).withWave(WaveStage.RUNNING).withStandstill(stands), heard);
     }
 
     private static boolean isWithin(double seconds, double from, double to) {

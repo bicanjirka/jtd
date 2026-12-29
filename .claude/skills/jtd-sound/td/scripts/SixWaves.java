@@ -1,11 +1,11 @@
 package td.scripts;
 
 import td.SceneScripts;
-import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.scene.Cue;
 import td.sound.scene.CueKind;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -49,7 +49,7 @@ public final class SixWaves implements SceneScripts.Script {
             heard.add(Sounding.happened(CUES.get(second % CUES.size()), new SoundSource.Enemy(second), second)
                     .at(into / (double) SECONDS_A_WAVE));
         }
-        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(out ? WaveStage.RUNNING : WaveStage.BUILDING), heard);
+        return SoundScene.of(1, Situation.at(SoundPlace.STORM).withWave(out ? WaveStage.RUNNING : WaveStage.BUILDING), heard);
     }
 
     @Override

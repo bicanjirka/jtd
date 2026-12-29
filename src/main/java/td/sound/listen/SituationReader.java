@@ -1,5 +1,7 @@
 package td.sound.listen;
 
+import td.board.BoardShow;
+import td.board.GroundStir;
 import td.enemy.EnemyMob;
 import td.enemy.PhaseTurn;
 import td.projectile.ArrowProjectile;
@@ -11,6 +13,7 @@ import td.sound.scene.Approach;
 import td.sound.scene.Cue;
 import td.sound.scene.Rewind;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.WaveStage;
 import td.world.GameWorld;
 
@@ -31,8 +34,8 @@ final class SituationReader {
         this.twins = twins;
     }
 
-    Situation read(PulseSight sight) {
-        return Situation.at(this.world.level().ground().motif())
+    Situation read(PulseSight sight, BoardShow show) {
+        return Situation.at(placeOf(this.world, show))
                 .withWave(this.world.waves().clock().out() ? WaveStage.RUNNING : WaveStage.BUILDING)
                 .withFight(this.twins.fight().or(() -> LoneBossFightReader.fightIn(this.enemies, sight.time())))
                 .withStandstill(this.world.phaseTurn().isOn())
@@ -40,6 +43,16 @@ final class SituationReader {
                 .withSpeed(sight.speed())
                 .withEnding(sight.round().ending())
                 .withApproach(this.nextNuke());
+    }
+
+    /** Where {@code world} is, {@code show} being what the frame shows of its board. */
+    static SoundPlace placeOf(GameWorld world, BoardShow show) {
+        for (GroundStir stir : show.stirs()) {
+            if (stir.kind() == GroundStir.Kind.TURN) {
+                return SoundPlace.TURNING;
+            }
+        }
+        return SoundPlace.of(world.level().ground().motif(), world.level().acts().now());
     }
 
     /** Two that begin at once are one, and lead on if either does. */

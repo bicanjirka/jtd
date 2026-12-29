@@ -1,9 +1,9 @@
 package td.sound.mix;
 
-import td.board.GroundMotif;
 import td.sound.mix.MusicSet.Stem;
 import td.sound.scene.FightTheme;
 import td.sound.scene.FightVoice;
+import td.sound.scene.SoundPlace;
 import td.util.GameStartupException;
 
 import java.util.List;
@@ -64,7 +64,7 @@ public final class MusicSets {
      *
      * @param foughtHere whose fights are loaded as the place is entered, not first as they begin
      */
-    record Place(GroundMotif ground, MusicSet own, List<FightTheme> foughtHere) {
+    record Place(SoundPlace ground, MusicSet own, List<FightTheme> foughtHere) {
     }
 
     /**
@@ -97,7 +97,7 @@ public final class MusicSets {
         return new MusicSets(places, fights);
     }
 
-    static Place place(GroundMotif ground, MusicSet own, FightTheme... foughtHere) {
+    static Place place(SoundPlace ground, MusicSet own, FightTheme... foughtHere) {
         return new Place(ground, own, List.of(foughtHere));
     }
 
@@ -108,10 +108,12 @@ public final class MusicSets {
     /** What the game plays. */
     public static MusicSets inGame() {
         return of(
-                List.of(place(GroundMotif.NONE, theme()),
-                        place(GroundMotif.RAIN, betweenWaves("mus.ridge", 4), FightTheme.TWINS),
-                        place(GroundMotif.DUNES, betweenWaves("mus.hour", 4), FightTheme.KEEPER),
-                        place(GroundMotif.FISSURES, betweenWaves("mus.rift", 1), FightTheme.MONOLITH, FightTheme.HAUNTING)),
+                List.of(place(SoundPlace.MENU, theme()),
+                        place(SoundPlace.STORM, betweenWaves("mus.ridge", 4), FightTheme.TWINS),
+                        place(SoundPlace.HOUR, betweenWaves("mus.hour", 4), FightTheme.KEEPER),
+                        place(SoundPlace.RIFT, betweenWaves("mus.rift", 1), FightTheme.MONOLITH, FightTheme.HAUNTING),
+                        place(SoundPlace.SIEGE, betweenWaves("mus.siege", 4)),
+                        place(SoundPlace.SWARM, betweenWaves("mus.swarm", 4))),
                 List.of(fight(FightTheme.TWINS, twins()),
                         fight(FightTheme.KEEPER, keeper(), keepersLast()),
                         fight(FightTheme.MONOLITH, monolith()),

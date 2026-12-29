@@ -23,7 +23,7 @@ import java.util.List;
 final class BroodLife implements HiveLife {
 
     /** Over so many rounds up to the last one the queen breathes deeper each round, and faster in all of them but that one. */
-    private static final int NEARING = 3;
+    static final int NEARING = 3;
     private static final Color AMBER = new Color(0xB87418);
     private static final Color AMBER_LIT = new Color(0xF0BC58);
     private static final Color WORKER = new Color(0x160A02);

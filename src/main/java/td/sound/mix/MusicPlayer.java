@@ -1,9 +1,9 @@
 package td.sound.mix;
 
-import td.board.GroundMotif;
 import td.sound.scene.FightTheme;
 import td.sound.scene.Rewind;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundSource;
 import td.util.ThreadConfined;
 
@@ -52,7 +52,7 @@ final class MusicPlayer {
     private final Part[] parts;
 
     /** Whose music it is; the scenes may be of the next place already. */
-    private GroundMotif place = GroundMotif.NONE;
+    private SoundPlace place = SoundPlace.MENU;
     /** The last fight there that has music. */
     private Optional<FightTheme> fought = Optional.empty();
     private MusicState state = MusicState.SILENT;
@@ -82,19 +82,19 @@ final class MusicPlayer {
     }
 
     /** The grounds that have the music of {@code fight} loaded ahead. */
-    private static Set<GroundMotif> groundsOf(FightTheme fight, MusicSets sets) {
+    private static Set<SoundPlace> groundsOf(FightTheme fight, MusicSets sets) {
         return sets.places().stream().filter(place -> place.foughtHere().contains(fight)).map(MusicSets.Place::ground)
-                .collect(Collectors.toCollection(() -> EnumSet.noneOf(GroundMotif.class)));
+                .collect(Collectors.toCollection(() -> EnumSet.noneOf(SoundPlace.class)));
     }
 
     /** One set, and its clock. */
     @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
     private static final class Part {
 
-        /** Whose music it is: a {@link GroundMotif} or a {@link FightTheme}. */
+        /** Whose music it is: a {@link SoundPlace} or a {@link FightTheme}. */
         private final Enum<?> owner;
         /** Where it is loaded before it is asked for. */
-        private final Set<GroundMotif> loadedAt;
+        private final Set<SoundPlace> loadedAt;
         private final MusicSet set;
         private final int barFrames;
         private final Stem[] stems;
@@ -106,7 +106,7 @@ final class MusicPlayer {
         /** The frame it went on from another place. */
         private long jumpedAt = -1;
 
-        Part(Enum<?> owner, Set<GroundMotif> loadedAt, MusicSet set) {
+        Part(Enum<?> owner, Set<SoundPlace> loadedAt, MusicSet set) {
             this.owner = owner;
             this.loadedAt = loadedAt;
             this.set = set;
@@ -257,7 +257,7 @@ final class MusicPlayer {
     }
 
     /** Nothing where its music is heard already. */
-    private void enter(GroundMotif next, long frame) {
+    private void enter(SoundPlace next, long frame) {
         if (next == this.place) {
             return;
         }
@@ -345,8 +345,8 @@ final class MusicPlayer {
     }
 
     /** The files of every set that neither {@code level} nor the menu loads ahead. */
-    List<String> filesOfOthersThan(GroundMotif level) {
-        return Arrays.stream(this.parts).filter(part -> !part.loadedAt.contains(level) && !part.loadedAt.contains(GroundMotif.NONE))
+    List<String> filesOfOthersThan(SoundPlace level) {
+        return Arrays.stream(this.parts).filter(part -> !part.loadedAt.contains(level) && !part.loadedAt.contains(SoundPlace.MENU))
                 .flatMap(part -> Arrays.stream(part.stems)).map(stem -> stem.file).toList();
     }
 

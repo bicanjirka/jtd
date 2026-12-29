@@ -48,6 +48,6 @@ public final class SoundSceneBuilder {
         if (sight.round().ending() != Ending.LOST) {
             twins.list();
         }
-        return SoundScene.of(sight.game(), new SituationReader(this.world, enemies, twins).read(sight), heard.all());
+        return SoundScene.of(sight.game(), new SituationReader(this.world, enemies, twins).read(sight, show), heard.all());
     }
 }

@@ -1,8 +1,8 @@
 package td.sound.listen;
 
-import td.board.GroundMotif;
 import td.enemy.BodyArchetype;
 import td.sound.scene.Cue;
+import td.sound.scene.SoundPlace;
 
 import java.util.List;
 import java.util.Map;
@@ -16,19 +16,21 @@ final class GroundAmbience {
 
     private static final Ambience STILL = new Ambience(List.of(), List.of(), Optional.empty(), Set.of());
 
-    private final Map<GroundMotif, Ambience> rows;
+    private final Map<SoundPlace, Ambience> rows;
 
-    private GroundAmbience(Map<GroundMotif, Ambience> rows) {
+    private GroundAmbience(Map<SoundPlace, Ambience> rows) {
         this.rows = rows;
     }
 
     static GroundAmbience builtIn() {
         return new GroundAmbience(Map.ofEntries(
-                entry(GroundMotif.RAIN, new Ambience(List.of(Cue.AMB_WIND), List.of(Cue.AMB_RAIN),
+                entry(SoundPlace.SIEGE, new Ambience(List.of(Cue.AMB_VILLAGE), List.of(), Optional.empty(), Set.of())),
+                entry(SoundPlace.SWARM, new Ambience(List.of(Cue.AMB_HIVE), List.of(), Optional.empty(), Set.of())),
+                entry(SoundPlace.STORM, new Ambience(List.of(Cue.AMB_WIND), List.of(Cue.AMB_RAIN),
                         Optional.of(Cue.AMB_THUNDER_FAR), Set.of(BodyArchetype.THUNDER, BodyArchetype.LIGHTNING)))));
     }
 
-    Ambience of(GroundMotif ground) {
+    Ambience of(SoundPlace ground) {
         return this.rows.getOrDefault(ground, STILL);
     }
 

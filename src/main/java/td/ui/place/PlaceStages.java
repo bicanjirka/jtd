@@ -1,6 +1,8 @@
 package td.ui.place;
 
+import td.board.BoardGeometry;
 import td.board.GroundMotif;
+import td.board.GroundStir;
 import td.path.Path;
 import td.path.Vec2;
 import td.ui.render.GroundSignDraw;
@@ -24,21 +26,26 @@ public final class PlaceStages {
     private final List<Optional<PlaceStage>> stages;
     /** What stands in each stage: the same object for stages one after another that stand the same pieces. */
     private final List<Scenery> standing;
+    /** What each stage's ground changes that a sound tells. */
+    private final List<Optional<GroundStir>> changes;
     private final boolean bare;
     private final int width;
+    private final int scale;
 
-    private PlaceStages(List<Optional<PlaceStage>> stages, List<Scenery> standing, int width) {
+    private PlaceStages(List<Optional<PlaceStage>> stages, List<Scenery> standing, List<Optional<GroundStir>> changes, BoardGeometry board) {
         this.stages = List.copyOf(stages);
         this.standing = List.copyOf(standing);
         this.bare = standing.stream().allMatch(scenery -> scenery.draws().isEmpty());
-        this.width = width;
+        this.changes = List.copyOf(changes);
+        this.width = board.maxX();
+        this.scale = board.scale();
     }
 
     /** Those of {@code level}, whose sign lays {@code signs} and whose sign's boss comes in the round {@code bossRound}, if it does. */
     public static PlaceStages of(LoadedLevel level, List<GroundSignDraw> signs, OptionalInt bossRound) {
         GroundMotif motif = level.ground().motif();
         if (!hasPlace(motif) || level.roads().isEmpty()) {
-            return new PlaceStages(List.of(Optional.empty()), List.of(Scenery.none()), level.board().maxX());
+            return new PlaceStages(List.of(Optional.empty()), List.of(Scenery.none()), List.of(Optional.empty()), level.board());
         }
         List<Path> lanes = new ArrayList<>();
         for (PathRuntime lane : level.roads()) {
@@ -57,6 +64,7 @@ public final class PlaceStages {
         PlaceStage first = PlaceStage.of(motif, lanes, rounds).withMarks(marks).withLandmarks(level.ground().landmarks());
         List<Optional<PlaceStage>> stages = new ArrayList<>();
         List<Scenery> standing = new ArrayList<>();
+        List<Optional<GroundStir>> changes = new ArrayList<>();
         List<SceneryPiece> last = List.of();
         int began = 0;
         int changed = 0;
@@ -75,6 +83,7 @@ public final class PlaceStages {
             int counted = motif == GroundMotif.COMB && act == 0 ? changed : past;
             PlaceStage stage = first.after(told(motif, counted, rounds, opened), opened)
                     .inAct(act, began, lanesBefore(then, act), then.pathCount());
+            changes.add(motif == GroundMotif.COMB ? HiveStirs.changeTo(stage, before, level.board().scale()) : Optional.empty());
             before = stage;
             List<SceneryPiece> pieces = standingIn(stage);
             if (pieces.isEmpty()) {
@@ -87,7 +96,7 @@ public final class PlaceStages {
             stages.add(Optional.of(stage));
             last = pieces;
         }
-        return new PlaceStages(stages, standing, level.board().maxX());
+        return new PlaceStages(stages, standing, changes, level.board());
     }
 
     /** How many lanes the acts of {@code level} before its act {@code act} have: where that act's begin among all of them. */
@@ -97,6 +106,16 @@ public final class PlaceStages {
             lanes += level.acts().all().get(before).lanes().size();
         }
         return lanes;
+    }
+
+    /** What the ground changes, as a sound tells it, as it comes to its stage with {@code past} rounds over. */
+    Optional<GroundStir> changeAt(int past) {
+        return this.changes.get(Math.clamp(past, 0, this.changes.size() - 1));
+    }
+
+    /** How many pixels wide a cell of its board is. */
+    int scale() {
+        return this.scale;
     }
 
     /** How many pixels wide its board is. */

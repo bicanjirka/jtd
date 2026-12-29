@@ -133,6 +133,28 @@ FLIGHT = [
          -37.5, pan=0.32, space=-13, pitched=False),
 ]
 
+# flight, as the owner wants it: its dry clicking is to be liquid as honey, warm as amber, and quieter ---------------------------------------
+
+FALLING = {bar: [p + 12 for p in chord[:3]] for bar, chord in F.high.items()}
+THICK = {bar: [p - 12 for p in chord[:3]] for bar, chord in F.high.items()}
+
+
+def without(*names):
+    return [part for part in FLIGHT if part.name not in names]
+
+
+DRIPPING = [
+    Part('thick drops', 'bed', made.honey(ms=260, sinks=5, closes=3, after=0.2), tuned(F.steps(19, 32, ['.... 0... .... ..1.', '.... 2... ...0 ....'], THICK, velocity=0.5), ((19, 0.7), (25, 1), (33, 0.8))), -37, pan=0.1, space=-6,
+         tone={'highpass': 110, 'lowpass': 1500}, pitched=False),
+    Part('small drops', 'bed', made.honey(ms=150), tuned(F.steps(17, 34, ['..0. .... .1.. ....', '.... ..2. .... 0...', '.0.. .... .... .2..'], FALLING, velocity=0.42), ((17, 0.5), (21, 0.9), (32, 1), (35, 0.4))), -37.5, pan=0.34, space=-6,
+         tone={'highpass': 200, 'lowpass': 2400}, pitched=False),
+]
+"""The hand drum and the seeds go; the rest of the piece is as it was."""
+HONEY = [*without('hand drum', 'seeds'), *DRIPPING]
+SIXES = next(part for part in FLIGHT if part.name == 'kalimba')
+"""The kalimba's sixes too, whose tines click at every note: the same notes on lumps of amber, quieter, with the same echoes."""
+RESIN = [*without('hand drum', 'seeds', 'kalimba'), *DRIPPING, Part('amber lumps', 'bed', made.echoing(made.resin(), beats=0.75, keep=0.5, wet=0.4), SIXES.notes, -31, pan=-0.25, space=-9, tone={'highpass': 180, 'lowpass': 3600}, figure=True)]
+
 SCALE = ('only the notes of D Dorian, and B flat where there is no B', lambda s: all(n.pitch % 12 in {0, 2, 4, 5, 7, 9, 10, 11} for p in s.parts if p.pitched for n in p.notes)
          and not any({10, 11} <= {n.pitch % 12 for p in s.parts if p.pitched for n in p.notes if n.start < b * 4 and n.end > b * 4 - 4} for b in range(1, s.clock.bars + 1)))
 ANSWERS = {
@@ -148,20 +170,24 @@ def beaten(bars, by='kick'):
     return lambda s: sum(any(p.name == by and int(n.start // 4) == b for p in s.parts for n in p.notes) for b in range(s.clock.bars)) == bars
 
 
-def sketch(number, bpm, ground, parts, claims):
+def sketch(number, bpm, ground, parts, claims, luck=None):
     return Score(id=f'mus.swarm.sketch.{number}', clock=Clock(bpm=bpm, bars=ground.bars), key='D Dorian', stems=('bed',), chords=ground.chords, parts=parts,
-                 space={'seconds': 3.4, 'dark_hz': 1700}, loudness=LOUDNESS, seed=9950 + number, claims=[SCALE, *claims], answers=ANSWERS)
+                 space={'seconds': 3.4, 'dark_hz': 1700}, loudness=LOUDNESS, seed=9950 + (luck or number), claims=[SCALE, *claims], answers=ANSWERS)
 
 
 SCORES = {
     'comb': sketch(1, 84, C, COMB, [("the song's call is remembered three times", lambda s: motif(C_FLUTE, CALL) == [9, 21, 35]), ('its refrain twice', lambda s: motif(C_FLUTE, REFRAIN) == [13, 31]), ('a beat in 16 bars of 44', beaten(16))]),
     'amber': sketch(2, 63, A, AMBER, [('the glass says the call, a bar to a note', lambda s: motif(A_GLASS, CALL) == [3, 21]), ('the heart beats in 12 bars of 32', beaten(12, 'heart'))]),
     'flight': sketch(3, 98, F, FLIGHT, [('the flute has the refrain twice', lambda s: motif(F_FLUTE, REFRAIN) == [25, 27]), ('a beat in 16 bars of 48', beaten(16))]),
+    'honey': sketch(4, 98, F, HONEY, [('a beat in 16 bars of 48', beaten(16))], luck=3),
+    'resin': sketch(5, 98, F, RESIN, [('a beat in 16 bars of 48', beaten(16))], luck=3),
 }
 LISTEN_FOR = {
     'comb': "The hive at work: a kalimba in sixes over a hum, a slow beat for the middle third, the tavern's song on a far pan flute. Is it alive, and is it calm?",
     'amber': 'Meant as the queen breathing, with a heartbeat and a hand drum only in the middle. Beside the music of The Last Hour: are they kin? Is it calm or too empty?',
     'flight': 'Meant as the swarm on the wing: a rolling bass for a third of it, trembling bows, a flute. Is it lively, or too much to build by? Does the bass lead?',
+    'honey': 'Flight again, its hand drum and its seeds turned into thick drops, quieter. Was it these that clicked?',
+    'resin': 'The same, and the kalimba that runs through nearly all of it is now soft lumps of amber, quieter too. Is it still the piece you chose?',
 }
 
 if __name__ == '__main__':

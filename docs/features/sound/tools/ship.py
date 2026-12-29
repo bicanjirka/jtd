@@ -24,7 +24,7 @@ SHIPPED = records.SOUND.parents[2] / "src" / "main" / "resources" / "sound"
 NOTICES = SHIPPED / "NOTICES.txt"
 RATE = 44100
 QUALITY = "5"
-STREAMED = ("amb.thunder.far", "amb.hour.back")  # sounds once, but long and in stereo
+STREAMED = ("amb.thunder.far", "amb.hour.back", "amb.gust")  # sounds once, but long and in stereo
 BOSSES = ("B1", "B2", "B3", "B4")
 LONGEST_WAV_SECONDS = 2.0  # of a boss's sound: the catalogue served the longer ones as this same Ogg, so that is what the owner kept
 
@@ -60,6 +60,10 @@ EXCEPTIONS = (
     Row("mus.menu.theme.bed", "the owner in the session, 2026-12-27: the sketch octave, wide, with more bass and the cello as its first sound", "score", 29),
     Row("mus.menu.theme.out.bed", "the same: its way out into a level", "score", 29),
     Row("mus.menu.*", "sketches, made to choose a direction"),
+    Row("mus.siege.sketch.1.bed", "kept on the page of round 36: the sketch hearth", "score", 36, ".sketch.1"),
+    Row("mus.siege.*", "sketches, made to choose a direction"),
+    Row("mus.swarm.sketch.5.bed", "kept on the page of round 37: the direction flight, its kalimba lumps of amber", "score", 37, ".sketch.5"),
+    Row("mus.swarm.*", "sketches, made to choose a direction"),
     Row("mus.rift.calls.bed", "the owner in the session, 2026-12-27: the longer Calls", "score", 22, ".calls"),
     Row("mus.rift.*", "sketches, made to choose a direction"),
     Row("mus.monolith.intro", "the owner in the session, 2026-12-27: the sketch night, with quieter cellos and much more bass", "score", 26),

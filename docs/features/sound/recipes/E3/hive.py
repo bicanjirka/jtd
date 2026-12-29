@@ -71,9 +71,11 @@ CUES = [
     shot("amb.road.opens", "TrackType: SFX. A few heavy stones and planks are dragged aside on a dirt road, scraping, then dropped. Close dry outdoor recording, dull, short.",
          1.8, heard="r", level=("L200", -25), rendered=3, unlined=True, reach=0.2, attack=0.05, fade=0.45, below=2800, drive=4, seeds=(4,),
          listen_for="Meant as a side road being cleared: a new way in, from the next round on. Is it noticed without being an alarm?"),
+    # In round 36 the threads lay round 3.8 kHz, too sharp for the owner: the same ones, their top cut.
+    # Another wording, a blanket that is wrapped, came out as a low thump.
     shot("en.cocoon", "TrackType: SFX. Sticky silk threads are wound quickly round something soft, a short dry stretchy rustle that tightens. Close dry recording, quiet, short.",
-         0.49, heard="n", level="few", rendered=3, unlined=True, reach=0.2, attack=0.02, fade=0.4, slow=2, above=250, below=5000, drive=12, seeds=(1, 2, 4), standing={"EARLIER": "a rustle has no one attack: its loudest thread comes sooner or later"},
-         listen_for="Meant as a larva that spins itself in: kill it now, or meet a hornet. Is it told from sp.amber.taken?"),
+         0.49, heard="n", level="few", rendered=3, unlined=True, reach=0.2, attack=0.05, fade=0.4, slow=2, above=250, below=1300, drive=12, seeds=(1, 2, 4), standing={"EARLIER": "a rustle has no one attack: its loudest thread comes sooner or later", "LATER": "the same"},
+         listen_for="The same threads, darker. Is it still sharp? Right after sp.amber.taken, is it still told from it?"),
     shot("en.hatch", "TrackType: SFX. A dry papery cocoon tears open with a small crisp rip, and an insect's wings flutter once. Close dry recording, short, fast decay.",
          0.49, heard="n", level="few", rendered=3, unlined=True, reach=0.04, fade=0.45, below=4200, drive=3, seeds=(1, 3, 4),
          listen_for="Meant as a hornet that comes out. Is it told from en.split, and from the cocoon being spun?"),

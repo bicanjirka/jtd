@@ -1,7 +1,7 @@
 package td.sound.mix;
 
-import td.board.GroundMotif;
 import td.sound.scene.Cue;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -41,7 +41,7 @@ public final class SoundDesk {
     /** What is to start with the next block. */
     private final List<Sounding> starts = new ArrayList<>(STARTS_AT_MOST);
     /** The last level's. */
-    private GroundMotif place = GroundMotif.NONE;
+    private SoundPlace place = SoundPlace.MENU;
     private long frame;
     private boolean effectsWanted;
 
@@ -132,8 +132,8 @@ public final class SoundDesk {
     }
 
     /** A level's music and ambience are long, so only one level's are kept; the menu leaves them for a return, and its own are always kept. */
-    private void leaveOtherPlace(GroundMotif next) {
-        if (next == GroundMotif.NONE || next == this.place) {
+    private void leaveOtherPlace(SoundPlace next) {
+        if (next == SoundPlace.MENU || next == this.place) {
             return;
         }
         this.place = next;

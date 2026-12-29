@@ -1,11 +1,11 @@
 package td.sound.mix;
 
-import td.board.GroundMotif;
 import td.sound.scene.Ending;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
 import td.sound.scene.FightTheme;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.WaveStage;
 
 import java.util.EnumMap;
@@ -34,11 +34,11 @@ final class MusicDirector {
             new Row((_, now) -> now.wave() == WaveStage.RUNNING, Change.atOnce(MusicState.BACK)));
 
     /** The grounds that have music; at any other it is silent. */
-    private final Set<GroundMotif> places = EnumSet.noneOf(GroundMotif.class);
+    private final Set<SoundPlace> places = EnumSet.noneOf(SoundPlace.class);
     /** What is done in each fight that has music. Made once, for a block makes nothing. */
     private final Map<FightTheme, List<Row>> fights = new EnumMap<>(FightTheme.class);
     /** How the way out ends, of each place that has one. */
-    private final Map<GroundMotif, Change> arrivals = new EnumMap<>(GroundMotif.class);
+    private final Map<SoundPlace, Change> arrivals = new EnumMap<>(SoundPlace.class);
 
     MusicDirector(MusicSets sets) {
         for (MusicSets.Place place : sets.places()) {
@@ -107,7 +107,7 @@ final class MusicDirector {
     }
 
     /** Whether the music of {@code from} leads over to that of {@code to}: it has a way out, and there is some to come to. */
-    boolean leadsOver(GroundMotif from, GroundMotif to) {
+    boolean leadsOver(SoundPlace from, SoundPlace to) {
         return from != to && this.arrivals.containsKey(from) && this.places.contains(to);
     }
 
@@ -115,7 +115,7 @@ final class MusicDirector {
      * The change to make instead while the music is still that of {@code from}, which the game has left for a place it
      * {@link #leadsOver} to. The first is into the way out, the second is the arrival.
      */
-    Change wayOut(MusicState last, GroundMotif from) {
+    Change wayOut(MusicState last, SoundPlace from) {
         return last == MusicState.LEAVES ? this.arrivals.get(from) : LEAVE;
     }
 

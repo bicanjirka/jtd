@@ -24,15 +24,16 @@ final class PlaceStirs {
     }
 
     /**
-     * What of {@code place}, on a board {@code width} pixels wide, stirs now: only the tear, which opens
-     * as a rift has {@code taken} its boss for some seconds, unless it is {@code calm} between two waves.
+     * What of {@code place}, one of {@code stages}, stirs now: only the tear, which opens as a rift has {@code taken} its boss for
+     * some seconds, unless it is calm between two waves, for {@code calm} seconds since the last.
      */
-    static List<GroundStir> of(PlaceDraw place, double width, OptionalDouble taken, boolean calm) {
+    static List<GroundStir> of(PlaceDraw place, PlaceStages stages, int past, OptionalDouble taken, OptionalDouble calm) {
         return switch (place.stage().motif()) {
-            case RAIN -> calm ? strikes(place, width) : List.of();
-            case DUNES -> calm ? hours(place) : List.of();
+            case RAIN -> calm.isPresent() ? strikes(place, stages.width()) : List.of();
+            case DUNES -> calm.isPresent() ? hours(place) : List.of();
             case FISSURES -> tears(place.stage(), taken);
-            case NONE, COMB, PLATES, FLAGSTONES -> List.of();
+            case COMB -> calm.isPresent() ? HiveStirs.of(place, stages.changeAt(past), calm.getAsDouble(), stages.scale()) : List.of();
+            case NONE, PLATES, FLAGSTONES -> List.of();
         };
     }
 

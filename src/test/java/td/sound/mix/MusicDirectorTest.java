@@ -4,13 +4,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
-import td.board.GroundMotif;
 import td.sound.mix.MusicDirector.Change;
 import td.sound.scene.Ending;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
 import td.sound.scene.FightTheme;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.WaveStage;
 
 import java.util.List;
@@ -20,8 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class MusicDirectorTest {
 
-    private static final GroundMotif WITH_MUSIC = GroundMotif.COMB;
-    private static final GroundMotif WITHOUT = GroundMotif.PLATES;
+    private static final SoundPlace WITH_MUSIC = SoundPlace.SIEGE;
+    private static final SoundPlace WITHOUT = SoundPlace.ELSEWHERE;
     private static final FightTheme FIGHT_WITH_MUSIC = FightTheme.TWINS;
     private static final int INTRO_BARS = 3;
     private static final Situation LEVEL = Situation.at(WITH_MUSIC);

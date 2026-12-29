@@ -38,10 +38,14 @@ final class HiveTimes {
         return (int) Math.floor(seconds / STRETCH);
     }
 
+    /** How far {@code seconds} is into its stretch. */
+    static double into(double seconds) {
+        return seconds - stretch(seconds) * STRETCH;
+    }
+
     /** How long ago the event of the stretch {@code seconds} lies in began; negative before it. */
     static double since(double seconds) {
-        int stretch = stretch(seconds);
-        return seconds - stretch * STRETCH - (STRETCH - GUST) * 0.8 * Noise.of(stretch, 831);
+        return into(seconds) - (STRETCH - GUST) * 0.8 * Noise.of(stretch(seconds), 831);
     }
 
     /** Whether a fish comes up in {@code stretch}; in the others a door opens. */

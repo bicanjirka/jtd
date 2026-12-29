@@ -1,11 +1,11 @@
 package td.scripts;
 
 import td.SceneScripts;
-import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.mix.SoundRequest;
 import td.sound.scene.Cue;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 
 import java.io.IOException;
@@ -46,7 +46,7 @@ public final class TakeReloaded implements SceneScripts.Script {
 
     @Override
     public SoundScene sceneAt(long frame) {
-        return SoundScene.of(1, Situation.at(GroundMotif.RAIN), List.of());
+        return SoundScene.of(1, Situation.at(SoundPlace.STORM), List.of());
     }
 
     @Override

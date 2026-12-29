@@ -13,7 +13,7 @@ import td.ui.render.PlaceStage;
  */
 public final class TurnTimes {
 
-    private static final double GATE_SHUTS = 0.55;
+    static final double GATE_SHUTS = 0.55;
     private static final double GATE_IS_SHUT = 1.1;
     private static final double SETS_OUT = 0.75;
     /** How long the ground takes to turn from the gate to the board's farthest corner. */
@@ -21,7 +21,7 @@ public final class TurnTimes {
     private static final double CITY_IS_LIT = 3;
     static final double BARS_BREAK = 4;
     private static final double AMBER_WAKES = 3.5;
-    private static final double AMBER_OPENS = 4.4;
+    static final double AMBER_OPENS = 4.4;
     private static final double AMBER_IS_OPEN = 5;
     /** How long the light round the amber takes to swell as it opens, and then to be what it stays. */
     private static final double SWELLS = 0.2;

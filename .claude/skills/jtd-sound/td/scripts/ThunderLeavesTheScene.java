@@ -1,10 +1,10 @@
 package td.scripts;
 
 import td.SceneScripts;
-import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.scene.Cue;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -22,7 +22,7 @@ public final class ThunderLeavesTheScene implements SceneScripts.Script {
 
     @Override
     public SoundScene sceneAt(long frame) {
-        Situation situation = Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING);
+        Situation situation = Situation.at(SoundPlace.STORM).withWave(WaveStage.RUNNING);
         boolean listed = frame < LEAVES_AT * Sample.FRAMES_PER_SECOND;
         return SoundScene.of(GAME, situation, listed ? List.of(Sounding.stands(Cue.AMB_THUNDER_FAR, SoundSource.game())) : List.of());
     }

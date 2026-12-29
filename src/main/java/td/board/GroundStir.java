@@ -4,7 +4,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalLong;
 
 /**
- * Something that stirs on a finished level's ground between two waves, for what is seen of it and what is heard of it to
+ * Something that stirs or changes on a finished level's ground between two waves, for what is seen of it and what is heard of it to
  * be one.
  *
  * @param number higher for the next of its kind, told as it begins; empty while it is under way
@@ -21,7 +21,31 @@ public record GroundStir(Kind kind, OptionalLong number, OptionalDouble x) {
         /** The hour runs back. */
         HOUR_BACK,
         /** The ground tears open. */
-        TEAR
+        TEAR,
+        /** A house's door opens. */
+        DOOR,
+        /** A fish comes up in a pond. */
+        FISH,
+        /** A mill's sails have gone round. */
+        MILL,
+        /** A gust goes over a place that is left. */
+        GUST,
+        /** The place turns over, for as long as it is told: what was there is gone, and what comes is not there yet. */
+        TURN,
+        /** A city shuts its gate. */
+        GATE_SHUTS,
+        /** A barricade breaks. */
+        BARS_BREAK,
+        /** Amber breaks open round what slept in it. */
+        AMBER_OPENS,
+        /** What lay across a road is cleared. */
+        ROAD_OPENS,
+        /** The wax before a road breaks. */
+        WAX_BREAKS,
+        /** Something stirs in a hive of straw. */
+        HIVE_STIRS,
+        /** That hive is torn open. */
+        HIVE_TEARS
     }
 
     /** One that is everywhere, and under way. */

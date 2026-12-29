@@ -60,8 +60,8 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   players mix them up. Idea only.
 - **A frozen bonus for the Yeti's cold**: the Yeti's Breath hurts a frozen enemy no more, where the Mortar's frost
   ground hurts it three times as hard. Idea only.
-- **Sound for the other three levels** (`docs/features/shipped/FEATURE-sound.md`, Q1): each level's own music and its
-  boss's fight, as The Storm Ridge, The Last Hour and The Rift have them, and an ambience where the place asks for one; what it costs is in `docs/plans/shipped/sound.md`, "What the next
+- **Sound for the other two levels** (`docs/features/shipped/FEATURE-sound.md`, Q1): each level's own music and its
+  boss's fight, as The Storm Ridge, The Last Hour and The Rift have them (what The Amber Hive still lacks is in `docs/features/sound/amber-hive.md`), and an ambience where the place asks for one; what it costs is in `docs/plans/shipped/sound.md`, "What the next
   change costs". The menu's theme leads into any level that has music by one bar in D: a level's music starts from
   there, or brings a way in of its own. Idea only.
 - **Music for the Caldera's fight**: the owner likes the beat of `boss.caldera.opens` and could imagine it as

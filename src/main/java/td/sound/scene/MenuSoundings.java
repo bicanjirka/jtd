@@ -46,6 +46,6 @@ public final class MenuSoundings {
 
     /** The scene of the menu from the choice of a level on the ground of {@code place} until that level is there. */
     public static SoundScene leavingFor(GroundMotif place) {
-        return SoundScene.ofMenu(Situation.at(place), List.of());
+        return SoundScene.ofMenu(Situation.at(SoundPlace.of(place, 0)), List.of());
     }
 }

@@ -1,11 +1,11 @@
 package td.scripts;
 
 import td.SceneScripts;
-import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.scene.Approach;
 import td.sound.scene.Cue;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -52,7 +52,7 @@ public final class NukeInTheRain implements SceneScripts.Script {
         if (seconds >= SECOND_NUKE_AT) {
             heard.add(Sounding.happened(Cue.TW_MORTAR_NUKE, OTHER_MORTAR, 1).at(0.8));
         }
-        Situation situation = Situation.at(GroundMotif.RAIN);
+        Situation situation = Situation.at(SoundPlace.STORM);
         return SoundScene.of(1, (seconds >= WAVE_AT ? situation.withWave(WaveStage.RUNNING) : situation).withApproach(approachAt(seconds)), heard);
     }
 

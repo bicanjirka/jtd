@@ -1,12 +1,12 @@
 package td.scripts;
 
 import td.SceneScripts;
-import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.mix.SampleSource;
 import td.sound.mix.SoundBank;
 import td.sound.scene.Cue;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -58,7 +58,7 @@ public final class AnnouncementOverTheCrowd implements SceneScripts.Script {
         if (seconds >= OVER_BOTH_AT) {
             heard.add(Sounding.happened(AUDIBLE_ONE, new SoundSource.TowerCell(1, 1), 1));
         }
-        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(WaveStage.RUNNING), heard);
+        return SoundScene.of(1, Situation.at(SoundPlace.STORM).withWave(WaveStage.RUNNING), heard);
     }
 
     @Override

@@ -3,12 +3,12 @@ package td.sound.mix;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import td.board.GroundMotif;
 import td.sound.mix.SceneFollower.LoopStep;
 import td.sound.scene.Cue;
 import td.sound.scene.CueKind;
 import td.sound.scene.Ending;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
@@ -119,7 +119,7 @@ class SceneFollowerTest {
 
     @Test
     void anEmptyPausedGameOnPlainGroundIsHeardSoTheFirstActInItStarts() {
-        Situation paused = Situation.at(GroundMotif.NONE).withSpeed(TickSpeed.PAUSED.multiplier());
+        Situation paused = Situation.at(SoundPlace.MENU).withSpeed(TickSpeed.PAUSED.multiplier());
         this.startsOf(SoundScene.silent(1));
         this.startsOf(SoundScene.of(1, paused, List.of()));
 
@@ -138,7 +138,7 @@ class SceneFollowerTest {
 
     @Test
     void theMenuStandsUntilTheFirstSceneOfAGame() {
-        SoundScene game = SoundScene.of(2, Situation.at(GroundMotif.COMB), List.of());
+        SoundScene game = SoundScene.of(2, Situation.at(SoundPlace.SIEGE), List.of());
         this.startsOf(SoundScene.ofMenu(Situation.menu(), List.of()));
 
         this.startsOf(SoundScene.silent(2));
@@ -151,7 +151,7 @@ class SceneFollowerTest {
 
     @Test
     void aGameNobodyDescribesAnyMoreIsOver() {
-        SoundScene game = SoundScene.of(2, Situation.at(GroundMotif.COMB), List.of());
+        SoundScene game = SoundScene.of(2, Situation.at(SoundPlace.SIEGE), List.of());
         this.startsOf(game);
 
         this.follower.follow(game, A_MINUTE, new ArrayList<>());
@@ -273,7 +273,7 @@ class SceneFollowerTest {
     }
 
     private static SoundScene scene(int game, Sounding... soundings) {
-        return SoundScene.of(game, Situation.at(GroundMotif.NONE), List.of(soundings));
+        return SoundScene.of(game, Situation.at(SoundPlace.MENU), List.of(soundings));
     }
 
     private static Sounding happened(long number) {

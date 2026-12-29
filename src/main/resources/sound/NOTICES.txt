@@ -12,9 +12,22 @@ below name. Its text: https://polyformproject.org/licenses/noncommercial/1.0.0
 1. Made by a local model, wholly or in part
 -------------------------------------------
 
+amb.amber.opens
+amb.barricade.breaks
+amb.door
+amb.fish
+amb.gate.shuts
+amb.gust
+amb.hive
+amb.mill
+amb.road.opens
 amb.sand.worm
+amb.skep.stirs
+amb.straw.tears
 amb.thunder.far
 amb.thunder.near
+amb.village
+amb.wax.breaks
 boss.blackout.fall
 boss.caldera.arrive
 boss.caldera.erupts
@@ -107,7 +120,9 @@ boss.winter.deepens
 boss.winter.fall
 boss.winter.stands
 boss.winter.whiteout
+en.cocoon
 en.death.big
+en.hatch
 en.raincloud.burst
 en.raindrop.death
 loop.stormcloud
@@ -170,6 +185,8 @@ mus.monolith.opens
 mus.monolith.whole
 mus.ridge.bed
 mus.rift.bed
+mus.siege.bed
+mus.swarm.bed
 mus.twins.base
 mus.twins.end
 mus.twins.fury
@@ -224,6 +241,10 @@ The sources of the Ogg files
 The SHA-256 of the WAV each was encoded from. An encode gives other bytes each time, so ship.py leaves a file alone while
 its source is the one named here.
 
+amb.gust.1.ogg  ce1fca070e2aef15ad92d420e5e370cb775fce9aea7586621db4087e4958ee4a
+amb.gust.2.ogg  4b3b335b514a2431c7bdf5f84bac070ee81e339010232bd9278d562777d879fb
+amb.gust.3.ogg  b10d12d1519b12427341965c6d0981a33fc8ddac576522eb205ceefb6a47a142
+amb.hive.1.ogg  5217f13044c1ef5443e2346d2db79a04b1b8027f3cf69bd4c25fe8021412c068
 amb.hour.back.1.ogg  b1eed1324ed0c729679cfd7a22e25138758564c462fe05ce0fedc65b6835ae0b
 amb.hour.back.2.ogg  14250d056cfa94cbc37bf3fb857a2dae4ea1f8b70fbe8c0c34d3f174ec52cbcd
 amb.rain.1.ogg  d4b26fd6fbe7e69e0254e90a0cf3c611f923946aebb31c63b4f2d7df5d3e4912
@@ -231,6 +252,7 @@ amb.sand.worm.1.ogg  c69ac1ab14db0a2350b09d4e1280067fb069a4efffa796da6f2b307cf33
 amb.thunder.far.1.ogg  da21af7dd3d2b4783781e74a4c2a980b038410537463ee32014fec117f0ae71a
 amb.thunder.far.2.ogg  926929a798adbc2a24c44eee6fdcf18acd84c69ef209acf50ca73e1cd0f90bbc
 amb.thunder.far.3.ogg  ebb9f5747edb8e2ed68fb03b59dfa36a3c7ec274cdb99d1a33e830a8714c3e50
+amb.village.1.ogg  946d49b517ad785da2c3939f6656da93ac97b7265a703ddf5be31be437732d6a
 amb.wind.1.ogg  f795fcf669255fe25ab47590e0affac902075dd81250b63f6cec652f2ff76e18
 boss.blackout.arrive.1.ogg  c56c2ea0a529961005caa677bd792c80faacf533f12f4513c9a995f289db7ca5
 boss.blackout.fall.1.ogg  ff3a5795455bd4cbc416179330605fa52899c3476b6638107e9a08ffa8cb868d
@@ -354,6 +376,8 @@ mus.monolith.opens.1.ogg  9fb22802dc0b2f1cf4ddc2408ea3a22a0409cdd1c6c759e378e855
 mus.monolith.whole.1.ogg  f833a79e5675b4d280f22112fc9bb9e97b4cf8f017879c038602cecebc1387bd
 mus.ridge.bed.1.ogg  133469e0160ac0520731c355b030c6c19036ddc2e621536db133fa5bdc9d8b8f
 mus.rift.bed.1.ogg  0a0deea8c8fe027865da5ff747486b98df0a85ef72a4bedf8c37dc22c7d07037
+mus.siege.bed.1.ogg  eec18fc4f3a6a0345c53c95c63c6eb96bfad65a69c4e969f99ebb05c98eb407d
+mus.swarm.bed.1.ogg  3006a3a303554a8caa8eeccee8a27b748204781ace43454bb2ce3c01f39ccb56
 mus.twins.base.1.ogg  dcef2d524a9869b36e5661aff6622086366199fbb1eebd075fee973ade38b69d
 mus.twins.end.1.ogg  3c63c10855d8430394696d47cee9515d9c42c178a8e38a1af4e7261e0d6a3b38
 mus.twins.fury.1.ogg  68e2cf99573ca1bba2b98b11bafc5aa72544dbda560a5912dd7db0516261878d

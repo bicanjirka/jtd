@@ -31,12 +31,12 @@ final class PlaceSoundings {
     }
 
     void list() {
-        this.listPlace(this.ambience.of(this.world.level().ground().motif()));
+        this.listPlace(this.ambience.of(SituationReader.placeOf(this.world, this.show)));
         // Of a board that was lost only the picture goes on.
         if (this.round.ending() != Ending.LOST) {
             for (GroundStir stir : this.show.stirs()) {
                 // The storm is still for good once its own bosses have opened the ground.
-                if (stir.kind() != GroundStir.Kind.STRIKE || !this.show.mood().groundOpened()) {
+                if (stir.kind() != GroundStir.Kind.TURN && (stir.kind() != GroundStir.Kind.STRIKE || !this.show.mood().groundOpened())) {
                     this.listStir(stir);
                 }
             }
@@ -49,6 +49,18 @@ final class PlaceSoundings {
             case WORM -> Cue.AMB_SAND_WORM;
             case HOUR_BACK -> Cue.AMB_HOUR_BACK;
             case TEAR -> Cue.AMB_RIFT_OPENS;
+            case DOOR -> Cue.AMB_DOOR;
+            case FISH -> Cue.AMB_FISH;
+            case MILL -> Cue.AMB_MILL;
+            case GUST -> Cue.AMB_GUST;
+            case GATE_SHUTS -> Cue.AMB_GATE_SHUTS;
+            case BARS_BREAK -> Cue.AMB_BARRICADE_BREAKS;
+            case AMBER_OPENS -> Cue.AMB_AMBER_OPENS;
+            case ROAD_OPENS -> Cue.AMB_ROAD_OPENS;
+            case WAX_BREAKS -> Cue.AMB_WAX_BREAKS;
+            case HIVE_STIRS -> Cue.AMB_SKEP_STIRS;
+            case HIVE_TEARS -> Cue.AMB_STRAW_TEARS;
+            case TURN -> throw new IllegalArgumentException("A turn is heard by what turns, not as a whole");
         };
         Sounding sounding = stir.number().isPresent() ? Sounding.happened(cue, SoundSource.game(), stir.number().getAsLong())
                 : Sounding.stands(cue, SoundSource.game());

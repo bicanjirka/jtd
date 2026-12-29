@@ -1,9 +1,9 @@
 package td.scripts;
 
 import td.SceneScripts;
-import td.board.GroundMotif;
 import td.sound.mix.Sample;
 import td.sound.scene.Situation;
+import td.sound.scene.SoundPlace;
 import td.sound.scene.SoundScene;
 import td.sound.scene.WaveStage;
 
@@ -28,7 +28,7 @@ public final class WavesOverMusic implements SceneScripts.Script {
     @Override
     public SoundScene sceneAt(long frame) {
         WaveStage stage = WAVES.stream().anyMatch(wave -> wave.isOutAt(frame)) ? WaveStage.RUNNING : WaveStage.BUILDING;
-        return SoundScene.of(1, Situation.at(GroundMotif.RAIN).withWave(stage), List.of());
+        return SoundScene.of(1, Situation.at(SoundPlace.STORM).withWave(stage), List.of());
     }
 
     @Override

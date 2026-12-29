@@ -343,6 +343,46 @@ def bubble(ms=110, up=2.6):
     return play
 
 
+def honey(ms=190, sinks=4.0, closes=5.0, after=0.35):
+    """A thick drop that falls into its own kind: it swells instead of striking, sinks by `sinks` semitones onto its note and closes by `closes`
+    as it dies, and a smaller one an octave up, `after` as loud, comes off its thread behind it. There is no noise in it, so nothing clicks."""
+
+    def one(note, clock, rng, ms, by):
+        t = _time(ms * 1.7 / 1000, clock)
+        share = t / (ms / 1000)
+        bend = sinks * np.exp(-share * 9) + closes * np.clip(share - 0.45, 0, None) ** 1.7
+        theta = 2 * np.pi * np.cumsum(hertz(note.pitch + by + rng.uniform(-0.05, 0.05)) * 2 ** ((bend - bend.min()) / 12)) / clock.rate
+        sound = np.sin(theta) + 0.18 * np.sin(2 * theta) + 0.04 * np.sin(3 * theta)
+        return _release(_onset(sound * np.exp(-3.6 * share), clock, 14), clock, ms * 1.4 / 1000, 0.1)
+
+    def play(note, clock, rng):
+        first = one(note, clock, rng, ms, 0)
+        small = after * one(note, clock, rng, ms * 0.6, 12)
+        late = int(ms * rng.uniform(0.55, 0.85) / 1000 * clock.rate)
+        sound = np.zeros(max(len(first), late + len(small)))
+        sound[: len(first)] += first
+        sound[late : late + len(small)] += small
+        return sound * note.velocity**1.2
+
+    return play
+
+
+def resin(ring=1.3, attack_ms=16, slides=0.5, sways=5.0):
+    """A warm lump of amber that a finger lets go of: round, with hardly an overtone; it slides up onto its pitch by `slides` semitones
+    and sways a little as it rings, as something half liquid does."""
+
+    def play(note, clock, rng):
+        f = hertz(note.pitch) * 2 ** (rng.uniform(-3, 3) / 1200)
+        seconds = ring * (220 / f) ** 0.4
+        t = _time(seconds * 1.1, clock)
+        bend = -slides * np.exp(-t / 0.03) + 0.06 * np.sin(2 * np.pi * sways * t + rng.uniform(0, 6)) * np.clip(t / 0.25, 0, 1)
+        theta = 2 * np.pi * np.cumsum(f * 2 ** (bend / 12)) / clock.rate
+        sound = sum(level * np.sin(n * theta) * np.exp(-6.91 * t * n**1.3 / seconds) for n, level in ((1, 1.0), (2, 0.3 * note.velocity), (3, 0.08 * note.velocity)))
+        return _release(_onset(sound * note.velocity**1.2, clock, attack_ms), clock, seconds, 0.2)
+
+    return play
+
+
 def sweep(low, high, band=420, hollow=0.0):
     """Wind that runs from `low` to `high` over the length of its note and is gone with its end; `hollow` adds a comb that turns in it."""
 
@@ -416,6 +456,25 @@ def shaped(voice, gain):
         soft = np.hanning(int(0.008 * clock.rate))
         factor = np.convolve(np.pad(factor, len(soft), 'edge'), soft / soft.sum(), 'same')[len(soft) : -len(soft)]
         return sound * (factor if sound.ndim == 1 else factor[:, None])
+
+    return play
+
+
+def echoing(voice, beats=0.75, times=5, keep=0.5, wet=0.5):
+    """`voice` with echoes that cross from side to side, each darker than the last."""
+
+    def play(note, clock, rng):
+        dry = voice(note, clock, rng)
+        step = clock.at(beats)
+        out = np.zeros((len(dry) + step * times, 2))
+        out[: len(dry)] += dry if dry.ndim == 2 else dry[:, None]
+        late = dry if dry.ndim == 1 else dry.mean(axis=1)
+        for k in range(1, times + 1):
+            soft = np.hanning(6 + 5 * k)
+            late = np.convolve(late, soft / soft.sum(), 'same')
+            side = (0.85, 0.35) if k % 2 else (0.35, 0.85)
+            out[k * step : k * step + len(late)] += late[:, None] * side * wet * keep ** (k - 1)
+        return out
 
     return play
 
