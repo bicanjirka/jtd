@@ -16,7 +16,7 @@ import java.util.Set;
 final class EnemyHoldFrameBuilder {
 
     /** Every kind that grips from outside, each drawn on its own, so a body held twice shows both. */
-    static final List<EffectKind> HOLDS = List.of(EffectKind.TARRED, EffectKind.ANCHORED, EffectKind.DRAGGED);
+    static final List<EffectKind> HOLDS = List.of(EffectKind.AMBERED, EffectKind.TARRED, EffectKind.ANCHORED, EffectKind.DRAGGED);
 
     private EnemyHoldFrameBuilder() {
     }

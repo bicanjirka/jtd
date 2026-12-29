@@ -15,7 +15,11 @@ import td.util.TickRate;
 public enum LevelSpell implements Term {
 
     MORALE("spell.morale", "Morale", AimShape.UNIT, false),
-    BREACH("spell.breach", "Breach", AimShape.CIRCLE, true);
+    BREACH("spell.breach", "Breach", AimShape.CIRCLE, true),
+    AMBER("spell.amber", "Amber", AimShape.PATH, false),
+    HONEY("spell.honey", "Honey Wall", AimShape.GLOBAL, true),
+    ARCHERS("spell.archers", "Archers", AimShape.BUILDING, false),
+    SPLASH("spell.splash", "Pond Splash", AimShape.GLOBAL, true);
 
     private static final String STOCK_TERMS = "the level starts with " + CastStock.AT_START + " cast and each round won "
             + "adds one, at most " + CastStock.MOST + " held";
@@ -67,6 +71,19 @@ public enum LevelSpell implements Term {
                     + " after " + TermNumbers.seconds(BreachSpell.AWAY_TICKS / TickRate.TICKS_PER_SECOND)
                     + " each walks in again from the start of its lane, with the health and effects it left with; "
                     + ROUND_TERMS);
+            case AMBER -> TermText.of("cast on a path: the first enemy to touch it, hidden or not and a Boss too, carries it off, ")
+                    .plus(EffectKind.AMBERED).plus("; as its carrier is killed it falls there for the next one, and gone once it has lain "
+                            + TermNumbers.seconds(AmberSpell.LIES_TICKS / TickRate.TICKS_PER_SECOND) + "; " + STOCK_TERMS);
+            case HONEY -> TermText.of("honey runs down the whole comb and drags every enemy there that walks on its feet, hidden or not, "
+                    + "but a Boss, straight down to the lowest spot of its lane below; " + ROUND_TERMS);
+            case ARCHERS -> TermText.of("cast on a house or the mill: archers stand on it for "
+                    + TermNumbers.seconds(ArcherSpell.STAY_TICKS / TickRate.TICKS_PER_SECOND) + " and shoot at the "
+                    + ArcherSpell.TARGETS + " enemies within " + TermNumbers.cells(ArcherSpell.RANGE_CELLS) + " furthest along, "
+                    + ArcherSpell.VOLLEYS_PER_SECOND + " times a second, " + TermNumbers.whole(ArcherSpell.DAMAGE_POINTS)
+                    + " physical damage an arrow; " + STOCK_TERMS);
+            case SPLASH -> TermText.of("the pond leaps over its banks: every enemy within " + TermNumbers.cells(SplashSpell.RADIUS_CELLS)
+                    + " of its middle, hidden or not and a Boss too, is ").plus(EffectKind.WET).plus(" for "
+                    + TermNumbers.seconds(SplashSpell.WET_TICKS / TickRate.TICKS_PER_SECOND) + "; " + ROUND_TERMS);
         };
     }
 }

@@ -294,16 +294,34 @@ as it ends everyone within 2 cells of it gains 5 Toll, past full Toll too. A sec
 stones fall at once, with no Toll, when their Obelisk is sold, and the wave's end takes them all; their time runs on
 while the Obelisk is frozen.
 
-A level may give spells of its own, apart from the towers': The Rift gives Morale, and the Breach once its
-eighth round is won. Morale is a stock, not a
-bar: the level starts with one cast, each round won adds one, and at most two are held. Cast on an
+A level may give spells of its own, apart from the towers', and one played in acts gives each act its own. The first is a stock, not a
+bar: the level starts with one cast, each round won adds one, and at most two are held; the stock goes on from act to act. The second opens
+once enough rounds are won and is cast once a round, and `z` gives the round's cast back.
+
+The Rift gives Morale, and the Breach once its eighth round is won. Morale, cast on an
 enemy, a hidden one too, it holds it for 3 s: Daze, if the enemy doesn't shrug it off, and Priority and Reveal, which
-hold on any enemy, a Boss too. Cast on a tower that attacks, it gives Haste for 9 s: +30% attack speed, on top of a Frenzy. The Breach is cast once a round,
-on a circle of 2 cells' radius: the floor opens and takes every enemy inside that walks on its feet, a Champion and a
+hold on any enemy, a Boss too. Cast on a tower that attacks, it gives Haste for 9 s: +30% attack speed, on top of a Frenzy. The Breach is cast on
+a circle of 2 cells' radius: the floor opens and takes every enemy inside that walks on its feet, a Champion and a
 hidden one too, but never a Boss, an Airborne enemy or one in flight or carried. A taken enemy is away for 2 s, no
 target and untouched, its effects standing still, and still of its round, which isn't won while it is away; then it
 walks in again from the start of its lane with the health and every effect it left with. A shot flying at it does as
-at an enemy that hid. A circle over nobody it may take is refused, and `z` gives the round's cast back.
+at an enemy that hid. A circle over nobody it may take is refused.
+
+The Amber Hive gives Amber in the Siege, and the Honey Wall once its fourth round is won; in the Swarming, Archers and the Pond Splash.
+
+- **Amber** lies on the spot of a path nearest the pointer, if one is within a cell. The first enemy whose middle comes within half a cell of
+  it carries it off, hidden or not and a Boss too, but none that flies, is carried or is Airborne. It is Ambered as long as it lives: no
+  cleanse takes the amber off. Killed, it leaves the amber where it fell for the next, as often as that happens; one enemy carries one
+  piece. Amber that has lain 5 s is gone, as it is with a carrier that leaks, and what lies as a round is won goes with it.
+- **The Honey Wall** takes no aim: it comes down the whole comb, all of the board west of the wood, 10 cells a second. Whoever its front
+  meets that walks on its feet, never a Boss, is dragged straight down to the lowest spot of its own lane below it and walks on from there.
+  On the way it is no target and untouched, and still of its round. One with nothing of its lane below stays, and with nobody to drag the
+  cast is refused.
+- **Archers** stand on a house or the mill for 20 s, one troop on each. Three times a second they shoot an arrow at each of the two visible
+  enemies within 5 cells furthest along: 60 physical damage, flying in an arc to where its enemy will be as it comes down. It strikes the
+  enemy nearest that spot, half a cell round it, or nobody. No tower is credited with it.
+- **The Pond Splash** takes no aim: every enemy within 5 cells of the pond's middle, hidden or not and a Boss too, is Wet for 10 s, whatever
+  its Tenacity or immunities.
 
 The spell bar, left of the tower tiles in the Spells & Towers panel, appears with the first spell and has a tile for each of the level's
 spells, keyed `1` and `2`, then one for each tower type, keyed `3` to `9` in the toolbar's order. A spell no tower casts,
@@ -311,13 +329,13 @@ not bought yet or its last tower sold, keeps its place, a grey silhouette of the
 many towers of its type are ready to cast it, or how many casts a level's stock holds; with no tower ready it shows the
 seconds until the first is, and a bar under it fills toward that. A level's spell not open yet shows no
 count, and its tooltip says the round it opens with. The tower that casts is the selected one if
-it is ready, else the one ready longest. A spell is aimed one of six ways: on an enemy (Long Shot, Effigy, Soul
+it is ready, else the one ready longest. A spell is aimed one of these ways: on an enemy (Long Shot, Effigy, Soul
 Hunt, Eagles), on an enemy or a tower (Morale), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach, Lightfall),
 along a lane from the tower towards the pointer (Dragon's Flight), at a spot, or along a line pressed there and dragged, which
-shows the plane's way and where each shell lands (Air Strike), or on a path, which shows the stone and the stretch of each lane its crowd
-would fill (Menhir). A spell on a unit takes the nearest it may be cast on whose edge is within a cell of the pointer, however many it may not
+shows the plane's way and where each shell lands (Air Strike), on a path, which shows the stone and the stretch of each lane its crowd
+would fill (Menhir) or whom it would stick to (Amber), or on a building, which shows how far its archers reach (Archers). A spell on a unit takes the nearest it may be cast on whose edge is within a cell of the pointer, however many it may not
 are nearer; with none, it marks the nearest it may not, in red, and says why. Long Shot shows its line to the enemy and how
-near it others are hurt, and Lightfall marks the towers it would light. A spell that takes no aim (Ice Shockwave) casts as
+near it others are hurt, and Lightfall marks the towers it would light. A spell that takes no aim (Ice Shockwave, Honey Wall, Pond Splash) casts as
 soon as its key or tile is pressed.
 
 - **Hold** a spell's key, point, and let go: it casts there.
@@ -530,6 +548,8 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Crack | Weakness | Debuff | Each stack: Plating -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Singe | Weakness | Debuff | Each stack: Insulation -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Tar | Weakness | Debuff | Slows by 40%; only the strongest slow counts, and speed comes back over its last 0.5 s. |
+| Ambered | Weakness | Debuff | Slows by 40%, only the strongest slow counting, and Agility and Resilience -200; it holds until its carrier dies, and then falls where it died. |
+| Wet | Weakness | Debuff | A Freeze put on it holds for twice its time; every ground reaches it, also if it is Airborne; and its Hivemind lends it nothing. |
 | Bleed | Affliction | Debuff | Physical damage for every cell it travels, ignoring Armor and Plating; slowed or held, it never takes less than if it walked one cell a second. Every Bleed put on it runs its own time, and they all add up. |
 | Soulfire | Affliction | Debuff | A pool of fuel that it deals in full as magic damage, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in, its own beside Burn and Poison; it adds a stack of Scorch and Sicken every 0.5 s while it lasts, and every tower can see and aim at it. |
 | Ages | Weakness | Debuff | Tenacity -15: what is put on it while it lasts lasts longer, and its fuel comes in stronger. |
@@ -661,8 +681,8 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 | Parcel         | Courier, from Champion, and Herald | Armed a second after it is dropped; the first enemy to step on it gets Sprint, and it is gone |
 | Jamming field  | Hornet, from Champion      | Works on towers, not enemies: every tower inside fires slower and reaches less far; two jamming fields never stack, the strongest counts, but a jamming and a blinding field add up; it lasts until the wave is over |
 
-An Airborne enemy is not reached by burning ground, tar, frost ground or fallout; every other zone, shot and effect
-still reaches it. One flying is Airborne until it lands: the Warden's Nurses fly straight to her as she seals. A Sure-footed one takes tar's and frost ground's damage but is neither slowed nor frozen by them.
+An Airborne enemy is not reached by burning ground, tar, frost ground or fallout, unless it is Wet; every other zone, shot and effect
+still reaches it. One flying is Airborne until it lands: the Warden's Nurses fly straight to her as she seals. The Amber Hive's Hornets are always Airborne. A Sure-footed one takes tar's and frost ground's damage but is neither slowed nor frozen by them.
 
 ## The bar and the menu
 

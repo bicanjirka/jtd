@@ -1,5 +1,8 @@
 package td.board;
 
+import java.util.List;
+import java.util.OptionalInt;
+
 /**
  * One thing that stands or lies on a level's board, as data: its kind and the cells it takes, a block of them from
  * {@code x, y} on. No tower is built on a cell of it; how it looks is its place's. A cell beyond the board's edge takes
@@ -21,6 +24,12 @@ public record Landmark(LandmarkKind kind, int x, int y, int wide, int tall) {
     /** This from its cell on over {@code wide} by {@code tall} cells. */
     public Landmark over(int wide, int tall) {
         return new Landmark(this.kind, this.x, this.y, wide, tall);
+    }
+
+    /** The column where the wood among {@code landmarks} begins, its skyline beyond the board's edge too; empty if there is none. */
+    public static OptionalInt woodWest(List<Landmark> landmarks) {
+        return landmarks.stream().filter(at -> at.kind() == LandmarkKind.TREE || at.kind() == LandmarkKind.BARRICADE)
+                .mapToInt(Landmark::x).min();
     }
 
     /** Whether the cell {@code cellX, cellY} is one of its own. */

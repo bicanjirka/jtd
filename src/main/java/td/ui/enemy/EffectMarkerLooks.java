@@ -39,6 +39,8 @@ public final class EffectMarkerLooks {
             case DEAD_ZONE -> MarkerLook.DEAD_ZONE;
             case WITHERED -> MarkerLook.WITHERED;
             case AGES -> MarkerLook.AGES;
+            case AMBERED -> MarkerLook.AMBERED;
+            case WET -> MarkerLook.WET;
             case CRACKED -> MarkerLook.CRACKED;
             case SINGED -> MarkerLook.SINGED;
             case TARRED -> MarkerLook.TARRED;

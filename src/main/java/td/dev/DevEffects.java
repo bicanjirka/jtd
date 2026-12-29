@@ -126,6 +126,8 @@ public final class DevEffects {
             case SILENCED -> timed(Effect::silenced);
             case WITHERED -> timed(Effect::withered);
             case AGES -> timed(Effect::aged);
+            case AMBERED -> one(List.of(), in -> Effect.ambered(in.sink()));
+            case WET -> timed(Effect::wet);
             case ANCHORED -> timed(Effect::anchored);
             case CRACKED -> stacking(kind, Effect::cracked);
             case SINGED -> timed(Effect::singed);

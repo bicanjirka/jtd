@@ -104,15 +104,22 @@ public final class BreachSpell implements LevelSpellCaster {
 
     /** A breach its enemies came back from a while ago is let go. */
     @Override
-    public void settle(int gameTime) {
+    public void settle(int gameTime, boolean enemiesOut) {
         if (!this.opened.isEmpty() && this.opened.removeIf(mark -> gameTime >= mark.until() + LINGER_TICKS)) {
             this.marks = List.copyOf(this.opened);
         }
     }
 
     /** The breaches open now, for the board. */
+    @Override
     public List<BreachMark> marks() {
         return this.marks;
+    }
+
+    /** What it took is back by now: only the crust closes still. */
+    @Override
+    public void roundOver(int gameTime) {
+        // Left to be seen out.
     }
 
     /** Every breach closes. */

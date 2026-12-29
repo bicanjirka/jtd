@@ -144,7 +144,7 @@ final class MobEffects {
     }
 
     private void applyRetimed(Effect effect, MobObserver observer) {
-        float factor = this.admission.factor(effect.kind(), this.stats, this.freezeMeter);
+        float factor = this.admission.factor(effect.kind(), this.stats, this.freezeMeter) * this.live.lengthening(effect.kind());
         if (!EffectAdmission.lands(effect, factor)) {
             observer.effectBlocked(effect.kind(), "would last under a tick");
             return;
@@ -193,7 +193,7 @@ final class MobEffects {
 
     /** How far a ground zone of {@code kind} reaches it. */
     GroundReach groundReach(ZoneKind kind) {
-        return this.admission.groundReach(kind);
+        return this.admission.groundReach(kind, this.live.has(EffectKind.WET));
     }
 
     /** Lifts what {@code cleanse} names; the kinds something came off. */

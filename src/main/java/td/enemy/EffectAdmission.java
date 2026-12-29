@@ -49,9 +49,10 @@ final class EffectAdmission {
         this.ground = reach;
     }
 
-    /** How far a ground zone of {@code kind} reaches it: the least of what its traits allow. */
-    GroundReach groundReach(ZoneKind kind) {
-        return this.ground.getOrDefault(kind, GroundReach.FULL);
+    /** How far a ground zone of {@code kind} reaches it: the least of what its traits allow, but nobody {@code wet} stays above it. */
+    GroundReach groundReach(ZoneKind kind, boolean wet) {
+        GroundReach own = this.ground.getOrDefault(kind, GroundReach.FULL);
+        return wet && own == GroundReach.NONE ? GroundReach.FULL : own;
     }
 
     /** Whether its traits keep {@code effect} out while a shield holds on it. */

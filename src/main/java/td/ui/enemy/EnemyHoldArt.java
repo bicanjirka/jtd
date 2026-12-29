@@ -29,9 +29,12 @@ import java.util.Map;
  */
 final class EnemyHoldArt {
 
-    private static final Color TAR_RIM = BeingPainter.mix(EffectLooks.color(EffectLook.TAR_POOL), EffectLooks.color(EffectLook.TAR_RING), 0.3);
-    private static final Color TAR_POOL = EffectLooks.color(EffectLook.TAR_POOL);
-    private static final Color TAR_GLOSS = EffectLooks.color(EffectLook.TAR_GLOSS);
+    private static final PoolTones TAR = new PoolTones(
+            BeingPainter.mix(EffectLooks.color(EffectLook.TAR_POOL), EffectLooks.color(EffectLook.TAR_RING), 0.3),
+            BeingPainter.mix(EffectLooks.color(EffectLook.TAR_POOL), Color.BLACK, 0.4), EffectLooks.color(EffectLook.TAR_GLOSS));
+    private static final PoolTones AMBER = new PoolTones(MarkerLooks.color(MarkerLook.AMBERED),
+            BeingPainter.mix(MarkerLooks.color(MarkerLook.AMBERED), Color.BLACK, 0.45),
+            BeingPainter.mix(MarkerLooks.color(MarkerLook.AMBERED), Color.WHITE, 0.6));
     /** The pool's reach past the body, as a share of its radius, and how flat it lies. */
     private static final float TAR_REACH = 1.65f;
     private static final float TAR_SQUASH = 0.48f;
@@ -54,7 +57,7 @@ final class EnemyHoldArt {
     private static final double SWAYS_PER_SECOND = 0.6;
     /** Which grip each hold's look shows. */
     private static final Map<MarkerLook, Grip> GRIPS = new EnumMap<>(Map.of(MarkerLook.CHILL, Grip.FROST,
-            MarkerLook.TARRED, Grip.POOL, MarkerLook.ANCHORED, Grip.CHAIN, MarkerLook.DRAGGED, Grip.TENDRILS));
+            MarkerLook.TARRED, Grip.POOL, MarkerLook.ANCHORED, Grip.CHAIN, MarkerLook.DRAGGED, Grip.TENDRILS, MarkerLook.AMBERED, Grip.AMBER));
 
     private EnemyHoldArt() {
     }
@@ -62,6 +65,7 @@ final class EnemyHoldArt {
     private enum Grip {
         FROST,
         POOL,
+        AMBER,
         CHAIN,
         TENDRILS
     }
@@ -70,7 +74,11 @@ final class EnemyHoldArt {
     private record Look(Grip grip, int side, int shape) {
     }
 
-    private record TarPicture(int steps) {
+    private record PoolPicture(PoolTones tones, int steps) {
+    }
+
+    /** A pool's rim, its dark and the light caught on it. */
+    private record PoolTones(Color rim, Color deep, Color gloss) {
     }
 
     static void paint(Graphics2D g2, EnemyHoldDraw hold, int scale, SceneLight light) {
@@ -87,7 +95,8 @@ final class EnemyHoldArt {
         }
         switch (grip) {
             case FROST -> frost(g2, hold);
-            case POOL -> tar(g2, x, y, r, hold.alpha());
+            case POOL -> pool(g2, TAR, x, y, r, hold.alpha());
+            case AMBER -> pool(g2, AMBER, x, y, r, hold.alpha());
             case CHAIN -> StatusMasses.paint(g2, new Look(Grip.CHAIN, side, 0), () -> chain(side), x, y, r, light,
                     hold.alpha());
             case TENDRILS -> {
@@ -112,7 +121,7 @@ final class EnemyHoldArt {
     }
 
     /** One dark glossy pool at its feet, a light caught on it: dark on a dark floor, the light is what finds it. */
-    private static void tar(Graphics2D g2, float x, float y, float r, float alpha) {
+    private static void pool(Graphics2D g2, PoolTones tones, float x, float y, float r, float alpha) {
         int steps = Math.max(1, Math.round(r * TAR_REACH * TAR_STEPS_PER_PIXEL));
         float rx = steps / TAR_STEPS_PER_PIXEL;
         float ry = rx * TAR_SQUASH;
@@ -120,13 +129,13 @@ final class EnemyHoldArt {
         if (alpha < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
         }
-        Stamps.paint(g2, new TarPicture(steps), x, y, rx + 2, g -> {
-            g.setColor(EnemyEffects.faded(TAR_RIM, 0.8));
+        Stamps.paint(g2, new PoolPicture(tones, steps), x, y, rx + 2, g -> {
+            g.setColor(EnemyEffects.faded(tones.rim(), 0.8));
             g.fill(new Ellipse2D.Float(-rx, -ry, rx * 2, ry * 2));
-            g.setColor(EnemyEffects.faded(BeingPainter.mix(TAR_POOL, Color.BLACK, 0.4), 0.95));
+            g.setColor(EnemyEffects.faded(tones.deep(), 0.95));
             g.fill(new Ellipse2D.Float(-rx * 0.93f, -ry * 0.88f, rx * 1.86f, ry * 1.8f));
             float glossHigh = Math.max(1.4f, ry * 0.32f);
-            g.setColor(EnemyEffects.faded(TAR_GLOSS, 0.75));
+            g.setColor(EnemyEffects.faded(tones.gloss(), 0.75));
             g.fill(new Ellipse2D.Float(rx * 0.12f, ry * 0.3f, rx * 0.56f, glossHigh));
         });
         g2.setComposite(composite);

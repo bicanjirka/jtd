@@ -168,10 +168,8 @@ public final class BoardRenderer {
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
         List<PlacedDraw> aim = this.aim.build(highlight, level, lanes.plan().isOpened(), interpolationAlpha, animationSeconds);
-        aim = withLevelSpells(aim, LevelSpellFrameBuilder.morale(this.world.spells().moraleMarks(), board, standing.underpasses(), gameTime,
-                interpolationAlpha));
-        aim = withLevelSpells(aim, LevelSpellFrameBuilder.breaches(this.world.spells().breaches(), board, lanes.plan().isOpened(), gameTime,
-                interpolationAlpha));
+        aim = withLevelSpells(aim, LevelSpellFrameBuilder.of(this.world.levelSpells().marks(), board, standing.underpasses(),
+                lanes.plan().isOpened(), gameTime, interpolationAlpha));
         aim = withLevelSpells(aim, refused);
         List<PlacedDraw> scorched = new ArrayList<>();
         ScorchFrameBuilder.place(this.world.zones(), sprites, board.scale(), interpolationAlpha, animationSeconds, scorched);

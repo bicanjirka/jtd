@@ -118,7 +118,7 @@ public final class LaneBlock {
      */
     public void addWaiting(List<EnemyMob> waiting) {
         for (DefinedEnemyMob mob : this.came.keySet()) {
-            if (mob.validTarget() && LaneBlocks.walks(mob)) {
+            if (mob.validTarget() && Footing.onTheGround(mob)) {
                 mob.motion().course().filter(course -> this.waitsAt(course, mob.motion().distance()))
                         .ifPresent(_ -> waiting.add(mob));
             }

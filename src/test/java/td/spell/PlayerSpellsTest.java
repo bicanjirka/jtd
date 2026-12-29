@@ -309,9 +309,9 @@ class PlayerSpellsTest {
     @Test
     void anActWithOtherSpellsPutsThemInTheLastActsPlaceAndTheStockGoesOn() {
         this.world.installLevel(this.world.level().withSpells(LevelSpellSet.basic(LevelSpell.MORALE)));
-        this.spells.roundWon();
+        this.world.levelSpells().roundWon();
         this.spells.publishBar(CellHighlight.none());
-        int stock = this.spells.stock();
+        int stock = this.world.levelSpells().stock();
         List<SpellSource> towers = this.towerSources();
 
         this.world.installLevel(this.world.level().withSpells(LevelSpellSet.none().withAdvanced(LevelSpell.BREACH, 0)));
@@ -319,7 +319,7 @@ class PlayerSpellsTest {
 
         assertThat(this.spells.bar().slots().getFirst().source()).isEqualTo(new SpellSource.OfLevel(LevelSpell.BREACH));
         assertThat(this.towerSources()).isEqualTo(towers);
-        assertThat(this.spells.stock()).isEqualTo(stock);
+        assertThat(this.world.levelSpells().stock()).isEqualTo(stock);
     }
 
     private List<SpellSource> towerSources() {

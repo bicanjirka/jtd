@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.path.Vec2;
+import td.projectile.ArrowProjectile;
 import td.projectile.CannonballProjectile;
 import td.projectile.MissileLook;
 import td.projectile.MissileProjectile;
@@ -103,6 +104,8 @@ public final class ProjectileFrameBuilder {
         switch (projectile) {
             case CannonballProjectile shell -> this.addShell(shell);
             case MissileProjectile missile -> this.addMissile(missile);
+            case ArrowProjectile _ -> {
+            }
         }
     }
 

@@ -7,6 +7,7 @@ import td.term.TermText;
 import td.util.TickRate;
 
 import java.util.List;
+import java.util.Set;
 
 /** What each effect kind says about itself, every number read from its rule, the interaction tables or its constants. */
 final class EffectSentences {
@@ -113,6 +114,13 @@ final class EffectSentences {
                     .plus(changes(TermNumbers.signed(perStack(kind, EnemyStat.AGILITY)), EnemyStat.AGILITY))
                     .plus(" until it dies");
             case KNEELING, SEALED -> TermText.of("it neither moves nor acts, and nothing ends it early or makes it last longer");
+            case AMBERED -> slowing("slows by " + TermNumbers.percent(kind.rule().slowPerStack())).plus("; ")
+                    .plus(changes(TermNumbers.signed(perStack(kind, EnemyStat.AGILITY)), EnemyStat.AGILITY, EnemyStat.RESILIENCE))
+                    .plus("; it holds until its carrier dies, and then falls where it died");
+            case WET -> TermText.of("a ").plus(EffectKind.FREEZE).plus(" put on it holds for "
+                    + TermNumbers.times(EffectInteractions.lengthening(EffectKind.FREEZE, Set.of(kind)))
+                    + " its time; every ground reaches it, also if it floats; and the enemies round it no longer"
+                    + " harden it");
             case HASTENED -> changes(TermNumbers.times(kind.rule().perStack().get(EnemyStat.MOVE_SPEED).multiply()),
                     EnemyStat.MOVE_SPEED).plus(" and ").plus(EnemyStat.CAST_SPEED).plus("; ").plus(EffectKind.FREEZE).plus(" and ")
                     .plus(EffectKind.DAZED).plus(" still stop it");

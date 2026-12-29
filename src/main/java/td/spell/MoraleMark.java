@@ -11,7 +11,7 @@ import java.util.Optional;
  * @param from  the tick it was cast
  * @param until the tick it ends
  */
-public record MoraleMark(Optional<EnemyMob> enemy, Optional<Tower> tower, int from, int until) {
+public record MoraleMark(Optional<EnemyMob> enemy, Optional<Tower> tower, int from, int until) implements LevelSpellMark {
 
     /** The broken morale of {@code enemy} from {@code from} to {@code until}. */
     static MoraleMark onEnemy(EnemyMob enemy, int from, int until) {

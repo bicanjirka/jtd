@@ -376,7 +376,7 @@ class GameEngineTest {
         engine.doTick(1);
         engine.getGameWorld().enemies().getEnemies()[0].doDamage(Damage.physical(1_000_000));
         engine.doTick(2);
-        int afterARound = engine.getGameWorld().spells().stock();
+        int afterARound = engine.getGameWorld().levelSpells().stock();
         GameSave beforeSending = engine.save().orElseThrow();
         engine.nextWave();
         engine.doTick(3000);
@@ -384,14 +384,14 @@ class GameEngineTest {
         engine.getGameWorld().spells().request(new CastRequest(new SpellSource.OfLevel(LevelSpell.MORALE), 0,
                 new AimInput.AtPoint(new Vec2(walking.getX(), walking.getY()))));
         engine.doTick(3001);
-        int afterACast = engine.getGameWorld().spells().stock();
+        int afterACast = engine.getGameWorld().levelSpells().stock();
 
         engine.restartWave();
 
         assertThat(afterARound).isEqualTo(Math.min(CastStock.MOST, CastStock.AT_START + 1));
         assertThat(beforeSending.spells().stock()).isEqualTo(afterARound);
         assertThat(afterACast).isEqualTo(afterARound - 1);
-        assertThat(engine.getGameWorld().spells().stock()).isEqualTo(afterARound);
+        assertThat(engine.getGameWorld().levelSpells().stock()).isEqualTo(afterARound);
     }
 
     @Test

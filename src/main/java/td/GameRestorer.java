@@ -62,7 +62,7 @@ final class GameRestorer {
                 .withDamage(this.gameWorld.damageTally().count())
                 .withSold(everBuilt.sold())
                 .withBosses(this.gameWorld.enemies().bossLog().rows())
-                .withSpells(new SpellsSave(this.gameWorld.spells().stock()))
+                .withSpells(new SpellsSave(this.gameWorld.levelSpells().stock()))
                 .withMagazines(magazines)
                 .withBreaches(breachesOf(this.gameWorld.level()));
     }

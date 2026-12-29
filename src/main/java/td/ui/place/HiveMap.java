@@ -26,7 +26,7 @@ final class HiveMap {
         this.roads = new HiveRoads(site.stage(), site.board().scale());
         this.gaps = new RoadGaps(this.roads.all(), site.wide(), site.tall());
         List<Landmark> wood = this.all(LandmarkKind.TREE, LandmarkKind.BARRICADE);
-        this.woodWest = wood.stream().mapToInt(Landmark::x).min().orElse(0);
+        this.woodWest = Landmark.woodWest(site.stage().landmarks()).orElse(0);
         this.woodEast = wood.stream().mapToInt(at -> at.x() + at.wide()).max().orElse(0);
     }
 

@@ -216,6 +216,16 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return timed(EffectKind.WITHERED, durationTicks, sink);
     }
 
+    /** Stuck in amber until it dies or sheds it. */
+    public static Effect ambered(DamageSink sink) {
+        return timed(EffectKind.AMBERED, LASTING_TICKS, sink);
+    }
+
+    /** Soaked for {@code durationTicks}. */
+    public static Effect wet(int durationTicks, DamageSink sink) {
+        return timed(EffectKind.WET, durationTicks, sink);
+    }
+
     /** Its speed is held to a share of its base, whatever raises it, for {@code durationTicks}. */
     public static Effect anchored(int durationTicks, DamageSink sink) {
         return timed(EffectKind.ANCHORED, durationTicks, sink);

@@ -19,5 +19,10 @@ public enum LandmarkKind {
     HURDLE,
     CART,
     RUBBLE,
-    WAX
+    WAX;
+
+    /** Whether people live or work in it, so someone may stand on its roof. */
+    public boolean isBuilding() {
+        return this == HOUSE || this == MILL;
+    }
 }

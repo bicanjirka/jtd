@@ -1,9 +1,12 @@
 package td.projectile;
 
+import td.path.Vec2;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 /** Projectiles in flight. Towers add to it during a tick. */
 public class ProjectileRoster implements ProjectileRegistry {
@@ -17,6 +20,11 @@ public class ProjectileRoster implements ProjectileRegistry {
 
     public void add(Projectile projectile) {
         this.projectiles.add(projectile);
+    }
+
+    /** Shoots an arrow from {@code from} at {@code to}, {@code speed} pixels a tick; {@code landed} is told where it came down, as it does. */
+    public void loose(Vec2 from, Vec2 to, float speed, Consumer<Vec2> landed) {
+        this.add(new ArrowProjectile(from, to, speed, (x, y, _) -> landed.accept(new Vec2(x, y))));
     }
 
     /**

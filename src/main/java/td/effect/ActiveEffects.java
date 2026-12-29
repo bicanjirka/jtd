@@ -294,6 +294,11 @@ public final class ActiveEffects {
         return this.has(kind) ? this.active.get(kind).stacks() : 0;
     }
 
+    /** What the time of {@code kind} is multiplied by as it lands now. */
+    public float lengthening(EffectKind kind) {
+        return EffectInteractions.lengthening(kind, this.active.keySet());
+    }
+
     /** The active kind that keeps {@code kind} out now, if one does. */
     public Optional<EffectKind> keptOutBy(EffectKind kind) {
         return EffectInteractions.keptOutBy(kind, this.active.keySet());

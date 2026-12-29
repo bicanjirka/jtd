@@ -8,6 +8,8 @@ import td.board.LandmarkKind;
 import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
+import td.spell.LevelSpell;
+import td.spell.LevelSpellSet;
 import td.wave.PathDefinition;
 
 import java.util.List;
@@ -62,9 +64,10 @@ final class AmberHiveLevel {
 
     private static final List<ActDefinition> ACTS = List.of(
             ActDefinition.of("The Siege", LaneOpening.in(1, CITY_ROAD), LaneOpening.in(4, MOUNTAIN_ROAD),
-                    LaneOpening.in(6, FARM_ROAD)),
+                    LaneOpening.in(6, FARM_ROAD)).withSpells(LevelSpellSet.basic(LevelSpell.AMBER).withAdvanced(LevelSpell.HONEY, 4)),
             ActDefinition.of("The Swarming", LaneOpening.in(11, HIVE_ROAD), LaneOpening.in(11, FOREST_TRACK),
-                    LaneOpening.in(12, LOWER_OPENING), LaneOpening.in(14, VILLAGE_HIVE_ROAD)));
+                    LaneOpening.in(12, LOWER_OPENING), LaneOpening.in(14, VILLAGE_HIVE_ROAD))
+                    .withSpells(LevelSpellSet.basic(LevelSpell.ARCHERS).withAdvanced(LevelSpell.SPLASH, 4)));
 
     /** Those from the bridge on lie on roads, whose cells are closed without them; those before it lie beyond the far edge and close none. */
     private static final List<Landmark> LANDMARKS = List.of(
@@ -100,7 +103,7 @@ final class AmberHiveLevel {
                 .withGround(BoardGround.of(0x27190E, GroundMotif.COMB, 0x302011)
                         .withLight(BoardLight.of(0xFFE0A0, 0x1E1430, 0x8A7450)).withHaze(0.2f)
                         .withLandmarks(LANDMARKS))
-                .withCustomRankedEnemies(HiveBrood.enemies(BROOD_TOUGHNESS, BROOD_PAY));
+                .withCustomRankedEnemies(HiveBrood.withFlyingHornets(BROOD_TOUGHNESS, BROOD_PAY));
     }
 
     private static PathDefinition road(PathColor color, List<Point> corners) {

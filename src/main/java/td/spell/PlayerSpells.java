@@ -31,17 +31,12 @@ import java.util.function.Supplier;
 public final class PlayerSpells {
 
     private final TowerRoster towers;
-    private final Supplier<LevelSpellSet> levelSpells;
-    private final CastStock stock;
-    private final RoundCast roundCast;
-    private final MoraleSpell morale;
-    private final BreachSpell breach;
+    private final LevelSpells levelSpells;
     private final CastResolver resolver;
     private final BooleanSupplier castThemselves;
-    private final BooleanSupplier endless;
     private final Queue<CastRequest> requests = new ConcurrentLinkedQueue<>();
     // Made once: the house caster runs on every tick.
-    private final Consumer<LevelSpell> castAtOwnAim = spell -> AutoCaster.castAtOwnAim(this.casterOf(spell));
+    private final Consumer<LevelSpell> castAtOwnAim;
     // The whole bar in its keys' order, with the casts refused so far; empty until there is a first spell to cast.
     private final Map<SpellSource, Integer> slots = new LinkedHashMap<>();
     // The level's spells the slots were opened with.
@@ -51,36 +46,19 @@ public final class PlayerSpells {
     private volatile SpellBar bar = SpellBar.empty();
     private volatile boolean lastAimLands;
     private volatile boolean aimBlocked;
-    // The tick the last castDue ran on: what a level's spell is cast on.
-    private int now;
-    // The rounds over before the next, or the one out: what opens the level's advanced spell.
-    private int roundsDone;
 
     /**
-     * The spells of {@code towers} and the ones {@code levelSpells} gives, cast on {@code enemies} on {@code board},
-     * with {@code enemySelection} what a tap casts on; while {@code castThemselves} says so, every ready caster casts
-     * at its own aim; while {@code endless} says so, the level's spells are always ready and spend nothing.
+     * The spells of {@code towers} and {@code levelSpells}, cast on {@code enemies} on {@code board}, with
+     * {@code enemySelection} what a tap casts on; while {@code castThemselves} says so, every ready caster casts at its
+     * own aim.
      */
     public PlayerSpells(TowerRoster towers, EnemyRegistry enemies, EnemySelection enemySelection,
-                        Supplier<BoardGeometry> board, Supplier<LevelSpellSet> levelSpells,
-                        BooleanSupplier castThemselves, BooleanSupplier endless) {
+                        Supplier<BoardGeometry> board, LevelSpells levelSpells, BooleanSupplier castThemselves) {
         this.towers = towers;
         this.levelSpells = levelSpells;
-        this.stock = new CastStock(endless);
-        this.roundCast = new RoundCast(endless);
-        this.morale = new MoraleSpell(enemies, towers, board, () -> this.now, this.stock);
-        this.breach = new BreachSpell(enemies, board, () -> this.now, this.roundCast);
-        this.resolver = new CastResolver(towers, enemies, enemySelection, board, this::casterOf);
+        this.castAtOwnAim = spell -> AutoCaster.castAtOwnAim(levelSpells.casterOf(spell));
+        this.resolver = new CastResolver(towers, enemies, enemySelection, board, levelSpells::casterOf);
         this.castThemselves = castThemselves;
-        this.endless = endless;
-    }
-
-    /** What casts the level's spell {@code spell}. */
-    private LevelSpellCaster casterOf(LevelSpell spell) {
-        return switch (spell) {
-            case MORALE -> this.morale;
-            case BREACH -> this.breach;
-        };
     }
 
     /** Any thread: asks for {@code cast}, which the next tick lands or refuses. */
@@ -89,14 +67,12 @@ public final class PlayerSpells {
     }
 
     /**
-     * Each tick, before the towers' turns: what the level's spells hold lets go once its time is over; every cast asked
+     * Each tick, before the towers' turns: what the level's spells hold does its work; every cast asked
      * for lands, or is refused, and so dropped, when {@code enemiesOut} is false; then, while the rule says so, every
      * ready caster casts at its own aim. {@code gameTime} is the tick, {@code selection} the selected cell.
      */
     public void castDue(int gameTime, boolean enemiesOut, CellHighlight selection) {
-        this.now = gameTime;
-        this.morale.settle(gameTime);
-        this.breach.settle(gameTime);
+        this.levelSpells.settle(gameTime, enemiesOut);
         this.openBar();
         for (CastRequest cast = this.requests.poll(); cast != null; cast = this.requests.poll()) {
             if (!enemiesOut || !this.land(cast, selection)) {
@@ -119,7 +95,7 @@ public final class PlayerSpells {
         for (int i = 0; i < all.size(); i++) {
             AutoCaster.castAtOwnAim(all.get(i));
         }
-        LevelSpellSet level = this.levelSpells.get();
+        LevelSpellSet level = this.levelSpells.given();
         level.basic().ifPresent(this.castAtOwnAim);
         level.advanced().ifPresent(this.castAtOwnAim);
     }
@@ -174,15 +150,15 @@ public final class PlayerSpells {
         boolean onSelection = offer.shape().takesOneUnit() && !ready.isEmpty() && this.resolver
                 .onSelection(offer.shape(), selection).filter(aim -> shown.get().preview(aim).valid()).isPresent();
         int count = switch (source) {
-            case SpellSource.OfLevel level -> ready.isEmpty() ? 0 : level.spell().advanced() ? 1 : this.stock.held();
+            case SpellSource.OfLevel level -> ready.isEmpty() ? 0 : this.levelSpells.castsOf(level.spell());
             case SpellSource.OfTower _ -> ready.size();
         };
         boolean locked = switch (source) {
-            case SpellSource.OfLevel level -> level.spell().advanced() && this.roundCast.locked();
+            case SpellSource.OfLevel level -> this.levelSpells.locked(level.spell());
             case SpellSource.OfTower _ -> false;
         };
         boolean castsEndlessly = switch (source) {
-            case SpellSource.OfLevel _ -> this.endless.getAsBoolean();
+            case SpellSource.OfLevel _ -> this.levelSpells.castEndlessly();
             case SpellSource.OfTower _ -> false;
         };
         boolean waits = switch (source) {
@@ -192,7 +168,7 @@ public final class PlayerSpells {
         SpellBar.Slot offered = SpellBar.Slot.offering(source, offer.spell(), offer.shape()).withReady(count)
                 .withCastsOnSelection(onSelection).withEndless(castsEndlessly);
         SpellBar.Slot slot = waits ? offered.withWait(SpellBar.Wait.of(offer.left())) : offered;
-        return locked ? slot.withOpensWith(this.levelSpells.get().advancedAfterWave() + 1) : slot;
+        return locked ? slot.withOpensWith(this.levelSpells.given().advancedAfterWave() + 1) : slot;
     }
 
     /**
@@ -201,7 +177,7 @@ public final class PlayerSpells {
      * once the bar is open it asks nobody.
      */
     private void openBar() {
-        LevelSpellSet given = this.levelSpells.get();
+        LevelSpellSet given = this.levelSpells.given();
         if (this.slots.isEmpty() ? this.anySpell() : !given.equals(this.opened)) {
             Map<SpellSource, Integer> refused = Map.copyOf(this.slots);
             this.slots.clear();
@@ -211,7 +187,7 @@ public final class PlayerSpells {
     }
 
     private boolean anySpell() {
-        if (this.levelSpells.get().offersAny()) {
+        if (this.levelSpells.given().offersAny()) {
             return true;
         }
         List<Tower> all = this.towers.all();
@@ -221,57 +197,6 @@ public final class PlayerSpells {
             }
         }
         return false;
-    }
-
-    /**
-     * A round won: one more cast of the level's basic spell is held and what that spell holds lets go, and the advanced
-     * one opens once enough rounds are won.
-     */
-    public void roundWon() {
-        this.stock.roundWon();
-        this.morale.letGo();
-        this.roundsDone++;
-        this.roundCast.roundsDone(this.roundsDone, this.levelSpells.get().advancedAfterWave());
-    }
-
-    /** Debug: {@code rounds} rounds are passed over: the stock is as if each was won. */
-    public void roundsSkipped(int rounds) {
-        for (int round = 0; round < rounds; round++) {
-            this.stock.roundWon();
-        }
-    }
-
-    /** The board is cleared: what the level's spells hold lets go. */
-    public void letGo() {
-        this.morale.letGo();
-        this.breach.letGo();
-    }
-
-    /** Round {@code round}, counted from 0, is sent: the advanced spell opens once enough rounds are won, and renews. */
-    public void roundSent(int round) {
-        this.roundsDone = round;
-        this.roundCast.roundSent(round, this.levelSpells.get().advancedAfterWave());
-        this.breach.letGo();
-    }
-
-    /** Game loop: whether the level's advanced spell opened with the round won last, however long ago that was. */
-    public boolean lastRoundOpenedAdvanced() {
-        return this.roundsDone == this.levelSpells.get().advancedAfterWave();
-    }
-
-    /** Any thread: the casts of the level's basic spell in stock, which a save keeps. */
-    public int stock() {
-        return this.stock.held();
-    }
-
-    /** Game loop: whom Morale works on now, for the board. */
-    public List<MoraleMark> moraleMarks() {
-        return this.morale.marks();
-    }
-
-    /** Game loop: the breaches open now, for the board. */
-    public List<BreachMark> breaches() {
-        return this.breach.marks();
     }
 
     /** Any thread: the bar as the last render pulse published it. */
@@ -286,11 +211,7 @@ public final class PlayerSpells {
     public void restore(int stock, int roundsDone) {
         this.requests.clear();
         this.slots.clear();
-        this.letGo();
-        this.stock.restore(stock);
-        this.roundCast.clear();
-        this.roundsDone = roundsDone;
-        this.roundCast.roundsDone(roundsDone, this.levelSpells.get().advancedAfterWave());
+        this.levelSpells.restore(stock, roundsDone);
     }
 
     /** A level unloaded: no slot, no cast waiting, an empty bar, the stock as a level starts it. */
@@ -298,9 +219,6 @@ public final class PlayerSpells {
         this.requests.clear();
         this.slots.clear();
         this.bar = SpellBar.empty();
-        this.letGo();
-        this.stock.restore(CastStock.AT_START);
-        this.roundCast.clear();
-        this.roundsDone = 0;
+        this.levelSpells.clear();
     }
 }

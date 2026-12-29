@@ -268,6 +268,32 @@ public final class ArcLengthPath {
         return new Nearest(bestAlong, Math.sqrt(bestDistance2));
     }
 
+    /**
+     * How far along the path its lowest point straight below ({@code pointX}, {@code pointY}) is, the first of equals;
+     * empty if nothing of it lies further down there.
+     */
+    public OptionalDouble lowestBelow(double pointX, double pointY) {
+        double lowest = pointY + MEETS;
+        OptionalDouble along = OptionalDouble.empty();
+        for (int i = 0; i < this.cumulative.length - 1; i++) {
+            double dx = this.xs[i + 1] - this.xs[i];
+            double dy = this.ys[i + 1] - this.ys[i];
+            boolean upright = Math.abs(dx) < MEETS;
+            if (this.cumulative[i + 1] == this.cumulative[i]
+                    || (upright ? Math.abs(pointX - this.xs[i]) >= MEETS
+                    : (pointX - this.xs[i]) * (pointX - this.xs[i + 1]) > 0)) {
+                continue;
+            }
+            double t = upright ? (dy > 0 ? 1 : 0) : (pointX - this.xs[i]) / dx;
+            double y = this.ys[i] + t * dy;
+            if (y > lowest) {
+                lowest = y;
+                along = OptionalDouble.of(lerp(this.cumulative[i], this.cumulative[i + 1], t));
+            }
+        }
+        return along;
+    }
+
     /** How far the path runs straight to {@code distance}, without a turn. */
     public double straightTo(double distance) {
         int segment = this.segmentAt(Math.nextDown(distance));

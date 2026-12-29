@@ -2,6 +2,7 @@ package td.world;
 
 import td.board.BoardGeometry;
 import td.board.BoardGround;
+import td.board.Landmark;
 import td.cell.CellGrid;
 import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
@@ -9,6 +10,7 @@ import td.path.Lane;
 import td.path.Path;
 import td.path.PathColor;
 import td.spell.LevelSpellSet;
+import td.spell.SpellGround;
 import td.wave.Wave;
 
 import java.util.Comparator;
@@ -30,7 +32,7 @@ import java.util.function.UnaryOperator;
  * @param waves what each round sends, round by round: a wave for each lane open in it, in the lanes' order
  */
 public record LoadedLevel(CellGrid cells, BoardGeometry board, Acts acts, List<List<Wave>> waves, EnemyCatalog catalog,
-                          BoardGround ground, int startingLives) {
+                          BoardGround ground, int startingLives) implements SpellGround {
 
     /** Copies the rounds, so the caller cannot change them after publication. */
     public LoadedLevel {
@@ -71,6 +73,16 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, Acts acts, List<L
     /** The lanes enemies walk now: the open ones of the act in play, as a fight left them. */
     public List<PathRuntime> paths() {
         return this.acts.inPlay();
+    }
+
+    @Override
+    public List<Lane> lanes() {
+        return this.paths().stream().map(PathRuntime::lane).toList();
+    }
+
+    @Override
+    public List<Landmark> landmarks() {
+        return this.ground.landmarks();
     }
 
     public int pathCount() {

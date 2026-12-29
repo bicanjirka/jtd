@@ -167,7 +167,7 @@ class MoraleSpellTest {
         this.world.installLevel(this.world.level().withSpells(LevelSpellSet.basic(LevelSpell.MORALE)));
 
         plain.castDue(CAST_TICK, true, CellHighlight.none());
-        plain.roundWon();
+        this.world.levelSpells().roundWon();
         plain.publishBar(CellHighlight.none());
 
         assertThat(none).isEmpty();

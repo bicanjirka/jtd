@@ -11,7 +11,7 @@ import java.util.List;
  *
  * @param radius in board pixels
  */
-public record BreachMark(Vec2 at, float radius, List<Taken> taken, int from) {
+public record BreachMark(Vec2 at, float radius, List<Taken> taken, int from) implements LevelSpellMark {
 
     public BreachMark {
         taken = List.copyOf(taken);

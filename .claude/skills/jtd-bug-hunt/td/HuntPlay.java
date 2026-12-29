@@ -532,7 +532,7 @@ final class HuntPlay {
         require(shown.kind() != CellHighlight.Kind.SELECT || this.engine.cells().at(shown.cellX(), shown.cellY()).hasTower(),
                 "a selected cell without a tower", shown::toString);
         this.checkTally();
-        int stock = this.engine.getGameWorld().spells().stock();
+        int stock = this.engine.getGameWorld().levelSpells().stock();
         require(stock >= 0 && stock <= CastStock.MOST, "spell stock", () -> "" + stock);
     }
 

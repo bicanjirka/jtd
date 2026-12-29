@@ -109,16 +109,9 @@ public final class CannonballProjectile implements Projectile {
     }
 
     private void advance(int gameTime) {
-        double dx = this.destinationX - this.flight.x();
-        double dy = this.destinationY - this.flight.y();
-        double distance = Math.hypot(dx, dy);
-        float speed = this.stats.speed();
-        if (distance <= speed) {
-            this.flight.moveTo(this.destinationX, this.destinationY);
+        if (this.flight.stepTo(this.destinationX, this.destinationY, this.stats.speed())) {
             this.impact.onImpact(this.destinationX, this.destinationY, gameTime);
             this.flight.finish();
-        } else {
-            this.flight.moveBy(dx / distance * speed, dy / distance * speed);
         }
     }
 

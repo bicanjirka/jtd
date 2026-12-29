@@ -280,7 +280,7 @@ public class GameEngine {
                 spawned.addAll(List.of(w.spawn()));
             }
             this.stand(state.begun(this.gameWorld.enemies().leaks()));
-            this.gameWorld.spells().roundSent(state.wave());
+            this.gameWorld.levelSpells().roundSent(state.wave());
             this.gameWorld.enemies().setEnemies(spawned.toArray(new EnemyMob[0]));
             this.gameWorld.startWave(starting, firstTick);
             return true;
@@ -393,7 +393,7 @@ public class GameEngine {
             this.gameWorld.zones().endWave();
             this.gameWorld.towers().endWave();
             this.gameWorld.waves().cleared(this.tickTime, after.wave());
-            this.gameWorld.spells().roundWon();
+            this.gameWorld.levelSpells().roundWon();
             if (bonus > 0) {
                 this.gameWorld.economy().apply(EconomyDelta.clearBonus(bonus));
                 LOG.info("Round {} cleared with no leak, {} bonus credits", after.wave(), bonus);
@@ -640,7 +640,7 @@ public class GameEngine {
         this.gameWorld.projectiles().clear();
         this.gameWorld.zones().clear();
         this.gameWorld.phaseTurn().end();
-        this.gameWorld.spells().letGo();
+        this.gameWorld.levelSpells().letGo();
         this.gameWorld.daylight().clear();
         this.gameWorld.towerFreezes().clear();
         this.gameWorld.towers().readyForWave();

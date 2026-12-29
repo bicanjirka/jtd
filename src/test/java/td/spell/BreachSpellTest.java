@@ -218,13 +218,13 @@ class BreachSpellTest {
                 .withSpells(LevelSpellSet.none().withAdvanced(LevelSpell.BREACH, OPEN_AFTER)));
         PlayerSpells spells = this.world.spells();
         DefinedEnemyMob enemy = this.walked(this.mob("walker", Rank.GRUNT));
-        spells.roundSent(OPEN_AFTER - 1);
+        this.world.levelSpells().roundSent(OPEN_AFTER - 1);
         SpellBar.Slot beforeItsRound = this.breachSlot();
-        spells.roundWon();
+        this.world.levelSpells().roundWon();
         SpellBar.Slot onceWon = this.breachSlot();
         spells.restore(0, OPEN_AFTER);
         SpellBar.Slot putBack = this.breachSlot();
-        spells.roundSent(OPEN_AFTER);
+        this.world.levelSpells().roundSent(OPEN_AFTER);
 
         spells.request(new CastRequest(new SpellSource.OfLevel(LevelSpell.BREACH), 0,
                 new AimInput.AtPoint(enemy.position())));

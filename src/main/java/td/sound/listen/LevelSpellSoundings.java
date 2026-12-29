@@ -5,36 +5,47 @@ import td.enemy.EnemyMobVisitor;
 import td.sound.scene.Cue;
 import td.sound.scene.SoundSource;
 import td.sound.scene.Sounding;
+import td.spell.AmberMark;
+import td.spell.ArcherMark;
 import td.spell.BreachMark;
+import td.spell.HoneyMark;
 import td.spell.LevelSpell;
+import td.spell.LevelSpellMark;
+import td.spell.LevelSpells;
 import td.spell.MoraleMark;
-import td.spell.PlayerSpells;
 import td.spell.SpellBar;
+import td.spell.SplashMark;
 import td.tower.Tower;
 import td.wave.WaveClock;
+
+import java.util.List;
 
 /** What the spells a level gives let be heard: Morale as it is cast, and the Breach as the level opens it, as it is cast and as those it took are back. */
 final class LevelSpellSoundings {
 
-    private final PlayerSpells spells;
+    private final List<LevelSpellMark> marks;
+    private final SpellBar bar;
     /** Whether what opened with the end of the last round waits. */
     private final boolean holdsOpened;
     private final SoundingList heard;
 
-    LevelSpellSoundings(PlayerSpells spells, WaveClock waves, FallWait falls, SoundingList heard) {
-        this.spells = spells;
+    LevelSpellSoundings(LevelSpells spells, SpellBar bar, WaveClock waves, FallWait falls, SoundingList heard) {
+        this.marks = spells.marks();
+        this.bar = bar;
         this.holdsOpened = spells.lastRoundOpenedAdvanced() && falls.holds(waves.endTick());
         this.heard = heard;
     }
 
     void list() {
-        for (MoraleMark mark : this.spells.moraleMarks()) {
-            this.listMorale(mark);
+        for (LevelSpellMark mark : this.marks) {
+            switch (mark) {
+                case MoraleMark morale -> this.listMorale(morale);
+                case BreachMark breach -> this.listBreach(breach);
+                case AmberMark _, HoneyMark _, ArcherMark _, SplashMark _ -> {
+                }
+            }
         }
-        for (BreachMark mark : this.spells.breaches()) {
-            this.listBreach(mark);
-        }
-        for (SpellBar.Slot slot : this.spells.bar().slots()) {
+        for (SpellBar.Slot slot : this.bar.slots()) {
             this.listOpened(slot);
         }
     }

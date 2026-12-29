@@ -411,7 +411,7 @@ final class WaveSession {
             return Optional.of("The level is over: go back to a round first");
         }
         this.engine.applyRequests();
-        this.world.spells().roundsSkipped(skipped);
+        this.world.levelSpells().roundsSkipped(skipped);
         this.played.ifPresent(game -> {
             this.devControls.setCredits(this.composer.cashBefore(game.startingCredits(), round));
             this.watch.goesBy(game.basisBefore(round));

@@ -2,6 +2,7 @@ package td.sound.listen;
 
 import td.enemy.EnemyMob;
 import td.enemy.PhaseTurn;
+import td.projectile.ArrowProjectile;
 import td.projectile.CannonballProjectile;
 import td.projectile.MissileProjectile;
 import td.projectile.Projectile;
@@ -69,7 +70,7 @@ final class SituationReader {
         return switch (projectile) {
             case CannonballProjectile shell when shell.look() == ShellLook.NUKE && !shell.isFinished() ->
                     Optional.of(new Approach(Cue.TW_MORTAR_NUKE, shell.ticksToLanding()));
-            case CannonballProjectile _, MissileProjectile _ -> Optional.empty();
+            case CannonballProjectile _, MissileProjectile _, ArrowProjectile _ -> Optional.empty();
         };
     }
 }

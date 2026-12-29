@@ -131,7 +131,7 @@ public final class MoraleSpell implements LevelSpellCaster {
 
     /** A hold that ran its time, or whose enemy or tower is gone, is let go. */
     @Override
-    public void settle(int gameTime) {
+    public void settle(int gameTime, boolean enemiesOut) {
         if (!this.held.isEmpty() && this.held.removeIf(mark -> !mark.holds(gameTime)
                 || mark.tower().filter(tower -> !this.towers.all().contains(tower)).isPresent())) {
             this.marks = List.copyOf(this.held);
@@ -139,6 +139,7 @@ public final class MoraleSpell implements LevelSpellCaster {
     }
 
     /** What it holds now, for the board. */
+    @Override
     public List<MoraleMark> marks() {
         return this.marks;
     }

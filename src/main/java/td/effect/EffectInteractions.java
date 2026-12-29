@@ -8,8 +8,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The rules by which one active effect acts on another, in one place: what a pool earns while it lasts, and what an
- * active kind keeps out. A rule is data here, never a condition in {@code ActiveEffects}.
+ * The rules by which one active effect acts on another, in one place: what a pool earns while it lasts, what an
+ * active kind keeps out, and what it makes last longer. A rule is data here, never a condition in {@code ActiveEffects}.
  */
 final class EffectInteractions {
 
@@ -22,7 +22,15 @@ final class EffectInteractions {
     /** A kind to the kinds that keep it out: they strip nothing already there. */
     private static final Map<EffectKind, Set<EffectKind>> KEPT_OUT_BY = new EnumMap<>(Map.of(EffectKind.INVISIBLE, EnumSet.of(EffectKind.REVEALED)));
 
+    /** What the time of a freeze landing on a wet enemy is multiplied by. */
+    private static final float WET_FREEZE = 2f;
+
     private EffectInteractions() {
+    }
+
+    /** What the time of {@code kind} is multiplied by as it lands among the {@code active} kinds. */
+    static float lengthening(EffectKind kind, Set<EffectKind> active) {
+        return kind == EffectKind.FREEZE && active.contains(EffectKind.WET) ? WET_FREEZE : 1f;
     }
 
     /** The lasting marks {@code pool} earns while it lasts; none for any other kind. */

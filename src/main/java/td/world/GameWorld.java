@@ -16,6 +16,7 @@ import td.enemy.WalkSettlement;
 import td.path.Lane;
 import td.path.Path;
 import td.projectile.ProjectileRoster;
+import td.spell.LevelSpells;
 import td.spell.PlayerSpells;
 import td.stat.DaylightField;
 import td.stat.DisruptionField;
@@ -64,6 +65,7 @@ public class GameWorld {
     private final EnemySelection enemySelection = new EnemySelection();
     private final EnemyObservation enemyObservation;
     private final EnemyWatches watches;
+    private final LevelSpells levelSpells;
     private final PlayerSpells spells;
     private volatile LoadedLevel level = LoadedLevel.none();
 
@@ -82,9 +84,10 @@ public class GameWorld {
         this.enemyObservation = new EnemyObservation(ObserveLog.toSessionLog(), this.towers::attackerName);
         this.enemies.addWalkEndListener(new WalkSettlement(this.economy, this.playtestRules));
         this.enemies.addWalkEndListener(this.towers.experienceAwarder());
-        this.spells = new PlayerSpells(this.towers, this.enemies, this.enemySelection, this::getBoard,
-                () -> this.level().spells(),
-                this.playtestRules::spellsCastThemselves, this.playtestRules::spellsWithoutCooldown);
+        this.levelSpells = new LevelSpells(this.enemies, this.towers, this::level, this.projectiles::loose,
+                () -> this.level().spells(), this.playtestRules::spellsWithoutCooldown);
+        this.spells = new PlayerSpells(this.towers, this.enemies, this.enemySelection, this::getBoard, this.levelSpells,
+                this.playtestRules::spellsCastThemselves);
     }
 
     public PlaytestRules playtestRules() {
@@ -111,6 +114,11 @@ public class GameWorld {
     /** The player's spells: the bar, and the casts asked for. */
     public PlayerSpells spells() {
         return this.spells;
+    }
+
+    /** The spells the level gives, apart from the bar they stand on. */
+    public LevelSpells levelSpells() {
+        return this.levelSpells;
     }
 
     public ProjectileRoster projectiles() {

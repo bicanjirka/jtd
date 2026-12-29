@@ -15,7 +15,9 @@ public enum AimShape {
     /** One enemy or one tower. */
     UNIT,
     /** A spot on a path. */
-    PATH;
+    PATH,
+    /** One building of the level's. */
+    BUILDING;
 
     /** Whether the spell takes one unit, so a tap may cast it on the selection. */
     public boolean takesOneUnit() {

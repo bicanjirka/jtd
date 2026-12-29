@@ -1,7 +1,6 @@
 package td.enemy;
 
 import td.path.PathPose;
-import td.zone.ZoneKind;
 
 /**
  * The floor opening under enemies: one it takes is away for a while, alive and of its round but nowhere,
@@ -18,9 +17,8 @@ public final class FloorErrands {
     /** Whether the floor would take {@code enemy} now: on the board, hidden or not, and walking its lane on its feet. */
     public static boolean mayTake(EnemyMob enemy) {
         DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
-        // Airborne floats over every ground there is, the opened floor among them.
         return mob.validTarget() && mob.getRank().swayedByOthers() && !mob.isCarried()
-                && mob.motion().walksItsLane() && mob.standsOn(ZoneKind.TAR);
+                && mob.motion().walksItsLane() && Footing.onTheGround(mob);
     }
 
     /** Takes {@code enemy} away for {@code ticks}, if the floor may take it; whether it did. */

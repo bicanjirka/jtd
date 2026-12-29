@@ -3,7 +3,6 @@ package td.enemy;
 import td.path.ArcLengthPath;
 import td.path.Vec2;
 import td.util.ThreadConfined;
-import td.zone.ZoneKind;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +42,7 @@ public final class LaneBlocks {
         List<EnemyMob> shoved = new ArrayList<>();
         for (EnemyMob enemy : enemies.getEnemies()) {
             DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
-            if (mob.validTarget() && walks(mob) && mob.getRank().swayedByOthers()) {
+            if (mob.validTarget() && Footing.onTheGround(mob) && mob.getRank().swayedByOthers()) {
                 double at = mob.motion().distance();
                 mob.motion().course().map(course -> block.entryAround(course, at)).orElse(OptionalDouble.empty())
                         .ifPresent(entry -> {
@@ -79,7 +78,7 @@ public final class LaneBlocks {
                 break;
             }
         }
-        if (!walks(mob)) {
+        if (!Footing.onTheGround(mob)) {
             return step;
         }
         return mob.motion().course().map(course -> this.allowedOn(mob, course, step)).orElse(step);
@@ -98,13 +97,5 @@ public final class LaneBlocks {
     public boolean holdsWithin(Vec2 at, double distance) {
         return Stream.concat(this.blocks.stream(), this.coming.stream()).filter(LaneBlock::stands).anyMatch(block ->
                 Math.hypot(block.centre().x() - at.x(), block.centre().y() - at.y()) < distance);
-    }
-
-    /**
-     * Whether {@code mob} walks its course on the ground. The ground it stands on tells: none reaches one that flies,
-     * is lifted on a carry or is Airborne, while one only marked for a carry still walks.
-     */
-    static boolean walks(DefinedEnemyMob mob) {
-        return mob.standsOn(ZoneKind.TAR);
     }
 }

@@ -40,7 +40,7 @@ public final class SoundSceneBuilder {
             new TowerActSoundings(this.world.towers(), this.spells, falls, heard).list();
             new TowerStopSoundings(this.world.waves().clock(), this.world.towerFreezes(), this.world.phaseTurn(), heard)
                     .list(this.world.towers().all());
-            new LevelSpellSoundings(this.world.spells(), this.world.waves().clock(), falls, heard).list();
+            new LevelSpellSoundings(this.world.levelSpells(), this.world.spells().bar(), this.world.waves().clock(), falls, heard).list();
             bosses.list();
         }
         new EnemySoundings(enemies, this.voices, bosses, sight.round(), heard).list();

@@ -3,8 +3,13 @@ package td.ui.board;
 import td.board.BoardGeometry;
 import td.enemy.EnemyMobVisitor;
 import td.path.Vec2;
+import td.spell.AmberMark;
+import td.spell.ArcherMark;
 import td.spell.BreachMark;
+import td.spell.HoneyMark;
+import td.spell.LevelSpellMark;
 import td.spell.MoraleMark;
+import td.spell.SplashMark;
 import td.tower.Tower;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.Easing;
@@ -55,29 +60,40 @@ final class LevelSpellFrameBuilder {
     }
 
     /**
-     * The draws of {@code marks} on {@code board}, on tick {@code gameTime}, those on an enemy hidden with it where it is in
-     * {@code underpasses}; none while nobody's morale is moved.
+     * The draws of {@code marks} on {@code board}, whose ground is {@code opened} or not, on tick {@code gameTime}, those on
+     * an enemy hidden with it where it is in {@code underpasses}.
      */
-    static List<PlacedDraw> morale(List<MoraleMark> marks, BoardGeometry board, Underpasses underpasses, int gameTime, double interpolationAlpha) {
+    static List<PlacedDraw> of(List<LevelSpellMark> marks, BoardGeometry board, Underpasses underpasses, boolean opened,
+                               int gameTime, double interpolationAlpha) {
         if (marks.isEmpty()) {
             return List.of();
         }
         List<PlacedDraw> placed = new ArrayList<>(2 * marks.size());
-        for (MoraleMark mark : marks) {
-            float seconds = (float) (gameTime - mark.from() + interpolationAlpha) / TickRate.TICKS_PER_SECOND;
-            float length = (float) (mark.until() - mark.from()) / TickRate.TICKS_PER_SECOND;
-            if (mark.enemy().isPresent()) {
-                EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(mark.enemy().get(), interpolationAlpha);
-                float size = Math.max(mark.enemy().get().getBodyScale(), LEAST_BODY);
-                addMorale(placed, body.x(), body.y(), EnemyFrameBuilder.rowOf(mark.enemy().get(), body, underpasses), ENEMY_REACH * size, ENEMY_HEIGHT * size, false,
-                        seconds, length, board.scale());
-            } else if (mark.tower().isPresent()) {
-                Tower tower = mark.tower().get();
-                addMorale(placed, tower.getX(), tower.getY(), BodyRow.open(tower.getY()), TOWER_REACH * board.scale(),
-                        TOWER_HEIGHT * board.scale(), true, seconds, length, board.scale());
+        for (LevelSpellMark mark : marks) {
+            switch (mark) {
+                case MoraleMark morale -> addMorale(placed, morale, board, underpasses, gameTime, interpolationAlpha);
+                case BreachMark breach -> placed.add(breach(breach, board, opened, gameTime, interpolationAlpha));
+                case AmberMark _, HoneyMark _, ArcherMark _, SplashMark _ -> {
+                }
             }
         }
         return placed;
+    }
+
+    private static void addMorale(List<PlacedDraw> placed, MoraleMark mark, BoardGeometry board, Underpasses underpasses, int gameTime,
+                                  double interpolationAlpha) {
+        float seconds = (float) (gameTime - mark.from() + interpolationAlpha) / TickRate.TICKS_PER_SECOND;
+        float length = (float) (mark.until() - mark.from()) / TickRate.TICKS_PER_SECOND;
+        if (mark.enemy().isPresent()) {
+            EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(mark.enemy().get(), interpolationAlpha);
+            float size = Math.max(mark.enemy().get().getBodyScale(), LEAST_BODY);
+            addMorale(placed, body.x(), body.y(), EnemyFrameBuilder.rowOf(mark.enemy().get(), body, underpasses), ENEMY_REACH * size, ENEMY_HEIGHT * size, false,
+                    seconds, length, board.scale());
+        } else if (mark.tower().isPresent()) {
+            Tower tower = mark.tower().get();
+            addMorale(placed, tower.getX(), tower.getY(), BodyRow.open(tower.getY()), TOWER_REACH * board.scale(),
+                    TOWER_HEIGHT * board.scale(), true, seconds, length, board.scale());
+        }
     }
 
     /** Both halves of one: the far one just behind what stands at {@code row}, the near one just before it. */
@@ -87,46 +103,39 @@ final class LevelSpellFrameBuilder {
         placed.add(row.place(new MoraleDraw(x, y, radius, height, lifts, true, seconds, length, cell), ROW_ASIDE));
     }
 
-    /** The draws of {@code breaches} on {@code board}, whose ground is {@code opened} or not, on tick {@code gameTime}; none while none is open. */
-    static List<PlacedDraw> breaches(List<BreachMark> breaches, BoardGeometry board, boolean opened, int gameTime, double interpolationAlpha) {
-        if (breaches.isEmpty()) {
-            return List.of();
-        }
-        List<PlacedDraw> placed = new ArrayList<>(breaches.size());
-        for (BreachMark breach : breaches) {
-            float since = (float) (gameTime - breach.from() + interpolationAlpha);
-            float away = breach.until() - breach.from();
-            float crack = Math.clamp(since / CRACK_TICKS, 0f, 1f);
-            float fall = Math.clamp(since / FALL_TICKS, 0f, 1f);
-            float grow = Math.clamp((since - GROW_FROM_TICKS) / GROW_TICKS, 0f, 1f);
-            float fade = Math.clamp((since - away) / FADE_TICKS, 0f, 1f);
-            // Risen in full only once they are back among the walkers, never a frame early or late.
-            float rise = anyAway(breach) ? Math.clamp((since - away + RISE_TICKS) / RISE_TICKS, 0f, ALL_BUT_RISEN) : 1f;
-            // The floor opens where they come back a moment before they climb out, and closes after them.
-            float opening = Math.clamp((since - away + RISE_TICKS + MOUTH_LEAD_TICKS) / MOUTH_LEAD_TICKS, 0f, 1f);
-            float closing = Math.clamp((since - away) / MOUTH_CLOSE_TICKS, 0f, 1f);
-            float mouth = (float) (Easing.out(opening) * (1 - Easing.inOut(closing)));
-            List<EnemyBodyDraw> falling = new ArrayList<>(fall < 1 ? breach.taken().size() : 0);
-            List<EnemyBodyDraw> rising = new ArrayList<>(mouth > 0 ? breach.taken().size() : 0);
-            for (BreachMark.Taken taken : breach.taken()) {
-                if (fall >= 1 && mouth <= 0) {
-                    break;
-                }
-                EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(taken.enemy(), interpolationAlpha);
-                if (fall < 1) {
-                    falling.add(at(body, taken.stood().x(), taken.stood().y(), body.headingRadians()));
-                }
-                // One whose lane starts off the board walks in as any arrival does.
-                Vec2 back = taken.back().position();
-                if (mouth > 0 && board.containsPoint(back.x(), back.y())) {
-                    rising.add(at(body, back.x(), back.y(), taken.back().facingRadians()));
-                }
+    /** The draw of {@code breach} on {@code board}, whose ground is {@code opened} or not, on tick {@code gameTime}. */
+    private static PlacedDraw breach(BreachMark breach, BoardGeometry board, boolean opened, int gameTime, double interpolationAlpha) {
+        float since = (float) (gameTime - breach.from() + interpolationAlpha);
+        float away = breach.until() - breach.from();
+        float crack = Math.clamp(since / CRACK_TICKS, 0f, 1f);
+        float fall = Math.clamp(since / FALL_TICKS, 0f, 1f);
+        float grow = Math.clamp((since - GROW_FROM_TICKS) / GROW_TICKS, 0f, 1f);
+        float fade = Math.clamp((since - away) / FADE_TICKS, 0f, 1f);
+        // Risen in full only once they are back among the walkers, never a frame early or late.
+        float rise = anyAway(breach) ? Math.clamp((since - away + RISE_TICKS) / RISE_TICKS, 0f, ALL_BUT_RISEN) : 1f;
+        // The floor opens where they come back a moment before they climb out, and closes after them.
+        float opening = Math.clamp((since - away + RISE_TICKS + MOUTH_LEAD_TICKS) / MOUTH_LEAD_TICKS, 0f, 1f);
+        float closing = Math.clamp((since - away) / MOUTH_CLOSE_TICKS, 0f, 1f);
+        float mouth = (float) (Easing.out(opening) * (1 - Easing.inOut(closing)));
+        List<EnemyBodyDraw> falling = new ArrayList<>(fall < 1 ? breach.taken().size() : 0);
+        List<EnemyBodyDraw> rising = new ArrayList<>(mouth > 0 ? breach.taken().size() : 0);
+        for (BreachMark.Taken taken : breach.taken()) {
+            if (fall >= 1 && mouth <= 0) {
+                break;
             }
-            int seed = breach.from() * 31 + (int) breach.at().x() * 7 + (int) breach.at().y();
-            placed.add(PlacedDraw.of(new BreachDraw((float) breach.at().x(), (float) breach.at().y(), breach.radius(),
-                    seed, crack, fall, grow, fade, mouth, rise, opened, falling, rising, board.scale()), (float) breach.at().y()));
+            EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(taken.enemy(), interpolationAlpha);
+            if (fall < 1) {
+                falling.add(at(body, taken.stood().x(), taken.stood().y(), body.headingRadians()));
+            }
+            // One whose lane starts off the board walks in as any arrival does.
+            Vec2 back = taken.back().position();
+            if (mouth > 0 && board.containsPoint(back.x(), back.y())) {
+                rising.add(at(body, back.x(), back.y(), taken.back().facingRadians()));
+            }
         }
-        return placed;
+        int seed = breach.from() * 31 + (int) breach.at().x() * 7 + (int) breach.at().y();
+        return PlacedDraw.of(new BreachDraw((float) breach.at().x(), (float) breach.at().y(), breach.radius(),
+                seed, crack, fall, grow, fade, mouth, rise, opened, falling, rising, board.scale()), (float) breach.at().y());
     }
 
     private static boolean anyAway(BreachMark breach) {

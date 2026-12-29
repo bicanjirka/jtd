@@ -9,6 +9,7 @@ import td.enemy.BodyArchetype;
 import td.enemy.CastTime;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
+import td.enemy.GroundTrait;
 import td.enemy.HivemindTrait;
 import td.enemy.HurtSpeedTrait;
 import td.enemy.IdentifiedAbility;
@@ -133,8 +134,17 @@ final class HiveBrood {
      * and {@code pay} times its authored pay, and the Warden with those she calls as authored.
      */
     static List<RankedEnemy> enemies(float toughness, float pay) {
+        return enemies(toughness, pay, HORNET);
+    }
+
+    /** As {@link #enemies(float, float)}, but its Hornets are {@link GroundTrait#airborne() Airborne}. */
+    static List<RankedEnemy> withFlyingHornets(float toughness, float pay) {
+        return enemies(toughness, pay, HORNET.cloneAs(HORNET.id(), hornet -> hornet.withMoreTraits(List.of(GroundTrait.airborne()))));
+    }
+
+    private static List<RankedEnemy> enemies(float toughness, float pay, RankedEnemy hornet) {
         return Stream.concat(
-                Stream.of(DRONE, HIVE_GUARD, nurse(toughness), HORNET, COCOON, LARVA)
+                Stream.of(DRONE, HIVE_GUARD, nurse(toughness), hornet, COCOON, LARVA)
                         .map(enemy -> toughened(enemy, toughness, pay)),
                 Stream.concat(called(), Stream.of(WardenEnemy.warden()))).toList();
     }

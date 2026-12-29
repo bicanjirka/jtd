@@ -1036,10 +1036,11 @@ enemies they hit; only the Nuke's Radiation reaches the whole board, and it caps
 ### Balance the spells left out of the spells' balance
 
 The towers' spells are measured and priced (`docs/TUNING.md`, "What a player spell adds, and its price"). Still first guesses:
-the Rift's Morale and Breach.
+the Rift's Morale and Breach, and The Amber Hive's four (`docs/TUNING.md`, "The Amber Hive's spells").
 
-- **Where:** the constants of `MoraleSpell` and `BreachSpell` (`td.spell`); `RiftLevel` gives both.
-- **Approach:** through `PlayCheck` on the Rift.
+- **Where:** the constants of `MoraleSpell`, `BreachSpell`, `AmberSpell`, `HoneySpell`, `ArcherSpell` and `SplashSpell` (`td.spell`), and the
+  `AMBERED` row of `EffectKind`.
+- **Approach:** through `PlayCheck` on the Rift and on The Amber Hive.
 
 ### Whether a long burn takes too much resilience is not judged
 

@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.effect.EffectKind;
 import td.stat.EnemyStat;
 import td.stat.StatModifier;
 import td.stat.StatModifiers;
@@ -11,7 +12,7 @@ import java.util.Set;
 
 /**
  * Armor and magic resist for every other enemy within its {@code reach}, up to {@code mostAllies} of them if it holds
- * a most: a pack is hard to wear down, and one picked off alone is not; a whole hive is worn down only as the wave thins.
+ * a most, but none while it is wet: a pack is hard to wear down, and one picked off alone is not; a whole hive is worn down only as the wave thins.
  */
 public record HivemindTrait(float resistPerAlly, Reach reach, OptionalInt mostAllies) implements Trait {
 
@@ -56,13 +57,21 @@ public record HivemindTrait(float resistPerAlly, Reach reach, OptionalInt mostAl
 
     /** The allies it counts in {@code context}. */
     private int allies(TraitContext context) {
+        if (!this.worksIn(context)) {
+            return 0;
+        }
         int counted = this.reach == Reach.NEAR ? context.alliesNearby() : context.alliesOnBoard();
         return Math.min(counted, this.mostAllies.orElse(counted));
     }
 
     @Override
+    public boolean worksIn(TraitContext context) {
+        return !context.effects().contains(EffectKind.WET);
+    }
+
+    @Override
     public Set<TraitInput> reads() {
-        return Set.of(TraitInput.ALLIES);
+        return Set.of(TraitInput.ALLIES, TraitInput.EFFECTS);
     }
 
     @Override
@@ -70,6 +79,6 @@ public record HivemindTrait(float resistPerAlly, Reach reach, OptionalInt mostAl
         String whom = this.reach == Reach.NEAR ? "within " + TermNumbers.cells(TraitContext.ALLY_REACH_CELLS) : "on the board";
         String most = this.mostAllies.stream().mapToObj(allies -> ", up to " + allies + " of them").findFirst().orElse(", however many");
         return TraitEntry.of(TraitTerm.HIVEMIND, TermText.of("+" + TermNumbers.number(this.resistPerAlly)
-                + " armor and magic resist for every other enemy " + whom + most));
+                + " armor and magic resist for every other enemy " + whom + most + "; none while ").plus(EffectKind.WET));
     }
 }

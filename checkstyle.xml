@@ -70,6 +70,11 @@
         <property name="id" value="fanOut"/>
         <property name="files" value="[\\/]td[\\/]TowerDefense\.java$"/>
     </module>
+    <!-- Wide by its shape: the engine's composition root makes each part of the game's state and hands it out. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="fanOut"/>
+        <property name="files" value="[\\/]td[\\/]world[\\/]GameWorld\.java$"/>
+    </module>
     <!-- Only a command-line tool prints; a balance tool prints through its page writer. Tests are held by the
          testOnly rule below. -->
     <module name="SuppressionSingleFilter">

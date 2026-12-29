@@ -456,6 +456,34 @@ final class PathMotion {
         });
     }
 
+    /** How far along its course the lowest spot of it straight below where it stands is, if there is one. */
+    OptionalDouble lowestBelow() {
+        return switch (this.course) {
+            case Course.Along(ArcLengthPath path) -> path.lowestBelow(this.x - this.offsetX, this.y - this.offsetY);
+            case Course.Standing _ -> OptionalDouble.empty();
+        };
+    }
+
+    /** Where it would stand {@code distance} along its course, and which way it would face there. */
+    PathPose poseAt(double distance) {
+        return switch (this.course) {
+            case Course.Along(ArcLengthPath path) -> {
+                PathPose pose = path.poseAt(distance);
+                yield new PathPose(this.standingAt(pose.position()), pose.facingRadians());
+            }
+            case Course.Standing _ -> new PathPose(new Vec2(this.x, this.y), this.facingRadians);
+        };
+    }
+
+    /**
+     * It is set down {@code distance} along its course, short of its end. Its record of where it stood starts afresh, so
+     * time turned back leaves it there.
+     */
+    void setDown(double distance) {
+        this.past.clear();
+        this.jumpTo(Math.clamp(distance, 0, Math.max(0, this.courseLength() - 1)));
+    }
+
     /** Places this mob anywhere along the path with no interpolation from where it was. */
     void jumpTo(double distanceAlong) {
         this.distanceAlong = distanceAlong;

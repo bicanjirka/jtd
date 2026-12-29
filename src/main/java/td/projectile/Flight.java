@@ -37,6 +37,19 @@ final class Flight {
         this.y = toY;
     }
 
+    /** Moves {@code step} pixels straight toward ({@code toX}, {@code toY}), and no further than there; whether it is there. */
+    boolean stepTo(double toX, double toY, float step) {
+        double dx = toX - this.x;
+        double dy = toY - this.y;
+        double distance = Math.hypot(dx, dy);
+        if (distance <= step) {
+            this.moveTo(toX, toY);
+            return true;
+        }
+        this.moveBy(dx / distance * step, dy / distance * step);
+        return false;
+    }
+
     void moveBy(double dx, double dy) {
         this.x += dx;
         this.y += dy;
