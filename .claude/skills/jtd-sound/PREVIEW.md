@@ -41,6 +41,8 @@ java -cp "$CP" td.SoundPreview play round=1 rounds=2 line
 - **With `line`**, for a script or a play, it runs in its own time through the game's sound thread and opens the machine's audio
   line; it writes the list alone and prints each block that came late. Two things keep it unheard: the desk gets a master gain of zero, and the tool refuses to hand on a block that is not all zeros. Never weaken either. It ends with an error where the sound ends before the script, or where a sound cannot be loaded.
 - **To try a take in the game's mix**, lay it as `<sound>.1.wav` in a folder and name that folder with `-Djtd.sound.folder=`. It takes the place of all the game's takes of that sound.
+- **A cue the game has no file of yet** cannot be tried that way: the game does not start without its built-in files. Lay its takes as `sound/<cue>.<n>.wav` in a folder outside the repository and add that
+  folder to `CP`. The build passes with them too: `mvn verify "-Dmaven.test.additionalClasspath=<folder>"`, with the loops and the music as `.ogg`, as they ship.
 
 ## Reading what it wrote
 

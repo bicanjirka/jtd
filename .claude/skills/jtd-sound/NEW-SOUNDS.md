@@ -17,7 +17,7 @@ Most of the work is the wording and the seed: draft four or five seeds a wording
 chosen seeds go into the cue. `raw/` keeps every render, so a change of the cut alone (`--cut`) needs no model. The model's
 decoder leaves steady thin lines at multiples of 172.27 Hz, which `readout` lists among its tones: they are the model's, not the
 sound's, and the script takes them out of a new take. The kept sounds of the first three rounds still have them, as the owner
-kept them.
+kept them. Below 1.7 kHz it leaves them in: look there for a bare line. What a wording names cannot be filtered out later, such as the crickets of an evening: word it anew.
 
 ```bash
 cmd //c "start /b /wait /low /affinity FF000 docs\features\sound\audition\.venv\Scripts\python.exe -I docs\features\sound\recipes\L1\local_model.py ui.sell --round 4"

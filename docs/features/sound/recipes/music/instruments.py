@@ -175,6 +175,50 @@ def glass(attack=0.22, release=0.9, air=0.02):
     return play
 
 
+def hum(wings=9, bright=1100, apart=26, attack=1.6, release=2.2, unrest=0.55):
+    """A pitch hummed by many wings at once: each a little off it and never still, now nearer and now farther. `apart` is how far they stray, in cents."""
+
+    def play(note, clock, rng):
+        f = hertz(note.pitch)
+        held = note.length * 60 / clock.bpm
+        t = _time(held + release, clock)
+        sound = np.zeros((len(t), 2))
+        for _ in range(wings):
+            stray = apart * (0.45 * rng.uniform(-1, 1) + 0.55 * _wander(clock, rng, len(t), 1.3))
+            near = 1 + unrest * _wander(clock, rng, len(t), 1.9)
+            theta = 2 * np.pi * (np.cumsum(f * 2 ** (stray / 1200)) / clock.rate + rng.uniform())
+            levels = [n**-1.0 / np.sqrt(1 + (n * f / bright) ** 4) * (1 + 0.5 * (n % 2)) for n in range(1, min(16, int(bright * 3.5 / f) + 1) + 1)]
+            side = np.pi / 4 * (1 + rng.uniform(-0.8, 0.8))
+            sound += (_harmonics(theta, levels) * near)[:, None] * (np.cos(side), np.sin(side))
+        rise = np.sin(np.minimum(1, t / attack) * np.pi / 2) ** 2
+        fall = np.cos(np.clip((t - held) / release, 0, 1) * np.pi / 2) ** 2
+        return sound * (rise * fall)[:, None] * note.velocity / np.sqrt(wings)
+
+    return play
+
+
+def wheel(bright=2600, turns=1.7, rosin=0.05, attack=0.12, release=0.18, body=((420, 0.9), (1050, 0.7), (2300, 0.5))):
+    """A string rubbed by a wheel that is cranked by hand: a drone that never takes a breath, uneven by a little with every turn."""
+
+    def play(note, clock, rng):
+        f = hertz(note.pitch)
+        held = note.length * 60 / clock.bpm
+        t = _time(held + release, clock)
+        cranked = np.cumsum(turns * (1 + 0.12 * _wander(clock, rng, len(t), 1.5))) / clock.rate
+        uneven = np.sin(2 * np.pi * cranked)
+        theta = 2 * np.pi * (f * t + 0.012 * uneven * f / 220)
+        levels = []
+        for n in range(1, min(34, int(7000 / f)) + 1):
+            stands = 0.35 + sum(gain * np.exp(-((np.log2(n * f / centre) / 0.45) ** 2)) for centre, gain in body)
+            levels.append(stands / n**0.85 / np.sqrt(1 + (n * f / bright) ** 4) * (1 + 0.1 * uneven * min(1, n / 6)))
+        sound = _harmonics(theta, levels)
+        sound += rosin * 4 * _noise(clock, rng, len(t) / clock.rate + 0.01, 900, 3800)[: len(t)] * (1 + 0.6 * uneven)
+        rise = np.sin(np.minimum(1, t / attack) * np.pi / 2) ** 2
+        return _release(sound * rise * note.velocity * 0.6, clock, held, release)
+
+    return play
+
+
 def seeds(low=3800, high=7800, ms=55):
     """A shaken handful of seeds: two grains, the second the louder."""
 

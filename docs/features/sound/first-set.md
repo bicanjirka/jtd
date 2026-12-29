@@ -319,6 +319,31 @@ version of each, B the plain. The owner kept B. The splash of round 34 stays as 
 Silent on purpose in this set: damage over time, a status put on or worn off, a heal, an enemy's steps, the
 money of a kill, hover, selection.
 
+### Round 36: the Amber Hive, its village and its comb
+
+The level's own sounds beside its spells, its enemies' fights and its bosses. It has two halves (`amber-hive.md` holds every moment
+and what stays silent on purpose): in the Siege a village lives beside a dead hive, in the Swarming the hive lives beside an empty village. What
+stirs between two waves is ambience, heard for as long as the player builds: small, never tiring, never like a tower or an enemy. Mono where it has
+a place on the board. The two beds are offered, not asked for: The Last Hour and The Rift have none by the owner's word.
+
+| Id | What it must say | Heard | Kind | Var | Way | R |
+|---|---|---|---|---|---|---|
+| `amb.village` | A village at evening: little wind, the river, far life. The hive says nothing | always | loop, 30 to 60 s, stereo | 1 | model | 36 |
+| `amb.hive` | A comb full of life: low, warm, many-voiced, no single bee | always | loop, 30 to 60 s, stereo | 1 | model | 36 |
+| `amb.door` | A neighbour's door is unlatched at 0 s and shut at 3.3 s. Two versions, the second with people heard behind it; -29 LUFS | n | one-shot, under 4.2 s | 3 | model | 36 |
+| `amb.fish` | One fish comes up in the pond: a small plop; -29 LUFS | n | one-shot, under 1 s | 3 | model | 36 |
+| `amb.mill` | Old wood turns, one low creak about every 16 s; -31 LUFS | n | one-shot, under 2.5 s | 2 | model | 36 |
+| `amb.gust` | Dry wind over a village that nobody lives in, with leaves; every 11 s; -29 LUFS | n | one-shot, 4.2 s, stereo | 3 | model | 36 |
+| `amb.gate.shuts` | The city shuts its gate and bars it, 0.55 s after it begins to move: the village is given up | r | one-shot, under 2.5 s | 1 | model | 36 |
+| `amb.barricade.breaks` | The Order's barricade bursts and its beams fall | r | one-shot, under 2 s | 1 | model | 36 |
+| `amb.amber.opens` | The amber gives way, 0.4 s after the barricade, and the hive wakes behind it: its hum rises | r | one-shot, under 5 s | 1 | model | 36 |
+| `amb.road.opens` | What barred a side road is cleared: a new way in; -25 LUFS | r | one-shot, under 2 s | 1 | model | 36 |
+| `amb.wax.breaks` | The wax over the comb's lower opening breaks away, dry; -23 LUFS | r | one-shot, under 1.5 s | 1 | model | 36 |
+| `amb.skep.stirs` | Something large stirs in the village's straw hive, a round before it opens; -25 LUFS | r | one-shot, under 3 s | 1 | model | 36 |
+| `amb.straw.tears` | That hive is torn open and what is in it let out; -21 LUFS | r | one-shot, under 3 s | 1 | model | 36 |
+| `en.cocoon` | A larva spins itself in: kill it now, or meet what it becomes. Told from `sp.amber.taken` | n | one-shot, under 0.6 s; level `few` | 3 | model | 36 |
+| `en.hatch` | That cocoon opens and something quick comes out. Told from `en.split` | n | one-shot, under 0.6 s; level `few` | 3 | model | 36 |
+
 ### Packages M1 and M2: the music (written as text, rendered)
 
 A score is a script that writes every note; a renderer turns it into stems. A plan comes before the notes:
@@ -340,6 +365,8 @@ the piece's identity, where its high point is and by what means, what each secti
 | | `out.bed` | One bar with a tail (11.4 s): the cello falls to D | a level with music is chosen; that level's music begins a bar later |
 | `mus.hour`, 32 bars at 60 BPM (128 s), D minor | `bed` | The Keeper's tune slowed: a far cello over pads and rubbed glass, a bare middle, then the way back | between the waves of The Last Hour |
 | `mus.rift`, 32 bars at 60 BPM (128 s), D minor | `bed` | Dark and deep: calls out of a tear, a low cello that answers and goes on alone | between the waves of The Rift |
+| `mus.siege`, three proposals of round 36, D Dorian | `bed` | A tavern in the village: lute, recorder, fiddle and hurdy-gurdy sing the Queen's Song, a round of the village's own | between the waves of The Amber Hive's Siege |
+| `mus.swarm`, three proposals of round 36, D Dorian | `bed` | The hive awake: a hum of many wings, sixes of plucked wood, a slow beat for a part of it; what is left of the same song, far slower | between the waves of its Swarming |
 
 The Keeper's and the Monolith's music are in [`bosses.md`](bosses.md). The two `mus.ridge` rows are the order of round 1. What the game plays of the Ridge's music is less: the one stem `bed` of direction C as
 round 2 made it (60 BPM, 32 bars, 128 s), near while no wave is out and far back under a wave, since the owner found music under a wave too much
