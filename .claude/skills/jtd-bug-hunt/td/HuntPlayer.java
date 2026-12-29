@@ -1,11 +1,14 @@
 package td;
 
+import td.board.Landmark;
 import td.dev.DevEffects;
 import td.effect.EffectKind;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyMob;
 import td.path.Point;
+import td.path.Vec2;
 import td.spell.SpellBar;
+import td.spell.SpellGround;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerTerm;
@@ -98,7 +101,21 @@ final class HuntPlayer {
         if (shape == AimShape.LINE_FREE || this.random.nextInt(25) == 0) {
             return head + "from " + this.spot() + " " + this.spot();
         }
+        if (shape == AimShape.BUILDING && this.random.nextInt(8) > 0) {
+            return head + "at " + this.building();
+        }
         return head + "at " + this.spot();
+    }
+
+    /** On one of the level's buildings, since a cast anywhere else is refused; anywhere where it has none. */
+    private String building() {
+        SpellGround ground = this.play.engine.getGameWorld().level();
+        List<Landmark> buildings = ground.landmarks().stream().filter(landmark -> landmark.kind().isBuilding()).toList();
+        if (buildings.isEmpty()) {
+            return this.spot();
+        }
+        Vec2 middle = ground.middleOf(buildings.get(this.random.nextInt(buildings.size())));
+        return String.format(Locale.ROOT, "%.1f %.1f", middle.x(), middle.y());
     }
 
     /** A place on the board worth aiming at: near an enemy mostly, on a tower at times, anywhere else. */

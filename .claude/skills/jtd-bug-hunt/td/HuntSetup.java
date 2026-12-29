@@ -71,7 +71,10 @@ record HuntSetup(long seed, int level, int waves, int credits, int lives, boolea
     }
 
     private LevelDefinition drawnBy(long seed) {
-        LevelDefinition built = new BuiltInLevelCatalog().levels().get(this.level);
+        LevelDefinition whole = new BuiltInLevelCatalog().levels().get(this.level);
+        // From a later round half the time: few plays last until a level's second act or its last lanes.
+        Random start = new Random(seed * 104_729 + 5);
+        LevelDefinition built = start.nextBoolean() ? whole.fromRound(1 + start.nextInt(whole.rounds().size())) : whole;
         if (this.credits > 0) {
             built = built.withStartingCredits(this.credits);
         }
