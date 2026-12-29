@@ -79,15 +79,6 @@ WET = kernel.sound(
     kernel.layer("swell", kernel.noise("pink"), around=[(0, 650), (0.15, 330)], q=0.7, below=1500, attack=0.012, hold=0.03, fall=0.26, gain=0),
     heard="f", level="few", seconds=0.35, air=-20)
 
-# What the honey's renders lack: one broad mass that comes down for 1.3 s, darker as it falls, and settles where it lands.
-HONEY_FALLS = kernel.sound(
-    "sp.honey.falls",
-    kernel.layer("mass", kernel.noise("pink"), above=130, below=[(0, 1300), (1.3, 620), (2.5, 260)],
-                 level=[(0, -15), (0.7, -6), (1.25, 0), (1.55, -5), (2.0, -15), (2.5, -60)], attack=0.03, gain=0, drive=4),
-    kernel.layer("weight", kernel.noise("brown"), above=55, below=[(0, 240), (1.3, 170), (2.5, 110)],
-                 level=[(0, -26), (0.8, -11), (1.25, 0), (1.6, -8), (2.0, -20), (2.5, -60)], attack=0.03, gain=-4, drive=5),
-    heard="r", level="signal", seconds=2.5, air=None)
-
 # The depth of the pond under its leap and its falling back, for the heavier version: a swell with no edge, which a knock would be. It
 # comes after the leap's loudest moment, so that the pond itself stays as loud as in the plain version.
 POND_DEPTH = kernel.sound(
@@ -190,17 +181,50 @@ GAPES = kernel.sound(
 
 MUD_LIFTS = ("TrackType: SFX. A boot lifts out of thick sticky mud, one small round wet squelch that clings. Close dry recording, low and soft, very "
              "short, fast decay.")
-# The honey: a steady stream of syrup, played at half speed, for how it runs, and a slump of mud for where it lands. The stream has a
-# knock of its own at 0.47 s, as loud as the landing: it steps back there.
-HONEY = shot("sp.honey", "TrackType: SFX. A very thick heavy mass of syrup pours and slides down in one broad slow stream, viscous, gooey, continuous. Close "
-             "dry recording, low and dark, steady.",
-             2.55, heard="r", level="signal", rendered=4, unlined=True, slow=2, reach=1.3, attack=0.04, fade=0.45, below=2400, drive=5, seeds=(3,),
-             ride=([(0, 0), (0.4, 0), (0.44, -8), (0.54, -8), (0.6, 0)],),
-             parts=[part("lands", "TrackType: SFX. A great wall of thick wet mud slumps down slowly, a broad heavy sticky slide that ends in one deep soft thump and "
-                         "oozes to rest. Close dry recording, low and dark.",
-                         1.25, at=1.16, over=-3, rendered=4, seeds=(3,), reach=0.1, attack=0.09, fade=0.6, of="sp.honey", above=110, below=2400)],
-             added=HONEY_FALLS, adds="the broad mass that falls for 1.3 s and settles", over=-4,
-             listen_for="Meant as a wall of honey that comes down for 1.3 s, arrives and settles. Is it thick and slow? Is there water or a blast in it?")
+CHOCOLATE = ("TrackType: SFX. Molten chocolate pours in a thick wide stream into a deep pool of chocolate, silky smooth, heavy, bubbling softly. Close dry "
+             "recording, low and dark, continuous.")
+CREAM = ("TrackType: SFX. A huge wave of thick cream pours and rolls over in one smooth slow swell, heavy creamy liquid sloshing and glugging. Close dry "
+         "recording, low and dark, continuous.")
+BATTER = ("TrackType: SFX. Thick creamy batter pours from a big bucket into a full vat, a smooth heavy stream that folds over itself with deep round glugs. "
+          "Close dry recording, low and dark, continuous.")
+TANK = ("TrackType: SFX. A heavy mass of thick liquid sloshes across a large tank, one deep smooth swell that rolls over and runs back gurgling. Close dry "
+        "recording, low and dark.")
+YOGHURT = ("TrackType: SFX. A large pot of thick yoghurt is poured out all at once, soft wet slosh, creamy gulps and folds, slow and smooth. Close dry "
+           "recording, low and dark.")
+RUNS_OFF = ("TrackType: SFX. Thick creamy liquid runs off over a ledge and drains away, wet lively gurgles and soft plops, slower and slower. Close dry "
+            "recording, low and dark.")
+# The level of the honey's wave: the body that swells, the crest that opens as it rolls over, and what runs off.
+BODY = [(0, -9), (0.5, -7), (0.95, -4), (1.25, 0), (1.45, 0), (1.75, -4), (2.2, -8), (2.7, -13), (3.05, -26), (3.2, -60)]
+CREST = [(0, -27), (0.6, -15), (1.0, -7), (1.28, 0), (1.5, -1), (1.8, -8), (2.3, -17), (2.8, -28), (3.2, -60)]
+RUN = [(1.3, -14), (1.7, -3), (1.95, 0), (2.4, -4), (2.8, -9), (3.0, -18), (3.2, -60)]
+
+
+def honey(lower, *, creamy=-3, silky, runs, deep=None, evened=0.12, dulled=2400, **more):
+    """One thick wave out of many pours, none of which is one alone: `lower` moves them all by so many semitones, `creamy`, `silky` and `runs`
+    are the levels of its folds, its surface and its running off, `deep` that of two slower pours under it, or none. What runs off is kept low,
+    since its renders tick; one more pour does where it is raised, and `dulled` is that one's low-pass."""
+    def pour(name, words, seed, over, semitones, curve, at=0.0, reach=1.3, below=2400, within=0.06):
+        points = dict(sorted((max(0, round(when - at, 2)), level) for when, level in curve if when >= at - 0.6))
+        return part(name, words, round(3.15 - at, 2), at=at, over=over, rendered=4, seeds=(seed,), reach=reach, attack=0.08, fade=0.15,
+                    of="sp.honey", pitched=(semitones,), swell=(within, 12, list(points.items())), below=below)
+
+    pours = [pour("flow", CHOCOLATE, 3, 0, lower - 7, BODY), pour("flow2", CHOCOLATE, 2, -1, lower - 4, BODY), pour("flow3", CHOCOLATE, 6, -2, lower - 9, BODY, below=dulled),
+             pour("cream", CREAM, 2, creamy, lower - 7, CREST), pour("batter", BATTER, 3, creamy, lower - 9, BODY),
+             pour("rolls", TANK, 2, -1, lower - 7, CREST, 0.4, 0.9), pour("rolls2", TANK, 5, -2, lower - 4, CREST, 0.5, 0.8),
+             pour("silk", YOGHURT, 2, silky, lower - 13, CREST, below=1800),
+             pour("runs", RUNS_OFF, 2, runs, lower - 4, RUN, 1.3, 0.05, 1000, evened), pour("runs2", RUNS_OFF, 4, runs - 1, lower - 7, RUN, 1.42, 0.05, 1000, evened)]
+    if deep is not None:
+        pours += [pour("deep", TANK, 3, deep, -14, BODY, 0.2, 1.1, 500, 0.07), pour("deep2", CHOCOLATE, 1, deep - 1, -16, BODY, below=500, within=0.07)]
+    first = {key: pours[0][key] for key in ("rendered", "seeds", "reach", "attack", "fade", "pitched", "swell", "below")}
+    return shot("sp.honey", CHOCOLATE, pours[0]["most"], heard="r", level="signal", unlined=True, drive=5, parts=pours[1:], **first, **more)
+
+
+HONEY = [honey(0, silky=-10, runs=-8,
+               listen_for="Meant as one great thick wave of honey: it swells, rolls over at 1.3 s and runs off. Is it creamy and runny? Is it a wave, or a pot that gulps?"),
+         honey(4, silky=-9, runs=-8, evened=0.06, dulled=1200, version="runnier",
+               listen_for="Beside the plain version, the same wave thinner and livelier, with more running off: which one is the honey?"),
+         honey(-4, silky=-11, runs=-9, deep=-1, version="greater",
+               listen_for="Beside the plain version, the same wave slower and deeper, with more mass under it: which one is the honey?")]
 # One bare crest of a quarter of a millisecond stands alone in the falling back: the short dip of the level is there for it.
 SPLASH = shot("sp.splash", "TrackType: SFX. One huge splash of water in a pond, a great mass of water leaps up at once, then it falls back as heavy drops and "
               "runs off. Close dry outdoor recording, clean, fading out.",
@@ -428,9 +452,7 @@ CUES = [
          0.38, heard="n", level="few", rendered=3, unlined=True, reach=0.03, fade=0.5, above=60, below=1700, drive=3, seeds=(3, 4, 5),
          ride=([(0, 0), (0.1, 0), (0.15, -12)], [(0, 0), (0.19, 0), (0.23, -12)], [(0, 0), (0.16, 0), (0.21, -12)]),
          listen_for="Meant as amber that sticks to who touched it. Is it clearly smaller than sp.amber, and of the same stuff?"),
-    HONEY,
-    HONEY | dict(version="heavier", added=kernel.version(HONEY_FALLS, "heavier", weight=dict(gain=6)), over=0,
-                 listen_for="Beside the plain version, the same with more low weight in what falls: which one is the honey?"),
+    *HONEY,
     SPLASH,
     SPLASH | dict(version="heavier", added=POND_DEPTH, adds="a low swell under the leap and the falling back", over=-7,
                   listen_for="Beside the plain version, the same with more depth under the leap: which one is the pond?"),
@@ -699,12 +721,14 @@ def make(cue, rendered, take, source):
         "model": NAME, "prompt": cue["prompt"], "seeds": seeds, "steps": STEPS, "rendered_seconds": cue["rendered"]}
         | {part["id"].rsplit(".", 1)[1]: {"prompt": part["prompt"], "seeds": [seed for _, seed in asks(part)],
                                           "rendered_seconds": part["rendered"]} for part in edges(cue)}
-        | ({"parts": [{key: part[key] for key in ("name", "of", "prompt", "seeds", "rendered", "cross", "at", "over", "slow", "above", "below", "ride", "tamed",
+        | ({"parts": [{key: part[key] for key in ("name", "of", "prompt", "seeds", "rendered", "cross", "at", "over", "slow", "above", "below", "ride", "swell", "pitched", "tamed",
                                                     "turned") if key in part}
                        for part in cue["parts"]]} if "parts" in cue else {})
         | ({"added": f"a layer from code, {cue['over']} dB against the render: {cue['adds']}"} if "added" in cue else {})
         | ({"driven": f"its crests rounded by a drive of {cue['drive']} dB"} if "drive" in cue else {})
         | ({"ridden": f"the render's level moved along (seconds, dB), a list for each take: {list(cue['ride'])}"} if "ride" in cue else {})
+        | ({"swollen": f"drawn along a curve of (seconds, dB) within {cue['swell'][0]} s, raised by {cue['swell'][1]} dB at most: {list(cue['swell'][2])}"}
+           if "swell" in cue else {})
         | ({"pitched": f"moved by {', '.join(f'{steps:+g}' for steps in cue['pitched'])} semitones, and as much faster or slower"} if "pitched" in cue else {})
         | ({"dipped": f"{cue['dipped'][2]} dB in a band round {cue['dipped'][0]} Hz, Q {cue['dipped'][1]}"} if "dipped" in cue else {})
         | ({"order": cue["order"]} if "order" in cue else {})
@@ -745,6 +769,7 @@ def shaped(cue, x):
 
 def ridden(cue, x, number):
     """The take with its level moved along the points of its `ride`, their corners rounded so that no bend makes an edge."""
+    x = swollen(cue, x)
     if "ride" not in cue:
         return x
     points = cue["ride"][number]
@@ -752,6 +777,21 @@ def ridden(cue, x, number):
     window = np.hanning(soft + 2)[1:-1]
     level = np.interp(np.arange(-soft, n + soft) / kernel.RATE, *np.array(points, dtype=float).T)
     return x * kernel.amplitude(np.convolve(level, window / window.sum(), "same")[soft:soft + n])[:, None]
+
+
+def swollen(cue, x):
+    """The render drawn along the curve of its `swell`: where it runs thin it is raised and where a gulp stands out it is lowered, so
+    that one wave comes of a pour that gulps as it likes."""
+    if "swell" not in cue:
+        return x
+    seconds, most, points = cue["swell"]
+    window = np.hanning(round(2 * seconds * kernel.RATE) + 2)[1:-1]
+    power = signal.fftconvolve(np.mean(x ** 2, axis=1), window / window.sum(), "same")
+    curve = np.interp(np.arange(len(x)) / kernel.RATE, *np.array(points, dtype=float).T)
+    off = curve - 10 * np.log10(np.maximum(power, 1e-12))
+    gain = np.clip(off - np.median(off), -np.inf, most)
+    return x * kernel.amplitude(signal.fftconvolve(np.pad(gain, len(window) // 2, "edge"), window / window.sum(), "same")
+                                [len(window) // 2:len(window) // 2 + len(x)])[:, None]
 
 
 def unlined(x):

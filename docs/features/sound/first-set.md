@@ -299,12 +299,14 @@ heard every few seconds and `sp.archers.shot` three times a second for 20 s, so 
 The owner hears them on a page of their own, <https://claude.ai/artifact/AT1PJ5rhf3qMTBVunWDZSG> (private), since the catalogue has no room for another
 round. Its collection `ratings` holds an answer a sound; `preferred` names one of two unnamed versions: `sp.honey` A is the heavier one and
 B the plain, `sp.splash` A is the plain one and B the heavier.
+Round 35, `sp.honey` made anew out of the model's liquid alone, is on the same page, its answer under `sp_honey_r35`: A is the greater one, B the
+runnier, C the plain. The plain and the heavier of round 34 had noise from code in them, and are not what the row below asks for.
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
 | `sp.amber` | The player drops a lump of amber on the lane: heavy, sticky, it lands and stays | n | one-shot, under 0.8 s | 2 | model | 34 |
 | `sp.amber.taken` | It sticks to whoever touched it: a short wet cling, clearly smaller than `sp.amber` | n | one-shot, under 0.4 s; level `few` | 3 | model | 34 |
-| `sp.honey` | A wall of honey comes down the whole comb in 1.3 s and drags everyone down: a broad, thick, falling mass that arrives and settles. The Siege's one big moment a round; no blast, no water. Two versions, the second heavier | r | one-shot, under 2.6 s; it arrives at 1.3 s | 1 | model | 34 |
+| `sp.honey` | A wall of honey comes down the whole comb in 1.3 s and drags everyone down: one great thick wave, creamy and runny, that swells, rolls over and runs off. The Siege's one big moment a round; no blast, no clean thin water, no surf or hiss. Three versions: the plain, one runnier, one greater (slower and deeper) | r | one-shot, under 3.2 s; it arrives at 1.3 s | 1 | model | 35 |
 | `sp.archers` | The village's bowmen take their post on a roof: feet on wood and bows made ready, human and small | n | one-shot, under 1 s | 2 | model | 34 |
 | `sp.archers.shot` | Two arrows let go at once: string and a short thin flight; soft, short and never tiring | m | one-shot, under 0.25 s; -27 LUFS | 5 | model | 34 |
 | `sp.splash` | The pond leaps over its banks onto everyone round it: one great clean splash and its water falling back. The Swarming's one big moment a round. Two versions, the second heavier | r | one-shot, under 2.5 s | 1 | model | 34 |
