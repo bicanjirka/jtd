@@ -1041,6 +1041,8 @@ the Rift's Morale and Breach, and The Amber Hive's four (`docs/TUNING.md`, "The 
 - **Where:** the constants of `MoraleSpell`, `BreachSpell`, `AmberSpell`, `HoneySpell`, `ArcherSpell` and `SplashSpell` (`td.spell`), and the
   `AMBERED` row of `EffectKind`.
 - **Approach:** through `PlayCheck` on the Rift and on The Amber Hive.
+- **Known already:** one Amber on the Grandmaster is worth more than a quarter of the purse, and the Pond Splash next to nothing for a defence that neither freezes nor leaves
+  grounds. A slow or a shove back in the splash itself would help every defence; the owner decides whether it gets one.
 
 ### Whether a long burn takes too much resilience is not judged
 

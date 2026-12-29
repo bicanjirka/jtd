@@ -114,6 +114,29 @@ No tower carries the Swarming: by lot, defences with a Scorcher hold rounds 13, 
 with an Obelisk 1.5 to 3.2 times. So round 15's Champion is not Fireproof.
 `RoundBench` on rounds 8, 13 and 15 (Tier IV teams, no spells) agrees: no whole build of the nine tried, the two of fire among them, beats the standard team by more than its error.
 
+## The Amber Hive's spells (2026-12-29)
+
+The numbers are the first guesses the owner gave or let be chosen; one short pass weighed them and changed none. Each figure is a defence drawn by lot (the round's
+purse, the towers with the XP of that round, 100 of them, error about 5 points) fighting one round with the spell cast by the house, against the same defences without it
+and with a tenth or a quarter more credits. Scratch tools; no player has played the level with them.
+
+| Spell | Round | Clean without | With one cast | With 10% / 25% more credits |
+| --- | --- | --- | --- | --- |
+| Amber, -40% speed, -200 agility and resilience | 10, the Grandmaster | 16% | 70% | 23% / 40% |
+| Honey Wall | 8, the Elite Golem | 1% | 41% | 1% / 6% |
+| Honey Wall | 10 (it leaves a Boss) | 16% | 14% | 23% / 40% |
+| Archers, two casts | 13, at 45% health | 53% | 77% | 65% / 81% |
+| Pond Splash | 13, at 45% health | 53% | 53% | 65% / 81% |
+
+- **Amber is worth most on one strong enemy**, since it lasts as long as its carrier. Weaker ambers on the same round and defences: -40% and -100 of both 62%, -25% and -200
+  50%, -25% and -100 36%, the slow alone 37%, the -200 alone 32%. -25% and -100 would be worth about a quarter of the purse. The owner's numbers stay until the level's rounds are judged with the spells in.
+- **The Honey Wall sets back who has climbed far and brings on who has just come in**, so it holds the one enemy a gate is about and may let a few of the crowd by: at round 8 one life
+  or none lost fell from 98% to 85% of the defences while the clean ones rose.
+- **The Archers** are worth 15 to 25% of the purse for both casts together. One cast deals 7,200 damage at most, before armor.
+- **The Pond Splash pays only beside freezes and grounds.** Cast on a dozen or more in rounds 14 and 15 at 60% health it saved half a leak to one of 12 to 17 for the defences that
+  freeze, and nothing measurable for the rest. Wet for 20 s did no better than for 10: whoever is wet has died or gone by then. Whether it should do something for every defence is open (`TODO.md`).
+- `LevelDefinition.fromRound` does not bring the opening of key 2 forward, so a round fought alone has to open it by itself.
+
 ## What the final pass changed
 
 All of it is in the game since 2026-12-24, chosen pick against pick with everything else the same.
