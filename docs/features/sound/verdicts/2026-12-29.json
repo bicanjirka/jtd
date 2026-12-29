@@ -1,5 +1,5 @@
 {
- "read": "2026-12-29, rounds 34 and 35, the Amber Hive's spells, from the store of their own page",
+ "read": "2026-12-29, rounds 34, 35 and 38, the Amber Hive's spells, from the store of their own page",
  "ratings": [
   {
    "id": "sp.amber_model_r34",
@@ -96,6 +96,30 @@
     "verdict": "keep",
     "way": "model, greater"
    }
+  },
+  {
+   "id": "sp.splash.ebb_model_r38",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.splash.ebb",
+    "note": "",
+    "round": 38,
+    "saved_at": "2026-12-29T16:14:15.014Z",
+    "verdict": "keep",
+    "way": "model"
+   }
+  },
+  {
+   "id": "sp.splash.home_model_r38",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.splash.home",
+    "note": "",
+    "round": 38,
+    "saved_at": "2026-12-29T16:14:15.014Z",
+    "verdict": "keep",
+    "way": "model"
+   }
   }
  ],
  "comparisons": [
@@ -147,6 +171,50 @@
      }
     ]
    }
+  },
+  {
+   "id": "sp.splash.ebb_model--deeper-r38_model-r38",
+   "data": {
+    "best": "model",
+    "blind_best": "B",
+    "id": "sp.splash.ebb",
+    "note": "",
+    "saved_at": "2026-12-29T16:14:15.014Z",
+    "ways": [
+     {
+      "round": 38,
+      "shown_as": "A",
+      "way": "model, deeper"
+     },
+     {
+      "round": 38,
+      "shown_as": "B",
+      "way": "model"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sp.splash.home_model--deeper-r38_model-r38",
+   "data": {
+    "best": "model",
+    "blind_best": "B",
+    "id": "sp.splash.home",
+    "note": "",
+    "saved_at": "2026-12-29T16:14:15.014Z",
+    "ways": [
+     {
+      "round": 38,
+      "shown_as": "A",
+      "way": "model, deeper"
+     },
+     {
+      "round": 38,
+      "shown_as": "B",
+      "way": "model"
+     }
+    ]
+   }
   }
  ],
  "notes": [
@@ -154,6 +222,11 @@
    "id": "sp.splash",
    "where": "decided here after the answer",
    "note": "no difference was named between the two, so the plain version ships"
+  },
+  {
+   "id": "sp.splash.ebb, sp.splash.home",
+   "where": "the page's one answer",
+   "note": "rated together, over the film of the spell"
   }
  ]
 }

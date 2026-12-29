@@ -232,6 +232,24 @@ SPLASH = shot("sp.splash", "TrackType: SFX. One huge splash of water in a pond, 
               ride=([(0, 0), (1.5415, 0), (1.5432, -10), (1.5456, -10), (1.5475, 0)],),
               listen_for="Meant as a pond that leaps over its banks and falls back. Is it one great splash? Is it larger than en.raincloud.burst?")
 
+# What follows the leap: the water runs back with whom it carries, and closes over them. Two sounds, since the spell's rule times each: the
+# first is loudest where the pull ends, which is where the second begins.
+RUNS_BACK = ("TrackType: SFX. A wave of shallow water runs back over smooth ground and drains away, one flowing rush that gathers speed and "
+             "is sucked in. Close dry outdoor recording, clean, liquid.")
+DRAIN = ("TrackType: SFX. Water is drawn strongly down a wide drain, a liquid slurping rush that swells and ends in a gulp. "
+         "Close dry recording, clean, deep.")
+CLOSES_OVER = ("TrackType: SFX. A heavy body of water slaps together and closes over in a pond, one deep round plunge, then it laps gently at the "
+               "bank. Close dry outdoor recording, clean, fading out.")
+SINKS = ("TrackType: SFX. Something large sinks into deep water, a deep soft gulp as the water closes over it, then a few slow bubbles. "
+         "Close dry recording, clean, round.")
+PULL = [(0, -18), (0.3, -10), (0.6, -3), (0.78, 0), (0.86, -2), (1.0, -13), (1.15, -40)]
+SPLASH_EBB = shot("sp.splash.ebb", RUNS_BACK, 1.15, heard="r", level="act", rendered=3, unlined=True, reach=0.3, attack=0.03, fade=0.2, drive=3, seeds=(1,),
+                  swell=(0.08, 9, PULL),
+                  listen_for="Meant as the water running back into the pond and taking everyone along. Does it draw them in, or only run?")
+SPLASH_HOME = shot("sp.splash.home", CLOSES_OVER, 1.3, heard="r", level="act", rendered=3, unlined=True, reach=0.06, fade=0.4, drive=3, seeds=(2,),
+                   listen_for="Meant as the pond closing over whom it has taken, and rocking until it lies still. Is it an end, or one more splash?")
+
+
 # A prompt names the source, what it does and for how long, and the recording, as the model's prompt guide asks, with the tag
 # that guide gives for effects. The model takes no "not": what must be absent is left unsaid or put as its opposite.
 BLOW = kernel.sound(
@@ -453,6 +471,14 @@ CUES = [
          ride=([(0, 0), (0.1, 0), (0.15, -12)], [(0, 0), (0.19, 0), (0.23, -12)], [(0, 0), (0.16, 0), (0.21, -12)]),
          listen_for="Meant as amber that sticks to who touched it. Is it clearly smaller than sp.amber, and of the same stuff?"),
     *HONEY,
+    SPLASH_EBB,
+    SPLASH_EBB | dict(version="deeper", listen_for="Beside the plain version, with the slurp of a drain under it: which one pulls?",
+                      parts=[part("drain", DRAIN, 1.15, at=0, over=-3, rendered=3, seeds=(2,), reach=0.3, attack=0.03, fade=0.2, of="sp.splash.ebb",
+                                  pitched=(-3,), swell=(0.08, 9, PULL), below=1800)]),
+    SPLASH_HOME,
+    SPLASH_HOME | dict(version="deeper", listen_for="Beside the plain version, with a deep gulp under it: which one closes over them?",
+                       parts=[part("gulp", SINKS, 1.0, at=0.02, over=-3, rendered=3, seeds=(4,), reach=0.03, fade=0.4, of="sp.splash.home", pitched=(-2,),
+                                   below=1800)]),
     SPLASH,
     SPLASH | dict(version="heavier", added=POND_DEPTH, adds="a low swell under the leap and the falling back", over=-7,
                   listen_for="Beside the plain version, the same with more depth under the leap: which one is the pond?"),

@@ -69,6 +69,7 @@ def main():
     with ThreadPoolExecutor(AT_ONCE) as pool:
         for sound, clip in zip(sounds, pool.map(lambda sound: clipped(sound, moments, problems), sounds)):
             sound["clip"] = clip
+    share_clips(sounds)
     write_lines("moments.json", moments)
     write_lines("sounds.json", sounds)
     write_lines("checks.json", questions["checks"])
@@ -151,6 +152,17 @@ def clipped(sound, moments, problems):
     target = SITE / "clips" / f"{name}.mp4"
     joined(moment, target, start, LOOP_CLIP_SECONDS if sound["loop"] else CLIP_SECONDS)
     return {"src": f"clips/{target.name}", "moment": moment["id"], "at": round(at - start, 2)}
+
+
+def share_clips(sounds):
+    """Leaves one file of the clips that are the same cut of a film: sounds that begin within the same second."""
+    first = {}
+    for clip in filter(None, (sound["clip"] for sound in sounds)):
+        path = SITE / clip["src"]
+        kept = first.setdefault(digest([path]), clip["src"])
+        if kept != clip["src"]:
+            path.unlink()
+            clip["src"] = kept
 
 
 def packed(moment, problems):

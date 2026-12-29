@@ -301,6 +301,8 @@ round. Its collection `ratings` holds an answer a sound; `preferred` names one o
 B the plain, `sp.splash` A is the plain one and B the heavier.
 Round 35, `sp.honey` made anew out of the model's liquid alone, is on the same page, its answer under `sp_honey_r35`: A is the greater one, B the
 runnier, C the plain. The plain and the heavier of round 34 had noise from code in them, and are not what the row below asks for.
+Round 38, what follows the splash now that the pond drags them in, is there too, its answer for both sounds under `sp_splash_r38`: A is the deeper
+version of each, B the plain. The owner kept B. The splash of round 34 stays as it was kept.
 
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
@@ -310,6 +312,8 @@ runnier, C the plain. The plain and the heavier of round 34 had noise from code 
 | `sp.archers` | The village's bowmen take their post on a roof: feet on wood and bows made ready, human and small | n | one-shot, under 1 s | 2 | model | 34 |
 | `sp.archers.shot` | Two arrows let go at once: string and a short thin flight; soft, short and never tiring | m | one-shot, under 0.25 s; -27 LUFS | 5 | model | 34 |
 | `sp.splash` | The pond leaps over its banks onto everyone round it: one great clean splash and its water falling back. The Swarming's one big moment a round. Two versions, the second heavier | r | one-shot, under 2.5 s | 1 | model | 34 |
+| `sp.splash.ebb` | The splash's water runs back into the pond and takes everyone along: a rush that swells to its loudest as the pull ends, 0.8 s in. It begins with the pull | r | one-shot, under 1.2 s | 1 | model | 38 |
+| `sp.splash.home` | The pond closes over whom it has taken: one round plunge, then it rocks and lies still. It begins as the pull ends | r | one-shot, under 1.4 s | 1 | model | 38 |
 | `ui.spell.ready.honey` | The Honey Wall is open to the player, once a level: the ready chime, and something slow, warm and thick | r | one-shot, under 0.5 s | 1 | code | 34 |
 
 Silent on purpose in this set: damage over time, a status put on or worn off, a heal, an enemy's steps, the

@@ -241,6 +241,8 @@ public enum Cue {
     SP_SHOCKWAVE("sp.shockwave", CueKind.ONCE),
     SP_SOULHUNT("sp.soulhunt", CueKind.ONCE),
     SP_SPLASH("sp.splash", CueKind.ONCE),
+    SP_SPLASH_EBB("sp.splash.ebb", CueKind.ONCE),
+    SP_SPLASH_HOME("sp.splash.home", CueKind.ONCE),
     SP_STORMCLOUD("sp.stormcloud", CueKind.ONCE),
     SP_THUNDERSTRIKE("sp.thunderstrike", CueKind.ONCE),
     SP_WHITEOUT("sp.whiteout", CueKind.ONCE),

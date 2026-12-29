@@ -281,6 +281,8 @@ final class CueRules {
                 row(Cue.SP_SHOCKWAVE, few()),
                 row(Cue.SP_SOULHUNT, ownAct()),
                 row(Cue.SP_SPLASH, ownAct()),
+                row(Cue.SP_SPLASH_EBB, ownAct()),
+                row(Cue.SP_SPLASH_HOME, ownAct()),
                 row(Cue.SP_STORMCLOUD, ownAct()),
                 row(Cue.SP_THUNDERSTRIKE, announced()),
                 row(Cue.SP_WHITEOUT, ownAct()),

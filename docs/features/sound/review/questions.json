@@ -121,7 +121,7 @@
      "shows": "Morale on an enemy at 6 seconds and on a tower at 18, the Breach ready at 10, opened at 23, and those it took back at 25.",
      "ask": "Does each tell what the spell does? Do you hear that they are back?"},
     {"id": "SpellsOfTheHive", "group": "Your acts and spells", "name": "Amber, honey, archers and the pond", "args": ["scene=SpellsOfTheHive"],
-     "shows": "Amber cast at 3 seconds, taken at 6.6 and passed on at 6.9; the Honey Wall ready at 17.5, and down at 50.3; from 16 on more amber, cast right onto enemies; archers from 90, shooting from 92, and the Pond Splash at 93.8.",
+     "shows": "Amber cast at 3 seconds, taken at 6.6 and passed on at 6.9; the Honey Wall ready at 17.5, and down at 50.3; from 16 on more amber, cast right onto enemies; archers from 90, shooting from 92, and the Pond Splash at 93.8, whose water runs back at 94.2 and closes over them at 95.",
      "ask": "Does each tell what the spell does? Do the archers tire you, or cover the rest?"},
     {"id": "StoppedTowers", "group": "Your acts and spells", "name": "Towers jammed and blinded", "args": ["scene=StoppedTowers"],
      "shows": "Jammers walk past the towers and a blinding field stays among them until the wave ends. The jamming hums as long as a jammer lives. Each tower tells as it works again.",

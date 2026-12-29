@@ -43,7 +43,7 @@ final class LevelSpellSoundings {
                 case BreachMark breach -> this.listBreach(breach);
                 case AmberMark amber -> this.listAmber(amber);
                 case ArcherMark archers -> this.listArchers(archers);
-                case SplashMark splash -> this.heard.addRecent(Cue.SP_SPLASH, SoundSource.game(), splash.from(), splash.at().x());
+                case SplashMark splash -> this.listSplash(splash);
                 case HoneyMark honey -> this.heard.addRecent(Cue.SP_HONEY, SoundSource.game(), honey.from(), honey.edge() / 2);
             }
         }
@@ -89,6 +89,13 @@ final class LevelSpellSoundings {
         if (!mark.aims().isEmpty()) {
             this.heard.addRecent(Cue.SP_ARCHERS_SHOT, SoundSource.game(), mark.shot(), mark.at().x());
         }
+    }
+
+    /** The leap, the water that runs back with whom it takes, and the pond closing over them. */
+    private void listSplash(SplashMark mark) {
+        this.heard.addRecent(Cue.SP_SPLASH, SoundSource.game(), mark.from(), mark.at().x());
+        this.heard.addRecent(Cue.SP_SPLASH_EBB, SoundSource.game(), mark.ebbs(), mark.at().x());
+        this.heard.addRecent(Cue.SP_SPLASH_HOME, SoundSource.game(), mark.home(), mark.at().x());
     }
 
     /** Told once a level, as it is first the player's: that a round sent renews it is no news. Opened as a boss fell, it waits. */

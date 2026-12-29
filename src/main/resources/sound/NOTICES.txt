@@ -127,6 +127,8 @@ sp.menhir
 sp.menhir.end
 sp.shockwave
 sp.splash
+sp.splash.ebb
+sp.splash.home
 sp.stormcloud
 sp.thunderstrike
 sp.whiteout.roar

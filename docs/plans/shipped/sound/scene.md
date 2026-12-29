@@ -322,6 +322,8 @@ same archive), written before the code; where the code reads otherwise, this sec
 | `sp.archers.shot` | the same mark once it has shot | game, so that volleys of two posts that fall together are one | its `shot()` | a second | crowd, many |
 | `sp.honey` | the honey's mark, placed in the middle of what it covers | game | its `from()` | a second | own act |
 | `sp.splash` | the splash's mark | game | its `from()` | a second | own act |
+| `sp.splash.ebb` | the same mark once its water runs back | game | its `ebbs()` | a second | own act |
+| `sp.splash.home` | the same mark once its water is in the pond again | game | its `home()` | a second | own act |
 | `ui.spell.ready.honey` | the Honey Wall's slot, as the Breach's | the slot | - | from then on | announce |
 | `tw.resumed` | `Tower.ticksSinceHeld`, once the tower has been free for 0.2 s | the tower | the last tick it was held | a second | announce |
 | `loop.iceshockwave` | `spellMarks().rings()` | the tower | - | while a ring grows, past the wave's end too | loop |
