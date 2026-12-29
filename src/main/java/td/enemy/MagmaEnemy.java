@@ -73,7 +73,7 @@ final class MagmaEnemy {
                         .withoutAbility("lastStand")
                         .withMoreAbilities(eruption())
                         .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DIM))
-                                .thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK))))
+                                .thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK)).withDrawnOutPause()))
                 .build());
     }
 

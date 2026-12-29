@@ -18,7 +18,7 @@ record CalderaPoses(boolean erupted, Crust crust) {
     /** How far its eruption throws, in cells. */
     static final float ERUPTION_CELLS = 5f;
     /** How long the eruption lasts: what is left of the turn once it breaks, and then on the tick clock. */
-    static final float TURN_SECONDS = TurnLengths.secondsOnceBroken(PhaseTurn.Occasion.PHASE_BEGAN);
+    static final float TURN_SECONDS = TurnLengths.secondsOnceBroken(PhaseTurn.Occasion.DRAWN_OUT_PHASE_BEGAN);
     static final float ERUPTION_SECONDS = TURN_SECONDS + (float) MomentLength.SLOW.seconds();
     /** How long what it threw off burns: to the end of the turn, and then on the tick clock. */
     static final int BURNING_TICKS = 3 * MomentLength.LINGER.ticks();

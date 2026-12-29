@@ -83,6 +83,8 @@ public record Phases(BoardMood first, List<Phase> later, End end, boolean heldDo
         IF_LAST,
         /** Never: it begins without a sign on the board but its mood, there at once. */
         NEVER,
+        /** Always, and for somewhat longer than a last phase does. */
+        DRAWN_OUT,
         /** Always, and for long. */
         LONG
     }
@@ -160,6 +162,11 @@ public record Phases(BoardMood first, List<Phase> later, End end, boolean heldDo
         return this.withLastPausing(Pause.NEVER);
     }
 
+    /** The game stands still somewhat longer than for a last phase as the last phase so far begins, whatever comes after it. */
+    public Phases withDrawnOutPause() {
+        return this.withLastPausing(Pause.DRAWN_OUT);
+    }
+
     /** The game stands still for long as the last phase so far begins, whatever comes after it. */
     public Phases withLongPause() {
         return this.withLastPausing(Pause.LONG);
@@ -228,13 +235,17 @@ public record Phases(BoardMood first, List<Phase> later, End end, boolean heldDo
         return switch (this.later.get(reached - 1).pause()) {
             case IF_LAST -> this.later.stream().skip(reached).allMatch(phase -> phase.pause() == Pause.NEVER);
             case NEVER -> false;
-            case LONG -> true;
+            case DRAWN_OUT, LONG -> true;
         };
     }
 
     /** What the game stands still for as phase {@code reached} begins, if it does. */
     PhaseTurn.Occasion occasionOf(int reached) {
-        return this.later.get(reached - 1).pause() == Pause.LONG ? PhaseTurn.Occasion.LONG_PHASE_BEGAN : PhaseTurn.Occasion.PHASE_BEGAN;
+        return switch (this.later.get(reached - 1).pause()) {
+            case IF_LAST, NEVER -> PhaseTurn.Occasion.PHASE_BEGAN;
+            case DRAWN_OUT -> PhaseTurn.Occasion.DRAWN_OUT_PHASE_BEGAN;
+            case LONG -> PhaseTurn.Occasion.LONG_PHASE_BEGAN;
+        };
     }
 
     /** Whether phase {@code reached}, a later one, begins without a sign. */

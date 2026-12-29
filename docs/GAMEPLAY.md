@@ -452,7 +452,7 @@ of its own:
   chevrons run backwards. Each phase may darken the board's ground, whose
   light returns when the boss falls, or a moment after. What it does only in some of its phases it never does in another: a cast it was
   winding up as such a phase ended is lost.
-- **The standstill:** as its last phase begins the game stands still for 2.4 seconds, or once it is out of the ice if it
+- **The standstill:** as its last phase begins the game stands still for 2.4 seconds (3.8 for the Caldera's eruption), or once it is out of the ice if it
   is frozen then; the phases before begin while the game plays on. A fight may stand still at another phase instead, and
   once more, for 3.6 seconds, as it ends. A fight may also stand still, briefly, for something its boss does, as every
   time it turns time back.

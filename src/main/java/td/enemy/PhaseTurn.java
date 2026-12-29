@@ -31,6 +31,8 @@ public final class PhaseTurn {
     /** What the game stands still for. */
     public enum Occasion {
         PHASE_BEGAN,
+        /** A phase began that is led over to by a few bars. */
+        DRAWN_OUT_PHASE_BEGAN,
         /** A phase began that is led over to at length. */
         LONG_PHASE_BEGAN,
         FIGHT_ENDED,
