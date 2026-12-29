@@ -1,0 +1,38 @@
+{
+ "read": "2026-12-29, round 41, the Caldera's music, from the store of its own page",
+ "ratings": [
+  {
+   "id": "mus_caldera_sketch_1",
+   "data": {
+    "gain_db": 0,
+    "id": "mus.caldera.sketch.1",
+    "note": "",
+    "round": 41,
+    "saved_at": "2026-12-29T22:50:01.025Z",
+    "verdict": "drop"
+   }
+  },
+  {
+   "id": "mus_caldera_sketch_2",
+   "data": {
+    "gain_db": 0,
+    "id": "mus.caldera.sketch.2",
+    "note": "",
+    "round": 41,
+    "saved_at": "2026-12-29T22:49:59.575Z",
+    "verdict": "drop"
+   }
+  },
+  {
+   "id": "mus_caldera_sketch_3",
+   "data": {
+    "gain_db": 0,
+    "id": "mus.caldera.sketch.3",
+    "note": "the feel is the right direction, dark industrial hypnotic techno, but written anew from nothing: little acid, no cello, heavy bass, true to underground techno, after research into how such tracks are made",
+    "round": 41,
+    "saved_at": "2026-12-29T22:49:58.931Z",
+    "verdict": "change"
+   }
+  }
+ ]
+}

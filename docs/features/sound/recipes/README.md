@@ -1,7 +1,7 @@
 # Recipes: every effect and ambience as text
 
 `kernel.py` makes the sounds, `render.py` writes the files, `E1/` and `E2/` hold the recipes, `B1/` to `B4/` those of the bosses (`../bosses.md`), a file a boss.
-`L1/` holds the first takes asked of the local model, `F1/` the recordings found, `M1/` to `M9/` the scores, `music/` what renders a score and
+`L1/` holds the first takes asked of the local model, `F1/` the recordings found, `M1/` and on the scores, `music/` what renders a score and
 what balances one by figures (`balance.py`).
 In such a file `SOUNDS` are the kernel's recipes and `CUES` what is asked of the local model, written with `shot`, `loop`, `part` and `bed` of `model.py`. Run from the
 repository's root:

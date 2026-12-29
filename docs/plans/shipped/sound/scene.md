@@ -427,6 +427,8 @@ What each says is in `docs/features/sound/bosses.md`; every boss has its own, an
 | `boss.caldera.erupts` | phase 1 | the phase | as every phase | always |
 | `boss.caldera.lava` | it shows its last phase | - | while it lives | loop, -4 dB |
 
+- **Its music is a `Fight` with a voice:** `OPEN` from a freeze until `boss.caldera.shuts` would sound, else `SHUT` (`CalderaSoundings.isOpen`); its force is its phase. The music does not give way to its
+  own sounds, though their tiers call.
 - **How the plates fall is `td.enemy.CrustFall`'s,** which `CalderaSwing` and the reader both go by: the sound may not ask the look. What the eruption throws off is no thaw: `hadEffect` forgets what was before the phase.
 
 ### The Landslide

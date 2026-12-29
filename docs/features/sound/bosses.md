@@ -345,6 +345,18 @@ A walking volcano shut in its crust; cold is the only key, and each time it open
 | `boss.caldera.lava` | It can no longer close over what is inside: an open furnace heard from afar, low and steady, with one heavy slow plop in each round at the most; never tar's bubbling | from its eruption to its end | loop, 6.1 s | 1 | model | 8 |
 | `boss.caldera.fall` | The fire goes out: floes grind out over the board and stop, the furnace behind them dies down to nothing, and stone settles with dull knocks. No hiss and no explosion: that was the eruption | r | one-shot, under 4 s; blow at 0 s | 1 | model | 8 |
 
+**Her music** (`mus.caldera`, one note, G, 135 BPM; `recipes/M11/caldera.py`; the owner's notes in `verdicts/2026-12-29-caldera.json` and `verdicts/2026-12-30-caldera.json`) is dark, industrial, hypnotic techno with a heavy bass,
+a shadow of acid and no cello: the sketch `hall` of `recipes/M11/caldera_techno.py`, which the owner kept, cut into loops of 32 bars, `walks` until she erupts and `rages` after it; what follows the sketch's own bars in them is new arrangement, let in by a review and not by ear. The whole track is in `base`, so that it
+holds up for a player who hardly ever freezes her. Her crust moves one layer: the figure sounds from inside her, foggy and under water, in `shut`, and as it is in `open`; one of the two always sounds, going by the same ticks
+as `boss.caldera.opens` and `.shuts` (`FightVoice`). Under her own sounds the music does not step back, since it tells the same moments. The game stands still 3.8 s for her eruption, two bars and the half beat the music
+waits for on average (`TurnLengths`): `erupts` has its blow where she bursts. **Who changes the tempo or that standstill breaks it.** `intro` and `end` frame the fight.
+
+What the genre asks for was read in guides, each a rule of thumb and none a standard: one pitch moved by filter, loudness and length, one odd loop against sixteen steps and filter sweeps of 32 to 64 bars
+([Myloops](https://www.myloops.net/programming-hypnotic-techno-sequences)); loops of 12, 14, 20 steps and a bass that never falls on the kick ([Groove](https://groove.computer/genres/hypnotic-techno/)); a rumble made of
+the kick's own tail through a reverb, a low pass at 130 to 250 Hz, drive, and a gain that steps aside for each kick ([Myloops](https://www.myloops.net/creating-techno-kick-rumbles),
+[MASTRNG](https://www.mastrng.com/techno-rumble/)); drums of the 909's kind, driven, with toms and iron between ([Attack](https://www.attackmagazine.com/technique/beat-dissected/industrial-techno/)); and few elements that never
+stop moving over kick and sub, as [Oscar Mulero](https://www.nastymagazine.com/art-culture/oscar-mulero-techno-alchemy/) tells of his own.
+
 ### The Landslide (the Golem's boss)
 
 A sleeping mountain made of eight golems. The player breaks it down to each of them, and when the last has fallen they are the mountain once more, and then the forest and the stars: awe, then being outnumbered, then something like mourning.

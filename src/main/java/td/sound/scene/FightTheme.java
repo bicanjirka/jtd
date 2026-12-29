@@ -6,5 +6,6 @@ public enum FightTheme {
     KEEPER,
     MONOLITH,
     HAUNTING,
-    GRANDMASTER
+    GRANDMASTER,
+    CALDERA
 }

@@ -157,7 +157,7 @@ final class CueAdmission {
     /** Whether something sounds that music and ambience give way to. */
     boolean isCalling() {
         for (CueState state : this.cues) {
-            if (state.rule.tier().isCalling() && state.taken() > 0) {
+            if (state.rule.isCalling() && state.taken() > 0) {
                 return true;
             }
         }

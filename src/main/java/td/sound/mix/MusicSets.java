@@ -57,6 +57,15 @@ public final class MusicSets {
     /** How much louder than it was made the last of the Knights is that he sends, whose track lies among those of the others, in decibels. */
     private static final double OVER_THE_CROWD = 3;
 
+    /** How long the Caldera's music leads in, and over as it erupts, in beats. */
+    private static final int CALDERA_LEADS = 16;
+    private static final int CALDERA_TURNS = 8;
+    /** How long its one layer takes to come out into the open, or to be shut in again. */
+    private static final double CRUST_MOVES = 0.05;
+    /** Long enough for the kick on the beat it leaves to ring out, which would be a bare tick else. */
+    private static final double LAST_KICK_RINGS = 0.15;
+    private static final String CALDERA = "mus.caldera";
+
     private final List<Place> places;
     private final List<Battle> fights;
 
@@ -124,7 +133,8 @@ public final class MusicSets {
                         fight(FightTheme.KEEPER, keeper(), keepersLast()),
                         fight(FightTheme.MONOLITH, monolith()),
                         fight(FightTheme.HAUNTING, haunting()),
-                        fight(FightTheme.GRANDMASTER, grandmaster())));
+                        fight(FightTheme.GRANDMASTER, grandmaster()),
+                        fight(FightTheme.CALDERA, caldera(), calderasLast())));
     }
 
     /** The menu's. A bar of it is one beat here, for it is left on the next one whenever a level is chosen. */
@@ -223,6 +233,27 @@ public final class MusicSets {
                 .withIntro(GRANDMASTER_LEADS, BEGINS, Stem.once("intro").at(0))
                 .withTurns(GRANDMASTER_TURNS, TURNS, Stem.once("breaks").at(0), Stem.once("gathers").at(0))
                 .withClock(MusicSet.Clock.OF_ITS_OWN);
+    }
+
+    /** Until it erupts. A bar of it is one beat here too, so that the eruption begins on one. */
+    private static MusicSet caldera() {
+        return MusicSet.of(CALDERA, 135, 1, crusted(MusicState.STANDS, "walks"))
+                .withIntro(CALDERA_LEADS, BEGINS, Stem.once("intro").at(0))
+                .withTurn(CALDERA_TURNS, LAST_KICK_RINGS, Stem.once("erupts").at(0))
+                .withClock(MusicSet.Clock.OF_ITS_OWN);
+    }
+
+    /** A set of its own, so that its first beat is as hard as the rest, while what erupted still rings out. */
+    private static MusicSet calderasLast() {
+        return MusicSet.of(CALDERA, 135, 1, crusted(MusicState.HARDER, "rages"),
+                in(MusicState.FIGHT_OVER, TURNS, Stem.onceToItsEnd("end").at(0)))
+                .withClock(MusicSet.Clock.OF_ITS_OWN);
+    }
+
+    /** The mix of a phase: all of it, and its one layer that sounds from behind the crust or in the open. */
+    private static MusicSet.Row crusted(MusicState state, String phase) {
+        return in(state, CRUST_MOVES, stem(phase + ".base", 0), Stem.partOf(FightVoice.SHUT, phase + ".shut").at(0),
+                Stem.partOf(FightVoice.OPEN, phase + ".open").at(0));
     }
 
     /** What the files of every stem are named, of all places and fights. */

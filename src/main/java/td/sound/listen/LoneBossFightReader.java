@@ -21,12 +21,18 @@ import java.util.Set;
 /** Where the fight with a boss that comes alone stands, for the music: it grows with what the boss does, or with its phases. */
 final class LoneBossFightReader {
 
+    private static final Set<FightVoice> SHUT = Set.of(FightVoice.SHUT);
+    private static final Set<FightVoice> OPEN = Set.of(FightVoice.OPEN);
+
     /** Of each boss that has music of its own. */
     private static final Map<BodyArchetype, Reading> READINGS = Map.of(
             BodyArchetype.KEEPER, (mob, stage, time) -> Fight.of(FightTheme.KEEPER, stage, keepersForce(mob, time)),
             BodyArchetype.MONOLITH, (mob, stage, _) -> Fight.of(FightTheme.MONOLITH, stage, mob.appearance().phase().reached()),
             BodyArchetype.HAUNTING, (mob, stage, _) -> hauntingsFight(mob, stage),
-            BodyArchetype.GRANDMASTER, (mob, stage, _) -> grandmastersFight(mob, stage));
+            BodyArchetype.GRANDMASTER, (mob, stage, _) -> grandmastersFight(mob, stage),
+            BodyArchetype.CALDERA, (mob, stage, _) -> Fight.of(FightTheme.CALDERA, stage, mob.appearance().phase().reached())
+                    .withVoices(CalderaSoundings.isOpen(mob) ? OPEN : SHUT));
+
     /** Whose voices the Grandmaster's Knights have: the first is the last to fall silent. */
     private static final List<FightVoice> KNIGHTS =
             List.of(FightVoice.FIRST, FightVoice.SECOND, FightVoice.THIRD, FightVoice.FOURTH, FightVoice.FIFTH);

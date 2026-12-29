@@ -1,0 +1,24 @@
+{
+ "read": "2026-12-30, round 43, the Caldera's music, from the store of its own page",
+ "ratings": [
+  {
+   "id": "mus_caldera_sketch_5",
+   "data": {
+    "gain_db": 0,
+    "id": "mus.caldera.sketch.5",
+    "note": "",
+    "round": 43,
+    "saved_at": "2026-12-29T23:29:27.711Z",
+    "verdict": "keep"
+   }
+  }
+ ],
+ "notes": [
+  {
+   "id": "mus.caldera",
+   "where": "the session, 2026-12-30",
+   "round": 45,
+   "note": "the bars that the loops add to the kept sketch may stay if a review by MUSIC.md passes them; it did, by figures, and nobody has heard them yet"
+  }
+ ]
+}

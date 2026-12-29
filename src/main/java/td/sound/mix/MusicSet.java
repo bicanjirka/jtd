@@ -33,7 +33,10 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int
         ordered.putAll(mixes);
         requireBars(name, ordered, MusicState.INTRO, introBars);
         requireBars(name, ordered, MusicState.TURNS_HARDER, turnBars);
-        requireBars(name, ordered, MusicState.TURNS_HARDEST, turnBars);
+        // One that grows harder only once has no second turn.
+        if (ordered.containsKey(MusicState.TURNS_HARDEST) || ordered.containsKey(MusicState.HARDEST)) {
+            requireBars(name, ordered, MusicState.TURNS_HARDEST, turnBars);
+        }
         requireBars(name, ordered, MusicState.LEAVES, outBars);
         ordered.forEach((state, mix) -> {
             if (mix.levels().stream().map(Level::stem).distinct().count() < mix.levels().size()) {
@@ -76,8 +79,7 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int
     /**
      * One stem.
      *
-     * @param voice whose part it is: it is heard only while that one still has a part in the fight. Empty for one that
-     *              hangs on nobody
+     * @param voice which part of the fight's it is: it is heard only while that one sounds. Empty for one that always does
      */
     record Stem(String name, Play play, Optional<FightVoice> voice) {
 
@@ -105,7 +107,7 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int
             return this.play != Play.LOOPS;
         }
 
-        /** Whether whoever it hangs on still has a part in {@code fight}; always where it hangs on nobody. */
+        /** Whether its part sounds in {@code fight}; always where it is no part. */
         boolean isHeardIn(Optional<Fight> fight) {
             // Asked at every block, which makes nothing: a filter here would need a predicate made at each call.
             return this.voice.isEmpty() || fight.isPresent() && fight.get().voices().contains(this.voice.get());
@@ -161,9 +163,15 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int
     }
 
     /**
-     * This set, which leads over for {@code bars} bars by {@code harder} as the fight grows harder, and by {@code hardest} as it
-     * does once more. Each begins on a bar line, and what else is heard is gone {@code seconds} later.
+     * This set, which leads over for {@code bars} bars by {@code harder} as the fight grows harder, which it does once. That
+     * begins on a bar line, and what else is heard is gone {@code seconds} later.
      */
+    MusicSet withTurn(int bars, double seconds, Level harder) {
+        return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, this.introBars, bars, this.outBars, this.clock,
+                this.mixesWith(in(MusicState.TURNS_HARDER, seconds, harder)));
+    }
+
+    /** The same for a fight that grows harder once more, by {@code hardest}. */
     MusicSet withTurns(int bars, double seconds, Level harder, Level hardest) {
         return new MusicSet(this.name, this.beatsAMinute, this.beatsABar, this.introBars, bars, this.outBars, this.clock,
                 this.mixesWith(in(MusicState.TURNS_HARDER, seconds, harder), in(MusicState.TURNS_HARDEST, seconds, hardest)));

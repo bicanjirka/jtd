@@ -81,6 +81,8 @@ EXCEPTIONS = (
     Row("mus.haunting.veil", "the version with the stroke and the acid line, not chosen"),
     Row("mus.haunting.many", "the same"),
     Row("mus.haunting.*", "the owner in a popup, 2026-12-27: kept, both versions share it", "score", 33),
+    Row("mus.caldera.sketch.*", "sketches, made to choose a direction"),
+    Row("mus.caldera.*", "kept on the page of round 43: the sketch hall; the bars its loops add, unheard, by the owner's word in the session, 2026-12-30, once a review passed them", "score", 45),
     Row("boss.haunting.held", "the same popup: kept", "code", 33),
     Row("boss.haunting.heals", "the same popup: kept", "code", 33),
     Row("amb.glassair", "the same answer: the level has no background sound"),

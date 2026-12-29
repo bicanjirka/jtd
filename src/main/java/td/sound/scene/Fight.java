@@ -8,7 +8,7 @@ import java.util.Set;
  * A boss's fight, for the music that follows it.
  *
  * @param force  how far it has grown beyond how it began, which is 0
- * @param voices who of it still has a part, in the order of {@link FightVoice}
+ * @param voices which parts of its music sound now, in the order of {@link FightVoice}
  * @param unseen whether the boss is there and cannot be seen, which has its music sound from far off
  */
 public record Fight(FightTheme theme, FightStage stage, int force, Set<FightVoice> voices, boolean unseen) {
@@ -20,7 +20,7 @@ public record Fight(FightTheme theme, FightStage stage, int force, Set<FightVoic
         voices = Collections.unmodifiableSet(ordered);
     }
 
-    /** One in plain sight, no part of whose music hangs on who still fights. */
+    /** One in plain sight, no part of whose music comes and goes. */
     public static Fight of(FightTheme theme, FightStage stage, int force) {
         return new Fight(theme, stage, force, Set.of(), false);
     }

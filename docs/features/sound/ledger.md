@@ -323,6 +323,10 @@ A row that says Apache-2.0 is of jTD's own work from before the project went ove
 | `set1/M8/r*/mus.swarm.sketch*` | `recipes/M8/swarm_sketches.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M9/r*/mus.grandmaster.sketch*` | `recipes/M9/grandmaster_sketches.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M9/r*/mus.grandmaster*` | `recipes/M9/grandmaster.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M11/r*/mus.caldera.sketch*` | `recipes/M11/caldera_sketches.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M11/r41/mus.caldera.sketch*` | `recipes/M11/caldera_sketches.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M11/r43/mus.caldera.sketch*` | `recipes/M11/caldera_techno.py` | PolyForm-Noncommercial-1.0.0 | jTD |
+| `set1/M11/r45/mus.caldera.*` | `recipes/M11/caldera.py` | PolyForm-Noncommercial-1.0.0 | jTD |
 | `set1/E1/r*/amb.thunder.near*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
 | `set1/E1/r*/amb.sand.worm*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
 | `set1/E1/r*/amb.hour.back*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |

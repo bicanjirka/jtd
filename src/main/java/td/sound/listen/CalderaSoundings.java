@@ -40,6 +40,18 @@ final class CalderaSoundings implements BossReader {
         }
     }
 
+    /** Whether its plates are off its core: from a freeze on until they are heard to fall shut. */
+    static boolean isOpen(DefinedEnemyMob mob) {
+        for (int thawed = 0; thawed <= CrustFall.SHUT_AFTER_TICKS; thawed++) {
+            if (mob.appearance().hadEffect(EffectKind.FREEZE, thawed)) {
+                int since = thawed - 1;
+                return since < CrustFall.AT_REST_AFTER_TICKS
+                        || since < CrustFall.SHUT_AFTER_TICKS && !wasChilled(mob, since - CrustFall.AT_REST_AFTER_TICKS);
+            }
+        }
+        return false;
+    }
+
     /** It thawed {@code since} ticks ago, and no freeze has caught its plates in their fall. */
     private static void listSlam(DefinedEnemyMob mob, int since, SoundSource source, SoundingList heard) {
         if (wasChilled(mob, since - CrustFall.AT_REST_AFTER_TICKS)) {

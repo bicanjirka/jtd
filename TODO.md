@@ -64,8 +64,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   boss's fight, as The Storm Ridge, The Last Hour and The Rift have them (what The Amber Hive still lacks is in `docs/features/sound/amber-hive.md`), and an ambience where the place asks for one; what it costs is in `docs/plans/shipped/sound.md`, "What the next
   change costs". The menu's theme leads into any level that has music by one bar in D: a level's music starts from
   there, or brings a way in of its own. Idea only.
-- **Music for the Caldera's fight**: the owner likes the beat of `boss.caldera.opens` and could imagine it as
-  the music of its fight (`docs/features/sound/verdicts/2026-12-26.json`). Idea only.
 - **No trumpet as a boss's fight begins**: it disturbs the owner there, who may drop it one day; most likely it is
   `sig.wave.start`, the call of every wave, so it could stay silent in a boss's round alone. Idea only.
 - **A click for every button** (`ui.click`): left out since keys bypass the buttons. Idea only.
