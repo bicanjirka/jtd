@@ -22,7 +22,7 @@ class SplashSpellTest {
     private final SplashSpell splash = new SplashSpell(this.world.enemies(), this.world::level, () -> this.tick, new RoundCast(() -> true));
 
     @Test
-    void everyoneWithinReachOfThePondIsWetAndSlowedABossTooAndNobodyBeyond() {
+    void everyoneWithinReachOfThePondIsWetAndHeldABossTooAndNobodyBeyond() {
         this.world.installLevel(this.world.level().withGround(BoardFixtures.groundWith(Landmark.at(LandmarkKind.POND, 0, 0))));
         DefinedEnemyMob far = this.mob(Rank.GRUNT);
         while (far.getX() <= (SplashSpell.RADIUS_CELLS + 1) * this.world.getBoard().scale()) {
@@ -32,15 +32,14 @@ class SplashSpellTest {
         DefinedEnemyMob boss = this.mob(Rank.BOSS);
         EnemyFixtures.tickEnemies(this.world, this.tick + 1, this.tick + 1);
 
-        float dry = boss.getSpeed();
         boolean cast = this.splash.cast(SpellAim.at(new Vec2(0, 0)));
         EnemyFixtures.tickEnemies(this.world, this.tick + 2, this.tick + 2);
 
         assertThat(cast).isTrue();
         assertThat(boss.hasEffect(EffectKind.WET)).isTrue();
-        assertThat(boss.getSpeed()).isLessThan(dry);
+        assertThat(boss.getSpeed()).isZero();
         assertThat(far.hasEffect(EffectKind.WET)).isFalse();
-        assertThat(far.hasEffect(EffectKind.CHILL)).isFalse();
+        assertThat(far.getSpeed()).isPositive();
     }
 
     @Test

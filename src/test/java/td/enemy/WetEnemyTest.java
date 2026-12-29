@@ -44,6 +44,16 @@ class WetEnemyTest {
     }
 
     @Test
+    void noHealTakesOnAWetEnemy() {
+        DefinedEnemyMob wet = this.mob();
+        wet.applyEffect(Effect.wet(WET_TICKS, DamageSink.none()));
+
+        wet.applyEffect(Effect.heal(1, FREEZE_TICKS, DamageSink.none()));
+
+        assertThat(wet.hasEffect(EffectKind.HEAL)).isFalse();
+    }
+
+    @Test
     void everyGroundReachesAnAirborneEnemyWhileItIsWetAndNoLonger() {
         DefinedEnemyMob flier = this.mob(GroundTrait.airborne());
         List<ZoneKind> floatedOver = Stream.of(ZoneKind.values()).filter(kind -> !flier.standsOn(kind)).toList();

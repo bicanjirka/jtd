@@ -6,6 +6,7 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
+import td.enemy.UndertowErrands;
 import td.path.Vec2;
 import td.tower.spell.AimMark;
 import td.tower.spell.AimPreview;
@@ -22,17 +23,22 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
- * Splash: the pond leaps over its banks and every enemy round it is wet for a while and chilled at first, hidden or not
- * and whatever keeps other effects out. Its cast is the level's {@link RoundCast}.
+ * Splash: the pond leaps over its banks and every enemy round it is wet for a while, hidden or not and whatever keeps
+ * other effects out, and dazed at first; as the water runs back it drags them into the pond, from where they walk back to
+ * where they stood. Its cast is the level's {@link RoundCast}.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class SplashSpell implements LevelSpellCaster {
 
     static final float RADIUS_CELLS = 5f;
     static final int WET_TICKS = Math.round(10 * TickRate.TICKS_PER_SECOND);
-    /** The share of speed the cold water takes. */
-    static final float CHILL = 0.4f;
-    static final int CHILL_TICKS = Math.round(5 * TickRate.TICKS_PER_SECOND);
+    /** How long the splash stuns, from the cast on. */
+    static final int DAZE_TICKS = Math.round(2 * TickRate.TICKS_PER_SECOND);
+    /** When the water starts to run back, and how long it takes to be in the pond again with whom it has. */
+    private static final int EBB_TICKS = Math.round(0.4f * TickRate.TICKS_PER_SECOND);
+    private static final int SWEEP_TICKS = Math.round(0.8f * TickRate.TICKS_PER_SECOND);
+    /** How near the middle of the pond they are left, as a share of how far from it they stood: a heap, not one spot. */
+    private static final double HEAP = 0.15;
     /** How long a splash stays on the board's record. */
     private static final int LINGER_TICKS = Math.round(3 * TickRate.TICKS_PER_SECOND);
     /** The enemies round the pond from which on the house caster holds a splash worth the round's cast. */
@@ -78,12 +84,18 @@ final class SplashSpell implements LevelSpellCaster {
             return false;
         }
         this.casts.spend();
-        reached.forEach(enemy -> {
-            enemy.impose(Effect.wet(WET_TICKS, DamageSink.none()));
-            enemy.impose(Effect.chill(CHILL, CHILL_TICKS, DamageSink.none()));
-        });
+        this.middle().ifPresent(middle -> reached.forEach(enemy -> this.soak(enemy, middle)));
         this.splash = this.pond().map(pond -> new SplashMark(pond, this.ground.get().middleOf(pond), this.radius(), this.now.getAsInt()));
         return true;
+    }
+
+    /** Wet first, so that one Airborne is in the water too when that runs back. */
+    private void soak(EnemyMob enemy, Vec2 middle) {
+        enemy.impose(Effect.wet(WET_TICKS, DamageSink.none()));
+        Vec2 at = enemy.position();
+        Vec2 left = new Vec2(middle.x() + (at.x() - middle.x()) * HEAP, middle.y() + (at.y() - middle.y()) * HEAP);
+        UndertowErrands.take(enemy, left, EBB_TICKS, SWEEP_TICKS);
+        enemy.applyEffect(Effect.dazed(DAZE_TICKS, DamageSink.none()));
     }
 
     @Override

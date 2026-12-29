@@ -320,8 +320,10 @@ The Amber Hive gives Amber in the Siege, and the Honey Wall once its fourth roun
 - **Archers** stand on a house or the mill for 20 s, one troop on each. Three times a second they shoot an arrow at each of the two visible
   enemies within 5 cells furthest along: 60 physical damage, flying in an arc to where its enemy will be as it comes down. It strikes the
   enemy nearest that spot, half a cell round it, or nobody. No tower is credited with it.
-- **The Pond Splash** takes no aim: every enemy within 5 cells of the pond's middle, hidden or not and a Boss too, is Wet for 10 s and has
-  Chill, a slow of 40%, for the first 5 s, whatever its Tenacity or immunities.
+- **The Pond Splash** takes no aim: every enemy within 5 cells of the pond's middle, hidden or not and a Boss too, is Wet for 10 s,
+  whatever its Tenacity or immunities, and Dazed for 2 s. As the water runs back it drags them into the middle of the pond, but no Boss and none in
+  flight or carried; there they stay targets, all in one heap, until the Daze ends, and each walks back at its own pace to the place on its lane it was
+  taken from.
 
 The spell bar, left of the tower tiles in the Spells & Towers panel, appears with the first spell and has a tile for each of the level's
 spells, keyed `1` and `2`, then one for each tower type, keyed `3` to `9` in the toolbar's order. A spell no tower casts,
@@ -548,8 +550,8 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Crack | Weakness | Debuff | Each stack: Plating -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Singe | Weakness | Debuff | Each stack: Insulation -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Tar | Weakness | Debuff | Slows by 40%; only the strongest slow counts, and speed comes back over its last 0.5 s. |
-| Ambered | Weakness | Debuff | Slows by 15% and makes every slow on it, its own too, 40% stronger, so it alone takes 21%, and a slow of 40% takes 56%; only the strongest slow counts, and none takes more than 90%. Agility and Resilience -200; it holds until its carrier dies, and then falls where it died. |
-| Wet | Weakness | Debuff | A Freeze put on it holds for twice its time; every ground reaches it, also if it is Airborne; and its Hivemind lends it nothing. |
+| Ambered | Weakness | Debuff | Slows by 15% and makes every slow on it, its own too, 40% stronger, so it alone takes 21%, and a slow of 40% takes 56%; only the strongest slow counts, and none takes more than 90%. Agility -200 and Tenacity -50, so what is put on it lasts half as long again and fuel comes in stronger; it holds until its carrier dies, and then falls where it died. |
+| Wet | Weakness | Debuff | A Freeze put on it holds for twice its time; no Heal put on it takes, while its own Regeneration goes on; every ground reaches it, also if it is Airborne; and its Hivemind lends it nothing. |
 | Bleed | Affliction | Debuff | Physical damage for every cell it travels, ignoring Armor and Plating; slowed or held, it never takes less than if it walked one cell a second. Every Bleed put on it runs its own time, and they all add up. |
 | Soulfire | Affliction | Debuff | A pool of fuel that it deals in full as magic damage, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in, its own beside Burn and Poison; it adds a stack of Scorch and Sicken every 0.5 s while it lasts, and every tower can see and aim at it. |
 | Ages | Weakness | Debuff | Tenacity -15: what is put on it while it lasts lasts longer, and its fuel comes in stronger. |

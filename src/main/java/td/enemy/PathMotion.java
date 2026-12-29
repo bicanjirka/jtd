@@ -60,12 +60,10 @@ final class PathMotion {
     private double turnedBackBy;
     /** The cut of its lane it flies now; empty while it walks. */
     private Optional<Flight> flight = Optional.empty();
-    /** Ticks until it is taken up to be carried back, how much further back, how much a tick, whether it is held. */
-    private int carryIn;
-    private double carryLeft;
-    private double carryStep;
+    /** The way off its lane that water drags it, until it is back; empty while it keeps to its lane. */
+    private Optional<Detour> detour = Optional.empty();
+    private Carry carry = Carry.none();
     private boolean carriedOnce;
-    private boolean held;
 
     /** @param localOffset relative to the spawn-point facing: {@code x} forward, {@code y} lateral */
     PathMotion(Way way, LoadedLevel level, int pathIndex, Vec2 localOffset, Supplier<BoardGeometry> board) {
@@ -195,15 +193,28 @@ final class PathMotion {
         };
     }
 
-    /** Where this mob stands after walking {@code distance} further, or back, held on the piece of its course it is on. */
+    /**
+     * Where this mob stands after walking {@code distance} further, or back, held on the piece of its course it is on. One
+     * off its lane walks back to it first.
+     */
     Vec2 positionAfter(double distance) {
+        if (this.detour.isPresent()) {
+            Vec2 place = this.place();
+            Detour now = this.detour.get();
+            double back = now.back(place);
+            return distance < back ? now.after(distance, place) : this.onLaneAfter(distance - back);
+        }
+        return this.onLaneAfter(distance);
+    }
+
+    private Vec2 onLaneAfter(double distance) {
         return switch (this.course) {
             case Course.Along(ArcLengthPath path) -> {
                 PathPose pose = path.poseAt(path.heldOnPiece(path.pieceAt(this.distanceAlong),
                         this.distanceAlong + distance));
                 yield this.standingAt(pose.position());
             }
-            case Course.Standing _ -> new Vec2(this.x, this.y);
+            case Course.Standing _ -> this.place();
         };
     }
 
@@ -242,6 +253,16 @@ final class PathMotion {
         return this.flight.isEmpty() && this.course().filter(path -> path.pieces() == 1).isPresent();
     }
 
+    /** From now on it is swept off its lane as {@code away} says; nothing while it is already. */
+    void sweptTo(Detour away) {
+        this.detour = this.detour.or(() -> Optional.of(away));
+    }
+
+    /** Whether water has it, or it has yet to walk back from where that left it. */
+    boolean isOffLane() {
+        return this.detour.isPresent();
+    }
+
     /** Whether it flies a cut of its lane now. */
     boolean isFlying() {
         return this.flight.isPresent();
@@ -261,23 +282,20 @@ final class PathMotion {
      * never back past where that piece begins. Nothing while it is to be carried or carried already.
      */
     void carryBack(int afterTicks, double distance, double perTick) {
-        if (!this.isCarried() && distance > 0 && perTick > 0) {
-            this.carryIn = Math.max(0, afterTicks);
-            this.carryLeft = distance;
-            this.carryStep = perTick;
-            this.carriedOnce = true;
-            this.held = true;
+        if (!this.isCarried() && !this.isOffLane()) {
+            this.carry = Carry.back(afterTicks, distance, perTick);
+            this.carriedOnce |= this.carry.isOn();
         }
     }
 
     /** Its carrier still holds it: a carry not held since its last advance sets it down where it is. */
     void holdUp() {
-        this.held = true;
+        this.carry = this.carry.heldUp();
     }
 
     /** Whether it is to be carried back, or carried now. */
     boolean isCarried() {
-        return this.carryLeft > 0;
+        return this.carry.isOn();
     }
 
     /** Whether it was ever to be carried back. */
@@ -286,15 +304,14 @@ final class PathMotion {
     }
 
     private boolean isCarriedNow() {
-        return this.carryLeft > 0 && this.carryIn == 0;
+        return this.carry.hasIt();
     }
 
     /** One step carried back; the carry ends once it is all done, or the piece's start holds it. */
     private void carriedOn() {
         double before = this.distanceAlong;
-        this.shove(-Math.min(this.carryStep, this.carryLeft));
-        double moved = before - this.distanceAlong;
-        this.carryLeft = moved > 0 ? Math.max(0.0, this.carryLeft - moved) : 0.0;
+        this.shove(-this.carry.nextStep());
+        this.carry = this.carry.gone(before - this.distanceAlong);
     }
 
     /** Where it took off, in board pixels, while it flies; empty while it walks. */
@@ -365,6 +382,10 @@ final class PathMotion {
             this.course = other.course;
         }
         this.jumpTo(other.distanceAlong);
+        this.detour = other.detour;
+        this.updatePosition();
+        this.prevX = this.x;
+        this.prevY = this.y;
     }
 
     /**
@@ -486,6 +507,7 @@ final class PathMotion {
 
     /** Places this mob anywhere along the path with no interpolation from where it was. */
     void jumpTo(double distanceAlong) {
+        this.detour = Optional.empty();
         this.distanceAlong = distanceAlong;
         this.advancedFrom = distanceAlong;
         this.startDistance = distanceAlong;
@@ -523,6 +545,7 @@ final class PathMotion {
      */
     double throwBy(double distance) {
         double from = this.distanceAlong;
+        this.detour = Optional.empty();
         this.shove(distance);
         double back = -Math.copySign(THROW_STEP, distance);
         while (distance != 0 && !this.isOnBoard() && (this.distanceAlong + back - from) * distance >= 0) {
@@ -555,15 +578,16 @@ final class PathMotion {
         this.prevX = this.x;
         this.prevY = this.y;
         this.prevWalked = this.walked;
-        this.carryLeft = this.held ? this.carryLeft : 0.0;
-        this.held = false;
+        this.carry = this.carry.goesOn();
+        if (this.detour.isPresent()) {
+            this.sweptOn(distance);
+            return Step.WALKED;
+        }
         if (this.isCarriedNow()) {
             this.carriedOn();
             return Step.WALKED;
         }
-        if (this.carryIn > 0) {
-            this.carryIn--;
-        }
+        this.carry = this.carry.waited();
         Step step = switch (this.course) {
             case Course.Along(ArcLengthPath path) -> this.advance(path, distance);
             case Course.Standing _ -> Step.WALKED;
@@ -579,6 +603,17 @@ final class PathMotion {
         Optional<Flight> landed = this.flight.filter(flown -> flown.landsAt(this.distanceAlong));
         landed.ifPresent(this::land);
         return landed.isPresent() ? Step.LANDED : step;
+    }
+
+    /** One step of its way off its lane, or back to it. */
+    private void sweptOn(double step) {
+        Vec2 place = this.place();
+        this.detour = this.detour.map(now -> now.next(step, place)).filter(now -> !now.isOver());
+        this.updatePosition();
+        this.detour.filter(now -> !now.isSwept()).ifPresent(_ -> {
+            this.walked += Math.hypot(this.x - this.prevX, this.y - this.prevY);
+            this.facingRadians = Math.atan2(place.y() - this.y, place.x() - this.x);
+        });
     }
 
     private Step advance(ArcLengthPath path, double asked) {
@@ -601,6 +636,14 @@ final class PathMotion {
         return before <= middle && this.distanceAlong > middle ? Step.HALF_WAY : Step.WALKED;
     }
 
+    /** Its place on its lane, or where it holds: where it stands, but for one off its lane. */
+    private Vec2 place() {
+        return switch (this.course) {
+            case Course.Along(ArcLengthPath path) -> this.standingAt(path.poseAt(this.distanceAlong).position());
+            case Course.Standing(Vec2 at) -> new Vec2(at.x() + this.offsetX, at.y() + this.offsetY);
+        };
+    }
+
     private void updatePosition() {
         switch (this.course) {
             case Course.Along(ArcLengthPath path) -> {
@@ -615,6 +658,11 @@ final class PathMotion {
                 this.y = at.y() + this.offsetY;
             }
         }
+        this.detour.ifPresent(away -> {
+            Vec2 at = away.at(new Vec2(this.x, this.y));
+            this.x = at.x();
+            this.y = at.y();
+        });
     }
 
     /**

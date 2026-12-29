@@ -21,7 +21,7 @@ its pond against the brood once it swarms.
 | Siege | 1 | **Amber** | A lump on a lane that sticks to whoever touches it, for life: a little slower, every slow on it stronger, less Agility and Resilience. It falls where its carrier dies and sticks to the next, without end; left lying, it evaporates. |
 | Siege | 2 | **Honey Wall** | A wall of honey comes down the whole comb and drags every enemy in it straight down to the lowest road below, past whole turns of the spiral. Bosses stay. |
 | Swarming | 1 | **Archers** | Bowmen take their post on a building of the village for a while and shoot at two enemies at a time, their arrows flying in an arc. |
-| Swarming | 2 | **Pond Splash** | The pond leaps over its banks: everyone round it is Wet, so that a freeze lasts twice as long, a flier is reached by every ground, and a Hivemind is lost; its cold water also slows them for the first seconds. |
+| Swarming | 2 | **Pond Splash** | The pond leaps over its banks: everyone round it is Wet, so that a freeze lasts twice as long, a flier is reached by every ground, and neither a Heal nor a Hivemind helps it; all are dazed, and as the water runs back it drags them into the pond, from where they walk back to where they stood. |
 
 The rules and the numbers are in `docs/GAMEPLAY.md`, "The Amber Hive gives Amber"; why each number is what it is, in `docs/TUNING.md`, "The Amber Hive's spells".
 

@@ -20,7 +20,9 @@ final class EffectInteractions {
             EffectKind.SOULFIRE, List.of(EffectKind.SCORCHED, EffectKind.SICKENED)));
 
     /** A kind to the kinds that keep it out: they strip nothing already there. */
-    private static final Map<EffectKind, Set<EffectKind>> KEPT_OUT_BY = new EnumMap<>(Map.of(EffectKind.INVISIBLE, EnumSet.of(EffectKind.REVEALED)));
+    private static final Map<EffectKind, Set<EffectKind>> KEPT_OUT_BY = new EnumMap<>(Map.of(
+            EffectKind.INVISIBLE, EnumSet.of(EffectKind.REVEALED),
+            EffectKind.HEAL, EnumSet.of(EffectKind.WET)));
 
     /** What the time of a freeze landing on a wet enemy is multiplied by. */
     private static final float WET_FREEZE = 2f;

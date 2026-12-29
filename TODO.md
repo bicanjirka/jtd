@@ -1053,8 +1053,8 @@ the Rift's Morale and Breach, and The Amber Hive's four (`docs/TUNING.md`, "The 
 - **Where:** the constants of `MoraleSpell`, `BreachSpell`, `AmberSpell`, `HoneySpell`, `ArcherSpell` and `SplashSpell` (`td.spell`), and the
   `AMBERED` row of `EffectKind`.
 - **Approach:** through `PlayCheck` on the Rift and on The Amber Hive.
-- **Known already:** one Amber on the Grandmaster is worth more than a quarter of the purse. The Pond Splash is worth little for a defence that neither freezes nor leaves grounds,
-  with its slow too. Weigh it with its cast at the best moment: the house's own cast, at the first five enemies, comes far too early (`WORTH_ENEMIES`).
+- **Known already:** one Amber on the Grandmaster is worth more than a quarter of the purse. The Pond Splash is worth little, or a leak or two less than nothing, for a defence without area damage
+  by the pond. Weigh it with its cast at the best moment: the house's own cast, at the first five enemies, comes far too early (`WORTH_ENEMIES`).
 
 ### Whether a long burn takes too much resilience is not judged
 

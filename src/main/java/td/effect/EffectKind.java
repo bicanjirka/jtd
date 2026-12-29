@@ -127,10 +127,10 @@ public enum EffectKind implements Term {
             .tagged(EffectTag.STOPS, EffectTag.NOT_RENEWED).helpsCarrier()),
     /** Less tenacity, the only thing that lowers it: what is put on it lasts longer, and its fuel comes in stronger. */
     AGES("Ages", EffectRule.of(EffectCategory.DEBUFF).perStack(EnemyStat.TENACITY, -15f)),
-    /** Stuck in amber: every slow holds it harder, and it neither dodges nor softens a crit, until it dies or sheds it. */
+    /** Stuck in amber: every slow holds it harder, it does not dodge, and what is put on it lasts, until it dies or sheds it. */
     AMBERED("Ambered", EffectRule.of(EffectCategory.DEBUFF).slowingBy(0.15f)
-            .perStack(EnemyStat.AGILITY, -200f).perStack(EnemyStat.RESILIENCE, -200f)),
-    /** Soaked: a freeze holds it longer, no flier stays above the ground, and the hive no longer smells its own. */
+            .perStack(EnemyStat.AGILITY, -200f).perStack(EnemyStat.TENACITY, -50f)),
+    /** Soaked: a freeze holds it longer, no heal takes, no flier stays above the ground, and the hive no longer smells its own. */
     WET("Wet", EffectRule.of(EffectCategory.DEBUFF));
 
     /** The most stacks of a debuff that takes armor, magic resist, plating or insulation. */

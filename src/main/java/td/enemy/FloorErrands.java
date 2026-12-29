@@ -18,7 +18,7 @@ public final class FloorErrands {
     public static boolean mayTake(EnemyMob enemy) {
         DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
         return mob.validTarget() && mob.getRank().swayedByOthers() && !mob.isCarried()
-                && mob.motion().walksItsLane() && Footing.onTheGround(mob);
+                && mob.motion().walksItsLane() && !mob.motion().isOffLane() && Footing.onTheGround(mob);
     }
 
     /** Takes {@code enemy} away for {@code ticks}, if the floor may take it; whether it did. */
