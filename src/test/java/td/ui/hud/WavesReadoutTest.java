@@ -69,6 +69,16 @@ class WavesReadoutTest {
     }
 
     @Test
+    void onlyTheRoundInPlayAndTheNextOneCanBeLookedAt() {
+        WavesReadout playing = this.readout(2, false, LevelOutcome.PLAYING);
+
+        assertThat(playing.at(0)).isEmpty();
+        assertThat(playing.at(1).orElseThrow().waves()).isEqualTo(this.current);
+        assertThat(playing.at(2).orElseThrow().waves()).isEqualTo(this.next);
+        assertThat(playing.at(3)).isEmpty();
+    }
+
+    @Test
     void aRoundCanBeSentOnlyBetweenRoundsWhileOneIsLeftAndTheLevelIsPlayed() {
         assertThat(this.readout(0, true, LevelOutcome.PLAYING).sendable()).isTrue();
         assertThat(this.readout(1, false, LevelOutcome.PLAYING).sendable()).isFalse();

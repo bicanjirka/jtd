@@ -40,7 +40,7 @@ mvn verify                # formatting, Checkstyle and the whole test suite
 |-----------------------------|---------------------------------------------------|
 | `q` `w` `e` `r` `t` `y` `u` | Pick a tower, then click a cell to place it       |
 | `1` to `9`                  | Cast a spell; on the menu, start that level       |
-| `Space`                     | Pause, or send the next wave                      |
+| `Space`                     | Pause, or send the next round                     |
 | `h` `j` `k`                 | Normal, fast, super fast                          |
 | `a` `s` `d` `f` `g`         | Buy the selected tower's affordable tier upgrades |
 | `Delete`                    | Sell the selected tower                           |

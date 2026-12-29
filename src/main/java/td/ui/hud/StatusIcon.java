@@ -18,6 +18,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.RadialGradientPaint;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
@@ -25,6 +26,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.io.Serial;
+import java.util.OptionalInt;
+import java.util.stream.IntStream;
 
 /**
  * One status bar entry: the term's framed face, then what it counts. The round is a skull per round, or as many as there is
@@ -167,6 +170,21 @@ final class StatusIcon extends JComponent {
         return this.getFontMetrics(VALUE_FONT).stringWidth(widest) + GAP;
     }
 
+    /** The round, from 0, whose skull is at {@code point}; empty beside the skulls. */
+    OptionalInt roundAt(Point point) {
+        if (this.term != StatusTerm.WAVE) {
+            return OptionalInt.empty();
+        }
+        RoundStrip.Window window = this.shownRounds();
+        return IntStream.range(window.start(), window.end())
+                .filter(round -> this.skullPlace(this.skullLeft(window.start(), round), SKULL_GAP / 2).contains(point)).findFirst();
+    }
+
+    /** Where the skull of {@code round} stands, one of those shown. */
+    Rectangle placeOf(int round) {
+        return this.skullPlace(this.skullLeft(this.shownRounds().start(), round), SKULL_GAP / 2);
+    }
+
     StatusTerm term() {
         return this.term;
     }
@@ -219,15 +237,15 @@ final class StatusIcon extends JComponent {
         if (cracking || this.animating) {
             this.repaint();
         } else if (current >= 0) {
-            this.repaint(this.skullPlace(this.skullLeft(this.shownRounds().start(), current)));
+            this.repaint(this.skullPlace(this.skullLeft(this.shownRounds().start(), current), GLOW_ROOM));
         }
         this.animating = cracking;
     }
 
-    /** All that the skull {@code across} the strip may paint on, its glow with it. */
-    private Rectangle skullPlace(int across) {
+    /** The skull {@code across} the strip, as high as the strip, with {@code around} at each side. */
+    private Rectangle skullPlace(int across, int around) {
         int left = PADDING + TermIconPainter.ROW + GAP + this.roundNumberWidth() + across;
-        return new Rectangle(left - GLOW_ROOM, 0, SKULL_SIZE + 2 * GLOW_ROOM, this.getHeight());
+        return new Rectangle(left - around, 0, SKULL_SIZE + 2 * around, this.getHeight());
     }
 
     /** How brightly the face flashes now, from 0 to 1. */

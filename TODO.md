@@ -42,8 +42,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **A calmer round strip in the header** (`RoundStrip`, `StatusIcon`): a dot per round, filled once it is over and a red
   cross where an enemy escaped, and a skull only for a round with a Champion or a Boss. It drops three skull styles that
   differ mostly by colour. The tooltip's grid of skulls could then go. The owner kept the skulls for now (2026-12-23). Idea only.
-- **A round's enemies from the header's strip**: hovering the skull of the round in play or the next one shows its enemies
-  as the Waves panel does, also while a tower is selected. Needs a popup that draws enemies. Idea only.
 - **Names in a round with one crowded lane** (`RoundRows`): on a level of three lanes, a lane of seven kinds takes the
   names from the other two as well. No round sends that today; crowd lane by lane once one does. Idea only.
 - **Pinning the round in play in the Waves panel**: a click on its count keeps that round shown, so its enemies' stats can

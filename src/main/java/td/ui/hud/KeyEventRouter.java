@@ -16,7 +16,10 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.EnumSet;
+import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
@@ -27,6 +30,7 @@ import java.util.function.Predicate;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class KeyEventRouter {
 
+    private static final Set<GameKey> ONCE_A_PRESS = Set.of(GameKey.CANCEL, GameKey.PAUSE);
     private static final KeyStroke DEV_PANEL_KEY = KeyStroke.getKeyStroke(KeyEvent.VK_D,
             InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK);
     private static final KeyStroke WAVE_PANEL_KEY = KeyStroke.getKeyStroke(KeyEvent.VK_W,
@@ -38,7 +42,8 @@ public final class KeyEventRouter {
     private final Shortcuts shortcuts;
     private final Predicate<KeyStroke> devShortcut;
 
-    private boolean cancelHeld = false;
+    /** Which of {@link #ONCE_A_PRESS} is down now. */
+    private final Set<GameKey> held = EnumSet.noneOf(GameKey.class);
 
     /** A character typed in the window. */
     @FunctionalInterface
@@ -99,7 +104,7 @@ public final class KeyEventRouter {
             /** A key let go in another window never arrives here. */
             @Override
             public void windowLostFocus(WindowEvent evt) {
-                KeyEventRouter.this.cancelHeld = false;
+                KeyEventRouter.this.held.clear();
             }
         });
         // A dispatcher, not a key binding: the frame itself usually holds the focus, and a
@@ -124,7 +129,7 @@ public final class KeyEventRouter {
 
     /** The chords of the two developer's panels anywhere in the window, Alt, and any other key, for the dev panel's own shortcuts. */
     private boolean dispatchShortcut(KeyEvent evt) {
-        if (this.isCancelRepeated(evt)) {
+        if (this.isRepeated(evt)) {
             return true;
         }
         Shortcut key = Shortcut.OTHER;
@@ -139,16 +144,21 @@ public final class KeyEventRouter {
     }
 
     /**
-     * Whether the cancel key only goes on being held. One press may cancel something, open the menu or close it, never one after
-     * the other, and the focus moves between those: only here is each press seen, and the release.
+     * Whether a key that acts once a press only goes on being held. One press of the cancel key may cancel something, open the
+     * menu or close it, and one of the pause key send a round or pause, never one after the other, and the focus moves between
+     * those: only here is each press seen, and the release. A held key still writes in a text field.
      */
-    private boolean isCancelRepeated(KeyEvent evt) {
-        if (GameKey.of(evt.getKeyCode()).filter(GameKey.CANCEL::equals).isEmpty()) {
+    private boolean isRepeated(KeyEvent evt) {
+        Optional<GameKey> key = GameKey.of(evt.getKeyCode()).filter(ONCE_A_PRESS::contains);
+        if (key.isEmpty()) {
             return false;
         }
-        boolean repeated = this.cancelHeld && evt.getID() == KeyEvent.KEY_PRESSED;
-        this.cancelHeld = evt.getID() == KeyEvent.KEY_PRESSED;
-        return repeated;
+        if (evt.getID() != KeyEvent.KEY_PRESSED) {
+            this.held.remove(key.get());
+            return false;
+        }
+        boolean first = this.held.add(key.get());
+        return !first && !(key.get() == GameKey.PAUSE && evt.getComponent().getInputMethodRequests() != null);
     }
 
     private BooleanSupplier offer(KeyEvent evt) {

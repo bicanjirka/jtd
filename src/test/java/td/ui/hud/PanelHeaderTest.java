@@ -43,11 +43,11 @@ class PanelHeaderTest {
 
     @Test
     void onlyTheButtonOfTheSpeedShownIsSelectedAndNoneForARateBetweenPresets() {
-        this.header.showSpeed(TickSpeed.FAST);
+        this.header.speeds().showSpeed(TickSpeed.FAST);
 
         assertThat(this.selectedTexts()).containsExactly("▶▶");
 
-        this.header.showSpeed(TickSpeed.ofTicksPerSecond(30));
+        this.header.speeds().showSpeed(TickSpeed.ofTicksPerSecond(30));
 
         assertThat(this.selectedTexts()).isEmpty();
     }

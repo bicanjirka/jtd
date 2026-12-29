@@ -171,6 +171,17 @@ is as tall as its level's fullest round needs and never changes height between r
 larger. It has a row for each lane open in the round it shows that sends something, in the lane's colour of that round, and
 none for a closed one.
 
+**Sending a round.** While one waits, the header's pause button is Send: a strong border in Text and no fill, for it is the
+next thing to do and not a state that is on. No speed is lit then; the one the round will be played at has a short line in the
+voice. The panel has no prompt of its own, since it can be covered.
+
+**The round popup** (`RoundPopup`) is the panel's picture on Raised, under Send while the panel is covered, and under the skull
+of the round in play or the next one. A later round's skull only has the Rounds sheet: what it sends is not shown ahead.
+It goes as the pointer leaves, since nothing in it is pointed at.
+
+**One word for a thing.** What the player sends is a round; a wave is what a round sends down one path. Money is cash, `$` before
+a number. "Credits" is a word of the code, the wave files and the developer's panels.
+
 **A level in acts** says its act where a round is named, and nothing more: the Waves panel's and the wave panel's title carry
 the act of the round they show ("Waves · …"), a round's popup has it as a line, and the strip's popup puts each act's skulls
 under its name. The turn itself is one thin line, between the last skull of one act and the first of the next, and between
@@ -326,7 +337,7 @@ click, while the level is still made ready behind it, a part a frame. Should the
 waits there with the place still moving: a level is never seen half painted. A press of the mouse ends it, and so does a window
 that changes its size.
 In play the tint is the level's voice, in these places and no others: the panel titles, the selected
-speed button, the XP bar of a selected tower, the open panel's icon in the side bar, in the wave panel the open line, the arrow
+speed button or, while a round waits, the line under the speed it will be played at, the XP bar of a selected tower, the open panel's icon in the side bar, in the wave panel the open line, the arrow
 and the switch, and in the settings the switches that are on, the chosen modes and the sliders. Every panel stays in the
 ramp's greys.
 

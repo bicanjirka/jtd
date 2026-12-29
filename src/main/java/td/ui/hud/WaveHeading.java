@@ -1,7 +1,6 @@
 package td.ui.hud;
 
 import td.economy.StatusTerm;
-import td.ui.control.GameKey;
 import td.ui.paint.Hud;
 import td.ui.paint.RoleColors;
 import td.ui.paint.TermIconPainter;
@@ -29,8 +28,8 @@ import java.io.Serial;
 import java.util.Optional;
 
 /**
- * The Waves panel's one line of words: which round it shows, the Boss it sends and what it pays, and at the right the
- * prompt to send it or how many enemies the round in play has left. Tells when the pointer rests on that count.
+ * The Waves panel's one line of words: which round it shows, the Boss it sends and what it pays, and at the right how
+ * many enemies the round in play has left. Tells when the pointer rests on that count.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class WaveHeading extends JComponent {
@@ -39,13 +38,11 @@ final class WaveHeading extends JComponent {
 
     private static final int HEIGHT = 22;
     private static final Font TITLE_FONT = Hud.font(Font.BOLD, Hud.TITLE);
-    private static final String SEND = "Send it";
     private static final int GAP = 8;
     private static final int ICON = 14;
     private static final int ICON_GAP = 3;
 
     private transient Optional<WavesReadout.Round> round = Optional.empty();
-    private boolean sendable = false;
     private String left = "";
     private boolean pointed = false;
     private transient Runnable onPointed = () -> {
@@ -77,9 +74,8 @@ final class WaveHeading extends JComponent {
         return this.pointed && !this.left.isEmpty();
     }
 
-    void show(Optional<WavesReadout.Round> shown, boolean maySend) {
+    void show(Optional<WavesReadout.Round> shown) {
         this.round = shown;
-        this.sendable = maySend;
         repaint();
     }
 
@@ -111,10 +107,6 @@ final class WaveHeading extends JComponent {
         }
     }
 
-    private int chipRoom() {
-        return Hud.chipRoom(this, GameKey.PAUSE.chip()) - Hud.CHIP_INSET - Hud.CHIP_GAP;
-    }
-
     private Rectangle leftBounds() {
         int wide = getFontMetrics(Hud.BODY_FONT).stringWidth(this.left);
         return new Rectangle(getWidth() - wide, 0, wide, HEIGHT);
@@ -137,8 +129,7 @@ final class WaveHeading extends JComponent {
     private String bossFitting(WavesReadout.Round shown) {
         FontMetrics metrics = getFontMetrics(Hud.BODY_FONT);
         int pay = shown.pay().isEmpty() ? 0 : GAP + ICON + ICON_GAP + metrics.stringWidth(shown.pay());
-        int right = this.sendable ? metrics.stringWidth(SEND) + ICON_GAP + this.chipRoom() : metrics.stringWidth(this.left);
-        int room = getWidth() - this.bossX(shown) - pay - right - GAP;
+        int room = getWidth() - this.bossX(shown) - pay - metrics.stringWidth(this.left) - GAP;
         return metrics.stringWidth(shown.bosses()) <= room ? shown.bosses() : "";
     }
 
@@ -157,25 +148,18 @@ final class WaveHeading extends JComponent {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g2.setColor(Hud.BACKGROUND);
+        g2.setColor(getBackground());
         g2.fillRect(0, 0, getWidth(), getHeight());
         FontMetrics title = getFontMetrics(TITLE_FONT);
         int baseline = (HEIGHT - title.getAscent() - title.getDescent()) / 2 + title.getAscent();
         this.round.ifPresent(shown -> this.paintRound(g2, shown, baseline));
         g2.setFont(Hud.BODY_FONT);
-        if (this.sendable) {
-            int chip = getWidth() - this.chipRoom();
-            g2.setColor(Hud.FOREGROUND);
-            g2.drawString(SEND, chip - ICON_GAP - g2.getFontMetrics().stringWidth(SEND), baseline);
-            Hud.paintChip(g2, GameKey.PAUSE.chip(), chip, (HEIGHT - Hud.CHIP_SIZE) / 2f, Hud.CHIP_BORDER, Hud.FOREGROUND);
-        } else {
-            g2.setColor(this.pointed ? Hud.FOREGROUND : Hud.TEXT_DIM);
-            Rectangle at = this.leftBounds();
-            g2.drawString(this.left, at.x, baseline);
-            // Dotted, as a word that says more when pointed at.
-            for (int x = at.x; x < at.x + at.width; x += 3) {
-                g2.fillRect(x, baseline + 3, 1, 1);
-            }
+        g2.setColor(this.pointed ? Hud.FOREGROUND : Hud.TEXT_DIM);
+        Rectangle at = this.leftBounds();
+        g2.drawString(this.left, at.x, baseline);
+        // Dotted, as a word that says more when pointed at.
+        for (int x = at.x; x < at.x + at.width; x += 3) {
+            g2.fillRect(x, baseline + 3, 1, 1);
         }
         g2.dispose();
     }

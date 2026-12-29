@@ -142,6 +142,12 @@ public final class TooltipLayer {
         this.watchSource(source, tooltip);
     }
 
+    /** {@link #watchBelow(Component, Supplier)} for a source that opens a tooltip only on some of its points. */
+    public void watchBelow(Component source, Function<Point, Optional<TooltipSpot>> spotAt) {
+        this.below.add(source);
+        this.watchSpots(source, spotAt);
+    }
+
     /**
      * A depth-0 source with several targets, such as a strip of enemies: {@code spotAt} says which one a point of it
      * rests on and the tooltip that one opens.

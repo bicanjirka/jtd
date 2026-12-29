@@ -4,10 +4,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import td.ui.board.BoardRenderer;
 import td.ui.hud.GameScreen;
-import td.ui.hud.PanelHeader;
 import td.ui.hud.SettingsPanel;
 import td.ui.hud.SideBar;
 import td.ui.hud.SoundSwitches;
+import td.ui.hud.SpeedButtons;
 import td.ui.number.DamageNumberTuning;
 import td.ui.number.TuningReading;
 import td.util.ThreadConfined;
@@ -41,14 +41,13 @@ final class ControlsWiring {
      */
     ControlsWiring(GameScreen screen, TransportControl transport, BoardRenderer board, GameSound sound,
             PlayerSettings settings, Ways ways, Runnable releaseFocus) {
-        PanelHeader header = screen.header();
-        header.onPause(transport::pausePressed);
-        header.onPlay(() -> transport.playAt(TickSpeed.NORMAL));
-        header.onFast(() -> transport.playAt(TickSpeed.FAST));
-        header.onSuperFast(() -> transport.playAt(TickSpeed.SUPER_FAST));
+        SpeedButtons speeds = screen.header().speeds();
+        speeds.onPause(transport::pausePressed);
+        speeds.onPlay(() -> transport.playAt(TickSpeed.NORMAL));
+        speeds.onFast(() -> transport.playAt(TickSpeed.FAST));
+        speeds.onSuperFast(() -> transport.playAt(TickSpeed.SUPER_FAST));
         SettingsPanel panel = screen.settings();
         panel.onLeave(ways.restartLevel(), ways.toMenu());
-        panel.onPause(transport::pausePressed);
         panel.onReleaseFocus(releaseFocus);
         SideBar bar = screen.bar();
         bar.onRestart(ways.restartWave());

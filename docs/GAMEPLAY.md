@@ -19,13 +19,13 @@ cell to place it; hovering a toolbar button opens a tooltip of the tower, and th
 it in full while you place it. The click that builds a tower selects it, as does clicking a placed
 tower later: the side panel shows its stats and its own upgrade
 tree — five tiers, drawn whole as rows climbing from the bottom.
-Start each wave yourself when you are ready — waves do not auto-advance. Between waves the towers sleep: barrels hang,
-lights are low, birds perch. As a wave starts they wake, a ripple across the board, and they fall asleep again as it
-ends, so a glance tells whether a wave runs.
+Start each round yourself when you are ready — rounds do not auto-advance. Between rounds the towers sleep: barrels hang,
+lights are low, birds perch. As a round starts they wake, a ripple across the board, and they fall asleep again as it
+ends, so a glance tells whether a round runs.
 
 Every kill pays its bounty, and some rounds pay a bonus, scored alike, once they are cleared with no enemy leaked. The
 Waves panel marks a round's bounty and bonus (`24+5`), and the cash icon flashes when the bonus pays. Hover that mark, or a
-round's skull in the Wave popup, for what each one means. A level's last round pays no credits for its kills, since
+round's skull in the Rounds popup, for what each one means. A level's last round pays no cash for its kills, since
 nothing is left to buy; they still score.
 
 The bonus comes from what a level sets a round to pay in all when no enemy leaks:
@@ -44,7 +44,7 @@ upgraded or sold. A won level plays its last death out at normal speed before th
 level's place over, that too; `Space` brings them at once. A lost level pauses itself under the results, and may be played on
 at any speed: the enemies act on, the towers are silent.
 
-The results sheet shows the level as it stood when it was decided: score, lives, credits, waves held and rounds with no
+The results sheet shows the level as it stood when it was decided: score, lives, cash, rounds held and rounds with no
 leak; what the towers of each type did, sold ones included, and the standing tower that dealt the most, with a small map
 of where it stands; the Bosses met, how long each took to kill and what it scored; the physical, magic and true share of
 the damage; the biggest hit and the biggest blast. A retried wave counts once, from its last try. `Esc` lifts the sheet
@@ -61,12 +61,12 @@ Every button that has a key shows it on a chip in its top-left corner.
 | `Esc`                           | Put a spell down; cancel tower placement; cancel a question; with nothing to cancel, open the menu   |
 | `Esc` once the level is over    | Lift the results sheet or bring it back                                                              |
 | `a` `s` `d` `f` `g`             | Buy the selected tower's tier 0 to IV singles (nodes in no cluster) it can afford, left to right     |
-| `Space` or `P`                  | Pause; while paused or between waves, play on at the last speed and send the next wave; while a boss holds the game still, skip that; in a won level, skip to the results |
-| `h` `j` `k`                     | Normal, fast, super fast speed; each also sends the next wave if it is waiting; not in a won level    |
+| `Space` or `P`                  | Pause, or play on at the last speed; while a round waits, send it; right after that, nothing for a moment, so a double press does not pause; while a boss holds the game still, skip that; in a won level, skip to the results |
+| `h` `j` `k`                     | Normal, fast, super fast speed; each also sends the next round if it is waiting; not in a won level    |
 | `Delete`                        | Sell the selected tower                                                                              |
 | `m`                             | To the level select (asks to confirm mid-level)                                                      |
-| `z`                             | Restart the last wave sent, back to how it was sent (asks to confirm mid-level)                      |
-| `x`                             | Restart the level from its first wave (asks to confirm mid-level)                                    |
+| `z`                             | Restart the last round sent, back to how it was sent (asks to confirm mid-level)                      |
+| `x`                             | Restart the level from its first round (asks to confirm mid-level)                                    |
 | `Enter`                         | Confirm a question                                                                                   |
 | `n`                             | Damage numbers: Off, Auto, All, and round again                                                      |
 | `b`                             | Bars and gauges: On, Selected, Off (the belts at enemies' feet and the gauges at towers')       |
@@ -107,8 +107,12 @@ that enemy type spawns with. While a round is in play the panel counts its enemi
 pointing at that count shows what the round sent until the pointer leaves it. It has a row for each lane that sends enemies
 in that round, and none for a road still closed.
 
+While a round waits, the header's first button says Send and sends it, as `Space` does, at the speed that is underlined. With a
+tower selected its upgrades cover the Waves panel: pointing at Send then shows the next round's enemies in a popup, and so does
+pointing at the skull of the next round or of the one in play, at any time.
+
 A level can turn halfway: its rounds then stand in two acts, with roads of their own. A thin line between two skulls in the
-header marks the turn, the Wave popup lists each act's rounds under its name, and the Waves panel's title names the act of the
+header marks the turn, the Rounds popup lists each act's rounds under its name, and the Waves panel's title names the act of the
 round it shows.
 
 ## Towers and upgrades
@@ -662,11 +666,11 @@ still reaches it. One flying is Airborne until it lands: the Warden's Nurses fly
 
 ## The bar and the menu
 
-A bar of icons stands at the left edge of a game: the menu (`Esc`), restart the last wave (`z`, dim until one has been sent) and
+A bar of icons stands at the left edge of a game: the menu (`Esc`), restart the last round (`z`, dim until one has been sent) and
 mute (`v`). The menu opens a panel beside it: the sound, the damage numbers, the bars and gauges, and the ways out of this
 level: restart it (`x`), or go to the level select (`m`). Both ask first while the level is in play, but with Dev on the restart
 does not. The game goes on behind the panel, so each choice is seen as it is made, and is kept for the next run. In the panel
-the keys its chips name work, `Space` pauses the game and plays it on, and the game's other keys rest; `Tab` goes from one volume
+the keys its chips name work, and so do `Space`, `h`, `j`, `k` and `z`, whose buttons stay in sight; the board's keys rest; `Tab` goes from one volume
 to the other, `←` and `→` move it, `Home` and `End` take it to its ends. `Enter`, `Esc`, the menu button or a click anywhere else
 closes it. On the level select a gear at the top left opens the same panel, without the ways out.
 

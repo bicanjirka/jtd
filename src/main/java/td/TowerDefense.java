@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import td.dev.DevControls;
 import td.economy.EconomyListener;
 import td.economy.EconomyState;
+import td.key.Modifiers;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
@@ -139,7 +140,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 new WaveSession.Loop(this.lifecycle::isLevelLoaded, this::changeThen, this::putBackThen));
         this.transport = new TransportControl(this::showPace, this.driver.loop()::requestStep,
                 this.engine::isWaveReady, this.session::sendRound, this.gameWorld.phaseTurn()::skip,
-                this.driver::skipToResults);
+                this.driver::skipToResults, () -> System.nanoTime() / 1_000_000L);
         this.questions = new LevelQuestions(this.getLayeredPane(), this.gameBoard, this.screen.tooltips(),
                 this.transport::speed, this.transport::setSpeed);
         this.column = new ColumnWiring(this.screen, this.session, this.transport, settings,
@@ -162,6 +163,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.console().unselectTower();
         new ControlsWiring(this.screen, this.transport, this.boardRenderer, this.sound, settings,
                 ways, this::requestFocusInWindow);
+        this.screen.settings().onGameKey(key -> this.keys.run(
+                KeyInterpreter.pressed(key.key(), Modifiers.none(), this.keyContext()), () -> false));
         this.screen.results().onPlayAgain(this::requestRestartWave);
         this.screen.results().onRestartLevel(this::restartLevel);
         this.screen.results().onBackToMenu(this::requestReturnToMenu);
@@ -242,7 +245,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.driver.frame().flatMap(RenderFrame::towerSheet).ifPresent(this.screen.console().getTowerInfo()::showTowerSheet);
         this.showEnemyInspection();
         // Cosmetic animation runs on the EDT render cadence, never in tick code.
-        this.screen.console().getWaveInfo().doTick(this.driver.time());
+        this.screen.moveRounds(this.driver.time());
         if (!this.painting) {
             this.screen.repaintBoard();
         }
@@ -491,8 +494,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     /** The speed buttons show the speed, and go dim once the level is won. */
     private void syncTransportButtons() {
-        this.screen.header().showSpeed(this.transport.speed());
-        this.screen.header().setSpeedEnabled(!this.lifecycle.isLevelLoaded() || this.engine.outcome() != LevelOutcome.WON);
+        this.screen.header().speeds().showSpeed(this.transport.speed());
+        this.screen.header().speeds().setSpeedEnabled(!this.lifecycle.isLevelLoaded() || this.engine.outcome() != LevelOutcome.WON);
         this.screen.bar().setRestartWave(this.lifecycle.isLevelLoaded() ? this.lastWaveSent() : OptionalInt.empty());
     }
 

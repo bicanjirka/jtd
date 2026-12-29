@@ -3,18 +3,16 @@ package td.ui.hud;
 import td.economy.EconomyState;
 import td.economy.StatusTerm;
 import td.level.LevelOutcome;
-import td.ui.control.ControlFace;
-import td.ui.control.GameKey;
-import td.ui.control.HudToggleButton;
 import td.ui.paint.Hud;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.sheet.TooltipLayer;
+import td.ui.sheet.TooltipSpot;
 import td.util.ThreadConfined;
-import td.util.TickSpeed;
 import td.wave.WaveProgress;
 
 import javax.swing.BorderFactory;
+import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
@@ -23,17 +21,19 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.Rectangle;
 import java.io.Serial;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.function.Supplier;
 
 /**
  * The strip across the top of the game, laid out on the two columns under it. Over the board stand the rounds, from the left,
- * and the lives, the score and the cash, to the right; over the console, in its middle, the speed buttons. Those are a radio showing the speed it is told; a click only reports, so what a click does and which one is
- * selected stay with the owner. It shows the numbers it is given.
+ * and the lives, the score and the cash, to the right; over the console, in its middle, the {@link SpeedButtons}.
+ * It shows the numbers it is given.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class PanelHeader extends JPanel {
@@ -45,29 +45,17 @@ public class PanelHeader extends JPanel {
     private static final int ICON_GAP = 8;
     /** From the edges of the board's column to the figures, as far as a framed panel's content stands from them. */
     private static final int EDGE = PanelParts.MARGIN + 2;
-    private static final int SPEED_GAP = 6;
-    private static final Dimension SPEED_BUTTON = new Dimension(90, 28);
 
     private final List<StatusIcon> icons = Arrays.stream(StatusTerm.values()).map(StatusIcon::new).toList();
     private final StatusFlash flash = new StatusFlash();
-    private final HudToggleButton pause = speedButton("❚❚", GameKey.PAUSE);
-    private final HudToggleButton play = speedButton("▶", GameKey.PLAY);
-    private final HudToggleButton fast = speedButton("▶▶", GameKey.FAST);
-    private final HudToggleButton superFast = speedButton("▶▶▶", GameKey.SUPER_FAST);
+    private final SpeedButtons speeds = new SpeedButtons();
 
     private TooltipLayer tooltips = null;
     private StatusReadout readout = StatusReadout.empty();
     private RoundStrip rounds = RoundStrip.empty();
     private RoundActs acts = RoundActs.one();
     private StatusCheats cheats = StatusCheats.none();
-    private Runnable onPlay = () -> {
-    };
-    private Runnable onPause = () -> {
-    };
-    private Runnable onFast = () -> {
-    };
-    private Runnable onSuperFast = () -> {
-    };
+    private Optional<RoundPopup> roundPopup = Optional.empty();
 
     public PanelHeader() {
         this.setLayout(new BorderLayout());
@@ -76,22 +64,10 @@ public class PanelHeader extends JPanel {
         this.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Hud.BORDER_IDLE));
 
         this.add(this.status(), BorderLayout.CENTER);
-        this.add(this.speedButtons(), BorderLayout.EAST);
+        this.add(this.aboveConsole(), BorderLayout.EAST);
 
         this.setPreferredSize(new Dimension(0, STRIP_HEIGHT));
         this.setMinimumSize(new Dimension(0, STRIP_HEIGHT));
-        this.play.addActionListener(_ -> this.onPlay.run());
-        this.pause.addActionListener(_ -> this.onPause.run());
-        this.fast.addActionListener(_ -> this.onFast.run());
-        this.superFast.addActionListener(_ -> this.onSuperFast.run());
-    }
-
-    private static HudToggleButton speedButton(String glyph, GameKey key) {
-        HudToggleButton button = new HudToggleButton();
-        button.setText(glyph);
-        button.setFont(Hud.GLYPH_FONT);
-        button.setFace(ControlFace.button().withChip(key.chip()));
-        return button;
     }
 
     /** The rounds take all the room the other figures leave. */
@@ -109,45 +85,52 @@ public class PanelHeader extends JPanel {
         return status;
     }
 
-    private JPanel speedButtons() {
-        JPanel row = new JPanel(new GridLayout(1, 0, SPEED_GAP, 0));
-        row.setOpaque(false);
-        for (HudToggleButton button : List.of(this.pause, this.play, this.fast, this.superFast)) {
-            button.setPreferredSize(SPEED_BUTTON);
-            row.add(button);
-        }
+    private JPanel aboveConsole() {
         // A grid bag gives the row its own size, in the middle.
         JPanel aboveConsole = new JPanel(new GridBagLayout());
         aboveConsole.setOpaque(false);
-        aboveConsole.add(row);
+        aboveConsole.add(this.speeds);
         aboveConsole.setPreferredSize(new Dimension(PanelGameConsole.WIDTH, STRIP_HEIGHT));
         return aboveConsole;
     }
 
     /**
-     * Each icon's hover is a tooltip of what it counts and its value now, opening under it; each speed button's, what
-     * it does.
+     * Each icon's hover is a tooltip of what it counts and its value now, opening under it.
      */
     public void setTooltips(TooltipLayer tooltips) {
         for (StatusIcon icon : this.icons) {
-            tooltips.watchBelow(icon, () -> Optional.of(new SheetTooltip(
-                    TooltipKey.ofTerm("status", icon.term()), StatusSheetText.of(icon.term(), this.readout, this.rounds))));
+            Supplier<SheetTooltip> says = () -> new SheetTooltip(
+                    TooltipKey.ofTerm("status", icon.term()), StatusSheetText.of(icon.term(), this.readout, this.rounds));
+            if (icon.term() == StatusTerm.WAVE) {
+                tooltips.watchBelow(icon, point -> this.roundPopup.filter(popup -> popup.isOnSkull(icon, point)).isPresent() ? Optional.empty()
+                        : Optional.of(new TooltipSpot(says.get(), new Rectangle(icon.getSize()))));
+            } else {
+                tooltips.watchBelow(icon, () -> Optional.of(says.get()));
+            }
         }
-        tooltips.watchButton(this.pause, () -> tooltip("Pause",
-                "Pauses the game. While paused or between waves, plays on at the last speed and sends the next wave."));
-        tooltips.watchButton(this.play, () -> tooltip("Play", "Normal speed. Sends the next wave if it is waiting."));
-        tooltips.watchButton(this.fast, () -> tooltip("Fast", "Fast speed. Sends the next wave if it is waiting."));
-        tooltips.watchButton(this.superFast, () -> tooltip("Super fast",
-                "The fastest speed. Sends the next wave if it is waiting."));
+        this.speeds.setTooltips(tooltips);
         this.tooltips = tooltips;
     }
 
-    private static Optional<SheetTooltip> tooltip(String name, String what) {
-        return Optional.of(NamedTooltip.of(name, what));
+    /**
+     * Has the round {@code rounds} knows open as a popup on {@code layer}: under its skull, and under the button that sends it
+     * while {@code rounds} itself is covered.
+     */
+    void setRoundPopup(JLayeredPane layer, PanelWaveInfo rounds) {
+        RoundPopup popup = new RoundPopup(layer, rounds);
+        this.roundPopup = Optional.of(popup);
+        popup.watchSkulls(this.icon(StatusTerm.WAVE));
+        this.speeds.setRoundPopup(popup);
+    }
+
+    /** On the render pulse: moves the enemies of an open popup. */
+    void moveRound(int gameTime) {
+        this.roundPopup.ifPresent(popup -> popup.doTick(gameTime));
     }
 
     /** The next {@link #show} is a baseline, not a change: a level is starting or loading. */
     public void reset() {
+        this.roundPopup.ifPresent(RoundPopup::close);
         this.flash.reset();
         this.icons.forEach(StatusIcon::reset);
         this.readout = StatusReadout.empty();
@@ -161,6 +144,7 @@ public class PanelHeader extends JPanel {
 
     /** Shows the level's progress and the economy; skips what has not changed. */
     public void show(WaveProgress progress, boolean waveReady, LevelOutcome outcome, EconomyState state) {
+        this.speeds.showWaiting(WavesReadout.isSendable(progress, waveReady, outcome) ? OptionalInt.of(progress.index()) : OptionalInt.empty());
         this.show(new StatusReadout(progress.index(), progress.count(), waveReady, outcome.isOver(), state.lives(),
                 state.score(), state.credits()).withCheats(this.cheats),
                 RoundStrip.of(progress, waveReady, outcome, this.acts));
@@ -208,6 +192,10 @@ public class PanelHeader extends JPanel {
         this.icon(StatusTerm.WAVE).animate(now);
     }
 
+    public SpeedButtons speeds() {
+        return this.speeds;
+    }
+
     StatusIcon icon(StatusTerm term) {
         return this.icons.stream().filter(icon -> icon.term() == term).findFirst().orElseThrow();
     }
@@ -218,38 +206,6 @@ public class PanelHeader extends JPanel {
 
     /** The loaded level's colour on the selected speed button. */
     public void setVoice(Color voice) {
-        List.of(this.pause, this.play, this.fast, this.superFast)
-                .forEach(button -> button.setFace(button.face().withSelectedColor(voice)));
-    }
-
-    /** Selects the button of {@code speed}; none for a rate between the presets, as the dev panel can dial. */
-    public void showSpeed(TickSpeed speed) {
-        this.pause.setSelected(speed.equals(TickSpeed.PAUSED));
-        this.play.setSelected(speed.equals(TickSpeed.NORMAL));
-        this.fast.setSelected(speed.equals(TickSpeed.FAST));
-        this.superFast.setSelected(speed.equals(TickSpeed.SUPER_FAST));
-    }
-
-    /** Whether the speed is the player's to choose; if not, the speed buttons and their chips are dim. */
-    public void setSpeedEnabled(boolean enabled) {
-        for (HudToggleButton button : List.of(this.pause, this.play, this.fast, this.superFast)) {
-            button.setEnabled(enabled);
-        }
-    }
-
-    public void onPlay(Runnable r) {
-        this.onPlay = r;
-    }
-
-    public void onPause(Runnable r) {
-        this.onPause = r;
-    }
-
-    public void onFast(Runnable r) {
-        this.onFast = r;
-    }
-
-    public void onSuperFast(Runnable r) {
-        this.onSuperFast = r;
+        this.speeds.setVoice(voice);
     }
 }

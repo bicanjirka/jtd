@@ -9,7 +9,7 @@ import java.awt.Rectangle;
  * up from its top when there is no room below; inside the window. A source at the top of the window opens its tooltip
  * {@linkplain #below below} instead.
  */
-final class TooltipPlacement {
+public final class TooltipPlacement {
 
     static final int GAP = 4;
     static final int MARGIN = 6;
@@ -34,7 +34,7 @@ final class TooltipPlacement {
     }
 
     /** Under its anchor, left edges aligned, inside the window: for a source in a strip across the top. */
-    static Point below(Rectangle anchor, Dimension size, Rectangle window) {
+    public static Point below(Rectangle anchor, Dimension size, Rectangle window) {
         int x = Math.clamp(anchor.x, window.x + MARGIN,
                 Math.max(window.x + MARGIN, window.x + window.width - MARGIN - size.width));
         int y = Math.clamp(anchor.y + anchor.height + GAP, window.y + MARGIN,

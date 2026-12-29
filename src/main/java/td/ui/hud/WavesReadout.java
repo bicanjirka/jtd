@@ -76,7 +76,17 @@ record WavesReadout(Optional<Round> shown, Optional<Round> playing, boolean send
                 ? Optional.of(new Round(strip, progress.index(), "Next", progress.next()))
                 : Optional.empty();
         return new WavesReadout(next.or(() -> sent), sent.filter(_ -> playing),
-                !outcome.isOver() && waveReady && progress.hasNextWave());
+                isSendable(progress, waveReady, outcome));
+    }
+
+    /** Whether a round waits for the player to send it. */
+    static boolean isSendable(WaveProgress progress, boolean waveReady, LevelOutcome outcome) {
+        return !outcome.isOver() && waveReady && progress.hasNextWave();
+    }
+
+    /** Round {@code index}, from 0, while it is the one in play or the one to prepare for; empty for any other. */
+    Optional<Round> at(int index) {
+        return this.playing.filter(round -> round.index() == index).or(() -> this.shown.filter(round -> round.index() == index));
     }
 
     /** What the panel says of the round in play with {@code alive} enemies left; empty while none is. */

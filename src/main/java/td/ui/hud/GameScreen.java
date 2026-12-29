@@ -122,6 +122,7 @@ public final class GameScreen {
         this.tooltips = new TooltipLayer(window.getLayeredPane(), TooltipDelays.standard());
         this.console.setTooltips(this.tooltips);
         this.header.setTooltips(this.tooltips);
+        this.header.setRoundPopup(window.getLayeredPane(), this.console.getWaveInfo());
         this.settings.setTooltips(this.tooltips);
         this.toolbar.spells().setTooltips(this.tooltips);
         this.levelSelect.setTooltips(this.tooltips, this.settings::isOpen);
@@ -235,6 +236,12 @@ public final class GameScreen {
     public void setLevelEnded(boolean ended) {
         this.console.setLevelEnded(ended);
         this.bar().setLevelEnded(ended);
+    }
+
+    /** On the render pulse: what shows a round's enemies moves them. */
+    public void moveRounds(int gameTime) {
+        this.console.getWaveInfo().doTick(gameTime);
+        this.header.moveRound(gameTime);
     }
 
     public void showMenuCard() {

@@ -55,7 +55,7 @@ public final class SettingsPanel {
     private final List<JComponent> levelLines = new ArrayList<>();
     private Runnable closeTooltips = () -> {
     };
-    private Runnable onPause = () -> {
+    private Consumer<GameKey> onGameKey = _ -> {
     };
     private Runnable onRestartLevel = () -> {
     };
@@ -92,7 +92,9 @@ public final class SettingsPanel {
         this.dev.addActionListener(_ -> this.onDev.accept(this.dev.isSelected()));
         this.onKeyInLevel(GameKey.RESTART_LEVEL, this.restartLevel::doClick);
         this.onKeyInLevel(GameKey.MENU, this.levelSelect::doClick);
-        this.onKeyInLevel(GameKey.PAUSE, () -> this.onPause.run());
+        List.of(GameKey.PAUSE, GameKey.PLAY, GameKey.FAST, GameKey.SUPER_FAST)
+                .forEach(key -> this.onKeyInLevel(key, () -> this.onGameKey.accept(key)));
+        this.onKeyInLevel(GameKey.RESTART, () -> this.closeThen(() -> this.onGameKey.accept(GameKey.RESTART)));
         this.onKey(GameKey.SOUND, this.sound::toggle);
         this.onKey(GameKey.NUMBERS, this.numbers::cycle);
         this.onKey(GameKey.BOARD_READOUTS, this.readouts::cycle);
@@ -140,7 +142,7 @@ public final class SettingsPanel {
         }
     }
 
-    /** The game's own keys rest while the panel has the focus, but the one a chip names works there too. */
+    /** The board's keys rest while the panel has the focus, but one that a chip still in sight names works there too. */
     private void onKey(GameKey key, Runnable action) {
         KeyBinder.bind(this.popup, JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT, key, action);
     }
@@ -202,9 +204,12 @@ public final class SettingsPanel {
         this.onLevelSelect = toLevelSelect;
     }
 
-    /** What the pause key does in a level: the game goes on behind the panel, so it can be paused from there too. */
-    public void onPause(Runnable listener) {
-        this.onPause = listener;
+    /**
+     * What a key of the header's and the bar's buttons does in a level: those stay in sight and the game goes on behind the
+     * panel, so their keys work from there too.
+     */
+    public void onGameKey(Consumer<GameKey> listener) {
+        this.onGameKey = listener;
     }
 
     private void closeThen(Runnable action) {

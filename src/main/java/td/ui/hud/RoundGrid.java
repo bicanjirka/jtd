@@ -321,7 +321,7 @@ final class RoundGrid extends JComponent {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g2.setColor(Hud.BACKGROUND);
+        g2.setColor(getBackground());
         g2.fillRect(0, 0, getWidth(), getHeight());
         for (LaneMark lane : this.lanes) {
             if (lane.top > 0) {

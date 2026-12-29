@@ -5,12 +5,16 @@ import td.util.TickSpeed;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 
 /**
  * The game's pace: what the speed controls, pause and a single step do to it, and the speed pause resumes at.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class TransportControl {
+
+    /** How long after it sent a round the pause control does nothing: it is one button, and a double click would pause. */
+    static final long SENT_MILLIS = 400;
 
     /** Sets the loop's speed and shows it. */
     private final Consumer<TickSpeed> pace;
@@ -19,10 +23,12 @@ final class TransportControl {
     private final Runnable sendWave;
     private final BooleanSupplier skipStandstill;
     private final BooleanSupplier skipToResults;
+    private final LongSupplier clockMillis;
 
     private TickSpeed speed = TickSpeed.NORMAL;
     /** What pause resumes at: the last speed the game ran at, normal when a level starts. */
     private TickSpeed lastPlaySpeed = TickSpeed.NORMAL;
+    private long pausesFrom = Long.MIN_VALUE;
 
     /**
      * @param pace sets the loop's speed and shows it
@@ -32,15 +38,17 @@ final class TransportControl {
      * @param skipStandstill ends the standstill a boss's fight makes of the game, if there is one, and says whether
      * @param skipToResults ends all that the results of a level that is over wait for, if they are still to come, and
      *                      says whether
+     * @param clockMillis the wall clock, from any moment
      */
     TransportControl(Consumer<TickSpeed> pace, Runnable step, BooleanSupplier waveReady, Runnable sendWave,
-            BooleanSupplier skipStandstill, BooleanSupplier skipToResults) {
+            BooleanSupplier skipStandstill, BooleanSupplier skipToResults, LongSupplier clockMillis) {
         this.pace = pace;
         this.step = step;
         this.waveReady = waveReady;
         this.sendWave = sendWave;
         this.skipStandstill = skipStandstill;
         this.skipToResults = skipToResults;
+        this.clockMillis = clockMillis;
     }
 
     TickSpeed speed() {
@@ -81,7 +89,8 @@ final class TransportControl {
     /**
      * Pauses, unless the game is already paused or a wave waits: then it plays on at the last speed and sends the
      * wave, since between waves there is nothing to pause. A game a boss holds still is let go instead,
-     * and so, though it paused itself, is a lost one whose results still wait for that.
+     * and so, though it paused itself, is a lost one whose results still wait for that. A press right after the one that
+     * sent a wave does nothing.
      */
     void pausePressed() {
         if (this.skipToResults.getAsBoolean()) {
@@ -89,6 +98,12 @@ final class TransportControl {
         }
         if (!this.speed.isPaused() && this.skipStandstill.getAsBoolean()) {
             return;
+        }
+        if (this.clockMillis.getAsLong() < this.pausesFrom) {
+            return;
+        }
+        if (this.waveReady.getAsBoolean()) {
+            this.pausesFrom = this.clockMillis.getAsLong() + SENT_MILLIS;
         }
         if (this.speed.isPaused() || this.waveReady.getAsBoolean()) {
             this.playAt(this.lastPlaySpeed);

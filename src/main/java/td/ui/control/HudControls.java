@@ -46,6 +46,8 @@ public final class HudControls {
     private static final int ROW_PADDING = 6;
     private static final int ICON_GAP = 4;
     private static final int ROW_GAP = 8;
+    /** How long the line is that marks a held choice. */
+    private static final int HELD_LINE = 30;
     private static final String ELLIPSIS = "…";
 
     /**
@@ -102,13 +104,17 @@ public final class HudControls {
 
         g2.setColor(button.getBackground());
         g2.fillRect(0, 0, width, height);
-        float stroke = enabled && model.isSelected() ? Hud.STROKE_STRONG : Hud.STROKE;
+        float stroke = enabled && (model.isSelected() || isAwaited(face)) ? Hud.STROKE_STRONG : Hud.STROKE;
         int body = face.isTile() ? height - BuyTileLook.tagOverhang() : height;
         g2.setColor(fillFor(face, model, enabled));
         g2.fill(outline(width, body, 0f));
         g2.setColor(borderFor(face, model, enabled));
         g2.setStroke(new BasicStroke(stroke));
         g2.draw(outline(width, body, stroke / 2));
+        if (enabled && face.emphasis() == ControlFace.Emphasis.HELD) {
+            g2.setColor(face.selectedColor().orElse(Hud.FOREGROUND));
+            g2.fillRect((width - HELD_LINE) / 2, height - 4, HELD_LINE, 2);
+        }
 
         Icon icon = iconFor(button, enabled);
         String text = button.getText();
@@ -202,6 +208,10 @@ public final class HudControls {
         }
     }
 
+    private static boolean isAwaited(ControlFace face) {
+        return face.emphasis() == ControlFace.Emphasis.AWAITED;
+    }
+
     static Color borderFor(ControlFace face, ButtonModel model, boolean enabled) {
         boolean hot = model.isRollover() || model.isPressed();
         return face.accent().map(accent -> accentBorderFor(face, accent, model, enabled, hot)).orElseGet(() -> {
@@ -210,6 +220,9 @@ public final class HudControls {
             }
             if (model.isSelected()) {
                 return face.selectedColor().orElse(Hud.FOREGROUND);
+            }
+            if (isAwaited(face)) {
+                return Hud.FOREGROUND;
             }
             return hot ? Hud.BORDER_HOVER : Hud.BORDER_IDLE;
         });
