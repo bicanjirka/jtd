@@ -25,7 +25,7 @@ public enum TowerTerm implements Term {
     SILVER_ROUND("Silver Round", Side.BUFF, "a shot of magic damage that hits harder and ignores magic resist"),
     HOLLOW_POINT("Hollow Point", Side.BUFF, "a shot that hits harder"),
     GRUDGE("Grudge", Side.BUFF, "more damage on every shot: each hit on an Elite, a Champion or a Boss that does not crit adds to "
-            + "it, and the first crit of a shot the Sniper aimed spends it all; it lasts until the wave ends"),
+            + "it, and the first crit of a shot the Sniper aimed spends it all; it lasts until the round ends"),
     PATIENCE("Patience", Side.BUFF, "the Sniper's currency: every " + SniperFlights.HITS_PER_UNIT + " hits of its "
             + "shots that land earn one, a spell's own hits none; it pays for what the tower casts itself"),
     SNAP_SHOT("Snap Shot", Side.BUFF, "a shot outside the reload at an enemy in range that is casting: sure "
@@ -46,7 +46,7 @@ public enum TowerTerm implements Term {
     TAR_SHELL("Tar Shell", Side.BUFF, "a {} that leaves tar applying {} and {}, and holding {} on whatever stands in it", PAYLOAD, EffectKind.TARRED, EffectKind.POISON, EffectKind.WITHERED),
     CRYO_SHELL("Cryo", Side.BUFF, "a {} that leaves frost: {}, magic damage that is higher under {}, and a {} after "
             + "enough pulses of it", PAYLOAD, EffectKind.CHILL, EffectKind.FREEZE, EffectKind.FREEZE),
-    FLARE("Flare", Side.BUFF, "a Normal shell that also leaves a flare lasting until the wave ends; every enemy that enters it gains {}", EffectKind.REVEALED),
+    FLARE("Flare", Side.BUFF, "a Normal shell that also leaves a flare lasting until the round ends; every enemy that enters it gains {}", EffectKind.REVEALED),
     AFTERSHOCK("Aftershock", Side.BUFF, "where a Normal or a {} shell lands, the ground bursts again a moment later in "
             + "the same {}", FLARE, SPLASH),
     MAGAZINE("Magazine", Side.BUFF, "the shells it holds, front first: each firing loads the front ones, and new ones drawn by lot "

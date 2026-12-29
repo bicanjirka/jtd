@@ -26,8 +26,8 @@ public enum TowerStatRow implements StatTerm {
     FLAME("Flame", "Flame", StatUnit.DAMAGE_PER_SECOND, StatDirection.HIGHER),
     /** Fuel one stream gives an enemy, in points. */
     STREAM_FUEL("Per stream", "Fuel a stream", StatUnit.PER_TARGET, StatDirection.HIGHER),
-    /** Points a second it really dealt this wave, on everything it reached. */
-    WAVE_DPS("Wave DPS", "Damage per second this wave", StatUnit.DAMAGE_PER_SECOND, StatDirection.HIGHER),
+    /** Points a second it really dealt this round, on everything it reached. */
+    WAVE_DPS("Round DPS", "Damage per second this round", StatUnit.DAMAGE_PER_SECOND, StatDirection.HIGHER),
     /** In cells a second. */
     PROJECTILE_SPEED("Proj speed", "Projectile speed", StatUnit.CELLS_PER_SECOND, StatDirection.HIGHER),
     /** A share of the standard projectile's size. */
@@ -95,7 +95,7 @@ public enum TowerStatRow implements StatTerm {
                     .plus(" of each enemy in its cone; a pool deals all its fuel, before the enemy's defences");
             case STREAM_FUEL -> TermText.of("the fuel one stream of a full tank gives an enemy in its cone, outside the ")
                     .plus(TowerTerm.CORE);
-            case WAVE_DPS -> TermText.of("what it really dealt this wave, to every enemy and after their defences, "
+            case WAVE_DPS -> TermText.of("what it really dealt this round, to every enemy and after their defences, "
                     + "from its first damage to its last");
             case PROJECTILE_SPEED -> TermText.of("how fast its shots fly");
             case PROJECTILE_SIZE -> TermText.of("how big its shots are, as a share of the usual");

@@ -99,7 +99,7 @@ final class AbilityText {
 
     private static TermText zoneText(LeaveZoneAction zone) {
         String reach = TermNumbers.cells(zone.radiusCells());
-        String lasts = zone.lifetimeTicks() == Zone.UNTIL_WAVE_END ? "until the wave is over"
+        String lasts = zone.lifetimeTicks() == Zone.UNTIL_WAVE_END ? "until the round is over"
                 : "for " + seconds(zone.lifetimeTicks());
         return switch (zone.kind()) {
             case HEALING_GROUND -> TermText.of("leaves ground " + reach + " in radius that gives enemies on it ")

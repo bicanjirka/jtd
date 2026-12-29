@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 final class UpgradeSheetText {
 
     /** Why a switch or a downgrade waits while a wave is out. */
-    static final String BETWEEN_WAVES = "Changes between waves";
+    static final String BETWEEN_WAVES = "Changes between rounds";
 
     private UpgradeSheetText() {
     }
@@ -271,9 +271,9 @@ final class UpgradeSheetText {
         lines.add(new SheetLine.Title(Glyph.CASH, Palette.TERM_STATUS_CASH, "Buy singles", TermNumbers.cash(total)));
         offered.forEach(node -> lines.add(Row.plain(Glyph.DOT, node.displayName(), TermNumbers.cash(node.price()))));
         lines.add(shortOfCash
-                ? SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET, TermText.of("Short of credits"))
+                ? SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET, TermText.of("Short of cash"))
                 : SheetLine.Sentence.marked(Glyph.CHECK, Palette.UPGRADE_GATE_MET,
-                        TermText.of("Click, or press " + key + ", to buy what the credits cover")));
+                        TermText.of("Click, or press " + key + ", to buy what your cash covers")));
         return new InfoSheet(lines);
     }
 

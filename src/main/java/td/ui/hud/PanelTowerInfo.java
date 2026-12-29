@@ -103,9 +103,9 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
     }
 
     private static InfoSheet sellTooltip(boolean inFull) {
-        String why = inFull ? "No wave has run with this tower yet, so selling it gives back all it cost."
+        String why = inFull ? "No round has run with this tower yet, so selling it gives back all it cost."
                 : "Selling gives back " + Math.round(SellRefund.SHARE * 100)
-                        + "% of what a wave has used, and all of what was bought since the last wave ran.";
+                        + "% of what a round has used, and all of what was bought since the last round ran.";
         return new InfoSheet(List.of(
                 new SheetLine.Title(SheetLine.Glyph.CASH, Palette.TERM_STATUS_CASH, "Sell", ""),
                 new SheetLine.Prose(TermText.of(why))));

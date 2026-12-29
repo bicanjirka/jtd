@@ -207,7 +207,7 @@ public enum ShellKind {
         Ground left = this.ground.orElseThrow(() -> new IllegalStateException(this + " leaves no ground"));
         String extent = left.blastShare() > 0f ? "over " + TermNumbers.percent(left.blastShare()) + " of its blast"
                 : TermNumbers.cells(left.radiusCells()) + " in radius";
-        String lasting = left.lastsTheWave() ? "that lasts until the wave ends" : "for " + seconds(left);
+        String lasting = left.lastsTheWave() ? "that lasts until the round ends" : "for " + seconds(left);
         TermText text = TermText.of("leaves " + left.noun() + " " + extent + " " + lasting).plus(pulseText(left));
         return left.kind().marks().map(mark -> text.plus(", holding ").plus(mark).plus(" on whatever stands in it"))
                 .orElse(text);

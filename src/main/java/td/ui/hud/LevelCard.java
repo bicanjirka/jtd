@@ -90,8 +90,8 @@ final class LevelCard extends JPanel {
 
         JPanel stats = new JPanel(new GridLayout(1, 3));
         stats.setOpaque(false);
-        stats.add(buildStat("WAVES", String.valueOf(level.rounds().size()), textTint));
-        stats.add(buildStat("CREDITS", "$" + level.startingCredits(), textTint));
+        stats.add(buildStat("ROUNDS", String.valueOf(level.rounds().size()), textTint));
+        stats.add(buildStat("CASH", "$" + level.startingCredits(), textTint));
         stats.add(buildStat("LIVES", String.valueOf(level.startingLives()), textTint));
         words.add(stats, BorderLayout.SOUTH);
         this.add(words, BorderLayout.SOUTH);

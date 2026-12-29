@@ -105,13 +105,13 @@ record ResultsSheetText(Heading heading, Towers towers, List<BossLine> bosses, L
 
     private static Heading heading(LevelResult result, String name, OptionalInt lastWaveSent) {
         Headline headline = result.headline();
-        String again = result.won() ? "Replay wave " : "Retry wave ";
+        String again = result.won() ? "Replay round " : "Retry round ";
         return new Heading(result.won() ? "Congratulations!" : "Game Over!", name,
                 lastWaveSent.stream().mapToObj(wave -> again + wave).findFirst(),
                 List.of(new Figure(Integer.toString(headline.left().score()), "Score"),
                         new Figure(headline.left().lives() + " / " + headline.startingLives(), "Lives"),
-                        new Figure(Integer.toString(headline.left().credits()), "Credits"),
-                        new Figure(headline.wavesHeld() + " / " + headline.waves(), "Waves held"),
+                        new Figure(Integer.toString(headline.left().credits()), "Cash"),
+                        new Figure(headline.wavesHeld() + " / " + headline.waves(), "Rounds held"),
                         new Figure(Integer.toString(headline.cleanRounds()), "Rounds with no leak")));
     }
 

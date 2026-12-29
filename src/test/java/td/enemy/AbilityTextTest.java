@@ -86,7 +86,7 @@ class AbilityTextTest {
                 LeaveZoneAction.blindingField(2f, 0.75f));
 
         assertThat(this.plain(blast))
-                .isEqualTo("when it dies: blinds the towers within 2 cells: 75% miss chance, until the wave is over");
+                .isEqualTo("when it dies: blinds the towers within 2 cells: 75% miss chance, until the round is over");
     }
 
     @Test
@@ -106,6 +106,6 @@ class AbilityTextTest {
                 LeaveZoneAction.hasteGround(1.5f, Zone.UNTIL_WAVE_END));
 
         assertThat(AbilityText.of(field, this.words).mentions()).containsExactly(EffectKind.HASTENED);
-        assertThat(this.plain(field)).endsWith("until the wave is over");
+        assertThat(this.plain(field)).endsWith("until the round is over");
     }
 }

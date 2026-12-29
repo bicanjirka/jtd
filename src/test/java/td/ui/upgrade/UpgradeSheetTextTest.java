@@ -215,7 +215,7 @@ class UpgradeSheetTextTest {
                 Row.plain(Glyph.DOT, A1.displayName(), "$" + A1.price()),
                 Row.plain(Glyph.DOT, LONE.displayName(), "$" + LONE.price()));
         assertThat(shortOfCash.lines()).contains(SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET,
-                TermText.of("Short of credits")));
+                TermText.of("Short of cash")));
     }
 
     @Test

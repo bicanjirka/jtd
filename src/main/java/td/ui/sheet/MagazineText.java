@@ -127,7 +127,7 @@ final class MagazineText {
         profile.ground().ifPresent(ground -> {
             rows.add(Row.plain(Glyph.DOT, "Ground", TermNumbers.number(ground.radiusCells()))
                     .withGloss(ground.radiusCells() == 1f ? "cell" : "cells", ground.lifetimeTicks() == Zone.UNTIL_WAVE_END
-                            ? "until the wave ends" : seconds(ground.lifetimeTicks())));
+                            ? "until the round ends" : seconds(ground.lifetimeTicks())));
             pulseRows(rows, ground.kind(), ground.pulse(), "/pulse");
             ground.kind().marks().ifPresent(mark -> rows.add(Row.faced(TermLooks.faceOf(mark), mark.title(), "")
                     .withGloss("", "while on it")));

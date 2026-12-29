@@ -155,8 +155,8 @@ public final class SideBar extends JPanel {
         tooltips.watchButton(this.menu, () -> menuOpen.getAsBoolean() ? Optional.empty()
                 : Optional.of(NamedTooltip.of("Menu", "The settings, and the ways out of this level.")));
         tooltips.watchButton(this.restart, () -> Optional.of(this.restartWave.stream()
-                .mapToObj(wave -> NamedTooltip.of("Restart wave " + wave, "Back to how it was sent.")).findFirst()
-                .orElseGet(() -> NamedTooltip.of("Restart wave", "Puts a wave back as it was sent, once one has been sent."))));
+                .mapToObj(wave -> NamedTooltip.of("Restart round " + wave, "Back to how it was sent.")).findFirst()
+                .orElseGet(() -> NamedTooltip.of("Restart round", "Puts a round back as it was sent, once one has been sent."))));
         tooltips.watchButton(this.sound, () -> Optional.of(NamedTooltip.of(this.muted ? "Sound on" : "Mute",
                 "The volumes are in the menu.")));
         tooltips.watchButton(this.dev, () -> Optional.of(NamedTooltip.of("Dev panel", "Ctrl+Shift+D opens and closes it.")));

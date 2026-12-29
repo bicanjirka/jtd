@@ -70,15 +70,15 @@ public final class LevelQuestions {
     public void askToRestartLevel(Runnable restart) {
         this.ask(new InfoSheet(List.of(
                 new SheetLine.Title(SheetLine.Glyph.CROSS, Palette.UPGRADE_GATE_UNMET, "Restart level", ""),
-                new SheetLine.Prose(TermText.of("Start this level again from its first wave? All you built is lost.")))),
+                new SheetLine.Prose(TermText.of("Start this level again from its first round? All you built is lost.")))),
                 "Restart", _ -> restart.run());
     }
 
     /** Asks whether to put wave {@code wave} back as it was sent; confirming hands {@code restart} the speed it had. */
     public void askToRestartWave(int wave, Consumer<TickSpeed> restart) {
         this.ask(new InfoSheet(List.of(
-                new SheetLine.Title(SheetLine.Glyph.CHEVRON, Palette.TERM_STATUS_WAVE, "Restart wave " + wave, ""),
-                new SheetLine.Prose(TermText.of("Put the game back as it was when wave " + wave
+                new SheetLine.Title(SheetLine.Glyph.CHEVRON, Palette.TERM_STATUS_WAVE, "Restart round " + wave, ""),
+                new SheetLine.Prose(TermText.of("Put the game back as it was when round " + wave
                         + " was sent? What was bought since is refunded.")))),
                 "Restart", restart);
     }

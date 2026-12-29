@@ -28,7 +28,7 @@ final class YesterdayMechanic implements ObeliskMechanic {
                 .plus(" runs backward: every enemy its shadow passes, but a Boss, is put back to where it stood "
                         + seconds(STEP_TICKS) + " before for each stack of ").plus(EffectKind.TOLL)
                 .plus(" it carries, " + seconds(MOST_TICKS) + " at most, once however many stones run backward; notches on the stone count the turns, "
-                        + FULL_AT_START + " full as a wave starts");
+                        + FULL_AT_START + " full as a round starts");
     }
 
     private static String seconds(int ticks) {
