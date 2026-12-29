@@ -85,7 +85,8 @@ public enum LevelSpell implements Term {
                     + " of its middle, hidden or not and a Boss too, is ").plus(EffectKind.WET).plus(" for "
                     + TermNumbers.seconds(SplashSpell.WET_TICKS / TickRate.TICKS_PER_SECOND) + " and ").plus(EffectKind.DAZED)
                     .plus(" for " + TermNumbers.seconds(SplashSpell.DAZE_TICKS / TickRate.TICKS_PER_SECOND)
-                            + "; as it runs back, the water drags all of them but a Boss into the pond, and each walks back to where it stood; "
+                            + ", and loses its ").plus(EffectKind.HEAL)
+                    .plus("; as it runs back, the water drags all of them but a Boss into the pond, and each walks back to where it stood; "
                             + ROUND_TERMS);
         };
     }

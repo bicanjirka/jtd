@@ -242,10 +242,17 @@ final class HiveSpellFrameBuilder {
         return ArrowArc.of(mark.at(), archer, aims.get(archer), scale).heading(0);
     }
 
+    /** The water of {@code mark} as it lies on the ground. */
+    static SplashDraw splash(SplashMark mark, BoardGeometry board, int gameTime, double interpolationAlpha) {
+        // Bodies are drawn between their last two ticks, a tick behind, and so is the water that carries them.
+        return new SplashDraw(true, (float) mark.at().x(), (float) mark.at().y(), mark.pond().wide(), mark.pond().tall(), mark.radius(),
+                (float) (gameTime - mark.from() + interpolationAlpha) / TickRate.TICKS_PER_SECOND,
+                (float) (mark.ebbs() + 1 - mark.from()) / TickRate.TICKS_PER_SECOND, (float) (mark.home() + 1 - mark.from()) / TickRate.TICKS_PER_SECOND,
+                mark.from(), board.scale());
+    }
+
     static void addSplash(List<PlacedDraw> placed, SplashMark mark, BoardGeometry board, int gameTime, double interpolationAlpha) {
-        float seconds = (float) (gameTime - mark.from() + interpolationAlpha) / TickRate.TICKS_PER_SECOND;
-        SplashDraw water = new SplashDraw(true, (float) mark.at().x(), (float) mark.at().y(), mark.pond().wide(), mark.pond().tall(),
-                mark.radius(), seconds, mark.from(), board.scale());
+        SplashDraw water = splash(mark, board, gameTime, interpolationAlpha);
         placed.add(PlacedDraw.of(water, 0));
         placed.add(PlacedDraw.of(water.thrown(), (float) mark.at().y()));
     }

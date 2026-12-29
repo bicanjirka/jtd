@@ -76,9 +76,10 @@ final class EnemyRisingFrameBuilder {
                 : null;
     }
 
-    static EnemyEmissionDraw daze(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime, double interpolationAlpha) {
-        return active.contains(EffectKind.DAZED)
-                ? emission(EnemyEmissionLook.DAZE, mob, EffectKind.DAZED, at, 1f, at.signAlpha(), gameTime, interpolationAlpha)
+    /** The stars of a daze that has {@code come} so far over it, from 0 to 1. */
+    static EnemyEmissionDraw daze(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, float come, int gameTime, double interpolationAlpha) {
+        return active.contains(EffectKind.DAZED) && come > 0f
+                ? emission(EnemyEmissionLook.DAZE, mob, EffectKind.DAZED, at, 1f, come * at.signAlpha(), gameTime, interpolationAlpha)
                 : null;
     }
 

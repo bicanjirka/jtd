@@ -10,12 +10,14 @@ import td.path.Vec2;
  * @param to     where it is swept to
  * @param waits  the ticks until it is swept off
  * @param sweeps the ticks the sweep still takes
+ * @param sweep  the ticks it takes in all
  * @param out    how far off it is, as a share of the whole way
  */
-record Detour(Vec2 to, int waits, int sweeps, double out) {
+record Detour(Vec2 to, int waits, int sweeps, int sweep, double out) {
 
     static Detour to(Vec2 to, int afterTicks, int sweepTicks) {
-        return new Detour(to, afterTicks, Math.max(1, sweepTicks), 0);
+        int sweep = Math.max(1, sweepTicks);
+        return new Detour(to, afterTicks, sweep, sweep, 0);
     }
 
     /** Whether it still waits for the water or is in its hold, so it goes nowhere by itself. */
@@ -31,13 +33,15 @@ record Detour(Vec2 to, int waits, int sweeps, double out) {
     /** One tick on, of a mob that would walk {@code step} in it, with its place on its lane at {@code place}. */
     Detour next(double step, Vec2 place) {
         if (this.waits > 0) {
-            return new Detour(this.to, this.waits - 1, this.sweeps, this.out);
+            return new Detour(this.to, this.waits - 1, this.sweeps, this.sweep, this.out);
         }
         if (this.isSwept()) {
-            return new Detour(this.to, 0, this.sweeps - 1, this.out + (1 - this.out) / this.sweeps);
+            // It gathers speed and loses it again, as the water does.
+            double done = 1 - (this.sweeps - 1) / (double) this.sweep;
+            return new Detour(this.to, 0, this.sweeps - 1, this.sweep, done * done * (3 - 2 * done));
         }
         double whole = this.length(place);
-        return new Detour(this.to, 0, 0, whole <= 0 ? 0 : Math.max(0, this.out - step / whole));
+        return new Detour(this.to, 0, 0, this.sweep, whole <= 0 ? 0 : Math.max(0, this.out - step / whole));
     }
 
     /** Where it is, with its place on its lane at {@code place}. */
@@ -48,7 +52,7 @@ record Detour(Vec2 to, int waits, int sweeps, double out) {
     /** Where it stands once it has walked {@code distance} back to {@code place}. */
     Vec2 after(double distance, Vec2 place) {
         double whole = this.length(place);
-        return new Detour(this.to, 0, 0, whole <= 0 ? 0 : Math.max(0, this.out - distance / whole)).at(place);
+        return new Detour(this.to, 0, 0, this.sweep, whole <= 0 ? 0 : Math.max(0, this.out - distance / whole)).at(place);
     }
 
     /** How far it still has to walk back to {@code place}. */

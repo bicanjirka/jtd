@@ -8,17 +8,19 @@ import td.ui.render.EnemyHoldDraw;
 import td.ui.render.MarkerLook;
 
 import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
 import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 
 /**
  * Paints a body that something wet clings to. In amber it wades: a thick puddle under it with what it trails behind, and
  * the amber up round its feet before it. Soaked with water it has a cap of it on its head running down its sides, and a
- * clear puddle under it. Off both fall slow drops. All but the drops is kept as pictures.
+ * clear puddle under it, or, standing in water, that up round its feet and a ripple on it. Off both fall slow drops. All but the drops is kept as pictures.
  */
 final class SoakArt {
 
@@ -35,6 +37,17 @@ final class SoakArt {
     private static final double[][] CAP = {{-0.72, 0.08}, {-0.74, -0.4}, {-0.46, -0.78}, {0, -0.92}, {0.46, -0.78}, {0.72, -0.42}, {0.7, -0.18},
         {0.5, -0.4}, {0.26, -0.6}, {0.18, -0.24}, {0.06, -0.24}, {-0.02, -0.62}, {-0.34, -0.56}, {-0.52, -0.3}, {-0.58, 0.06}};
     private static final double[][] CAP_LIT = {{-0.62, -0.34}, {-0.48, -0.62}, {-0.12, -0.82}, {0.2, -0.82}, {-0.08, -0.7}, {-0.36, -0.52}, {-0.52, -0.26}};
+    /** The water a body stands in: up round it before it, and the light along its edge. */
+    private static final double[][] WAIST = {{-1.02, 0.2}, {-0.96, 0}, {-0.66, 0.06}, {-0.36, -0.08}, {0, 0.05}, {0.38, -0.06}, {0.68, 0.06}, {0.98, -0.02}, {1.02, 0.2},
+        {0.72, 0.42}, {0, 0.5}, {-0.72, 0.42}};
+    private static final double[][] WAIST_LIT = {{-1.0, 0.1}, {-0.95, 0}, {-0.66, 0.07}, {-0.36, -0.07}, {0, 0.06}, {0.38, -0.05}, {0.68, 0.07}, {0.97, -0.01}, {0.98, 0.08},
+        {0.68, 0.14}, {0.38, 0.03}, {0, 0.13}, {-0.36, 0.01}, {-0.66, 0.14}};
+    /** The ripple it makes there, in degrees of it from where to how far: open at its sides, where those of a row would stack into a coil. */
+    private static final double RIPPLE_FROM = 214;
+    private static final double RIPPLE_OVER = 104;
+    private static final double RIPPLE_WIDE = 1.5;
+    private static final double RIPPLE_TALL = 0.68;
+    private static final float RIPPLE_THICK = 0.1f;
     /** On a body whose hull is less than this, in board pixels, no cap is told: it stands in a larger puddle under one clear drop. */
     private static final float LEAST_HULL = 6.5f;
     private static final double LEAST_PUDDLE = 6;
@@ -51,6 +64,9 @@ final class SoakArt {
     }
 
     private enum Part {
+        /** The water round a body that stands in it, behind and before it. */
+        RIPPLE,
+        WAIST,
         UNDER,
         /** Under a body too small to show a puddle no wider than itself. */
         UNDER_SMALL,
@@ -77,6 +93,14 @@ final class SoakArt {
         if (hold.alpha() < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, hold.alpha()));
         }
+        if (!amber && hold.level() > 0f) {
+            wades(g2, hold);
+        }
+        if (!amber && !hold.over() && hold.level() >= 1f) {
+            // No puddle lies on water.
+            g2.setComposite(composite);
+            return;
+        }
         // Only what it trails behind it lies along its way; the rest turns no further than to the other side.
         int way = amber && !hold.over() ? Math.floorMod((int) Math.round(hold.body().headingRadians() * WAYS / (2 * Math.PI)), WAYS)
                 : side > 0 ? 0 : WAYS / 2;
@@ -95,6 +119,26 @@ final class SoakArt {
         if (hold.over()) {
             drops(g2, hold, amber, side);
         }
+        g2.setComposite(composite);
+    }
+
+    /** The water a body stands in, as strong as it stands deep: its ripple, or what is up round it before it. */
+    private static void wades(Graphics2D g2, EnemyHoldDraw hold) {
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, hold.alpha() * hold.level()));
+        int steps = Math.max(1, Math.round(Math.max(hold.body().scale(), (float) LEAST_PUDDLE) * STEPS_PER_PIXEL));
+        double unit = steps / STEPS_PER_PIXEL;
+        Stamps.paint(g2, new Picture(hold.look(), hold.over() ? Part.WAIST : Part.RIPPLE, 0, steps), hold.body().x(), hold.body().y(), unit * REACH + 1, g -> {
+            g.scale(unit, unit);
+            if (hold.over()) {
+                fill(g, FlatShapes.smooth(WAIST), EffectLook.POND_DEEP, 0.85);
+                fill(g, FlatShapes.smooth(WAIST_LIT), EffectLook.POND_LIT, 0.95);
+            } else {
+                g.setColor(EnemyEffects.faded(EffectLooks.color(EffectLook.POND_LIT), 0.55));
+                g.setStroke(new BasicStroke(RIPPLE_THICK, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                g.draw(new Arc2D.Double(-RIPPLE_WIDE, 0.18 - RIPPLE_TALL, RIPPLE_WIDE * 2, RIPPLE_TALL * 2, RIPPLE_FROM, RIPPLE_OVER, Arc2D.OPEN));
+            }
+        });
         g2.setComposite(composite);
     }
 

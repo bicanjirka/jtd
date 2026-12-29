@@ -321,7 +321,7 @@ The Amber Hive gives Amber in the Siege, and the Honey Wall once its fourth roun
   enemies within 5 cells furthest along: 60 physical damage, flying in an arc to where its enemy will be as it comes down. It strikes the
   enemy nearest that spot, half a cell round it, or nobody. No tower is credited with it.
 - **The Pond Splash** takes no aim: every enemy within 5 cells of the pond's middle, hidden or not and a Boss too, is Wet for 10 s,
-  whatever its Tenacity or immunities, and Dazed for 2 s. As the water runs back it drags them into the middle of the pond, but no Boss and none in
+  whatever its Tenacity or immunities, loses the Heal it has, and is Dazed for 2 s. As the water runs back it drags them into the middle of the pond, but no Boss and none in
   flight or carried; there they stay targets, all in one heap, until the Daze ends, and each walks back at its own pace to the place on its lane it was
   taken from.
 

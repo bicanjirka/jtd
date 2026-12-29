@@ -1,6 +1,8 @@
 package td.ui.board;
 
 import td.board.BoardGeometry;
+import td.board.Landmark;
+import td.board.LandmarkKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
 import td.path.Vec2;
@@ -64,19 +66,24 @@ final class LevelSpellFrameBuilder {
     private LevelSpellFrameBuilder() {
     }
 
-    /** How far a splash among {@code marks} has soaked whom it wets. */
-    static Drenching drenching(List<LevelSpellMark> marks, BoardGeometry board, int gameTime, double interpolationAlpha) {
+    /** The water a body on {@code ground} may stand in: its pond, and what a splash among {@code marks} has thrown out of that. */
+    static Drenching drenching(List<LevelSpellMark> marks, SpellGround ground, int gameTime, double interpolationAlpha) {
+        Drenching water = Drenching.none();
+        for (Landmark landmark : ground.landmarks()) {
+            if (landmark.kind() == LandmarkKind.POND) {
+                water = Drenching.of(ground.middleOf(landmark), landmark.wide(), landmark.tall(), ground.board().scale());
+            }
+        }
         for (LevelSpellMark mark : marks) {
             switch (mark) {
                 case SplashMark splash -> {
-                    return new Drenching(splash.at(), splash.radius(), board.scale(),
-                            (gameTime - splash.from() + interpolationAlpha) / TickRate.TICKS_PER_SECOND);
+                    return water.under(HiveSpellFrameBuilder.splash(splash, ground.board(), gameTime, interpolationAlpha));
                 }
                 case MoraleMark _, BreachMark _, AmberMark _, HoneyMark _, ArcherMark _ -> {
                 }
             }
         }
-        return Drenching.none();
+        return water;
     }
 
     /** The draws of {@code standing}, with their places in the paint order as {@code marks} pass over them. */

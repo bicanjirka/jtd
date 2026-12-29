@@ -468,10 +468,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             badgeX = (float) row.x();
             badgeBottom = (float) row.y();
         }
+        float deep = active.contains(EffectKind.WET) ? this.drenching.depth(x, y) : 0f;
         this.addIfAny(this.draws, EnemyRisingFrameBuilder.bleeding(mob, active, at, this.gameTime, this.interpolationAlpha));
         for (int i = 0; i < EnemyHoldFrameBuilder.HOLDS.size(); i++) {
             this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(mob, active, EnemyHoldFrameBuilder.HOLDS.get(i), body, at, false,
-                    this.held(mob, EnemyHoldFrameBuilder.HOLDS.get(i), body)));
+                    this.held(mob, EnemyHoldFrameBuilder.HOLDS.get(i), body), deep));
         }
         EnemyEggDraw egg = EnemyStateFrameBuilder.egg(mob, active, at, eggWidth, eggHeight, this.gameTime,
                 this.interpolationAlpha,
@@ -487,7 +488,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.poison(mob, active, at, this.gameTime, this.interpolationAlpha));
         for (int i = 0; i < EnemyHoldFrameBuilder.SOAKS.size(); i++) {
             this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(mob, active, EnemyHoldFrameBuilder.SOAKS.get(i), body, at, true,
-                    this.held(mob, EnemyHoldFrameBuilder.SOAKS.get(i), body)));
+                    this.held(mob, EnemyHoldFrameBuilder.SOAKS.get(i), body), deep));
         }
         this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.chill(mob, active, body, at, this.gameTime, this.interpolationAlpha));
         EnemyBurstDraw thaw = EnemyStateFrameBuilder.thaw(mob, active, at, eggWidth, eggHeight, this.gameTime,
@@ -498,7 +499,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.soulfire(mob, active, at, this.gameTime, this.interpolationAlpha));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.irradiated(mob, active, at, this.gameTime, this.interpolationAlpha));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.healing(mob, at, this.gameTime, this.interpolationAlpha));
-        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.daze(mob, active, at, this.gameTime, this.interpolationAlpha));
+        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.daze(mob, active, at, this.held(mob, EffectKind.DAZED, body), this.gameTime,
+                this.interpolationAlpha));
         this.addIfAny(this.overlayDraws, egg);
         this.addBoss(before);
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.shieldBreak(mob, at, eggWidth, eggHeight, this.gameTime,
@@ -538,7 +540,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     /** How far what {@code kind} grips {@code mob} with has come over its {@code body}: water with the wave that brings it. */
     private float held(DefinedEnemyMob mob, EffectKind kind, EnemyBodyDraw body) {
-        if (kind == EffectKind.WET) {
+        // The water that wets a body is what dazes it too.
+        if (kind == EffectKind.WET || kind == EffectKind.DAZED && mob.hasEffect(EffectKind.WET)) {
             return this.drenching.share(body.x(), body.y());
         }
         if (kind == EffectKind.AMBERED) {

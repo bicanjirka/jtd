@@ -22,11 +22,21 @@ import java.awt.geom.Path2D;
  */
 final class SplashArt {
 
-    /** In seconds: how long the swell runs to its reach, and when it has run out there. */
+    /** In seconds: how long the swell runs to its reach, and how long after it turns back its crest is gone. */
     private static final double RUNS = SplashDraw.RUNS;
-    private static final double RUN_OUT = 0.95;
-    private static final double DRIES_FROM = 0.9;
-    private static final double DRY = 2.85;
+    private static final double CREST_LASTS = 0.18;
+    /** In seconds after its water is home: when the ground it left is dry. */
+    private static final double DRY = 1.65;
+    /** The water running back: how many streaks of it, over what share of its way each is drawn out, how deep its edge is cut. */
+    private static final int STREAKS = 22;
+    private static final double DRAWN_OUT = 0.34;
+    private static final double EDGE_CUT = 0.1;
+    /** How the pond brims over as the water is home: in seconds how long, and how far over its bank, as a share of its width. */
+    private static final double BRIMS = 0.7;
+    private static final double OVER_BANK = 0.17;
+    /** The rings on the pond after that: how many, and in seconds how far apart. */
+    private static final int RINGS = 3;
+    private static final double RINGS_APART = 0.24;
     /** The crown: when the heave bursts into it, how long it stands, and how high. */
     private static final double HEAVES = 0.14;
     /** How long the heave stands, in the time it takes to burst, and what of its width it has as it is back in the pond. */
@@ -46,11 +56,10 @@ final class SplashArt {
     private static final int TONGUES = 15;
     private static final int EDGE_POINTS = 44;
     private static final double HAIRLINE = 0.03;
-    /** How low the pond falls, as a share of its width, and when it has fallen, starts to fill and is full. */
+    /** How low the pond falls, as a share of its width, in seconds when it has fallen, and at what share of the water's way back it fills. */
     private static final double LOW = 0.6;
     private static final double FALLEN = 0.2;
-    private static final double FILLS_FROM = 0.9;
-    private static final double FULL = 2.7;
+    private static final double FILLS_FROM = 0.45;
 
     /** The water thrown up out of the pond before it bursts, in cells round the pond's middle: whole, its body, its lights. */
     private static final double[][] HEAVE = {{-1.3, 0.1}, {-1.34, -0.3}, {-1.12, -0.72}, {-0.84, -0.74}, {-0.66, -1.16}, {-0.34, -1.56}, {0.02, -1.46},
@@ -71,7 +80,7 @@ final class SplashArt {
     private SplashArt(BlastPen pen, SplashDraw splash) {
         this.pen = pen;
         this.splash = splash;
-        this.reach = splash.radius() / splash.cell();
+        this.reach = splash.reach();
         this.t = splash.seconds();
     }
 
@@ -89,6 +98,8 @@ final class SplashArt {
     private void ground() {
         this.wet();
         this.bank();
+        this.runsBack();
+        this.brims();
         this.ripple();
         this.swell();
         for (int i = 0; i < GOBS; i++) {
@@ -99,21 +110,22 @@ final class SplashArt {
     /** The ground it wets: all it reaches, then drying from there in. */
     private void wet() {
         double out = this.reach * Easing.out(this.t / RUNS);
-        double dried = Easing.inOut(DRIES_FROM, DRY, this.t);
-        double left = 1 - Easing.inOut(DRY - 0.5, DRY, this.t);
-        Shape wet = dried <= 0 ? BlastPen.circle(0, 0, out)
-                : BlastShapes.heap(out * (1 - dried) * 0.96, out * 0.1 * Math.min(1, 6 * dried) * (1 - dried), 1, 17, 1, this.splash.seed());
+        double dry = this.splash.home() + DRY;
+        double dried = Easing.inOut(this.splash.home() - 0.2, dry, this.t);
+        double left = 1 - Easing.inOut(dry - 0.5, dry, this.t);
+        double bays = out * 0.13 * Math.min(1, 6 * dried) * (1 - dried);
+        Shape wet = dried <= 0 ? BlastPen.circle(0, 0, out) : this.shore(out * (1 - dried) + 0.6 * bays, bays);
         this.pen.fill(wet, EffectLook.POND_WET, 0.5 * left);
         for (int i = 0; i < 9; i++) {
             double r = out * (1 - dried) * (0.35 + 0.55 * Noise.of(71, i));
             this.pen.fill(BlastShapes.streak(r, i * 2.4, 0.5 + 0.4 * Noise.of(72, i), 0.09), EffectLook.POND_LIT,
-                    0.3 * Easing.inOut(RUNS, RUN_OUT, this.t) * (1 - Easing.inOut(0, 0.55, dried)));
+                    0.3 * Easing.inOut(0.5, 1, this.splash.back()) * (1 - Easing.inOut(0, 0.55, dried)));
         }
     }
 
     /** How full the pond stands, 1 to its brim. */
     private double level() {
-        return 1 - (1 - LOW) * Math.min(Easing.inOut(this.t / FALLEN), 1 - Easing.inOut(FILLS_FROM, FULL, this.t));
+        return 1 - (1 - LOW) * Math.min(Easing.inOut(this.t / FALLEN), 1 - Easing.inOut(FILLS_FROM, 1, this.splash.back()));
     }
 
     /** The bank the water has left. */
@@ -133,10 +145,10 @@ final class SplashArt {
         this.pen.fill(BlastShapes.ring(shine, AffineTransform.getScaleInstance(level, level).createTransformedShape(brim)), EffectLook.POND_LIT, 0.5);
     }
 
-    /** The ring that the crown leaves on the pond as it is back in it. */
+    /** The rings that run out over the pond once the water is home. */
     private void ripple() {
-        for (int i = 0; i < 2; i++) {
-            double p = (this.t - HEAVES * 0.5 - CROWN_LASTS * 0.92 - i * 0.2) / RIPPLES;
+        for (int i = 0; i < RINGS; i++) {
+            double p = (this.t - this.splash.home() - i * RINGS_APART) / RIPPLES;
             if (p > 0 && p < 1) {
                 double out = Math.min(this.splash.wide(), this.splash.tall()) * 0.36 * this.level() * (0.2 + 0.8 * Easing.out(p));
                 this.pen.fill(oval(out, out * FLAT * 1.4, 0.09 * (1 - p) + 0.02), EffectLook.POND_LIT, 0.85 * (1 - p));
@@ -152,13 +164,68 @@ final class SplashArt {
     }
 
     /**
+     * The water that lies out to its reach and runs back into the pond: a clear sheet with an uneven edge, deeper the more of
+     * it has gathered, and streaks of it that run in with whom it carries.
+     */
+    private void runsBack() {
+        double back = this.splash.back();
+        if (back >= 1) {
+            return;
+        }
+        // It is one with the pond before its edge is there.
+        double lies = Easing.inOut(RUNS * 0.5, this.splash.ebbs(), this.t) * (1 - Easing.inOut(0.8, 0.97, back));
+        double cut = EDGE_CUT * this.splash.edge() * Easing.inOut(0, 0.3, back);
+        Shape sheet = this.shore(this.splash.edge() + cut * 0.6, cut);
+        this.pen.fill(sheet, EffectLook.POND_WATER, lies * (0.3 + 0.35 * back));
+        this.pen.fill(BlastShapes.ring(new Path2D.Double(sheet), this.shore(this.splash.edge() + cut * 0.6 - 0.07, cut * 1.12)), EffectLook.POND_LIT,
+                0.7 * Easing.inOut(0.02, 0.2, back) * lies);
+        for (int i = 0; i < STREAKS; i++) {
+            this.streak(i, back);
+        }
+    }
+
+    /** One streak of it, from where it lay to the pond, as long as it is fast. */
+    private void streak(int i, double back) {
+        double from = this.reach * (0.4 + 0.45 * Noise.of(this.splash.seed() + 11, i));
+        double a = 2 * Math.PI * (i + 0.8 * Noise.of(this.splash.seed() + 12, i)) / STREAKS;
+        double fast = 4 * back * (1 - back);
+        double head = 0.9 + (from - 0.9) * (1 - back);
+        double tail = Math.min(this.splash.edge() - 0.35, head + (from - 0.9) * DRAWN_OUT * 1.6 * fast);
+        double half = (0.022 + 0.03 * Noise.of(this.splash.seed() + 13, i)) * Math.min(1, 1.6 * fast);
+        if (half < 0.008 || tail - head < 6 * half) {
+            return;
+        }
+        // Thickest in its middle and bent a little, so it runs neither way by its shape alone.
+        double bend = 0.16 * (Noise.of(this.splash.seed() + 14, i) - 0.5);
+        double middle = (head + tail) / 2;
+        double[][] points = {BlastShapes.at(a, head), BlastShapes.at(a + bend + half / middle, middle), BlastShapes.at(a, tail),
+            BlastShapes.at(a + bend - half / middle, middle)};
+        this.pen.fill(FlatShapes.smooth(points), i % 3 == 0 ? EffectLook.POND_CREST : EffectLook.POND_LIT, 0.55);
+    }
+
+    /** The pond brimming over as the water is home: over its bank and back, its edge lit. */
+    private void brims() {
+        double p = (this.t - this.splash.home() + BRIMS * 0.25) / BRIMS;
+        if (p <= 0 || p >= 1) {
+            return;
+        }
+        double over = 1 + OVER_BANK * Math.sin(Math.PI * Easing.out(p));
+        double seen = Easing.inOut(0, 0.25, p) * (1 - Easing.inOut(0.55, 1, p));
+        Path2D.Double water = PondShape.water(this.splash.wide(), this.splash.tall());
+        Path2D.Double spilt = new Path2D.Double(AffineTransform.getScaleInstance(over, over).createTransformedShape(water));
+        this.pen.fill(spilt, EffectLook.POND_WATER, 0.6 * seen);
+        this.pen.fill(BlastShapes.ring(spilt, AffineTransform.getTranslateInstance(0.015, -0.03).createTransformedShape(
+                AffineTransform.getScaleInstance(over - 0.025, over - 0.04).createTransformedShape(water))), EffectLook.POND_LIT, 0.9 * seen);
+    }
+
+    /**
      * The water running out over the ground: a clear sheet that thins from behind, a hairline exactly as far out as it has
      * run, and its pale crest just inside that, which breaks into tongues as it stops there.
      */
     private void swell() {
         double run = Easing.out(this.t / RUNS);
         double out = 1 + (this.reach - 1) * run;
-        double spent = Easing.inOut(RUNS * 0.8, RUN_OUT, this.t);
+        double spent = Easing.inOut(RUNS * 0.8, this.splash.ebbs() + CREST_LASTS, this.t);
         if (spent >= 1 || this.t <= 0) {
             return;
         }

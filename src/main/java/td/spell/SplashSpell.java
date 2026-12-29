@@ -2,6 +2,7 @@ package td.spell;
 
 import td.board.Landmark;
 import td.board.LandmarkKind;
+import td.effect.Cleanse;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.enemy.EnemyMob;
@@ -35,12 +36,12 @@ final class SplashSpell implements LevelSpellCaster {
     /** How long the splash stuns, from the cast on. */
     static final int DAZE_TICKS = Math.round(2 * TickRate.TICKS_PER_SECOND);
     /** When the water starts to run back, and how long it takes to be in the pond again with whom it has. */
-    private static final int EBB_TICKS = Math.round(0.4f * TickRate.TICKS_PER_SECOND);
-    private static final int SWEEP_TICKS = Math.round(0.8f * TickRate.TICKS_PER_SECOND);
+    static final int EBB_TICKS = Math.round(0.4f * TickRate.TICKS_PER_SECOND);
+    static final int SWEEP_TICKS = Math.round(0.8f * TickRate.TICKS_PER_SECOND);
     /** How near the middle of the pond they are left, as a share of how far from it they stood: a heap, not one spot. */
     private static final double HEAP = 0.15;
-    /** How long a splash stays on the board's record. */
-    private static final int LINGER_TICKS = Math.round(3 * TickRate.TICKS_PER_SECOND);
+    /** How long a splash stays on the board's record: until its water is home, and a while. */
+    private static final int LINGER_TICKS = EBB_TICKS + SWEEP_TICKS + Math.round(1.8f * TickRate.TICKS_PER_SECOND);
     /** The enemies round the pond from which on the house caster holds a splash worth the round's cast. */
     private static final int WORTH_ENEMIES = 5;
 
@@ -85,13 +86,15 @@ final class SplashSpell implements LevelSpellCaster {
         }
         this.casts.spend();
         this.middle().ifPresent(middle -> reached.forEach(enemy -> this.soak(enemy, middle)));
-        this.splash = this.pond().map(pond -> new SplashMark(pond, this.ground.get().middleOf(pond), this.radius(), this.now.getAsInt()));
+        int from = this.now.getAsInt();
+        this.splash = this.pond().map(pond -> SplashMark.burst(pond, this.ground.get().middleOf(pond), this.radius(), from));
         return true;
     }
 
-    /** Wet first, so that one Airborne is in the water too when that runs back. */
+    /** The water washes off the heals it keeps out from then on. Wet first, so that one Airborne is in the water too when that runs back. */
     private void soak(EnemyMob enemy, Vec2 middle) {
         enemy.impose(Effect.wet(WET_TICKS, DamageSink.none()));
+        enemy.lift(Cleanse.heals());
         Vec2 at = enemy.position();
         Vec2 left = new Vec2(middle.x() + (at.x() - middle.x()) * HEAP, middle.y() + (at.y() - middle.y()) * HEAP);
         UndertowErrands.take(enemy, left, EBB_TICKS, SWEEP_TICKS);

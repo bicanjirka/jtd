@@ -645,8 +645,11 @@ Bowmen stand on a loft of planks and straw with a pennant over it, so the buildi
 their bows up toward the nearest lane, and the pennant slides down its pole with their time. Their arrows fly an arc over their
 shadow and stick a moment in whom or what they hit. The Pond Splash heaves up in lobes and bursts into a crown of water, which
 falls back into the pond and leaves a ripple there. A clear swell runs out to the true reach: a hairline exactly there, an
-uneven crest just inside it that breaks into tongues as it stops. The ground dries from there in, and the pond shows its
-bank until it has filled. Nobody shows wet before the swell is there (`Drenching`). Who is wet has a cap of water on its
+uneven crest just inside it that breaks into tongues as it stops. Then it runs back as one sheet that shrinks to the pond and
+brings the bodies with it; the pond brims over its bank as the water comes home, and rings run out from its middle. The
+picture takes every one of these times from the spell's mark (`SplashMark`), never a time of its own. The ground dries only
+once the water is home, in along a shoreline. Nobody shows wet or dazed before the swell is there, and who stands in water has
+it up round their feet and a ripple before them, in the sheet as in the pond (`Drenching`). Who is wet has a cap of water on its
 head, a faint puddle and falling drops: clear water, where Chill is a pale rim all round the body. A body too small for a cap
 has one bright blue drop at a least size instead, and a puddle wider than itself.
 

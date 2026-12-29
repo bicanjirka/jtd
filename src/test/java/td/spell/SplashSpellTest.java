@@ -3,6 +3,8 @@ package td.spell;
 import org.junit.jupiter.api.Test;
 import td.board.Landmark;
 import td.board.LandmarkKind;
+import td.effect.DamageSink;
+import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.Rank;
@@ -40,6 +42,19 @@ class SplashSpellTest {
         assertThat(boss.getSpeed()).isZero();
         assertThat(far.hasEffect(EffectKind.WET)).isFalse();
         assertThat(far.getSpeed()).isPositive();
+    }
+
+    @Test
+    void itWashesOffTheHealAnEnemyHasAndLeavesItsShield() {
+        this.world.installLevel(this.world.level().withGround(BoardFixtures.groundWith(Landmark.at(LandmarkKind.POND, 0, 0))));
+        DefinedEnemyMob mended = this.mob(Rank.GRUNT);
+        mended.applyEffect(Effect.heal(1, 100, DamageSink.none()));
+        mended.applyEffect(Effect.shield(50, 100, DamageSink.none()));
+
+        this.splash.cast(SpellAim.at(new Vec2(0, 0)));
+
+        assertThat(mended.hasEffect(EffectKind.HEAL)).isFalse();
+        assertThat(mended.hasEffect(EffectKind.SHIELD)).isTrue();
     }
 
     @Test

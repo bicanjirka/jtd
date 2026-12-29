@@ -146,7 +146,7 @@ public final class BoardRenderer {
                 selection.focusAmong(towers), animationSeconds, effectFrameBuilder.heat(),
                 EnemyFrameBuilder.AuraBreaths.of(enemies, selected, gameTime, interpolationAlpha, animationSeconds),
                 effectFrameBuilder.hexMarks(), shown, effectFrameBuilder.runeMarks(), this.lanes.bossGround(level, lanes),
-                standing.underpasses(), LevelSpellFrameBuilder.drenching(this.world.levelSpells().marks(), level.board(), gameTime, interpolationAlpha));
+                standing.underpasses(), LevelSpellFrameBuilder.drenching(this.world.levelSpells().marks(), level, gameTime, interpolationAlpha));
         for (EnemyMob enemy : enemies) {
             enemy.accept(enemyFrameBuilder);
         }

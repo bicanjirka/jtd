@@ -25,6 +25,7 @@ public record Cleanse(Scope scope, Amount amount) {
         NOTHING(_ -> false),
         /** Every shield and heal: what helps an enemy hold on. */
         RESTORATIVES(kind -> kind.category() == EffectCategory.RESTORATIVE),
+        HEALS(kind -> kind == EffectKind.HEAL),
         /** Every debuff and hex. */
         DEBUFFS(kind -> kind.side() == Side.DEBUFF),
         /** Every debuff and hex but a Reveal, which does nothing to an enemy that can't hide. */
@@ -64,6 +65,11 @@ public record Cleanse(Scope scope, Amount amount) {
     /** Every shield and heal. */
     public static Cleanse restoratives() {
         return new Cleanse(Scope.RESTORATIVES, Amount.ALL);
+    }
+
+    /** Every heal, and no shield. */
+    public static Cleanse heals() {
+        return new Cleanse(Scope.HEALS, Amount.ALL);
     }
 
     /** One stack of the strongest debuff. */
@@ -122,7 +128,7 @@ public record Cleanse(Scope scope, Amount amount) {
             case DEBUFFS -> TermText.of(this.amount == Amount.ALL ? "debuff and hex" : "debuff");
             case AFFLICTIONS -> TermText.of("debuff but ").plus(EffectKind.REVEALED);
             case SLOWS -> TermText.of("slow");
-            case BURNS, COLD, INVISIBILITY, STOPPING, RESTORATIVES -> this.scope.kinds.stream().map(TermText::of)
+            case BURNS, COLD, INVISIBILITY, STOPPING, RESTORATIVES, HEALS -> this.scope.kinds.stream().map(TermText::of)
                     .reduce((a, b) -> a.plus(" and ").plus(b)).orElseGet(() -> TermText.of("nothing"));
         };
         if (this.isEmpty()) {

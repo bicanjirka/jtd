@@ -25,15 +25,15 @@ final class EnemyHoldFrameBuilder {
 
     /**
      * What {@code kind} grips the body with, if it holds it: behind it, or {@code over} it; {@code come} so far over it from
-     * 0 to 1, and fading as it runs out.
+     * 0 to 1, and fading as it runs out; {@code deep} so far in water from 0 to 1.
      */
     static EnemyHoldDraw hold(DefinedEnemyMob mob, Set<EffectKind> active, EffectKind kind, EnemyBodyDraw body,
-                              EnemyStatusSpot at, boolean over, float come) {
+                              EnemyStatusSpot at, boolean over, float come, float deep) {
         if (!active.contains(kind) || come <= 0f) {
             return null;
         }
         float alpha = come * (kind == EffectKind.WET ? at.signAlpha() * (1f - SignNews.ending(mob, kind)) : at.signAlpha());
-        return new EnemyHoldDraw(EffectMarkerLooks.of(kind), body, 1f, at.middle(), at.hull(), at.seed(),
+        return new EnemyHoldDraw(EffectMarkerLooks.of(kind), body, kind == EffectKind.WET ? deep : 1f, at.middle(), at.hull(), at.seed(),
                 at.seconds(), alpha, over);
     }
 
