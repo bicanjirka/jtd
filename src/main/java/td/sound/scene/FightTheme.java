@@ -7,5 +7,6 @@ public enum FightTheme {
     MONOLITH,
     HAUNTING,
     GRANDMASTER,
-    CALDERA
+    CALDERA,
+    WARDEN
 }

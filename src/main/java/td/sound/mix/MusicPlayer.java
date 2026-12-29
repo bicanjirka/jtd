@@ -470,7 +470,7 @@ final class MusicPlayer {
             part.startAnew(frame);
         }
         int from = Math.floorMod(part.clock.placeAt(frame), sample.length());
-        boolean joined = this.mixer.loop(stem.voice, sample, SoundBus.MUSIC, gain, Voice.MIDDLE, from, part.heard ? fade : BEGIN_FRAMES);
+        boolean joined = this.mixer.loop(stem.voice, sample, SoundBus.MUSIC, gain, Voice.MIDDLE, from, part.heard ? fade : Math.min(fade, BEGIN_FRAMES));
         if (joined || !stem.waits) {
             this.log.tell(frame, stem.file, SoundSource.game(), joined ? SoundLog.Outcome.PLAYED : SoundLog.Outcome.NO_VOICE);
         }

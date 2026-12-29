@@ -16,6 +16,8 @@ enum MusicState {
     HELD("mus.held"),
     /** The time runs in which the fallen one can still be kept down. */
     COUNTS("mus.counts"),
+    /** The boss has shut itself in. */
+    WITHDRAWN("mus.withdrawn"),
     /** The fight grows harder, and what is heard leads over to that. */
     TURNS_HARDER("mus.turns.harder"),
     /** The fight is harder than it began. */

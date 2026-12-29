@@ -26,6 +26,12 @@ final class WardenSoundings implements BossReader {
         }
     }
 
+    /** Whether she lies in her amber, its shell whole or broken. */
+    static boolean isSealed(DefinedEnemyMob mob) {
+        Optional<MobSeal> seal = mob.appearance().mechanic(MobSeal.class);
+        return seal.isPresent() && seal.get().isSealed();
+    }
+
     /** Nothing feeds her once her shell is broken, though she lies sealed on. */
     private static void listSeal(DefinedEnemyMob mob, SoundSource source, SoundingList heard) {
         Optional<MobSeal> seal = mob.appearance().mechanic(MobSeal.class);

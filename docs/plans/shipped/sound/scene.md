@@ -456,9 +456,12 @@ What each says is in `docs/features/sound/bosses.md`; every boss has its own, an
 | Id | Reads | Number | Listed | Tier |
 |---|---|---|---|---|
 | `boss.warden.seal`, `.hatch`, `.frenzy` | phases 1 and 3, 2, and 4 | the phase | as every phase | always |
-| `boss.warden.sealed` | something is left of the shell she lies in (`MobSeal.shellLeft`) | - | while so | loop |
+| `boss.warden.sealed` | something is left of the shell she lies in (`MobSeal.shellLeft`) | - | while so | loop, -12 dB |
 | `boss.warden.shell` | the last seal's `brokenAt` | the tick | a second | always: twice at most |
 | `boss.warden.wings` | her last phase shows and no standstill holds it | - | while so | loop, -4 dB |
+
+- **Its music is a `Fight` with a stage of its own:** `WITHDRAWN` while she lies sealed, her shell whole or broken; the voice `LEADER` until she first hatched, `LEADER_CHANGED` from then on; its force is 1 in her frenzy, else 0. The
+  music does not give way to her own sounds, though their tiers call.
 
 ### The Iron Colossus and the Molten Core
 

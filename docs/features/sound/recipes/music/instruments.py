@@ -511,6 +511,26 @@ def growl(ratio=1.41, index=6.0, ms=170, bend=-4, wobble=0.0, drive=1.6):
     return play
 
 
+def crack(ring=0.17, body=1.0, dry=0.8, low=900, high=7200, ms=120, flakes=5):
+    """A lump of dry resin that is struck and breaks: a short low body that small speakers still play, a burst of dust, and a few flakes that
+    come off within a twentieth of a second. It stands where a drum kit has its snare."""
+
+    def play(note, clock, rng):
+        f = hertz(note.pitch) * 2 ** (rng.uniform(-15, 15) / 1200)
+        t = _time(max(ring * 1.6, ms * 3 / 1000), clock)
+        bend = np.cumsum(1 + 0.55 * np.exp(-t / 0.011)) / clock.rate
+        sound = body * sum(level * np.sin(2 * np.pi * f * mode * bend) * np.exp(-6.91 * t * mode**0.8 / ring) for mode, level in ((1, 1.0), (1.79, 0.55), (2.6, 0.2)))
+        dust = _noise(clock, rng, len(t) / clock.rate + 0.01, low, high)[: len(t)]
+        shape = np.exp(-t / (ms / 3000))
+        for _ in range(flakes):
+            at = rng.uniform(0.006, 0.05)
+            shape = shape + rng.uniform(0.2, 0.5) * np.where(t >= at, np.exp(-(t - at) / 0.004), 0)
+        sound = np.tanh(1.3 * (sound + dry * 2.4 * note.velocity**0.5 * dust * shape))
+        return _release(_onset(sound * note.velocity**1.3, clock, 1.0), clock, len(t) / clock.rate * 0.8, 0.2)
+
+    return play
+
+
 def shaped(voice, gain):
     """`voice` under a gain that follows the beat and not the note: `gain` takes beats of the piece and gives a factor each."""
 
@@ -629,3 +649,67 @@ class Acid(Line):
             late = signal.sosfiltfilt(signal.butter(1, 5200 / k, fs=clock.rate, output='sos'), late)
             both += late[:, None] * ((0.9, 0.3) if k % 2 else (0.3, 0.9)) * self.wet * self.keep ** (k - 1)
         return both
+
+
+class Reese(Line):
+    """The bass of drum and bass: sawtooths a little apart that beat against each other, slowly down low and as a buzz higher up, as many wings do.
+    `cents` places each of them. `knob`, a curve of (bar, 0..1) points, opens the filter from `shut` to `wide` over the piece. `talks` gives a height
+    of 0..1 for beats of the piece: there two peaks stand in the spectrum, as in a mouth that moves, `vowel` strong. `gain` takes beats as well.
+    A note that reaches the next slides into it."""
+
+    def __init__(self, knob, cents=(-11, 0, 12), shut=130, wide=1800, drive=1.2, talks=None, vowel=2.5, gain=None, glide=0.03, body=0.0):
+        self.knob, self.cents, self.shut, self.wide, self.drive = knob, cents, shut, wide, drive
+        self.talks, self.vowel, self.gain, self.glide, self.body = talks, vowel, gain, glide, body
+
+    def line(self, notes, clock):
+        n, rate = clock.length, clock.rate
+        notes = sorted(notes, key=lambda note: note.start)
+        height, level = np.zeros(n), np.zeros(n)
+        slid, last = False, None
+        for note, after in zip(notes, [*notes[1:], None]):
+            a, z = clock.at(note.start), clock.at(after.start) if after else n
+            slides = after is not None and after.start <= note.end + 1e-6
+            t = np.arange(z - a) / rate
+            height[a:z] = note.pitch + ((last - note.pitch) * np.exp(-t / self.glide) if slid else 0)
+            level[a : z if slides else min(z, clock.at(note.end))] = note.velocity
+            slid, last = slides, note.pitch
+        height[: clock.at(notes[0].start)] = notes[0].pitch
+        soft = np.hanning(int(0.009 * rate))
+        level = np.maximum(0, signal.fftconvolve(level, soft / soft.sum(), 'same'))
+        beats = np.arange(n) / clock.beat
+        f = 440 * 2 ** ((height - 69) / 12)
+        cutoff = self.shut * (self.wide / self.shut) ** np.interp(beats / 4 + 1, *zip(*self.knob))
+        glides = np.hanning(int(0.03 * rate))
+        peak = None if self.talks is None else 260 * 2 ** (2.4 * signal.fftconvolve(self.talks(beats), glides / glides.sum(), 'same'))
+        phases = [2 * np.pi * np.cumsum(f * 2 ** (apart / 1200) / rate) + k * 2.1 for k, apart in enumerate(self.cents)]
+        sides = np.linspace(-0.75, 0.75, len(phases)) if len(phases) > 1 else [0.0]
+        sides = [np.array((np.cos((s + 1) * np.pi / 4), np.sin((s + 1) * np.pi / 4)), np.float32) for s in sides]
+        sound, size = np.zeros((n, 2)), 1 << 16
+        for a in range(0, n, size):
+            part = slice(a, a + size)
+            if level[part].max() < 1e-4:
+                continue
+            own, cut = f[part].astype(np.float32), cutoff[part].astype(np.float32)
+            turns = [np.exp(1j * phase[part]).astype(np.complex64) for phase in phases]
+            points = [turn.copy() for turn in turns]
+            out = np.zeros((len(own), 2), np.float32)
+            for k in range(1, int(min(9000, cut.max() * 3.5) / own.min()) + 1):
+                tone = k * own
+                loud = 1 / k / np.sqrt(1 + (tone / cut) ** 4)
+                if k == 1:
+                    loud = loud * (1 + self.body)
+                if peak is not None:
+                    for centre, strong in ((peak[part], 1.0), (peak[part] * 3.1, 0.75)):
+                        ratio = tone / centre.astype(np.float32)
+                        loud = loud * (1 + self.vowel * strong / (1 + (3.2 * (ratio - 1 / ratio)) ** 2))
+                loud = loud * np.clip((9000 - tone) / 1500, 0, 1)
+                for point, turn, side in zip(points, turns, sides):
+                    out += (loud * point.imag)[:, None] * side
+                    point *= turn
+            sound[part] = out
+        sound = np.tanh(self.drive * sound / len(phases) ** 0.5) * level[:, None]
+        if self.gain is None:
+            return sound
+        # A gain that drops within one sample is a click at every drum.
+        slow = np.hanning(int(0.01 * rate))
+        return sound * signal.fftconvolve(np.pad(self.gain(beats), len(slow), 'edge'), slow / slow.sum(), 'same')[len(slow) : -len(slow), None]

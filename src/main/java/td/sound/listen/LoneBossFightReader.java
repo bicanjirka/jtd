@@ -7,6 +7,7 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
 import td.enemy.MobErrand;
 import td.enemy.MobMoments.Moment;
+import td.enemy.MobPhase;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
 import td.sound.scene.FightTheme;
@@ -16,6 +17,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /** Where the fight with a boss that comes alone stands, for the music: it grows with what the boss does, or with its phases. */
@@ -23,6 +25,8 @@ final class LoneBossFightReader {
 
     private static final Set<FightVoice> SHUT = Set.of(FightVoice.SHUT);
     private static final Set<FightVoice> OPEN = Set.of(FightVoice.OPEN);
+    private static final Set<FightVoice> AT_FIRST = Set.of(FightVoice.LEADER);
+    private static final Set<FightVoice> CHANGED = Set.of(FightVoice.LEADER_CHANGED);
 
     /** Of each boss that has music of its own. */
     private static final Map<BodyArchetype, Reading> READINGS = Map.of(
@@ -31,7 +35,8 @@ final class LoneBossFightReader {
             BodyArchetype.HAUNTING, (mob, stage, _) -> hauntingsFight(mob, stage),
             BodyArchetype.GRANDMASTER, (mob, stage, _) -> grandmastersFight(mob, stage),
             BodyArchetype.CALDERA, (mob, stage, _) -> Fight.of(FightTheme.CALDERA, stage, mob.appearance().phase().reached())
-                    .withVoices(CalderaSoundings.isOpen(mob) ? OPEN : SHUT));
+                    .withVoices(CalderaSoundings.isOpen(mob) ? OPEN : SHUT),
+            BodyArchetype.WARDEN, (mob, stage, time) -> wardensFight(mob, stage, time));
 
     /** Whose voices the Grandmaster's Knights have: the first is the last to fall silent. */
     private static final List<FightVoice> KNIGHTS =
@@ -85,6 +90,18 @@ final class LoneBossFightReader {
             voices.add(changed ? FightVoice.LEADER_CHANGED : FightVoice.LEADER);
         }
         return Fight.of(FightTheme.GRANDMASTER, stage, phase).withVoices(voices);
+    }
+
+    /** It grows harder only with her frenzy. Once out of a seal she walks to other music, and in one she has withdrawn. */
+    private static Fight wardensFight(DefinedEnemyMob warden, FightStage stage, int time) {
+        MobPhase phase = warden.appearance().phase();
+        boolean frenzied = phase.reached() == phase.count() - 1;
+        OptionalInt hatched = warden.moments().ticksSince(Moment.HATCHED, time);
+        // Her next phase begins a tick after she hatched: until then nobody knows whether she walks or runs.
+        boolean hatches = hatched.isPresent() && hatched.getAsInt() == 0;
+        boolean sealed = stage == FightStage.STANDS && (hatches || WardenSoundings.isSealed(warden));
+        return Fight.of(FightTheme.WARDEN, sealed ? FightStage.WITHDRAWN : stage, frenzied ? 1 : 0)
+                .withVoices(hatched.isPresent() ? CHANGED : AT_FIRST);
     }
 
     /** By what he did and not by his phase, which may come before he does it: held, he does it later. */

@@ -66,6 +66,13 @@ public final class MusicSets {
     private static final double LAST_KICK_RINGS = 0.15;
     private static final String CALDERA = "mus.caldera";
 
+    /** How long the Warden's music leads in, and over to her frenzy, in beats: the latter ends as the game goes on. */
+    private static final int WARDEN_LEADS = 16;
+    private static final int WARDEN_TURNS = 6;
+    /** A kick lies on the first sample of each of her walks and of her frenzy, which a longer one would dull. */
+    private static final double ON_A_KICK = 0.001;
+    private static final String WARDEN = "mus.warden";
+
     private final List<Place> places;
     private final List<Battle> fights;
 
@@ -128,13 +135,14 @@ public final class MusicSets {
                         place(SoundPlace.HOUR, betweenWaves("mus.hour", 4), FightTheme.KEEPER),
                         place(SoundPlace.RIFT, betweenWaves("mus.rift", 1), FightTheme.MONOLITH, FightTheme.HAUNTING),
                         place(SoundPlace.SIEGE, betweenWaves("mus.siege", 1), FightTheme.GRANDMASTER),
-                        place(SoundPlace.SWARM, betweenWaves("mus.swarm", 4))),
+                        place(SoundPlace.SWARM, betweenWaves("mus.swarm", 4), FightTheme.WARDEN)),
                 List.of(fight(FightTheme.TWINS, twins()),
                         fight(FightTheme.KEEPER, keeper(), keepersLast()),
                         fight(FightTheme.MONOLITH, monolith()),
                         fight(FightTheme.HAUNTING, haunting()),
                         fight(FightTheme.GRANDMASTER, grandmaster()),
-                        fight(FightTheme.CALDERA, caldera(), calderasLast())));
+                        fight(FightTheme.CALDERA, caldera(), calderasLast()),
+                        fight(FightTheme.WARDEN, warden(), wardensSeal())));
     }
 
     /** The menu's. A bar of it is one beat here, for it is left on the next one whenever a level is chosen. */
@@ -254,6 +262,25 @@ public final class MusicSets {
     private static MusicSet.Row crusted(MusicState state, String phase) {
         return in(state, CRUST_MOVES, stem(phase + ".base", 0), Stem.partOf(FightVoice.SHUT, phase + ".shut").at(0),
                 Stem.partOf(FightVoice.OPEN, phase + ".open").at(0));
+    }
+
+    /** A bar of it is one beat here too, so that a seal begins and ends on one. Between her seals she walks to other music than before the first. */
+    private static MusicSet warden() {
+        return MusicSet.of(WARDEN, 168, 1,
+                in(MusicState.STANDS, ON_A_KICK, Stem.partOf(FightVoice.LEADER, "walks").at(0), Stem.partOf(FightVoice.LEADER_CHANGED, "again").at(0)),
+                in(MusicState.WITHDRAWN, TURNS),
+                in(MusicState.HARDER, ON_A_KICK, stem("runs", 0)),
+                in(MusicState.FIGHT_OVER, TURNS, Stem.onceToItsEnd("end").at(0)))
+                .withIntro(WARDEN_LEADS, BEGINS, Stem.once("intro").at(0))
+                .withTurn(WARDEN_TURNS, TURNS, Stem.once("breaks").at(0))
+                .withClock(MusicSet.Clock.OF_ITS_OWN);
+    }
+
+    /** A set of its own, so that each seal begins at its beginning. */
+    private static MusicSet wardensSeal() {
+        return MusicSet.of(WARDEN, 168, 1, in(MusicState.STANDS, TURNS), in(MusicState.TURNS_HARDER, TURNS), in(MusicState.FIGHT_OVER, TURNS),
+                in(MusicState.WITHDRAWN, TURNS, stem("sealed", 0)))
+                .withClock(MusicSet.Clock.OF_ITS_OWN);
     }
 
     /** What the files of every stem are named, of all places and fights. */

@@ -93,6 +93,8 @@ class MusicDirectorTest {
             "COUNTS,     STANDS, 1, HARDER,     0",
             "HARDER,     STANDS, 1, HARDER,     0",
             "HARDER,     STANDS, 2, HARDEST,    0",
+            "STANDS,     WITHDRAWN, 0, WITHDRAWN, 1",
+            "WITHDRAWN,  STANDS, 0, STANDS,     1",
             "BACK,       OVER,   0, FIGHT_OVER, 0",
             "INTRO,      OVER,   0, FIGHT_OVER, 0",
             "STANDS,     OVER,   0, FIGHT_OVER, 0",

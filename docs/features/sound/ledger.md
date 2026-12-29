@@ -337,6 +337,10 @@ A row that says Apache-2.0 is of jTD's own work from before the project went ove
 | `set1/M3/r50/mus.keeper.*` | `recipes/M3/keeper_lift.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M7/r50/mus.haunting.*` | `recipes/M7/haunting_lift.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M9/r50/mus.grandmaster.*` | `recipes/M9/grandmaster_lift.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M10/r*/mus.warden.sketch.1*`, `mus.warden.sketch.2*` | `recipes/M10/warden_sketches.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M10/r*/mus.warden.sketch.3*` | `recipes/M10/warden_neuro.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General), its drums CC0 1.0 (the next row) | jTD |
+| `set1/M10/r53/mus.warden.*` | `recipes/M10/warden.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General), its drums CC0 1.0 (the next row) | jTD |
+| `drums/big-rusty/`, 674 strokes of a drum kit | https://github.com/sfzinstruments/karoryfer.big-rusty-drums | CC0 1.0 Universal | Karoryfer Samples |
 | `set1/E1/r*/amb.thunder.near*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
 | `set1/E1/r*/amb.sand.worm*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
 | `set1/E1/r*/amb.hour.back*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |

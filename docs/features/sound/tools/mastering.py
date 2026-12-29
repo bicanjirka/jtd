@@ -48,6 +48,7 @@ STATES = {
     "grandmaster": (100, {
         "guarded by four": ["guarded", *crowd(1, 4, "guard")], "guarded by none": ["guarded"], "bare": ["hunted", "bare"], "away, three sent": ["hunted", "hunt", *crowd(1, 3)], "away, one left": ["hunted", "hunt", "run1"],
         "back": ["hunted", "learned"], "last": ["last", "king"], "last, five sent": ["last", *crowd(1, 4), ("run5", 3)]}),  # He is off the board until all he sent have ended.
+    "warden": (168, {"walks": ["walks"], "sealed": ["sealed"], "walks again": ["again"], "runs": ["runs"]}),  # Out of the scale as the owner kept it: a track from near stillness to hard bass.
     "caldera": (135, {"walks, shut": ["walks.base", "walks.shut"], "walks, open": ["walks.base", "walks.open"], "rages, shut": ["rages.base", "rages.shut"], "rages, open": ["rages.base", "rages.open"]}),
 }
 

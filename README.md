@@ -85,7 +85,8 @@ change. I steer it and review its design decisions,
 aiming for clean code and a clean architecture. The `CLAUDE.md` files hold the constraints it works under.
 
 Claude wrote the sound files too, as [recipes in code and scores](docs/features/sound/recipes/README.md), and I judged each by
-ear. Two sources come from outside. The music is played by the sampled instruments of the soundfont MuseScore_General. A local
+ear. Three sources come from outside. The music is played by the sampled instruments of the soundfont MuseScore_General; the Warden's drums
+are those of the recorded kit Big Rusty Drums. A local
 model, Stable Audio 3 Small SFX, made a good part of the effects, wholly or in part, most of them the bosses';
 [`NOTICES.txt`](src/main/resources/sound/NOTICES.txt) names each.
 

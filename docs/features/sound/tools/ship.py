@@ -83,9 +83,10 @@ EXCEPTIONS = (
     Row("mus.haunting.veil", "the version with the stroke and the acid line, not chosen"),
     Row("mus.haunting.many", "the same"),
     Row("mus.haunting.*", "the same; both versions shared these", "score", 50),
-    Row("mus.warden.sketch.*", "sketches, made to choose a direction"),
     Row("mus.caldera.sketch.*", "sketches, made to choose a direction"),
     Row("mus.caldera.*", "kept on the page of round 43: the sketch hall; the bars its loops add, unheard, by the owner's word in the session, 2026-12-30, once a review passed them", "score", 45),
+    Row("mus.warden.sketch.*", "sketches, made to choose a direction"),
+    Row("mus.warden.*", "kept on the page of round 53: the sketch 3 of round 48, cut into loops", "score", 53),
     Row("boss.haunting.held", "the same popup: kept", "code", 33),
     Row("boss.haunting.heals", "the same popup: kept", "code", 33),
     Row("amb.glassair", "the same answer: the level has no background sound"),
@@ -128,6 +129,7 @@ for own in ("PolyForm-Noncommercial-1.0.0", "Apache-2.0"):
         own: CODE,
         f"{MODEL_TERM}; its coded layer {own}": MODEL,
         f"{own}; its sampled instruments MIT (MuseScore_General)": SAMPLED,
+        f"{own}; its sampled instruments MIT (MuseScore_General), its drum recordings CC0 1.0 (Big Rusty Drums, Karoryfer Samples)": SAMPLED,
     }
 
 NOTICE_TEXT = """\
@@ -159,7 +161,8 @@ What code added to them is under the PolyForm Noncommercial License 1.0.0. No pa
 
 {sampled}
 
-The scores are under the PolyForm Noncommercial License 1.0.0. The instruments are those of the soundfont MuseScore_General 0.2,
+The scores are under the PolyForm Noncommercial License 1.0.0. The drums of mus.warden are strokes of the recorded kit Big Rusty Drums
+by Karoryfer Samples (https://github.com/sfzinstruments/karoryfer.big-rusty-drums), dedicated to the public domain under CC0 1.0. The instruments are those of the soundfont MuseScore_General 0.2,
 under the MIT license. Its acknowledgements and notices:
 
 FluidR3 (original version) by Frank Wen Copyright (c) 2000-02

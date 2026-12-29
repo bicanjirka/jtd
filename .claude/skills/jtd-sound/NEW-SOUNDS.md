@@ -5,6 +5,7 @@ For step 2 of a round (`SKILL.md`, "The round"). `ledger.md` and `recipes/` lie 
 
 - **The soundfont** MuseScore_General 0.2 (MIT) in `soundfonts/MuseScore_General/`, and **FluidSynth** 2.6.4 in `tools/fluidsynth/`: only for
   scores. Their addresses are in `ledger.md`; the exact paths in `recipes/music/sampler.py`.
+- **A recorded drum kit**, Big Rusty Drums (CC0), in `drums/big-rusty/`, only the strokes a score uses: `recipes/M10/kit.py` names its address and plays it by strength.
 - **The local model**, Stable Audio 3 Small SFX, from <https://huggingface.co/stabilityai/stable-audio-3-small-sfx>, in `models/sa3-small-sfx/`. The download
   is gated: the owner accepts its licences with their own account, and an agent never does. Its code and the further
   libraries are named at the top of `recipes/L1/local_model.py`. Its outputs carry a licence term of their own, which the script writes into each record.

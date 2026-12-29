@@ -129,12 +129,14 @@ final class MusicDirector {
                         new Row((_, now) -> now.ending() != Ending.NONE, SILENCE),
                         inFight(IS_OVER, FIGHT_OVER),
                         inFight(fight -> fight.stage() == FightStage.HELD, Change.atOnce(MusicState.HELD)),
-                        inFight(fight -> fight.stage() == FightStage.COUNTS, Change.atOnce(MusicState.COUNTS))),
+                        inFight(fight -> fight.stage() == FightStage.COUNTS, Change.atOnce(MusicState.COUNTS)),
+                        inFight(fight -> fight.stage() == FightStage.WITHDRAWN, Change.atBar(MusicState.WITHDRAWN, 1))),
                 harder(fight -> fight.force() > 1, turnBars, MusicState.TURNS_HARDEST, MusicState.HARDEST),
                 harder(fight -> fight.force() > 0, turnBars, MusicState.TURNS_HARDER, MusicState.HARDER),
                 List.of(intoFight(MusicDirector::isOfLevel, Change.atBar(MusicState.INTRO, 1)),
                         intoFight(last -> last == MusicState.SILENT, Change.atOnce(MusicState.INTRO)),
                         intoFight(last -> last == MusicState.INTRO, Change.atBar(MusicState.STANDS, introBars)),
+                        intoFight(last -> last == MusicState.WITHDRAWN, Change.atBar(MusicState.STANDS, 1)),
                         inFight(_ -> true, Change.atOnce(MusicState.STANDS))))
                 .flatMap(List::stream).toList();
     }

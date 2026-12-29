@@ -201,8 +201,16 @@ mus.twins.hold
 mus.twins.intro
 mus.twins.lightning
 mus.twins.thunder
+mus.warden.again
+mus.warden.breaks
+mus.warden.end
+mus.warden.intro
+mus.warden.runs
+mus.warden.sealed
+mus.warden.walks
 
-The scores are under the PolyForm Noncommercial License 1.0.0. The instruments are those of the soundfont MuseScore_General 0.2,
+The scores are under the PolyForm Noncommercial License 1.0.0. The drums of mus.warden are strokes of the recorded kit Big Rusty Drums
+by Karoryfer Samples (https://github.com/sfzinstruments/karoryfer.big-rusty-drums), dedicated to the public domain under CC0 1.0. The instruments are those of the soundfont MuseScore_General 0.2,
 under the MIT license. Its acknowledgements and notices:
 
 FluidR3 (original version) by Frank Wen Copyright (c) 2000-02
@@ -421,6 +429,13 @@ mus.twins.hold.1.ogg  d4033d6228cde7f8689edf336e1a7b7a03a77e920b73fdc36fbc8da28c
 mus.twins.intro.1.ogg  4f3e8bbd9aa57eadf252b400adf008e116fda354f28c8dd4cb593053c2463e55
 mus.twins.lightning.1.ogg  0d27afe592d49c1785162d3037299eb0d72688f63812b72befcd6108fa1840ba
 mus.twins.thunder.1.ogg  07ac2f3eb11629074d1b57a5afc0fddb0b1651dbe5e6787eddaa3af22dce8c00
+mus.warden.again.1.ogg  3c5a18f336a873312d4577330bacf3d4a74d59b9a72c1bc46737ddac53aacfa3
+mus.warden.breaks.1.ogg  54f3d22f3c29b3c8c093e472e7900ab4e87d3a2bfc06959cca7ef3ca09a5e6bc
+mus.warden.end.1.ogg  8fbbe2f23b147ef4dadf86317bf92e2f35dcfa6817f657216c9b8db34f892859
+mus.warden.intro.1.ogg  6f81d6cba7eb9889b23ff844f35c017afe76d6c9f72e4085cc89fcba21d63d37
+mus.warden.runs.1.ogg  8b9db7de13cb0168a6983d3c24018507368232f6d24aba6a783e9b173c1bb61d
+mus.warden.sealed.1.ogg  44aa603ef3eb218d59b6abd0454e1224ceb4d53c2a6ed558d7f1584089eab855
+mus.warden.walks.1.ogg  2c8ff166a0c6cf8bd3dbadb72db84c85ddb6c27c8d19d662eb3282c0d729fed1
 sp.longshot.aim.1.ogg  d8eb60426962c11a3a5219870e8fef10d0ac726e0fcd301c7dace8a0191b6c59
 tw.obelisk.field.1.ogg  3d4fe934644efd7be6b6fbc31d8f464c57d02f927b933ab3f66753dcf1e3aeb1
 tw.scorcher.flame.1.ogg  f150be17870a257aab91d2d73c14a209d444b89a23aea11f25fba0dc8e90f4f9

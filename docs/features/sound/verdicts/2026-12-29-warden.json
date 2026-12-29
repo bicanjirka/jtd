@@ -1,0 +1,95 @@
+{
+ "read": "2026-12-29 and 30, rounds 40, 41, 44, 46, 47 and 48, the sketches of the Warden's music, from the store of their own page and from the session",
+ "ratings": [
+  {
+   "id": "mus.warden.sketch.1",
+   "data": {
+    "id": "mus.warden.sketch.1",
+    "round": 40,
+    "saved_at": "2026-12-29T22:37:03.880Z",
+    "verdict": "drop"
+   }
+  },
+  {
+   "id": "mus.warden.sketch.2",
+   "data": {
+    "id": "mus.warden.sketch.2",
+    "note": "neuro fits better and its direction is good; it sounds half done and is to be far better, after research on how drum and bass is composed",
+    "round": 40,
+    "saved_at": "2026-12-29T22:37:00.559Z",
+    "verdict": "change"
+   }
+  },
+  {
+   "id": "mus.warden.sketch.3",
+   "data": {
+    "id": "mus.warden.sketch.3",
+    "round": 41,
+    "saved_at": "2026-12-29T23:24:00.845Z",
+    "note": "her walks are too positive and sound too high for true neuro; darker and deeper is wanted; the tavern's melody in it is liked very much; one more try"
+   }
+  },
+  {
+   "id": "mus.warden.sketch.3",
+   "data": {
+    "id": "mus.warden.sketch.3",
+    "round": 46,
+    "saved_at": "2026-12-30T00:28:37.821Z",
+    "verdict": "change",
+    "note": "a good track; most sounds of her walks lower; low, dark and energetic. Said later in the talk: probably only the high sounds are meant, not the whole walk an octave lower"
+   }
+  },
+  {
+   "id": "mus.warden.sketch.3",
+   "data": {
+    "id": "mus.warden.sketch.3",
+    "round": 47,
+    "saved_at": "2026-12-30",
+    "verdict": "change",
+    "note": "said in the talk, not on the page: one part that is hard to name is still too high, seen in the run; neuro is low and dark; the bars of the page's chart are too wide everywhere"
+   }
+  },
+  {
+   "id": "mus.warden.sketch.3",
+   "data": {
+    "id": "mus.warden.sketch.3",
+    "round": 48,
+    "saved_at": "2026-12-30T11:40:12.060Z",
+    "verdict": "keep",
+    "note": "on the page without a note; said in the talk: good at last; to be cut into loops and built into her fight"
+   }
+  },
+  {
+   "id": "mus.warden",
+   "data": {
+    "id": "mus.warden",
+    "round": 53,
+    "saved_at": "2026-12-30T12:45:51.898Z",
+    "verdict": "keep"
+   }
+  }
+ ],
+ "comparisons": [],
+ "notes": [
+  {
+   "id": "mus.warden",
+   "where": "said in the session, before round 40",
+   "note": "drum and bass, liquid or neuro; no timing of the fight is changed before the owner is asked"
+  },
+  {
+   "id": "mus.warden",
+   "where": "the page",
+   "note": "neuro is preferred"
+  },
+  {
+   "id": "mus.warden.sketch.3",
+   "where": "said in the session, on round 44",
+   "note": "one more try: purer bass, a crystal clear sound, energetic dark neuro, better learnt how it is made; the cello keeps the main theme, in low tones; the beginning like neuro dubstep works and stays"
+  },
+  {
+   "id": "mus.warden",
+   "where": "said in the session, 2026-12-30",
+   "note": "yes to her music following whether she is sealed, and to a shorter pause in the music before her frenzy instead of a longer one in the game"
+  }
+ ]
+}

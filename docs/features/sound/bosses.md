@@ -80,6 +80,12 @@ player must crack the shell before the amber is full. **Things:** a low hum of m
 | `boss.warden.wings` | Two scorched wings that will not stop: she runs, and twice as fast | while she runs, up to a minute | loop, 4.1 s | 1 | code | 8 |
 | `boss.warden.fall` | The hum loses its queen, voice by voice, and honey closes over her for good | r | one-shot, under 5 s; blow at 1.8 s | 1 | code and model | 8 |
 
+**Her music** (`mus.warden`, G Phrygian, 168 BPM; `recipes/M10/warden.py`; the owner's notes in `verdicts/2026-12-29-warden.json`) is dark neurofunk: at half time as she walks, at full time in her frenzy, with the
+tavern's song in low cellos and in the bass. It is the sketch of `recipes/M10/warden_neuro.py`, cut where it stands still anyway, with nothing composed anew. `walks` until her first seal, `sealed` in each seal, `again` between
+them, `breaks` as the game stands still before her frenzy, `runs` to her fall; `intro` and `end` frame the fight. Each seal begins at the first note of `sealed`, whose first seven bars are the ten seconds she lies there at normal
+speed. `breaks` lasts six beats, 2.14 s, and sets in on the next beat: `runs` begins about as the standstill of 2.4 s ends (`TurnLengths`). **Who changes the tempo, the seal's length or that standstill breaks it.** Under her own
+sounds the music does not step back, since it tells the same moments, and `boss.warden.sealed` lies 12 dB lower than it was made: it has a heart too, which covered the one of the music.
+
 ### The Keeper of Hours (The Last Hour)
 
 A walking hourglass come to collect the hours it was promised: calm, exact, never angry. Everything done to it, it can undo: seconds, then the hour, then the glass itself. **Things:** a tall

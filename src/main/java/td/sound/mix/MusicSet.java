@@ -51,7 +51,7 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int
     }
 
     private static void requireBars(String name, Map<MusicState, Mix> mixes, MusicState state, int bars) {
-        if (mixes.containsKey(state) != bars > 0) {
+        if (mixes.getOrDefault(state, OFF).levels().isEmpty() == bars > 0) {
             throw new GameStartupException("The mix of " + name + " for " + state + " and how many bars it lasts do not come together");
         }
     }
@@ -224,8 +224,9 @@ record MusicSet(String name, int beatsAMinute, int beatsABar, int introBars, int
         return this.name + "." + stem.name();
     }
 
+    /** Whether any stem sounds in {@code state}: one may have a mix without any, only to say how fast it is gone. */
     boolean isHeardIn(MusicState state) {
-        return this.mixes.containsKey(state);
+        return !this.mixOf(state).levels().isEmpty();
     }
 
     /** Whether what is heard in {@code state} plays once. */
