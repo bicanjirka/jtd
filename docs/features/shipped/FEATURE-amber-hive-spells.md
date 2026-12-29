@@ -37,5 +37,6 @@ The rules and the numbers are in `docs/GAMEPLAY.md`, "The Amber Hive gives Amber
 
 ## Open questions
 
-- The sounds: takes exist for all four spells and are played by nothing until the owner keeps them (`docs/features/sound/first-set.md`, round 34).
+- The sounds: takes exist for all four spells and are played by nothing until the owner keeps them, on the page `docs/features/sound/first-set.md`
+  names under round 34.
 - Whether the numbers hold in play: `PlayCheck` has not played The Amber Hive (`TODO.md`, "The Amber Hive's rounds wait for the long play").

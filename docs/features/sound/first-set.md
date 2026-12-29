@@ -296,6 +296,10 @@ The player is the village's beekeeper: in the Siege they guard the hive with its
 help against the brood. What each spell does is in `docs/GAMEPLAY.md`. The game plays none of them until the owner keeps them. `sp.amber.taken` is
 heard every few seconds and `sp.archers.shot` three times a second for 20 s, so the first has the level of **f** and the second lies 3 dB under **m**.
 
+The owner hears them on a page of their own, <https://claude.ai/artifact/AT1PJ5rhf3qMTBVunWDZSG> (private), since the catalogue has no room for another
+round. Its collection `ratings` holds an answer a sound; `preferred` names one of two unnamed versions: `sp.honey` A is the heavier one and
+B the plain, `sp.splash` A is the plain one and B the heavier.
+
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
 | `sp.amber` | The player drops a lump of amber on the lane: heavy, sticky, it lands and stays | n | one-shot, under 0.8 s | 2 | model | 34 |
