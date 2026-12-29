@@ -1,4 +1,6 @@
-"""The Monolith's fight, grown from the sketch `night` (`monolith_dark.py`), which the owner chose, with quieter cellos.
+"""The Monolith's fight as it was up to round 26: its tunes, its bars and its stems still hold, its sound is that of `monolith_lift.py` now.
+
+It is grown from the sketch `night` (`monolith_dark.py`), which the owner chose, with quieter cellos.
 
 It is written as one long piece and cut into the stems the game plays, so all of it stands at one gain: what comes once is cut as it
 stands. A phase lasts for as long as the fight stays in it, so its sixteen bars are written twice, and the second time is the loop:
@@ -191,16 +193,21 @@ LISTEN_FOR = {
     'intro': 'It comes: the cello has the riff of the level.', 'whole': 'One sixteenth of bass between two kicks.', 'breaks': 'It breaks, and the cello has its first melody.', 'broken': 'Two sixteenths.',
     'opens': 'It opens, and the cello has its second melody.', 'open': 'Three sixteenths. Is the bass felt, and do the cellos still drive?', 'end': 'It falls.'}
 
+def publish_stems(score, take, source):
+    """Writes the stems the game plays of a version of the fight."""
+    whole = render(score)[0]['fight']
+    take.save({f'mus.monolith.{name}.wav': pcm(stem(whole, name), [score.seed, i]) for i, name in enumerate(STEMS)}, score.clock.rate)
+    for name, (first, last) in STEMS.items():
+        loops = name in ('whole', 'broken', 'open')
+        told = {'category': 'music', 'set': 'mus.monolith', 'stem': name, 'bars': PASS if loops else last + 1 - first, 'bpm': score.clock.bpm, 'key': score.key, 'source': source,
+                'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[name], 'kind': 'loop' if loops else 'one-shot', 'heard': 'always' if loops else 'r'}
+        if name in ('intro', 'breaks', 'opens'):
+            told['standing'] = {'CUT TAIL': 'it leads over: the next phase begins on the beat where it ends'}
+        enter(take, score, f'mus.monolith.{name}', told)
+
+
 if __name__ == '__main__':
     take = asked('M6')
     report(FIGHT)
     if take:
-        whole = render(FIGHT)[0]['fight']
-        take.save({f'mus.monolith.{name}.wav': pcm(stem(whole, name), [FIGHT.seed, i]) for i, name in enumerate(STEMS)}, FIGHT.clock.rate)
-        for name, (first, last) in STEMS.items():
-            loops = name in ('whole', 'broken', 'open')
-            told = {'category': 'music', 'set': FIGHT.id, 'stem': name, 'bars': PASS if loops else last + 1 - first, 'bpm': FIGHT.clock.bpm, 'key': FIGHT.key, 'source': 'recipes/M6/monolith.py',
-                    'licence': 'PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General)', 'listen_for': LISTEN_FOR[name], 'kind': 'loop' if loops else 'one-shot', 'heard': 'always' if loops else 'r'}
-            if name in ('intro', 'breaks', 'opens'):
-                told['standing'] = {'CUT TAIL': 'it leads over: the next phase begins on the beat where it ends'}
-            enter(take, FIGHT, f'mus.monolith.{name}', told)
+        publish_stems(FIGHT, take, 'recipes/M6/monolith.py')

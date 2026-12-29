@@ -315,7 +315,9 @@ A row that says Apache-2.0 is of jTD's own work from before the project went ove
 | `set1/M6/r*/mus.monolith.sketch*` | `recipes/M6/monolith_sketches.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M6/r*/mus.rift.calls*` | `recipes/M6/rift_calls.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M6/r*/mus.monolith.dark*` | `recipes/M6/monolith_dark.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
-| `set1/M6/r*/mus.monolith.*` but the sketches | `recipes/M6/monolith.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M6/r*/mus.monolith.lift*` | `recipes/M6/monolith_lift.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M6/r*/mus.monolith.*` but the sketches, up to round 26 | `recipes/M6/monolith.py` | Apache-2.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M6/r44/mus.monolith.*` | `recipes/M6/monolith_night.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M7/r*/mus.haunting*` | `recipes/M7/haunting.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M8/r*/mus.siege.sketch*` | `recipes/M8/siege_sketches.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M8/r*/mus.swarm.sketch*` | `recipes/M8/swarm_sketches.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |

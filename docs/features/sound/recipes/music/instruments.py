@@ -290,6 +290,70 @@ def boom(ring=0.7, drop=0.6, knock=0.35):
     return play
 
 
+def punch(tail=0.07, gone=0.15, click=0.2, drive=1.7):
+    """The kick of psytrance: a click that falls through the middle in a few milliseconds, a body that lands on its pitch at once, and a tail that is
+    `gone` before the bass has its say. It draws nothing at random, so every one is the same to the sample and leaves the bass the same room."""
+
+    def play(note, clock, rng):
+        t = _time(gone + 0.01, clock)
+        f = hertz(note.pitch)
+        phase = 2 * np.pi * np.cumsum(f + 175 * np.exp(-t / 0.013) + 2600 * np.exp(-t / 0.0016)) / clock.rate
+        body = np.sin(phase) * np.exp(-t / tail)
+        tick = signal.sosfilt(signal.butter(2, (1500, 8000), 'bandpass', fs=clock.rate, output='sos'), np.random.default_rng(1).standard_normal(len(t)) * np.exp(-t / 0.0016))
+        sound = np.tanh(drive * body) / np.tanh(drive) + click * tick
+        return _onset(sound * np.cos(np.clip((t - gone * 0.55) / (gone * 0.45), 0, 1) * np.pi / 2) ** 2 * note.velocity**1.2, clock, 0.3)
+
+    return play
+
+
+def roller(shut=120, wide=1900, snap_ms=30, q=1.5, floor=1.0, body=1.4, drive=2.2, daylight_ms=34):
+    """The rolling bass of psytrance, a sawtooth whose filter snaps shut: what lies under 160 Hz stays a clean tone, what lies over it is driven. Every note begins
+    at the same point of its wave, so all of them hit alike, and closes over its last `daylight_ms`, so that there is air before the next. `floor` is its tone
+    under 50 Hz and `body` the one between 50 and 100 Hz, so that a high note weighs no more than a low one."""
+
+    def play(note, clock, rng):
+        f = hertz(note.pitch)
+        held = note.length * 60 / clock.bpm
+        t = _time(held, clock)
+        cutoff = shut + wide * note.velocity * (0.72 * np.exp(-t / (snap_ms / 1000)) + 0.28 * np.exp(-t / (snap_ms / 250)))
+        theta, low, high = 2 * np.pi * f * t, np.zeros(len(t)), np.zeros(len(t))
+        for k in range(1, min(70, int(6500 / f)) + 1):
+            ratio = k * f / cutoff
+            partial = np.sin(k * theta) / k / np.sqrt((1 - ratio**2) ** 2 + (ratio / q) ** 2) / np.sqrt(1 + ratio**2)
+            if k * f < 160:
+                low += partial * (floor if k * f < 50 else body * k if k * f < 100 else 1.5)
+            else:
+                high += partial
+        sound = low + np.tanh(drive * high) / drive * 1.6
+        close = np.cos(np.clip((t - held + daylight_ms / 1000) / (daylight_ms / 1000), 0, 1) * np.pi / 2) ** 2
+        return _onset(sound * close * note.velocity, clock, 1.6)
+
+    return play
+
+
+def bite(opens, talk=(0.2, 0.5, 0.3, 0.8), snap_ms=24, vowel=3.0, drive=1.5, spread=0.6):
+    """The upper half of a rolling bass, which a small speaker plays: short, with a peak that stands elsewhere on each sixteenth of `talk`, as a mouth that
+    moves, a little apart on the two sides. `opens` takes a beat of the piece and says from 0 to 1 how bright it is there. Its wave starts downward, so that its peaks
+    fall between those of the `roller` under it."""
+
+    def play(note, clock, rng):
+        f, bright = hertz(note.pitch), float(opens(note.start))
+        t = _time(min(note.length * 60 / clock.bpm, 0.085), clock)
+        cutoff = 260 + (900 + 4200 * bright) * note.velocity * np.exp(-t / (snap_ms / 1000 * (1 + 0.6 * bright)))
+        said = 420 * 2 ** (1.9 * talk[int(round(note.start * 4)) % len(talk)] + 0.5 * bright)
+        sound = np.zeros((len(t), 2))
+        for side, apart in ((0, 0.95), (1, 1.06)):
+            for k in range(1, min(90, int(6500 / f)) + 1):
+                level = (1 + vowel * np.exp(-((np.log2(k * f / said / apart) / 0.28) ** 2))) / k**0.8 / np.sqrt(1 + (k * f / cutoff) ** 6)
+                # Partials that all begin together stand up once a cycle as a spike, which is heard as a crackle.
+                sound[:, side] -= level * np.sin(2 * np.pi * k * f * t + spread * np.pi * k * (k - 1) / 24)
+            sound[:, side] = np.tanh(drive * sound[:, side]) * np.minimum(1, t / 0.0015)
+        close = np.cos(np.clip((t - t[-1] + 0.022) / 0.022, 0, 1) * np.pi / 2) ** 2
+        return sound * close[:, None] * note.velocity
+
+    return play
+
+
 def acid(shut, wide, q=7.0, ms=240, rise_ms=14, release=0.07, drive=1.6):
     """A sawtooth through a filter that rings where it stands, and stands ever lower as the note goes on: a squelch.
     Velocity decides how far up it starts between `shut` and `wide`."""
@@ -485,6 +549,19 @@ class Line:
     def line(self, notes, clock):
         """The line on the circle, from its first beat."""
         raise NotImplementedError
+
+
+class Ducked(Line):
+    """A line under a gain that takes beats of the piece."""
+
+    def __init__(self, inner, gain):
+        self.inner, self.gain = inner, gain
+
+    def line(self, notes, clock):
+        sound = self.inner.line(notes, clock)
+        soft = np.hanning(int(0.008 * clock.rate))
+        gain = self.gain(np.arange(len(sound)) / clock.beat)
+        return sound * np.convolve(np.pad(gain, len(soft), 'wrap'), soft / soft.sum(), 'same')[len(soft) : -len(soft), None]
 
 
 class Acid(Line):

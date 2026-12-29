@@ -140,12 +140,14 @@ old stone, low and resonant, and the light within, a wide soft chord on D that i
 | `boss.monolith.opens` | At 1.2 s the last leaf swings aside and what it carried hangs in the open: wide, gold, almost beautiful; behind it a gate rises. The chord hangs open and does not resolve; only the fall closes it | r | one-shot, 2.4 s | 1 | code | 8 |
 | `boss.monolith.fall` | Not a death: its stones hang in the air to 1 s, the rift breathes in to 2.4 s and shuts at 2.7 s; then three heavy stones are dragged home, and it is closed for good | r | one-shot, under 6.6 s; no beat after 2.7 s but a slow drag | 1 | code | 8 |
 
-**Its music** (`mus.monolith`, D, 150 BPM; `recipes/M6/monolith.py`; the owner's notes in `verdicts/2026-12-26-rift.json` and `verdicts/2026-12-27.json`) is dark full-on psytrance on the riff of
-the level's own (`mus.rift`). The bass has one sixteenth between two kicks, then two as it is broken, then three as it is open: `whole`, `broken` and `open`, 16 bars
+**Its music** (`mus.monolith`, D, 150 BPM; `recipes/M6/monolith_night.py`; the owner's notes in `verdicts/2026-12-26-rift.json`, `verdicts/2026-12-27.json` and `verdicts/2026-12-30.json`) is dark night full-on
+psytrance on the riff of the level's own (`mus.rift`). The bass has one sixteenth between two kicks, then two as it is broken, then three as it is open: `whole`, `broken` and `open`, 16 bars
 each. The cellos play low riffs there; a whole melody comes only in `breaks` and `opens`, four bars that lead over from the next beat after the blow. The game stands
 still for both, as long as the melody and the half beat it waits for on average (`TurnLengths`), and they play 3 dB louder than the parts they lead between; the stones it draws in
 move on the melody's beats (`MonolithBeats`). **Who changes the tempo or that standstill breaks it.** `intro` and `end` frame the fight.
-The bass is to be felt: it sounds in two octaves, 37 and 73 Hz, the kick rings at 55 Hz between them, and the cellos and the acid line leave that range free.
+The bass is to be felt: it sounds in two octaves, 37 and 73 Hz, the kick rings at 55 Hz between them, and the cellos and the acid line leave that range free. It rolls because each of its notes is over before
+the next, the kick fades out under the first of them, and all the rest steps aside for the kick. A twisted lead calls and answers, sparsely at first; a phase may last only some seven bars, so what is new in one begins
+by its second bar, in the first phase by its fourth.
 
 ### Talos (The Labyrinth)
 

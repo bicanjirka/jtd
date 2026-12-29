@@ -1,6 +1,6 @@
 ---
 name: jtd-sound
-description: How jTD's sounds and music are made, measured, judged by the owner and shipped - the round from the order to the owner's verdict and ship.py, what a measurement may say, which kind of sound is made which way, the owner's taste - and how to render what the game would play. Use whenever asked to make, change, measure, compare, judge or ship a sound, an ambience or a piece of music of jTD, to look for a fault in an audio file, or to work on a recipe, a score or the sound catalogue.
+description: How jTD's sounds and music are made, measured, judged by the owner and shipped - the round from the order to the owner's verdict and ship.py, what a measurement may say, which kind of sound is made which way, the owner's taste, the standard for music and how a piece is lifted to it - and how to render what the game would play. Use whenever asked to make, change, fix, uplift, measure, compare, judge or ship a sound, an ambience or a piece of music of jTD, to look for a fault in an audio file, or to work on a recipe, a score or the sound catalogue.
 ---
 
 # Making the sound of jTD
@@ -20,6 +20,7 @@ Everything lies in `docs/features/sound/`, called `<sound>` here. Read the file 
 | `first-set.md` | the brief: the place, the palette, the key, levels and formats, and for every sound what it must say |
 | `bosses.md` | the brief of every boss's own sounds: what it is made of, what each of its sounds must say, what tells it from the others |
 | `recipes/README.md` | how a recipe is written, rendered and corrected |
+| `MUSIC.md`, beside this file | the standard of the music, and how a piece is lifted to it: read it before any music is written, fixed or uplifted |
 | `tools/` | `sounds.py` measures, `catalogue.py` builds the page of the takes, `ship.py` puts kept sounds into the game, `review.py` builds the page of what the game plays, `takes.py` keeps the takes in their own repository, `fights.py` films each boss's fight over its newest takes |
 | `review/` | that second page, and `questions.json`: its moments, its doubts and the checks in the running game |
 | `ledger.md` | where every file comes from, and its licence |
@@ -90,6 +91,7 @@ What the tool does not tell, and the rounds needed:
 - **Natural, realistic sounds: the local model. Game-like ones: code.** Where the first way fails by the owner's ear, the
   other is tried. **Rain is from code** (Q2).
 - **Music is a score in text**, played by sampled instruments. A free recording is allowed only under CC0, and none has won a comparison yet.
+- **Boss music is held to the Monolith's fight** (`mus.monolith`, round 44), the owner's measure of quality, not of style: `MUSIC.md`.
 - When in doubt make both ways for a blind comparison, or two or three versions that differ in one named direction.
 - **A new piece of music starts from the owner's references** (Q14), which go into its brief: Braid, both games of Ori, then psychill and
   downtempo electronic music, and the cello above all. What to take
