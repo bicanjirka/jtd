@@ -135,6 +135,12 @@ and with a tenth or a quarter more credits. Scratch tools; no player has played 
   makes the defence's own slows stronger (the owner's idea), its own too, which is 21% alone: 15% was taken for the round number nearest to 20% so. Tar and frost at 40% take 56%
   under it, a full Drag 70%. Tenacity took the place of resilience for what resin does (the owner's choice): what sticks to it stays, and it burns. Others weighed on the same round and defences: -40% and -100 62%, -25% and -200 50%, a plain slow of 40% alone 37%, -25% and -100 36%, the -200
   alone 32%.
+- **The amber lies until the round is won, and the Grandmaster drops it as he steps off (the owner's idea, 2026-12-29); before, it lay 5 s and he kept it. Neither moves a number.**
+  Weighed old against new on the same defences by lot, with a scratch tool of its own whose defences are weaker than the table's, so only compare within this: 400 on round 10 are clean
+  7% without a cast, 27% with one before and 28% after (17 won, 16 lost, error 1.4 points), 29% and 30% with two; 25% more credits give 25%. His Knights walk into what he drops and
+  he comes back on it or near it, so he is Ambered for 95% of his time on the board, from 100%, and 9 enemies carry it in a fight, from one.
+- **Lying longer adds nothing measurable in a crowd either:** rounds 7 and 9 (300 to 400 defences, cast on the healthiest or on the front of the crowd) came out the same. The carrier is slowed, so the others
+  pass it and it often dies last, with nobody behind to take the amber up.
 - **The Honey Wall sets back who has climbed far and brings on who has just come in**, so it holds the one enemy a gate is about and may let a few of the crowd by: at round 8 one life
   or none lost fell from 98% to 85% of the defences while the clean ones rose.
 - **The Archers** are worth 15 to 25% of the purse for both casts together. One cast deals 7,200 damage at most, before armor.

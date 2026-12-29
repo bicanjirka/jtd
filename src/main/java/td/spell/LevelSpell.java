@@ -72,8 +72,8 @@ public enum LevelSpell implements Term {
                     + " each walks in again from the start of its lane, with the health and effects it left with; "
                     + ROUND_TERMS);
             case AMBER -> TermText.of("cast on a path: the first enemy to touch it, hidden or not and a Boss too, carries it off, ")
-                    .plus(EffectKind.AMBERED).plus("; as its carrier is killed it falls there for the next one, and gone once it has lain "
-                            + TermNumbers.seconds(AmberSpell.LIES_TICKS / TickRate.TICKS_PER_SECOND) + "; " + STOCK_TERMS);
+                    .plus(EffectKind.AMBERED).plus("; as its carrier is killed, or leaves others to fight in its place, it falls there for the next one, "
+                            + "and lies until the wave is over; " + STOCK_TERMS);
             case HONEY -> TermText.of("honey runs down the whole comb and drags every enemy there that walks on its feet, hidden or not, "
                     + "but a Boss, straight down to the lowest spot of its lane below; " + ROUND_TERMS);
             case ARCHERS -> TermText.of("cast on a house or the mill: archers stand on it for "

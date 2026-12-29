@@ -376,6 +376,11 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
     }
 
+    @Override
+    public void release(EffectKind kind) {
+        this.effects.release(kind, this.trace.observer());
+    }
+
     /**
      * Lays {@code own}, a debuff a rule of its fight gives it, at its full length whatever its tenacity; what its traits
      * keep out they keep out of this too.
@@ -525,6 +530,11 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** Spawned, on the board, alive and not away. */
     public boolean validTarget() {
         return this.life.isReachable();
+    }
+
+    @Override
+    public boolean waitsForSent() {
+        return this.life.errand().waitsForSent();
     }
 
     @Override

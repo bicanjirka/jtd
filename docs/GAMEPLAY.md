@@ -310,9 +310,10 @@ at an enemy that hid. A circle over nobody it may take is refused.
 The Amber Hive gives Amber in the Siege, and the Honey Wall once its fourth round is won; in the Swarming, Archers and the Pond Splash.
 
 - **Amber** lies on the spot of a path nearest the pointer, if one is within a cell. The first enemy whose middle comes within half a cell of
-  it carries it off, hidden or not and a Boss too, but none that flies, is carried or is Airborne. It is Ambered as long as it lives: no
-  cleanse takes the amber off. Killed, it leaves the amber where it fell for the next, as often as that happens; one enemy carries one
-  piece. Amber that has lain 5 s is gone, as it is with a carrier that leaks, and what lies as a round is won goes with it.
+  it carries it off, hidden or not and a Boss too, but none that flies, is carried or is Airborne. It is Ambered as long as it carries it: no
+  cleanse takes the amber off. Killed, it leaves the amber where it fell for the next, as often as that happens, and so does a Boss that
+  steps off the board while others fight in its place, as the Grandmaster does; one that hides or that the honey drags keeps it. One enemy carries
+  one piece. What lies stays until the round is won, and is gone with a carrier that leaks.
 - **The Honey Wall** takes no aim: it comes down the whole comb, all of the board west of the wood, 10 cells a second. Whoever its front
   meets that walks on its feet, never a Boss, is dragged straight down to the lowest spot of its own lane below it and walks on from there.
   On the way it is no target and untouched, and still of its round. One with nothing of its lane below stays, and with nobody to drag the
@@ -550,7 +551,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Crack | Weakness | Debuff | Each stack: Plating -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Singe | Weakness | Debuff | Each stack: Insulation -5, up to 20 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Tar | Weakness | Debuff | Slows by 40%; only the strongest slow counts, and speed comes back over its last 0.5 s. |
-| Ambered | Weakness | Debuff | Slows by 15% and makes every slow on it, its own too, 40% stronger, so it alone takes 21%, and a slow of 40% takes 56%; only the strongest slow counts, and none takes more than 90%. Agility -200 and Tenacity -50, so what is put on it lasts half as long again and fuel comes in stronger; it holds until its carrier dies, and then falls where it died. |
+| Ambered | Weakness | Debuff | Slows by 15% and makes every slow on it, its own too, 40% stronger, so it alone takes 21%, and a slow of 40% takes 56%; only the strongest slow counts, and none takes more than 90%. Agility -200 and Tenacity -50, so what is put on it lasts half as long again and fuel comes in stronger; it holds until its carrier dies or steps off the board for others to fight in its place, and then falls where it stood. |
 | Wet | Weakness | Debuff | A Freeze put on it holds for twice its time; no Heal put on it takes, while its own Regeneration goes on; every ground reaches it, also if it is Airborne; and its Hivemind lends it nothing. |
 | Bleed | Affliction | Debuff | Physical damage for every cell it travels, ignoring Armor and Plating; slowed or held, it never takes less than if it walked one cell a second. Every Bleed put on it runs its own time, and they all add up. |
 | Soulfire | Affliction | Debuff | A pool of fuel that it deals in full as magic damage, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in, its own beside Burn and Poison; it adds a stack of Scorch and Sicken every 0.5 s while it lasts, and every tower can see and aim at it. |

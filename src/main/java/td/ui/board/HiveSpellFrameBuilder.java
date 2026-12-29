@@ -91,8 +91,7 @@ final class HiveSpellFrameBuilder {
                 float taken = Math.min(1, since / (TAKES_TICKS * PULLED_SHARE));
                 float pulled = (float) Easing.inOut(taken);
                 AmberDraw seep = new AmberDraw(x + (body.x() - x) * pulled, y + (body.y() - y) * pulled, true, mark.isShed(), cameTaken(mark, since),
-                        Math.clamp((float) (mark.until() - mark.from()) / AmberSpell.LIES_TICKS, 0, 1), 0, taken, AmberSpell.TOUCH_CELLS * board.scale(), 0,
-                        seedOf(x, y), board.scale());
+                        0, taken, AmberSpell.TOUCH_CELLS * board.scale(), 0, seedOf(x, y), board.scale());
                 if (taken < 1) {
                     placed.add(PlacedDraw.of(seep, y));
                     placed.add(PlacedDraw.of(seep.standing(), y + (row.foot() + ROW_ASIDE - y) * pulled));
@@ -102,9 +101,9 @@ final class HiveSpellFrameBuilder {
             return;
         }
         float came = Math.min(1, since / (mark.isShed() ? SHEDS_TICKS : COMES_TICKS));
-        float left = Math.clamp(1 - since / AmberSpell.LIES_TICKS, 0, 1);
-        float gone = Math.clamp((since - (mark.until() - mark.from() - GOES_TICKS)) / GOES_TICKS, 0f, 1f);
-        AmberDraw seep = new AmberDraw(x, y, true, mark.isShed(), came, left, gone, 0, AmberSpell.TOUCH_CELLS * board.scale(),
+        float gone = mark.goneAt().isPresent()
+                ? (float) Math.clamp(1 - (mark.goneAt().get() - gameTime - interpolationAlpha) / GOES_TICKS, 0, 1) : 0f;
+        AmberDraw seep = new AmberDraw(x, y, true, mark.isShed(), came, gone, 0, AmberSpell.TOUCH_CELLS * board.scale(),
                 since / TickRate.TICKS_PER_SECOND, seedOf(x, y), board.scale());
         placed.add(PlacedDraw.of(seep, y));
         placed.add(PlacedDraw.of(seep.standing(), y));
@@ -112,7 +111,7 @@ final class HiveSpellFrameBuilder {
 
     /** How far a piece had come to lie as it was taken {@code since} ticks ago, going on from there; one cast onto its taker is down. */
     private static float cameTaken(AmberMark mark, float since) {
-        float lain = AmberSpell.LIES_TICKS - (mark.until() - mark.from()) + since;
+        float lain = mark.from() - mark.laid() + since;
         return mark.isShed() ? Math.clamp(lain / SHEDS_TICKS, 0, 1) : Math.clamp(lain / COMES_TICKS, 0.5f, 1);
     }
 

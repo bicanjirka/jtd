@@ -23,6 +23,9 @@ public interface EnemyMob extends EnemyTarget, EffectTaker, EffectStatus, HeldEf
         return this.fate() == EnemyInspection.Fate.KILLED;
     }
 
+    /** Whether it has stepped off the board until those it sent in its place have ended. */
+    boolean waitsForSent();
+
     /** Whether it is still waiting out its spawn delay, not yet on the board. */
     boolean isInactive();
 

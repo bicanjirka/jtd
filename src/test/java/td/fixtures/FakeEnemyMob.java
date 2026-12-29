@@ -343,6 +343,17 @@ public final class FakeEnemyMob implements EnemyMob {
     }
 
     @Override
+    public void release(EffectKind kind) {
+        this.live.consume(kind);
+    }
+
+    /** It never sends any in its place. */
+    @Override
+    public boolean waitsForSent() {
+        return false;
+    }
+
+    @Override
     public void applyEffect(Effect effect) {
         if (!effect.isKeptOffBy(this.immunities)) {
             this.appliedEffects.add(effect);

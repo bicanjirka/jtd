@@ -118,7 +118,8 @@ final class EffectSentences {
                     + TermNumbers.percent(EffectInteractions.deepening(Set.of(kind)) - 1f) + " stronger").plus("; ")
                     .plus(changes(TermNumbers.signed(perStack(kind, EnemyStat.AGILITY)), EnemyStat.AGILITY))
                     .plus(", ").plus(changes(TermNumbers.signed(perStack(kind, EnemyStat.TENACITY)), EnemyStat.TENACITY))
-                    .plus("; it holds until its carrier dies, and then falls where it died");
+                    .plus("; it holds until its carrier dies or steps off the board for others to fight in its place, "
+                            + "and then falls where it stood");
             case WET -> TermText.of("a ").plus(EffectKind.FREEZE).plus(" put on it holds for "
                     + TermNumbers.times(EffectInteractions.lengthening(EffectKind.FREEZE, Set.of(kind)))
                     + " its time; no ").plus(EffectKind.HEAL).plus(" takes on it; every ground reaches it, also if it floats; and the enemies"

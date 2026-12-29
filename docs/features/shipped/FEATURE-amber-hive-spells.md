@@ -18,7 +18,7 @@ its pond against the brood once it swarms.
 
 | Act | Key | Spell | What it does |
 |---|---|---|---|
-| Siege | 1 | **Amber** | A lump on a lane that sticks to whoever touches it, for life: a little slower, every slow on it stronger, less Agility and Resilience. It falls where its carrier dies and sticks to the next, without end; left lying, it evaporates. |
+| Siege | 1 | **Amber** | A lump on a lane that sticks to whoever touches it, for life: a little slower, every slow on it stronger, less Agility and Resilience. It falls where its carrier dies, or steps off the board as the Grandmaster does, and sticks to the next, without end; it lies until the round is won. |
 | Siege | 2 | **Honey Wall** | A wall of honey comes down the whole comb and drags every enemy in it straight down to the lowest road below, past whole turns of the spiral. Bosses stay. |
 | Swarming | 1 | **Archers** | Bowmen take their post on a building of the village for a while and shoot at two enemies at a time, their arrows flying in an arc. |
 | Swarming | 2 | **Pond Splash** | The pond leaps over its banks: everyone round it is Wet, so that a freeze lasts twice as long, a flier is reached by every ground, and neither a Heal nor a Hivemind helps it; all are dazed, and as the water runs back it drags them into the pond, from where they walk back to where they stood. |
@@ -34,7 +34,7 @@ The rules and the numbers are in `docs/GAMEPLAY.md`, "The Amber Hive gives Amber
 - Wet does three things: the freeze, the fliers and the scent. Of the ideas offered these were chosen; none makes a wet enemy take more damage.
 - The Amber Hive's Hornets fly, so that the splash has whom to bring down. Hornets elsewhere do not.
 - After the first weighing the amber's slow became a small one that strengthens every other, so it works with the towers that slow, and the splash got its slow (2026-12-29).
-- The amber stays through a cleanse, and through the death of any number of carriers.
+- The amber stays through a cleanse, and through the death of any number of carriers. It lies until the round is won, no longer 5 s, and the Grandmaster drops it as he steps off (2026-12-29).
 
 ## Open questions
 

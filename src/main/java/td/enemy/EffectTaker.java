@@ -20,6 +20,9 @@ public interface EffectTaker {
      */
     void impose(Effect effect);
 
+    /** Takes the effect of {@code kind} off it, away or not: what {@link #impose imposed} it has let go of it. */
+    void release(EffectKind kind);
+
     /**
      * Holds its stack debuff {@code kind} through its next tick, building a stack every {@code ticksPerStack} up to
      * {@code cap} and losing none; of several holds the quickest and highest count, so they never add up. Once nothing

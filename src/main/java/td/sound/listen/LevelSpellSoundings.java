@@ -71,7 +71,7 @@ final class LevelSpellSoundings {
         }
     }
 
-    /** One that slid off the dead is not told until it is taken up; one cast right onto an enemy is told as the cast alone. */
+    /** One that slid off its carrier is not told until it is taken up; one cast right onto an enemy is told as the cast alone. */
     private void listAmber(AmberMark mark) {
         if (!mark.isShed()) {
             this.heard.addRecent(Cue.SP_AMBER, SoundSource.game(), mark.laid(), mark.at().x());

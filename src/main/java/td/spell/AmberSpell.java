@@ -25,13 +25,13 @@ import java.util.function.Supplier;
 
 /**
  * Amber: a piece of it lies on a lane until the first enemy to touch it, a Boss too, carries it off. When its carrier is
- * killed it falls there for the next one, and so on; it evaporates once it has lain a while, and is gone with a carrier
- * that leaks. No cleanse takes it off a carrier. Its casts are the level's {@link CastStock}.
+ * killed, or steps off the board and sends others in its place, it falls there for the next one, and so on; it evaporates
+ * as the round ends, and is gone with a carrier that leaks. No cleanse takes it off a carrier. Its casts are the level's
+ * {@link CastStock}.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class AmberSpell implements LevelSpellCaster {
 
-    public static final int LIES_TICKS = Math.round(5 * TickRate.TICKS_PER_SECOND);
     /** How far from its middle an enemy's own middle may pass and still touch it. */
     public static final float TOUCH_CELLS = 0.5f;
     /** How long a piece that lies as the round ends is still seen. */
@@ -82,7 +82,7 @@ public final class AmberSpell implements LevelSpellCaster {
         }
         int gameTime = this.now.getAsInt();
         this.stock.spend();
-        this.passedOn(AmberMark.cast(spot.get(), gameTime, gameTime + LIES_TICKS), gameTime).ifPresent(this.pieces::add);
+        this.passedOn(AmberMark.cast(spot.get(), gameTime), gameTime).ifPresent(this.pieces::add);
         return true;
     }
 
@@ -96,7 +96,7 @@ public final class AmberSpell implements LevelSpellCaster {
                 .max(Comparator.comparingInt(EnemyMob::getHealth)).map(enemy -> SpellAim.at(enemy.position()));
     }
 
-    /** Each piece passes on: from a carrier that died to where it fell, and from there to the first to touch it. */
+    /** Each piece passes on: from a carrier that died or stepped off to where it stood, and from there to the first to touch it. */
     @Override
     public void settle(int gameTime, boolean enemiesOut) {
         for (int i = this.pieces.size() - 1; i >= 0; i--) {
@@ -117,22 +117,31 @@ public final class AmberSpell implements LevelSpellCaster {
         EnemyMob carrier = piece.carrier().get();
         return switch (carrier.fate()) {
             case ALIVE -> {
+                if (carrier.waitsForSent()) {
+                    carrier.release(EffectKind.AMBERED);
+                    yield this.shedBy(carrier, gameTime);
+                }
                 if (!carrier.hasEffect(EffectKind.AMBERED)) {
                     carrier.impose(Effect.ambered(DamageSink.none()));
                 }
                 yield Optional.of(piece);
             }
-            case KILLED, HATCHED -> this.takenOrLying(AmberMark.shed(carrier.position(), gameTime, gameTime + LIES_TICKS), gameTime);
+            case KILLED, HATCHED -> this.shedBy(carrier, gameTime);
             case LEAKED -> Optional.empty();
         };
     }
 
-    /** {@code lying} as this tick leaves it: taken by the first to touch it, else there until its time is over. */
+    /** What {@code carrier} carried, where it stands. */
+    private Optional<AmberMark> shedBy(EnemyMob carrier, int gameTime) {
+        return this.takenOrLying(AmberMark.shed(carrier.position(), gameTime), gameTime);
+    }
+
+    /** {@code lying} as this tick leaves it: taken by the first to touch it, else there until it has evaporated. */
     private Optional<AmberMark> takenOrLying(AmberMark lying, int gameTime) {
         Optional<EnemyMob> next = this.firstAt(lying.at());
         next.ifPresent(taker -> taker.impose(Effect.ambered(DamageSink.none())));
         return next.map(taker -> lying.takenBy(taker, gameTime))
-                .or(() -> Optional.of(lying).filter(left -> gameTime < left.until()));
+                .or(() -> Optional.of(lying).filter(left -> !left.isGone(gameTime)));
     }
 
     /** The enemy nearest {@code at} that touches amber lying there and carries none. */

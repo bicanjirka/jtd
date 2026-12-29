@@ -93,6 +93,14 @@ final class MobEffects {
         this.land(effect, observer);
     }
 
+    /** Takes the effect of {@code kind} off. */
+    void release(EffectKind kind, MobObserver observer) {
+        if (this.live.consume(kind)) {
+            this.stats.invalidate();
+            observer.effectsNow(this.live, "released");
+        }
+    }
+
     /** The share of what is poured into its {@code pool} that gets in: none kept out, else what tenacity makes of it. */
     float admittedShare(EffectKind pool) {
         boolean kept = this.live.keptOutBy(pool).isPresent() || this.admission.keepsOut(pool, this.live.has(EffectKind.SHIELD),

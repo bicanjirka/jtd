@@ -21,9 +21,9 @@ import java.awt.geom.Rectangle2D;
 
 /**
  * Paints a piece of the queen's amber on a lane: a heavy nugget with the light coming through its far side and a gnat shut in
- * it, its foot low in a flat, clear puddle, a hairline as far out as it sticks. The puddle draws in and the nugget melts as
- * its time runs out, and at its end it goes up in threads of warm air. Whoever takes it draws it in to the feet and is run
- * over by it from there up.
+ * it, its foot low in a flat, clear puddle, a hairline as far out as it sticks. At its end the
+ * puddle draws in, the nugget melts and it goes up in threads of warm air. Whoever takes it draws it in to the feet and is
+ * run over by it from there up.
  */
 final class AmberArt {
 
@@ -40,12 +40,8 @@ final class AmberArt {
     private static final double HALF = 0.3;
     private static final double TALL = 0.42;
     private static final double LOW = 0.17;
-    /** What of its width and of its height its last moment still has. */
-    private static final double SHRUNK = 0.62;
-    private static final double MELTED = 0.34;
-    /** The puddle: how far out it lies at first against how far it sticks, what of that its last moment has, and how flat it is. */
+    /** The puddle: how far out it lies against how far it sticks, and how flat it is. */
     private static final double SPREADS = 0.96;
-    private static final double DRAWN_IN = 0.42;
     private static final double FLAT = 0.52;
     private static final double HAIRLINE = 0.022;
     /** It falls from this high, in cells, and is down at this share of its coming. */
@@ -53,9 +49,8 @@ final class AmberArt {
     private static final double DOWN = 0.4;
     private static final int SPLATS = 5;
     private static final int THREADS = 3;
-    /** The shares of its time left between which its threads of warm air come: they tell its end, nothing before. */
-    private static final double WARMS_FROM = 0.28;
-    private static final double WARM = 0.12;
+    /** The share of its going by which its threads of warm air are full. */
+    private static final double WARM = 0.3;
 
     private AmberArt() {
     }
@@ -73,13 +68,13 @@ final class AmberArt {
         }
     }
 
-    /** What of it lies round it, drawing in as its time runs out, and the line as far out as it sticks. */
+    /** What of it lies round it, drawing in as it goes, and the line as far out as it sticks. */
     private static void seep(BlastPen pen, AmberDraw a) {
         double spread = a.shed() ? Easing.out(0.35 + 0.65 * a.came()) : Easing.out((a.came() - DOWN) / (1 - DOWN));
         double reach = a.reach() / a.cell();
         double seen = spread * (1 - Easing.inOut(0.7, 1, a.gone())) * (1 - Easing.inOut(0, 0.4, a.taken()));
         pen.fill(BlastShapes.ring(new Path2D.Double(BlastPen.circle(0, 0, reach * spread)), BlastPen.circle(0, 0, reach * spread - HAIRLINE)), EffectLook.AMBER_LIT, 0.55 * seen);
-        double out = reach * SPREADS * spread * (DRAWN_IN + (1 - DRAWN_IN) * a.left()) * (1 - Easing.inOut(a.gone())) * (1 - Easing.inOut(a.taken()));
+        double out = reach * SPREADS * spread * (1 - Easing.inOut(a.gone())) * (1 - Easing.inOut(a.taken()));
         if (out <= 0.02) {
             return;
         }
@@ -96,8 +91,8 @@ final class AmberArt {
         double high = 0;
         double wide = 1;
         double tall = 1;
-        double broad = HALF * size * (SHRUNK + (1 - SHRUNK) * a.left());
-        double stands = TALL * size * (MELTED + (1 - MELTED) * a.left());
+        double broad = HALF * size;
+        double stands = TALL * size;
         if (a.shed()) {
             double gathered = Easing.out(a.came());
             wide = 1.5 - 0.5 * gathered;
@@ -172,9 +167,9 @@ final class AmberArt {
         }
     }
 
-    /** Threads of warm air off it as its end is near. */
+    /** Threads of warm air off it as it goes. */
     private static void threads(BlastPen pen, AmberDraw a, double stands) {
-        double strong = (0.6 * (1 - Easing.inOut(WARM, WARMS_FROM, a.left())) + 0.4 * a.gone()) * (1 - Easing.inOut(0, 0.3, a.taken()));
+        double strong = Easing.inOut(0, WARM, a.gone());
         for (int i = 0; i < THREADS; i++) {
             double rise = a.seconds() * 0.7 + i / (double) THREADS;
             double p = rise - Math.floor(rise);
@@ -182,7 +177,7 @@ final class AmberArt {
             double from = LOW - stands * (1 - a.gone()) - 0.04 - p * 0.5;
             double seen = strong * Math.sin(Math.PI * p) * (1 - Easing.inOut(0.75, 1, a.gone()));
             if (a.came() >= 1 && seen > 0) {
-                pen.fill(thread(x, from, 0.26 + 0.12 * (1 - a.left()) + 0.15 * a.gone(), 0.04, a.seconds() * 3 + i * 2), EffectLook.AMBER_GLOSS, seen);
+                pen.fill(thread(x, from, 0.38 + 0.15 * a.gone(), 0.04, a.seconds() * 3 + i * 2), EffectLook.AMBER_GLOSS, seen);
             }
         }
     }
