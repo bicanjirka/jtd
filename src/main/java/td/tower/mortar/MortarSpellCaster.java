@@ -22,8 +22,8 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * The Mortar's Air Strike as the player casts it: a line drawn freely, the shells landing evenly along it with
- * their middle where it was pressed, one strike in the air at a time.
+ * The Mortar's Air Strike as the player casts it: a line anywhere, the shells landing evenly along it with
+ * their middle on the point aimed at, one strike in the air at a time.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MortarSpellCaster implements SpellCaster {

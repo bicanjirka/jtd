@@ -268,12 +268,12 @@ from then on only the share of the jam its light lets through (none with Sanctua
 light is out, and the wave's end puts it out. While its Beacon is frozen or dark, the light it threw gives nothing, as
 its own light gives nothing, and its time runs on.
 
-The Mortar's Air Strike, cast at a spot, sends a plane straight in from the board's edge nearest it; a line dragged from the spot turns
-the plane's way instead. The plane flies at 8 cells a second and drops a Normal, a Heavy and a Normal, evenly over 4 cells with their middle on
+The Mortar's Air Strike, cast at a spot, sends a plane over it the way the pointer was moving as it came there, smoothed over about
+a cell, so a shake of the hand doesn't turn it; a line dragged from the spot, a cell long or more, sets the way instead. A pointer that
+has not moved a cell on the board yet has no way, and the plane comes straight in from the edge nearest the spot. The plane flies at 8 cells a second and drops a Normal, a Heavy and a Normal, evenly over 4 cells with their middle on
 the spot, and leaves the magazine as it was; near an edge they move along the way so that all land on the board. With
 Rich Mix it drops 4 shells over the same 4 cells: Normal, Heavy, Normal, Heavy, the first Normal a Flare and the second
-its payload once the Mortar owns them. With Fusion it drops one Nuke, on the spot. A line shorter than
-half a cell counts as none. Each shell falls 0.6 s and lands as one of the
+its payload once the Mortar owns them. With Fusion it drops one Nuke, on the spot. Each shell falls 0.6 s and lands as one of the
 Mortar's own, with its stats as the strike was cast; a strike's Flare that lands calls its Normal shells onto itself with
 Fire for Effect, wherever it lies. It casts again only once the plane is gone; the plane flies on while its Mortar is
 frozen, and the wave's end calls it off.
@@ -334,7 +334,7 @@ seconds until the first is, and a bar under it fills toward that. A level's spel
 count, and its tooltip says the round it opens with. The tower that casts is the selected one if
 it is ready, else the one ready longest. A spell is aimed one of these ways: on an enemy (Long Shot, Effigy, Soul
 Hunt, Eagles), on an enemy or a tower (Morale), at a spot whose circle shows its reach (Storm Cloud, Whiteout, Breach, Lightfall),
-along a lane from the tower towards the pointer (Dragon's Flight), at a spot, or along a line pressed there and dragged, which
+along a lane from the tower towards the pointer (Dragon's Flight), at a spot, the way the pointer moves or is dragged from it, which
 shows the plane's way and where each shell lands (Air Strike), on a path, which shows the stone and the stretch of each lane its crowd
 would fill (Menhir) or whom it would stick to (Amber), or on a building, which shows how far its archers reach (Archers). A spell on a unit takes the nearest it may be cast on whose edge is within a cell of the pointer, however many it may not
 are nearer; with none, it marks the nearest it may not, in red, and says why. Long Shot shows its line to the enemy and how
@@ -595,7 +595,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Magazine | Buff | The shells it holds, front first: each firing loads the front ones, and new ones drawn by lot join behind; a kind's share is how many of the shots it is over a long run. |
 | Barrage | Buff | The front shells loaded together and fired one after another at one target. |
 | Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path with the middle one where the target stands. |
-| Air Strike | Buff | A Mortar's spell: a plane flies over the spot pressed, the way the player draws, and drops a fixed row of its shells round it, the Magazine untouched. |
+| Air Strike | Buff | A Mortar's spell: a plane flies over the spot it is cast on, the way the pointer moved there, and drops a fixed row of its shells round it, the Magazine untouched. |
 | Nest | Buff | The missiles it holds ready: it loads one whenever it has room, so it is full at every wave start, and with an enemy in range they launch one after another, each picking its own target. |
 | True Damage | Buff | Damage that no defence and nothing that makes the enemy take more or less changes, but for a boss's shell or stasis that says it does; it keeps its type, which a Shield goes by. |
 | Shadow | Buff | Magic damage that goes past Shield and insulation; magic resist still holds. |

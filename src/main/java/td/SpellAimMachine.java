@@ -16,9 +16,9 @@ import java.util.function.Function;
  * a click on the board, as a click on the spell's tile does. Every event that needs the time carries it; the machine
  * keeps no clock and touches no window.
  *
- * @param cursor where the pointer is on the board, in board pixels; empty while it is off it
+ * @param cursor where the pointer is on the board and the way it is moving; empty while it is off it
  */
-record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
+record SpellAimMachine(Aim aim, Optional<PointerTrail> cursor) {
 
     /** The longest press that is a tap. */
     static final long TAP_MILLIS = 200;
@@ -48,12 +48,12 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
         record Idle() implements Aim {
         }
 
-        /** A spell's key is down since {@code since}; {@code start} is where the pointer was then, a free line's start. */
-        record Held(InHand spell, long since, Optional<Vec2> start) implements Aim {
+        /** A spell's key is down since {@code since}. */
+        record Held(InHand spell, long since) implements Aim {
         }
 
-        /** A spell waits for a click on the board; {@code start} is where the press under way began. */
-        record Latched(InHand spell, Optional<Vec2> start) implements Aim {
+        /** A spell waits for a click on the board; {@code start} is the pointer as the press under way began. */
+        record Latched(InHand spell, Optional<PointerTrail> start) implements Aim {
         }
     }
 
@@ -98,26 +98,27 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
     Optional<CastRequest> shown() {
         return switch (this.aim) {
             case Aim.Idle _ -> Optional.empty();
-            case Aim.Held held -> Optional.of(this.requestAt(held.spell(), held.start()));
+            case Aim.Held held -> Optional.of(this.requestAt(held.spell(), this.cursor));
             case Aim.Latched latched -> Optional.of(this.clickOf(latched));
         };
     }
 
     /**
-     * The cast a click on the board asks for: where its press was, however far the pointer went since, or along the free
-     * line drawn from there; before a press, at the pointer.
+     * The cast a click on the board asks for: where its press was, however far the pointer went since; before a press, at
+     * the pointer.
      */
     private CastRequest clickOf(Aim.Latched latched) {
-        InHand spell = latched.spell();
-        SpellAimMachine aimed = latched.start().filter(_ -> spell.shape() != AimShape.LINE_FREE).map(this::moved)
-                .orElse(this);
-        return aimed.requestAt(spell, latched.start());
+        return this.requestAt(latched.spell(), latched.start().or(() -> this.cursor));
     }
 
-    /** {@code spell} cast at the pointer: along a free line from {@code start} to it, or at the point it is at. */
-    private CastRequest requestAt(InHand spell, Optional<Vec2> start) {
-        AimInput input = this.cursor.<AimInput>map(at -> spell.shape() == AimShape.LINE_FREE
-                ? new AimInput.Drawn(start.orElse(at), at) : new AimInput.AtPoint(at)).orElse(new AimInput.None());
+    /**
+     * {@code spell} cast at {@code aimed}: a free line heads the way the pointer was moving there, or to where it has been
+     * dragged since.
+     */
+    private CastRequest requestAt(InHand spell, Optional<PointerTrail> aimed) {
+        AimInput input = aimed.<AimInput>map(trail -> spell.shape() == AimShape.LINE_FREE
+                ? trail.lineTo(this.cursor.orElse(trail).at()) : new AimInput.AtPoint(trail.at()))
+                .orElse(new AimInput.None());
         return new CastRequest(spell.source(), spell.skip(), input);
     }
 
@@ -132,7 +133,7 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
             case Aim.Latched latched when latched.spell().is(source) && readyIn(bar, source).isPresent() ->
                     Step.to(this.with(new Aim.Latched(latched.spell().passed(), latched.start())));
             case Aim.Idle _, Aim.Held _, Aim.Latched _ -> this.takeUp(source, bar,
-                    spell -> new Aim.Held(spell, now, this.cursor));
+                    spell -> new Aim.Held(spell, now));
         };
     }
 
@@ -184,7 +185,7 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
 
     private Step letGo(Aim.Held held) {
         Step ended = Step.to(this.with(new Aim.Idle()));
-        CastRequest cast = this.requestAt(held.spell(), held.start());
+        CastRequest cast = this.requestAt(held.spell(), this.cursor);
         return switch (cast.aim()) {
             case AimInput.None _ -> ended.flashing(cast.source());
             case AimInput.AtPoint _, AimInput.Drawn _, AimInput.AtSelection _ -> ended.casting(cast);
@@ -193,7 +194,8 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
 
     /** The pointer moved to {@code at} on the board. */
     SpellAimMachine moved(Vec2 at) {
-        return new SpellAimMachine(this.aim, Optional.of(at));
+        return new SpellAimMachine(this.aim,
+                Optional.of(this.cursor.map(trail -> trail.moved(at)).orElseGet(() -> PointerTrail.from(at))));
     }
 
     /** The pointer left the board: the spell stays in hand and aims at nothing. */
@@ -205,7 +207,7 @@ record SpellAimMachine(Aim aim, Optional<Vec2> cursor) {
     SpellAimMachine pressed(Vec2 at) {
         SpellAimMachine moved = this.moved(at);
         return switch (this.aim) {
-            case Aim.Latched latched -> moved.with(new Aim.Latched(latched.spell(), Optional.of(at)));
+            case Aim.Latched latched -> moved.with(new Aim.Latched(latched.spell(), moved.cursor()));
             case Aim.Idle _, Aim.Held _ -> moved;
         };
     }

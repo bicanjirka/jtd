@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
- * An Air Strike under way: a plane comes onto the board, flies its heading over the point pressed and drops each shell so
+ * An Air Strike under way: a plane comes onto the board, flies its heading over the point aimed at and drops each shell so
  * that it lands on its point, then flies off. It runs from its Mortar's settle, so it goes on while the Mortar
  * is frozen; a wave's end calls it off.
  */

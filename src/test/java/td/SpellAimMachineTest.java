@@ -37,6 +37,14 @@ class SpellAimMachineTest {
         return new SpellBar(List.of(slots));
     }
 
+    private static Vec2 right(Vec2 of, double pixels) {
+        return new Vec2(of.x() + pixels, of.y());
+    }
+
+    private static AimInput lineRightFrom(Vec2 at) {
+        return new AimInput.Drawn(at, right(at, PointerTrail.LENGTH));
+    }
+
     private static SpellAimMachine atCursor() {
         return SpellAimMachine.idle().moved(CURSOR);
     }
@@ -88,13 +96,37 @@ class SpellAimMachineTest {
     }
 
     @Test
-    void aFreeLineHeldOnAKeyStartsWhereThePointerWasAsTheKeyWentDown() {
+    void aFreeLineHeldOnAKeyIsCastAtThePointerTheWayItWasMoving() {
         SpellBar line = bar(ready(ONE, AimShape.LINE_FREE));
-        SpellAimMachine held = atCursor().keyDown(ONE, line, 0).next().moved(ELSEWHERE);
+        SpellAimMachine held = atCursor().keyDown(ONE, line, 0).next().moved(right(CURSOR, 100));
 
         SpellAimMachine.Step step = held.keyUp(ONE, line, LATE);
 
-        assertThat(step.cast()).contains(new CastRequest(ONE, 0, new AimInput.Drawn(CURSOR, ELSEWHERE)));
+        assertThat(step.cast()).map(CastRequest::aim).contains(lineRightFrom(right(CURSOR, 100)));
+    }
+
+    @Test
+    void aClickedFreeLineKeepsTheWayThePointerCameThoughTheHandShakesDuringTheClick() {
+        Vec2 pressed = right(CURSOR, 100);
+        SpellAimMachine clicking = atCursor().button(ONE, bar(ready(ONE, AimShape.LINE_FREE))).next().moved(pressed)
+                .pressed(pressed);
+        Vec2 shaken = new Vec2(pressed.x(), pressed.y() + PointerTrail.LENGTH / 2);
+
+        SpellAimMachine.Step step = clicking.moved(shaken).released(shaken, true);
+
+        assertThat(step.cast()).map(CastRequest::aim).contains(lineRightFrom(pressed));
+    }
+
+    @Test
+    void aFreeLineDraggedFromItsPressGoesTheWayItWasDragged() {
+        Vec2 pressed = right(CURSOR, 100);
+        Vec2 below = new Vec2(pressed.x(), pressed.y() + 100);
+        SpellAimMachine dragged = atCursor().button(ONE, bar(ready(ONE, AimShape.LINE_FREE))).next().moved(pressed)
+                .pressed(pressed).moved(below);
+
+        SpellAimMachine.Step step = dragged.released(below, true);
+
+        assertThat(step.cast()).map(CastRequest::aim).contains(new AimInput.Drawn(pressed, below));
     }
 
     @Test

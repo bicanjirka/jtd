@@ -8,7 +8,7 @@ public enum AimShape {
     CIRCLE,
     /** A line from the casting tower toward the cursor. */
     LINE_FROM_CASTER,
-    /** A line drawn freely: the point pressed and the way it heads. */
+    /** A line anywhere on the board: a point, and the way the pointer was moving there or was dragged from it. */
     LINE_FREE,
     /** One enemy. */
     ENEMY,
