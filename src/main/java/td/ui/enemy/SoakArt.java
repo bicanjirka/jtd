@@ -37,8 +37,8 @@ final class SoakArt {
     private static final double[][] CAP_LIT = {{-0.62, -0.34}, {-0.48, -0.62}, {-0.12, -0.82}, {0.2, -0.82}, {-0.08, -0.7}, {-0.36, -0.52}, {-0.52, -0.26}};
     /** On a body whose hull is less than this, in board pixels, no cap is told: it stands in a larger puddle under one clear drop. */
     private static final float LEAST_HULL = 6.5f;
-    private static final double LEAST_PUDDLE = 7;
-    private static final double LEAST_DROP = 1.9;
+    private static final double LEAST_PUDDLE = 6;
+    private static final double LEAST_DROP = 1.4;
     /** How far out of its middle a body's head stands, as a share of the radius of what wraps it. */
     private static final float CAP_IN = 0.8f;
     private static final float STEPS_PER_PIXEL = 2f;

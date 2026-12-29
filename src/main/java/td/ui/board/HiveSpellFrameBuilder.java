@@ -50,8 +50,10 @@ final class HiveSpellFrameBuilder {
     private static final double LEANS = 0.55;
     /** How far up in the lip, in cells, the honey carries whom it took, and between which depths it is up round a body's feet. */
     private static final double RIDES = 0.55;
-    private static final double SINKS_FROM = -0.1;
-    private static final double SUNK = 0.4;
+    private static final double SINKS_FROM = 0;
+    private static final double SUNK = 0.6;
+    /** What of a pixel parts two rows the carried are painted at: they stay in the order they stand in. */
+    private static final float ROWS_APART = 0.001f;
     /** How long the bowmen take to climb up, in time for their first shot, and to climb down. */
     private static final float CLIMBS_TICKS = MomentLength.QUICK.ticks();
     private static final float LEAVES_TICKS = MomentLength.LONG.ticks();
@@ -119,25 +121,32 @@ final class HiveSpellFrameBuilder {
         return (int) x * 7 + (int) y;
     }
 
+    /** What the wall of {@code mark} leaves on the ground at {@code now}, in ticks. */
+    static HoneyDraw sheet(HoneyMark mark, BoardGeometry board, double now) {
+        float drained = (float) Math.clamp((now - mark.until()) / (mark.goneBy() - mark.until()), 0, 1);
+        return new HoneyDraw(true, mark.edge(), mark.foot(), (float) mark.frontAt(now), drained, mark.from(), board.scale());
+    }
+
     static void addHoney(List<PlacedDraw> placed, HoneyMark mark, BoardGeometry board, EnemyMob[] enemies, int gameTime,
                          double interpolationAlpha) {
         double now = gameTime + interpolationAlpha;
-        float drained = (float) Math.clamp((now - mark.until()) / (mark.goneBy() - mark.until()), 0, 1);
-        HoneyDraw sheet = new HoneyDraw(true, mark.edge(), mark.foot(), (float) mark.frontAt(now), drained, mark.from(), board.scale());
+        HoneyDraw sheet = sheet(mark, board, now);
         placed.add(PlacedDraw.of(sheet, 0));
-        // It stands at the row of its upper edge: whoever is in the lip, taken or not, stands out of it.
+        // It stands at the row of its upper edge, or a little over it: whoever is in the lip, taken or not, stands out of it.
         placed.add(PlacedDraw.of(sheet.lip(), sheet.row()));
         for (HoneyMark.Dragged dragged : mark.dragged()) {
             if (isAway(dragged.enemy())) {
                 HoneyCatchDraw carried = carried(dragged, sheet, now, interpolationAlpha);
-                placed.add(PlacedDraw.of(carried, PlacedDraw.rowOf(carried.body().y(), carried.body().scale())));
+                // Nothing the honey runs over stands before whom it carries, however far up in the lip they ride.
+                float y = carried.body().y();
+                placed.add(PlacedDraw.of(carried, Math.max(PlacedDraw.rowOf(y, carried.body().scale()), sheet.front() + ROWS_APART * y)));
             }
         }
         for (EnemyMob enemy : enemies) {
             double depth = (sheet.front() - enemy.getY()) / board.scale();
             if (enemy.getX() < mark.edge() && depth > SINKS_FROM && depth < HoneyDraw.LIP_CELLS && stands(enemy)) {
                 EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, interpolationAlpha);
-                placed.add(PlacedDraw.of(new HoneyCatchDraw(body, false, 0, sunk(sheet, body.y()), board.scale()),
+                placed.add(PlacedDraw.of(new HoneyCatchDraw(body, false, 0, sunk(sheet, body.y()), sheet.edge(), sheet.front(), board.scale()),
                         PlacedDraw.rowOf(body.y(), body.scale()) + ROW_ASIDE));
             }
         }
@@ -172,7 +181,7 @@ final class HiveSpellFrameBuilder {
         double y = Math.max(from.y(), from.y() + (to.y() - from.y()) * way - RIDES * honey.cell() * held);
         EnemyBodyDraw there = body.at((float) (from.x() + (to.x() - from.x()) * way), (float) y, body.headingRadians() + turn * Easing.inOut(way));
         double side = (dragged.from() + (int) from.x()) % 2 == 0 ? 1 : -1;
-        return new HoneyCatchDraw(there, true, side * LEANS * held, Math.max(held, sunk(honey, y)), honey.cell());
+        return new HoneyCatchDraw(there, true, side * LEANS * held, Math.max(held, sunk(honey, y)), honey.edge(), honey.front(), honey.cell());
     }
 
     static PlacedDraw loft(ArcherMark mark, SpellGround ground, int gameTime, double interpolationAlpha) {

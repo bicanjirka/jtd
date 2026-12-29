@@ -12,14 +12,16 @@ public record HoneyDraw(boolean lies, float edge, float foot, float front, float
 
     /** How tall the lip is over its foot, in cells. */
     public static final float LIP_CELLS = 1.35f;
+    /** How far nearer than its middle, in cells, the foot of a tower lies. */
+    private static final float FOOTING_CELLS = 0.6f;
 
     /** The lip that leaves this sheet. */
     public HoneyDraw lip() {
         return new HoneyDraw(false, this.edge, this.foot, this.front, this.drained, this.seed, this.cell);
     }
 
-    /** The row of its lip's upper edge: whatever stands nearer than that stands out of the honey. */
+    /** The row of its lip, as far over its upper edge as a footing reaches down: whatever stands nearer stands out of the honey whole. */
     public float row() {
-        return Math.max(0, this.front - LIP_CELLS * this.cell);
+        return Math.max(0, this.front - (LIP_CELLS + FOOTING_CELLS) * this.cell);
     }
 }

@@ -31,6 +31,8 @@ final class LoftArt {
     private static final double PENNANT_TALL = 0.27;
     /** The share of their coming after which the men climb up, the loft standing. */
     private static final double MEN_FROM = 0.35;
+    /** How far below his place a man starts: his hood under the floor, so that no part of him shows as the wall is gone. */
+    private static final double CLIMB = 0.8;
     private static final double HEAD = 0.125;
     private static final double SHOULDER = -LoftDraw.BOW_HIGH;
     /** A bow: half its height, how far its middle stands ahead of its tips, how far the arm holds it out, how far it is drawn. */
@@ -54,7 +56,7 @@ final class LoftArt {
             pen.g().clip(new Rectangle2D.Double(-1, FLOOR - 2, 2, 2));
             double climbed = Easing.out((loft.up() - MEN_FROM) / (1 - MEN_FROM));
             for (int i = 0; i < loft.bowmen().size(); i++) {
-                man(pen, LoftDraw.aside(i), (1 - climbed) * 0.62, loft.bowmen().get(i), loft.seconds() + i * 1.7);
+                man(pen, LoftDraw.aside(i), (1 - climbed) * CLIMB, loft.bowmen().get(i), loft.seconds() + i * 1.7);
             }
             pen.g().setClip(clip);
             wall(pen, built);
@@ -68,9 +70,10 @@ final class LoftArt {
         double at = Math.max(top + 0.04, PENNANT_LOW + (POLE_TOP + 0.04 - PENNANT_LOW) * loft.left());
         double tall = PENNANT_TALL * built;
         double wave = loft.seconds() * 4;
-        Path2D.Double cloth = pennant(at, tall, wave, 1);
+        double out = Math.min(1, 2 * built);
+        Path2D.Double cloth = pennant(at, tall, wave, out);
         pen.fill(cloth, EffectLook.PENNANT, 1);
-        pen.fill(pennant(at + tall * 0.55, tall * 0.45, wave, 0.96), EffectLook.PENNANT_SHADE, 1);
+        pen.fill(pennant(at + tall * 0.55, tall * 0.45, wave, 0.96 * out), EffectLook.PENNANT_SHADE, 1);
     }
 
     /** The pennant streaming east off its pole, clear of the men, swallow-tailed. */
@@ -82,7 +85,7 @@ final class LoftArt {
         Path2D.Double p = new Path2D.Double();
         p.moveTo(POLE, top);
         p.quadTo(middle, top + rise, end, top + tip + tall * 0.06);
-        p.lineTo(end - 0.15, top + tall * 0.5 + tip);
+        p.lineTo(end - 0.15 * longer, top + tall * 0.5 + tip);
         p.lineTo(end, top + tall * 0.94 + tip);
         p.quadTo(middle, top + tall + rise, POLE, top + tall);
         p.closePath();
@@ -100,7 +103,7 @@ final class LoftArt {
     /** The breast wall: boards of unlike height nailed to a rail, a bundle of straw stuffed in between them. */
     private static void wall(BlastPen pen, double built) {
         double tall = WALL * built;
-        pen.fill(new Rectangle2D.Double(-HALF, FLOOR - 0.02, 2 * HALF, 0.09), EffectLook.LOFT_WOOD_SHADE, 1);
+        pen.fill(new Rectangle2D.Double(-HALF, FLOOR - 0.02 * built, 2 * HALF, 0.09 * built), EffectLook.LOFT_WOOD_SHADE, 1);
         double[][] boards = {{-0.5, 0.18, 1}, {-0.31, 0.17, 0.82}, {0.13, 0.18, 0.9}, {0.32, 0.18, 1.04}};
         pen.fill(new Rectangle2D.Double(-0.15, FLOOR - tall * 0.86, 0.3, tall * 0.86), EffectLook.LOFT_STRAW_SHADE, 1);
         pen.fill(FlatShapes.polygon(new double[] {-0.15, FLOOR - tall * 0.35}, new double[] {-0.17, FLOOR - tall * 1.02},

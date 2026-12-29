@@ -29,6 +29,9 @@ final class SplashArt {
     private static final double DRY = 2.85;
     /** The crown: when the heave bursts into it, how long it stands, and how high. */
     private static final double HEAVES = 0.14;
+    /** How long the heave stands, in the time it takes to burst, and what of its width it has as it is back in the pond. */
+    private static final double HEAVE_LASTS = 1.8;
+    private static final double SUNK_WIDE = 0.45;
     private static final double CROWN_LASTS = 1.0;
     private static final double CROWN_HIGH = 2.5;
     /** Its fingers on its far side and its near one, and how flat its ring lies. */
@@ -213,10 +216,13 @@ final class SplashArt {
         double heave = this.t / HEAVES;
         double p = (this.t - HEAVES * 0.5) / CROWN_LASTS;
         if (p > 0 && p < 1) {
-            this.crown(p);
+            this.crown(p, true, 1);
+            this.crown(p, false, 1);
         }
-        if (heave < 1.6) {
-            this.heave(Math.sin(Math.min(1, heave / 1.6) * Math.PI));
+        if (heave < HEAVE_LASTS) {
+            this.heave(Math.sin(heave / HEAVE_LASTS * Math.PI));
+            // It rises before the crown and sinks behind the crown's near side.
+            this.crown(p, false, Easing.inOut(HEAVE_LASTS / 2, 0.8 * HEAVE_LASTS, heave));
         }
         for (int i = 0; i < GOBS; i++) {
             new Gob(this.splash.seed(), i, this.reach).paint(this.pen, this.t);
@@ -226,23 +232,25 @@ final class SplashArt {
     /** The water thrown up out of its middle, whole yet: shoulders of unlike height over the pond's own edge, its lit crest broken. */
     private void heave(double risen) {
         AffineTransform kept = this.pen.g().getTransform();
-        this.pen.g().scale(this.level() * this.splash.wide() / 3, 1);
-        this.pen.fill(heaped(HEAVE, risen), EffectLook.POND_DEEP, 1);
-        this.pen.fill(heaped(HEAVE_BODY, risen), EffectLook.POND_WATER, 1);
+        // Past its height it sinks back whole, its near side with it, into the foot of the crown.
+        double stands = this.t < HEAVES * HEAVE_LASTS / 2 ? 1 : risen;
+        this.pen.g().scale(this.level() * this.splash.wide() / 3 * (SUNK_WIDE + (1 - SUNK_WIDE) * stands), 1);
+        this.pen.fill(heaped(HEAVE, risen, stands), EffectLook.POND_DEEP, 1);
+        this.pen.fill(heaped(HEAVE_BODY, risen, stands), EffectLook.POND_WATER, 1);
         for (double[][] lit : HEAVE_LIT) {
-            this.pen.fill(heaped(lit, risen), EffectLook.POND_LIT, 1);
+            this.pen.fill(heaped(lit, risen, stands), EffectLook.POND_LIT, 1);
         }
         for (double[][] crest : HEAVE_CREST) {
-            this.pen.fill(heaped(crest, risen), EffectLook.POND_CREST, 1);
+            this.pen.fill(heaped(crest, risen, stands), EffectLook.POND_CREST, 1);
         }
         this.pen.g().setTransform(kept);
     }
 
-    /** {@code points} with what lies over the ground {@code risen} so far. */
-    private static Shape heaped(double[][] points, double risen) {
+    /** {@code points} with what lies over the ground {@code risen} so far, and what lies before that as far as it {@code stands}. */
+    private static Shape heaped(double[][] points, double risen, double stands) {
         double[][] at = new double[points.length][];
         for (int i = 0; i < at.length; i++) {
-            at[i] = new double[] {points[i][0], points[i][1] < 0 ? points[i][1] * risen : points[i][1]};
+            at[i] = new double[] {points[i][0], points[i][1] * (points[i][1] < 0 ? risen : stands)};
         }
         return FlatShapes.smooth(at);
     }
@@ -251,19 +259,22 @@ final class SplashArt {
      * The crown, its far side behind its near one, both on one foot of water: fingers standing up out of a ring that opens,
      * then falls back and draws in to nothing on the pond.
      */
-    private void crown(double p) {
+    private void crown(double p, boolean far, double seen) {
         double falls = Easing.inOut(FALLS_BACK, 1, p);
         double high = CROWN_HIGH * Math.pow(4 * p * (1 - p), 0.8) * (1 - Easing.inOut(0.42, 0.97, p));
         double open = (0.75 + 0.6 * Easing.out(p / FALLS_BACK)) * (1 - falls);
-        if (open < 0.03) {
+        if (open < 0.03 || seen <= 0) {
             return;
         }
-        this.pen.fill(new Ellipse2D.Double(-open, -open * FLAT, open * 2, open * 2 * FLAT), EffectLook.POND_WATER, 1);
-        this.pen.fill(this.fingers(open, high * 0.95, true, 0), EffectLook.POND_DEEP, 1);
-        this.pen.fill(this.fingers(open, high * 0.7, true, 0.06), EffectLook.POND_WATER, 1);
-        this.pen.fill(this.fingers(open, high * 0.8, false, 0), EffectLook.POND_WATER, 1);
-        this.pen.fill(this.fingers(open * 0.97, high * 0.52, false, 0.05), EffectLook.POND_LIT, 1);
-        this.pen.fill(this.fingers(open * 0.95, high * 0.2, false, 0.05), EffectLook.POND_CREST, 0.9);
+        if (far) {
+            this.pen.fill(new Ellipse2D.Double(-open, -open * FLAT, open * 2, open * 2 * FLAT), EffectLook.POND_WATER, 1);
+            this.pen.fill(this.fingers(open, high * 0.95, true, 0), EffectLook.POND_DEEP, 1);
+            this.pen.fill(this.fingers(open, high * 0.7, true, 0.06), EffectLook.POND_WATER, 1);
+            return;
+        }
+        this.pen.fill(this.fingers(open, high * 0.8, false, 0), EffectLook.POND_WATER, seen);
+        this.pen.fill(this.fingers(open * 0.97, high * 0.52, false, 0.05), EffectLook.POND_LIT, seen);
+        this.pen.fill(this.fingers(open * 0.95, high * 0.2, false, 0.05), EffectLook.POND_CREST, 0.9 * seen);
         this.beads(open, high * 0.95, true, p);
         this.beads(open, high * 0.8, false, p);
     }

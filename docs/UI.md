@@ -629,14 +629,16 @@ taken are back. Where each comes back, at the start of its own lane as the engin
 a moment before it climbs out of a flat, ragged hole at its feet, one hole round a crowd; a lane that starts off the
 board shows no hole, its returned walk in as any arrival. What it does not take (a Boss, a flyer, a tower) stands over
 the pit.
-The hive's spells are each one stuff, told by how it moves. Amber is heavy and clear: a tall nugget, light coming through its
+The hive's spells are each one stuff, told by how it moves. Amber is heavy and clear: a low, blunt nugget with two
+shoulders, never one peak, which reads as a flame, light coming through its
 far side and a gnat shut in it off its middle, so that it is never an eye. It drops, squashes and stands with its foot low in a
 flat, clear puddle; a hairline lies as far out as it sticks. The puddle draws in and the nugget melts as its time runs out, and
-threads of warm air take over at its end. Whoever takes it draws it in to the feet and is run over by it from there up, and then
+threads of warm air come only in its last moments and take over at its end. Whoever takes it draws it in to the feet and is run over by it from there up, and then
 wades: a puddle under it, a scalloped edge up round its feet, two spots behind (`SoakArt`), never the flat dark disc of tar.
 The Honey Wall is a thick lip with a lit crest whose foot, between the drips, is the line where it takes. The lip stands at the
 row of its upper edge (`HoneyDraw.row`), so whoever is in it, taken or not, and every tower stands out of it and nobody is
-lost; its light and shade lie on the ground, under them. The taken lean in it, the honey up round their feet, and stand
+lost; its light and shade lie on the ground, under them. Only what stands on the place, as the queen's amber, goes under it
+while it passes. The taken lean in it before all else, cut off where the honey is up round them, and stand
 upright again where it sets them down. Behind it the honey thins in three tones, and its upper edge parts into beads on long
 threads that slide after it, lit at their lower end.
 Bowmen stand on a loft of planks and straw with a pennant over it, so the building reads manned from afar; they wait with

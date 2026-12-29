@@ -221,6 +221,18 @@ Left after the player spells' polish (`docs/plans/shipped/player-spells/looks.md
 - **Approach:** a stone that ends gets a short sinking as a domain fact the frame reads, the same for the Obelisk's own
   stones (the owner left it for a later polish, 2026-12-22); the cracks vary by the stone's seed.
 
+### Weak spots of the hive spells' looks
+
+Left after two rounds of review:
+
+- whom the Honey Wall takes loses its rank badge and signs in one frame and has them back in one;
+- the Pond Splash's swell leans toward a shockwave in its first moments, since its true reach is a circle;
+- the splash's tile shows a crown of water, its pip a drop over ripples, so the two do not match.
+
+- **Where:** `EnemyFrameBuilder` (it does not know when a body was taken or set down); `SplashArt`; `SpellTileMarks` and `SpellLooks`.
+- **Approach:** the honey's mark tells the enemy frame build whom it holds and since when, as `Drenching` tells it of the splash; the tile
+  redrawn after the pip.
+
 ### A Scorcher's gun stands upright when it aims straight up the screen
 
 Aimed up the screen, its gun is drawn turned aside so that it never stands on its body like a candle's wick; but the turn

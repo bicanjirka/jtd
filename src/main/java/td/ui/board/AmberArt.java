@@ -28,17 +28,17 @@ import java.awt.geom.Rectangle2D;
 final class AmberArt {
 
     /** The nugget round the middle of its foot, a unit to its side and to its top. */
-    private static final double[][] LUMP = {{-0.86, 0.12}, {-1, -0.2}, {-0.9, -0.52}, {-0.62, -0.84}, {-0.26, -1}, {0.08, -0.9}, {0.32, -0.66},
-        {0.7, -0.56}, {1, -0.28}, {0.94, 0.06}, {0.5, 0.2}, {-0.3, 0.22}};
+    private static final double[][] LUMP = {{-0.88, 0.12}, {-1, -0.24}, {-0.94, -0.64}, {-0.7, -0.93}, {-0.36, -1}, {-0.06, -0.94}, {0.16, -0.85},
+        {0.42, -0.85}, {0.74, -0.74}, {0.97, -0.5}, {1, -0.12}, {0.62, 0.18}, {-0.3, 0.22}};
     /** Its lit body in it, the light that comes through its far side, and the light on its near one. */
-    private static final double[][] LIT = {{-0.84, 0}, {-0.88, -0.24}, {-0.78, -0.52}, {-0.54, -0.78}, {-0.26, -0.9}, {0, -0.8}, {0.2, -0.56},
-        {0.56, -0.44}, {0.66, -0.2}, {0.4, 0}, {-0.3, 0.08}};
-    private static final double[][] THROUGH = {{0.88, -0.22}, {0.84, 0}, {0.48, 0.12}, {-0.1, 0.15}, {-0.5, 0.1}, {0.1, 0.05}, {0.56, -0.06},
-        {0.76, -0.3}};
-    private static final double[][] GLOSS = {{-0.76, -0.3}, {-0.72, -0.52}, {-0.52, -0.76}, {-0.3, -0.84}, {-0.36, -0.7}, {-0.54, -0.54}, {-0.62, -0.28}};
+    private static final double[][] LIT = {{-0.82, 0}, {-0.9, -0.26}, {-0.84, -0.6}, {-0.64, -0.84}, {-0.36, -0.9}, {-0.1, -0.83}, {0.16, -0.73},
+        {0.42, -0.73}, {0.66, -0.61}, {0.74, -0.42}, {0.62, -0.14}, {0.3, 0.02}, {-0.3, 0.08}};
+    private static final double[][] THROUGH = {{0.88, -0.22}, {0.84, 0}, {0.48, 0.12}, {-0.1, 0.15}, {-0.5, 0.1}, {0.1, 0.05}, {0.6, -0.06},
+        {0.84, -0.34}};
+    private static final double[][] GLOSS = {{-0.8, -0.34}, {-0.77, -0.58}, {-0.6, -0.78}, {-0.34, -0.85}, {-0.4, -0.72}, {-0.6, -0.58}, {-0.67, -0.32}};
     /** In cells: half its width, its height, and how low in the puddle its foot is, whole. */
-    private static final double HALF = 0.25;
-    private static final double TALL = 0.55;
+    private static final double HALF = 0.3;
+    private static final double TALL = 0.42;
     private static final double LOW = 0.17;
     /** What of its width and of its height its last moment still has. */
     private static final double SHRUNK = 0.62;
@@ -53,6 +53,9 @@ final class AmberArt {
     private static final double DOWN = 0.4;
     private static final int SPLATS = 5;
     private static final int THREADS = 3;
+    /** The shares of its time left between which its threads of warm air come: they tell its end, nothing before. */
+    private static final double WARMS_FROM = 0.28;
+    private static final double WARM = 0.12;
 
     private AmberArt() {
     }
@@ -169,16 +172,16 @@ final class AmberArt {
         }
     }
 
-    /** Threads of warm air off it, more of them the nearer its end. */
+    /** Threads of warm air off it as its end is near. */
     private static void threads(BlastPen pen, AmberDraw a, double stands) {
-        double strong = (0.12 + 0.5 * (1 - a.left()) + 0.4 * a.gone()) * (1 - Easing.inOut(0, 0.3, a.taken()));
+        double strong = (0.6 * (1 - Easing.inOut(WARM, WARMS_FROM, a.left())) + 0.4 * a.gone()) * (1 - Easing.inOut(0, 0.3, a.taken()));
         for (int i = 0; i < THREADS; i++) {
             double rise = a.seconds() * 0.7 + i / (double) THREADS;
             double p = rise - Math.floor(rise);
             double x = (i - 1) * 0.17 + 0.05 * Math.sin(a.seconds() * 2 + i * 2);
             double from = LOW - stands * (1 - a.gone()) - 0.04 - p * 0.5;
             double seen = strong * Math.sin(Math.PI * p) * (1 - Easing.inOut(0.75, 1, a.gone()));
-            if (a.came() >= 1) {
+            if (a.came() >= 1 && seen > 0) {
                 pen.fill(thread(x, from, 0.26 + 0.12 * (1 - a.left()) + 0.15 * a.gone(), 0.04, a.seconds() * 3 + i * 2), EffectLook.AMBER_GLOSS, seen);
             }
         }

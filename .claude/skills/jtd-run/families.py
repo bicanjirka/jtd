@@ -27,6 +27,9 @@ ZOOMS = (1, 2)
 WIDE, HIGH, GAP = 192, 144, 4
 SHEET = 8 * (WIDE + GAP)
 PROCESSES = 6
+HIVE = 0  # The Amber Hive among the levels, as PreviewBoard's "levels" counts them.
+# A round of its first act with a crowd well up the comb; its first three lines are the round before anyone is there.
+SIEGE = ("jump 5", "wave", "tick 200", "script 12 walker 3 knight 2 golem 6 walker", "tick 1130")
 
 
 class Cell:
@@ -63,6 +66,12 @@ def level_spell(label, spell, ticks, *lines, at="4.5 2.5"):
     """A level's own spell cast at board cells {@code at}, or only aimed there when {@code ticks} is None."""
     moment = [f"aim level.{spell} {at}"] + ([] if ticks is None else ["cast", f"tick {ticks}"])
     return Cell(label, ["stage 9 5", "selfcast off", *lines, "tick 10", *moment])
+
+
+def hive_spell(label, spell, at, ticks, crop, span=1, out=("jump 13", "wave", "tick 860")):
+    """One of the hive's spells on its own ground, which they need: cast at board cells {@code at} with a round {@code out}."""
+    return Cell(label, [f"level {HIVE}", "selfcast off", "lives 1000", *out, f"aim level.{spell} {at}", "cast", f"tick {ticks}"],
+                crop=crop, span=span)
 
 
 def body(label, kind, picks):
@@ -233,6 +242,14 @@ ROWS = [
         level_spell("Breach: the floor opens", "breach", 6, "put golem elite at=4", "put walker at=5"),
         level_spell("Breach: the crust grows", "breach", 34, "put golem elite at=4", "put walker at=5"),
         level_spell("Breach: they climb back", "breach", 46, "put golem elite at=4", "put walker at=5"),
+    ]),
+    ("The Amber Hive's own spells", [
+        hive_spell("Amber lies", "amber", "3.6 2.6", 12, (80, 40), out=SIEGE[:3]),
+        hive_spell("Amber, nearly gone", "amber", "3.6 2.6", 88, (80, 40), out=SIEGE[:3]),
+        hive_spell("Honey Wall", "honey", "3 3", 15, (0, 90), span=2, out=SIEGE),
+        hive_spell("Archers shoot", "archers", "15.5 5.5", 40, (400, 60)),
+        hive_spell("Pond Splash: the crown", "splash", "3 3", 5, (240, 150), span=2),
+        hive_spell("Pond Splash: who is wet", "splash", "3 3", 60, (400, 60)),
     ]),
     ("The towers: tiers 0 to IV, their picks under them", [
         body("Sniper", "sniper", [(3, ["Heavy Rounds"]), (3, ["Killing Spree"]), (4, ["Headhunter"]), (4, ["Long Shot"])]),

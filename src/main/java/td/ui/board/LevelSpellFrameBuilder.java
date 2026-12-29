@@ -22,6 +22,7 @@ import td.ui.render.BreachDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.MoraleDraw;
 import td.ui.render.PlacedDraw;
+import td.ui.render.Scenery;
 import td.ui.render.Underpasses;
 import td.util.TickRate;
 
@@ -76,6 +77,21 @@ final class LevelSpellFrameBuilder {
             }
         }
         return Drenching.none();
+    }
+
+    /** The draws of {@code standing}, with their places in the paint order as {@code marks} pass over them. */
+    static List<PlacedDraw> passed(Scenery standing, List<LevelSpellMark> marks, BoardGeometry board, int gameTime,
+                                   double interpolationAlpha) {
+        for (LevelSpellMark mark : marks) {
+            switch (mark) {
+                case HoneyMark honey -> {
+                    return standing.under(HiveSpellFrameBuilder.sheet(honey, board, gameTime + interpolationAlpha));
+                }
+                case MoraleMark _, BreachMark _, AmberMark _, ArcherMark _, SplashMark _ -> {
+                }
+            }
+        }
+        return standing.draws();
     }
 
     /**

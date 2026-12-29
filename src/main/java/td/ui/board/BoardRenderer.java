@@ -175,7 +175,8 @@ public final class BoardRenderer {
         ScorchFrameBuilder.place(this.world.zones(), sprites, board.scale(), interpolationAlpha, animationSeconds, scorched);
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(sprites, board.scale()), zones,
                 effectFrameBuilder.build(), spriteFrameBuilder.worn(), lanes.placed(), spriteFrameBuilder.departures(),
-                projectileFrameBuilder.placed(), numbers, aim, scorched, standing.draws());
+                projectileFrameBuilder.placed(), numbers, aim, scorched,
+                LevelSpellFrameBuilder.passed(standing, this.world.levelSpells().marks(), board, gameTime, interpolationAlpha));
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones,
                 lanes.markers(), scene,
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),

@@ -19,12 +19,14 @@ import java.awt.Color;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.Paint;
+import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -49,13 +51,20 @@ final class HoneyArt {
     private static final double BEAD_SLIDES = 2.6;
     private static final double BEAD = 0.25;
 
-    /** What of the honey stands up before a body in it, and the light on its upper edge; a unit is the body's radius. */
-    private static final double[][] SWALLOWS = {{-1.5, 0.25}, {-1.0, -0.12}, {-0.55, -0.3}, {-0.1, -0.12}, {0.35, -0.34}, {0.9, -0.16}, {1.5, 0.25},
-        {0.9, 0.62}, {-0.9, 0.62}};
+    /** The upper edge of the honey that stands up before a body in it, and the light on that; a unit is the body's radius. */
+    private static final double[][] SWALLOWS = {{-1.5, 0.25}, {-1.0, -0.12}, {-0.55, -0.3}, {-0.1, -0.12}, {0.35, -0.34}, {0.9, -0.16}, {1.5, 0.25}};
     private static final double[][] EDGE = {{-1.35, 0.16}, {-1.0, -0.12}, {-0.55, -0.3}, {-0.1, -0.12}, {0.35, -0.34}, {0.9, -0.16}, {1.35, 0.16},
         {0.85, 0}, {0.35, -0.14}, {-0.1, 0.06}, {-0.55, -0.1}, {-0.95, 0.04}};
 
     private static final double SWALLOW_FOOT = 0.62;
+    /** How much deeper it reaches before a large body, whose feet stand wide, and between which sizes, in cells, it does. */
+    private static final double SWALLOW_DEEPER = 1.1;
+    private static final double SMALL_BODY = 0.22;
+    private static final double LARGE_BODY = 0.36;
+    /** How far below its feet a carried body can show, in bodies. */
+    private static final double OUT_OF_SIGHT = 3;
+    /** How far over its foot the lip is honey through and through. */
+    private static final double LIP_RIM = 0.1;
 
     private final BlastPen pen;
     private final HoneyDraw honey;
@@ -360,23 +369,45 @@ final class HoneyArt {
     /** One body in the lip: leaning where the honey carries it, and the honey up round its feet. */
     static void paintCatch(Graphics2D g2, HoneyCatchDraw held, SceneLight light) {
         EnemyBodyDraw body = held.body();
+        double unit = Math.max(body.scale(), held.cell() * 0.2);
+        AffineTransform swallows = AffineTransform.getTranslateInstance(body.x(), body.y() + SWALLOW_FOOT * unit);
+        swallows.scale(unit * 0.8 * Math.min(1, 2 * held.sunk()), unit * held.sunk());
+        swallows.translate(0, -SWALLOW_FOOT);
+        Shape kept = g2.getClip();
         if (held.carried()) {
+            // What is under the honey is cut off it, not painted over: it is borne past towers too, where no honey lies.
+            if (held.sunk() > 0) {
+                Rectangle2D.Double round = new Rectangle2D.Double(body.x() - 5 * unit, body.y() - 7 * unit, 10 * unit, 14 * unit);
+                g2.clip(BlastShapes.ring(new Path2D.Double(round), swallows.createTransformedShape(swallowed(OUT_OF_SIGHT))));
+            }
             double lift = EnemyExtents.of(body.look(), body.rank()).centre() * body.scale();
             double x = body.x() - lift * Math.sin(held.turned());
             double y = body.y() - lift + lift * Math.cos(held.turned());
             EnemySprites.paintTumbling(g2, body.at((float) x, (float) y, body.headingRadians()), held.turned(), 1, light,
                     EffectLooks.color(EffectLook.HONEY_DARK), 0);
+            g2.setClip(kept);
         }
         if (held.sunk() <= 0) {
             return;
         }
-        // It stands up out of the lip in the lip's own tone, so only its lit edge parts it from there.
-        BlastPen.round(g2, body.x(), body.y(), Math.max(body.scale(), held.cell() * 0.2), pen -> {
-            pen.g().translate(0, SWALLOW_FOOT);
-            pen.g().scale(0.8 * Math.min(1, 2 * held.sunk()), held.sunk());
-            pen.g().translate(0, -SWALLOW_FOOT);
-            pen.fill(FlatShapes.smooth(SWALLOWS), EffectLook.HONEY_BODY, 1);
-            pen.fill(FlatShapes.smooth(EDGE), EffectLook.HONEY_LIT, 1);
+        // It stands up out of the lip in the lip's own tone, so only its lit edge parts it from there, and ends where the lip does.
+        double bottom = held.front() - LIP_RIM * held.cell();
+        g2.clip(new Rectangle2D.Double(-held.cell(), body.y() - 7 * unit, held.edge() + held.cell(), Math.max(0, bottom - body.y() + 7 * unit)));
+        BlastPen.round(g2, 0, 0, 1, pen -> {
+            if (!held.carried()) {
+                double deeper = SWALLOW_DEEPER * Easing.inOut(SMALL_BODY, LARGE_BODY, body.scale() / held.cell());
+                pen.fill(swallows.createTransformedShape(swallowed(SWALLOW_FOOT + deeper)), EffectLook.HONEY_BODY, 1);
+            }
+            pen.fill(swallows.createTransformedShape(FlatShapes.smooth(EDGE)), EffectLook.HONEY_LIT, 1);
         });
+        g2.setClip(kept);
+    }
+
+    /** What the honey hides of a body in it, as far as {@code deep} below where it stands. */
+    private static Shape swallowed(double deep) {
+        double[][] points = Arrays.copyOf(SWALLOWS, SWALLOWS.length + 2);
+        points[SWALLOWS.length] = new double[] {0.9 + 0.3 * (deep - SWALLOW_FOOT), deep};
+        points[SWALLOWS.length + 1] = new double[] {-0.9 - 0.3 * (deep - SWALLOW_FOOT), deep};
+        return FlatShapes.smooth(points);
     }
 }
