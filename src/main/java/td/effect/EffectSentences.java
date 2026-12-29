@@ -114,7 +114,8 @@ final class EffectSentences {
                     .plus(changes(TermNumbers.signed(perStack(kind, EnemyStat.AGILITY)), EnemyStat.AGILITY))
                     .plus(" until it dies");
             case KNEELING, SEALED -> TermText.of("it neither moves nor acts, and nothing ends it early or makes it last longer");
-            case AMBERED -> slowing("slows by " + TermNumbers.percent(kind.rule().slowPerStack())).plus("; ")
+            case AMBERED -> slowing("slows by " + TermNumbers.percent(kind.rule().slowPerStack()) + " and makes every slow on it, its own too, "
+                    + TermNumbers.percent(EffectInteractions.deepening(Set.of(kind)) - 1f) + " stronger").plus("; ")
                     .plus(changes(TermNumbers.signed(perStack(kind, EnemyStat.AGILITY)), EnemyStat.AGILITY, EnemyStat.RESILIENCE))
                     .plus("; it holds until its carrier dies, and then falls where it died");
             case WET -> TermText.of("a ").plus(EffectKind.FREEZE).plus(" put on it holds for "

@@ -316,7 +316,7 @@ public final class ActiveEffects {
         return switch (kind.rule().stacking()) {
             case POOL -> OptionalDouble.of(PoolBurner.fullnessOf(effect.fuelLevel()));
             case TIMED -> switch (effect.dynamics()) {
-                case EffectDynamics.Slow _, EffectDynamics.GrowingSlow _ -> OptionalDouble.of(EffectContribution.slowNow(effect));
+                case EffectDynamics.Slow _, EffectDynamics.GrowingSlow _ -> OptionalDouble.of(EffectContribution.slowNow(effect, this.active));
                 case EffectDynamics.OneClock _, EffectDynamics.Shares _ -> OptionalDouble.empty();
             };
             case COUNT, SHARES, DOSE -> OptionalDouble.empty();
@@ -351,7 +351,7 @@ public final class ActiveEffects {
 
     /** The share of speed the active {@code kind} takes away now; {@code 0f} if it isn't active or doesn't slow. */
     public float slowNow(EffectKind kind) {
-        return this.has(kind) ? EffectContribution.slowNow(this.active.get(kind)) : 0f;
+        return this.has(kind) ? EffectContribution.slowNow(this.active.get(kind), this.active) : 0f;
     }
 
     /** Whether a kind that stops the enemy is active. */
@@ -397,7 +397,7 @@ public final class ActiveEffects {
     /** What the active {@code kind} alone adds to the stats now, for a breakdown: its modifiers, its slow if that counts. */
     public void contributionOf(EffectKind kind, StatAccumulator<EnemyStat> accumulator) {
         if (this.has(kind)) {
-            EffectContribution.addAlone(this.active.get(kind), this.active.values(), accumulator);
+            EffectContribution.addAlone(this.active.get(kind), this.active, accumulator);
         }
     }
 

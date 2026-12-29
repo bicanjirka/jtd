@@ -9,7 +9,7 @@ import java.util.Set;
 
 /**
  * The rules by which one active effect acts on another, in one place: what a pool earns while it lasts, what an
- * active kind keeps out, and what it makes last longer. A rule is data here, never a condition in {@code ActiveEffects}.
+ * active kind keeps out, what it makes last longer, and what it makes stronger. A rule is data here, never a condition in {@code ActiveEffects}.
  */
 final class EffectInteractions {
 
@@ -25,12 +25,27 @@ final class EffectInteractions {
     /** What the time of a freeze landing on a wet enemy is multiplied by. */
     private static final float WET_FREEZE = 2f;
 
+    /** What every slow on an ambered enemy is multiplied by, the amber's own too. */
+    private static final float AMBERED_SLOW = 1.4f;
+    /** The most speed a slow made stronger takes: it never turns into a stop. */
+    private static final float MOST_SLOW = 0.9f;
+
     private EffectInteractions() {
     }
 
     /** What the time of {@code kind} is multiplied by as it lands among the {@code active} kinds. */
     static float lengthening(EffectKind kind, Set<EffectKind> active) {
         return kind == EffectKind.FREEZE && active.contains(EffectKind.WET) ? WET_FREEZE : 1f;
+    }
+
+    /** What a slow's share of speed is multiplied by among the {@code active} kinds. */
+    static float deepening(Set<EffectKind> active) {
+        return active.contains(EffectKind.AMBERED) ? AMBERED_SLOW : 1f;
+    }
+
+    /** The share of speed a slow of {@code share} takes among the {@code active} kinds. */
+    static float slowAmong(Set<EffectKind> active, float share) {
+        return Math.max(share, Math.min(MOST_SLOW, share * deepening(active)));
     }
 
     /** The lasting marks {@code pool} earns while it lasts; none for any other kind. */

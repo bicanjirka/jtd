@@ -83,7 +83,9 @@ public enum LevelSpell implements Term {
                     + " physical damage an arrow; " + STOCK_TERMS);
             case SPLASH -> TermText.of("the pond leaps over its banks: every enemy within " + TermNumbers.cells(SplashSpell.RADIUS_CELLS)
                     + " of its middle, hidden or not and a Boss too, is ").plus(EffectKind.WET).plus(" for "
-                    + TermNumbers.seconds(SplashSpell.WET_TICKS / TickRate.TICKS_PER_SECOND) + "; " + ROUND_TERMS);
+                    + TermNumbers.seconds(SplashSpell.WET_TICKS / TickRate.TICKS_PER_SECOND) + ", and slowed by "
+                    + TermNumbers.percent(SplashSpell.CHILL) + " with ").plus(EffectKind.CHILL).plus(" for "
+                    + TermNumbers.seconds(SplashSpell.CHILL_TICKS / TickRate.TICKS_PER_SECOND) + "; " + ROUND_TERMS);
         };
     }
 }

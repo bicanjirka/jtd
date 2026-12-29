@@ -20,10 +20,10 @@ final class EffectContribution {
         for (Map.Entry<EffectKind, Effect> entry : active.entrySet()) {
             add(entry.getKey(), entry.getValue(), accumulator);
             if (!entry.getKey().isSpeedCeiling()) {
-                strongestSlow = Math.max(strongestSlow, slowNow(entry.getValue()));
+                strongestSlow = Math.max(strongestSlow, slowNow(entry.getValue(), active));
             }
             if (entry.getKey().slowsCasts()) {
-                strongestCastSlow = Math.max(strongestCastSlow, slowNow(entry.getValue()));
+                strongestCastSlow = Math.max(strongestCastSlow, slowNow(entry.getValue(), active));
             }
         }
         if (strongestSlow > 0f) {
@@ -35,12 +35,12 @@ final class EffectContribution {
     }
 
     /** What {@code effect}, one of {@code active}, adds alone: its modifiers, and its slow if that is the one that counts. */
-    static void addAlone(Effect effect, Collection<Effect> active, StatAccumulator<EnemyStat> accumulator) {
+    static void addAlone(Effect effect, Map<EffectKind, Effect> active, StatAccumulator<EnemyStat> accumulator) {
         add(effect.kind(), effect, accumulator);
-        strongestSlow(active).filter(effect::equals)
-                .ifPresent(slow -> accumulator.multiply(EnemyStat.MOVE_SPEED, 1f - slowNow(slow)));
+        strongestSlow(active.values()).filter(effect::equals)
+                .ifPresent(slow -> accumulator.multiply(EnemyStat.MOVE_SPEED, 1f - slowNow(slow, active)));
         if (effect.kind().slowsCasts()) {
-            accumulator.multiply(EnemyStat.CAST_SPEED, 1f - slowNow(effect));
+            accumulator.multiply(EnemyStat.CAST_SPEED, 1f - slowNow(effect, active));
         }
     }
 
@@ -86,8 +86,13 @@ final class EffectContribution {
         };
     }
 
+    /** The share of speed {@code effect}, one of {@code active}, takes away now, as the others make it; they leave a ceiling as it is. */
+    static float slowNow(Effect effect, Map<EffectKind, Effect> active) {
+        return effect.kind().isSpeedCeiling() ? slowNow(effect) : EffectInteractions.slowAmong(active.keySet(), slowNow(effect));
+    }
+
     /**
-     * The share of speed {@code effect} takes away now: its strength, fading over the end of its own time, so one
+     * The share of speed {@code effect} takes away now by itself: its strength, fading over the end of its own time, so one
      * refreshed each pulse never fades. A growing slow does not fade: it ends at its strongest.
      */
     static float slowNow(Effect effect) {

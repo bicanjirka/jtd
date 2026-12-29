@@ -116,25 +116,35 @@ with an Obelisk 1.5 to 3.2 times. So round 15's Champion is not Fireproof.
 
 ## The Amber Hive's spells (2026-12-29)
 
-The numbers are the first guesses the owner gave or let be chosen; one short pass weighed them and changed none. Each figure is a defence drawn by lot (the round's
+The numbers are the first guesses the owner gave or let be chosen; one short pass weighed them, after which the owner had Amber's slow made anew and the Pond Splash given one.
+Each figure is a defence drawn by lot (the round's
 purse, the towers with the XP of that round, 100 of them, error about 5 points) fighting one round with the spell cast by the house, against the same defences without it
 and with a tenth or a quarter more credits. Scratch tools; no player has played the level with them.
 
 | Spell | Round | Clean without | With one cast | With 10% / 25% more credits |
 | --- | --- | --- | --- | --- |
-| Amber, -40% speed, -200 agility and resilience | 10, the Grandmaster | 16% | 70% | 23% / 40% |
+| Amber, -15% speed, every slow 40% stronger, -200 agility and resilience | 10, the Grandmaster | 16% | 61% | 23% / 40% |
+| Amber as first built, -40% and -200 | 10 | 16% | 70% | 23% / 40% |
 | Honey Wall | 8, the Elite Golem | 1% | 41% | 1% / 6% |
 | Honey Wall | 10 (it leaves a Boss) | 16% | 14% | 23% / 40% |
 | Archers, two casts | 13, at 45% health | 53% | 77% | 65% / 81% |
 | Pond Splash | 13, at 45% health | 53% | 53% | 65% / 81% |
 
-- **Amber is worth most on one strong enemy**, since it lasts as long as its carrier. Weaker ambers on the same round and defences: -40% and -100 of both 62%, -25% and -200
-  50%, -25% and -100 36%, the slow alone 37%, the -200 alone 32%. -25% and -100 would be worth about a quarter of the purse. The owner's numbers stay until the level's rounds are judged with the spells in.
+- **Amber is worth most on one strong enemy**, since it lasts as long as its carrier: one cast on the Grandmaster is worth more than a quarter of the purse. Its slow is small and
+  makes the defence's own slows stronger (the owner's idea), its own too, which is 21% alone: 15% was taken for the round number nearest to 20% so. Tar and frost at 40% take 56%
+  under it, a full Drag 70%. Others weighed on the same round and defences: -40% and -100 62%, -25% and -200 50%, a plain slow of 40% alone 37%, -25% and -100 36%, the -200
+  alone 32%.
 - **The Honey Wall sets back who has climbed far and brings on who has just come in**, so it holds the one enemy a gate is about and may let a few of the crowd by: at round 8 one life
   or none lost fell from 98% to 85% of the defences while the clean ones rose.
 - **The Archers** are worth 15 to 25% of the purse for both casts together. One cast deals 7,200 damage at most, before armor.
 - **The Pond Splash pays only beside freezes and grounds.** Cast on a dozen or more in rounds 14 and 15 at 60% health it saved half a leak to one of 12 to 17 for the defences that
-  freeze, and nothing measurable for the rest. Wet for 20 s did no better than for 10: whoever is wet has died or gone by then. Whether it should do something for every defence is open (`TODO.md`).
+  freeze, and nothing measurable for the rest. Wet for 20 s did no better than for 10: whoever is wet has died or gone by then.
+- **The moment of the splash decides its worth, and its slow adds little.** The house casts it at the first five enemies round the pond, who take about 1% of the round's damage in
+  the next 10 s; at the best moment they take about 7%. So a splash is weighed with its cast at the best moment, by the damage 72 defences deal at full health: the slow of
+  40% for 5 s gives +0.3% (0.2) in round 15 and nothing in round 13, where 10% more credits give +4.0% (1.0, 24 defences) and +1.8% (0.5). The figures of the Pond Splash above were
+  taken with the house's cast and say little of a player's. The slow has frost's one strength, for half the time they are wet.
+- **Tried for the splash in scratch, round 15, best moment:** a wet enemy also losing 20% of what each wet one within a cell of it loses, +1.3% (0.4) and 0.24 leaks fewer (0.21), at 40%
+  +1.9% (0.5) and 0.42 fewer (0.22); all wet carried back 4 cells, +2.2% (0.7) but 1.47 leaks more (0.51), likely since it bunches them. In round 13 none of them did anything.
 - `LevelDefinition.fromRound` does not bring the opening of key 2 forward, so a round fought alone has to open it by itself.
 
 ## What the final pass changed

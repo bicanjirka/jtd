@@ -275,6 +275,21 @@ class ActiveEffectsTest {
     }
 
     @Test
+    void amberMakesASlowStrongerForAsLongAsBothLastAndNeverAStop() {
+        ActiveEffects effects = new ActiveEffects();
+        effects.apply(Effect.chill(0.5f, 100, DamageSink.none()));
+        float chilled = resolved(effects, EnemyStat.MOVE_SPEED);
+
+        effects.apply(Effect.ambered(DamageSink.none()));
+        float ambered = resolved(effects, EnemyStat.MOVE_SPEED);
+        effects.apply(Effect.chill(0.99f, 100, DamageSink.none()));
+        float nearlyHeld = resolved(effects, EnemyStat.MOVE_SPEED);
+
+        assertThat(ambered).isLessThan(chilled);
+        assertThat(nearlyHeld).isPositive().isLessThan(ambered);
+    }
+
+    @Test
     void aDragTakesTheShareOfSpeedItWasGiven() {
         ActiveEffects effects = new ActiveEffects();
         effects.apply(Effect.dragged(0.2f, 100, DamageSink.none()));

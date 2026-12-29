@@ -18,10 +18,10 @@ its pond against the brood once it swarms.
 
 | Act | Key | Spell | What it does |
 |---|---|---|---|
-| Siege | 1 | **Amber** | A lump on a lane that sticks to whoever touches it, for life: slower, less Agility and Resilience. It falls where its carrier dies and sticks to the next, without end; left lying, it evaporates. |
+| Siege | 1 | **Amber** | A lump on a lane that sticks to whoever touches it, for life: a little slower, every slow on it stronger, less Agility and Resilience. It falls where its carrier dies and sticks to the next, without end; left lying, it evaporates. |
 | Siege | 2 | **Honey Wall** | A wall of honey comes down the whole comb and drags every enemy in it straight down to the lowest road below, past whole turns of the spiral. Bosses stay. |
 | Swarming | 1 | **Archers** | Bowmen take their post on a building of the village for a while and shoot at two enemies at a time, their arrows flying in an arc. |
-| Swarming | 2 | **Pond Splash** | The pond leaps over its banks: everyone round it is Wet, so that a freeze lasts twice as long, a flier is reached by every ground, and a Hivemind is lost. |
+| Swarming | 2 | **Pond Splash** | The pond leaps over its banks: everyone round it is Wet, so that a freeze lasts twice as long, a flier is reached by every ground, and a Hivemind is lost; its cold water also slows them for the first seconds. |
 
 The rules and the numbers are in `docs/GAMEPLAY.md`, "The Amber Hive gives Amber"; why each number is what it is, in `docs/TUNING.md`, "The Amber Hive's spells".
 
@@ -33,6 +33,7 @@ The rules and the numbers are in `docs/GAMEPLAY.md`, "The Amber Hive gives Amber
 - Key 1 has a stock that a won round fills, one stock through both acts; key 2 is cast once a round and opens as the second spells of The Rift do.
 - Wet does three things: the freeze, the fliers and the scent. Of the ideas offered these were chosen; none makes a wet enemy take more damage.
 - The Amber Hive's Hornets fly, so that the splash has whom to bring down. Hornets elsewhere do not.
+- After the first weighing the amber's slow became a small one that strengthens every other, so it works with the towers that slow, and the splash got its slow (2026-12-29).
 - The amber stays through a cleanse, and through the death of any number of carriers.
 
 ## Open questions

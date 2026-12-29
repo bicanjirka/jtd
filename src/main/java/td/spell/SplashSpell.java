@@ -22,14 +22,17 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
- * Splash: the pond leaps over its banks and every enemy round it is wet for a while, hidden or not and whatever keeps
- * other effects out. Its cast is the level's {@link RoundCast}.
+ * Splash: the pond leaps over its banks and every enemy round it is wet for a while and chilled at first, hidden or not
+ * and whatever keeps other effects out. Its cast is the level's {@link RoundCast}.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class SplashSpell implements LevelSpellCaster {
 
     static final float RADIUS_CELLS = 5f;
     static final int WET_TICKS = Math.round(10 * TickRate.TICKS_PER_SECOND);
+    /** The share of speed the cold water takes. */
+    static final float CHILL = 0.4f;
+    static final int CHILL_TICKS = Math.round(5 * TickRate.TICKS_PER_SECOND);
     /** How long a splash stays on the board's record. */
     private static final int LINGER_TICKS = Math.round(3 * TickRate.TICKS_PER_SECOND);
     /** The enemies round the pond from which on the house caster holds a splash worth the round's cast. */
@@ -75,7 +78,10 @@ final class SplashSpell implements LevelSpellCaster {
             return false;
         }
         this.casts.spend();
-        reached.forEach(enemy -> enemy.impose(Effect.wet(WET_TICKS, DamageSink.none())));
+        reached.forEach(enemy -> {
+            enemy.impose(Effect.wet(WET_TICKS, DamageSink.none()));
+            enemy.impose(Effect.chill(CHILL, CHILL_TICKS, DamageSink.none()));
+        });
         this.splash = this.pond().map(pond -> new SplashMark(pond, this.ground.get().middleOf(pond), this.radius(), this.now.getAsInt()));
         return true;
     }
