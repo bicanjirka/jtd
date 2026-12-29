@@ -163,6 +163,12 @@ What code added to them is under the PolyForm Noncommercial License 1.0.0. No pa
 2. Music played by sampled instruments
 --------------------------------------
 
+mus.grandmaster.bare
+mus.grandmaster.end
+mus.grandmaster.gathers
+mus.grandmaster.intro
+mus.grandmaster.king
+mus.grandmaster.learned
 mus.haunting.end
 mus.haunting.graves
 mus.haunting.hood
@@ -354,6 +360,26 @@ loop.zone.frost.1.ogg  245d09c54a52b37fc29454d53c20eff348e47dec2cbd66966c6fa0e4e
 loop.zone.haste.1.ogg  1fed641802bd61cfce9b7fe460128305bced1b5c2954acea63bf942df8b22fd6
 loop.zone.heal.1.ogg  901c799a3394675d11a40f51fcf8c31aa02132baa92c62f64a48fa2199936d06
 loop.zone.tar.1.ogg  2c9ff98e14dbc7e5dff75afd17c2db34d46a696f29ff4f841e62d04992563bc9
+mus.grandmaster.bare.1.ogg  225ff7845ae86fc14e3a83ea4e047a3f6c4cd010de2a0700a6983d21fe0de8c5
+mus.grandmaster.breaks.1.ogg  12daba5df513f4682363cd439de6f898daf14e0e5fe9078050318544006edecf
+mus.grandmaster.end.1.ogg  49f8b4817ed14d6752424401ac208e09f17a180dbce8e94e6fe7e86df51f7b53
+mus.grandmaster.gathers.1.ogg  63b298d6d329f3eee06494a1ea622b70aec497671d2437df9382a6e8b369fd36
+mus.grandmaster.guard1.1.ogg  109fb986d87b59a875183edca3d19f48681b553adb34aa9c6cda41f0526514dd
+mus.grandmaster.guard2.1.ogg  e646d315afe433ef924d748877f2ec8447b1f8998151fa86186f7b101967b431
+mus.grandmaster.guard3.1.ogg  dad52d2d1428a21ced18d50804b29c6bfbe8d41fada586050ff816c78acbbe42
+mus.grandmaster.guard4.1.ogg  f7bb8e29fc55403728a4953b8801972479d327c6374c3d74c0d6337f9cc91e12
+mus.grandmaster.guarded.1.ogg  54689c5a00ae971b6099c39544c5777a4dfd18d92db8d086e27abcb1233773ea
+mus.grandmaster.hunt.1.ogg  31476e80f124539da933ef28619a4f199dde989f75b3eea8a868435d988d48ee
+mus.grandmaster.hunted.1.ogg  95cb0282738482416ace85e8042dd6004da0e99a24817bf73d6ed9f0d6bcb9e7
+mus.grandmaster.intro.1.ogg  8ca61cde8fb90e974996cb40b6602733be1845ddf4264408b5141de7671059ef
+mus.grandmaster.king.1.ogg  dcc4a5eb8791b53d3cceff507b4b20afee90c269d3b9d7110a18444dffe27649
+mus.grandmaster.last.1.ogg  efcf71cb61c960696fe9a5be4e10bd29222ec27c82d1d0aea4733ca01291cdf9
+mus.grandmaster.learned.1.ogg  82762895f6dd5b4d3150117b2a4f24e37ecb0ccbf420ea1c69b6a831b923f5eb
+mus.grandmaster.run1.1.ogg  0676a07cf2a7d8c7162d26dc65ea92a7ddc481b357b21bfbabf205835a73cda8
+mus.grandmaster.run2.1.ogg  dba1c4cb24deb72c6757f94f2e62d61ea7d075ecb6e66973e9309a8995e5be60
+mus.grandmaster.run3.1.ogg  6683f711469c478024e55c7db4e1e803d3f18e3c88a9f6cd185f52221a3794a9
+mus.grandmaster.run4.1.ogg  d03f02a05f155db763ef7c580819392c64c79745d44ca1665e8208e16c118fe1
+mus.grandmaster.run5.1.ogg  e80bd6edf8ee827e893011d951f1dcb526ef611320ea1c0e6830ff3dc2be0397
 mus.haunting.end.1.ogg  f273d4cb56cc904eeeefedbfffb81b734387aa75fd601c11a5072e3c03d69683
 mus.haunting.graves.1.ogg  62fbb9e6753a04860a8068f3f69e8941d81feefbf48b80601b3d530cef2a4a54
 mus.haunting.hood.1.ogg  6c354b8ca2bcc71a721475a606e4e4cad133c66fc0d51b704df887eb9d750b7e

@@ -254,6 +254,10 @@ the Obelisk's rune because it sounded like wood on wood: ivory and weight, never
 | `boss.king.last` | The game is played over the whole board now: he gathers it, and at 1.2 s the squares run outward | r | one-shot, 2.4 s | 1 | code | 8 |
 | `boss.king.fall` | Checkmate: a heavy piece tips, strikes the board at 0.84 s, once more at 1.26 s, and lies still | r | one-shot, under 3 s | 1 | code | 8 |
 
+**His music** (`mus.grandmaster`, round 42) is cold, slow techno on one chord, D minor at 100 BPM (`recipes/M9/grandmaster.py`): of three sketches of his fight the owner kept `machine`, not the fugue nor the barer one (`recipes/M9/grandmaster_sketches.py`, round 39).
+A Knight is a track that goes round in a number of steps of its own, heard while he lives. The king is an acid line and a far cello, silent while he is off the board. His theme is the village's Queen's Song upside
+down, and stands the right way up once he is back having learned. The standstill before his last phase is four beats of it, and he breaks out on the third.
+
 ### The Blackout (the Relay's boss)
 
 A lighthouse on iron legs that took the player's light; each arm shot off gives some back. A machine on duty, regular. **Things:** the hum of the mains, relays, lamp glass, shutters, iron. Never lightning: that is the twins'.

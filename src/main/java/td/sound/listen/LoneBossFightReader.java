@@ -10,9 +10,13 @@ import td.enemy.MobMoments.Moment;
 import td.sound.scene.Fight;
 import td.sound.scene.FightStage;
 import td.sound.scene.FightTheme;
+import td.sound.scene.FightVoice;
 
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /** Where the fight with a boss that comes alone stands, for the music: it grows with what the boss does, or with its phases. */
 final class LoneBossFightReader {
@@ -21,7 +25,11 @@ final class LoneBossFightReader {
     private static final Map<BodyArchetype, Reading> READINGS = Map.of(
             BodyArchetype.KEEPER, (mob, stage, time) -> Fight.of(FightTheme.KEEPER, stage, keepersForce(mob, time)),
             BodyArchetype.MONOLITH, (mob, stage, _) -> Fight.of(FightTheme.MONOLITH, stage, mob.appearance().phase().reached()),
-            BodyArchetype.HAUNTING, (mob, stage, _) -> hauntingsFight(mob, stage));
+            BodyArchetype.HAUNTING, (mob, stage, _) -> hauntingsFight(mob, stage),
+            BodyArchetype.GRANDMASTER, (mob, stage, _) -> grandmastersFight(mob, stage));
+    /** Whose voices the Grandmaster's Knights have: the first is the last to fall silent. */
+    private static final List<FightVoice> KNIGHTS =
+            List.of(FightVoice.FIRST, FightVoice.SECOND, FightVoice.THIRD, FightVoice.FOURTH, FightVoice.FIFTH);
 
     private LoneBossFightReader() {
     }
@@ -55,6 +63,22 @@ final class LoneBossFightReader {
         boolean unseen = haunting.isHidden() || errand.isAway() && !errand.waitsForSent();
         return Fight.of(FightTheme.HAUNTING, stage, Math.max(0, haunting.appearance().phase().reached() - 1))
                 .withUnseen(unseen && stage != FightStage.OVER);
+    }
+
+    /** As many voices as Knights of the last he brought still fight, and his own while he is on the board. */
+    private static Fight grandmastersFight(DefinedEnemyMob king, FightStage stage) {
+        int phase = king.appearance().phase().reached();
+        Set<FightVoice> voices = EnumSet.noneOf(FightVoice.class);
+        for (DefinedEnemyMob knight : GrandmasterSoundings.lastBroughtBy(king)) {
+            if (!knight.isDead() && voices.size() < KNIGHTS.size()) {
+                voices.add(KNIGHTS.get(voices.size()));
+            }
+        }
+        if (!king.appearance().errand().isAway()) {
+            boolean changed = phase > 1 || !king.appearance().errand().sent().isEmpty();
+            voices.add(changed ? FightVoice.LEADER_CHANGED : FightVoice.LEADER);
+        }
+        return Fight.of(FightTheme.GRANDMASTER, stage, phase).withVoices(voices);
     }
 
     /** By what he did and not by his phase, which may come before he does it: held, he does it later. */

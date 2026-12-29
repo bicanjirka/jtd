@@ -51,6 +51,12 @@ public final class MusicSets {
     private static final int HAUNTING_TURNS = 8;
     private static final String KEEPER = "mus.keeper";
 
+    /** How long the Grandmaster's music leads in, and over to each phase, in quarters of a beat: the latter as long as the game stands still. */
+    private static final int GRANDMASTER_LEADS = 64;
+    private static final int GRANDMASTER_TURNS = 16;
+    /** How much louder than it was made the last of the Knights is that he sends, whose track lies among those of the others, in decibels. */
+    private static final double OVER_THE_CROWD = 3;
+
     private final List<Place> places;
     private final List<Battle> fights;
 
@@ -112,12 +118,13 @@ public final class MusicSets {
                         place(SoundPlace.STORM, betweenWaves("mus.ridge", 4), FightTheme.TWINS),
                         place(SoundPlace.HOUR, betweenWaves("mus.hour", 4), FightTheme.KEEPER),
                         place(SoundPlace.RIFT, betweenWaves("mus.rift", 1), FightTheme.MONOLITH, FightTheme.HAUNTING),
-                        place(SoundPlace.SIEGE, betweenWaves("mus.siege", 4)),
+                        place(SoundPlace.SIEGE, betweenWaves("mus.siege", 1), FightTheme.GRANDMASTER),
                         place(SoundPlace.SWARM, betweenWaves("mus.swarm", 4))),
                 List.of(fight(FightTheme.TWINS, twins()),
                         fight(FightTheme.KEEPER, keeper(), keepersLast()),
                         fight(FightTheme.MONOLITH, monolith()),
-                        fight(FightTheme.HAUNTING, haunting())));
+                        fight(FightTheme.HAUNTING, haunting()),
+                        fight(FightTheme.GRANDMASTER, grandmaster())));
     }
 
     /** The menu's. A bar of it is one beat here, for it is left on the next one whenever a level is chosen. */
@@ -190,6 +197,31 @@ public final class MusicSets {
                 in(MusicState.FIGHT_OVER, TURNS, Stem.onceToItsEnd("end").at(0)))
                 .withIntro(HAUNTING_LEADS, BEGINS, Stem.once("intro").at(0))
                 .withTurns(HAUNTING_TURNS, TURNS, Stem.once("graves").at(0), Stem.once("wakes").at(0))
+                .withClock(MusicSet.Clock.OF_ITS_OWN);
+    }
+
+    /**
+     * A bar of it is a quarter of a beat here, so that he breaks out in it as he does on the board. A Knight is a track, heard
+     * while he lives, and each goes round in a length of its own; the Grandmaster is not heard while he is off the board, and
+     * has another tune once he was, as in his last phase.
+     */
+    private static MusicSet grandmaster() {
+        Stem last = Stem.partOf(FightVoice.FIRST, "run1");
+        Stem second = Stem.partOf(FightVoice.SECOND, "run2");
+        Stem third = Stem.partOf(FightVoice.THIRD, "run3");
+        return MusicSet.of("mus.grandmaster", 400, 1,
+                in(MusicState.STANDS, BEGINS, stem("guarded", 0),
+                        Stem.partOf(FightVoice.FIRST, "guard1").at(0), Stem.partOf(FightVoice.SECOND, "guard2").at(0),
+                        Stem.partOf(FightVoice.THIRD, "guard3").at(0), Stem.partOf(FightVoice.FOURTH, "guard4").at(0)),
+                in(MusicState.HARDER, BEGINS, stem("hunted", 0), Stem.partOf(FightVoice.FIRST, "hunt").at(0),
+                        Stem.partOf(FightVoice.LEADER, "bare").at(0), Stem.partOf(FightVoice.LEADER_CHANGED, "learned").at(0),
+                        last.at(0), second.at(0), third.at(0)),
+                in(MusicState.HARDEST, BEGINS, stem("last", 0), Stem.partOf(FightVoice.LEADER_CHANGED, "king").at(0),
+                        last.at(0), second.at(0), third.at(0),
+                        Stem.partOf(FightVoice.FOURTH, "run4").at(0), Stem.partOf(FightVoice.FIFTH, "run5").at(OVER_THE_CROWD)),
+                in(MusicState.FIGHT_OVER, TURNS, Stem.onceToItsEnd("end").at(0)))
+                .withIntro(GRANDMASTER_LEADS, BEGINS, Stem.once("intro").at(0))
+                .withTurns(GRANDMASTER_TURNS, TURNS, Stem.once("breaks").at(0), Stem.once("gathers").at(0))
                 .withClock(MusicSet.Clock.OF_ITS_OWN);
     }
 

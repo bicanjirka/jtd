@@ -22,7 +22,7 @@ with no image assets in the game. The sheet below is rendered by the game's own 
 - **Headless balance tools** that play every level with simulated players over many seeds
 - **Floating damage numbers** over each hit and a counter for damage over time, Off, Auto or All, with Auto
   thinning them as the board fills
-- **Sound and music**: every tower, spell and boss is heard; the menu has a theme that leads into the music of a level, and three
+- **Sound and music**: every tower, spell and boss is heard; the menu has a theme that leads into the music of a level, and five
   boss fights have music that follows the fight
 - **An in-game dev panel** for playtesting: turn Dev on in the settings, then `Ctrl`+`Shift`+`D`
 

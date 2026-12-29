@@ -2,6 +2,7 @@ package td.sound.play;
 
 import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import td.fixtures.CapturedLog;
 import td.sound.mix.MusicSets;
@@ -76,8 +77,9 @@ class SoundFilesTest {
         assertThat(files().stream().filter(file -> !TAKE.matcher(file).matches())).containsExactly(NOTICES);
     }
 
-    /** Which is an error where a file holds fewer frames than it states. */
+    /** Which is an error where a file holds fewer frames than it states. It decodes every sound the game has. */
     @Test
+    @Timeout(15)
     void everyFileCanBeRead() throws IOException, URISyntaxException {
         SoundFiles files = SoundFiles.inGame();
 

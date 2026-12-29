@@ -1,0 +1,43 @@
+{
+ "read": "2026-12-30, rounds 39 and 42, the three sketches of the Grandmaster's music and its whole form, from the store of their own page",
+ "ratings": [
+  {
+   "id": "mus_grandmaster_sketch_3",
+   "data": {
+    "id": "mus.grandmaster.sketch.3",
+    "note": "",
+    "round": 39,
+    "saved_at": "2026-12-29T22:30:45.764Z",
+    "verdict": "keep"
+   }
+  },
+  {
+   "id": "mus_grandmaster",
+   "data": {
+    "id": "mus.grandmaster",
+    "note": "",
+    "round": 42,
+    "saved_at": "2026-12-29T23:05:34.001Z",
+    "verdict": "keep"
+   }
+  },
+  {
+   "id": "mus_grandmaster_last",
+   "data": {
+    "id": "mus.grandmaster.last",
+    "note": "",
+    "round": 42,
+    "saved_at": "2026-12-29T23:05:35.078Z",
+    "verdict": "keep"
+   }
+  }
+ ],
+ "comparisons": [],
+ "notes": [
+  {
+   "id": "mus.grandmaster",
+   "where": "said in the session, on round 42, heard in a film of the whole fight",
+   "note": "kept"
+  }
+ ]
+}

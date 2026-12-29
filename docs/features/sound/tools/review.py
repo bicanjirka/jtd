@@ -232,7 +232,8 @@ def shipped(doubts, changed, problems):
                        "when": told.get("when", ""), "heard": told.get("heard", ""), "music": music,
                        "loop": name in loops or music and name not in ("mus.twins.intro", "mus.twins.end", "mus.menu.theme.out.bed", "mus.monolith.intro",
                                                                               "mus.monolith.breaks", "mus.monolith.opens", "mus.monolith.end",
-                                                                              "mus.haunting.intro", "mus.haunting.graves", "mus.haunting.wakes", "mus.haunting.end"),
+                                                                              "mus.haunting.intro", "mus.haunting.graves", "mus.haunting.wakes", "mus.haunting.end",
+                                                                              "mus.grandmaster.intro", "mus.grandmaster.breaks", "mus.grandmaster.gathers", "mus.grandmaster.end"),
                        "level": level, "master": float(master[1]) if master else 0.0, "doubt": doubts.get(name, ""), "changed": changed.get(name, ""),
                        "said": said.get(name, []), "version": f"{digest(path for path, _ in own)}{level:+g}",
                        "files": [{"src": path.name, "part": part} for path, part in own], "pack": packed_too})

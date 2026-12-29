@@ -20,13 +20,19 @@ final class GrandmasterSoundings implements BossReader {
         SoundSource source = new SoundSource.Enemy(mob.id());
         List<DefinedEnemyMob> guards = guardsOf(mob);
         MobErrand errand = mob.appearance().errand();
-        listTaken(mob, errand.sent().isEmpty() ? guards : errand.sent(), source, heard);
+        listTaken(mob, lastBroughtBy(mob), source, heard);
         if (mob.isDead()) {
             return;
         }
         listSetDown(Cue.BOSS_KING_ORDER, guards, source, heard);
         listSetDown(Cue.BOSS_KING_LEAVES, errand.sent(), source, heard);
         listReturn(mob, source, heard);
+    }
+
+    /** The Knights {@code mob} brought last, those that are gone too: his guard until he first sent others. */
+    static List<DefinedEnemyMob> lastBroughtBy(DefinedEnemyMob mob) {
+        List<DefinedEnemyMob> sent = mob.appearance().errand().sent();
+        return sent.isEmpty() ? guardsOf(mob) : sent;
     }
 
     private static List<DefinedEnemyMob> guardsOf(DefinedEnemyMob mob) {

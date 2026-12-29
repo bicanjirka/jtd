@@ -5,5 +5,6 @@ public enum FightTheme {
     TWINS,
     KEEPER,
     MONOLITH,
-    HAUNTING
+    HAUNTING,
+    GRANDMASTER
 }

@@ -64,6 +64,8 @@ EXCEPTIONS = (
     Row("mus.siege.*", "sketches, made to choose a direction"),
     Row("mus.swarm.sketch.5.bed", "kept on the page of round 37: the direction flight, its kalimba lumps of amber", "score", 37, ".sketch.5"),
     Row("mus.swarm.*", "sketches, made to choose a direction"),
+    Row("mus.grandmaster.sketch.*", "sketches, made to choose a direction"),
+    Row("mus.grandmaster.*", "kept on the page of round 42, as a whole fight", "score", 42),
     Row("mus.rift.calls.bed", "the owner in the session, 2026-12-27: the longer Calls", "score", 22, ".calls"),
     Row("mus.rift.*", "sketches, made to choose a direction"),
     Row("mus.monolith.intro", "the owner in a popup, 2026-12-30: the lifted version night", "score", 44),
