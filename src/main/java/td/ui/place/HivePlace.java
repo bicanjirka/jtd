@@ -8,6 +8,7 @@ import td.ui.render.PlaceScene;
 import td.ui.render.SceneryDraw;
 
 import java.awt.Graphics2D;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.ToDoubleFunction;
 
@@ -22,6 +23,7 @@ final class HivePlace implements Place, SceneryPlace {
     private final HiveLights lights;
     private final HiveScenery scenery;
     private final HiveLife life;
+    private final List<RiverRun> river;
     private final Vec2 gate;
 
     HivePlace(Site site) {
@@ -45,6 +47,7 @@ final class HivePlace implements Place, SceneryPlace {
         this.scenery = new HiveScenery(map);
         this.scenery.cast(this.relief);
         this.lights = new HiveLights(map);
+        this.river = river.runs();
         this.life = swarms ? new BroodLife(map, comb.hollows()) : new VillageLife(map);
         this.gate = map.roads().main().line().getFirst();
     }
@@ -58,6 +61,7 @@ final class HivePlace implements Place, SceneryPlace {
     @Override
     public void paintLife(Graphics2D g, PlaceDraw place, BoardDark dark) {
         if (place.life() > 0) {
+            this.river.forEach(run -> run.paint(g, place.seconds(), place.life()));
             this.life.paintGround(g, place);
         }
     }

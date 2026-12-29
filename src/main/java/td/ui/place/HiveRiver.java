@@ -9,7 +9,10 @@ import td.ui.paint.Noise;
 
 import java.awt.Color;
 import java.awt.Shape;
+import java.awt.geom.Area;
+import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 import java.util.List;
 import java.util.function.DoubleUnaryOperator;
 
@@ -88,6 +91,31 @@ final class HiveRiver {
         this.map.all(LandmarkKind.RIVER).forEach(river -> new RiverCrossings(this.map, river).lay(relief));
     }
 
+    /** What moves on the water, on every river of the map. */
+    List<RiverRun> runs() {
+        return this.map.all(LandmarkKind.RIVER).stream().map(river -> new RiverRun(river, this.open(river), (y, share) -> this.along(river, y, share))).toList();
+    }
+
+    /** The water nothing lies on or stands in: clear of the cliff's shade, the crossings, the boulders and the reeds. */
+    private Area open(Landmark river) {
+        Area open = new Area(this.water(river, -0.05));
+        open.subtract(new Area(this.fromComb(0.13, 0.12)));
+        open.subtract(new RiverCrossings(this.map, river).covers());
+        for (Boulder boulder : BOULDERS) {
+            double reach = boulder.wide() * 1.25;
+            open.subtract(new Area(new Ellipse2D.Double(river.x() + boulder.at().x() - reach, boulder.at().y() - reach, 2 * reach, 2 * reach)));
+        }
+        for (double y : REEDS) {
+            open.subtract(new Area(new Rectangle2D.Double(this.bank(river, y) - 0.26, y - 0.75, 1, 1.05)));
+        }
+        return open;
+    }
+
+    /** How far across the board the water runs at {@code y} that keeps to {@code share} of the way from the cliff to the bank. */
+    private double along(Landmark river, double y, double share) {
+        return foot(river) + share * (this.bank(river, y) - foot(river));
+    }
+
     /** Bared earth along the water, broad in one place and none in the next, and gravel where it runs slower. */
     private void banks(LaidPieces relief, Landmark river) {
         relief.lay(this.down(river, y -> this.bank(river, y) + 0.02 + 0.13 * Noise.of((int) Math.round(y / TURN), 711)), EARTH);
@@ -148,7 +176,7 @@ final class HiveRiver {
         for (int i = 0; i <= turns; i++) {
             double along = (double) i / turns;
             double y = from + along * tall;
-            double x = foot(river) + share * (this.bank(river, y) - foot(river)) + 0.07 * Math.sin(y * 2.1 + seed);
+            double x = this.along(river, y, share) + 0.07 * Math.sin(y * 2.1 + seed);
             double half = wide / 2 * Math.sin(Math.PI * along) * (0.8 + 0.4 * Noise.of(seed, i + 720));
             rim[i] = new double[] {x + half, y};
             if (i > 0 && i < turns) {

@@ -7,7 +7,9 @@ import td.ui.paint.Noise;
 
 import java.awt.Color;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
 import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 import java.util.List;
 
 /** How the roads get over the river: the main one by a wooden footbridge, any other by a ford of flat stones, sunk and mossy while nobody comes by. */
@@ -48,14 +50,35 @@ final class RiverCrossings {
     }
 
     void lay(LaidPieces relief) {
-        HiveRoads roads = this.map.roads();
-        for (HiveRoads.Road road : roads.all().reversed()) {
-            if (road.runsOver(this.river)) {
-                AffineTransform at = this.over(road.line());
-                LaidPieces crossing = road == roads.main() ? bridge() : ford(road.open(), this.map.swarms() ? TREADS : DULL_TREADS);
-                relief.lay(crossing, at);
+        for (HiveRoads.Road road : this.roads()) {
+            LaidPieces crossing = this.isBridged(road) ? bridge() : ford(road.open(), this.map.swarms() ? TREADS : DULL_TREADS);
+            relief.lay(crossing, this.over(road.line()));
+        }
+    }
+
+    /** The water they hide: under the bridge and its shade, and under the stones of a ford in use. */
+    Area covers() {
+        Area covers = new Area();
+        for (HiveRoads.Road road : this.roads()) {
+            AffineTransform at = this.over(road.line());
+            if (this.isBridged(road)) {
+                covers.add(new Area(at.createTransformedShape(new Rectangle2D.Double(WEST, -HALF - 0.2, EAST - WEST, 2 * HALF + 0.4))));
+            } else if (road.open()) {
+                for (int i = 0; i < STONES.length; i++) {
+                    covers.add(new Area(at.createTransformedShape(slab(STONES[i], 0, 0, 1.1, i))));
+                }
             }
         }
+        return covers;
+    }
+
+    /** Those that cross it, the main one last. */
+    private List<HiveRoads.Road> roads() {
+        return this.map.roads().all().reversed().stream().filter(road -> road.runsOver(this.river)).toList();
+    }
+
+    private boolean isBridged(HiveRoads.Road road) {
+        return road == this.map.roads().main();
     }
 
     /** The middle of the river on {@code line}, turned so that the way across it runs to the right. */
