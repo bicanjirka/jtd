@@ -190,6 +190,9 @@ and the hive lies dead; in the Swarming it is the other way round.
   for the depth it gives; the city needs it most. More peaks and other standing things of the top row may reach into the strip too.
   The board gets no fuller by it: what is added is height and a skyline over the edge, and no cell more is closed. A boss, a health
   bar and a tower of the top row stay readable before the skyline, and the strip stays bare on the other levels.
+- ✅ **The city is rich, compact and aslant** (the owner, 2026-12-29): many roofs and towers between two walls, no street in it, and one great
+  gate between two towers that the road comes out of. All of it stands on the slant of that gate, and it may take more cells for it. Two
+  drafts were refused: a street that ran on behind the gate, and a city that faced the viewer behind a gate that did not.
 - Sound is not built here. Notes on what of this level has a sound, what has none and what would have to be made are kept in
   `docs/features/sound/amber-hive.md`.
 - The menu's card shows the same place.
@@ -314,7 +317,7 @@ fall by more than a few). ⭐ The concept still of 2026-12-28 moved no road; it 
 
 | Landmark | Cells |
 |---|---|
-| City | 17,0 · 17,2 · 18,0 to 18,2 · 19,0 to 19,2 |
+| City | 17,0 · 17,2 · 17,3 · 18,0 to 18,3 · 19,0 to 19,3 (its fourth row since 2026-12-29: all of it stands aslant, on the line of its gate) |
 | Queen's chamber | 2,5 · 3,5 · 2,6 |
 | Pond | 12,6 to 14,8 |
 | Village hive | 18,10 · 19,10 · 19,11 (its road starts in 18,11) |

@@ -53,21 +53,18 @@ final class HiveWilds {
         return tree;
     }
 
-    /** A massif two cells wide with two summits, the higher one on its left or, {@code turned}, on its right. */
-    static StandingPieces peak(boolean turned) {
+    /** A massif two cells wide with two summits, or {@code alone} one summit on its left, where something else stands before the other. */
+    static StandingPieces peak(boolean alone) {
         StandingPieces peak = new StandingPieces();
-        peak.castFlat(-0.85, 0, -0.3, -0.12, 0.9, -0.14, 1.15, -0.05, 0.95, 0.06, -0.6, 0.08);
         LaidPieces front = peak.front();
-        if (turned) {
-            // The lower summit stands before the higher one.
-            front.cut(STONE_LIT, 0.32, -1.8, 0.14, -1.42, 0.04, -1.34, -0.2, -0.8, -0.3, -0.2, 0.3, 0.02, 0.16, -0.5, 0.34, -0.86, 0.22, -1.3);
-            front.cut(STONE_CAP, 0.32, -1.8, 0.14, -1.42, 0.13, -1.24, 0.23, -1.38);
-            front.cut(STONE_DARK, 0.32, -1.8, 0.22, -1.3, 0.34, -0.86, 0.16, -0.5, 0.3, 0.02, 0.99, -0.03, 0.84, -0.44, 0.68, -0.76, 0.56, -1.22);
-            front.cut(STONE, 0.56, -1.22, 0.68, -0.76, 0.84, -0.44, 0.99, -0.03, 0.62, 0.02, 0.66, -0.4, 0.5, -0.74);
-            front.cut(STONE_LIT, -0.46, -1.16, -0.6, -0.86, -0.72, -0.56, -0.86, -0.34, -0.99, -0.03, -0.52, 0.04, -0.6, -0.34, -0.42, -0.66);
-            front.cut(STONE, -0.46, -1.16, -0.42, -0.66, -0.6, -0.34, -0.52, 0.04, -0.06, 0.05, -0.16, -0.3, -0.24, -0.72);
-            front.cut(STONE_DARK, -0.46, -1.16, -0.24, -0.72, -0.16, -0.3, -0.06, 0.05, 0.3, 0.02, 0.12, -0.42, -0.1, -0.74, -0.28, -0.94);
+        if (alone) {
+            peak.castFlat(-0.85, 0, -0.3, -0.12, 0.3, -0.12, 0.5, -0.04, 0.3, 0.06, -0.6, 0.08);
+            front.cut(STONE_LIT, -0.42, -1.62, -0.55, -1.2, -0.7, -0.78, -0.86, -0.42, -0.99, -0.03, -0.52, 0.04, -0.6, -0.48, -0.4, -0.92);
+            front.cut(STONE_CAP, -0.42, -1.62, -0.55, -1.2, -0.51, -1.06, -0.43, -1.24);
+            front.cut(STONE, -0.42, -1.62, -0.4, -0.92, -0.6, -0.48, -0.52, 0.04, -0.06, 0.05, -0.16, -0.42, -0.23, -1);
+            front.cut(STONE_DARK, -0.42, -1.62, -0.23, -1, -0.16, -0.42, -0.06, 0.05, 0.24, 0.02, 0.1, -0.5, -0.08, -0.9, -0.26, -1.24);
         } else {
+            peak.castFlat(-0.85, 0, -0.3, -0.12, 0.9, -0.14, 1.15, -0.05, 0.95, 0.06, -0.6, 0.08);
             front.cut(STONE_LIT, -0.22, -1.86, -0.36, -1.44, -0.52, -1.2, -0.7, -0.72, -0.86, -0.42, -0.99, -0.03, -0.44, 0.04, -0.52, -0.44, -0.28, -0.8,
                     -0.34, -1.26);
             front.cut(STONE, -0.7, -0.72, -0.86, -0.42, -0.99, -0.03, -0.66, 0.02, -0.7, -0.34);

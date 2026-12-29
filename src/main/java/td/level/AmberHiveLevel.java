@@ -71,7 +71,7 @@ final class AmberHiveLevel {
 
     /** Those from the bridge on lie on roads, whose cells are closed without them; those before it lie beyond the far edge and close none. */
     private static final List<Landmark> LANDMARKS = List.of(
-            Landmark.at(LandmarkKind.CITY, 17, 0).over(3, 3),
+            Landmark.at(LandmarkKind.CITY, 17, 0).over(3, 4),
             Landmark.at(LandmarkKind.CHAMBER, 2, 5).over(2, 2),
             Landmark.at(LandmarkKind.POND, 12, 6).over(3, 3),
             Landmark.at(LandmarkKind.RIVER, 6, 0).over(1, 13),

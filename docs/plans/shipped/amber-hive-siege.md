@@ -572,7 +572,7 @@ If the amber shares its shape with the Warden's, the shared geometry moves to `t
 
 **As built.**
 - `HiveStanding` (no AWT) names the pieces, the row each sorts at and what it covers; `HiveScenery` holds each piece's state in a stage
-  and its pictures. The art: `HiveCity`, `HiveBridge`, `HiveAmber`, `KeptHive`, `HiveHouses`, `HiveWilds`, `RoadBars`, each cut as
+  and its pictures. The art: `HiveCity` with `HiveGate` and its `City...` pieces, `HiveBridge`, `HiveAmber`, `KeptHive`, `HiveHouses`, `HiveWilds`, `RoadBars`, each cut as
   `StandingPieces`: a shadow, a back, a front, and what of the front is ground and goes dark with it.
 - The same pieces are listed all level long. A bar whose road is open is a piece that shows nothing, so it goes when the
   spreading ground reaches it, not a second before; the barricade goes with its beams at both ends of its cells.

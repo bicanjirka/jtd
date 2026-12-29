@@ -77,6 +77,15 @@ final class LaidPieces {
         }
     }
 
+    int count() {
+        return this.pieces.size();
+    }
+
+    /** Whether any piece laid after the first {@code count} lies over some of {@code shape}. */
+    boolean hidesSince(int count, Shape shape) {
+        return this.pieces.stream().skip(count).anyMatch(piece -> piece.shape().intersects(shape.getBounds2D()));
+    }
+
     boolean isEmpty() {
         return this.pieces.isEmpty();
     }

@@ -28,6 +28,8 @@ final class HiveVillage {
     private static final Color PLANK = new Color(0x3A2C1F);
     private static final Color PLANK_GAP = new Color(0x231810);
     private static final Color COURT = new Color(0x1E1712);
+    private static final Color APRON = new Color(0x292414);
+    private static final Color APRON_DESERTED = new Color(0x231C15);
     private static final Color COURT_FOOT = new Color(0x160F0A);
     /** The pond's bank round its water ({@link PondShape}): broad here and thin there, or the pond would have a ring round it. */
     private static final double[][] SHORELINE = {{-1, -0.11}, {-0.89, -0.6}, {-0.47, -0.83}, {0.07, -0.71}, {0.57, -0.94}, {0.94, -0.74},
@@ -47,7 +49,7 @@ final class HiveVillage {
 
     void lay(LaidPieces relief) {
         this.map.all(LandmarkKind.HOUSE, LandmarkKind.MILL).forEach(house -> this.yard(relief, house));
-        this.map.all(LandmarkKind.CITY).forEach(city -> court(relief, city));
+        this.map.all(LandmarkKind.CITY).forEach(city -> this.court(relief, city));
         relief.lay(new VillageLanes(this.map).trodden(), this.swarms ? LANE_DESERTED : LANE);
         this.map.all(LandmarkKind.POND).forEach(pond -> this.pond(relief, pond));
     }
@@ -60,10 +62,14 @@ final class HiveVillage {
                 this.swarms ? YARD_DESERTED : YARD);
     }
 
-    /** The paved court the city stands on. */
-    private static void court(LaidPieces relief, Landmark city) {
-        relief.lay(new Rectangle2D.Double(city.x() + 0.08, city.y() - 1, city.wide() + 1, city.tall() + 1.08), COURT_FOOT);
-        relief.lay(new Rectangle2D.Double(city.x(), city.y() - 1, city.wide() + 1, city.tall() + 0.95), COURT);
+    /** The paved court the city stands on, behind its two walls, and the bare ground in the bend before them. */
+    private void court(LaidPieces relief, Landmark city) {
+        relief.lay(SoftShapes.mass(city.x() + 0.66, city.y() + 3.18, 0.62, 0.46, 0.12, city.x()), this.swarms ? APRON_DESERTED : APRON);
+        for (double wider : new double[] {0.14, 0.04}) {
+            Shape court = LaidPieces.outline(-1, 0.6, -0.8, CityPlan.y(-0.8, 0) + wider, 2.25, CityPlan.y(2.25, 0) + wider, 4, CityPlan.y(2.25, 1.75) + wider, 4, -1, -1, -1);
+            relief.lay(AffineTransform.getTranslateInstance(city.x(), city.y()).createTransformedShape(court), wider > 0.1 ? COURT_FOOT : COURT);
+        }
+        relief.lay(FieldThings.scree(4, city.y() + city.tall()), city.x() + 0.6, city.y() + 3.3);
     }
 
     private void pond(LaidPieces relief, Landmark pond) {

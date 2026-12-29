@@ -64,6 +64,7 @@ final class HiveTurn {
             looks.now().accept(lit);
         } else if (lit < 1) {
             looks.before().accept(1);
+            looks.now().accept(lit);
         } else {
             looks.now().accept(1);
         }

@@ -1,37 +1,38 @@
 package td.ui.place;
 
+import td.ui.paint.Noise;
+
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 /**
- * The city: a wall with its gate on the road and roofs that climb behind it to a hall and spires over the board's far edge.
- * Who comes out of the open gate comes from under its lintel; over the shut one the brood goes, so then all of the gate is
- * behind it. Laid from the corner of its cells, whose foot is {@link #WIDE} / 2 across and {@link #TALL} down.
+ * The city, aslant over the board's far corner: a wall with its gate on the road and a tower where it turns back, behind it
+ * roof over roof up to an inner wall, and over that the great hall and the spires. Who comes out of the open gate comes from
+ * under it; over the shut one the brood goes, so then all of the gate is behind it. Laid from the corner of its cells, whose
+ * foot is {@link #WIDE} / 2 across and {@link #TALL} down.
  */
 final class HiveCity {
 
     static final double WIDE = 3;
-    static final double TALL = 3;
-    private static final Color TOP = new Color(0x3E3832);
-    private static final Color LIT = new Color(0x4B443C);
-    private static final Color FACE = new Color(0x2C2622);
-    private static final Color SIDE = new Color(0x1E1815);
-    private static final Color DARK = new Color(0x120D0A);
-    private static final Color SPIRE_LIT = new Color(0x453A33);
-    private static final Color SPIRE = new Color(0x2A201D);
-    /** The way through the open gate, from its dark mouth to the light at its far end. */
-    private static final Color[] PASSAGE = {new Color(0x2B1B0E), new Color(0x523618), new Color(0x7B5520), new Color(0xA87A35)};
-    private static final Color WOOD = new Color(0x4A3826);
-    private static final Color WOOD_DARK = new Color(0x33241A);
-    private static final Color IRON = new Color(0x17120F);
-    private static final Color WINDOW = new Color(0xBC8F4D);
-    private static final int CORNERS = 8;
-    /** How far down the middle of the gate lies, where its leaves meet, and how tall each of them is. */
-    private static final double GATE_MIDDLE = 1.53;
-    private static final double GATE_HALF = 0.52;
-    private static final LaidPieces DOORS = laidDoors();
+    static final double TALL = 4;
+    static final CityHouse.Roof TILES = new CityHouse.Roof(new Color(0x44352E), new Color(0x2F231F), new Color(0x392C27));
+    private static final CityHouse.Roof SLATE = new CityHouse.Roof(new Color(0x403B37), new Color(0x292623), new Color(0x35312D));
+    private static final CityHouse.Roof CLAY = new CityHouse.Roof(new Color(0x50392D), new Color(0x36261F), new Color(0x432F26));
+    private static final List<CityHouse.Roof> ROOFS = List.of(TILES, CLAY, SLATE, TILES, CLAY);
+    /** Where the outer wall turns back at the near corner, and the inner one; how far that lies behind the gate's wall. */
+    private static final double CORNER = 2.25;
+    private static final double INNER_CORNER = 1.3;
+    private static final double INNER = 1.2;
+    private static final double HIGH = 0.46;
+    /** How far from house to house. */
+    private static final double LOT = 0.36;
+    /** The last lane that is still on the board's ground, and the last that is seen before its edge. */
+    private static final double FARTHEST = 0.05;
+    private static final double SEEN = 3.4;
 
     private HiveCity() {
     }
@@ -49,151 +50,113 @@ final class HiveCity {
         StandingPieces city = new StandingPieces();
         LaidPieces back = new LaidPieces();
         LaidPieces front = new LaidPieces();
-        hall(back, state.lit());
-        roofs(back, state.lit());
-        wallWest(back, state.open());
-        turret(back, 0.42, 1.06, 0.3, 0.72, 0.62);
-        if (state.open()) {
-            lintel(front);
-        } else {
-            lintel(back);
-            doors(back);
-        }
-        wallSouth(front, state.lit());
-        turret(front, 0.42, 3, 0.36, 0.66, 0.46);
-        city.back().lay(back, -WIDE / 2, -TALL);
-        city.front().lay(front, -WIDE / 2, -TALL);
+        CityWindows windows = new CityWindows();
+        // Its own ground: what lies over the board's would shine up between the houses.
+        CityPlan.lay(back, CityStone.SIDE, -0.6, 0.5, 0, 0.45, 0.5, 0, 0.45, 0.05, 0, CORNER, 0.05, 0, CORNER, 1.6, 0, 1, 2.4, 0, 0.2, 1.6, 0);
+        upperTown(back, windows);
+        lowerTown(back, windows);
+        CityStone.wallWest(back, 0, 0.6, CORNER, HIGH);
+        HiveGate.behind(back, state.open());
+        CityStone.wallEast(front, CORNER, 0, 1.6, HIGH);
+        HiveGate.over(state.open() ? front : back);
+        HiveGate.nearTower(front, state.open());
+        CityStone.tower(front, new CityStone.Tower(0.24, 0.62, 0.44), 1.5, 0);
+        CityStone.tower(front, new CityStone.Tower(0.32, 0.72, 0.56), CORNER, 0);
+        windows.lay(back, front, state.lit() ? CityStone.WINDOW : CityStone.DARK);
+        // Of the wall in the shade and of the corner's tower, on the open land beside them.
+        city.castFlat(1.05, -0.8, 2.5, -2.03, 2.5, -1.72, 1.6, -0.95, 1.62, -0.62, 1.2, -0.36, 0.7, -0.38);
+        onBoard(city.back(), back);
+        onBoard(city.front(), front);
         return city;
     }
 
-    /** The great hall at the back and the spires beside it. */
-    private static void hall(LaidPieces onto, boolean lit) {
-        HiveHouses.Roofs roofs = HiveHouses.OF_THE_CITY;
-        turret(onto, 2.62, 0.85, 0.26, 0.85, 0.62);
-        HiveHouses.gabled(onto, roofs, new HiveHouses.Build(0.44, 0.5, 0.46, 0.55), 1.8, 1.2);
-        // The bell tower before the hall's corner, the highest thing on the board.
-        double x = 1.18;
-        double foot = 1.2;
-        onto.cut(FACE, x - 0.2, foot, x - 0.2, foot - 1.3, x + 0.04, foot - 1.3, x + 0.04, foot);
-        onto.cut(SIDE, x + 0.04, foot, x + 0.04, foot - 1.3, x + 0.2, foot - 1.3, x + 0.2, foot);
-        onto.cut(LIT, x - 0.2, foot, x - 0.2, foot - 1.3, x - 0.14, foot - 1.3, x - 0.14, foot);
-        onto.cut(SPIRE_LIT, x - 0.25, foot - 1.27, x, foot - 2.13, x + 0.02, foot - 1.25);
-        onto.cut(SPIRE, x + 0.02, foot - 1.25, x, foot - 2.13, x + 0.25, foot - 1.27);
-        onto.cut(lit ? WINDOW : DARK, x - 0.09, foot - 0.9, x - 0.09, foot - 1.08, x - 0.05, foot - 1.13, x - 0.01, foot - 1.08, x - 0.01, foot - 0.9);
-        onto.cut(lit ? WINDOW : DARK, 1.74, 1.02, 1.74, 0.72, 1.8, 0.64, 1.86, 0.72, 1.86, 1.02);
+    /** Lays what of {@code pieces} is on the board, whose edge the city runs on over. */
+    private static void onBoard(LaidPieces onto, LaidPieces pieces) {
+        LaidPieces kept = new LaidPieces();
+        kept.layWithin(new Rectangle2D.Double(-WIDE, -TALL, 2 * WIDE, 3 * TALL), pieces);
+        onto.lay(kept, -WIDE / 2, -TALL);
     }
 
-    private static void roofs(LaidPieces onto, boolean lit) {
-        HiveHouses.Roofs roofs = HiveHouses.OF_THE_CITY;
-        HiveHouses.ridged(onto, roofs, new HiveHouses.Build(0.34, 0.24, 0.28, 0.5), 1.12, 1.78);
-        window(onto, 0.99, 1.6, lit);
-        HiveHouses.gabled(onto, roofs, new HiveHouses.Build(0.36, 0.26, 0.3, 0.5), 2.56, 1.72);
-        window(onto, 2.42, 1.52, lit);
-        HiveHouses.gabled(onto, roofs, new HiveHouses.Build(0.34, 0.24, 0.28, 0.5), 1.5, 2.36);
-        window(onto, 1.4, 2.16, lit);
-        HiveHouses.ridged(onto, roofs, new HiveHouses.Build(0.38, 0.24, 0.28, 0.5), 2.38, 2.38);
+    /** Paints the gate {@code shut} of the way over the open one; {@code g} draws from the middle of the city's foot. */
+    static void shut(Graphics2D g, double shut) {
+        g.translate(-WIDE / 2, -TALL);
+        HiveGate.shut(g, shut);
+        g.translate(WIDE / 2, TALL);
     }
 
-    /** A window of the house laid last, so that a house before it hides it too. */
-    private static void window(LaidPieces onto, double x, double y, boolean lit) {
-        if (lit) {
-            onto.lay(new Rectangle2D.Double(x, y, 0.11, 0.11), WINDOW);
+    /** What stands high behind the inner wall: the hall, its bell tower, the spires and the houses round them. */
+    private static void upperTown(LaidPieces onto, CityWindows windows) {
+        CityStone.tower(onto, new CityStone.Tower(0.17, 0.62, 0.4), 0.62, 2.1);
+        houses(onto, new Lots(-0.4, INNER_CORNER - 0.1, INNER + 0.2, 2.6), windows);
+        new CityHouse(0.8, 1.42, new CityHouse.Size(0.62, 0.7, 0.5, 0.42)).layGabled(onto, TILES);
+        windows.cut(onto, CityPlan.west(1.42, 0.28, 0.33, 0.24, 0.44));
+        windows.cut(onto, CityPlan.west(1.42, 0.65, 0.7, 0.24, 0.44));
+        windows.cut(onto, CityPlan.west(1.42, 0.45, 0.53, 0.3, 0.62));
+        // The bell tower at the hall's corner, the highest thing on the board.
+        CityStone.tower(onto, new CityStone.Tower(0.22, 0.8, 0.52), 0.05, 1.42);
+        double belfryX = CityPlan.x(0.05, 1.42);
+        double belfryY = CityPlan.y(0.05, 1.42) - 0.52;
+        windows.cut(onto, new Rectangle2D.Double(belfryX - 0.055, belfryY, 0.045, 0.2));
+        windows.cut(onto, new Rectangle2D.Double(belfryX + 0.02, belfryY, 0.045, 0.2));
+        CityStone.wallWest(onto, INNER, -0.35, INNER_CORNER, 0.3);
+        CityStone.tower(onto, new CityStone.Tower(0.17, 0.42, 0.3), -0.38, INNER);
+        CityStone.wallEast(onto, INNER_CORNER, INNER, 2.2, 0.3);
+        CityStone.tower(onto, new CityStone.Tower(0.2, 0.5, 0.42), INNER_CORNER, INNER);
+    }
+
+    /** The roofs between the two walls. */
+    private static void lowerTown(LaidPieces onto, CityWindows windows) {
+        houses(onto, new Lots(INNER_CORNER + 0.1, CORNER - 0.15, 0.2, 2.2), windows);
+        houses(onto, new Lots(-0.75, INNER_CORNER + 0.1, 0.2, INNER - 0.05), windows);
+    }
+
+    /** The ground that houses stand on: from where to where along the gate's wall and behind it. */
+    private record Lots(double from, double to, double near, double far) {
+    }
+
+    /** A house, its ridge along the gate's wall or toward it. */
+    private record Built(CityHouse house, boolean isAlong) {
+    }
+
+    /** Fills {@code lots} with houses no two of which are alike side by side, the farthest first. */
+    private static void houses(LaidPieces onto, Lots lots, CityWindows windows) {
+        List<Built> houses = new ArrayList<>();
+        int across = (int) Math.round((lots.to() - lots.from()) / LOT);
+        int deep = (int) Math.round((lots.far() - lots.near()) / LOT);
+        double wide = (lots.to() - lots.from()) / across;
+        double far = (lots.far() - lots.near()) / deep;
+        for (int i = 1; i <= across; i++) {
+            for (int k = 0; k < deep; k++) {
+                double along = lots.from() + i * wide - 0.03;
+                double behind = lots.near() + k * far + 0.03;
+                int seed = seedOf(along, behind);
+                if (CityPlan.y(along, behind) > FARTHEST && CityPlan.x(along - wide, behind) < SEEN && !isGatehouse(along, wide, behind)) {
+                    CityHouse house = new CityHouse(along, behind, new CityHouse.Size(wide - 0.07, far - 0.07, 0.18 + 0.16 * Noise.of(seed, 1), 0.15 + 0.08 * Noise.of(seed, 2)));
+                    // Two ridges in one line would read as one long house.
+                    houses.add(new Built(house, (i + k) % 2 == 0 && Noise.of(seed, 5) < 0.7));
+                }
+            }
         }
-    }
-
-    /** The wall along the road's end, its face leaning out so that it is seen, and the gate in it. */
-    private static void wallWest(LaidPieces onto, boolean open) {
-        onto.cut(FACE, 0.1, 0.1, 0.3, -0.16, 0.3, 2.5, 0.1, 2.72);
-        onto.cut(TOP, 0.3, -0.16, 0.56, -0.16, 0.56, 2.42, 0.3, 2.42);
-        onto.cut(LIT, 0.3, -0.16, 0.36, -0.16, 0.36, 2.42, 0.3, 2.42);
-        gateway(onto, 0, DARK);
-        if (open) {
-            for (int i = 0; i < PASSAGE.length; i++) {
-                gateway(onto, 0.05 + i * 0.065, PASSAGE[i]);
+        houses.sort(Comparator.comparingDouble(built -> built.house().along() - built.house().behind()));
+        for (Built built : houses) {
+            CityHouse house = built.house();
+            int seed = seedOf(house.along(), house.behind());
+            CityHouse.Roof roof = ROOFS.get((int) (Noise.of(seed, 3) * ROOFS.size()));
+            if (built.isAlong()) {
+                house.layAlong(onto, roof);
+                windows.cut(onto, house.sideWindow());
+            } else {
+                house.layGabled(onto, roof);
+                windows.cut(onto, house.window());
             }
         }
     }
 
-    /** The way through, seen aslant, as it is {@code far} further in: narrower, and its crown lower. */
-    private static void gateway(LaidPieces onto, double far, Color tone) {
-        double crown = 1.02 + far * 0.9;
-        onto.cut(tone, 0.06 + far, 2.02, 0.06 + far, crown + 0.26, 0.15 + far, crown + 0.08, 0.28 + far, crown, 0.6, crown, 0.6, 2.02);
+    private static boolean isGatehouse(double along, double wide, double behind) {
+        return behind < 0.45 && along - wide < 0.75;
     }
 
-    /** The gatehouse over the gate, from one turret to the other: a roof whose ridge runs along the wall. */
-    private static void lintel(LaidPieces onto) {
-        HiveHouses.Roofs roofs = HiveHouses.OF_THE_CITY;
-        onto.cut(SIDE, 0.37, 0.86, 0.46, 0.8, 0.46, 2.02, 0.37, 2.02);
-        onto.cut(FACE, 0.42, 2.02, 0.42, 1.88, 0.64, 1.6, 0.86, 1.88, 0.86, 2.02);
-        onto.cut(roofs.lit(), 0.36, 0.8, 0.64, 0.42, 0.64, 1.62, 0.36, 2.0);
-        onto.cut(roofs.body(), 0.64, 0.42, 0.9, 0.8, 0.9, 2.0, 0.64, 1.62);
-    }
-
-    /**
-     * Paints the leaves of the gate {@code shut} of the way from its jambs together, over the open one; {@code g} draws
-     * from the middle of the city's foot.
-     */
-    static void shut(Graphics2D g, double shut) {
-        Shape clip = g.getClip();
-        for (int leaf = -1; leaf <= 1; leaf += 2) {
-            double still = leaf * GATE_HALF * (1 - shut);
-            g.setClip(clip);
-            g.clip(new Rectangle2D.Double(-WIDE / 2 + 0.06, GATE_MIDDLE - TALL + (leaf < 0 ? -GATE_HALF : still), 0.44, GATE_HALF * shut));
-            g.translate(-WIDE / 2, -TALL + still);
-            DOORS.paint(g);
-            g.translate(WIDE / 2, TALL - still);
-        }
-        g.setClip(clip);
-    }
-
-    private static LaidPieces laidDoors() {
-        LaidPieces doors = new LaidPieces();
-        doors(doors);
-        return doors;
-    }
-
-    /** Both leaves of the gate, barred. */
-    private static void doors(LaidPieces onto) {
-        for (int i = 0; i < 4; i++) {
-            double from = 1.06 + i * 0.235;
-            onto.cut(i % 2 == 0 ? WOOD : WOOD_DARK, 0.08, from + 0.02, 0.4, from - 0.04, 0.4, from + 0.195, 0.08, from + 0.255);
-        }
-        onto.cut(IRON, 0.15, 1.05, 0.2, 1.04, 0.2, 2.02, 0.15, 2.02);
-        onto.cut(IRON, 0.31, 1.01, 0.36, 1.0, 0.36, 2.0, 0.31, 2.0);
-    }
-
-    private static void wallSouth(LaidPieces onto, boolean lit) {
-        onto.cut(TOP, 0.4, 2.38, WIDE, 2.38, WIDE, 2.58, 0.4, 2.58);
-        onto.cut(FACE, 0.4, 2.56, WIDE, 2.56, WIDE, 2.97, 0.4, 2.97);
-        onto.cut(SIDE, 0.4, 2.9, WIDE, 2.9, WIDE, 2.97, 0.4, 2.97);
-        for (double at = 0.98; at < WIDE; at += 0.34) {
-            double to = Math.min(at + 0.2, WIDE);
-            onto.cut(LIT, at, 2.47, to, 2.47, to, 2.58, at, 2.58);
-            onto.cut(FACE, at, 2.58, to, 2.58, to, 2.64, at, 2.64);
-        }
-    }
-
-    /** A turret of eight sides on {@code foot} round {@code x}, {@code tall} up to its roof, which rises {@code roof} more. */
-    private static void turret(LaidPieces onto, double x, double foot, double reach, double tall, double roof) {
-        double[][] rim = new double[CORNERS][];
-        for (int i = 0; i < CORNERS; i++) {
-            double angle = Math.PI / CORNERS + i * 2 * Math.PI / CORNERS;
-            rim[i] = new double[] {x + Math.cos(angle) * reach, foot - reach * 0.6 + Math.sin(angle) * reach * 0.6};
-        }
-        Color[] sides = {SIDE, SIDE, FACE, LIT};
-        for (int i = 0; i < sides.length; i++) {
-            double[] a = rim[Math.floorMod(i - 1, CORNERS)];
-            double[] b = rim[i];
-            onto.cut(sides[i], a[0], a[1], b[0], b[1], b[0], b[1] - tall, a[0], a[1] - tall);
-        }
-        double eaves = 1.2;
-        double top = foot - reach * 0.6 - tall;
-        for (int i = 0; i < sides.length; i++) {
-            double[] a = rim[Math.floorMod(i - 1, CORNERS)];
-            double[] b = rim[i];
-            onto.cut(i < 2 ? SPIRE : i == 2 ? HiveHouses.OF_THE_CITY.lit() : SPIRE_LIT, x, top - roof, x + (a[0] - x) * eaves,
-                    top + (a[1] - tall - top) * eaves + 0.03,
-                    x + (b[0] - x) * eaves, top + (b[1] - tall - top) * eaves + 0.03);
-        }
+    private static int seedOf(double along, double behind) {
+        return (int) Math.round(along * 37 + behind * 101);
     }
 }

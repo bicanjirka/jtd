@@ -5,12 +5,11 @@ import td.ui.paint.Noise;
 import java.awt.Color;
 import java.awt.geom.Rectangle2D;
 
-/** The houses of the village and those of the city behind its wall: two planes of roof over a low front, no two alike side by side. */
+/** The houses of the village: two planes of roof over a low front, no two alike side by side. */
 final class HiveHouses {
 
     private static final Roofs LIVED_IN = new Roofs(new Color(0x543428), new Color(0x40251B), new Color(0x44382D), new Color(0x2A2019));
     private static final Roofs DESERTED = new Roofs(new Color(0x362924), new Color(0x281C18), new Color(0x29231E), new Color(0x1C1612));
-    static final Roofs OF_THE_CITY = new Roofs(new Color(0x40332D), new Color(0x2F231F), new Color(0x2C2622), new Color(0x1E1815));
     private static final Color HOLE = new Color(0x120D0A);
     static final Color WINDOW = new Color(0xCA9C4E);
     /** How far a roof stands out past the walls. */
@@ -20,11 +19,11 @@ final class HiveHouses {
     }
 
     /** The tones of a house: its roof's lit plane and the other, its front and what of it lies in shade. */
-    record Roofs(Color lit, Color body, Color front, Color shade) {
+    private record Roofs(Color lit, Color body, Color front, Color shade) {
     }
 
     /** Its measures: half its width, how high its front is, how high its roof rises over that, and how deep it is. */
-    record Build(double half, double front, double rise, double deep) {
+    private record Build(double half, double front, double rise, double deep) {
     }
 
     /** The house of the village number {@code seed}, lived in or deserted. */
@@ -55,7 +54,7 @@ final class HiveHouses {
     }
 
     /** One whose gable faces the viewer. */
-    static void gabled(LaidPieces onto, Roofs roofs, Build build, double x, double foot) {
+    private static void gabled(LaidPieces onto, Roofs roofs, Build build, double x, double foot) {
         double half = build.half();
         double eaves = foot - build.front();
         double ridge = eaves - build.rise();
@@ -68,7 +67,7 @@ final class HiveHouses {
     }
 
     /** One whose ridge runs across the screen. */
-    static void ridged(LaidPieces onto, Roofs roofs, Build build, double x, double foot) {
+    private static void ridged(LaidPieces onto, Roofs roofs, Build build, double x, double foot) {
         double half = build.half();
         double eaves = foot - build.front();
         double ridge = eaves - build.rise();
