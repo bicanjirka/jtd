@@ -47,6 +47,9 @@ final class TreeNodePainter {
     private static final Color NODE_FILL = new Color(22, 22, 24);
     private static final Color TAG_FILL = new Color(16, 16, 18);
     private static final Color LOCKED_BORDER = new Color(58, 58, 61);
+    /** A tier not open yet stays readable, for a player who plans ahead; what is locked out for good is darker. */
+    private static final Color TIER_LOCKED_BORDER = new Color(84, 84, 88);
+    private static final Color TIER_LOCKED_INK = new Color(114, 114, 118);
     private static final Color LOCKED_INK = new Color(78, 78, 82);
     private static final Color NEED_BORDER = new Color(88, 88, 92);
     private static final Color NEED_INK = new Color(119, 119, 123);
@@ -320,7 +323,8 @@ final class TreeNodePainter {
             case SHORT_OF_CASH -> SHORT_BORDER;
             case NEEDS_PREVIOUS -> NEED_BORDER;
             case SWITCHABLE -> OTHER_BORDER;
-            case TIER_LOCKED, LOCKED_OUT -> LOCKED_BORDER;
+            case TIER_LOCKED -> TIER_LOCKED_BORDER;
+            case LOCKED_OUT -> LOCKED_BORDER;
         };
     }
 
@@ -330,7 +334,8 @@ final class TreeNodePainter {
             case SHORT_OF_CASH -> Hud.mix(this.tower, NODE_FILL, 0.35f);
             case NEEDS_PREVIOUS -> NEED_INK;
             case SWITCHABLE -> OTHER_INK;
-            case TIER_LOCKED, LOCKED_OUT -> LOCKED_INK;
+            case TIER_LOCKED -> TIER_LOCKED_INK;
+            case LOCKED_OUT -> LOCKED_INK;
         };
     }
 }

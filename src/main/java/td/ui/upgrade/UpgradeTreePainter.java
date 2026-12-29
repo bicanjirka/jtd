@@ -30,7 +30,7 @@ import java.util.Map;
  */
 final class UpgradeTreePainter {
 
-    private static final float LOCKED_ALPHA = 0.55f;
+    private static final float LOCKED_ALPHA = 0.9f;
 
     private final UpgradeTreeLayout layout;
     private final UpgradeTree tree;
