@@ -13,7 +13,6 @@ import td.enemy.RankedEnemy;
 import td.fixtures.LevelFixtures;
 import td.path.PathColor;
 import td.path.Point;
-import td.spell.LevelSpellSet;
 import td.wave.PathDefinition;
 import td.wave.RoundDefinition;
 
@@ -55,7 +54,7 @@ class LevelDefinitionTest {
 
     @Test
     void aLevelNeedsAtLeastOnePath() {
-        assertThatThrownBy(() -> new LevelDefinition("Test", "", 5, 5, List.of(), List.of(), List.of(), List.of(), 100, 5, BoardGround.plain(), PathColor.DEFAULT, LevelSpellSet.none(), 0))
+        assertThatThrownBy(() -> new LevelDefinition("Test", "", 5, 5, List.of(), List.of(), List.of(), List.of(), 100, 5, BoardGround.plain(), PathColor.DEFAULT, 0))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

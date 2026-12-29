@@ -30,7 +30,7 @@ import java.util.function.UnaryOperator;
  * @param waves what each round sends, round by round: a wave for each lane open in it, in the lanes' order
  */
 public record LoadedLevel(CellGrid cells, BoardGeometry board, Acts acts, List<List<Wave>> waves, EnemyCatalog catalog,
-                          BoardGround ground, int startingLives, LevelSpellSet spells) {
+                          BoardGround ground, int startingLives) {
 
     /** Copies the rounds, so the caller cannot change them after publication. */
     public LoadedLevel {
@@ -54,7 +54,7 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, Acts acts, List<L
 
     /** As the level of one act, played in {@code acts}. */
     public LoadedLevel(CellGrid cells, BoardGeometry board, Acts acts, EnemyCatalog catalog) {
-        this(cells, board, acts, List.of(), catalog, BoardGround.plain(), 0, LevelSpellSet.none());
+        this(cells, board, acts, List.of(), catalog, BoardGround.plain(), 0);
     }
 
     /** Fresh each call: a catalog takes registrations, so no two worlds may share one. */
@@ -149,7 +149,7 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, Acts acts, List<L
     /** This level with one wave-less path replacing all others, for previews and tests. */
     public LoadedLevel withSinglePath(Path path) {
         return new LoadedLevel(this.cells, this.board, Acts.whole(List.of(new PathRuntime(path, PathColor.DEFAULT))),
-                List.of(), this.catalog, this.ground, this.startingLives, this.spells);
+                List.of(), this.catalog, this.ground, this.startingLives);
     }
 
     /**
@@ -158,8 +158,7 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, Acts acts, List<L
      * @param byRound each round's waves, one for each lane open in it
      */
     public LoadedLevel withWaves(List<List<Wave>> byRound) {
-        return new LoadedLevel(this.cells, this.board, this.acts, byRound, this.catalog, this.ground, this.startingLives,
-                this.spells);
+        return new LoadedLevel(this.cells, this.board, this.acts, byRound, this.catalog, this.ground, this.startingLives);
     }
 
     /** This level with lane {@code pathIndex} of those in play running as {@code lane} does; this one if it already does. */
@@ -174,28 +173,33 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, Acts acts, List<L
 
     private LoadedLevel withActs(Acts acts) {
         return acts == this.acts ? this
-                : new LoadedLevel(this.cells, this.board, acts, this.waves, this.catalog, this.ground, this.startingLives, this.spells);
+                : new LoadedLevel(this.cells, this.board, acts, this.waves, this.catalog, this.ground, this.startingLives);
     }
 
     public LoadedLevel withGround(BoardGround ground) {
-        return new LoadedLevel(this.cells, this.board, this.acts, this.waves, this.catalog, ground, this.startingLives, this.spells);
+        return new LoadedLevel(this.cells, this.board, this.acts, this.waves, this.catalog, ground, this.startingLives);
     }
 
     /** This level as one that starts with {@code lives}; the {@code EconomyLedger} holds what is left of them. */
     public LoadedLevel withStartingLives(int lives) {
-        return new LoadedLevel(this.cells, this.board, this.acts, this.waves, this.catalog, this.ground, lives, this.spells);
+        return new LoadedLevel(this.cells, this.board, this.acts, this.waves, this.catalog, this.ground, lives);
     }
 
     public LoadedLevel withBoard(BoardGeometry board) {
-        return new LoadedLevel(this.cells, board, this.acts, this.waves, this.catalog, this.ground, this.startingLives, this.spells);
+        return new LoadedLevel(this.cells, board, this.acts, this.waves, this.catalog, this.ground, this.startingLives);
     }
 
     public LoadedLevel withCatalog(EnemyCatalog catalog) {
-        return new LoadedLevel(this.cells, this.board, this.acts, this.waves, catalog, this.ground, this.startingLives, this.spells);
+        return new LoadedLevel(this.cells, this.board, this.acts, this.waves, catalog, this.ground, this.startingLives);
     }
 
-    /** This level giving the player {@code spells} of its own. */
+    /** This level giving the player {@code spells} of its own in every act. */
     public LoadedLevel withSpells(LevelSpellSet spells) {
-        return new LoadedLevel(this.cells, this.board, this.acts, this.waves, this.catalog, this.ground, this.startingLives, spells);
+        return this.withActs(this.acts.withSpells(spells));
+    }
+
+    /** The spells the level gives the player in the act in play. */
+    public LevelSpellSet spells() {
+        return this.acts.act().spells();
     }
 }

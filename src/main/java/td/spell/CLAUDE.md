@@ -7,3 +7,5 @@
 - The book reaches a tower only through its `SpellCaster`, never a kind of tower or the world.
 - The bar's slots stand in the order of their keys, all of them from the first spell on, so none ever moves. What a save
   keeps of the spells is the level's stock; everything else of a spell is fight state.
+- The level's spells belong to the act in play; every act's basic spell is cast from the one `CastStock`, every advanced
+  one from the one `RoundCast`.

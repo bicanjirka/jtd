@@ -31,8 +31,9 @@ class MoraleSpellTest {
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
     private final AtomicBoolean endless = new AtomicBoolean();
+    private final CastStock stock = new CastStock(this.endless::get);
     private final MoraleSpell morale = new MoraleSpell(this.world.enemies(), this.world.towers(), this.world::getBoard,
-            () -> CAST_TICK, this.endless::get);
+            () -> CAST_TICK, this.stock);
 
     private DefinedEnemyMob nimble() {
         return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("nimble").withAgility(50f));
@@ -112,32 +113,32 @@ class MoraleSpellTest {
 
         assertThat(onPassive).isFalse();
         assertThat(onNobody).isFalse();
-        assertThat(this.morale.stock()).isEqualTo(MoraleSpell.STOCK_AT_START);
+        assertThat(this.stock.held()).isEqualTo(CastStock.AT_START);
     }
 
     @Test
     void theStockGrowsByARoundWonUpToItsCapAndIsSpentOnlyByACastThatLanded() {
-        int atStart = this.morale.stock();
-        this.morale.roundWon();
-        int afterARound = this.morale.stock();
-        for (int round = 0; round < MoraleSpell.MOST_STOCK; round++) {
-            this.morale.roundWon();
+        int atStart = this.stock.held();
+        this.stock.roundWon();
+        int afterARound = this.stock.held();
+        for (int round = 0; round < CastStock.MOST; round++) {
+            this.stock.roundWon();
         }
-        int capped = this.morale.stock();
+        int capped = this.stock.held();
         DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 0);
         this.morale.cast(atCell(6, 6));
-        int afterRefused = this.morale.stock();
-        for (int cast = 0; cast < MoraleSpell.MOST_STOCK; cast++) {
+        int afterRefused = this.stock.held();
+        for (int cast = 0; cast < CastStock.MOST; cast++) {
             this.morale.cast(SpellAim.on(enemy));
         }
         boolean pastTheStock = this.morale.cast(SpellAim.on(enemy));
 
-        assertThat(atStart).isEqualTo(MoraleSpell.STOCK_AT_START);
-        assertThat(afterARound).isEqualTo(Math.min(MoraleSpell.MOST_STOCK, MoraleSpell.STOCK_AT_START + 1));
-        assertThat(capped).isEqualTo(MoraleSpell.MOST_STOCK);
-        assertThat(afterRefused).isEqualTo(MoraleSpell.MOST_STOCK);
+        assertThat(atStart).isEqualTo(CastStock.AT_START);
+        assertThat(afterARound).isEqualTo(Math.min(CastStock.MOST, CastStock.AT_START + 1));
+        assertThat(capped).isEqualTo(CastStock.MOST);
+        assertThat(afterRefused).isEqualTo(CastStock.MOST);
         assertThat(pastTheStock).isFalse();
-        assertThat(this.morale.stock()).isZero();
+        assertThat(this.stock.held()).isZero();
     }
 
     @Test
@@ -145,16 +146,16 @@ class MoraleSpellTest {
         DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 0);
         this.endless.set(true);
         boolean held = this.morale.cast(SpellAim.on(enemy));
-        int afterACast = this.morale.stock();
-        this.morale.restore(0);
+        int afterACast = this.stock.held();
+        this.stock.restore(0);
 
         boolean withNone = this.morale.cast(SpellAim.on(enemy));
         this.endless.set(false);
 
         assertThat(held).isTrue();
-        assertThat(afterACast).isEqualTo(MoraleSpell.STOCK_AT_START);
+        assertThat(afterACast).isEqualTo(CastStock.AT_START);
         assertThat(withNone).isTrue();
-        assertThat(this.morale.stock()).isZero();
+        assertThat(this.stock.held()).isZero();
         assertThat(this.morale.ready()).isFalse();
     }
 
@@ -172,6 +173,6 @@ class MoraleSpellTest {
         assertThat(none).isEmpty();
         assertThat(plain.bar().slots().getFirst().source()).isEqualTo(new SpellSource.OfLevel(LevelSpell.MORALE));
         assertThat(plain.bar().slots().getFirst().ready()).as("the casts its stock holds")
-                .isEqualTo(Math.min(MoraleSpell.MOST_STOCK, MoraleSpell.STOCK_AT_START + 1));
+                .isEqualTo(Math.min(CastStock.MOST, CastStock.AT_START + 1));
     }
 }

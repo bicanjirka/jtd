@@ -86,9 +86,9 @@ import td.save.TowerSave;
 import td.spell.AimInput;
 import td.spell.BreachSpell;
 import td.spell.CastRequest;
+import td.spell.CastStock;
 import td.spell.LevelSpell;
 import td.spell.LevelSpellSet;
-import td.spell.MoraleSpell;
 import td.spell.SpellSource;
 import td.stat.DisruptionAura;
 import td.stat.TowerFreeze;
@@ -388,7 +388,7 @@ class GameEngineTest {
 
         engine.restartWave();
 
-        assertThat(afterARound).isEqualTo(Math.min(MoraleSpell.MOST_STOCK, MoraleSpell.STOCK_AT_START + 1));
+        assertThat(afterARound).isEqualTo(Math.min(CastStock.MOST, CastStock.AT_START + 1));
         assertThat(beforeSending.spells().stock()).isEqualTo(afterARound);
         assertThat(afterACast).isEqualTo(afterARound - 1);
         assertThat(engine.getGameWorld().spells().stock()).isEqualTo(afterARound);

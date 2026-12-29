@@ -61,7 +61,7 @@ final class LevelBuilder {
         Acts acts = Acts.of(level.acts().stream().map(act -> built(level, act, scale)).toList());
         markUnbuildableCells(grid, acts.roads(), level.ground().landmarks(), scale);
         LoadedLevel unsent = new LoadedLevel(grid, BoardGeometry.of(scale, width, height), acts, catalog)
-                .withGround(level.ground()).withStartingLives(level.startingLives()).withSpells(level.spells());
+                .withGround(level.ground()).withStartingLives(level.startingLives());
         return unsent.withWaves(waves(level, world, unsent));
     }
 
@@ -78,7 +78,8 @@ final class LevelBuilder {
             PathDefinition path = act.lanes().get(lane);
             ranked.add(new PathRuntime(sharingItsExit(lanes.get(lane), path, act.lanes(), lanes), path.color(), path.speedMultiplier()));
         }
-        return new ActRuntime(act.name(), ranked, act.openings().stream().map(opening -> Math.max(0, opening.round() - 1)).toList());
+        return new ActRuntime(act.name(), ranked, act.openings().stream().map(opening -> Math.max(0, opening.round() - 1)).toList(),
+                act.spells());
     }
 
     /**

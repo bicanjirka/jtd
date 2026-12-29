@@ -17,6 +17,10 @@ public enum LevelSpell implements Term {
     MORALE("spell.morale", "Morale", AimShape.UNIT, false),
     BREACH("spell.breach", "Breach", AimShape.CIRCLE, true);
 
+    private static final String STOCK_TERMS = "the level starts with " + CastStock.AT_START + " cast and each round won "
+            + "adds one, at most " + CastStock.MOST + " held";
+    private static final String ROUND_TERMS = "once a round, once the level has opened it";
+
     private final String key;
     private final String title;
     private final AimShape shape;
@@ -57,13 +61,12 @@ public enum LevelSpell implements Term {
                             + TermNumbers.seconds(MoraleSpell.HOLD_TICKS / TickRate.TICKS_PER_SECOND)
                             + ", the last two even on an enemy that nothing stops; cast on a tower that attacks: ").plus(TowerTerm.HASTE)
                     .plus(" for " + TermNumbers.seconds(MoraleSpell.HASTE_TICKS / TickRate.TICKS_PER_SECOND)
-                            + "; the level starts with " + MoraleSpell.STOCK_AT_START + " cast and each round won adds one, "
-                            + "at most " + MoraleSpell.MOST_STOCK + " held");
+                            + "; " + STOCK_TERMS);
             case BREACH -> TermText.of("the floor opens under every enemy within "
                     + TermNumbers.cells(BreachSpell.RADIUS_CELLS) + " that walks on its feet, hidden or not, but a Boss;"
                     + " after " + TermNumbers.seconds(BreachSpell.AWAY_TICKS / TickRate.TICKS_PER_SECOND)
-                    + " each walks in again from the start of its lane, with the health and effects it left with; once a"
-                    + " round, once the level has opened it");
+                    + " each walks in again from the start of its lane, with the health and effects it left with; "
+                    + ROUND_TERMS);
         };
     }
 }

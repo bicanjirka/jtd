@@ -1,6 +1,7 @@
 package td.world;
 
 import td.path.Lane;
+import td.spell.LevelSpellSet;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +40,11 @@ public record Acts(List<ActRuntime> all, int now, List<PathRuntime> inPlay) {
     /** The act in play. */
     public ActRuntime act() {
         return this.all.get(this.now);
+    }
+
+    /** These with every act giving the player {@code spells}. */
+    Acts withSpells(LevelSpellSet spells) {
+        return new Acts(this.all.stream().map(act -> act.withSpells(spells)).toList(), this.now, this.inPlay);
     }
 
     /** Every lane of every act as authored: all the ground the level's roads cover, whichever of them are open. */

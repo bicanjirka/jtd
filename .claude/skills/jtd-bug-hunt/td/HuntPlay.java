@@ -20,7 +20,7 @@ import td.save.GameSave;
 import td.save.GameSaveText;
 import td.spell.AimInput;
 import td.spell.CastRequest;
-import td.spell.MoraleSpell;
+import td.spell.CastStock;
 import td.spell.SpellSource;
 import td.stat.StatUnit;
 import td.tower.FightReadout;
@@ -533,7 +533,7 @@ final class HuntPlay {
                 "a selected cell without a tower", shown::toString);
         this.checkTally();
         int stock = this.engine.getGameWorld().spells().stock();
-        require(stock >= 0 && stock <= MoraleSpell.MOST_STOCK, "spell stock", () -> "" + stock);
+        require(stock >= 0 && stock <= CastStock.MOST, "spell stock", () -> "" + stock);
     }
 
     /** A turn that never ends and a fight where nothing moves any more: the player could only leave. */

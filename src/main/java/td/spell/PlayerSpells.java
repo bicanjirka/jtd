@@ -32,6 +32,8 @@ public final class PlayerSpells {
 
     private final TowerRoster towers;
     private final Supplier<LevelSpellSet> levelSpells;
+    private final CastStock stock;
+    private final RoundCast roundCast;
     private final MoraleSpell morale;
     private final BreachSpell breach;
     private final CastResolver resolver;
@@ -42,6 +44,8 @@ public final class PlayerSpells {
     private final Consumer<LevelSpell> castAtOwnAim = spell -> AutoCaster.castAtOwnAim(this.casterOf(spell));
     // The whole bar in its keys' order, with the casts refused so far; empty until there is a first spell to cast.
     private final Map<SpellSource, Integer> slots = new LinkedHashMap<>();
+    // The level's spells the slots were opened with.
+    private LevelSpellSet opened = LevelSpellSet.none();
     // The render pulse's slots, filled again each pulse and copied only into a bar that differs from the published one.
     private final List<SpellBar.Slot> building = new ArrayList<>();
     private volatile SpellBar bar = SpellBar.empty();
@@ -62,15 +66,17 @@ public final class PlayerSpells {
                         BooleanSupplier castThemselves, BooleanSupplier endless) {
         this.towers = towers;
         this.levelSpells = levelSpells;
-        this.morale = new MoraleSpell(enemies, towers, board, () -> this.now, endless);
-        this.breach = new BreachSpell(enemies, board, () -> this.now, endless);
+        this.stock = new CastStock(endless);
+        this.roundCast = new RoundCast(endless);
+        this.morale = new MoraleSpell(enemies, towers, board, () -> this.now, this.stock);
+        this.breach = new BreachSpell(enemies, board, () -> this.now, this.roundCast);
         this.resolver = new CastResolver(towers, enemies, enemySelection, board, this::casterOf);
         this.castThemselves = castThemselves;
         this.endless = endless;
     }
 
     /** What casts the level's spell {@code spell}. */
-    private SpellCaster casterOf(LevelSpell spell) {
+    private LevelSpellCaster casterOf(LevelSpell spell) {
         return switch (spell) {
             case MORALE -> this.morale;
             case BREACH -> this.breach;
@@ -168,11 +174,11 @@ public final class PlayerSpells {
         boolean onSelection = offer.shape().takesOneUnit() && !ready.isEmpty() && this.resolver
                 .onSelection(offer.shape(), selection).filter(aim -> shown.get().preview(aim).valid()).isPresent();
         int count = switch (source) {
-            case SpellSource.OfLevel level -> ready.isEmpty() ? 0 : this.castsHeld(level.spell());
+            case SpellSource.OfLevel level -> ready.isEmpty() ? 0 : level.spell().advanced() ? 1 : this.stock.held();
             case SpellSource.OfTower _ -> ready.size();
         };
         boolean locked = switch (source) {
-            case SpellSource.OfLevel level -> this.locked(level.spell());
+            case SpellSource.OfLevel level -> level.spell().advanced() && this.roundCast.locked();
             case SpellSource.OfTower _ -> false;
         };
         boolean castsEndlessly = switch (source) {
@@ -189,29 +195,18 @@ public final class PlayerSpells {
         return locked ? slot.withOpensWith(this.levelSpells.get().advancedAfterWave() + 1) : slot;
     }
 
-    /** Whether the level's spell {@code spell} waits for its round to be won before it opens. */
-    private boolean locked(LevelSpell spell) {
-        return switch (spell) {
-            case MORALE -> false;
-            case BREACH -> this.breach.locked();
-        };
-    }
-
-    /** How many casts of the level's spell {@code spell} are held now: its stock. */
-    private int castsHeld(LevelSpell spell) {
-        return switch (spell) {
-            case MORALE -> this.morale.stock();
-            case BREACH -> 1;
-        };
-    }
-
     /**
      * Gives every source its slot at once, as soon as the level or any tower has a spell, so no slot moves as another
-     * spell comes. It runs on every tick: once the bar is open it asks nobody.
+     * spell comes; an act that gives the player other spells puts them in the last act's place. It runs on every tick:
+     * once the bar is open it asks nobody.
      */
     private void openBar() {
-        if (this.slots.isEmpty() && this.anySpell()) {
-            SpellSource.inKeyOrder(this.levelSpells.get()).forEach(source -> this.slots.put(source, 0));
+        LevelSpellSet given = this.levelSpells.get();
+        if (this.slots.isEmpty() ? this.anySpell() : !given.equals(this.opened)) {
+            Map<SpellSource, Integer> refused = Map.copyOf(this.slots);
+            this.slots.clear();
+            SpellSource.inKeyOrder(given).forEach(source -> this.slots.put(source, refused.getOrDefault(source, 0)));
+            this.opened = given;
         }
     }
 
@@ -229,19 +224,20 @@ public final class PlayerSpells {
     }
 
     /**
-     * A round won: Morale gains a cast in stock, what the level's spells hold lets go, and the Breach opens once
-     * enough rounds are won.
+     * A round won: one more cast of the level's basic spell is held and what that spell holds lets go, and the advanced
+     * one opens once enough rounds are won.
      */
     public void roundWon() {
-        this.morale.roundWon();
+        this.stock.roundWon();
+        this.morale.letGo();
         this.roundsDone++;
-        this.breach.roundsDone(this.roundsDone, this.levelSpells.get().advancedAfterWave());
+        this.roundCast.roundsDone(this.roundsDone, this.levelSpells.get().advancedAfterWave());
     }
 
-    /** Debug: {@code rounds} rounds are passed over: Morale's stock is as if each was won. */
+    /** Debug: {@code rounds} rounds are passed over: the stock is as if each was won. */
     public void roundsSkipped(int rounds) {
         for (int round = 0; round < rounds; round++) {
-            this.morale.roundWon();
+            this.stock.roundWon();
         }
     }
 
@@ -251,10 +247,11 @@ public final class PlayerSpells {
         this.breach.letGo();
     }
 
-    /** Round {@code round}, counted from 0, is sent: the Breach opens once enough rounds are won, and renews. */
+    /** Round {@code round}, counted from 0, is sent: the advanced spell opens once enough rounds are won, and renews. */
     public void roundSent(int round) {
         this.roundsDone = round;
-        this.breach.roundSent(round, this.levelSpells.get().advancedAfterWave());
+        this.roundCast.roundSent(round, this.levelSpells.get().advancedAfterWave());
+        this.breach.letGo();
     }
 
     /** Game loop: whether the level's advanced spell opened with the round won last, however long ago that was. */
@@ -262,9 +259,9 @@ public final class PlayerSpells {
         return this.roundsDone == this.levelSpells.get().advancedAfterWave();
     }
 
-    /** Any thread: Morale's casts in stock, which a save keeps. */
+    /** Any thread: the casts of the level's basic spell in stock, which a save keeps. */
     public int stock() {
-        return this.morale.stock();
+        return this.stock.held();
     }
 
     /** Game loop: whom Morale works on now, for the board. */
@@ -283,25 +280,27 @@ public final class PlayerSpells {
     }
 
     /**
-     * Puts {@code stock} casts of Morale back, and the Breach as {@code roundsDone} rounds over leave it; no cast counts
-     * as refused, and one asked for before is dropped.
+     * Puts {@code stock} casts of the level's basic spell back, and its advanced one as {@code roundsDone} rounds over
+     * leave it; no cast counts as refused, and one asked for before is dropped.
      */
     public void restore(int stock, int roundsDone) {
         this.requests.clear();
         this.slots.clear();
-        this.morale.restore(stock);
-        this.breach.clear();
+        this.letGo();
+        this.stock.restore(stock);
+        this.roundCast.clear();
         this.roundsDone = roundsDone;
-        this.breach.roundsDone(roundsDone, this.levelSpells.get().advancedAfterWave());
+        this.roundCast.roundsDone(roundsDone, this.levelSpells.get().advancedAfterWave());
     }
 
-    /** A level unloaded: no slot, no cast waiting, an empty bar, Morale's stock as a level starts it. */
+    /** A level unloaded: no slot, no cast waiting, an empty bar, the stock as a level starts it. */
     public void clear() {
         this.requests.clear();
         this.slots.clear();
         this.bar = SpellBar.empty();
-        this.morale.restore(MoraleSpell.STOCK_AT_START);
-        this.breach.clear();
+        this.letGo();
+        this.stock.restore(CastStock.AT_START);
+        this.roundCast.clear();
         this.roundsDone = 0;
     }
 }

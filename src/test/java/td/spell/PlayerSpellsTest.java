@@ -307,6 +307,26 @@ class PlayerSpellsTest {
     }
 
     @Test
+    void anActWithOtherSpellsPutsThemInTheLastActsPlaceAndTheStockGoesOn() {
+        this.world.installLevel(this.world.level().withSpells(LevelSpellSet.basic(LevelSpell.MORALE)));
+        this.spells.roundWon();
+        this.spells.publishBar(CellHighlight.none());
+        int stock = this.spells.stock();
+        List<SpellSource> towers = this.towerSources();
+
+        this.world.installLevel(this.world.level().withSpells(LevelSpellSet.none().withAdvanced(LevelSpell.BREACH, 0)));
+        this.spells.publishBar(CellHighlight.none());
+
+        assertThat(this.spells.bar().slots().getFirst().source()).isEqualTo(new SpellSource.OfLevel(LevelSpell.BREACH));
+        assertThat(this.towerSources()).isEqualTo(towers);
+        assertThat(this.spells.stock()).isEqualTo(stock);
+    }
+
+    private List<SpellSource> towerSources() {
+        return this.spells.bar().slots().stream().map(SpellBar.Slot::source).skip(1).toList();
+    }
+
+    @Test
     void aSlotOffersTheSpellOfTheTowerThatWouldCastNextAndCountsTheReadyOnes() {
         Term next = new FakeTerm("spell.next", "Next", TermText.of("casts next"));
         this.built(FakeSpellCaster.cooling(AimShape.CIRCLE, 200, 100), 2, 2);

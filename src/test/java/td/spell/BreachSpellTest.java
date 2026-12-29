@@ -42,8 +42,9 @@ class BreachSpellTest {
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
     private int tick;
     private final AtomicBoolean endless = new AtomicBoolean();
+    private final RoundCast casts = new RoundCast(this.endless::get);
     private final BreachSpell breach = new BreachSpell(this.world.enemies(), this.world::getBoard, () -> this.tick,
-            this.endless::get);
+            this.casts);
 
     private DefinedEnemyMob walked(DefinedEnemyMob mob) {
         this.walk(60);
@@ -64,7 +65,7 @@ class BreachSpellTest {
     }
 
     private void open() {
-        this.breach.roundSent(OPEN_AFTER, OPEN_AFTER);
+        this.casts.roundSent(OPEN_AFTER, OPEN_AFTER);
     }
 
     @Test
@@ -177,14 +178,14 @@ class BreachSpellTest {
     @Test
     void itIsLockedUntilEnoughRoundsAreWonThenCastOnceARoundAndAgainTheRoundAfter() {
         DefinedEnemyMob enemy = this.walked(this.mob("walker", Rank.GRUNT));
-        this.breach.roundSent(OPEN_AFTER - 1, OPEN_AFTER);
+        this.casts.roundSent(OPEN_AFTER - 1, OPEN_AFTER);
         boolean locked = this.breach.cast(under(enemy));
 
-        this.breach.roundSent(OPEN_AFTER, OPEN_AFTER);
+        this.casts.roundSent(OPEN_AFTER, OPEN_AFTER);
         boolean first = this.breach.cast(under(enemy));
         this.walk(BreachSpell.AWAY_TICKS + 1);
         boolean second = this.breach.cast(under(enemy));
-        this.breach.roundSent(OPEN_AFTER + 1, OPEN_AFTER);
+        this.casts.roundSent(OPEN_AFTER + 1, OPEN_AFTER);
         boolean nextRound = this.breach.cast(under(enemy));
 
         assertThat(locked).isFalse();
@@ -202,8 +203,8 @@ class BreachSpellTest {
         boolean second = this.breach.cast(under(enemy));
 
         this.endless.set(false);
-        boolean lockedAgain = this.breach.locked();
-        this.breach.roundsDone(OPEN_AFTER, OPEN_AFTER);
+        boolean lockedAgain = this.casts.locked();
+        this.casts.roundsDone(OPEN_AFTER, OPEN_AFTER);
 
         assertThat(first).isTrue();
         assertThat(second).isTrue();

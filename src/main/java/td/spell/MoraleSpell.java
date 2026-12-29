@@ -17,7 +17,6 @@ import td.tower.spell.AimPreview;
 import td.tower.spell.AimRefusal;
 import td.tower.spell.AimShape;
 import td.tower.spell.SpellAim;
-import td.tower.spell.SpellCaster;
 import td.tower.spell.SpellOffer;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -27,20 +26,17 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
  * Morale: it breaks one enemy's, hidden or not, so it stops, cannot hide and every tower that picks one target picks
- * it; or it lifts that of one tower that attacks, which attacks faster for a while. Its casts are a stock: some as the
- * level starts, one more for each round won, up to a cap, kept in the save. Whom it holds is fight state.
+ * it; or it lifts that of one tower that attacks, which attacks faster for a while. Its casts are
+ * the level's {@link CastStock}. Whom it holds is fight state.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class MoraleSpell implements SpellCaster {
+public final class MoraleSpell implements LevelSpellCaster {
 
-    public static final int STOCK_AT_START = 1;
-    public static final int MOST_STOCK = 2;
     public static final int HOLD_TICKS = Math.round(3 * TickRate.TICKS_PER_SECOND);
     public static final int HASTE_TICKS = Math.round(9 * TickRate.TICKS_PER_SECOND);
     private static final float HASTE_ATTACK_SPEED = 0.30f;
@@ -49,24 +45,22 @@ public final class MoraleSpell implements SpellCaster {
     private final TowerRoster towers;
     private final Supplier<BoardGeometry> board;
     private final IntSupplier now;
-    private final BooleanSupplier endless;
-    // A save between rounds reads it off the game loop.
-    private volatile int stock = STOCK_AT_START;
+    private final CastStock stock;
     private final List<MoraleMark> held = new ArrayList<>();
     // What the frame reads: the holds as the last tick left them, replaced whole.
     private volatile List<MoraleMark> marks = List.of();
 
     /**
-     * Morale over {@code enemies} and {@code towers} on {@code board}, on the tick {@code now} tells. While
-     * {@code endless} says so, it is always ready and its casts leave the stock as it is.
+     * Morale over {@code enemies} and {@code towers} on {@code board}, on the tick {@code now} tells,
+     * cast from {@code stock}.
      */
     MoraleSpell(EnemyRegistry enemies, TowerRoster towers, Supplier<BoardGeometry> board, IntSupplier now,
-                BooleanSupplier endless) {
+                CastStock stock) {
         this.enemies = enemies;
         this.towers = towers;
         this.board = board;
         this.now = now;
-        this.endless = endless;
+        this.stock = stock;
     }
 
     @Override
@@ -76,7 +70,7 @@ public final class MoraleSpell implements SpellCaster {
 
     @Override
     public boolean ready() {
-        return this.stock > 0 || this.endless.getAsBoolean();
+        return this.stock.ready();
     }
 
     @Override
@@ -110,10 +104,7 @@ public final class MoraleSpell implements SpellCaster {
             tower.receiveStatus(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(HASTE_ATTACK_SPEED), HASTE_TICKS));
             this.hold(MoraleMark.onTower(tower, gameTime, tower.timedStatusEnd(TowerTerm.HASTE).orElseThrow()));
         }
-        if (!this.endless.getAsBoolean()) {
-            // The rule may be switched off from another thread between the check and here.
-            this.stock = Math.max(0, this.stock - 1);
-        }
+        this.stock.spend();
         this.marks = List.copyOf(this.held);
         return true;
     }
@@ -130,7 +121,7 @@ public final class MoraleSpell implements SpellCaster {
      */
     @Override
     public Optional<SpellAim> ownAim() {
-        if (this.stock < MOST_STOCK && !this.endless.getAsBoolean()) {
+        if (!this.stock.isFull()) {
             return Optional.empty();
         }
         return Arrays.stream(this.enemies.getEnemies())
@@ -138,8 +129,9 @@ public final class MoraleSpell implements SpellCaster {
                 .min(Comparator.comparingDouble(EnemyMob::distanceToExit)).map(SpellAim::on);
     }
 
-    /** Each tick: a hold that ran its time, or whose enemy or tower is gone, is let go. */
-    void settle(int gameTime) {
+    /** A hold that ran its time, or whose enemy or tower is gone, is let go. */
+    @Override
+    public void settle(int gameTime) {
         if (!this.held.isEmpty() && this.held.removeIf(mark -> !mark.holds(gameTime)
                 || mark.tower().filter(tower -> !this.towers.all().contains(tower)).isPresent())) {
             this.marks = List.copyOf(this.held);
@@ -151,27 +143,10 @@ public final class MoraleSpell implements SpellCaster {
         return this.marks;
     }
 
-    /** A round won: one more cast in stock, up to the cap; every hold is let go. */
-    void roundWon() {
-        this.stock = Math.min(MOST_STOCK, this.stock + 1);
-        this.letGo();
-    }
-
-    /** Every hold is let go. */
-    void letGo() {
+    @Override
+    public void letGo() {
         this.held.clear();
         this.marks = List.of();
-    }
-
-    /** Any thread: the casts in stock. */
-    int stock() {
-        return this.stock;
-    }
-
-    /** Puts back {@code saved} casts in stock, at most the cap; nothing is held. */
-    void restore(int saved) {
-        this.stock = Math.max(0, Math.min(MOST_STOCK, saved));
-        this.letGo();
     }
 
     /** The tower standing on the cell of {@code at}, if one does. */

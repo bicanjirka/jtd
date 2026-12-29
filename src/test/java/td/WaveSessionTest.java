@@ -30,7 +30,7 @@ import td.level.LevelWaveFiles;
 import td.level.LevelWaves;
 import td.level.WaveFileFixtures;
 import td.save.GameSave;
-import td.spell.MoraleSpell;
+import td.spell.CastStock;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerTerm;
@@ -743,7 +743,7 @@ class WaveSessionTest {
         this.loop.comeToAStop();
         this.send();
 
-        assertThat(this.engine.checkpoint().orElseThrow().spells().stock()).isEqualTo(Math.min(MoraleSpell.MOST_STOCK, held + skipped));
+        assertThat(this.engine.checkpoint().orElseThrow().spells().stock()).isEqualTo(Math.min(CastStock.MOST, held + skipped));
     }
 
     @Test
