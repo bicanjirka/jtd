@@ -268,7 +268,7 @@ strips whose name holds the text: use it in a round, and the whole set at a part
 `python .claude/skills/jtd-run/families.py <out dir> [floor=<level index>] [only=<text>,<text>]`, run from the root of a
 compiled worktree after "Build"; well under a minute. It writes `families-1x.png` and `families-2x.png`: the Mortar's
 blasts first, then every family that shipped, the towers' bodies with their picks, the bosses and every enemy as Grunt and
-Champion, all at one scale on one floor, the darkest unless `floor=` names another. Each cell is a scene of the game at a
+Champion, all at one scale on one floor, the darkest unless `floor=` names another (The Amber Hive's spells are on their own level, which they need). Each cell is a scene of the game at a
 chosen tick, listed in `ROWS`. An agent reads `rows/<row>-1x.png` and `-2x.png`; the whole at 2x is for a person. `only=`
 renders just the rows whose title holds a text and leaves the whole sheets as they are. `NOT FILMED` lines name the cells
 whose scene was refused, most often by a renamed node or enemy. A scene that plays but misses its moment is not noticed:
