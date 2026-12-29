@@ -9,7 +9,6 @@ import java.awt.Color;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
-import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 
 /** What feet and water have made of the open land where people live: yards before the doors, narrow lanes from door to door, and the pond. */
@@ -30,10 +29,7 @@ final class HiveVillage {
     private static final Color PLANK_GAP = new Color(0x231810);
     private static final Color COURT = new Color(0x1E1712);
     private static final Color COURT_FOOT = new Color(0x160F0A);
-    /** The pond's water as corners round its middle, 1 to the edge of its cells. */
-    private static final double[][] WATERLINE = {{-0.89, -0.1}, {-0.77, -0.52}, {-0.43, -0.76}, {0.07, -0.67}, {0.52, -0.85}, {0.8, -0.63},
-        {0.88, -0.2}, {0.75, 0.32}, {0.43, 0.67}, {-0.03, 0.77}, {-0.5, 0.75}, {-0.81, 0.47}};
-    /** Its bank round the water: broad here and thin there, or the pond would have a ring round it. */
+    /** The pond's bank round its water ({@link PondShape}): broad here and thin there, or the pond would have a ring round it. */
     private static final double[][] SHORELINE = {{-1, -0.11}, {-0.89, -0.6}, {-0.47, -0.83}, {0.07, -0.71}, {0.57, -0.94}, {0.94, -0.74},
         {0.99, -0.23}, {0.81, 0.35}, {0.48, 0.75}, {-0.03, 0.85}, {-0.58, 0.87}, {-0.96, 0.55}};
     /** In cells: how far a yard reaches to its sides and before its door, and how near a road it may come. */
@@ -71,13 +67,14 @@ final class HiveVillage {
     }
 
     private void pond(LaidPieces relief, Landmark pond) {
-        relief.lay(outline(pond, SHORELINE), this.swarms ? SHORE_DESERTED : SHORE);
-        Shape bank = outline(pond, WATERLINE);
+        Vec2 middle = HiveMap.middle(pond);
+        AffineTransform there = AffineTransform.getTranslateInstance(middle.x(), middle.y());
+        relief.lay(there.createTransformedShape(PondShape.line(SHORELINE, pond.wide(), pond.tall())), this.swarms ? SHORE_DESERTED : SHORE);
+        Shape bank = there.createTransformedShape(PondShape.water(pond.wide(), pond.tall()));
         relief.lay(bank, BANK);
         Area water = new Area(bank);
         water.intersect(new Area(AffineTransform.getTranslateInstance(0.05, 0.13).createTransformedShape(bank)));
         relief.lay(water, WATER);
-        Vec2 middle = HiveMap.middle(pond);
         double wide = pond.wide() / 2.0;
         double tall = pond.tall() / 2.0;
         double[][] shine = {{-0.6, 0.17}, {-0.27, -0.1}, {0.27, -0.23}, {0.7, -0.2}, {0.53, 0}, {0.07, 0.17}, {-0.33, 0.32}};
@@ -94,15 +91,6 @@ final class HiveVillage {
             }
         }
         landing(relief, HiveMap.foot(pond));
-    }
-
-    private static Path2D.Double outline(Landmark pond, double[][] line) {
-        Vec2 middle = HiveMap.middle(pond);
-        double[][] corners = new double[line.length][];
-        for (int i = 0; i < corners.length; i++) {
-            corners[i] = new double[] {middle.x() + line[i][0] * pond.wide() / 2, middle.y() + line[i][1] * pond.tall() / 2};
-        }
-        return FlatShapes.smooth(corners);
     }
 
     /** A landing stage out from the shore at {@code foot}. */

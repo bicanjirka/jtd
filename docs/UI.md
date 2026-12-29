@@ -606,7 +606,7 @@ columns harden, drops and rings are rain, whirlwinds hasten; a dome in a plate i
 coming up as it arms; broken panes of mirror blind towers and hooked stings jam them, clear of
 the towers they stand among. Its field is dark under a rim in the colour of what it gives. It moves only for those it works on (`ZoneStir`); rain alone always falls.
 
-**A level's own spells** (`MoraleArt`, `BreachArt`, `BreachReturnArt`). Morale is one look with two directions, so which way it
+**A level's own spells** (`MoraleArt`, `BreachArt`, `BreachReturnArt`, and the hive's `AmberArt`, `HoneyArt`, `LoftArt`, `SplashArt`). Morale is one look with two directions, so which way it
 goes tells whom it is for: broken discs of light with needle rays travel along the body, gold and upward off the ground
 round a tower it lifts, crimson and downward on an enemy it breaks, closing on it as they land. The far half of each
 passes behind the body and the near half before it. The cast sends three at once; then one follows another, faint and
@@ -629,6 +629,24 @@ taken are back. Where each comes back, at the start of its own lane as the engin
 a moment before it climbs out of a flat, ragged hole at its feet, one hole round a crowd; a lane that starts off the
 board shows no hole, its returned walk in as any arrival. What it does not take (a Boss, a flyer, a tower) stands over
 the pit.
+The hive's spells are each one stuff, told by how it moves. Amber is heavy and clear: a tall nugget, light coming through its
+far side and a gnat shut in it off its middle, so that it is never an eye. It drops, squashes and stands with its foot low in a
+flat, clear puddle; a hairline lies as far out as it sticks. The puddle draws in and the nugget melts as its time runs out, and
+threads of warm air take over at its end. Whoever takes it draws it in to the feet and is run over by it from there up, and then
+wades: a puddle under it, a scalloped edge up round its feet, two spots behind (`SoakArt`), never the flat dark disc of tar.
+The Honey Wall is a thick lip with a lit crest whose foot, between the drips, is the line where it takes. The lip stands at the
+row of its upper edge (`HoneyDraw.row`), so whoever is in it, taken or not, and every tower stands out of it and nobody is
+lost; its light and shade lie on the ground, under them. The taken lean in it, the honey up round their feet, and stand
+upright again where it sets them down. Behind it the honey thins in three tones, and its upper edge parts into beads on long
+threads that slide after it, lit at their lower end.
+Bowmen stand on a loft of planks and straw with a pennant over it, so the building reads manned from afar; they wait with
+their bows up toward the nearest lane, and the pennant slides down its pole with their time. Their arrows fly an arc over their
+shadow and stick a moment in whom or what they hit. The Pond Splash heaves up in lobes and bursts into a crown of water, which
+falls back into the pond and leaves a ripple there. A clear swell runs out to the true reach: a hairline exactly there, an
+uneven crest just inside it that breaks into tongues as it stops. The ground dries from there in, and the pond shows its
+bank until it has filled. Nobody shows wet before the swell is there (`Drenching`). Who is wet has a cap of water on its
+head, a faint puddle and falling drops: clear water, where Chill is a pale rim all round the body. A body too small for a cap
+has one bright blue drop at a least size instead, and a puddle wider than itself.
 
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'
 report: rule 6 for towers, enemies (each by its being's base coat) and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and

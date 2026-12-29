@@ -35,6 +35,14 @@ public enum SpellLook {
     MORALE,
     /** A level's spell: the floor opens and takes the enemies over it. */
     BREACH,
+    /** A level's spell: a lump of amber on a lane. */
+    AMBER,
+    /** A level's spell: a wall of honey down the comb. */
+    HONEY_WALL,
+    /** A level's spell: bowmen on a village roof. */
+    ARCHERS,
+    /** A level's spell: the village pond leaps its banks. */
+    POND_SPLASH,
     /** Not a spell: an Aerie's Release, its pip filling with the freezes toward it. */
     RELEASE,
     /** The Breach over a ground its level has opened: the same spell in that ground's light. */

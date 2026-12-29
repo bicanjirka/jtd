@@ -1,6 +1,7 @@
 package td.ui.board;
 
 import td.board.BoardGeometry;
+import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
 import td.path.Vec2;
 import td.spell.AmberMark;
@@ -9,8 +10,10 @@ import td.spell.BreachMark;
 import td.spell.HoneyMark;
 import td.spell.LevelSpellMark;
 import td.spell.MoraleMark;
+import td.spell.SpellGround;
 import td.spell.SplashMark;
 import td.tower.Tower;
+import td.ui.enemy.Drenching;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
@@ -28,7 +31,8 @@ import java.util.List;
 /**
  * Describes what a level's own spells hold: each Morale as the discs that travel round whom it lifts or
  * breaks, and each breach as the floor shattering, the taken dragged down its middle, the crust growing back, and
- * each coming up again where it walks in. Keeps nothing between frames.
+ * each coming up again where it walks in; those of the hive are {@link HiveSpellFrameBuilder}'s. Keeps nothing between
+ * frames.
  */
 final class LevelSpellFrameBuilder {
 
@@ -59,22 +63,40 @@ final class LevelSpellFrameBuilder {
     private LevelSpellFrameBuilder() {
     }
 
+    /** How far a splash among {@code marks} has soaked whom it wets. */
+    static Drenching drenching(List<LevelSpellMark> marks, BoardGeometry board, int gameTime, double interpolationAlpha) {
+        for (LevelSpellMark mark : marks) {
+            switch (mark) {
+                case SplashMark splash -> {
+                    return new Drenching(splash.at(), splash.radius(), board.scale(),
+                            (gameTime - splash.from() + interpolationAlpha) / TickRate.TICKS_PER_SECOND);
+                }
+                case MoraleMark _, BreachMark _, AmberMark _, HoneyMark _, ArcherMark _ -> {
+                }
+            }
+        }
+        return Drenching.none();
+    }
+
     /**
-     * The draws of {@code marks} on {@code board}, whose ground is {@code opened} or not, on tick {@code gameTime}, those on
-     * an enemy hidden with it where it is in {@code underpasses}.
+     * The draws of {@code marks} on {@code ground}, which is {@code opened} or not, among {@code enemies} on tick
+     * {@code gameTime}, those on an enemy hidden with it where it is in {@code underpasses}.
      */
-    static List<PlacedDraw> of(List<LevelSpellMark> marks, BoardGeometry board, Underpasses underpasses, boolean opened,
-                               int gameTime, double interpolationAlpha) {
+    static List<PlacedDraw> of(List<LevelSpellMark> marks, SpellGround ground, EnemyMob[] enemies, Underpasses underpasses,
+                               boolean opened, int gameTime, double interpolationAlpha) {
         if (marks.isEmpty()) {
             return List.of();
         }
+        BoardGeometry board = ground.board();
         List<PlacedDraw> placed = new ArrayList<>(2 * marks.size());
         for (LevelSpellMark mark : marks) {
             switch (mark) {
                 case MoraleMark morale -> addMorale(placed, morale, board, underpasses, gameTime, interpolationAlpha);
                 case BreachMark breach -> placed.add(breach(breach, board, opened, gameTime, interpolationAlpha));
-                case AmberMark _, HoneyMark _, ArcherMark _, SplashMark _ -> {
-                }
+                case AmberMark amber -> HiveSpellFrameBuilder.addAmber(placed, amber, board, underpasses, gameTime, interpolationAlpha);
+                case HoneyMark honey -> HiveSpellFrameBuilder.addHoney(placed, honey, board, enemies, gameTime, interpolationAlpha);
+                case ArcherMark archers -> placed.add(HiveSpellFrameBuilder.loft(archers, ground, gameTime, interpolationAlpha));
+                case SplashMark splash -> HiveSpellFrameBuilder.addSplash(placed, splash, board, gameTime, interpolationAlpha);
             }
         }
         return placed;

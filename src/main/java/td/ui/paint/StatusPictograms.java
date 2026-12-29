@@ -63,6 +63,10 @@ public final class StatusPictograms {
                 // A level's spells: their own marks
                 Map.entry("spell.morale", "F " + SpellLooks.MORALE),
                 Map.entry("spell.breach", "F " + SpellLooks.BREACH),
+                Map.entry("spell.amber", "F " + SpellLooks.AMBER),
+                Map.entry("spell.honey", "F " + SpellLooks.HONEY_WALL),
+                Map.entry("spell.archers", "F " + SpellLooks.ARCHERS),
+                Map.entry("spell.splash", "F " + SpellLooks.POND_SPLASH),
                 // What sells back in full: the coin's dollar, bare
                 Map.entry("mark.cash", "S " + DOLLAR)));
         // A bare skull; a helmet; horns and a glare; a crown and a glare; horns, a jewelled crown and a glare

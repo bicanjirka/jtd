@@ -9,7 +9,11 @@ import td.projectile.Projectile;
 import td.projectile.ShellLaunch;
 import td.projectile.ShellLook;
 import td.ui.being.BeingPoint;
+import td.ui.enemy.EnemyExtents;
+import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.Easing;
+import td.ui.render.ArrowDraw;
+import td.ui.render.EnemyBodyDraw;
 import td.ui.render.FlightTrail;
 import td.ui.render.LoadedMissile;
 import td.ui.render.LoadedShell;
@@ -55,6 +59,7 @@ public final class ProjectileFrameBuilder {
      * A shell coming down burns this much of its tail off from this share of its way on, so little is left as it
      * lands.
      */
+    private static final double AHEAD_CELLS = 0.45;
     private static final double TAIL_BURNS_OFF = 0.55;
     private static final double TAIL_BURNS_OFF_FROM = 0.7;
     /**
@@ -104,8 +109,7 @@ public final class ProjectileFrameBuilder {
         switch (projectile) {
             case CannonballProjectile shell -> this.addShell(shell);
             case MissileProjectile missile -> this.addMissile(missile);
-            case ArrowProjectile _ -> {
-            }
+            case ArrowProjectile arrow -> this.addArrow(arrow);
         }
     }
 
@@ -153,6 +157,7 @@ public final class ProjectileFrameBuilder {
         return switch (projectile) {
             case ShellDraw shell -> shell.y();
             case MissileDraw missile -> missile.y();
+            case ArrowDraw arrow -> arrow.y();
             // A plane is placed by its shadow, which lies on the ground under it.
             case PlaneDraw plane -> plane.y();
             case PlaneShadowDraw shadow -> shadow.y();
@@ -310,6 +315,28 @@ public final class ProjectileFrameBuilder {
                 (float) arc.lift(flown), aim, arc.shadowScale(share),
                 (float) Easing.inOut(SHADOW_LEAVES_CELLS, SHADOW_LEAVES_CELLS * 2, flown / this.scale), size,
                 new FlightTrail(List.copyOf(points), flown / tail, reach, arc.seed())));
+    }
+
+    /** An arrow on its arc, or stuck where it came down: in the ground, or in whom it struck, who walks on with it. */
+    private void addArrow(ArrowProjectile arrow) {
+        ArrowArc arc = ArrowArc.of(arrow.from(), arrow.archer(), arrow.to(), this.scale);
+        double flown = arrow.flown(this.interpolationAlpha);
+        Vec2 at = arc.over(flown);
+        double lift = arc.lift(flown);
+        double stuck = arrow.stuckTicks() < 0 ? -1 : (arrow.stuckTicks() + this.interpolationAlpha) / ArrowProjectile.STICKS_TICKS;
+        if (stuck >= 0 && arrow.struck().isPresent()) {
+            EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(arrow.struck().get(), this.interpolationAlpha);
+            at = new Vec2(body.x(), body.y());
+            lift = EnemyExtents.of(body.look(), body.rank()).centre() * body.scale();
+        }
+        if (stuck < 0) {
+            // Its tip is ahead of the bow that looses it by as much of it as was ahead of the string.
+            double ahead = AHEAD_CELLS * this.scale * (1 - flown);
+            at = new Vec2(at.x() + Math.cos(arc.heading(flown)) * ahead, at.y());
+            lift -= Math.sin(arc.heading(flown)) * ahead;
+        }
+        this.draws.add(new ArrowDraw((float) at.x(), (float) at.y(), (float) lift, arc.heading(flown), (float) arc.seen(flown),
+                (float) Easing.inOut(0, 0.2, flown), (float) stuck, this.scale));
     }
 
     /** How long a whole tail of {@code kind} is, in the ticks it flies it. */

@@ -24,17 +24,14 @@ import java.util.Map;
 /**
  * Paints what grips an enemy from outside, behind it and at its feet: frost on a chilled body, one dark glossy pool of
  * tar with a light caught on it, a heavy iron ball on a short chain from a shackle at its foot, tendrils of a field
- * rising from the ground behind it to clutch it. Each is kept as a picture and placed whole, but the chill's
- * wash and rim of ice, which follow the body's outline.
+ * rising from the ground behind it to clutch it, amber or water that clings to it ({@link SoakArt}). Each is kept as a
+ * picture and placed whole, but the chill's wash and rim of ice, which follow the body's outline.
  */
 final class EnemyHoldArt {
 
     private static final PoolTones TAR = new PoolTones(
             BeingPainter.mix(EffectLooks.color(EffectLook.TAR_POOL), EffectLooks.color(EffectLook.TAR_RING), 0.3),
             BeingPainter.mix(EffectLooks.color(EffectLook.TAR_POOL), Color.BLACK, 0.4), EffectLooks.color(EffectLook.TAR_GLOSS));
-    private static final PoolTones AMBER = new PoolTones(MarkerLooks.color(MarkerLook.AMBERED),
-            BeingPainter.mix(MarkerLooks.color(MarkerLook.AMBERED), Color.BLACK, 0.45),
-            BeingPainter.mix(MarkerLooks.color(MarkerLook.AMBERED), Color.WHITE, 0.6));
     /** The pool's reach past the body, as a share of its radius, and how flat it lies. */
     private static final float TAR_REACH = 1.65f;
     private static final float TAR_SQUASH = 0.48f;
@@ -57,7 +54,8 @@ final class EnemyHoldArt {
     private static final double SWAYS_PER_SECOND = 0.6;
     /** Which grip each hold's look shows. */
     private static final Map<MarkerLook, Grip> GRIPS = new EnumMap<>(Map.of(MarkerLook.CHILL, Grip.FROST,
-            MarkerLook.TARRED, Grip.POOL, MarkerLook.ANCHORED, Grip.CHAIN, MarkerLook.DRAGGED, Grip.TENDRILS, MarkerLook.AMBERED, Grip.AMBER));
+            MarkerLook.TARRED, Grip.POOL, MarkerLook.ANCHORED, Grip.CHAIN, MarkerLook.DRAGGED, Grip.TENDRILS, MarkerLook.AMBERED, Grip.SOAK,
+            MarkerLook.WET, Grip.SOAK));
 
     private EnemyHoldArt() {
     }
@@ -65,7 +63,7 @@ final class EnemyHoldArt {
     private enum Grip {
         FROST,
         POOL,
-        AMBER,
+        SOAK,
         CHAIN,
         TENDRILS
     }
@@ -96,7 +94,7 @@ final class EnemyHoldArt {
         switch (grip) {
             case FROST -> frost(g2, hold);
             case POOL -> pool(g2, TAR, x, y, r, hold.alpha());
-            case AMBER -> pool(g2, AMBER, x, y, r, hold.alpha());
+            case SOAK -> SoakArt.paint(g2, hold);
             case CHAIN -> StatusMasses.paint(g2, new Look(Grip.CHAIN, side, 0), () -> chain(side), x, y, r, light,
                     hold.alpha());
             case TENDRILS -> {

@@ -237,5 +237,56 @@ public enum EffectLook implements ColorRole {
     /** Steam let off by a tower, white as it leaves and greying as it thins. */
     STEAM,
     /** The dust a tower's feet kick up. */
-    TOWER_DUST
+    TOWER_DUST,
+    /**
+     * The hive's amber, cast on a lane and stuck to whoever took it: the light on it, light coming through it, its
+     * body, its shade, what is dark in it.
+     */
+    AMBER_GLOSS,
+    AMBER_LIT,
+    AMBER_BODY,
+    AMBER_SHADE,
+    AMBER_DARK,
+    /**
+     * Honey let down the comb: the light on it, thin honey with light through it, its body, where it is thick, its
+     * shadow.
+     */
+    HONEY_GLOSS,
+    HONEY_LIT,
+    HONEY_BODY,
+    HONEY_DEEP,
+    HONEY_DARK,
+    /**
+     * A pond's water thrown up: its lit crest, its thin sheets, its body, its depth, the ground it wets, the bank it
+     * bares.
+     */
+    POND_CREST,
+    POND_LIT,
+    POND_WATER,
+    POND_DEEP,
+    POND_WET,
+    POND_BED,
+    POND_BED_DARK,
+    /** The one drop that tells a small body is wet. */
+    WET_DROP,
+    /** The village's bowmen: hood, jerkin and face, their platform's wood, bow and string, straw, pennant. */
+    BOWMAN_HOOD,
+    BOWMAN_HOOD_SHADE,
+    BOWMAN_JERKIN,
+    BOWMAN_JERKIN_SHADE,
+    BOWMAN_FACE,
+    BOWMAN_EYE,
+    LOFT_WOOD_LIT,
+    LOFT_WOOD,
+    LOFT_WOOD_SHADE,
+    LOFT_STRAW,
+    LOFT_STRAW_SHADE,
+    BOW_WOOD,
+    BOW_STRING,
+    PENNANT,
+    PENNANT_SHADE,
+    /** An arrow of theirs: shaft, head, feathers. */
+    ARROW_SHAFT,
+    ARROW_HEAD,
+    ARROW_FEATHER
 }

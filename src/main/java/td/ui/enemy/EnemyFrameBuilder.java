@@ -41,6 +41,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -95,12 +96,13 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final Map<EnemyMob, RuneMark> runes;
     private final BossGround ground;
     private final Underpasses underpasses;
+    private final Drenching drenching;
     /** The row the enemy being visited is painted at, with all that belongs to it. */
     private BodyRow row;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
         this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none(),
-                new HexMarks(), BoardReadouts.ON, Map.of(), BossGround.none(), Underpasses.none());
+                new HexMarks(), BoardReadouts.ON, Map.of(), BossGround.none(), Underpasses.none(), Drenching.none());
     }
 
     /**
@@ -109,11 +111,12 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
      * the shield's egg and shows on each health bar what {@code hexMarks} name; emissions run on
      * {@code animationSeconds}; a belt shows as {@code readouts} has it; a rune's count shows over each enemy
      * {@code runes} names. What a boss leaves lies on {@code ground}.
-     * An enemy under what stands on the level's place, by {@code underpasses}, is painted under it.
+     * An enemy under what stands on the level's place, by {@code underpasses}, is painted under it. Who is wet shows it as
+     * {@code drenching} reaches them.
      */
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, Set<EffectKind> focus,
             double animationSeconds, HeatSources heat, AuraBreaths breaths, HexMarks hexMarks, BoardReadouts readouts,
-            Map<EnemyMob, RuneMark> runes, BossGround ground, Underpasses underpasses) {
+            Map<EnemyMob, RuneMark> runes, BossGround ground, Underpasses underpasses, Drenching drenching) {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.selected = selected;
@@ -126,6 +129,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.runes = runes;
         this.ground = ground;
         this.underpasses = underpasses;
+        this.drenching = drenching;
     }
 
     /**
@@ -466,7 +470,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         }
         this.addIfAny(this.draws, EnemyRisingFrameBuilder.bleeding(mob, active, at, this.gameTime, this.interpolationAlpha));
         for (int i = 0; i < EnemyHoldFrameBuilder.HOLDS.size(); i++) {
-            this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(active, EnemyHoldFrameBuilder.HOLDS.get(i), body, at));
+            this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(mob, active, EnemyHoldFrameBuilder.HOLDS.get(i), body, at, false,
+                    this.held(mob, EnemyHoldFrameBuilder.HOLDS.get(i), body)));
         }
         EnemyEggDraw egg = EnemyStateFrameBuilder.egg(mob, active, at, eggWidth, eggHeight, this.gameTime,
                 this.interpolationAlpha,
@@ -480,6 +485,10 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, this.burning(mob, body));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.poisoned(mob, active, body, at));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.poison(mob, active, at, this.gameTime, this.interpolationAlpha));
+        for (int i = 0; i < EnemyHoldFrameBuilder.SOAKS.size(); i++) {
+            this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(mob, active, EnemyHoldFrameBuilder.SOAKS.get(i), body, at, true,
+                    this.held(mob, EnemyHoldFrameBuilder.SOAKS.get(i), body)));
+        }
         this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.chill(mob, active, body, at, this.gameTime, this.interpolationAlpha));
         EnemyBurstDraw thaw = EnemyStateFrameBuilder.thaw(mob, active, at, eggWidth, eggHeight, this.gameTime,
                 this.interpolationAlpha);
@@ -525,6 +534,19 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         float below = belt != null ? Math.max(beneath, EnemySignFrameBuilder.beltBottom(mob)) : beneath;
         this.crowd.addBars(EnemyBarsFrameBuilder.bars(mob, x, y + below + BAR_GAP, scale, visibility, this.gameTime, this.interpolationAlpha,
                 this.hexMarks.doomed.getOrDefault(mob, 0f)), this.row);
+    }
+
+    /** How far what {@code kind} grips {@code mob} with has come over its {@code body}: water with the wave that brings it. */
+    private float held(DefinedEnemyMob mob, EffectKind kind, EnemyBodyDraw body) {
+        if (kind == EffectKind.WET) {
+            return this.drenching.share(body.x(), body.y());
+        }
+        if (kind == EffectKind.AMBERED) {
+            // Imposed by a spell, it is told as gained only once the body has ticked.
+            OptionalInt gained = mob.moments().ticksSinceEffectGained(kind, this.gameTime);
+            return gained.isPresent() ? SignNews.settled(gained, this.interpolationAlpha) : 0f;
+        }
+        return 1f;
     }
 
     /** {@code body} burning in the hottest fire that reaches {@code mob}, or {@code null} when none does. */

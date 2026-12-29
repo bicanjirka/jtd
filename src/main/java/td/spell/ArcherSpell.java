@@ -74,7 +74,7 @@ final class ArcherSpell implements LevelSpellCaster {
         List<AimMark> marks = new ArrayList<>();
         building.ifPresent(at -> {
             marks.add(new AimMark.Ring(at, this.scaled(RANGE_CELLS), AimMark.Role.REACH));
-            marks.add(new AimMark.Ring(at, this.scaled(STRIKE_CELLS), AimMark.Role.SNAP));
+            marks.add(new AimMark.Lit(at));
         });
         return AimPreview.of(this.ready() && building.isPresent(), marks);
     }
@@ -123,8 +123,10 @@ final class ArcherSpell implements LevelSpellCaster {
         double reach = this.scaled(STRIKE_CELLS);
         List<Vec2> aims = this.inRange(post.at()).sorted(Comparator.comparingDouble(EnemyMob::distanceToExit)).limit(TARGETS)
                 .map(enemy -> enemy.positionAfter((int) Math.ceil(distance(enemy.position(), post.at()) / speed))).toList();
-        aims.forEach(at -> this.arrows.loose(post.at(), at, speed,
-                landed -> ArrowWounds.land(this.enemies, landed, reach, DAMAGE_POINTS)));
+        for (int archer = 0; archer < aims.size(); archer++) {
+            this.arrows.loose(archer, post.at(), aims.get(archer), speed,
+                    landed -> ArrowWounds.land(this.enemies, landed, reach, DAMAGE_POINTS));
+        }
         return aims.isEmpty() ? post : post.shotAt(aims, gameTime);
     }
 

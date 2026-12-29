@@ -1,5 +1,6 @@
 package td.spell;
 
+import td.board.Landmark;
 import td.board.LandmarkKind;
 import td.effect.DamageSink;
 import td.effect.Effect;
@@ -62,7 +63,7 @@ final class SplashSpell implements LevelSpellCaster {
     public AimPreview preview(SpellAim aim) {
         List<AimMark> marks = new ArrayList<>();
         List<EnemyMob> reached = this.reached();
-        this.pond().ifPresent(at -> marks.add(new AimMark.Ring(at, this.radius(), AimMark.Role.REACH)));
+        this.middle().ifPresent(at -> marks.add(new AimMark.Ring(at, this.radius(), AimMark.Role.REACH)));
         reached.forEach(enemy -> marks.add(new AimMark.Unit(enemy)));
         return AimPreview.of(this.ready() && !reached.isEmpty(), marks);
     }
@@ -75,13 +76,13 @@ final class SplashSpell implements LevelSpellCaster {
         }
         this.casts.spend();
         reached.forEach(enemy -> enemy.impose(Effect.wet(WET_TICKS, DamageSink.none())));
-        this.splash = this.pond().map(at -> new SplashMark(at, this.radius(), this.now.getAsInt()));
+        this.splash = this.pond().map(pond -> new SplashMark(pond, this.ground.get().middleOf(pond), this.radius(), this.now.getAsInt()));
         return true;
     }
 
     @Override
     public Optional<SpellAim> ownAim() {
-        return this.pond().filter(_ -> this.reached().size() >= WORTH_ENEMIES).map(SpellAim::at);
+        return this.middle().filter(_ -> this.reached().size() >= WORTH_ENEMIES).map(SpellAim::at);
     }
 
     @Override
@@ -92,14 +93,17 @@ final class SplashSpell implements LevelSpellCaster {
     /** Every enemy whose centre is within reach of the pond; none on ground without one. */
     private List<EnemyMob> reached() {
         float radius = this.radius();
-        return this.pond().map(at -> Arrays.stream(this.enemies.getEnemies()).filter(enemy -> enemy.validTarget()
+        return this.middle().map(at -> Arrays.stream(this.enemies.getEnemies()).filter(enemy -> enemy.validTarget()
                 && Math.hypot(enemy.getX() - at.x(), enemy.getY() - at.y()) <= radius).toList()).orElse(List.of());
     }
 
-    private Optional<Vec2> pond() {
-        SpellGround on = this.ground.get();
-        return on.landmarks().stream().filter(at -> at.kind() == LandmarkKind.POND).findFirst()
-                .map(on::middleOf);
+    private Optional<Landmark> pond() {
+        return this.ground.get().landmarks().stream().filter(at -> at.kind() == LandmarkKind.POND).findFirst();
+    }
+
+    /** The middle of the pond's cells. */
+    private Optional<Vec2> middle() {
+        return this.pond().map(this.ground.get()::middleOf);
     }
 
     private float radius() {

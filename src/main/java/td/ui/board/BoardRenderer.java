@@ -146,7 +146,7 @@ public final class BoardRenderer {
                 selection.focusAmong(towers), animationSeconds, effectFrameBuilder.heat(),
                 EnemyFrameBuilder.AuraBreaths.of(enemies, selected, gameTime, interpolationAlpha, animationSeconds),
                 effectFrameBuilder.hexMarks(), shown, effectFrameBuilder.runeMarks(), this.lanes.bossGround(level, lanes),
-                standing.underpasses());
+                standing.underpasses(), LevelSpellFrameBuilder.drenching(this.world.levelSpells().marks(), level.board(), gameTime, interpolationAlpha));
         for (EnemyMob enemy : enemies) {
             enemy.accept(enemyFrameBuilder);
         }
@@ -168,7 +168,7 @@ public final class BoardRenderer {
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
         List<PlacedDraw> aim = this.aim.build(highlight, level, lanes.plan().isOpened(), interpolationAlpha, animationSeconds);
-        aim = withLevelSpells(aim, LevelSpellFrameBuilder.of(this.world.levelSpells().marks(), board, standing.underpasses(),
+        aim = withLevelSpells(aim, LevelSpellFrameBuilder.of(this.world.levelSpells().marks(), level, enemies, standing.underpasses(),
                 lanes.plan().isOpened(), gameTime, interpolationAlpha));
         aim = withLevelSpells(aim, refused);
         List<PlacedDraw> scorched = new ArrayList<>();

@@ -37,7 +37,7 @@ enum DrawHeight {
                  FootDustDraw _, PumpSteamDraw _, TowerDepartDraw _, TowerBandDraw _, TowerSnagDraw _,
                  EnemyHoldDraw _, EnemyShieldMouthDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _,
                  FlameDraw _, ShovedDraw _ -> STANDING;
-            case BeamDraw _, CasterBoltDraw _, TracerDraw _, BulletDraw _, BulletHitDraw _, ShockWakeDraw _, ExecutionDraw _, LaserDraw _, StoneDraw _, ShellDraw _,
+            case BeamDraw _, CasterBoltDraw _, TracerDraw _, BulletDraw _, BulletHitDraw _, ShockWakeDraw _, ExecutionDraw _, LaserDraw _, StoneDraw _, ShellDraw _, ArrowDraw _,
                  SpellOrbDraw _, ArcJumpDraw _, SpellBlastDraw _, CurseDraw _, HexAuraDraw _, EnemyIceDraw _, EnemyEggDraw _, EnemyShieldBreakDraw _,
                  DoomHeadDraw _, EffigyDollDraw _, EnemyHiddenDraw _ -> LOW_AIR;
             case ZoneStandingDraw piece -> piece.lies() ? GROUND : STANDING;
@@ -62,6 +62,10 @@ enum DrawHeight {
             case AimGroundDraw _ -> GROUND;
             case AimSignDraw _ -> SIGNAL;
             case BreachDraw _ -> GROUND;
+            case AmberDraw amber -> amber.lies() ? GROUND : STANDING;
+            case AmberTakeDraw _, HoneyCatchDraw _, LoftDraw _ -> STANDING;
+            case HoneyDraw honey -> honey.lies() ? GROUND : STANDING;
+            case SplashDraw splash -> splash.lies() ? GROUND : LOW_AIR;
             case ThrownLightDraw _ -> GROUND;
             case PlaneShadowDraw _ -> GROUND;
             case SceneryDraw _ -> STANDING;

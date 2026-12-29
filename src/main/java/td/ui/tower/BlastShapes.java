@@ -7,7 +7,7 @@ import java.awt.Shape;
 import java.awt.geom.Path2D;
 
 /** The outlines a blast's flat masses are cut from, and the way of what it throws, each round the blast's ground point. */
-final class BlastShapes {
+public final class BlastShapes {
 
     /** How far out two lobes meet, against how high a lobe is. */
     private static final double VALLEY = 0.35;
@@ -23,7 +23,7 @@ final class BlastShapes {
      * standing further out than narrow ones, that swell and sink in turn as {@code boiled} goes on. {@code kind} tells one
      * heap's lobes from another's.
      */
-    static Path2D.Double heap(double radius, double high, double flat, int lobes, double boiled, int kind) {
+    public static Path2D.Double heap(double radius, double high, double flat, int lobes, double boiled, int kind) {
         double boil = boiled + kind;
         double[] wide = new double[lobes];
         double all = 0;
@@ -49,7 +49,7 @@ final class BlastShapes {
     }
 
     /** {@code outer} with {@code inner} cut out of it. */
-    static Path2D.Double ring(Path2D.Double outer, Shape inner) {
+    public static Path2D.Double ring(Path2D.Double outer, Shape inner) {
         outer.setWindingRule(Path2D.WIND_EVEN_ODD);
         outer.append(inner, false);
         return outer;
@@ -59,7 +59,7 @@ final class BlastShapes {
      * A drop round {@code x, y}, {@code r} wide, drawn out to a point at {@code tipX, tipY}: a tongue of flame, or a gob in
      * flight and its tail.
      */
-    static Path2D.Double drop(double x, double y, double tipX, double tipY, double r) {
+    public static Path2D.Double drop(double x, double y, double tipX, double tipY, double r) {
         double dx = tipX - x;
         double dy = tipY - y;
         double length = Math.max(1e-6, Math.hypot(dx, dy));
@@ -101,7 +101,7 @@ final class BlastShapes {
     }
 
     /** A curved sliver of light lying {@code r} out, from angle {@code from} on {@code across} radians, {@code wide} in its middle. */
-    static Path2D.Double streak(double r, double from, double across, double wide) {
+    public static Path2D.Double streak(double r, double from, double across, double wide) {
         Path2D.Double p = new Path2D.Double();
         for (int i = 0; i <= STREAK_STEPS; i++) {
             double[] at = at(from + across * i / STREAK_STEPS, r);
@@ -115,7 +115,7 @@ final class BlastShapes {
         return p;
     }
 
-    static double[] at(double angle, double out) {
+    public static double[] at(double angle, double out) {
         return new double[] {Math.cos(angle) * out, Math.sin(angle) * out};
     }
 
@@ -130,7 +130,7 @@ final class BlastShapes {
     }
 
     /** The same over ground seen {@code flat} times as deep as it is wide. */
-    static double[] thrown(double angle, double far, double high, double k, double flat) {
+    public static double[] thrown(double angle, double far, double high, double k, double flat) {
         double out = far * (1 - Math.pow(1 - k, 1.5));
         return new double[] {Math.cos(angle) * out, Math.sin(angle) * out * flat - 4 * high * k * (1 - k)};
     }

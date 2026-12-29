@@ -225,11 +225,11 @@ A builder and the painter of what it describes sit in one package and meet only 
 | `EnemyFrameBuilder` | bodies, death fades, overlays | `EnemyMobVisitor` |
 | `TowerSpriteFrameBuilder` | tower look, tier, pose, head heading, upgrade arrow, life (wake, drained, glint, change); towers sinking away | `TowerVisitor` |
 | `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones, each through its kind's `*EffectFrameBuilder`; the gauge at a tower's foot (`TowerGaugeFrameBuilder`) | `TowerVisitor` |
-| `ProjectileFrameBuilder` | shells, missiles and arrows in flight | a `switch` over the sealed `Projectile` |
+| `ProjectileFrameBuilder` | shells, missiles and arrows in flight, an arrow also stuck where it struck | a `switch` over the sealed `Projectile` |
 | `LaneFrameBuilder` | the lanes: their markers, the signals running along them, their walls, the level's sign, what bosses left at them, the ends an Alarm lights, and what stands on the level's place | geometry, and the enemies on them |
 | `PathMarkerFrameBuilder` | the path trail and moving chevrons, run back while a boss winds time up; none of a lane's own where it runs on the ground of a lane before it, the same way (`SharedGround`) | geometry, and each enemy's `MobCasting` |
 | `HeldAim` | the spell in hand: its marks on the ground, the units it would take, the tower that would cast, how far its lock has closed | one `AimSight`, and the one clock of ADR 0056 |
-| `LevelSpellFrameBuilder` | what the level's own spells show: Morale's marks, the Breach's opening | the marks `LevelSpells` keeps |
+| `LevelSpellFrameBuilder` | what the level's own spells show: Morale's marks, the Breach's opening, and by `HiveSpellFrameBuilder` the hive's amber, honey, bowmen and splash | the marks `LevelSpells` keeps |
 
 - All art is vector, keyed by a role, each role a table of rows: `EnemyLook` for enemy bodies (a being per look,
   `EnemyBeings`, and `EnemyLooks` for what every look shares),

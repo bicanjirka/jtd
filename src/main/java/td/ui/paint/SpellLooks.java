@@ -44,6 +44,18 @@ public final class SpellLooks {
     static final String LIGHTFALL = "M12 0.8L14.6 8L20.6 10.8L14.6 13.4L12 18L9.4 13.4L3.4 10.8L9.4 8Z M8 "
             + "19H16C17.8 19 18.6 19.6 18.6 20.4C18.6 21.2 17.8 21.8 16 21.8H8C6.2 21.8 5.4 21.2 5.4 20.4C5.4 19.6 "
             + "6.2 19 8 19Z";
+    static final String AMBER = "M4 21.4C2.6 17 4 9.4 8.6 6.2C12.6 3.4 15.4 6.6 17.8 9C21.4 12.4 22.4 18 20.4 21.4Z M7.4 14.6C7.4 "
+            + "16 9.4 16.4 11 15.6C11.8 16.8 14 16.8 14.8 15.4C16.4 16 17.8 15 17.4 13.6C17 12.4 15.4 12.2 14.6 13C13.6 11.8 "
+            + "11.8 12 11 13.2C9.4 12.4 7.4 13 7.4 14.6Z";
+    static final String HONEY_WALL = "M2 3.4H22V10.4C22 12.4 19 12.4 19 10.6C19 9.8 17.6 9.8 17.6 10.8V14.6C17.6 17 14.2 17 14.2 "
+            + "14.6V11.4C14.2 10.4 12.6 10.4 12.6 11.4V18.6C12.6 22 7.6 22 7.6 18.6V11.4C7.6 10.4 6.2 10.4 6.2 11.2V12.6C6.2 "
+            + "15 2 15 2 12.6Z";
+    static final String ARCHERS = "M8.6 2.4C18 4.4 22 13.4 18.6 21.6L16.4 20.8C18.6 14.2 16 8.2 8.4 4.8Z M8 3.4L9.2 2.8L18 20.8L16.8 "
+            + "21.4Z M2.6 17.6L16.4 10.2L15.4 8.4L21.6 8.6L18.2 13.8L17.2 12L3.6 19.4Z";
+    static final String POND_SPLASH = "M4.4 17.6C4.2 14.6 3.2 12.2 1.2 10.2C5 10 7.4 11.6 8.6 14.4C10.4 13.4 13.6 13.4 15.4 14.4C16.6 11.2 "
+            + "18.8 9 22.8 8.6C20.6 11.2 19.8 14.2 19.6 17.6C17.6 19.2 6.4 19.2 4.4 17.6Z M3 19.4C6.6 21.2 17.4 21.2 "
+            + "21 19.4V20.6C17.4 22.6 6.6 22.6 3 20.6Z M12.4 1.6C14.6 5 15.6 6.6 15.6 8.4C15.6 10.2 14.2 11.6 12.4 11.6C10.6 11.6 9.2 10.2 "
+            + "9.2 8.4C9.2 6.6 10.2 5 12.4 1.6Z O5.2 6.2 1.3";
     private static final String DOOM_SKULL = "M12 4C16.8 4 19.4 7 19.4 10.8C19.4 13.4 18 15 16 15.8V19.6H8V15.8C6 15 4.6 13.4 "
             + "4.6 10.8C4.6 7 7.2 4 12 4Z M9 9.4A2 2 0 0 0 9 13.4A2 2 0 0 0 9 9.4Z M15 9.4A2 2 0 0 0 15 13.4A2 2 0 0 0 15 9.4Z";
 
@@ -117,6 +129,11 @@ public final class SpellLooks {
         // A pit in the floor, a slab of it falling in.
         rows.put(SpellLook.BREACH, row(RiftLights.breach(false), BREACH));
         rows.put(SpellLook.BREACH_IN_OPENED_GROUND, row(RiftLights.breach(true), BREACH));
+        // A lump with a gnat in it; a wall running down in drips; a drawn bow; water leaping over its pond.
+        rows.put(SpellLook.AMBER, row(EffectLooks.color(EffectLook.AMBER_BODY), AMBER));
+        rows.put(SpellLook.HONEY_WALL, row(EffectLooks.color(EffectLook.HONEY_LIT), HONEY_WALL));
+        rows.put(SpellLook.ARCHERS, row(new Color(0x9ccf6e), ARCHERS));
+        rows.put(SpellLook.POND_SPLASH, row(new Color(0x5fd0de), POND_SPLASH));
         // Missiles let go all at once, fanning out from one point.
         rows.put(SpellLook.RELEASE, row(new Color(0xdff6ff),
                 "M12 2.8L14.2 8.6L12 14L9.8 8.6Z M4.2 6.2L9 9.6L10.6 15.2L5.6 12Z M19.8 6.2L18.4 12L13.4 15.2L15 9.6Z "

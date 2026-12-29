@@ -24,7 +24,7 @@ import java.util.function.Consumer;
  * What a blast is drawn with: flat shapes round its ground point. Shapes lie between pixels and are filled anew
  * each frame, so what moves moves by less than a pixel and never steps.
  */
-record BlastPen(Graphics2D g) {
+public record BlastPen(Graphics2D g) {
 
     /** Less of a colour than this is not seen, and not painted. */
     private static final double LEAST_SEEN = 0.01;
@@ -38,7 +38,7 @@ record BlastPen(Graphics2D g) {
      * Paints what {@code look} names, as a picture while it stands still. All of it lies within {@code out} pixels of
      * {@code x, y}, or {@code higher} more than that up the board.
      */
-    static void still(Graphics2D g2, Object look, double x, double y, double out, double higher, Consumer<Graphics2D> painting) {
+    public static void still(Graphics2D g2, Object look, double x, double y, double out, double higher, Consumer<Graphics2D> painting) {
         StillPictures.paint(g2, look, () -> new Rectangle2D.Double(x - out, y - out - higher, out * 2, out * 2 + higher), painting);
     }
 
@@ -48,7 +48,7 @@ record BlastPen(Graphics2D g) {
     }
 
     /** Paints round {@code x, y}, {@code unit} pixels to one of the pen's. */
-    static void round(Graphics2D g2, double x, double y, double unit, Consumer<BlastPen> painting) {
+    public static void round(Graphics2D g2, double x, double y, double unit, Consumer<BlastPen> painting) {
         AffineTransform board = g2.getTransform();
         Stroke stroke = g2.getStroke();
         Object control = g2.getRenderingHint(RenderingHints.KEY_STROKE_CONTROL);
@@ -61,14 +61,14 @@ record BlastPen(Graphics2D g) {
         g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, control == null ? RenderingHints.VALUE_STROKE_DEFAULT : control);
     }
 
-    void fill(Shape shape, Color color, double alpha) {
+    public void fill(Shape shape, Color color, double alpha) {
         if (alpha > LEAST_SEEN) {
             this.g.setColor(ColorAlpha.faded(color, Math.min(1, alpha)));
             this.g.fill(shape);
         }
     }
 
-    void fill(Shape shape, EffectLook look, double alpha) {
+    public void fill(Shape shape, EffectLook look, double alpha) {
         this.fill(shape, color(look), alpha);
     }
 
@@ -97,13 +97,13 @@ record BlastPen(Graphics2D g) {
         }
     }
 
-    void glow(double x, double y, double radius, EffectLook look, double alpha) {
+    public void glow(double x, double y, double radius, EffectLook look, double alpha) {
         if (alpha > LEAST_SEEN) {
             Glows.paint(this.g, x, y, radius, color(look), alpha);
         }
     }
 
-    static Ellipse2D.Double circle(double x, double y, double radius) {
+    public static Ellipse2D.Double circle(double x, double y, double radius) {
         return new Ellipse2D.Double(x - radius, y - radius, radius * 2, radius * 2);
     }
 

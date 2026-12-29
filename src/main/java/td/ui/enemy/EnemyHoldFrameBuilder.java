@@ -16,19 +16,25 @@ import java.util.Set;
 final class EnemyHoldFrameBuilder {
 
     /** Every kind that grips from outside, each drawn on its own, so a body held twice shows both. */
-    static final List<EffectKind> HOLDS = List.of(EffectKind.AMBERED, EffectKind.TARRED, EffectKind.ANCHORED, EffectKind.DRAGGED);
+    static final List<EffectKind> HOLDS = List.of(EffectKind.WET, EffectKind.AMBERED, EffectKind.TARRED, EffectKind.ANCHORED, EffectKind.DRAGGED);
+    /** Those that cling to it all round, and so lie over it too. */
+    static final List<EffectKind> SOAKS = List.of(EffectKind.WET, EffectKind.AMBERED);
 
     private EnemyHoldFrameBuilder() {
     }
 
-    /** What {@code kind} grips the body with, if it holds it. */
-    static EnemyHoldDraw hold(Set<EffectKind> active, EffectKind kind, EnemyBodyDraw body,
-                              EnemyStatusSpot at) {
-        if (!active.contains(kind)) {
+    /**
+     * What {@code kind} grips the body with, if it holds it: behind it, or {@code over} it; {@code come} so far over it from
+     * 0 to 1, and fading as it runs out.
+     */
+    static EnemyHoldDraw hold(DefinedEnemyMob mob, Set<EffectKind> active, EffectKind kind, EnemyBodyDraw body,
+                              EnemyStatusSpot at, boolean over, float come) {
+        if (!active.contains(kind) || come <= 0f) {
             return null;
         }
+        float alpha = come * (kind == EffectKind.WET ? at.signAlpha() * (1f - SignNews.ending(mob, kind)) : at.signAlpha());
         return new EnemyHoldDraw(EffectMarkerLooks.of(kind), body, 1f, at.middle(), at.hull(), at.seed(),
-                at.seconds(), at.signAlpha());
+                at.seconds(), alpha, over);
     }
 
     /** The frost on a chilled body, as deep as the slow, swelling for a moment as it lands and fading as it runs out. */
@@ -39,6 +45,6 @@ final class EnemyHoldFrameBuilder {
         }
         float hull = at.hull() * SignNews.swell(SignNews.landing(mob, EffectKind.CHILL, gameTime, interpolationAlpha));
         return new EnemyHoldDraw(MarkerLook.CHILL, body, EnemyRisingFrameBuilder.fullness(mob, EffectKind.CHILL),
-                at.middle(), hull, at.seed(), at.seconds(), at.signAlpha() * (1f - SignNews.ending(mob, EffectKind.CHILL)));
+                at.middle(), hull, at.seed(), at.seconds(), at.signAlpha() * (1f - SignNews.ending(mob, EffectKind.CHILL)), true);
     }
 }

@@ -30,8 +30,6 @@ import java.util.function.Supplier;
 final class HoneySpell implements LevelSpellCaster {
 
     static final float CELLS_PER_SECOND = 10f;
-    /** How long the wall stays on the board's record once its front is at the foot. */
-    private static final int LINGER_TICKS = Math.round(2 * TickRate.TICKS_PER_SECOND);
     /** How deep the front is, in the ticks it moves so far: none who walks up through it slips between two ticks. */
     private static final int FRONT_TICKS = 2;
 
@@ -65,12 +63,13 @@ final class HoneySpell implements LevelSpellCaster {
     public AimPreview preview(SpellAim aim) {
         float edge = this.edge();
         List<AimMark> marks = new ArrayList<>();
+        marks.add(new AimMark.Lane(new Vec2(edge / 2, 0), new Vec2(edge / 2, this.ground.get().board().pixelHeight()), edge));
         for (EnemyMob enemy : this.enemies.getEnemies()) {
             if (enemy.getX() < edge && WallErrands.dropOf(enemy).isPresent()) {
                 marks.add(new AimMark.Unit(enemy));
             }
         }
-        return AimPreview.of(this.ready() && !marks.isEmpty(), marks);
+        return AimPreview.of(this.ready() && marks.stream().anyMatch(AimMark::isUnit), marks);
     }
 
     @Override
@@ -96,7 +95,7 @@ final class HoneySpell implements LevelSpellCaster {
 
     @Override
     public void settle(int gameTime, boolean enemiesOut) {
-        this.wall = this.wall.filter(mark -> gameTime < mark.until() + LINGER_TICKS)
+        this.wall = this.wall.filter(mark -> gameTime < mark.goneBy())
                 .map(mark -> this.takes && enemiesOut ? this.sweptOn(mark, gameTime) : mark);
     }
 

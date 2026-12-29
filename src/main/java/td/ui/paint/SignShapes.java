@@ -82,9 +82,8 @@ final class SignShapes {
                 open.subtract(new Area(disc(0, 0, 0.14)));
                 yield open;
             }
-            case WET -> threeDrops();
             // what has no place on the belt still has a sign, should a belt ever hold it
-            case CHILL, AMBERED, BURN, FREEZE, DAZED, DOOM, BLIGHT, BACKLASH, EFFIGY, SILENCED, ANCHORED, DRAGGED, TARRED, BLEEDING, SOULFIRE,
+            case CHILL, AMBERED, WET, BURN, FREEZE, DAZED, DOOM, BLIGHT, BACKLASH, EFFIGY, SILENCED, ANCHORED, DRAGGED, TARRED, BLEEDING, SOULFIRE,
                     SHIELD, INVISIBLE, SPRINTING, SPELLPROOF, UNYIELDING, HEAL, POISON, IRRADIATED, SELECTION, DISRUPTION,
                     SPAWN_BURST, CRIT_SPARK, AFFIXED, RANK_CHEVRON, RANK_ELITE, RANK_CHAMPION, RANK_BOSS,
                     HASTENED, RESOLVE, EN_GARDE, KNEELING, SEALED, AIM, BLOCKED ->
@@ -106,16 +105,6 @@ final class SignShapes {
                     HASTENED, RESOLVE, EN_GARDE, KNEELING, SEALED, AIM, BLOCKED ->
                 disc(0, 0, 0.5);
         };
-    }
-
-    /** Three drops falling side by side, the middle one lowest. */
-    private static Shape threeDrops() {
-        Area drops = new Area();
-        for (double[] at : new double[][] {{-0.34, -0.12, 0.17}, {0.02, 0.24, 0.24}, {0.38, -0.2, 0.15}}) {
-            drops.add(new Area(disc(at[0], at[1], at[2])));
-            drops.add(new Area(poly(at[0] - at[2] * 0.86, at[1] - at[2] * 0.5, at[0], at[1] - at[2] * 2.3, at[0] + at[2] * 0.86, at[1] - at[2] * 0.5)));
-        }
-        return drops;
     }
 
     /** A bell and its clapper. */

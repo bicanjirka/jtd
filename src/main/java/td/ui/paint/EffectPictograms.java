@@ -62,10 +62,10 @@ final class EffectPictograms {
             Map.entry("effect.withered", "F M12 3.6C16.8 6.4 18.4 11.6 15.2 16C13.6 18.2 11.8 19 10 19.2C8.6 14.6 9 8.4 12 3.6Z ; S M10 19.2C9.4 20.6 8.4 21.4 7 21.8"),
             // Ages: rings within rings, as a tree's years
             Map.entry("effect.ages", "S O12 12 9 ; S O12 12 5.4 ; F O12 12 2"),
-            // Ambered: a drop of resin with something caught in it
-            Map.entry("effect.ambered", "F M12 2.4C12 2.4 19.6 10 19.6 14.6A7.6 7.6 0 0 1 4.4 14.6C4.4 10 12 2.4 12 2.4Z ; K O12 13 1.7 ; K M9.4 16.4H14.6L12 19.6Z ; X M8.4 11L10.4 12.6 M15.6 11L13.6 12.6 M7.6 14.6H10 M16.4 14.6H14"),
-            // Wet: drops falling off it
-            Map.entry("effect.wet", "F M12 7.6C12 7.6 16.6 13.4 16.6 16.6A4.6 4.6 0 0 1 7.4 16.6C7.4 13.4 12 7.6 12 7.6Z ; F M5.4 2.6C5.4 2.6 8 6 8 7.8A2.6 2.6 0 0 1 2.8 7.8C2.8 6 5.4 2.6 5.4 2.6Z ; F M18.8 3.4C18.8 3.4 21.2 6.6 21.2 8.2A2.4 2.4 0 0 1 16.4 8.2C16.4 6.6 18.8 3.4 18.8 3.4Z"),
+            // Ambered: feet stuck in a puddle that draws threads up after them
+            Map.entry("effect.ambered", "F M8.4 2.8H15.6V11.4L19.6 13.2V16H8.4Z ; F M2.4 18.4C2.4 16.4 5 16 6 14C6.6 12.8 8 12.8 8.2 14.2L8.6 17H14.4L15 17.2L20 17C21.4 16.8 21.8 17.6 21.8 18.6C21.8 20.6 17.4 21.6 12 21.6C6.6 21.6 2.4 20.6 2.4 18.4Z"),
+            // Wet: a head with water running down it, a drop off it
+            Map.entry("effect.wet", "S O12 13.4 7 ; F M4.2 13C4.2 7.4 7.6 4.6 12 4.6C16.4 4.6 19.8 7.4 19.8 13V16.2C19.8 17.8 17.4 17.8 17.4 16.2V13C17.4 11.8 15.6 11.8 15.6 13V13.6C15.6 14.8 13.4 14.8 13.4 13.6V12.4C13.4 11.2 11 11.2 11 12.4V17C11 18.8 8.4 18.8 8.4 17V13C8.4 11.8 6.6 11.8 6.6 13V14.4C6.6 15.8 4.2 15.8 4.2 14.4Z ; F M20.6 17.6C20.6 17.6 22.4 20 22.4 21.2A1.8 1.8 0 0 1 18.8 21.2C18.8 20 20.6 17.6 20.6 17.6Z"),
             Map.entry("effect.dead_zone", "S O12 12 9.2 ; S M3.6 12.6H7.4L9 8.6L11 16L12.6 12.6H20.4"),
             // Crack
             Map.entry("effect.cracked", "F M5 4H19A1.5 1.5 0 0 1 20.5 5.5V18.5A1.5 1.5 0 0 1 19 20H5A1.5 1.5 0 0 1 3.5 18.5V5.5A1.5 1.5 0 0 1 5 4Z ; K O6.6 7.1 1 O17.4 7.1 1 O6.6 16.9 1 O17.4 16.9 1 ; X M12.4 4L10.4 9L13.8 12.2L11 16.6L12.2 20"),

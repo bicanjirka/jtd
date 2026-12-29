@@ -33,7 +33,7 @@ public final class AmberSpell implements LevelSpellCaster {
 
     public static final int LIES_TICKS = Math.round(5 * TickRate.TICKS_PER_SECOND);
     /** How far from its middle an enemy's own middle may pass and still touch it. */
-    static final float TOUCH_CELLS = 0.5f;
+    public static final float TOUCH_CELLS = 0.5f;
     /** How long a piece that lies as the round ends is still seen. */
     private static final int GONE_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     /** How far off a lane it may be cast and still land on it. */
@@ -82,7 +82,7 @@ public final class AmberSpell implements LevelSpellCaster {
         }
         int gameTime = this.now.getAsInt();
         this.stock.spend();
-        this.passedOn(lyingFrom(gameTime, spot.get()), gameTime).ifPresent(this.pieces::add);
+        this.passedOn(AmberMark.cast(spot.get(), gameTime, gameTime + LIES_TICKS), gameTime).ifPresent(this.pieces::add);
         return true;
     }
 
@@ -122,7 +122,7 @@ public final class AmberSpell implements LevelSpellCaster {
                 }
                 yield Optional.of(piece);
             }
-            case KILLED, HATCHED -> this.takenOrLying(lyingFrom(gameTime, carrier.position()), gameTime);
+            case KILLED, HATCHED -> this.takenOrLying(AmberMark.shed(carrier.position(), gameTime, gameTime + LIES_TICKS), gameTime);
             case LEAKED -> Optional.empty();
         };
     }
@@ -133,10 +133,6 @@ public final class AmberSpell implements LevelSpellCaster {
         next.ifPresent(taker -> taker.impose(Effect.ambered(DamageSink.none())));
         return next.map(taker -> lying.takenBy(taker, gameTime))
                 .or(() -> Optional.of(lying).filter(left -> gameTime < left.until()));
-    }
-
-    private static AmberMark lyingFrom(int gameTime, Vec2 at) {
-        return AmberMark.lying(at, gameTime, gameTime + LIES_TICKS);
     }
 
     /** The enemy nearest {@code at} that touches amber lying there and carries none. */

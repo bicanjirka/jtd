@@ -22,9 +22,9 @@ class ArcherSpellTest {
     private int tick;
     private final CastStock stock = new CastStock(() -> false);
     private final List<Vec2> shotAt = new ArrayList<>();
-    private final ArcherSpell archers = new ArcherSpell(this.world.enemies(), this.world::level, (from, to, speed, landed) -> {
+    private final ArcherSpell archers = new ArcherSpell(this.world.enemies(), this.world::level, (archer, from, to, speed, landed) -> {
         this.shotAt.add(to);
-        this.world.projectiles().loose(from, to, speed, landed);
+        this.world.projectiles().loose(archer, from, to, speed, landed);
     }, () -> this.tick, this.stock);
 
     private Vec2 house() {

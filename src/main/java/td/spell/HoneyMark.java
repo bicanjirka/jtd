@@ -2,6 +2,7 @@ package td.spell;
 
 import td.enemy.EnemyMob;
 import td.enemy.WallErrands;
+import td.util.TickRate;
 
 import java.util.List;
 
@@ -14,6 +15,9 @@ import java.util.List;
  * @param from  the tick it was cast on
  */
 public record HoneyMark(float edge, float foot, float speed, List<Dragged> dragged, int from) implements LevelSpellMark {
+
+    /** How long the wall stays on the board's record once its front is at the foot. */
+    private static final int LINGER_TICKS = Math.round(2 * TickRate.TICKS_PER_SECOND);
 
     public HoneyMark {
         dragged = List.copyOf(dragged);
@@ -37,6 +41,11 @@ public record HoneyMark(float edge, float foot, float speed, List<Dragged> dragg
     /** The tick its front is at the foot on. */
     public int until() {
         return this.from + (int) Math.ceil(this.foot / this.speed);
+    }
+
+    /** The tick the last of its honey has run off on. */
+    public int goneBy() {
+        return this.until() + LINGER_TICKS;
     }
 
     /** One enemy it took, its way down, and from and until when it is away. */
