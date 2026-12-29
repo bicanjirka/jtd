@@ -98,4 +98,12 @@ SOUNDS = [
           layer("pull", tone([(0, note("D3")), (0.3, note("D2"))], "triangle"), at=0.03, level=[(0, -14), (0.12, 0), (0.42, -60)], attack=0.02, gain=1, drive=4),
           layer("breath", noise("pink"), at=0.04, around=[(0, 900), (0.36, 220)], q=1.6, level=[(0, -18), (0.12, 0), (0.42, -60)], attack=0.02, gain=-6),
           listen_for="The chime of every ready spell, and under it the ground that gives: is it told from the Menhir's?"),
+    # A thick drop that lets go late, rounds itself and lies down, over a low warm fifth.
+    ready("honey",
+          layer("warm", tone(note("D3"), "triangle"), level=[(0, -16), (0.14, 0), (0.28, -4), (0.47, -60)], attack=0.03, gain=-6, drive=4),
+          layer("fifth", tone(note("A3"), "triangle"), level=[(0, -18), (0.18, 0), (0.32, -4), (0.47, -60)], attack=0.03, gain=-4),
+          layer("flow", noise("pink"), above=200, below=[(0, 1300), (0.2, 700), (0.45, 350)], level=[(0, -16), (0.14, 0), (0.26, -5), (0.46, -60)],
+                attack=0.03, gain=-5),
+          layer("drop", tone([(0, 210), (0.05, 350), (0.14, 270)]), at=0.19, attack=0.012, hold=0.04, fall=0.26, gain=-1, drive=3),
+          listen_for="The chime of every ready spell, and under it something slow and thick: is it honey, and is it told from the Menhir's and the Breach's?"),
 ]

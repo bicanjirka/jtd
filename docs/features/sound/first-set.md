@@ -290,6 +290,22 @@ weather's thunder (section 3), and is heard in no wave. What has a place on the 
 | `amb.rift.ghost` | Not in the game either, by the same answer. The same once the Monolith has fallen: cold and hollow, each beat drawn back into the tear; no voice. The times and the level of `amb.rift.swell` | n | one-shot, 9 s | 3 | code | 30 |
 | `amb.rift.opens` | A long tear in the ground widens from a sliver to open within 1.8 s, slow, fast, slow: stone, and a depth under it. Smaller than any boss's fall; -20 LUFS | r | one-shot, under 3.5 s | 1 | code and model | 30 |
 
+### Round 34: the Amber Hive's four spells
+
+The player is the village's beekeeper: in the Siege they guard the hive with its own amber and honey, in the Swarming the village's bowmen and its pond
+help against the brood. What each spell does is in `docs/GAMEPLAY.md`. The game plays none of them until the owner keeps them. `sp.amber.taken` is
+heard every few seconds and `sp.archers.shot` three times a second for 20 s, so the first has the level of **f** and the second lies 3 dB under **m**.
+
+| Id | What it must say | Heard | Kind | Var | Way | R |
+|---|---|---|---|---|---|---|
+| `sp.amber` | The player drops a lump of amber on the lane: heavy, sticky, it lands and stays | n | one-shot, under 0.8 s | 2 | model | 34 |
+| `sp.amber.taken` | It sticks to whoever touched it: a short wet cling, clearly smaller than `sp.amber` | n | one-shot, under 0.4 s; level `few` | 3 | model | 34 |
+| `sp.honey` | A wall of honey comes down the whole comb in 1.3 s and drags everyone down: a broad, thick, falling mass that arrives and settles. The Siege's one big moment a round; no blast, no water. Two versions, the second heavier | r | one-shot, under 2.6 s; it arrives at 1.3 s | 1 | model | 34 |
+| `sp.archers` | The village's bowmen take their post on a roof: feet on wood and bows made ready, human and small | n | one-shot, under 1 s | 2 | model | 34 |
+| `sp.archers.shot` | Two arrows let go at once: string and a short thin flight; soft, short and never tiring | m | one-shot, under 0.25 s; -27 LUFS | 5 | model | 34 |
+| `sp.splash` | The pond leaps over its banks onto everyone round it: one great clean splash and its water falling back. The Swarming's one big moment a round. Two versions, the second heavier | r | one-shot, under 2.5 s | 1 | model | 34 |
+| `ui.spell.ready.honey` | The Honey Wall is open to the player, once a level: the ready chime, and something slow, warm and thick | r | one-shot, under 0.5 s | 1 | code | 34 |
+
 Silent on purpose in this set: damage over time, a status put on or worn off, a heal, an enemy's steps, the
 money of a kill, hover, selection.
 

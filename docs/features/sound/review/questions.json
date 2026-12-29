@@ -172,6 +172,13 @@
     {"id": "menhir-fall", "group": "Small moments that came after the sounds", "name": "The Menhir's stone falls", "shows": "Half a second in the air before it strikes.", "now": "Nothing until the strike."},
     {"id": "captive-goes", "group": "Small moments that came after the sounds", "name": "A Scorcher's captive vanishes", "shows": "It falls in on itself in its tower, 0.2 s before its spell begins.", "now": "Nothing."},
     {"id": "captive-back", "group": "Small moments that came after the sounds", "name": "A Scorcher's captive forms again", "shows": "It takes shape in its tower for 0.8 s after its spell.", "now": "Nothing."},
-    {"id": "aftershock", "group": "Small moments that came after the sounds", "name": "An aftershock", "shows": "The ground bursts again 1 s after a shell.", "now": "The whole blast of a shell once more."}
+    {"id": "aftershock", "group": "Small moments that came after the sounds", "name": "An aftershock", "shows": "The ground bursts again 1 s after a shell.", "now": "The whole blast of a shell once more."},
+    {"id": "hive-amber", "group": "The Amber Hive's spells", "name": "Amber is dropped", "shows": "The player drops a lump of amber on a path.", "now": "Nothing."},
+    {"id": "hive-amber-taken", "group": "The Amber Hive's spells", "name": "Amber is taken", "shows": "An enemy walks into the amber and carries it off.", "now": "Nothing."},
+    {"id": "hive-honey", "group": "The Amber Hive's spells", "name": "The Honey Wall comes down", "shows": "A wall of honey comes down the whole comb in 1.3 s and drags the enemies down with it.", "now": "Nothing."},
+    {"id": "hive-archers", "group": "The Amber Hive's spells", "name": "Archers take their post", "shows": "The village's bowmen step onto a roof.", "now": "Nothing."},
+    {"id": "hive-archers-shot", "group": "The Amber Hive's spells", "name": "The archers shoot", "shows": "Two arrows at once, three times a second for 20 s.", "now": "Nothing."},
+    {"id": "hive-splash", "group": "The Amber Hive's spells", "name": "The Pond Splash", "shows": "The pond leaps over its banks onto every enemy round it.", "now": "Nothing."},
+    {"id": "hive-honey-ready", "group": "The Amber Hive's spells", "name": "The Honey Wall can be cast", "shows": "The spell opens to the player, once a level.", "now": "Nothing."}
   ]
 }

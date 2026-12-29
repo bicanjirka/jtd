@@ -24,6 +24,7 @@ import sys
 import threading
 import time
 from ctypes import wintypes
+from fractions import Fraction
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -77,6 +78,23 @@ WET = kernel.sound(
     "en.raincloud.burst.wet",
     kernel.layer("swell", kernel.noise("pink"), around=[(0, 650), (0.15, 330)], q=0.7, below=1500, attack=0.012, hold=0.03, fall=0.26, gain=0),
     heard="f", level="few", seconds=0.35, air=-20)
+
+# What the honey's renders lack: one broad mass that comes down for 1.3 s, darker as it falls, and settles where it lands.
+HONEY_FALLS = kernel.sound(
+    "sp.honey.falls",
+    kernel.layer("mass", kernel.noise("pink"), above=130, below=[(0, 1300), (1.3, 620), (2.5, 260)],
+                 level=[(0, -15), (0.7, -6), (1.25, 0), (1.55, -5), (2.0, -15), (2.5, -60)], attack=0.03, gain=0, drive=4),
+    kernel.layer("weight", kernel.noise("brown"), above=55, below=[(0, 240), (1.3, 170), (2.5, 110)],
+                 level=[(0, -26), (0.8, -11), (1.25, 0), (1.6, -8), (2.0, -20), (2.5, -60)], attack=0.03, gain=-4, drive=5),
+    heard="r", level="signal", seconds=2.5, air=None)
+
+# The depth of the pond under its leap and its falling back, for the heavier version: a swell with no edge, which a knock would be. It
+# comes after the leap's loudest moment, so that the pond itself stays as loud as in the plain version.
+POND_DEPTH = kernel.sound(
+    "sp.splash.depth",
+    kernel.layer("depth", kernel.noise("brown"), above=50, below=[(0, 420), (0.25, 260), (1.2, 130)], attack=0.25, hold=0.55, fall=1.1, gain=0, drive=6),
+    kernel.layer("body", kernel.noise("pink"), at=0.01, above=180, below=[(0, 1100), (0.4, 500)], attack=0.02, hold=0.06, fall=0.8, gain=-14, drive=3),
+    heard="r", level="signal", seconds=1.9, air=-20)
 
 SACK = kernel.sound(
     "ui.sell.sack",
@@ -169,6 +187,26 @@ GAPES = kernel.sound(
     kernel.layer("crust", kernel.noise("pink"), above=110, below=[(0, 240), (0.9, 1100), (1.8, 260)],
                  level=[(0, -30), (0.45, -13), (0.9, 0), (1.35, -11), (1.8, -24), (2.3, -60)], attack=0.02, gain=-2, drive=3),
     heard="r", level="big", seconds=3.3, air=-20)
+
+MUD_LIFTS = ("TrackType: SFX. A boot lifts out of thick sticky mud, one small round wet squelch that clings. Close dry recording, low and soft, very "
+             "short, fast decay.")
+# The honey: a steady stream of syrup, played at half speed, for how it runs, and a slump of mud for where it lands. The stream has a
+# knock of its own at 0.47 s, as loud as the landing: it steps back there.
+HONEY = shot("sp.honey", "TrackType: SFX. A very thick heavy mass of syrup pours and slides down in one broad slow stream, viscous, gooey, continuous. Close "
+             "dry recording, low and dark, steady.",
+             2.55, heard="r", level="signal", rendered=4, unlined=True, slow=2, reach=1.3, attack=0.04, fade=0.45, below=2400, drive=5, seeds=(3,),
+             ride=([(0, 0), (0.4, 0), (0.44, -8), (0.54, -8), (0.6, 0)],),
+             parts=[part("lands", "TrackType: SFX. A great wall of thick wet mud slumps down slowly, a broad heavy sticky slide that ends in one deep soft thump and "
+                         "oozes to rest. Close dry recording, low and dark.",
+                         1.25, at=1.16, over=-3, rendered=4, seeds=(3,), reach=0.1, attack=0.09, fade=0.6, of="sp.honey", above=110, below=2400)],
+             added=HONEY_FALLS, adds="the broad mass that falls for 1.3 s and settles", over=-4,
+             listen_for="Meant as a wall of honey that comes down for 1.3 s, arrives and settles. Is it thick and slow? Is there water or a blast in it?")
+# One bare crest of a quarter of a millisecond stands alone in the falling back: the short dip of the level is there for it.
+SPLASH = shot("sp.splash", "TrackType: SFX. One huge splash of water in a pond, a great mass of water leaps up at once, then it falls back as heavy drops and "
+              "runs off. Close dry outdoor recording, clean, fading out.",
+              2.49, heard="r", level="signal", rendered=4, unlined=True, reach=0.05, fade=0.5, drive=3, seeds=(4,),
+              ride=([(0, 0), (1.5415, 0), (1.5432, -10), (1.5456, -10), (1.5475, 0)],),
+              listen_for="Meant as a pond that leaps over its banks and falls back. Is it one great splash? Is it larger than en.raincloud.burst?")
 
 # A prompt names the source, what it does and for how long, and the recording, as the model's prompt guide asks, with the tag
 # that guide gives for effects. The model takes no "not": what must be absent is left unsaid or put as its opposite.
@@ -375,6 +413,43 @@ CUES = [
          added=GAPES, adds="the mass and the crust that move with the widening", over=-1,
          listen_for="Meant as a tear that widens, slow, fast, slow. Against the other version: which one is stone? Do its late knocks disturb? Beside "
                     "boss.monolith.fall: is it clearly the smaller?"),
+    # The Amber Hive's four spells (round 34).
+    # The words for resin gave the thud and little of the wet: so what sticks is the render of sp.amber.taken, at half speed, right after it.
+    # The levels moved take out a second landing: the first cling's letting go, and a late knock of the second lump.
+    shot("sp.amber", "TrackType: SFX. A heavy lump of sticky tree resin drops onto packed earth, one thick dull thud with a wet gooey smack, and it stays "
+         "stuck. Close dry recording, short, fast decay.",
+         0.76, heard="n", level="signal", rendered=3, unlined=True, reach=0.02, fade=0.65, drive=4, above=60, below=4000, seeds=(3, 4),
+         ride=([(0, 0), (1, 0)], [(0, 0), (0.52, 0), (0.6, -16)]),
+         parts=[part("cling", MUD_LIFTS, 0.55, at=0.05, over=-5, rendered=3, seeds=(1, 2), reach=0.03, attack=0.01, fade=0.7, slow=2, above=60, below=1800,
+                     ride=([(0, 0), (0.12, 0), (0.2, -13)], [(0, 0), (1, 0)]), of="sp.amber.taken")],
+         listen_for="Meant as a heavy sticky lump that lands and stays. Is it told from sp.menhir, the stone, and from ui.build?"),
+    # As they came, 60 to 90% of their energy lay over 2 kHz, and all three let go with a second hit at 0.255 s: it is one cling, so that goes.
+    shot("sp.amber.taken", MUD_LIFTS,
+         0.38, heard="n", level="few", rendered=3, unlined=True, reach=0.03, fade=0.5, above=60, below=1700, drive=3, seeds=(3, 4, 5),
+         ride=([(0, 0), (0.1, 0), (0.15, -12)], [(0, 0), (0.19, 0), (0.23, -12)], [(0, 0), (0.16, 0), (0.21, -12)]),
+         listen_for="Meant as amber that sticks to who touched it. Is it clearly smaller than sp.amber, and of the same stuff?"),
+    HONEY,
+    HONEY | dict(version="heavier", added=kernel.version(HONEY_FALLS, "heavier", weight=dict(gain=6)), over=0,
+                 listen_for="Beside the plain version, the same with more low weight in what falls: which one is the honey?"),
+    SPLASH,
+    SPLASH | dict(version="heavier", added=POND_DEPTH, adds="a low swell under the leap and the falling back", over=-7,
+                  listen_for="Beside the plain version, the same with more depth under the leap: which one is the pond?"),
+    # The words for both gave the steps alone, the words for a bow being drawn one knock: so the creak is a bending beam's:
+    # of its seeds 1 to 10 the first two are one knock, 4 and 10 creak unevenly, and the rest tick like a ratchet.
+    shot("sp.archers", "TrackType: SFX. A few quick footsteps of men in soft leather boots on a wooden roof, then a wooden bow creaks as it is drawn. Close dry "
+         "outdoor recording, small, short.",
+         0.9, heard="n", level="signal", rendered=3, unlined=True, reach=0.5, fade=0.35, drive=8, seeds=(3, 1),
+         parts=[part("creak", "TrackType: SFX. Dry wood bends and creaks slowly, one soft low groaning creak of a wooden beam under strain. Close dry recording, quiet.",
+                     0.5, at=(0.44, 0.48), over=-7, rendered=3, seeds=(10, 4), reach=0.3, attack=0.03, fade=0.5, below=2500)],
+         listen_for="Meant as bowmen who step onto a roof and bend their bows. Are they people, and few? Is the wood a roof's?"),
+    # Words for two arrows at once gave a low thump with no flight in it, words for a pluck one bare note. Seeds 1 and 4 hold a note
+    # outside the key, at 469 Hz, which three a second would drum in; seed 7 is a row of five even beats. All
+    # lay in one band round 830 Hz: it is dipped, and each take has a pitch of its own.
+    shot("sp.archers.shot", "TrackType: SFX. A wooden bow shoots an arrow, a soft low twang of the string and a short thin whoosh of the arrow leaving. Close "
+         "dry recording, quiet, very short, fast decay.",
+         0.24, heard="m", level=("L200", -27), rendered=3, unlined=True, reach=0.02, fade=0.7, attack=0.004, below=4500, dipped=(830, 1.5, -7),
+         pitched=(-2, -1, 0, 1, 2), seeds=(2, 3, 5, 6, 8),
+         listen_for="Meant as a bow's string and a short thin flight. Three a second for 20 s: does it tire? Is it told from tw.burst.throw?"),
 ]
 # The reason for a flag left standing, by its name.
 AS_IT_CAME = "the render's own, left in: nothing of this first batch is filtered but what lies under 25 Hz"
@@ -585,20 +660,20 @@ def make(cue, rendered, take, source):
     broken = [f"BROKEN RENDER, seed {seed}: peak {np.abs(wave).max():.1f} times full scale" for seed, wave in zip(seeds, waves)
               if np.abs(wave).max() > BROKEN]
     for number, wave in enumerate(waves):
-        x = played(cue, wave)
+        x = played(cue, wave, number)
         if "apart" in cue:
             x = spaced(cue, shaped(cue, x), seeds[number])
         else:
-            x = tamed(cue, looped_cut(cue, shaped(cue, x))) if looped else event(cue, shaped(cue, x))
+            x = tamed(cue, looped_cut(cue, shaped(cue, x))) if looped else ridden(cue, event(cue, shaped(cue, x)), number)
         own = kernel.level_of(x, "I" if looped else "L200", looped)
         for part in parts(cue):
-            layer = shaped(part, played(part | {"unlined": cue.get("unlined")}, rendered[part["id"]][number]))
+            layer = shaped(part, played(part | {"unlined": cue.get("unlined")}, rendered[part["id"]][number], number))
             if looped:
                 layer = turned(part, tamed(part, looped_cut(part, layer)))
                 x = x + layer * kernel.amplitude(own + part["over"] - kernel.level_of(layer, "I", True))
             else:
                 at, over_it = (part[key][number] if isinstance(part[key], tuple) else part[key] for key in ("at", "over"))
-                x = joined(x, event(part, layer), own + over_it, at)
+                x = joined(x, ridden(part, event(part, layer), number), own + over_it, at)
         if "added" in cue:
             x = joined(x, kernel.family(cue["added"])[0][0][""], own + cue["over"])
         x = kernel.driven(x, cue["drive"], looped) if "drive" in cue else x
@@ -624,10 +699,14 @@ def make(cue, rendered, take, source):
         "model": NAME, "prompt": cue["prompt"], "seeds": seeds, "steps": STEPS, "rendered_seconds": cue["rendered"]}
         | {part["id"].rsplit(".", 1)[1]: {"prompt": part["prompt"], "seeds": [seed for _, seed in asks(part)],
                                           "rendered_seconds": part["rendered"]} for part in edges(cue)}
-        | ({"parts": [{key: part[key] for key in ("name", "of", "prompt", "seeds", "rendered", "cross", "at", "over", "slow", "above", "below", "tamed", "turned") if key in part}
+        | ({"parts": [{key: part[key] for key in ("name", "of", "prompt", "seeds", "rendered", "cross", "at", "over", "slow", "above", "below", "ride", "tamed",
+                                                    "turned") if key in part}
                        for part in cue["parts"]]} if "parts" in cue else {})
         | ({"added": f"a layer from code, {cue['over']} dB against the render: {cue['adds']}"} if "added" in cue else {})
         | ({"driven": f"its crests rounded by a drive of {cue['drive']} dB"} if "drive" in cue else {})
+        | ({"ridden": f"the render's level moved along (seconds, dB), a list for each take: {list(cue['ride'])}"} if "ride" in cue else {})
+        | ({"pitched": f"moved by {', '.join(f'{steps:+g}' for steps in cue['pitched'])} semitones, and as much faster or slower"} if "pitched" in cue else {})
+        | ({"dipped": f"{cue['dipped'][2]} dB in a band round {cue['dipped'][0]} Hz, Q {cue['dipped'][1]}"} if "dipped" in cue else {})
         | ({"order": cue["order"]} if "order" in cue else {})
         | ({"slowed": f"played {cue['slow']} times slower, and so lower"} if "slow" in cue else {})
         | ({"thinned": f"high-pass at {cue['above']} Hz, 12 dB an octave"} if "above" in cue else {})
@@ -640,21 +719,39 @@ def make(cue, rendered, take, source):
         standing, notes + broken + cue.get("notes", []))
     print(f"    {family}: target {target:g} {measure}", flush=True)
     if take.number:
-        enter(f"| `set1/{take.package}/r*/{cue['id']}*` | `{source}` | {licence} | jTD, with {NAME} |\n")
+        enter(f"| `set1/{take.package}/r*/{family}*` | `{source}` | {licence} | jTD, with {NAME} |\n")
 
 
-def played(cue, wave):
-    """The render in the cue's channels, without its rumble, the decoder's lines where they go, and at the cue's speed."""
+def played(cue, wave, number=0):
+    """The render in the cue's channels, without its rumble, the decoder's lines where they go, and at the cue's speed and the take's pitch."""
     x = kernel.filtered(wave.mean(axis=1, keepdims=True) if cue["channels"] == 1 else wave, "above", 25, 0.7, False)
     x = unlined(x) if cue.get("unlined") else x
-    return signal.resample_poly(x, cue["slow"], 1, axis=0) if "slow" in cue else x
+    x = signal.resample_poly(x, cue["slow"], 1, axis=0) if "slow" in cue else x
+    if "pitched" in cue:
+        speed = Fraction(2 ** (cue["pitched"][number] / 12)).limit_denominator(100)
+        x = signal.resample_poly(x, speed.denominator, speed.numerator, axis=0)
+    return x
 
 
 def shaped(cue, x):
     """The render within its cue's filters, if it has any: only for a sound whose renders miss the palette by measurement."""
     for kind in ("above", "below"):
         x = kernel.filtered(x, kind, cue[kind], 0.7, False) if kind in cue else x
+    if "dipped" in cue:
+        hz, q, db = cue["dipped"]
+        x = x + (kernel.amplitude(db) - 1) * kernel.filtered(x, "around", hz, q, False)
     return x
+
+
+def ridden(cue, x, number):
+    """The take with its level moved along the points of its `ride`, their corners rounded so that no bend makes an edge."""
+    if "ride" not in cue:
+        return x
+    points = cue["ride"][number]
+    n, soft = len(x), min(round(0.012 * kernel.RATE), max(1, round(min(np.diff([at for at, _ in points])) * kernel.RATE / 2)))
+    window = np.hanning(soft + 2)[1:-1]
+    level = np.interp(np.arange(-soft, n + soft) / kernel.RATE, *np.array(points, dtype=float).T)
+    return x * kernel.amplitude(np.convolve(level, window / window.sum(), "same")[soft:soft + n])[:, None]
 
 
 def unlined(x):

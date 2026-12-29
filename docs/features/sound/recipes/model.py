@@ -9,6 +9,8 @@ def shot(id, prompt, most, *, heard, level, rendered, reach=0.05, fade=0.4, chan
     `prompt` may be a list, one for each take; `seeds` has a seed for each. Of the further values:
     `slow` plays the render that many times slower, and so lower; `unlined` takes the decoder's steady lines out of it;
     `drive` rounds the highest crests by that many dB, for a sound the ceiling would hold down;
+    `ride` moves the level of the render, or of a part, for one event too many: a list of (seconds, dB) for each take;
+    `pitched` moves each take by so many semitones, its length with it; `dipped` is (Hz, Q, dB), a band made quieter;
     `parts` are further renders laid in; `of` names the id whose renders in raw/ are taken;
     `added` lays a layer of the kernel's over each take's start, `over` dB against it;
     `order` is "sequence" where the game plays the takes in their order;
