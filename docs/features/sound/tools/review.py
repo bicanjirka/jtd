@@ -9,6 +9,7 @@ Exit code 1 means that something is missing.
 import argparse
 import base64
 import hashlib
+import io
 import json
 import re
 import shutil
@@ -16,6 +17,8 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import soundfile
 
 import catalogue
 
@@ -218,11 +221,13 @@ def shipped(doubts, changed, problems):
                                       and key[0].startswith(name.rsplit(".", 1)[0]) and key[1] == name.rsplit(".", 1)[1]), {})
         level = levels.get(name, 0.0)
         group = "music" if music else catalogue.PREFIXES[name.split(".")[0]]
+        # What the player hears once is small enough for a pack, whatever its group.
+        packed_too = group not in SINGLY or all(path.suffix == ".wav" for path, _ in own)
         for path, _ in own:
-            if group in SINGLY:
+            if not packed_too:
                 shutil.copyfile(path, SITE / "audio" / path.name)
             else:
-                packs.setdefault(group, []).append({"src": path.name, "data": base64.b64encode(path.read_bytes()).decode()})
+                packs.setdefault(group, []).append({"src": path.name, "data": base64.b64encode(lossless(path)).decode()})
         listed.append({"id": name, "group": group, "say": told.get("say", ""),
                        "when": told.get("when", ""), "heard": told.get("heard", ""), "music": music,
                        "loop": name in loops or music and name not in ("mus.twins.intro", "mus.twins.end", "mus.menu.theme.out.bed", "mus.monolith.intro",
@@ -230,10 +235,20 @@ def shipped(doubts, changed, problems):
                                                                               "mus.haunting.intro", "mus.haunting.graves", "mus.haunting.wakes", "mus.haunting.end"),
                        "level": level, "master": float(master[1]) if master else 0.0, "doubt": doubts.get(name, ""), "changed": changed.get(name, ""),
                        "said": said.get(name, []), "version": f"{digest(path for path, _ in own)}{level:+g}",
-                       "files": [{"src": path.name, "part": part} for path, part in own], "pack": group not in SINGLY})
+                       "files": [{"src": path.name, "part": part} for path, part in own], "pack": packed_too})
     for group, packed_files in packs.items():
         write_lines(f"audio-{group}.json", packed_files)
     return listed
+
+
+def lossless(path):
+    """The very samples of the file in a third of its room, which every browser decodes; an Ogg as it is."""
+    if path.suffix != ".wav":
+        return path.read_bytes()
+    samples, rate = soundfile.read(path, dtype="int16")
+    packed_file = io.BytesIO()
+    soundfile.write(packed_file, samples, rate, format="FLAC", subtype="PCM_16")
+    return packed_file.getvalue()
 
 
 def said_before():

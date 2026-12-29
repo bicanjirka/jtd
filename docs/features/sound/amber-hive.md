@@ -9,7 +9,7 @@ sound of it. Ids that are not in `Cue` are proposals. How a sound is made and ju
 - **Rounds 36 and 37 are judged, and all that the owner kept is in the game** (`verdicts/2026-12-29-hive.json`): the Siege's music is the
   sketch hearth, the Swarming's the sketch resin (`mus.swarm.sketch.5`, whose kalimba is lumps of amber); the beds of the village and of the hive
   play 6 dB lower, the door is the plain one, and the cocoon lost its sharp top. No sound of the level is open.
-- **The review page** is not built anew yet: it stood at 254.7 of its 256 MiB, so room for this level's music has to be made there first. It is due now.
+- **The review page** holds the level in three moments of its own: the village, the turn and the hive between waves.
 - The working files are in `audition/hive-r36/` of the checkout with the rounds.
 
 ### What the list below still lacks

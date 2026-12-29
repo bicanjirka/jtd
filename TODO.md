@@ -895,6 +895,23 @@ En Garde. A player who has learned one reads the other wrong, and an enemy popup
 **Approach**: rename the enemy's side of each pair, then let one test hold titles unique across the four enums, but for an
 ability named after the effect it gives.
 
+### The sound review page is full
+
+It stands at 254.7 of its 256 MiB, so the next level's films do not fit, and the menu's theme with its way out into a level is heard in no moment:
+the script `MenuIntoLevels` takes over three minutes. `review.py` ends with exit code 1 for it.
+
+- **Where:** `docs/features/sound/tools/review.py`, `docs/features/sound/review/questions.json`.
+- **Approach:** the films are 156 MiB of it and the clips 57: drop films of moments the owner has long judged, or cut the clips out of the films by
+  their time in place of files of their own. Then a shorter way from the menu into two levels.
+
+### A seeded play of `RenderPulseTest` runs out of its time in a fresh folder
+
+`aSeededPlayWithAWholePulseAfterEveryTickEndsAsOneWithout` takes 0.9 s alone and took 6.5 s, over the 5 s every test has, in the first `mvn verify` of two
+new worktrees (2026-12-29). The second build of each passed, so it looks like a cold start under the whole suite, which was not proved.
+
+- **Where:** `src/test/java/td/RenderPulseTest.java`, `src/test/resources/junit-platform.properties`.
+- **Approach:** find what the first run waits for; then a shorter play, or a time of its own for this test.
+
 ## Levels
 
 ### The late game is over-supplied: the order of work
@@ -916,7 +933,8 @@ They are tuned (`docs/TUNING.md`, "The Amber Hive's rounds") on defences drawn b
 level through, in code or by hand, so three things are open: whether the best play clears it with no life lost, how much of its purse stays
 unspent (rounds 11, 12 and 14 are held by what already stands), and how far the Grandmaster's 12 power is from what such a play holds. Players that
 buy at random mostly lose at him: 4 of 200 won the level, against 24 on The Storm Ridge. All of it was measured before the river closed nine more
-cells between hive and forest (128 of 137 stay free), five of them at the forest crossroads, whose cells reach every route.
+cells between hive and forest, five of them at the forest crossroads, whose cells reach every route, and before the city took three more south of its wall
+(125 of 137 stay free).
 
 - **Where:** `src/main/resources/td/level/amber-hive.waves`.
 - **Approach:** `PlayCheck --level hive --players best`, then `BossCheck --level hive` for `knight` and `warden`. A leak in round 8: `tough50`. The
