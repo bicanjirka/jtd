@@ -1,5 +1,5 @@
 {
- "read": "2026-12-29, round 34, the Amber Hive's spells, from the store of their own page",
+ "read": "2026-12-29, rounds 34 and 35, the Amber Hive's spells, from the store of their own page",
  "ratings": [
   {
    "id": "sp.amber_model_r34",
@@ -84,6 +84,18 @@
     "verdict": "keep",
     "way": "model"
    }
+  },
+  {
+   "id": "sp.honey_model--greater_r35",
+   "data": {
+    "gain_db": 0,
+    "id": "sp.honey",
+    "note": "",
+    "round": 35,
+    "saved_at": "2026-12-29T08:46:46.392Z",
+    "verdict": "keep",
+    "way": "model, greater"
+   }
   }
  ],
  "comparisons": [
@@ -105,6 +117,33 @@
       "round": 34,
       "shown_as": "B",
       "way": "model, heavier"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sp.honey_model--greater-r35_model--runnier-r35_model-r35",
+   "data": {
+    "best": "model, greater",
+    "blind_best": "A",
+    "id": "sp.honey",
+    "note": "",
+    "saved_at": "2026-12-29T08:46:46.392Z",
+    "ways": [
+     {
+      "round": 35,
+      "shown_as": "A",
+      "way": "model, greater"
+     },
+     {
+      "round": 35,
+      "shown_as": "B",
+      "way": "model, runnier"
+     },
+     {
+      "round": 35,
+      "shown_as": "C",
+      "way": "model"
      }
     ]
    }

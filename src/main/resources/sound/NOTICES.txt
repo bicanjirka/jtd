@@ -122,6 +122,7 @@ sp.archers
 sp.archers.shot
 sp.dragonflight
 sp.eagles
+sp.honey
 sp.menhir
 sp.menhir.end
 sp.shockwave

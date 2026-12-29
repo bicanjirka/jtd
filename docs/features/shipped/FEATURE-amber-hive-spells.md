@@ -1,6 +1,6 @@
 # Feature Request: The Amber Hive's own spells
 
-Status: implemented. One sound, the Honey Wall's, waits for the owner's ear ("Open questions").
+Status: implemented, its sounds kept by the owner.
 
 ## Summary
 
@@ -37,6 +37,4 @@ The rules and the numbers are in `docs/GAMEPLAY.md`, "The Amber Hive gives Amber
 
 ## Open questions
 
-- The Honey Wall comes down unheard: the owner wants its sound creamier and runnier. The new takes are on the page that
-  `docs/features/sound/first-set.md` names under round 34.
 - Whether the numbers hold in play: `PlayCheck` has not played The Amber Hive (`TODO.md`, "The Amber Hive's rounds wait for the long play").

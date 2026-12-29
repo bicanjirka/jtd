@@ -271,6 +271,7 @@ final class CueRules {
                 row(Cue.SP_EAGLES, ownAct()),
                 row(Cue.SP_EFFIGY, ownAct()),
                 row(Cue.SP_HEX, few()),
+                row(Cue.SP_HONEY, ownAct()),
                 row(Cue.SP_LIGHTFALL, ownAct()),
                 row(Cue.SP_LONGSHOT_AIM, loop()),
                 row(Cue.SP_LONGSHOT_SHOT, ownAct()),

@@ -293,7 +293,7 @@ weather's thunder (section 3), and is heard in no wave. What has a place on the 
 ### Round 34: the Amber Hive's four spells
 
 The player is the village's beekeeper: in the Siege they guard the hive with its own amber and honey, in the Swarming the village's bowmen and its pond
-help against the brood. What each spell does is in `docs/GAMEPLAY.md`. The owner kept all but `sp.honey`, which is made anew. `sp.amber.taken` is
+help against the brood. What each spell does is in `docs/GAMEPLAY.md`. The owner kept all, `sp.honey` in the greater version of round 35. `sp.amber.taken` is
 heard every few seconds and `sp.archers.shot` three times a second for 20 s, so the first has the level of **f** and the second lies 3 dB under **m**.
 
 The owner hears them on a page of their own, <https://claude.ai/artifact/AT1PJ5rhf3qMTBVunWDZSG> (private), since the catalogue has no room for another

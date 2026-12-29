@@ -44,8 +44,7 @@ final class LevelSpellSoundings {
                 case AmberMark amber -> this.listAmber(amber);
                 case ArcherMark archers -> this.listArchers(archers);
                 case SplashMark splash -> this.heard.addRecent(Cue.SP_SPLASH, SoundSource.game(), splash.from(), splash.at().x());
-                case HoneyMark _ -> {
-                }
+                case HoneyMark honey -> this.heard.addRecent(Cue.SP_HONEY, SoundSource.game(), honey.from(), honey.edge() / 2);
             }
         }
         for (SpellBar.Slot slot : this.bar.slots()) {

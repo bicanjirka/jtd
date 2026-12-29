@@ -86,6 +86,7 @@ EXCEPTIONS = (
     Row("amb.rift.ghost", "a later popup, 2026-12-27: the level has no background sound, its music is enough; the takes are kept"),
     Row("amb.rift.swell", "the same; of round 31 the pure version was the better one"),
     Row("tw.mortar.blast", "kept in its heavier take", "code, heavier", 1, ".heavier"),
+    Row("sp.honey", "kept in its greater take, chosen blind of three", "model, greater", 35, ".greater"),
     Row("loop.blind", "kept in its hollow take", "code, hollow", 5, ".hollow"),
     Row("loop.jam", "kept in its growling take", "code, growl", 6, ".growl"),
     Row("sp.iceshockwave", "kept, then replaced by a loop for as long as the ring grows: loop.iceshockwave"),

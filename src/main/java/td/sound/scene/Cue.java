@@ -231,6 +231,7 @@ public enum Cue {
     SP_EAGLES("sp.eagles", CueKind.ONCE),
     SP_EFFIGY("sp.effigy", CueKind.ONCE),
     SP_HEX("sp.hex", CueKind.ONCE),
+    SP_HONEY("sp.honey", CueKind.ONCE),
     SP_LIGHTFALL("sp.lightfall", CueKind.ONCE),
     SP_LONGSHOT_AIM("sp.longshot.aim", CueKind.LOOP),
     SP_LONGSHOT_SHOT("sp.longshot.shot", CueKind.ONCE),
