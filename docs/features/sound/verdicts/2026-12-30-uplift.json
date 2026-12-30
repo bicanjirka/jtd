@@ -1,5 +1,5 @@
 {
- "read": "2026-12-30, the order for round 50, given in the session",
+ "read": "2026-12-30, round 50, the order and the verdict, both given in the session",
  "ratings": [],
  "notes": [
   {
@@ -7,6 +7,12 @@
    "where": "the session, 2026-12-30, before the round",
    "round": 50,
    "note": "every finished track is to be lifted by MUSIC.md without a big change, and all of them mastered to one another: the main theme, the levels' music and the bosses' fights, but not the Monolith, the Caldera and the Warden; the takes go on a branch without a sitting before"
+  },
+  {
+   "id": "mus",
+   "where": "the session, 2026-12-30, after hearing each part old and new on a page of its own, <https://claude.ai/artifact/6YaGvbfRH8tRr5LV5ikJzh> (private)",
+   "round": 50,
+   "note": "all ten kept, the new version in every case; a very good improvement; no piece was rated or noted by itself"
   }
  ]
 }
