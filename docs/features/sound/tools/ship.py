@@ -67,7 +67,7 @@ EXCEPTIONS = (
     Row("mus.swarm.sketch.5.bed", "the owner's order in the session, 2026-12-30: lift every finished track but three; checked by measurement alone, not yet heard by the owner; before, the direction flight, round 37", "score", 50, ".sketch.5"),
     Row("mus.swarm.*", "sketches, made to choose a direction"),
     Row("mus.grandmaster.sketch.*", "sketches, made to choose a direction"),
-    Row("mus.grandmaster.*", "kept on the page of round 42, as a whole fight", "score", 42),
+    Row("mus.grandmaster.*", "the owner's order in the session, 2026-12-30: lift every finished track but three; checked by measurement alone, not yet heard by the owner; before, round 42, as a whole fight", "score", 50),
     Row("mus.rift.calls.bed", "the owner's order in the session, 2026-12-30: lift every finished track but three; checked by measurement alone, not yet heard by the owner; before, the longer Calls, round 22", "score", 50, ".calls"),
     Row("mus.rift.*", "sketches, made to choose a direction"),
     Row("mus.monolith.intro", "the owner in a popup, 2026-12-30: the lifted version night", "score", 44),

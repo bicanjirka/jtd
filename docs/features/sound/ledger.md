@@ -336,6 +336,7 @@ A row that says Apache-2.0 is of jTD's own work from before the project went ove
 | `set1/M2/r50/mus.twins.*` | `recipes/M2/twins_lift.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M3/r50/mus.keeper.*` | `recipes/M3/keeper_lift.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/M7/r50/mus.haunting.*` | `recipes/M7/haunting_lift.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
+| `set1/M9/r50/mus.grandmaster.*` | `recipes/M9/grandmaster_lift.py` | PolyForm-Noncommercial-1.0.0; its sampled instruments MIT (MuseScore_General) | jTD |
 | `set1/E1/r*/amb.thunder.near*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
 | `set1/E1/r*/amb.sand.worm*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |
 | `set1/E1/r*/amb.hour.back*` | `recipes/E1/grounds.py` | PolyForm-Noncommercial-1.0.0 | jTD |

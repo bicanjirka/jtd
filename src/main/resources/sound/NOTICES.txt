@@ -164,6 +164,7 @@ What code added to them is under the PolyForm Noncommercial License 1.0.0. No pa
 --------------------------------------
 
 mus.grandmaster.bare
+mus.grandmaster.breaks
 mus.grandmaster.end
 mus.grandmaster.gathers
 mus.grandmaster.intro
@@ -369,26 +370,26 @@ mus.caldera.rages.shut.1.ogg  8d683334db1c6c4d3a05eade4d0aaf02666d7bf73fbb668260
 mus.caldera.walks.base.1.ogg  34a7cfd9dc508f3d00f11019a94e4e8350c08a76da52c4eb54e8e7403756af8f
 mus.caldera.walks.open.1.ogg  b9d973c664031c8937cece9cb06f7d4a42185abe6bb7871d9c0803b1b11dfe3f
 mus.caldera.walks.shut.1.ogg  93699a7c6b3a43aed49a8cf3903021d8da4db3bd3758b080e1a5158aad4bfdb3
-mus.grandmaster.bare.1.ogg  225ff7845ae86fc14e3a83ea4e047a3f6c4cd010de2a0700a6983d21fe0de8c5
-mus.grandmaster.breaks.1.ogg  12daba5df513f4682363cd439de6f898daf14e0e5fe9078050318544006edecf
-mus.grandmaster.end.1.ogg  49f8b4817ed14d6752424401ac208e09f17a180dbce8e94e6fe7e86df51f7b53
-mus.grandmaster.gathers.1.ogg  63b298d6d329f3eee06494a1ea622b70aec497671d2437df9382a6e8b369fd36
-mus.grandmaster.guard1.1.ogg  109fb986d87b59a875183edca3d19f48681b553adb34aa9c6cda41f0526514dd
-mus.grandmaster.guard2.1.ogg  e646d315afe433ef924d748877f2ec8447b1f8998151fa86186f7b101967b431
-mus.grandmaster.guard3.1.ogg  dad52d2d1428a21ced18d50804b29c6bfbe8d41fada586050ff816c78acbbe42
-mus.grandmaster.guard4.1.ogg  f7bb8e29fc55403728a4953b8801972479d327c6374c3d74c0d6337f9cc91e12
-mus.grandmaster.guarded.1.ogg  54689c5a00ae971b6099c39544c5777a4dfd18d92db8d086e27abcb1233773ea
-mus.grandmaster.hunt.1.ogg  31476e80f124539da933ef28619a4f199dde989f75b3eea8a868435d988d48ee
-mus.grandmaster.hunted.1.ogg  95cb0282738482416ace85e8042dd6004da0e99a24817bf73d6ed9f0d6bcb9e7
-mus.grandmaster.intro.1.ogg  8ca61cde8fb90e974996cb40b6602733be1845ddf4264408b5141de7671059ef
-mus.grandmaster.king.1.ogg  dcc4a5eb8791b53d3cceff507b4b20afee90c269d3b9d7110a18444dffe27649
-mus.grandmaster.last.1.ogg  efcf71cb61c960696fe9a5be4e10bd29222ec27c82d1d0aea4733ca01291cdf9
-mus.grandmaster.learned.1.ogg  82762895f6dd5b4d3150117b2a4f24e37ecb0ccbf420ea1c69b6a831b923f5eb
-mus.grandmaster.run1.1.ogg  0676a07cf2a7d8c7162d26dc65ea92a7ddc481b357b21bfbabf205835a73cda8
-mus.grandmaster.run2.1.ogg  dba1c4cb24deb72c6757f94f2e62d61ea7d075ecb6e66973e9309a8995e5be60
-mus.grandmaster.run3.1.ogg  6683f711469c478024e55c7db4e1e803d3f18e3c88a9f6cd185f52221a3794a9
-mus.grandmaster.run4.1.ogg  d03f02a05f155db763ef7c580819392c64c79745d44ca1665e8208e16c118fe1
-mus.grandmaster.run5.1.ogg  e80bd6edf8ee827e893011d951f1dcb526ef611320ea1c0e6830ff3dc2be0397
+mus.grandmaster.bare.1.ogg  1ff263aef6dfc7a027b7ed18d384ee3bb0c11180d0fdd356af0b6d5137aaa48d
+mus.grandmaster.breaks.1.ogg  177d5e605883a9ea072d32424011139db54ffb9a5de6123ae3736dab639228f9
+mus.grandmaster.end.1.ogg  dc23df05cd9f17d89c888834f24a0fa62c0e28aa68a641f003a45b4a53e02b0c
+mus.grandmaster.gathers.1.ogg  2d3600ff0972381c1dc9b26fa8baf1b5e7d3cb4cda251054373fd53b665b8eb3
+mus.grandmaster.guard1.1.ogg  b1fecadf114accb751828bc576fffebb127c1ac97125a886ed82fc22c40ee553
+mus.grandmaster.guard2.1.ogg  874fc04b26dbb6e073666a4829313ad2bf36ccf4c5a58d7c713ed5b8e71c7f9f
+mus.grandmaster.guard3.1.ogg  4cb9886f0241d61c0b443c7b5dcfc4448009a0c9b009b55eb61d0d40c4d49b15
+mus.grandmaster.guard4.1.ogg  caa9c11907a2c8c7beb57b2dc3a3916fa099fd2e9d7a8510d2a3892f255220e8
+mus.grandmaster.guarded.1.ogg  422ba4a11e89afcb6f035f4d3c90bc5622267bdcae7f70414d29488acba6e59d
+mus.grandmaster.hunt.1.ogg  0b99cbe77d1264985177d8eb695ad382ca6a6daa3a5c8424553977f34867725d
+mus.grandmaster.hunted.1.ogg  4ac23f490fb6e6b71cb72249387e562a71bb6cb1db96e2a14487320952207fdf
+mus.grandmaster.intro.1.ogg  f80416636a96a8477d27c4a9e206e87a905d874eb19a948249b5adba366fa081
+mus.grandmaster.king.1.ogg  7abe64c7bccaaec47d2816f3030ba1422a17dbb83253bc8a0d4b05030d9cc6ee
+mus.grandmaster.last.1.ogg  7a777fcea0099766b9ea48afdbdcd33ceb874c49183a28517cfc734e7f7781fb
+mus.grandmaster.learned.1.ogg  c85b3dd03c30c3bcb4fc2ecf53c46c5f1dbe06e644ec5c83c940529e09226e3e
+mus.grandmaster.run1.1.ogg  47c721becc685f8e1be1aaf015c5236cfff72cf91f78a8f2c0dd5c7cb54fa0e7
+mus.grandmaster.run2.1.ogg  6b991662b778746ecb084dface4d9bd3be78473914c0ed66f5eea7c91d078953
+mus.grandmaster.run3.1.ogg  f024433be60ab48a216f4fca5811d2952e8e59e6f0a616348efed1e24f486041
+mus.grandmaster.run4.1.ogg  a07f9fa4d101990607ca63e924d3bc928e8dd723c728bd26cee0a0b248e59275
+mus.grandmaster.run5.1.ogg  a0a86c2054592d89c64ab79dc0e13bfe9dbe2aea8e2460280dbb7203a91514b6
 mus.haunting.end.1.ogg  02bb72db0632d2615fee92c50dadf5087fb860367fe9bb7244bad5564a693b58
 mus.haunting.graves.1.ogg  bc740150cefbe20c28f9ff6e1f7955c804acb9c2600333c17b1f6224e633bcc1
 mus.haunting.hood.1.ogg  a2ce8f32fa86ebbbbe9b6c2054def9a79894b8e357e2036f4f7b265967a5d5ed
