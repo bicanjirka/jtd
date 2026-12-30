@@ -58,7 +58,7 @@ EXCEPTIONS = (
     Row("mus.keeper.stand", "the same", "score", 12),
     Row("mus.keeper.turned", "the same", "score", 12),
     Row("mus.keeper.*", "sketches, and the layers and bridges of the changes that were not chosen"),
-    Row("mus.hour.bed", "the owner in the session, 2026-12-26: the sketch memory, without a background sound", "score", 16),
+    Row("mus.hour.bed", "the owner's order in the session, 2026-12-30: lift every finished track but three; checked by measurement alone, not yet heard by the owner; before, the sketch memory, round 16, without a background sound", "score", 50),
     Row("mus.hour.sketch.*", "sketches, made to choose a direction"),
     Row("mus.menu.theme.bed", "the owner's order in the session, 2026-12-30: lift every finished track but three; checked by measurement alone, not yet heard by the owner; before, the sketch octave, round 29", "score", 50),
     Row("mus.menu.theme.out.bed", "the same: its way out into a level", "score", 50),
