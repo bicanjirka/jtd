@@ -75,6 +75,11 @@ final class RenderPulse<F> {
         return new Described<>(frame, this.sceneOf(frame, game, time, speed));
     }
 
+    /** Whether a boss's fall is still being heard out at {@code time}. */
+    boolean isFallHeard(int time) {
+        return this.scenes.isFallHeard(time);
+    }
+
     /**
      * What is heard of the moment {@code frame} shows; it reads only, so whoever times it may ask again. Silent for the
      * rest of a game whose scene failed: it would fail at every pulse, and the frame must not go with it.

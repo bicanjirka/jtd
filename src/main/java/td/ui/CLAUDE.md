@@ -32,6 +32,8 @@
   position, a heading) and for a moment, which reports an event (a shot, a reload, a rise, a burst); it respects
   pause and fast-forward. No tick runs through a boss's turn into a phase, which is drawn by its own share
   (`MobPhase.turnShare`) and lasts as `TurnLengths` says.
+- A rare moment on the tick clock that must not be missed in a fast game (a boss's fall) joins `ShowLengths.SlowMoments`,
+  which slows the loop to normal speed for it (ADR 0064).
 - The wall clock (`animationSeconds`) only for idle life (a light, a scan, path chevrons, emissions), for the
   answer to a player's act that must read while paused (a sale), and for damage numbers, which live in screen time at
   every speed (ADR 0040); it keeps running while paused.

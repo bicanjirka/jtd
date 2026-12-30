@@ -53,6 +53,8 @@ final class LoopDriver<F> {
     private volatile boolean resultsAsked;
     /** The tick by which the last death has read. */
     private volatile int readAt;
+    /** The player wants what the game is slowed for at their own speed: set by the EDT, cleared once a fast game shows no such thing. */
+    private volatile boolean playsOn;
     /** Counts the games the EDT put in play, so that what an earlier one ended with reaches no later one. */
     private volatile int game;
 
@@ -60,7 +62,7 @@ final class LoopDriver<F> {
      * @param devChanges runs the dev panel's queued changes, once a frame
      * @param tickDump   the board after the tick of that time, as text for the debug log
      * @param eventDispatch runs a task on the EDT, later
-     * @param lengths how long a boss's turn and the last death take to show
+     * @param lengths how long a boss's turn and the last death take to show, and what a fast game slows for
      */
     LoopDriver(GameEngine engine, Runnable devChanges, RenderPulse<F> pulse, IntFunction<String> tickDump,
             Executor eventDispatch, Reactions reactions, ShowLengths<F> lengths) {
@@ -128,6 +130,7 @@ final class LoopDriver<F> {
         this.game++;
         this.endUntaken = false;
         this.resultsOwed = false;
+        this.playsOn = false;
     }
 
     /**
@@ -144,12 +147,18 @@ final class LoopDriver<F> {
         return true;
     }
 
+    /** Has what the game is slowed for now, if anything, go on at the player's own speed. EDT. */
+    void playOn() {
+        this.playsOn = true;
+    }
+
     private void tick() {
         int time = ++this.gameTime;
         RoundState before = this.engine.round();
         this.engine.doTick(time);
         this.reportRoundChange(before);
         this.holdOrRelease();
+        this.slowOrRelease();
         // Alpha 0: a tick-boundary dump wants the tick's result, not an interpolation.
         if (LOG.isDebugEnabled()) {
             LOG.debug("Board state after tick {}:\n{}", time, this.tickDump.apply(time));
@@ -173,6 +182,7 @@ final class LoopDriver<F> {
                 animationSeconds, this.loop.speedMultiplier());
         this.latestFrame = moment.frame();
         this.latestScene = moment.scene();
+        this.slowOrRelease();
         this.reportResults();
         // At most one waits: an EDT slower than the pulse would fall ever further behind, and its input with it.
         if (this.frameWaiting.compareAndSet(false, true)) {
@@ -183,6 +193,27 @@ final class LoopDriver<F> {
     /** No tick runs while a boss holds the game still, nor before the EDT has taken the level's end. */
     private void holdOrRelease() {
         this.loop.setHeld(this.standstill.isOn() || this.endUntaken);
+    }
+
+    /**
+     * A fast game runs at normal speed while something plays on the ticks that would pass unseen (ADR 0064), unless the
+     * player has it play on. Asked after a tick too: several run between two frames.
+     */
+    private void slowOrRelease() {
+        if (!this.loop.isFast()) {
+            return;
+        }
+        boolean shows = !this.engine.outcome().isOver()
+                && (this.lengths.slow().ofBosses().test(this.gameTime) || this.pulse.isFallHeard(this.gameTime) || this.isPlaceTurning());
+        if (!shows) {
+            this.playsOn = false;
+        }
+        this.loop.setSlowed(shows && !this.playsOn);
+    }
+
+    /** The next round, once sent, runs what is left of the turn out. */
+    private boolean isPlaceTurning() {
+        return this.latestFrame != null && this.engine.isWaveReady() && this.lengths.slow().ofPlace().test(this.latestFrame);
     }
 
     /** On the EDT. Cleared first, so a frame published while this one shows is shown after it. */

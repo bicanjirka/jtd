@@ -124,6 +124,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0061](0061-a-level-is-played-in-acts-and-its-lanes-follow-the-round.md) | A level is played in acts, and its lanes follow the round |
 | [0062](0062-what-stands-on-a-place-is-scenery-in-the-scene.md) | What stands on a place is scenery in the scene |
 | [0063](0063-the-wind-on-a-place-is-kept-by-the-frame-build.md) | The wind on a place is kept by the frame build |
+| [0064](0064-a-fast-game-slows-for-its-big-moments.md) | A fast game slows for its big moments |
 
 Superseded and retired (history; these statuses never change again):
 

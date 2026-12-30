@@ -34,7 +34,7 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into, 
     private static final float SHED_LIES = 0.75f;
     private static final int BREAK_TICKS = MomentLength.LONG.ticks();
     /** How long a phase that begins in play takes to break out. */
-    private static final int IN_PLAY_TICKS = MomentLength.SLOW.ticks();
+    static final int IN_PLAY_TICKS = MomentLength.SLOW.ticks();
     /** A burst's shards land in this share of it, and lie till its end. */
     private static final float BURST_LANDS = 0.4f;
     /** Its light turns into the new phase's over this share of its breaking out, just after the break is seen. */

@@ -15,6 +15,7 @@ import td.ui.board.HiddenBoard;
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
 import td.ui.enemy.EndingLengths;
+import td.ui.enemy.SlowBossMoments;
 import td.ui.enemy.TurnLengths;
 import td.ui.hud.GameBoard;
 import td.ui.hud.GameScreen;
@@ -22,6 +23,7 @@ import td.ui.hud.KeyEventRouter;
 import td.ui.hud.LevelQuestions;
 import td.ui.hud.PanelDev;
 import td.ui.hud.PanelTowerInfo;
+import td.ui.place.TurnTimes;
 import td.ui.render.AsciiBoardRenderer;
 import td.ui.render.InfoSheet;
 import td.ui.render.RenderFrame;
@@ -133,13 +135,15 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                         new LoopDriver.EndReactions(this::showDecided, this::showResults), this::repaintPublishedFrame),
                 new ShowLengths<>(TurnLengths::seconds,
                         time -> EndingLengths.readTicks(List.of(this.gameWorld.enemies().getEnemies()), time),
-                        RenderFrame::isAtRest));
+                        RenderFrame::isAtRest,
+                        new ShowLengths.SlowMoments<>(time -> SlowBossMoments.isOn(this.gameWorld.enemies().getEnemies(), time),
+                                frame -> frame.plan().place().filter(TurnTimes::turnsRoads).isPresent())));
         this.lifecycle = new LevelLifecycle(this.driver.loop(), SwingUtilities::invokeLater);
         this.session = new WaveSession(this.engine, this.devControls, LevelWaveFiles.builtIn(),
                 new RoundNotebook(Path.of(PlayerSettings.SAVE_FOLDER, "rounds")),
                 new WaveSession.Loop(this.lifecycle::isLevelLoaded, this::changeThen, this::putBackThen));
         this.transport = new TransportControl(this::showPace, this.driver.loop()::requestStep,
-                this.engine::isWaveReady, this.session::sendRound, this.gameWorld.phaseTurn()::skip,
+                this.driver::playOn, this.engine::isWaveReady, this.session::sendRound, this.gameWorld.phaseTurn()::skip,
                 this.driver::skipToResults, () -> System.nanoTime() / 1_000_000L);
         this.questions = new LevelQuestions(this.getLayeredPane(), this.gameBoard, this.screen.tooltips(),
                 this.transport::speed, this.transport::setSpeed);

@@ -38,6 +38,7 @@ public class GameLoop implements Runnable {
     private long tickNumber = 0;
     private int consecutiveTickFailures = 0;
     private boolean held = false;
+    private boolean slowed = false;
     private volatile double tickInterpolationAlpha = 0.0;
     // Cosmetic clock: advances in real time even while paused or fast-forwarding.
     private volatile double animationSeconds = 0.0;
@@ -73,9 +74,14 @@ public class GameLoop implements Runnable {
         return this.animationSeconds;
     }
 
-    /** How many times faster than normal the ticks come; 0 while paused. Any thread. */
+    /** Loop thread: how many times faster than normal the ticks come, which is less than asked for while slowed; 0 while paused. */
     double speedMultiplier() {
-        return this.speedMultiplier;
+        return this.slowed ? Math.min(this.speedMultiplier, TickSpeed.NORMAL.multiplier()) : this.speedMultiplier;
+    }
+
+    /** Whether the speed asked for is faster than normal, slowed or not. */
+    boolean isFast() {
+        return this.speedMultiplier > TickSpeed.NORMAL.multiplier();
     }
 
     public void setSpeed(TickSpeed speed) {
@@ -86,6 +92,11 @@ public class GameLoop implements Runnable {
     /** Loop thread: while {@code held}, no tick falls due at any speed, and the frames stand where the last tick left them. */
     void setHeld(boolean held) {
         this.held = held;
+    }
+
+    /** Loop thread: while {@code slowed}, ticks come no faster than at normal speed; the speed asked for stays set. */
+    void setSlowed(boolean slowed) {
+        this.slowed = slowed;
     }
 
     /**
@@ -114,6 +125,7 @@ public class GameLoop implements Runnable {
         this.consecutiveTickFailures = 0;
         this.stepsRequested.set(0);
         this.held = false;
+        this.slowed = false;
         this.running = true;
         Thread newThread = new Thread(this, Threads.GAME_LOOP);
         newThread.setDaemon(true);
@@ -179,7 +191,7 @@ public class GameLoop implements Runnable {
      * render if one is due. The loop's thread takes its turns with the real clock; a test, with made-up time.
      */
     void advance(long elapsedNanos) {
-        double multiplier = this.speedMultiplier;
+        double multiplier = this.speedMultiplier();
         this.animationSeconds += elapsedNanos / 1_000_000_000.0;
 
         if (multiplier > 0.0 && !this.held) {

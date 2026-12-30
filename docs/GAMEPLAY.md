@@ -113,7 +113,7 @@ pointing at the skull of the next round or of the one in play, at any time.
 
 A level can turn halfway: its rounds then stand in two acts, with roads of their own. A thin line between two skulls in the
 header marks the turn, the Rounds popup lists each act's rounds under its name, and the Waves panel's title names the act of the
-round it shows.
+round it shows. While the place turns over between the two, a fast game runs at normal speed; the next round, once sent, cuts that short.
 
 ## Towers and upgrades
 
@@ -456,6 +456,9 @@ of its own:
   is frozen then; the phases before begin while the game plays on. A fight may stand still at another phase instead, and
   once more, for 3.6 seconds, as it ends. A fight may also stand still, briefly, for something its boss does, as every
   time it turns time back.
+- **The slowed moment:** at a fast speed the game drops to normal speed while a boss breaks out into a phase as
+  the game plays on (one that begins without a sign slows nothing), and while a boss falls that it does not stand still for. Then it runs on at the speed that is underlined, which
+  never changed. A speed button or key, or sending the next round, runs on at once. Once the level is over nothing slows.
 - **Time turned back:** every enemy on the board but another boss goes back to the health it had and to where it stood
   a few seconds before, held to the stretch of its lane it is on, so never off the board; the caster goes back only to
   its health and walks on from where it is. Those killed since stand again where they stood, with the health they had, keeping their rank and affixes. Those that stand again pay nothing

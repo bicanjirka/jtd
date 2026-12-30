@@ -1,6 +1,6 @@
 # 0049. An event of a fight may hold the loop
 
-- Status: Accepted
+- Status: Accepted; amended by [0064](0064-a-fast-game-slows-for-its-big-moments.md) (the regular turn of time holds the game again)
 - Date: 2026-12-12
 - Supersedes: [0047](0047-a-bosss-cast-may-hold-the-loop-once.md)
 - Amends: [0045](0045-a-bosss-turn-holds-the-loop.md)

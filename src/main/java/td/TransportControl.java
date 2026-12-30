@@ -19,6 +19,7 @@ final class TransportControl {
     /** Sets the loop's speed and shows it. */
     private final Consumer<TickSpeed> pace;
     private final Runnable step;
+    private final Runnable playOn;
     private final BooleanSupplier waveReady;
     private final Runnable sendWave;
     private final BooleanSupplier skipStandstill;
@@ -33,6 +34,7 @@ final class TransportControl {
     /**
      * @param pace sets the loop's speed and shows it
      * @param step has the loop run exactly one tick
+     * @param playOn has a moment the game is slowed for go on at the player's own speed
      * @param waveReady whether a wave waits to be sent
      * @param sendWave asks for the waiting wave
      * @param skipStandstill ends the standstill a boss's fight makes of the game, if there is one, and says whether
@@ -40,10 +42,11 @@ final class TransportControl {
      *                      says whether
      * @param clockMillis the wall clock, from any moment
      */
-    TransportControl(Consumer<TickSpeed> pace, Runnable step, BooleanSupplier waveReady, Runnable sendWave,
-            BooleanSupplier skipStandstill, BooleanSupplier skipToResults, LongSupplier clockMillis) {
+    TransportControl(Consumer<TickSpeed> pace, Runnable step, Runnable playOn, BooleanSupplier waveReady,
+            Runnable sendWave, BooleanSupplier skipStandstill, BooleanSupplier skipToResults, LongSupplier clockMillis) {
         this.pace = pace;
         this.step = step;
+        this.playOn = playOn;
         this.waveReady = waveReady;
         this.sendWave = sendWave;
         this.skipStandstill = skipStandstill;
@@ -78,9 +81,17 @@ final class TransportControl {
         this.pace.accept(speed);
     }
 
-    /** Runs at {@code speed} and sends the next wave if one is ready, whether or not the game was paused. */
+    /**
+     * Runs at {@code speed}, whatever the game is slowed for, and sends the next wave if one is ready, whether or not the
+     * game was paused.
+     */
     void playAt(TickSpeed speed) {
         this.setSpeed(speed);
+        this.playOn.run();
+        this.sendIfReady();
+    }
+
+    private void sendIfReady() {
         if (this.waveReady.getAsBoolean()) {
             this.sendWave.run();
         }
@@ -106,7 +117,8 @@ final class TransportControl {
             this.pausesFrom = this.clockMillis.getAsLong() + SENT_MILLIS;
         }
         if (this.speed.isPaused() || this.waveReady.getAsBoolean()) {
-            this.playAt(this.lastPlaySpeed);
+            this.setSpeed(this.lastPlaySpeed);
+            this.sendIfReady();
         } else {
             this.setSpeed(TickSpeed.PAUSED);
         }

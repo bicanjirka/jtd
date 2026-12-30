@@ -65,7 +65,8 @@ class WonLevelResultsTest {
                 new RenderPulse<>(engine, boards::buildFrame, RenderFrame::boardShow, TurnLengths::seconds), _ -> "", Runnable::run,
                 new LoopDriver.Reactions(WonLevelResultsTest::noOp, WonLevelResultsTest::noOp, ended, WonLevelResultsTest::noOp),
                 new ShowLengths<>(TurnLengths::seconds,
-                        time -> EndingLengths.readTicks(List.of(engine.getGameWorld().enemies().getEnemies()), time), RenderFrame::isAtRest)));
+                        time -> EndingLengths.readTicks(List.of(engine.getGameWorld().enemies().getEnemies()), time), RenderFrame::isAtRest,
+                        new ShowLengths.SlowMoments<>(_ -> false, _ -> false))));
         return driver.getFirst();
     }
 

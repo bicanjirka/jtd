@@ -17,9 +17,17 @@ import java.util.OptionalInt;
  */
 record FallWait(int from) {
 
-    /** Until the last beat of a fall in play is over, at normal speed: what comes after it lies under the signals. */
+    /**
+     * Until the last beat of a fall in play is over: what comes after it lies under the signals. In ticks, since a fast
+     * game runs at normal speed while it {@link #isOn} (ADR 0064).
+     */
     private static final int TICKS = Math.round(TickRate.TICKS_PER_SECOND * 3);
     private static final FallWait NONE = new FallWait(Integer.MAX_VALUE);
+
+    /** Whether the fall of a boss among {@code enemies} is still being heard out at {@code time}. */
+    static boolean isOn(EnemyMob[] enemies, int time) {
+        return !at(enemies, time).equals(NONE);
+    }
 
     static FallWait at(EnemyMob[] enemies, int time) {
         FallWait first = NONE;

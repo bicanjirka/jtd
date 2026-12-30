@@ -18,10 +18,11 @@ class TransportControlTest {
     private final AtomicBoolean standingStill = new AtomicBoolean();
     private final AtomicBoolean resultsToCome = new AtomicBoolean();
     private final AtomicInteger wavesSent = new AtomicInteger();
+    private final AtomicInteger playedOn = new AtomicInteger();
     private final AtomicInteger steps = new AtomicInteger();
     private final AtomicLong clock = new AtomicLong();
     private final TransportControl transport = new TransportControl(this.paced::add, this.steps::incrementAndGet,
-            this.waveReady::get, this.wavesSent::incrementAndGet, this.standingStill::get,
+            this.playedOn::incrementAndGet, this.waveReady::get, this.wavesSent::incrementAndGet, this.standingStill::get,
             this.resultsToCome::get, this.clock::get);
 
     @Test
@@ -81,6 +82,19 @@ class TransportControlTest {
         this.transport.pausePressed();
 
         assertThat(this.transport.speed()).isEqualTo(TickSpeed.SUPER_FAST);
+    }
+
+    @Test
+    void aSpeedChosenPlaysOnThroughWhatSlowsTheGameAndAPauseLiftedDoesNot() {
+        this.transport.playAt(TickSpeed.FAST);
+        int byTheSpeedChosen = this.playedOn.get();
+
+        this.transport.pausePressed();
+        this.transport.pausePressed();
+
+        assertThat(byTheSpeedChosen).isEqualTo(1);
+        assertThat(this.transport.speed()).isEqualTo(TickSpeed.FAST);
+        assertThat(this.playedOn).hasValue(1);
     }
 
     @Test

@@ -25,6 +25,11 @@ public final class SoundSceneBuilder {
         this.world = world;
     }
 
+    /** Whether a boss's fall in the world is still being heard out at {@code time}, which what the round has to tell waits for. */
+    public boolean isFallHeard(int time) {
+        return FallWait.isOn(this.world.enemies().getEnemies(), time);
+    }
+
     /** The scene as {@code sight} finds it, {@code show} being what the frame of the same pulse shows of the board. */
     public SoundScene build(PulseSight sight, BoardShow show) {
         SoundingList heard = new SoundingList(sight.time(), this.world.getBoard());

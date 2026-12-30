@@ -28,13 +28,21 @@ public final class EndingLengths {
 
     /** The ticks {@code mob}'s collapse still has to run; none of one that falls in none, or fell as the game stood still. */
     private static int ticksLeft(DefinedEnemyMob mob, int gameTime) {
-        boolean collapses = mob.wasKilled() && mob.appearance().phase().isFight() && !mob.appearance().phase().fellStill()
+        return collapses(mob) ? collapseTicks(mob) - sinceDeath(mob, gameTime) : 0;
+    }
+
+    /** Whether {@code mob}'s fight ended with it while the game played on. */
+    static boolean collapses(DefinedEnemyMob mob) {
+        return mob.wasKilled() && mob.appearance().phase().isFight() && !mob.appearance().phase().fellStill()
                 && !mob.appearance().fight().goesOn();
-        if (!collapses) {
-            return 0;
-        }
+    }
+
+    static int collapseTicks(DefinedEnemyMob mob) {
+        return BossFrameBuilder.collapseTicks(EnemyBodyLooks.lookFor(mob.definition().archetype()));
+    }
+
+    static int sinceDeath(DefinedEnemyMob mob, int gameTime) {
         // Killed between two ticks, it has no tick of its death yet.
-        int since = mob.moments().ticksSince(Moment.DEATH, gameTime).orElse(0);
-        return BossFrameBuilder.collapseTicks(EnemyBodyLooks.lookFor(mob.definition().archetype())) - since;
+        return mob.moments().ticksSince(Moment.DEATH, gameTime).orElse(0);
     }
 }

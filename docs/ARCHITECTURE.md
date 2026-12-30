@@ -40,7 +40,9 @@ flowchart LR
 frames when fast) and frames (a steady rate, so the board redraws while paused). Falling behind runs
 one tick and resyncs. A boss's turn holds the ticks too: `LoopDriver` holds the loop after a tick that began the
 world's `PhaseTurn`, `Standstill` carries the turn on the wall clock at each frame, the same at every speed
-([0045](adr/0045-a-bosss-turn-holds-the-loop.md)).
+([0045](adr/0045-a-bosss-turn-holds-the-loop.md)). What plays on the ticks and is too big to miss (a phase that breaks out in play, a
+boss's fall in play, a place turning over) slows a fast loop to normal speed instead (`ShowLengths.SlowMoments`, asked after each
+tick and frame of a fast game; [0064](adr/0064-a-fast-game-slows-for-its-big-moments.md)).
 
 The end of a level holds them once more. `LoopDriver` tells the EDT that the level is decided and runs no tick until the
 EDT has set the speed of what follows: a lost game pauses, a won one runs at normal speed. Then ticks run on. The EDT is

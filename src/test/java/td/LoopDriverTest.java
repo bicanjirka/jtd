@@ -19,6 +19,7 @@ import td.tower.MomentMemory;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerRoster;
+import td.util.TickRate;
 import td.util.TickSpeed;
 import td.wave.RoundDefinition;
 
@@ -39,7 +40,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class LoopDriverTest {
 
     private static final long HALF_A_SECOND = 500_000_000L;
-    private static final ShowLengths<Integer> LENGTHS = new ShowLengths<>(_ -> 1, _ -> 0, _ -> true);
+    private static final ShowLengths.SlowMoments<Integer> NEVER_SLOW = new ShowLengths.SlowMoments<>(_ -> false, _ -> false);
+    private static final ShowLengths<Integer> LENGTHS = new ShowLengths<>(_ -> 1, _ -> 0, _ -> true, NEVER_SLOW);
     private static final LoopDriver.EndReactions UNTOLD = new LoopDriver.EndReactions(_ -> noOp(), LoopDriverTest::noOp);
 
     private static void noOp() {
@@ -55,7 +57,7 @@ class LoopDriverTest {
         LoopDriver<List<Departure>> driver = new LoopDriver<>(engine, LoopDriverTest::noOp,
                 new RenderPulse<>(engine, (_, _, _, _) -> roster.departed(), _ -> BoardShow.calm(), _ -> 1), _ -> "", Runnable::run,
                 new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, UNTOLD,
-                        LoopDriverTest::noOp), new ShowLengths<>(_ -> 1, _ -> 0, _ -> true));
+                        LoopDriverTest::noOp), new ShowLengths<>(_ -> 1, _ -> 0, _ -> true, new ShowLengths.SlowMoments<>(_ -> false, _ -> false)));
         driver.loop().setSpeed(TickSpeed.PAUSED);
         driver.loop().advance(HALF_A_SECOND);
         roster.sell(sold);
@@ -113,12 +115,47 @@ class LoopDriverTest {
     }
 
     @Test
+    void aFastGameRunsAtNormalSpeedForAMomentTheNextOneTooThoughThePlayerPlayedOnThroughTheFirst() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
+        AtomicBoolean shows = new AtomicBoolean(true);
+        LoopDriver<Integer> driver = driver(engine, Runnable::run, UNTOLD, new ShowLengths<>(_ -> 1, _ -> 0, _ -> true,
+                new ShowLengths.SlowMoments<>(_ -> shows.get(), _ -> false)));
+        driver.loop().setSpeed(new TickSpeed(10));
+        driver.loop().advance(TickRate.TICK_NANOS);
+
+        int slowed = ticksInTenthsOfATick(driver);
+        driver.playOn();
+        driver.loop().advance(TickRate.TICK_NANOS);
+        int playedOn = ticksInTenthsOfATick(driver);
+        shows.set(false);
+        int after = ticksInTenthsOfATick(driver);
+        shows.set(true);
+        driver.loop().advance(TickRate.TICK_NANOS);
+        int slowedAgain = ticksInTenthsOfATick(driver);
+
+        assertThat(slowed).isEqualTo(1);
+        assertThat(playedOn).isEqualTo(10);
+        assertThat(after).isEqualTo(10);
+        assertThat(slowedAgain).isEqualTo(1);
+    }
+
+    /** The ticks that ten turns of the loop, a tenth of a tick at normal speed each, run. */
+    private static int ticksInTenthsOfATick(LoopDriver<?> driver) {
+        int before = driver.time();
+        for (int turn = 0; turn < 10; turn++) {
+            driver.loop().advance(TickRate.TICK_NANOS / 10);
+        }
+        return driver.time() - before;
+    }
+
+    @Test
     void aLevelThatEndsInABossStandstillIsToldDecidedAtOnceAndItsResultsOnceThatIsOverEachOnlyOnce() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
         List<String> told = new ArrayList<>();
         LoopDriver<Integer> driver = endingTo(engine, Runnable::run, told,
-                new ShowLengths<>(_ -> 1, _ -> 100, _ -> false));
+                new ShowLengths<>(_ -> 1, _ -> 100, _ -> false, NEVER_SLOW));
         DefinedEnemyMob boss = bossWithALastPhase(engine);
         driver.loop().advance(HALF_A_SECOND);
         boss.doDamage(Damage.physical(boss.getHealth() / 2));
@@ -217,7 +254,7 @@ class LoopDriverTest {
         AtomicBoolean atRest = new AtomicBoolean(true);
         List<String> told = new ArrayList<>();
         LoopDriver<Integer> driver = endingTo(engine, Runnable::run, told,
-                new ShowLengths<>(_ -> 1, _ -> 2, _ -> atRest.get()));
+                new ShowLengths<>(_ -> 1, _ -> 2, _ -> atRest.get(), NEVER_SLOW));
         engine.getGameWorld().enemies().clear();
         driver.loop().advance(HALF_A_SECOND);
 
@@ -243,7 +280,7 @@ class LoopDriverTest {
                                 .pausingAtEnd()))));
         engine.nextWave();
         List<String> told = new ArrayList<>();
-        LoopDriver<Integer> driver = endingTo(engine, Runnable::run, told, new ShowLengths<>(_ -> 100, _ -> 100, _ -> false));
+        LoopDriver<Integer> driver = endingTo(engine, Runnable::run, told, new ShowLengths<>(_ -> 100, _ -> 100, _ -> false, NEVER_SLOW));
         driver.loop().advance(HALF_A_SECOND);
         EnemyMob boss = engine.getGameWorld().enemies().getEnemies()[0];
         boss.doDamage(Damage.physical(2 * boss.getHealth()));
