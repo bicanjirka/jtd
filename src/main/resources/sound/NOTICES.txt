@@ -400,8 +400,8 @@ mus.hour.bed.1.ogg  91623e751bcfa8462a6566f81fa860a2da7c7aface3e137193fedabe21e2
 mus.keeper.stand.1.ogg  4c122647a3ccc8d3d9b3dfc58081ac833ec9c179897c56f46094f5678267d300
 mus.keeper.turned.1.ogg  c4cdb81b89fd5f67a08a0c06070013c25bae23bbdbc8a34ea5c7b9d779c6a02c
 mus.keeper.walk.1.ogg  41b34ce63d415269316ec02d7816c6c9cad33d9229129f91b26b82b2ae380b29
-mus.menu.theme.bed.1.ogg  2d01812bc7476b13d03c9d38cca799c634b747649ddbad6f938b976c75376c3d
-mus.menu.theme.out.bed.1.ogg  54aceb8346c07dc4ede151fd374ca75c37b52b73b4e44e84ea5dbec9cf7f5b0d
+mus.menu.theme.bed.1.ogg  d33f0d9f2aded070afba13b6ed751840db0820ee42da67b61ecd712b06dcde21
+mus.menu.theme.out.bed.1.ogg  ae156204004b4dca5940322712a5a913a07929459ef5aa2063c372894f3109b3
 mus.monolith.breaks.1.ogg  f95923debda3c9015cf73835ef0c4a851648deb8dc4b1f817a63c3d6fe523dd5
 mus.monolith.broken.1.ogg  1f4440ccbe88d855e941c1241469f2caef4760a969b03a3ded4c82ab030951bd
 mus.monolith.end.1.ogg  bcd100562506c2ccfecf7476ce19cbbf6c2824c73d2c542fb4dd5d4fe1d3c0ca
