@@ -179,7 +179,7 @@ def packed(moment, problems):
     if film:
         joined(moment, target)
     else:
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", master, "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "192k", target], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", master, "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "128k", target], check=True)
     lines, left_out = [], 0
     for line in master.with_suffix(".cues.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         seconds, _, name, _, outcome = line.split("\t")

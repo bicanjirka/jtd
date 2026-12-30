@@ -895,12 +895,11 @@ ability named after the effect it gives.
 
 ### The sound review page is full
 
-It stands at 254.7 of its 256 MiB, so the next level's films do not fit, and the menu's theme with its way out into a level is heard in no moment:
-the script `MenuIntoLevels` takes over three minutes. `review.py` ends with exit code 1 for it.
+It stands within some 2 MiB of its 256, so the next level's films do not fit.
 
 - **Where:** `docs/features/sound/tools/review.py`, `docs/features/sound/review/questions.json`.
 - **Approach:** the films are 156 MiB of it and the clips 57: drop films of moments the owner has long judged, or cut the clips out of the films by
-  their time in place of files of their own. Then a shorter way from the menu into two levels.
+  their time in place of files of their own.
 
 ### A seeded play of `RenderPulseTest` runs out of its time in a fresh folder
 
