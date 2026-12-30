@@ -231,7 +231,7 @@ final class CueRules {
                 row(Cue.TW_AERIE_HIT, many()),
                 row(Cue.TW_AERIE_LAUNCH, many().withDecibels(-5)),
                 row(Cue.TW_AERIE_RELEASE, few()),
-                row(Cue.TW_BURST_ARC, many()),
+                row(Cue.TW_BURST_ARC, many().withOwnGap(Sample.framesIn(0.25))),
                 row(Cue.TW_BURST_DOOMBITE, few()),
                 row(Cue.TW_BURST_SOUL, many()),
                 row(Cue.TW_BURST_SPLASH, many()),

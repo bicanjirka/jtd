@@ -167,7 +167,7 @@
   ],
   "changed": {
     "sp.airstrike": "Off by the figures. The plane now comes in from the nearest edge: after a plain click it is over the spot in about 0.4 s and the first shell lands at 0.6 s. The sound is loudest 1.0 to 1.4 s in. When it was made, the plane took about 1.4 s. A dragged line can still take that long.",
-    "tw.burst.arc": "The Storm Cloud now strikes every 0.5 s for 15 s. When this was made it was every 1 s for 6 s. So one cloud plays it up to 30 times, not 6, in a steady beat. Is it too much?",
+    "tw.burst.arc": "It is now heard only where a charged stone lands and where a jump of the Arc crits, not at every stone, jump and bolt of a Storm Cloud. Is it still told often enough?",
     "loop.stormcloud": "The cloud now stands for 15 s, not 6. The loop of 6.5 s comes round twice in one cloud. Do you hear it repeat?",
     "tw.mortar.blast": "An aftershock, 1 s after the shell, plays this whole blast again at the same level, though it deals 30% (Heavy) or 75% of the damage. Heavies have had an aftershock only since the sound was made. Should an aftershock have a smaller sound?",
     "sp.effigy": "The Effigy now also lays every hex on all enemies round the one it binds. The sound was meant for one enemy being bound: a cord pulled tight. Does it still say enough?",

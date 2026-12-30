@@ -173,7 +173,7 @@ The owner's rule: the first pilot is the same for all towers, a sound for the sh
 | `tw.sniper.hit` | the newest of `recentShots()`, a hop's too, `struck()` true and `bullet().shot().cast()` false | its `landedAt()` | 20 ticks | crowd, few | as is |
 | `tw.burst.throw`, `.stormcaller`, `.hexer`: three cues | the last of `scene().stonesInFlight()`; `fork()` picks the cue | its `flight().firedAt()` | while the stone flies, 20 ticks at most | crowd, many | as is |
 | `tw.burst.splash` | the last of `scene().recentBlasts()` | its `tick()` | 20 ticks | crowd, many | `BurstBlasts.endFight` keeps the blasts |
-| `tw.burst.arc` | the same blast, while `fork()` is `STORMCALLER` | its `tick()` | 20 ticks | crowd, many | the splash's |
+| `tw.burst.arc` | the same blast, while its stone was `charged()`, and the last jump of an Arc that crit | its `tick()` | 20 ticks | crowd, many | the splash's |
 | `tw.burst.soul` | the same blast, while `fork()` is `HEXER` | its `tick()` | 20 ticks | crowd, many | the splash's |
 | `tw.mortar.launch` | `scene().ticksSinceFired(T, 20)` | the shot's tick | 20 ticks | crowd, few | as is |
 | `tw.mortar.nuke` | the last of `scene().getBlastMarks()` whose `look()` is `NUKE` | `startedAtTick()` | while the mark is kept, 60 ticks | announcement: rare, and heard at super fast. The map has it as crowd. It silences everything else for 0.2 s (`mix.md`) | as is |
@@ -191,7 +191,8 @@ The owner's rule: the first pilot is the same for all towers, a sound for the sh
   `tw.aerie.release`, is among the rest of the level (phase 11). **The later adjustment**, the launch at a Release only as the owner first
   asked, is this one tick kept in one place instead of two. A missile in flight could tell its age by its tail, with no change to the game, but
   only for its first 6 ticks, and only while the tail is drawn that long. So the tick is kept.
-- **`tw.burst.arc` and `tw.burst.soul` play each time a stone of a Stormcaller or a Hexer lands, with the splash.** The owner asks for a hitting sound for
+- **`tw.burst.soul` plays each time a stone of a Hexer lands, with the splash. `tw.burst.arc` did so for a Stormcaller, and at every jump and every bolt of a
+  Storm Cloud, until a cloud with an Arc sent ten a second: since then it is heard only where a charged stone lands and where a jump crits, four a second at the most.** The owner asks for a hitting sound for
   every tower and names these two forks. The sound map had tied the two sounds to other moments: `arc` to the lightning's jumps, a Storm Cloud's bolts and
   a discharge, `soul` to a branded enemy's burst as it dies. Those would leave most hits without a sound of their own: only a charged stone starts an
   Arc, and a brand bursts only at a death. In the first pilot those moments have no sound. In phase 11 the same two cues play
@@ -291,7 +292,7 @@ same archive), written before the code; where the code reads otherwise, this sec
 - **Five more marks are kept past a wave's end** (Q21): those of `tw.burst.doombite` and `loop.backlash` (`BurstHexes`), `tw.shatter`
   (`ShatterBurst`, with `AerieIce` and `ScorcherIce`) and `tw.obelisk.knell` (`ObeliskTower`, whose
   `ticksSinceKnell` answers an `OptionalInt`). Each is forgotten by `MomentMemory`'s time; the board draws each by a shorter length of its own.
-- **`tw.burst.arc` also reads the bolts of the kinds `ARC` and `CLOUD`.** A Static discharge and a Soulbrand burst are not heard as such:
+- **`tw.burst.arc` also reads the bolts of the kind `ARC` that crit.** A Static discharge and a Soulbrand burst are not heard as such:
   a spirit flies home from every stone, so nothing the game keeps tells them from a stone (`TODO.md`).
 - **`tw.shatter`** is listed by `ShatterSoundings`, which the Aerie's and the Scorcher's reader ask with their tower's marks.
 - **The ground has a reader, `ZoneSoundings`:** a row of `ZoneLoops` a kind; one entry a kind while a zone of it `isBurning()`, at the mean place of those

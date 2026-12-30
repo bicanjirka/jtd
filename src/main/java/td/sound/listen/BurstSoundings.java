@@ -58,20 +58,32 @@ final class BurstSoundings {
         for (Stone stone : scene.stonesInFlight()) {
             this.heard.addRecent(thrown, source, stone.flight().firedAt(), at.getX());
         }
-        Optional<Cue> besides = besidesTheSplashOf(fork);
         for (Blast blast : scene.recentBlasts()) {
             this.heard.addRecent(Cue.TW_BURST_SPLASH, source, blast.tick(), blast.at().x());
-            if (besides.isPresent()) {
-                this.heard.addRecent(besides.get(), source, blast.tick(), blast.at().x());
+            if (blast.charged()) {
+                this.heard.addRecent(Cue.TW_BURST_ARC, source, blast.tick(), blast.at().x());
+            }
+            if (fork == BurstTower.Fork.HEXER) {
+                this.heard.addRecent(Cue.TW_BURST_SOUL, source, blast.tick(), blast.at().x());
             }
         }
     }
 
     private void listBolt(TowerPosition at, SoundSource source, Bolt bolt) {
         switch (bolt.kind()) {
-            case ARC, CLOUD -> this.heard.addRecent(Cue.TW_BURST_ARC, source, bolt.tick(), bolt.to().x());
+            case ARC -> this.listJump(source, bolt);
+            case CLOUD -> {
+                // Told by the cloud that stands.
+            }
             case SHOCKWAVE -> this.heard.addRecent(Cue.SP_SHOCKWAVE, source, bolt.tick(), at.getX());
             case THUNDERSTRIKE -> this.heard.addKept(Cue.SP_THUNDERSTRIKE, source, bolt.tick(), bolt.to().x());
+        }
+    }
+
+    /** An Arc is told once, where it starts: of its jumps, too many to be told each, only one that crits is heard. */
+    private void listJump(SoundSource source, Bolt bolt) {
+        if (bolt.critical()) {
+            this.heard.addRecent(Cue.TW_BURST_ARC, source, bolt.tick(), bolt.to().x());
         }
     }
 
@@ -101,14 +113,6 @@ final class BurstSoundings {
             case NONE -> Cue.TW_BURST_THROW;
             case STORMCALLER -> Cue.TW_BURST_THROW_STORMCALLER;
             case HEXER -> Cue.TW_BURST_THROW_HEXER;
-        };
-    }
-
-    private static Optional<Cue> besidesTheSplashOf(BurstTower.Fork fork) {
-        return switch (fork) {
-            case NONE -> Optional.empty();
-            case STORMCALLER -> Optional.of(Cue.TW_BURST_ARC);
-            case HEXER -> Optional.of(Cue.TW_BURST_SOUL);
         };
     }
 }
