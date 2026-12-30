@@ -43,6 +43,9 @@ class Row:
 
 # The first row that fits an id counts.
 EXCEPTIONS = (
+    Row("tw.burst.arc", "the owner in a popup, 2026-12-30: no sound for the Arc for now; rounds 51 and 52 refused"),
+    Row("sp.stormcloud.bolt", "the owner in a popup, 2026-12-30: the cloud tells its bolts"),
+    Row("loop.stormcloud", "the owner in a popup, 2026-12-30: chosen blind of two", "model", 52),
     Row("amb.rain", "no rating; the owner's answer to Q2, rain from code; blind, no difference", "code", 1),
     Row("ui.spell.ready.stormcloud", "kept in a question after the round: the export's notes, popup-2026-12-23", "code", 3),
     Row("ui.spell.ready", "kept, then replaced by one sound for each spell"),

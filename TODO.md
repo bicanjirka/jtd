@@ -680,7 +680,7 @@ tells a discharge or a brand's burst from a stone that landed.
 
 - **Where:** `BurstPassive.discharge`, `BurstPassive.burstSoul`, `BurstSoundings`.
 - **Approach:** keep a mark for each by `MomentMemory` (place, tick, which passive), hand it out through `BurstScene`,
-  and list it as `tw.burst.arc` or `tw.burst.soul`; draw it too, or it is heard and not seen.
+  and list it as `tw.burst.soul`, or as a new sound for the discharge, since an Arc has none; draw it too, or it is heard and not seen.
 
 ### A tower and an enemy are held whole, and their classes forward
 

@@ -167,8 +167,6 @@
   ],
   "changed": {
     "sp.airstrike": "Off by the figures. The plane now comes in from the nearest edge: after a plain click it is over the spot in about 0.4 s and the first shell lands at 0.6 s. The sound is loudest 1.0 to 1.4 s in. When it was made, the plane took about 1.4 s. A dragged line can still take that long.",
-    "tw.burst.arc": "It is now heard only where a charged stone lands and where a jump of the Arc crits, not at every stone, jump and bolt of a Storm Cloud. Is it still told often enough?",
-    "loop.stormcloud": "The cloud now stands for 15 s, not 6. The loop of 6.5 s comes round twice in one cloud. Do you hear it repeat?",
     "tw.mortar.blast": "An aftershock, 1 s after the shell, plays this whole blast again at the same level, though it deals 30% (Heavy) or 75% of the damage. Heavies have had an aftershock only since the sound was made. Should an aftershock have a smaller sound?",
     "sp.effigy": "The Effigy now also lays every hex on all enemies round the one it binds. The sound was meant for one enemy being bound: a cord pulled tight. Does it still say enough?",
     "sp.dragonflight": "The flight now starts 0.2 s after the cast, and the sound with it. Not new, but found now: the dragon is over the board for 2 to 3 s, while the sound has lost most of its strength after 1.7 s. Does it stop too early?",

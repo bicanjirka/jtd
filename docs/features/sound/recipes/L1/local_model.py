@@ -123,9 +123,14 @@ TAR = ("TrackType: SFX. Thick hot tar bubbles slowly, many large soft viscous bu
        "recording, low and dark, continuous.")
 
 
-def sparks(name, seed, **more):
-    """A crackle for inside a cloud: played at half speed, as sp.stormcloud's own, so that it lies as low as the cloud."""
-    return bed(name, ARC, 6.5, over=-11, cross=1.5, seeds=(seed,), slow=2, below=2500, tamed=(0.01, 9), of="loop.stormcloud.crackle", **more)
+STORM = ("TrackType: SFX. An intense thunderstorm directly overhead, violent thunder rolls on and on without a pause, lightning cracks again and again "
+         "inside it. Close outdoor recording, powerful, continuous, no rain.")
+FURY = ("TrackType: SFX. One long continuous roar of rolling thunder with crackling electric lightning flashes in it. Outdoor recording, heavy, dense, no rain, "
+        "no silence.")
+SMOOTH_BOLT = ("TrackType: SFX. One soft lightning strike, a smooth deep crack of thunder that opens at once and rolls off quickly. Outdoor field recording, "
+               "natural, dark, short, fading into silence.")
+ENDS = ("TrackType: SFX. A small storm cloud breaks up and drifts away, one last soft low rumble and a breath of wind that fades into "
+        "silence. Outdoor recording, dark.")
 
 
 # Every render of a campfire thins out toward its end, so a second one lies over it, half a round on.
@@ -409,11 +414,21 @@ CUES = [
          parts=[bolt("second", (0.07, 0.06, 0.09), 0, 5, 6, 4), bolt("third", (0.13, 0.15, 0.16), -1, 3, 1, 2),
                 bolt("fourth", (0.22, 0.21, 0.24), -1, 6, 4, 5), bolt("fifth", (0.33, 0.35, 0.31), -3, 2, 3, 1)],
          listen_for="Beside sp.thunderstrike: is it the same electricity, several bolts at once and each smaller?"),
-    loop("loop.stormcloud", "TrackType: SFX. A small storm cloud rumbles without a pause, low rolling air and a soft dark growl. Outdoor "
-         "recording, steady.",
-         6.5, heard="r", level="loop", cross=1.5, unlined=True, seeds=(2,), tamed=(0.3, 1.5),
-         parts=[sparks("crackle", 1), sparks("second crackle", 3, turned=3.25)],
-         listen_for="Beside boss.thunder.rumble: the same storm, and smaller? Is a crackle heard inside the rumble?"),
+    # The owner on round 51: no sound for each bolt, but one intense storm, a thunder that never stops with its lightning inside it.
+    loop("loop.stormcloud", STORM, 15.2, heard="r", level=("I", -24), cross=1.5, unlined=True, seeds=(3,), below=5000, drive=3,
+         parts=[bed("fury", FURY, 15.2, over=-2, cross=1.5, seeds=(2,), turned=7.1, below=5000),
+                bed("mass", FURY, 15.2, over=-3, cross=1.5, seeds=(4,), turned=3.4, below=2500, of="loop.stormcloud.fury")], tamed=(0.15, 5),
+         standing={"LONE BAND": "a third of a decibel over the limit, in the lows of a thunder"},
+         end=dict(prompt=ENDS, rendered=3, seconds=1.5, over=-10, blend=0.2, reach=0.1, fade=0.8, seeds=(1,), below=2200),
+         listen_for="Meant as one intense storm: a thunder that never stops, with lightning in it. Against the other version: which one is the storm?"),
+    # The owner on round 51: too buzzy, unnatural, too high and not smooth. So it is thunder without any electricity, as dark as a recorded clap.
+    shot("tw.burst.arc", SMOOTH_BOLT, 0.75, heard="m", level=("L200", -26), rendered=3, unlined=True, reach=0.02,
+         attack=0.005, fade=0.7, above=90, below=1800, drive=3, seeds=(1, 2, 3, 4),
+         # Every seed is a knock, a gap and a second hit: two others lie in the gap, so that it runs on.
+         parts=[part("runs", SMOOTH_BOLT, 0.5, at=0.045, over=-1, rendered=3, seeds=(2, 3, 4, 1), of="tw.burst.arc", reach=0.02, attack=0.02, fade=0.8, above=90, below=1300),
+                part("on", SMOOTH_BOLT, 0.5, at=0.095, over=-3, rendered=3, seeds=(3, 4, 1, 2), of="tw.burst.arc", reach=0.02, attack=0.02, fade=0.8, above=90, below=1000)],
+         standing={"LONG": "a longer, smoother one was ordered, and the game starts it four times a second at the most"},
+         listen_for="Meant as a small smooth stroke of thunder. Of the three: which one is the Stormcaller's lightning?"),
     shot("boss.down", "TrackType: SFX. A giant stone colossus is struck down, one huge heavy blow, then its massive body crashes to the ground and "
          "rubble falls. Close dry outdoor recording, powerful, fading out.",
          2.8, heard="r", level="big", rendered=5, unlined=True, reach=0.02, fade=0.6, drive=5, below=7000, seeds=(2,), added=BLOW, adds="the blow itself", over=0,

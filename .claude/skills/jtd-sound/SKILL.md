@@ -195,6 +195,8 @@ All of it is in `verdicts/` and in `FEATURE-sound.md`, "The three rounds, as the
 | no note | `tw.burst.throw`: drop | made anew, soft and 6 dB under its class; kept |
 | in a wave the music disturbs, the rain does not | a busy wave with music | the level's music steps back in a wave |
 | no background sound from a boss, its music is enough | `boss.keeper.clock`, a loop while it walks: drop | no loop for a boss that merely walks; one tells of a state or a wind-up |
+| too buzzy, unnatural, too high, not smooth; then: no sound for now | `tw.burst.arc`, two rounds: drop | electricity and then plain thunder were both refused: the Arc is silent |
+| no sound for each bolt, one intense storm instead | `sp.stormcloud.bolt`: drop | many small hits of one spell are told by its loop: `loop.stormcloud`, kept |
 | one layer is too fast, the rest is very good | the twins' music: keep | one layer was slowed, the rest left alone |
 
 A change alters what the note names and leaves the rest. Most keeps came without a note: do not invent a reason for one.

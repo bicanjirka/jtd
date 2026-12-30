@@ -1,0 +1,107 @@
+{
+ "read": "2026-12-30, on round 51, the Stormcaller's arc, cloud and bolts, answered in a popup beside a page of clips; and on round 52, the arc and the cloud, answered the same way",
+ "ratings": [
+  {
+   "id": "tw.burst.arc_code_r51",
+   "data": {
+    "id": "tw.burst.arc",
+    "note": "too buzzy, unnatural, too high, not smooth enough",
+    "round": 51,
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.burst.arc_model_r51",
+   "data": {
+    "id": "tw.burst.arc",
+    "note": "too buzzy, unnatural, too high, not smooth enough",
+    "round": 51,
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "loop.stormcloud_code_r51",
+   "data": {
+    "id": "loop.stormcloud",
+    "note": "wants one continuous sound of an intense storm, thunder with its lightning in it",
+    "round": 51,
+    "verdict": "change",
+    "way": "code"
+   }
+  },
+  {
+   "id": "loop.stormcloud_model_r51",
+   "data": {
+    "id": "loop.stormcloud",
+    "note": "wants one continuous sound of an intense storm, thunder with its lightning in it",
+    "round": 51,
+    "verdict": "change",
+    "way": "model"
+   }
+  },
+  {
+   "id": "sp.stormcloud.bolt_code_r51",
+   "data": {
+    "id": "sp.stormcloud.bolt",
+    "note": "no sound for each bolt; the cloud tells them",
+    "round": 51,
+    "verdict": "drop",
+    "way": "code"
+   }
+  },
+  {
+   "id": "sp.stormcloud.bolt_model_r51",
+   "data": {
+    "id": "sp.stormcloud.bolt",
+    "note": "no sound for each bolt; the cloud tells them",
+    "round": 51,
+    "verdict": "drop",
+    "way": "model"
+   }
+  },
+  {
+   "id": "tw.burst.arc_code_r52",
+   "data": {
+    "id": "tw.burst.arc",
+    "note": "no arc sound for now",
+    "round": 52,
+    "verdict": "drop",
+    "way": "code"
+   }
+  },
+  {
+   "id": "tw.burst.arc_model_r52",
+   "data": {
+    "id": "tw.burst.arc",
+    "note": "no arc sound for now",
+    "round": 52,
+    "verdict": "drop",
+    "way": "model"
+   }
+  },
+  {
+   "id": "tw.burst.arc_found_r52",
+   "data": {
+    "id": "tw.burst.arc",
+    "note": "no arc sound for now",
+    "round": 52,
+    "verdict": "drop",
+    "way": "found"
+   }
+  },
+  {
+   "id": "loop.stormcloud_model_r52",
+   "data": {
+    "id": "loop.stormcloud",
+    "note": "chosen blind of two",
+    "round": 52,
+    "verdict": "keep",
+    "way": "model"
+   }
+  }
+ ],
+ "comparisons": [],
+ "notes": []
+}

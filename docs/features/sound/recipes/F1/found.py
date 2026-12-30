@@ -2,7 +2,7 @@
 
 The sources lie in audition/found/ (found.md has their pages, licences and doubts); the firework shots are files of the zip
 on their page, unpacked into opengameart/25-cc0-bang-sfx/. Writes audition/set1/F1/r1/, manifest.json and ledger
-lines. A file that exists is never replaced by a different one, unless --again is given.
+lines; a cue with a `round` of its own goes there. A file that exists is never replaced by a different one, unless --again is given.
 """
 import argparse
 import subprocess
@@ -60,6 +60,10 @@ CUES = [
          cuts=[cut(VANCOUVER, 29.79, 35.79, 0.005, 2.0)],
          listen_for="The front of the clap and its weight against the other version, on speakers too; whether the roll ends or is "
                     "cut off; and whether anything but thunder is in it, such as rain or a street."),
+    # The owner on round 51: too buzzy, unnatural, too high and not smooth. So the thing itself: short claps of a recorded thunder.
+    dict(id="tw.burst.arc", round=52, heard="m", kind="one-shot", level=("L200", -26), channels=1, above=90, below=2500,
+         cuts=[cut(VANCOUVER, at - 0.03, at + 0.72, 0.012, 0.55) for at in (145.92, 77.72, 42.16, 68.14)],
+         listen_for="Meant as a small smooth stroke of thunder. Of the three: which one is the Stormcaller's lightning?"),
     dict(id="amb.thunder.far", heard="r", kind="one-shot", level=("peak", -14), channels=2, above=25, below=450, middle=200,
          cuts=[cut(HOLLOWELL, 1376.5, 1391.5, 0.5, 2.0), cut(HOLLOWELL, 429.0, 445.0, 0.5, 2.0),
                cut(HOLLOWELL, 1050.3, 1064.5, 0.5, 2.0)],
@@ -101,6 +105,8 @@ STANDING = {
     ("amb.thunder.far", "LONG"): "its brief asks for 14 to 20 s",
     ("amb.thunder.far", "FAINT"): "thunder is levelled by its peak, not by loudness",
     ("amb.thunder.far", "SOFTER"): "levelled by its peak, and one crest of it stands higher over the roll",
+    ("tw.burst.arc", "LONG"): "a longer, smoother one was ordered, and the game starts it four times a second at the most",
+    ("tw.burst.arc", "LATER"): "it sounds from its first hundredth as the others do; only its loudest moment comes 20 ms after theirs",
     ("amb.wind", "PULSE"): "the gusts' own: cut a second or two shorter or longer, the loop shows another rate, 0.27 to 0.36 Hz",
     ("tw.mortar.blast", "LONG"): "its brief gives the towers' heaviest sound up to 0.9 s; whether two together turn to mud is asked of the ear",
     ("amb.rain", "SHORT"): "the sketch length of the coded one; the source is long enough for the final bed",
@@ -115,7 +121,7 @@ def main():
     options = options.parse_args()
     for cue in CUES:
         if any(cue["id"].startswith(word) for word in options.wanted):
-            make(cue, records.Take("F1", ROUND, options.again))
+            make(cue, records.Take("F1", cue.get("round", ROUND), options.again))
 
 
 def make(cue, take):

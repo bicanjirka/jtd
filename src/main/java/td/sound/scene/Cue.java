@@ -193,7 +193,6 @@ public enum Cue {
     TW_AERIE_HIT("tw.aerie.hit", CueKind.ONCE),
     TW_AERIE_LAUNCH("tw.aerie.launch", CueKind.ONCE),
     TW_AERIE_RELEASE("tw.aerie.release", CueKind.ONCE),
-    TW_BURST_ARC("tw.burst.arc", CueKind.ONCE),
     TW_BURST_DOOMBITE("tw.burst.doombite", CueKind.ONCE),
     TW_BURST_SOUL("tw.burst.soul", CueKind.ONCE),
     TW_BURST_SPLASH("tw.burst.splash", CueKind.ONCE),

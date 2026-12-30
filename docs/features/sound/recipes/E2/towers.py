@@ -148,16 +148,6 @@ SNIPER_HIT = sound(
     heard="f", level="few", trim=-4, seconds=0.19, variants=4, air=-20, drive=3, vary=dict(pitch=110, gain=2, time=14, colour=18),
     listen_for="A moment after tw.sniper.shot: does the shot now land? Is it out of the way?")
 
-# The Stormcaller's hit: lightning from enemy to enemy, as the kept thunderstrike's crackle, small and low.
-ARC = sound(
-    "tw.burst.arc",
-    layer("zap", arc([(0, 210), (0.08, 120), (0.2, 60)], hz=(350, 1300), fall=(0.003, 0.008), jitter=0.4, spread=8), above=260, below=2400,
-          level=[(0, -3), (0.015, 0), (0.09, -7), (0.13, -4), (0.23, -60)], attack=0.003, gain=0, drive=7),
-    layer("buzz", tone([(0, 150), (0.08, 92)], "saw"), above=200, below=[(0, 1500), (0.15, 600)], attack=0.003, hold=0.015, fall=0.18, gain=-5, drive=4),
-    layer("low", tone([(0, 150), (0.05, 95)]), attack=0.003, hold=0.01, fall=0.13, gain=-3, drive=4),
-    heard="m", level="many", trim=-2, seconds=0.24, variants=4, air=-22, drive=5, vary=dict(pitch=120, gain=2, time=14, colour=18),
-    listen_for="With tw.burst.splash under it: is the Stormcaller's hit electric, and soft enough to come often?")
-
 # The Hexer's hit: the brand bursts and a breath leaves, falling to a minor third over D.
 SOUL = sound(
     "tw.burst.soul",
@@ -168,5 +158,5 @@ SOUL = sound(
     heard="m", level="many", trim=-2, seconds=0.25, variants=4, air=-19, drive=2, vary=dict(gain=2, time=14, colour=18),
     listen_for="With tw.burst.splash under it: does a soul leave? Is it told from en.death.small, which often comes with it?")
 
-SOUNDS = [SPLASH, THROW, THROW_STORMCALLER, THROW_HEXER, ARC, SOUL, SNIPER, SNIPER_HIT, MORTAR_LAUNCH, MORTAR_BLAST, MORTAR_BLAST_HEAVIER,
+SOUNDS = [SPLASH, THROW, THROW_STORMCALLER, THROW_HEXER, SOUL, SNIPER, SNIPER_HIT, MORTAR_LAUNCH, MORTAR_BLAST, MORTAR_BLAST_HEAVIER,
           NUKE, AERIE_HIT, OBELISK]

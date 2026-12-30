@@ -370,3 +370,12 @@ A row that says Apache-2.0 is of jTD's own work from before the project went ove
 | `set1/E3/r*/amb.road.opens*` | `recipes/E3/hive.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
 | `set1/E3/r*/en.cocoon*` | `recipes/E3/hive.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
 | `set1/E3/r*/en.hatch*` | `recipes/E3/hive.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
+| `set1/L1/r*/sp.stormcloud.bolt*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
+| `set1/L1/r*/tw.burst.arc*` | `recipes/L1/local_model.py` | Output of a model under the Stability AI Community License, which leaves outputs to their maker (4.c.iii) and forbids using them to create or improve a foundational generative AI model (4.b) | jTD, with Stable Audio 3 Small SFX (stabilityai/stable-audio-3-small-sfx) |
+| `set1/E2/r*/tw.burst.arc*` | `recipes/E2/storm.py` | PolyForm-Noncommercial-1.0.0 | jTD |
+| `set1/E2/r*/sp.stormcloud.bolt*` | `recipes/E2/storm.py` | PolyForm-Noncommercial-1.0.0 | jTD |
+| `set1/E2/r*/loop.stormcloud*` | `recipes/E2/storm.py` | PolyForm-Noncommercial-1.0.0 | jTD |
+| `set1/F1/r52/tw.burst.arc.1.wav` | https://archive.org/details/Vancouver_Thunder_September-5-2013 | CC0 1.0 Universal | Lee Rosevere |
+| `set1/F1/r52/tw.burst.arc.2.wav` | https://archive.org/details/Vancouver_Thunder_September-5-2013 | CC0 1.0 Universal | Lee Rosevere |
+| `set1/F1/r52/tw.burst.arc.3.wav` | https://archive.org/details/Vancouver_Thunder_September-5-2013 | CC0 1.0 Universal | Lee Rosevere |
+| `set1/F1/r52/tw.burst.arc.4.wav` | https://archive.org/details/Vancouver_Thunder_September-5-2013 | CC0 1.0 Universal | Lee Rosevere |

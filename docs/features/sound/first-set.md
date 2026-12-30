@@ -152,7 +152,7 @@ version is its round folder.
 | `tw.burst.throw.stormcaller` | The same throw with a little static on the stone | m | one-shot, under 0.25 s | 4 | 3 |
 | `tw.burst.throw.hexer` | The same throw with a hollow whisper on the stone | m | one-shot, under 0.25 s | 4 | 3 |
 | `tw.burst.splash` | The stone bursts on the ground: stony, small | m | one-shot, under 0.25 s | 5 | 1 |
-| `tw.burst.arc` | The Stormcaller's hit, over the splash: a small low electric snap | m | one-shot, under 0.25 s | 4 | 3 |
+| `tw.burst.arc` | Not in the game since 2026-12-30, by the owner's word: two rounds were refused. Should it come back: a smooth, natural, low stroke, neither buzzy nor high | m | one-shot, under 0.8 s | 4 | 3 |
 | `tw.burst.soul` | The Hexer's hit, over the splash: a soft burst and a breath that leaves | m | one-shot, under 0.26 s | 4 | 3 |
 | `tw.mortar.launch` | A shell leaves the tube: a hollow thump | f | one-shot, under 0.3 s | 3 | 2 |
 | `tw.mortar.blast` | The shell lands: a low blast with falling debris; the towers' heaviest sound | f | one-shot, under 0.9 s | 4 | 1+ |
@@ -241,7 +241,7 @@ two seconds, the shadow's five, the stream's two pulses a second) is not a round
 | Id | What it must say | Heard | Kind | Var | Way | R |
 |---|---|---|---|---|---|---|
 | `sp.longshot.aim` | The Sniper holds its fire and follows one target for two seconds before the Long Shot: a held breath, tightening | while it aims | loop, 2 s | 1 | code | 5 |
-| `loop.stormcloud` | A storm cloud stands over the crowd: a low rumble with crackle inside, under `boss.thunder.rumble` | while it stands | loop, 6.5 s | 1 | model | 5 |
+| `loop.stormcloud` | A storm cloud stands over the crowd: one intense storm, a thunder that never stops with its lightning inside it, and no sound for each bolt. As long as the spell, with an end of its own | while it stands | loop, 15.2 s | 1 | model | 5 |
 | `loop.scorcher.frost` | The Scorcher streams cold in place of fire: a cold stream that pulses twice a second, the kin of `tw.scorcher.flame` | while it fires | loop, 4 s, with a start and an end | 1 | code | 5 |
 | `loop.sundial` | The stone's shadow turns round it once in five seconds: slow, low, barely there. Not in the game since 2026-12-25 | while the stone casts it | loop, 5 s | 1 | code | 5 |
 | `loop.zone.fire` | Ground left burning: a small fire crackling. Napalm's alone since 2026-12-26: Scorched Earth is silent | while it burns | loop, 5.6 s | 1 | model | 5 |

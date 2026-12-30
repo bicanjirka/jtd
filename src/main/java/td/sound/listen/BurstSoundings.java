@@ -60,9 +60,6 @@ final class BurstSoundings {
         }
         for (Blast blast : scene.recentBlasts()) {
             this.heard.addRecent(Cue.TW_BURST_SPLASH, source, blast.tick(), blast.at().x());
-            if (blast.charged()) {
-                this.heard.addRecent(Cue.TW_BURST_ARC, source, blast.tick(), blast.at().x());
-            }
             if (fork == BurstTower.Fork.HEXER) {
                 this.heard.addRecent(Cue.TW_BURST_SOUL, source, blast.tick(), blast.at().x());
             }
@@ -71,19 +68,11 @@ final class BurstSoundings {
 
     private void listBolt(TowerPosition at, SoundSource source, Bolt bolt) {
         switch (bolt.kind()) {
-            case ARC -> this.listJump(source, bolt);
-            case CLOUD -> {
-                // Told by the cloud that stands.
+            case ARC, CLOUD -> {
+                // Too many to be told each: an Arc is only seen, and a cloud is heard for as long as it stands.
             }
             case SHOCKWAVE -> this.heard.addRecent(Cue.SP_SHOCKWAVE, source, bolt.tick(), at.getX());
             case THUNDERSTRIKE -> this.heard.addKept(Cue.SP_THUNDERSTRIKE, source, bolt.tick(), bolt.to().x());
-        }
-    }
-
-    /** An Arc is told once, where it starts: of its jumps, too many to be told each, only one that crits is heard. */
-    private void listJump(SoundSource source, Bolt bolt) {
-        if (bolt.critical()) {
-            this.heard.addRecent(Cue.TW_BURST_ARC, source, bolt.tick(), bolt.to().x());
         }
     }
 

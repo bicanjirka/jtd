@@ -117,7 +117,7 @@ final class BurstBlasts {
         this.hits.noteBlast(credited, hurt);
         this.passive.sendHome(at, spec, credited);
         this.passive.struck(struck, at, spec);
-        this.blasts.add(Blast.plain(at, core, edge, this.clock.now()).withCharged(stone.charged()));
+        this.blasts.add(new Blast(at, core, edge, this.clock.now()));
         if (stone.charged()) {
             this.lightning.startArc(at, stats, spec.arc());
         }
