@@ -129,7 +129,7 @@ def joined(moment, target, start=0, seconds=None):
     """The film of the moment and its sound as one MP4, whole or a part that begins at a full second."""
     part = [*(["-ss", str(start)] if start else []), *(["-t", str(seconds)] if seconds else [])]
     subprocess.run(["ffmpeg", "-v", "error", "-y", *part, "-i", film_of(moment), *part, "-i", wave_of(moment), "-map", "0:v", "-map", "1:a", "-map_metadata", "-1",
-                    "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", target], check=True)
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", target], check=True)
 
 
 def clipped(sound, moments, problems):
