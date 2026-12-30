@@ -30,6 +30,7 @@ Each family shipped by the `jtd-visual-polish` skill or a skill built on it.
 | The Beacon's light on the enemies in it, its Spotlight's beams and the spot it holds an enemy in, its Watchman's band | Shipped 2026-12-21 |
 | The Scorcher's shots: Possession's leap, the Shatter's shards (the Aerie's too), the steam off a nozzle, a calmer glow at it | Shipped 2026-12-21 |
 | The Scorcher's loose captives: the empty stand, Soul Hunt's head, the Whiteout's Yeti, the Dragon over the fire it leaves | Shipped 2026-12-21 |
+| The loose Dragon's fire: breathed to its true reach all round, with or without Scorched Earth, in place of the dim swath behind it | Built 2026-12-30 |
 | The Scorcher's touch-up: a new Daemon, tiers told apart, its captives' break-out and return, the flame leaving the nozzle | Shipped 2026-12-21 |
 | The bodies of four bosses: Talos, the Storm Twins, the Minotaur, the Warden | Shipped 2026-12-21 |
 | The Burst's shots: the stone in flight, the Arc's forked tail and its jumps (the Shockwave's and the Storm Cloud's bolts with them), the Hexer's orb, sparks and souls flying home | Shipped 2026-12-21 |

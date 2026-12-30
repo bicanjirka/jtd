@@ -617,6 +617,11 @@ which are closed so that no plate looks like the next. Each cools on its own fro
 narrowing and dimming, so the ground tells where the flame came from; it glows for exactly as long as it burns, then
 lies black a moment. A few small flames stand on the hottest of it, never at a tower. Nothing of it shows under the
 flame. A loose dragon's way has straight sides, a breath's ends in whole plates.
+A loose dragon breathes with or without that ground (`DragonFireArt`): a golden fan from its mouth to a front that lies exactly as far
+out as it burns, so whoever catches fire is seen to be reached by it, and tongues that keep their places on the ground and go
+out behind it, since a place it has left hurts nobody. The fire falls from the sky, so it goes over whatever stands (bodies, towers,
+houses, a bridge) and under the bars and signs; the dragon is parted from it by a dark edge and its own shadow. Whom it burned comes out
+of it in the rim of a body in a stream, which cools.
 The Breach is an opening, never a blast: the floor shatters at once over all of the true radius, like a shell under a
 weight, whoever stands on it: cracks from the middle out, broken across at uneven depths, full of the rift's light, with
 tongues of it rising out of them. The shards drop from the middle out into a pit whose far wall is lit from below, and

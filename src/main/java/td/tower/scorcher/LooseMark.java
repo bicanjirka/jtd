@@ -1,6 +1,9 @@
 package td.tower.scorcher;
 
+import td.enemy.EnemyMob;
 import td.path.Vec2;
+
+import java.util.List;
 
 /** A captive Unchained broke loose, as the board draws it: distances are in pixels, its ticks as of the last one. */
 public sealed interface LooseMark {
@@ -28,6 +31,11 @@ public sealed interface LooseMark {
 
     /** How many ticks it has been at this: on its way there, or doing there what it was cast for. */
     int ticks();
+
+    /** Whom it burned as it passed, in the order it came to them; nobody for one that stays with whom it burns. */
+    default List<Burned> burned() {
+        return List.of();
+    }
 
     /**
      * A captive gone from its chains, on its way to where it was cast.
@@ -106,20 +114,39 @@ public sealed interface LooseMark {
     /**
      * The Dragon flying its line.
      *
-     * @param from  where it was a tick ago
-     * @param reach how near its line it burns
-     * @param ticks how many ticks it has flown
+     * @param from   where it was a tick ago
+     * @param reach  how near its line it burns
+     * @param burned whom it has burned so far, in the order it came to them
+     * @param ticks  how many ticks it has flown
      */
-    record Flight(Vec2 from, Vec2 at, double heading, float reach, int ticks) implements LooseMark {
+    record Flight(Vec2 from, Vec2 at, double heading, float reach, List<Burned> burned, int ticks) implements LooseMark {
+
+        public Flight {
+            burned = List.copyOf(burned);
+        }
 
         /** The Dragon flying {@code from} a tick ago to {@code at} now along {@code heading}, as it broke loose. */
         static Flight of(Vec2 from, Vec2 at, double heading, float reach) {
-            return new Flight(from, at, heading, reach, 0);
+            return new Flight(from, at, heading, reach, List.of(), 0);
         }
 
         /** This flight {@code ticks} after it broke loose. */
         Flight withTicks(int ticks) {
-            return new Flight(this.from, this.at, this.heading, this.reach, ticks);
+            return new Flight(this.from, this.at, this.heading, this.reach, this.burned, ticks);
         }
+
+        /** This flight, having burned {@code burned}. */
+        Flight withBurned(List<Burned> burned) {
+            return new Flight(this.from, this.at, this.heading, this.reach, burned, this.ticks);
+        }
+    }
+
+    /**
+     * An enemy the Dragon poured into as it passed.
+     *
+     * @param fuelPerSecond what one second of the flame it was given feeds it that comes to burn it, in points
+     * @param atTick        how many ticks the Dragon had flown
+     */
+    record Burned(EnemyMob enemy, float fuelPerSecond, int atTick) {
     }
 }

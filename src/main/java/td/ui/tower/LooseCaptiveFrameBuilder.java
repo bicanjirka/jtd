@@ -3,13 +3,13 @@ package td.ui.tower;
 import td.path.Vec2;
 import td.tower.scorcher.LooseMark;
 import td.tower.scorcher.ScorcherFuel;
-import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.SpentCaptive;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.CaptiveDraw;
 import td.ui.render.CaptivePass;
 import td.ui.render.CaptivePassDraw;
+import td.ui.render.DragonFireDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.RingDraw;
 import td.util.ThreadConfined;
@@ -33,8 +33,8 @@ final class LooseCaptiveFrameBuilder {
     private static final int STORM_RISE_TICKS = MomentLength.QUICK.ticks();
     private static final float GUST_ALPHA = 0.7f;
     private static final int ROAR_TICKS = MomentLength.BEAT.ticks();
-    /** The Dragon flies on past the edge until it and its fire are off the board. */
-    private static final int FLY_OUT_TICKS = MomentLength.QUICK.ticks();
+    /** The Dragon and its fire fly on past the edge until the last tongue behind it is out. */
+    private static final int FLY_OUT_TICKS = MomentLength.BEAT.ticks();
 
     private final SharedEffectFrameBuilder frame;
     private final int scale;
@@ -48,18 +48,16 @@ final class LooseCaptiveFrameBuilder {
         this.interpolationAlpha = frame.interpolationAlpha();
     }
 
-    /** Every captive it broke loose, and the end of each whose time was over a moment ago. */
-    void add(ScorcherTower scorcher) {
-        List<LooseMark> marks = scorcher.lingering().looseCaptives();
-        for (int i = 0; i < marks.size(); i++) {
-            switch (marks.get(i)) {
+    /** Every captive {@code loose}, and the end of each {@code spent}, whose time was over a moment ago. */
+    void add(List<LooseMark> loose, List<SpentCaptive> spent) {
+        for (int i = 0; i < loose.size(); i++) {
+            switch (loose.get(i)) {
                 case LooseMark.Leaving leaving -> this.comingIn(leaving);
                 case LooseMark.Hunt hunt -> this.hunt(hunt);
                 case LooseMark.Storm storm -> this.storm(storm);
                 case LooseMark.Flight flight -> this.flight(flight, 0f);
             }
         }
-        List<SpentCaptive> spent = scorcher.lingering().spentCaptives();
         for (int i = 0; i < spent.size(); i++) {
             int ticks = this.gameTime - spent.get(i).endedAtTick();
             if (ticks >= 0) {
@@ -82,8 +80,9 @@ final class LooseCaptiveFrameBuilder {
     private void comingIn(LooseMark.Leaving leaving) {
         if (leaving.step() > 0f) {
             double before = leaving.step() * (leaving.ticksLeft() + 1 - this.interpolationAlpha);
-            this.captive(CaptiveDraw.Creature.DRAGON, along(leaving.at(), leaving.heading(), -before), (float) leaving.heading(),
-                    leaving.reach(), 1f, 1f);
+            Vec2 at = along(leaving.at(), leaving.heading(), -before);
+            this.captive(CaptiveDraw.Creature.DRAGON, at, (float) leaving.heading(), 0f, 1f, 1f);
+            this.fire(at, leaving.heading(), leaving.reach(), -before, 1f);
         }
     }
 
@@ -163,20 +162,39 @@ final class LooseCaptiveFrameBuilder {
             }
             case LooseMark.Flight flight -> {
                 if (spent.cutShort()) {
-                    this.vanishing(this.draw(CaptiveDraw.Creature.DRAGON, flight.at(), (float) flight.heading(), flight.reach(),
-                            1f, 1f), since);
-                } else if (since < FLY_OUT_TICKS) {
+                    this.vanishing(this.draw(CaptiveDraw.Creature.DRAGON, flight.at(), (float) flight.heading(), 0f, 1f, 1f),
+                            since);
+                    float left = 1f - since / CaptivePasses.PASS_TICKS;
+                    if (left > 0f) {
+                        this.fire(flight.at(), flight.heading(), flight.reach(), stepOf(flight) * flight.ticks(), left);
+                    }
+                } else {
                     this.flight(flight, since);
                 }
             }
         }
     }
 
-    /** The Dragon on its flight, its swath behind it, {@code past} ticks after the last one it flew. */
+    /** The Dragon on its flight {@code past} ticks after the last one it flew, and its fire, which burns out behind it. */
     private void flight(LooseMark.Flight flight, float past) {
-        double step = Math.hypot(flight.at().x() - flight.from().x(), flight.at().y() - flight.from().y());
+        double step = stepOf(flight);
         Vec2 at = past > 0f ? along(flight.at(), flight.heading(), step * past) : this.between(flight.from(), flight.at());
-        this.captive(CaptiveDraw.Creature.DRAGON, at, (float) flight.heading(), flight.reach(), 1f, 1f);
+        if (past < FLY_OUT_TICKS) {
+            this.captive(CaptiveDraw.Creature.DRAGON, at, (float) flight.heading(), 0f, 1f, 1f);
+            double ticks = flight.ticks() + (past > 0f ? past : this.interpolationAlpha - 1);
+            this.fire(at, flight.heading(), flight.reach(), step * ticks, 1f);
+        }
+    }
+
+    /** How far it flies in a tick. */
+    private static double stepOf(LooseMark.Flight flight) {
+        return Math.hypot(flight.at().x() - flight.from().x(), flight.at().y() - flight.from().y());
+    }
+
+    /** What the Dragon at {@code at} pours, {@code flown} pixels past the board's edge. */
+    private void fire(Vec2 at, double heading, float reach, double flown, float left) {
+        this.frame.addAt(new DragonFireDraw((float) at.x(), (float) at.y(), (float) heading, reach, this.scale,
+                (float) (flown / this.scale), left), (float) at.y());
     }
 
     /** {@code captive}, bursting out of its element while what {@code mark} does has only begun. */

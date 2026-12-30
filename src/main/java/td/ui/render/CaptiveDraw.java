@@ -16,7 +16,7 @@ public record CaptiveDraw(Creature creature, float x, float y, float heading, fl
     public enum Creature {
         /** A daemon standing on its prey, in Soulfire. */
         DAEMON,
-        /** A dragon flying across the board, in its own fire. */
+        /** A dragon flying across the board, over its {@link DragonFireDraw fire}. */
         DRAGON,
         /** A yeti in its storm, in cold breath. */
         YETI,

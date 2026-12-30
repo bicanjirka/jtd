@@ -4,6 +4,8 @@ import td.ui.being.Being;
 import td.ui.being.BeingArt;
 import td.ui.being.BeingPictures;
 import td.ui.being.Coat;
+import td.ui.being.Edged;
+import td.ui.being.Flat;
 import td.ui.being.Placement;
 import td.ui.being.Skin;
 import td.ui.paint.ColorAlpha;
@@ -11,6 +13,7 @@ import td.ui.paint.EffectLooks;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.render.CaptiveDraw;
+import td.ui.render.DragonFireDraw;
 import td.ui.render.EffectLook;
 import td.util.ThreadConfined;
 
@@ -26,7 +29,7 @@ import java.util.Map;
 /**
  * A captive broken loose, the creature it is under the gun ({@link LooseCut}), its eyes lit as they were before it broke
  * free: the Daemon standing over its prey, the Yeti roaring over the ground its storm reaches, the Dragon flying with
- * its wings spread over the swath it burns, as wide as it burns; or a tongue of Soulfire passing on.
+ * its wings spread over the fire it pours ({@link DragonFireArt}); or a tongue of Soulfire passing on.
  * Each creature is one kept picture, so it comes, grows and goes whole ({@link CaptivePassArt}).
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
@@ -34,6 +37,8 @@ final class CaptiveArt {
 
     private static final KeptPictures.Part<Kept> KEPT = KeptPictures.Part.of(Kept::new);
     private static final long PIXEL_BUDGET = 4_000_000L;
+    /** The Dragon's edge and shadow show in every frame of its flight, beside whichever captive flashes as it goes. */
+    private static final long COAT_PIXEL_BUDGET = 4_000_000L;
     private static final long SEED = 11;
 
     private static final float GROUND_ALPHA = 0.16f;
@@ -52,15 +57,12 @@ final class CaptiveArt {
     private static final int DRAGON_FACINGS = 64;
     /** The Dragon's back lies this far up the screen from where it is cut: what it burns lies under its middle. */
     private static final float DRAGON_BACK_CELLS = 0.15f;
-    /**
-     * The swath burning behind a dragon: so long in cells, its edges ragged in so many tongues, as narrow at its end as
-     * this share of where it starts, this opaque.
-     */
-    private static final float SWATH_CELLS = 1.8f;
-    private static final int SWATH_TONGUES = 4;
-    private static final float SWATH_END = 0.35f;
-    private static final float TONGUE_DEPTH = 0.4f;
-    private static final float SWATH_ALPHA = 0.3f;
+    /** The dark band that parts the Dragon from its own fire, and its shadow on that fire, as far down the screen as it flies high. */
+    private static final Color DRAGON_EDGE = new Color(0x2a0c12);
+    private static final Color DRAGON_SHADE = new Color(0x5a0c12);
+    private static final Edged DRAGON_BAND = Edged.of(DRAGON_EDGE, DRAGON_EDGE, 0.05f, 0.05f);
+    private static final float SHADOW_DOWN_CELLS = 0.4f;
+    private static final float SHADOW_ALPHA = 0.4f;
     /** A leaping tongue of Soulfire's head, in cells; its tail is this many heads long. */
     private static final float FLAME_HEAD_CELLS = 0.13f;
     private static final float FLAME_TAIL_HEADS = 3.2f;
@@ -80,8 +82,7 @@ final class CaptiveArt {
         private final Map<Being, BeingArt> arts = new IdentityHashMap<>();
 
         Kept(KeptPictures in) {
-            // A captive wears no coat.
-            this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET, 0L);
+            this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET, COAT_PIXEL_BUDGET);
         }
 
         private BeingArt artOf(Being being) {
@@ -110,16 +111,12 @@ final class CaptiveArt {
         body(g2, captive, 1f, 1f, Skin.SOLID, light, 1f);
     }
 
-    /** What a creature reaches on the ground: a yeti's storm, the swath the Dragon burns. */
+    /** What a creature reaches on the ground: a yeti's storm. */
     static void ground(Graphics2D g2, CaptiveDraw captive) {
         if (captive.reach() <= 0f) {
             return;
         }
-        if (captive.creature() == CaptiveDraw.Creature.DRAGON) {
-            burning(g2, captive);
-        } else {
-            storm(g2, captive, EffectLooks.color(EffectLook.COLD_BREATH));
-        }
+        storm(g2, captive, EffectLooks.color(EffectLook.COLD_BREATH));
     }
 
     /**
@@ -134,10 +131,13 @@ final class CaptiveArt {
         float up = middle(captive);
         Kept kept = KeptPictures.current().part(KEPT);
         if (captive.creature() == CaptiveDraw.Creature.DRAGON) {
-            int facing = Math.floorMod(Math.round(captive.heading() * DRAGON_FACINGS / (float) (2 * Math.PI)), DRAGON_FACINGS);
             float back = DRAGON_BACK_CELLS * DRAGON_SHARE * captive.size() * unit;
-            kept.place(g2, DRAGON, Placement.at(captive.x(), captive.y() + back, unit * DRAGON_SHARE, facing, DRAGON_FACINGS)
-                    .squashed(wide, high).slid(0, -back * (1 - high)), captive.size(), coat, light, alpha);
+            Placement at = dragonAt(captive.x(), captive.y() + back, captive.heading(), unit).squashed(wide, high)
+                    .slid(0, -back * (1 - high));
+            if (coat == Skin.SOLID) {
+                kept.place(g2, DRAGON, at, captive.size(), DRAGON_BAND, light, alpha);
+            }
+            kept.place(g2, DRAGON, at, captive.size(), coat, light, alpha);
             return;
         }
         boolean daemon = captive.creature() == CaptiveDraw.Creature.DAEMON;
@@ -145,6 +145,18 @@ final class CaptiveArt {
         float y = captive.y() - (CLEAR_CELLS + FOOT_CELLS * share * captive.size()) * unit;
         kept.place(g2, daemon ? DAEMON : YETI, Placement.at(captive.x(), y, unit * share, 0, 1)
                 .squashed(wide, high).slid(0, -up * (1 - high)), captive.size(), coat, light, alpha);
+    }
+
+    private static Placement dragonAt(float x, float y, float heading, float unit) {
+        int facing = Math.floorMod(Math.round(heading * DRAGON_FACINGS / (float) (2 * Math.PI)), DRAGON_FACINGS);
+        return Placement.at(x, y, unit * DRAGON_SHARE, facing, DRAGON_FACINGS);
+    }
+
+    /** The shadow of the Dragon that pours {@code fire}, which goes with it. */
+    static void dragonShadow(Graphics2D g2, DragonFireDraw fire, SceneLight light) {
+        float down = (DRAGON_BACK_CELLS * DRAGON_SHARE + SHADOW_DOWN_CELLS) * fire.unit();
+        KeptPictures.current().part(KEPT).place(g2, DRAGON, dragonAt(fire.x(), fire.y() + down, fire.heading(), fire.unit()), 1f,
+                Flat.of(DRAGON_SHADE), light, SHADOW_ALPHA * fire.left());
     }
 
     /** How far up the screen from its spot a creature's middle is, in pixels. */
@@ -161,50 +173,6 @@ final class CaptiveArt {
         g2.setStroke(new BasicStroke(Math.max(1f, RIM_CELLS * captive.unit())));
         g2.setColor(faded(tone, RIM_ALPHA * captive.alpha()));
         g2.draw(ground);
-    }
-
-    /** The fire behind the Dragon along its heading, as wide as it burns. */
-    private static void burning(Graphics2D g2, CaptiveDraw captive) {
-        AffineTransform before = g2.getTransform();
-        g2.translate(captive.x(), captive.y());
-        g2.rotate(captive.heading());
-        g2.setColor(faded(EffectLooks.color(EffectLook.DRAGON_FIRE), SWATH_ALPHA * captive.alpha()));
-        g2.fill(swath(SWATH_CELLS * captive.unit(), captive.reach()));
-        g2.setTransform(before);
-    }
-
-    /**
-     * The fire behind a dragon flying along +x: {@code half} each side where it is, narrowing over {@code length} behind,
-     * its two edges ragged in tongues that lick back.
-     */
-    private static Path2D.Float swath(float length, float half) {
-        Path2D.Float shape = new Path2D.Float();
-        shape.moveTo(0, -half);
-        for (int side = -1; side <= 1; side += 2) {
-            for (int i = 1; i <= SWATH_TONGUES; i++) {
-                int k = side < 0 ? i : SWATH_TONGUES + 1 - i;
-                float x = -length * k / SWATH_TONGUES;
-                float wide = half * (1 - (1 - SWATH_END) * k / SWATH_TONGUES);
-                float back = length / SWATH_TONGUES;
-                float notch = x + back * 0.5f;
-                float cut = side * wide * (1 - TONGUE_DEPTH);
-                // Behind each notch the tongue's tip: met after it along the top, which runs back, and before it along
-                // the bottom, which runs forward.
-                if (side < 0) {
-                    shape.lineTo(notch, cut);
-                    shape.lineTo(x, side * wide);
-                } else {
-                    shape.lineTo(x, side * wide);
-                    shape.lineTo(notch, cut);
-                }
-            }
-            if (side < 0) {
-                shape.lineTo(-length, 0);
-            }
-        }
-        shape.lineTo(0, half);
-        shape.closePath();
-        return shape;
     }
 
     /** A tongue of Soulfire along its heading: a faceted head with a point drawn out behind it, its core paler. */

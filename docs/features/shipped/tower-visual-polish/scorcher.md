@@ -124,8 +124,11 @@ Every body puts the gun at the same height at a tier, so the stream's anchors do
   one arcs higher.
 - **The Whiteout:** the Yeti's head, its fur in tufts, with its dark blue face, lit eyes and roaring mouth, over the
   ground its storm reaches; the gusts' rings as they shipped.
-- **The Dragon's flight:** the red Dragon seen from above, wings spread, tail barbed, horned, over the fire it leaves, as
-  wide as it burns where it is and narrowing behind it, its edges in tongues.
+- **The Dragon's flight:** the red Dragon seen from above, wings spread, tail barbed, horned, over the fire it breathes.
+  Redrawn on 2026-12-30: the fire was a dim swath from its middle back, while it burns as far ahead of it as to its sides. Now its
+  front lies at that reach all round and its tongues go out on the ground behind it, with Scorched Earth or without.
+  It falls from the sky, over bodies, towers and houses and under the bars (the owner, 2026-12-30).
+  Whom it burned comes out of it in the rim the stream gives a body, cooling; no outline shows through the fire (the owner).
 
 ## The touch-up round
 

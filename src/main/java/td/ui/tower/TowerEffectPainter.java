@@ -5,6 +5,7 @@ import td.ui.render.BeamDraw;
 import td.ui.render.BlastDraw;
 import td.ui.render.CaptiveDraw;
 import td.ui.render.CaptivePassDraw;
+import td.ui.render.DragonFireDraw;
 import td.ui.render.FlameDraw;
 import td.ui.render.FrostDraw;
 import td.ui.render.IceFrontDraw;
@@ -62,6 +63,7 @@ public final class TowerEffectPainter {
             case LaneEndDraw end -> AlarmArt.laneEnd(g2, end);
             case CaptiveDraw captive -> CaptiveArt.paint(g2, captive, light);
             case CaptivePassDraw pass -> CaptivePassArt.onBoard(g2, pass, light);
+            case DragonFireDraw fire -> DragonFireArt.paint(g2, fire, light);
             case ShatterDraw shatter -> ShatterArt.paint(g2, shatter);
         }
     }

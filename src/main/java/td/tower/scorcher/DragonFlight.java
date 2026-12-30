@@ -1,6 +1,7 @@
 package td.tower.scorcher;
 
 import td.board.BoardGeometry;
+import td.damage.DamageUnits;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.path.Bearing;
@@ -15,8 +16,11 @@ import td.zone.HeatGrid;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The Dragon's flight: from the board's edge behind the tower, through the tower and the crowd, to the far edge. Each
@@ -44,8 +48,10 @@ final class DragonFlight implements LooseCaptive {
     private final double heading;
     /** The plates its way burns in; empty without scorched ground. */
     private final Optional<HeatGrid> way;
-    /** Whom it has burned: each enemy once. Membership only. */
-    private final Set<EnemyMob> burned = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** Whom it has poured into: each enemy once. Membership only. */
+    private final Set<EnemyMob> met = Collections.newSetFromMap(new IdentityHashMap<>());
+    /** The same in order, as the board is told it: replaced whole as it grows. */
+    private List<LooseMark.Burned> burned = List.of();
     private Vec2 from;
     private Vec2 at;
     private int ticks;
@@ -115,14 +121,19 @@ final class DragonFlight implements LooseCaptive {
         this.way.ifPresent(this::burn);
         float fuel = POUR_SECONDS * this.stats.damage();
         for (EnemyMob enemy : InRangeTargetQuery.everyone(this.at, this.width()).matching(this.enemies)) {
-            if (this.burned.add(enemy)) {
-                this.touch.on(enemy, fuel, this.spec, true);
+            if (this.met.add(enemy)) {
+                float fed = this.touch.on(enemy, fuel, this.spec, true);
+                this.tell(new LooseMark.Burned(enemy, DamageUnits.inPoints(fed) / POUR_SECONDS, this.ticks));
                 this.touch.daze(enemy, DAZE_TICKS);
             }
         }
         // A flight crosses the board once; the bound keeps one that never finds the board from flying for good.
         return this.entered && !inside
                 || this.ticks * step > this.board.pixelWidth() + this.board.pixelHeight();
+    }
+
+    private void tell(LooseMark.Burned one) {
+        this.burned = Stream.concat(this.burned.stream(), Stream.of(one)).collect(Collectors.toUnmodifiableList());
     }
 
     /** Its fire on the plates it is over now. */
@@ -139,6 +150,6 @@ final class DragonFlight implements LooseCaptive {
 
     @Override
     public LooseMark mark() {
-        return LooseMark.Flight.of(this.from, this.at, this.heading, this.width()).withTicks(this.ticks);
+        return LooseMark.Flight.of(this.from, this.at, this.heading, this.width()).withBurned(this.burned).withTicks(this.ticks);
     }
 }

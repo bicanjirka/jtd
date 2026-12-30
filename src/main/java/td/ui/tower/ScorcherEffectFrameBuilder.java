@@ -6,9 +6,11 @@ import td.path.Vec2;
 import td.tower.ShatterMark;
 import td.tower.Tower;
 import td.tower.scorcher.Caught;
+import td.tower.scorcher.LooseMark;
 import td.tower.scorcher.PossessionLeap;
 import td.tower.scorcher.ScorcherFuel;
 import td.tower.scorcher.ScorcherTower;
+import td.tower.scorcher.SpentCaptive;
 import td.tower.scorcher.StreamLook;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.Easing;
@@ -47,6 +49,8 @@ final class ScorcherEffectFrameBuilder {
      * hotter: one at its peak turns it white, only several pass that.
      */
     private static final float[] RUNGS = {28, 45, 72, 105, 184, 294};
+    /** What the Dragon poured into an enemy as it passed glows down for this long: past its fire, which hides it at first. */
+    private static final int DRAGON_BURN_TICKS = MomentLength.SLOW.ticks();
     /** Steam is let off for this long once a reload starts. */
     private static final int STEAM_TICKS = MomentLength.LONG.ticks();
     /**
@@ -94,7 +98,10 @@ final class ScorcherEffectFrameBuilder {
      * each enemy it fed; the cone's tail and the steam once it stops.
      */
     void add(Tower tower, ScorcherTower scorcher) {
-        this.captives.add(scorcher);
+        List<LooseMark> loose = scorcher.lingering().looseCaptives();
+        List<SpentCaptive> spentLately = scorcher.lingering().spentCaptives();
+        this.captives.add(loose, spentLately);
+        this.flownOver(loose, spentLately);
         this.shatters(scorcher);
         this.possessions(scorcher);
         if (!scorcher.isStreaming()) {
@@ -120,6 +127,28 @@ final class ScorcherEffectFrameBuilder {
                 continue;
             }
             this.burning.merge(fed.enemy(), Burning.by(fed.fuelPerSecond(), muzzle, soulfire), Burning::with);
+        }
+    }
+
+    /** Whom a captive burned as it passed, one whose time is over too: as hot as the stream would burn them, and cooling. */
+    private void flownOver(List<LooseMark> loose, List<SpentCaptive> spent) {
+        for (int i = 0; i < loose.size(); i++) {
+            this.cooling(loose.get(i), 0);
+        }
+        for (int i = 0; i < spent.size(); i++) {
+            this.cooling(spent.get(i).last(), this.gameTime - spent.get(i).endedAtTick());
+        }
+    }
+
+    /** Whom {@code captive} burned as it passed, {@code ticksPast} its last tick. */
+    private void cooling(LooseMark captive, int ticksPast) {
+        List<LooseMark.Burned> all = captive.burned();
+        for (int i = 0; i < all.size(); i++) {
+            LooseMark.Burned burned = all.get(i);
+            float left = 1f - (captive.ticks() + ticksPast - burned.atTick() + (float) this.interpolationAlpha) / DRAGON_BURN_TICKS;
+            if (left > 0f) {
+                this.burning.merge(burned.enemy(), Burning.by(burned.fuelPerSecond() * left, captive.at(), false), Burning::with);
+            }
         }
     }
 
@@ -206,30 +235,30 @@ final class ScorcherEffectFrameBuilder {
     }
 
     /**
-     * Sets every enemy a stream fed this frame burning, as hot as all of them burn it together, from the nozzle of the
-     * one that feeds it most. Called once every Scorcher is added.
+     * Sets every enemy a stream fed this frame, or a Dragon lately, burning, as hot as all of them burn it together, from
+     * where the one that feeds it most pours. Called once every Scorcher is added.
      */
     void feed() {
         for (Map.Entry<EnemyMob, Burning> fed : this.burning.entrySet()) {
             Burning fire = fed.getValue();
-            this.heat.add(fed.getKey(), heatOf(fire.fuel() + fire.soulfire()), (float) fire.nozzle().x(),
-                    (float) fire.nozzle().y(), fire.soulfire() > fire.fuel(), true);
+            this.heat.add(fed.getKey(), heatOf(fire.fuel() + fire.soulfire()), (float) fire.from().x(),
+                    (float) fire.from().y(), fire.soulfire() > fire.fuel(), true);
         }
     }
 
     /**
-     * What every cone feeds one enemy a second, its burn and its Soulfire apart, the most one cone feeds it and the
-     * nozzle of that cone.
+     * What every cone, and a Dragon that passed, feeds one enemy a second, its burn and its Soulfire apart, the most one
+     * of them feeds it and where that one pours from.
      */
-    private record Burning(float fuel, float soulfire, float most, Vec2 nozzle) {
+    private record Burning(float fuel, float soulfire, float most, Vec2 from) {
 
-        static Burning by(float fuelPerSecond, Vec2 nozzle, boolean soulfire) {
-            return new Burning(soulfire ? 0f : fuelPerSecond, soulfire ? fuelPerSecond : 0f, fuelPerSecond, nozzle);
+        static Burning by(float fuelPerSecond, Vec2 from, boolean soulfire) {
+            return new Burning(soulfire ? 0f : fuelPerSecond, soulfire ? fuelPerSecond : 0f, fuelPerSecond, from);
         }
 
         Burning with(Burning other) {
             return new Burning(this.fuel + other.fuel, this.soulfire + other.soulfire, Math.max(this.most, other.most),
-                    other.most > this.most ? other.nozzle : this.nozzle);
+                    other.most > this.most ? other.from : this.from);
         }
     }
 
