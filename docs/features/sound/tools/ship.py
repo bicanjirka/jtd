@@ -63,7 +63,7 @@ EXCEPTIONS = (
     Row("mus.menu.theme.bed", "the owner's order in the session, 2026-12-30: lift every finished track but three; checked by measurement alone, not yet heard by the owner; before, the sketch octave, round 29", "score", 50),
     Row("mus.menu.theme.out.bed", "the same: its way out into a level", "score", 50),
     Row("mus.menu.*", "sketches, made to choose a direction"),
-    Row("mus.siege.sketch.1.bed", "kept on the page of round 36: the sketch hearth", "score", 36, ".sketch.1"),
+    Row("mus.siege.sketch.1.bed", "the owner's order in the session, 2026-12-30: lift every finished track but three; checked by measurement alone, not yet heard by the owner; before, the sketch hearth, round 36", "score", 50, ".sketch.1"),
     Row("mus.siege.*", "sketches, made to choose a direction"),
     Row("mus.swarm.sketch.5.bed", "kept on the page of round 37: the direction flight, its kalimba lumps of amber", "score", 37, ".sketch.5"),
     Row("mus.swarm.*", "sketches, made to choose a direction"),
