@@ -44,6 +44,28 @@ kick for a tavern, no acid where none was asked for.
 Three planes: kick, bass and tune near and nearly dry; the answers to the sides with crossing echoes; far things in much space and little level. A call has an answer on the other side.
 A crash, a run of the acid line or a wind leads over every border between two parts.
 
+## Mastering: one scale for all of it
+
+The game adds up the stems of a fight, so loudness belongs to a **state** (what sounds together), never to a file. `tools/mastering.py` adds the stems as the game does and names what is out of
+this scale; run it over the round (`--takes`) before the judge has it, and over what ships after `ship.py`. In 2026-12 it found a phase quieter than the scale and two states over it,
+though no file had a flag for it. **A state is what the fight's reader (`td.sound.listen`) can bring about**, never all that a row of `MusicSets` lists: a fight was first mastered against a king and his Knights
+together, who are never heard at once, and its last phase was made too small for it.
+
+| | LUFS, the whole state |
+|---|---|
+| A level's music, all of them alike | -24.6 |
+| The main theme | -20.4 |
+| A fight: its first phase, about; its fullest, at most | -20.4; -17.5 |
+| Once-played pieces | as they were kept; new ones 2 to 5 dB under the phase they join |
+
+- What the owner said of a piece overrules the scale: the Keeper's stand is as loud as his walk, his last 2 dB louder. So does the plan of a fight, but no phase is quieter than the one it grows out of without a reason.
+- **True peak at most -1.5 dBTP a state, by balance, never by a limiter:** a limiter would break the sum of the stems. `balance.py` names the parts that make the highest samples; what lands together is
+  shortened or moved apart in range before anything is turned down. Tracks that never fall in step may pass it for a few beats of a long fight, since the game's own master is 6 dB down; the recipe says so.
+- **A fight that is too loud comes down whole.** Where a track tells the player something, such as a Knight who lives, measure what each adds when it joins, old against new: turned down alone, five
+  tracks added half of what they had, and the message was nearly gone. Lower ground, king and tracks together, and the steps stay.
+- **The master is one tone for the whole set** (`Score.master`): a highpass at 24 to 30 Hz, where nothing is heard and headroom is lost, and at most one gentle shelf. It is linear, so the stems still add up.
+- **Compare tunes at equal loudness and with the master on both sides.** What is laid over a pad for air covers a tune sooner than its level tells: `--over` after each such change.
+
 ## The figures of the benchmark
 
 The last phase (`open`), as it shipped before and now, taken with the functions of `balance.py`. For a piece with a driving beat; to compare with, never a proof that a piece is good.
@@ -68,6 +90,22 @@ The first take had no flag of `sounds.py` at all, and the judge still found eigh
 - **The kick's click was taller than its body**, and **left a bare tick where the game cuts from one phase to the next.** Put something that begins on that beat, such as a crash.
 - **High bass notes were louder than low ones**, as their lowest tone fell into another band.
 
+And in the round that lifted all the rest (round 50):
+
+- **A rolling bass had only some 20 ms of silence between its sixteenths**, as each note's release and its space reached the next. Notes some three quarters as long (`shortened`) gave 45 to 50 ms, and no pitch or
+  time moved. Music that is to flow gets less of that.
+- **A row of the table through a beat was misread:** one step of 32 is only some 20 ms, so a short gap is one low number between high ones. Look for the lowest, not at its neighbour.
+- **The tune was lifted everywhere, so the full room no longer grew.** What makes a tune clear in the fullest bars belongs in those bars alone (`Part.gain`); compare the steps between the sections, not only each section.
+- **A light laid over a pad for air was not heard at all**, 18 dB and more under the whole. A part that no table shows is taken out again; air comes from the tone of what is there.
+- **A shelf that takes a range out of a part gives most of it back**, since the part's level is set after its tone: what was meant as 2 or 3 dB was often half of one. Measure what is left in the
+  range before the recipe says that a part leaves it, or use `gain`, which is not given back.
+- **A part whose new filter turned it against another** lost 4 dB of its strokes in four bars, though each of the two alone was as strong as before. Compare a drum's low end stroke by stroke, in the whole; a
+  `lean_ms` of 2 cured it.
+- **Every tune was measured but the ones that lead for eight bars.** A second cello, a call, a glass: name who leads in each section and measure that.
+- **The corrected take was not judged again.** The second judge found a fault in five of ten pieces that the first had passed or that its cures had made. A take that was corrected goes to a fresh judge.
+- **A figure compared the piece with itself, or with other bars.** `balance.py` without a key takes the first `Score` it finds in the module, so the old one gets no name there; and `--against <file>@<bar>` names the bar
+  of the first stretch asked for: one stretch a run.
+
 ## The commands
 
 ```bash
@@ -76,6 +114,9 @@ PY=audition/.venv/Scripts/python
 $PY -m recipes.M6.monolith_lift                      # its claims and questions: seconds, nothing rendered
 $PY -m recipes.music.balance recipes.M6.monolith_lift night 77-92 --over "driving cellos" --against audition/set1/M6/r26/mus.monolith.open.wav@1
 ```
+
+`recipes/music/lift.py` holds what every lift needs: `lifted` changes only what it is told to and adds the claim that every pitch stands where it did. Copy `recipes/M8/siege_lift.py` for a piece without a beat,
+`recipes/M5/theme_lift.py` for one with a kick and a bass; `Part.gain` with `aside` makes any part step aside.
 
 `balance.py` renders each part once, a process each, and keeps it in `audition/kept/`: the first run takes a minute or two, one that changes only levels some ten seconds. Its help says how each table is
 read. The folder grows by 66 MB a part of three minutes: empty it when the piece is done. Never render beside `mvn verify`: the tests then run out of time.

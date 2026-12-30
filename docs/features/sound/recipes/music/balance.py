@@ -23,6 +23,7 @@ import subprocess
 import sys
 import time
 import types
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import fields, is_dataclass, replace
 
 import numpy as np
@@ -31,7 +32,7 @@ from scipy import signal
 
 from . import circle
 from .sampler import AUDITION
-from .score import Score, integrated, play
+from .score import Score, integrated, mastered, play
 
 KEPT = AUDITION / 'kept'
 AT_ONCE = 4
@@ -147,7 +148,9 @@ def main():
     asked = [options.module, *([options.key] if options.key else []), options.bars]
     keep_all(score, asked)
     clock, rate = score.clock, score.clock.rate
-    alone = {part.name: np.load(kept(part, score), mmap_mode='r') for part in score.parts}
+    # Each part gets the master's tone as the whole does, or the rest under a tune would hold what the master adds to that tune.
+    with ThreadPoolExecutor(AT_ONCE) as threads:
+        alone = dict(zip([part.name for part in score.parts], threads.map(lambda part: mastered({'': np.load(kept(part, score), mmap_mode='r')}, score)[''].astype(np.float32), score.parts)))
     gains = {part.name: np.float32(10 ** ((part.level - LEVEL) / 20)) for part in score.parts}
     whole = circle.centre_lows(sum(alone[name] * gains[name] for name in alone), rate)
     gain = 10 ** ((score.loudness - integrated(whole, rate)) / 20)

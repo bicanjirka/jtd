@@ -21,7 +21,7 @@ Everything lies in `docs/features/sound/`, called `<sound>` here. Read the file 
 | `bosses.md` | the brief of every boss's own sounds: what it is made of, what each of its sounds must say, what tells it from the others |
 | `recipes/README.md` | how a recipe is written, rendered and corrected |
 | `MUSIC.md`, beside this file | the standard of the music, and how a piece is lifted to it: read it before any music is written, fixed or uplifted |
-| `tools/` | `sounds.py` measures, `catalogue.py` builds the page of the takes, `ship.py` puts kept sounds into the game, `review.py` builds the page of what the game plays, `takes.py` keeps the takes in their own repository, `fights.py` films each boss's fight over its newest takes |
+| `tools/` | `sounds.py` measures, `catalogue.py` builds the page of the takes, `ship.py` puts kept sounds into the game, `review.py` builds the page of what the game plays, `takes.py` keeps the takes in their own repository, `fights.py` films each boss's fight over its newest takes, `mastering.py` holds the music of every state against one scale of loudness |
 | `review/` | that second page, and `questions.json`: its moments, its doubts and the checks in the running game |
 | `ledger.md` | where every file comes from, and its licence |
 | `verdicts/*.json` | the owner's ratings, blind comparisons and notes, in short |

@@ -31,7 +31,8 @@ class Once:
 @dataclass(frozen=True)
 class Part:
     """`level` is how loud the part is alone, in LUFS against the other parts; `space` the reverberation in dB under it. A `figure`
-    is a pattern of chord notes, not a voice that leads; `doubles` names the parts it colours in octaves on purpose."""
+    is a pattern of chord notes, not a voice that leads; `doubles` names the parts it colours in octaves on purpose. `gain` takes beats of the
+    piece and gives a factor each, whatever plays the part: how it steps aside (`aside`), or comes forward."""
 
     name: str
     stem: str
@@ -46,6 +47,7 @@ class Part:
     pitched: bool = True
     figure: bool = False
     doubles: tuple = ()
+    gain: object = None
 
 
 @dataclass(frozen=True)
@@ -62,6 +64,8 @@ class Score:
     claims: list
     answers: dict
     once: Once | None = None
+    master: dict = field(default_factory=dict)
+    """The tone of every stem alike, as `equalize` takes it. It is linear, so the stems still add up to the mix."""
 
 
 def cut(sound, score):
@@ -81,6 +85,33 @@ def integrated(sound, rate):
     return sounds.loudness(sound, rate, True)[1]
 
 
+def aside(hits, deep, back=0.22, beats=None):
+    """The gain of what steps aside for each of `hits`, by `deep` for the loudest, and is `back` after about so many beats. `beats` is how long the circle
+    is: what a hit near its end still holds down lies at its start."""
+    loudest = max(hit.velocity for hit in hits)
+    struck = {}
+    for hit in hits:
+        struck[hit.start] = max(struck.get(hit.start, 0), hit.velocity / loudest)
+    if beats:
+        struck |= {start - beats: loud for start, loud in struck.items()}
+    starts = np.array(sorted(struck))
+    depths = deep * np.array([struck[start] for start in starts])
+
+    def gain(at):
+        last = np.searchsorted(starts, at + 1e-9, 'right') - 1
+        held = np.where(last >= 0, depths[last] * np.exp(-np.maximum(at - starts[last], 0) / back), 0)
+        return 1 - held
+
+    return gain
+
+
+def moved_by(gain, clock):
+    """`gain` over the whole circle, a factor a sample, with no corner that would click."""
+    soft = np.hanning(int(0.008 * clock.rate))
+    factor = gain(np.arange(clock.length) / clock.beat)
+    return np.convolve(np.pad(factor, len(soft), 'wrap'), soft / soft.sum(), 'same')[len(soft) : -len(soft)]
+
+
 def play(part, score, impulse):
     clock = score.clock
     buffer = np.zeros((clock.length, 2))
@@ -97,6 +128,8 @@ def play(part, score, impulse):
             sound = part.voice(note, clock, rng)
             sound = (sound if sound.ndim == 2 else sound[:, None]) * (left, right)
             circle.lay(buffer, clock.at(note.start, part.lean_ms), sound)
+    if part.gain:
+        buffer *= moved_by(part.gain, clock)[:, None]
     if part.tone:
         buffer = circle.equalize(buffer, clock.rate, **part.tone)
     if part.space is not None:
@@ -106,6 +139,10 @@ def play(part, score, impulse):
     return buffer * 10 ** ((part.level - integrated(buffer, clock.rate)) / 20)
 
 
+def mastered(stems, score):
+    return {name: circle.equalize(sound, score.clock.rate, **score.master) if score.master else sound for name, sound in stems.items()}
+
+
 def render(score):
     """Each stem's sound, at one gain that gives the whole set its loudness."""
     impulse = circle.space(score.clock.rate, seed=score.seed, **score.space)
@@ -113,6 +150,7 @@ def render(score):
         alone = dict(zip([p.name for p in score.parts], threads.map(lambda p: play(p, score, impulse), score.parts)))
     stems = {name: sum(alone[p.name] for p in score.parts if p.stem == name) for name in score.stems}
     stems = {name: circle.centre_lows(sound, score.clock.rate) for name, sound in stems.items()}
+    stems = mastered(stems, score)
     whole = sum(stems.values())
     gain = 10 ** ((score.loudness - integrated(whole, score.clock.rate)) / 20)
     peak = np.abs(whole).max() * gain
